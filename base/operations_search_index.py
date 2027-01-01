@@ -1,12 +1,11 @@
-"""The index ``base.operations_search`` reads: ``search.json``, beside the catalogue of operations.
-
-``manage.py collect_operations`` writes it when the image is built, from the catalogue it has just written and the
-WORKBOOKs of the same code, so a new version of the Hub never searches the words of another. Each word has its weight in
-each text by BM25, the measure full-text engines rank with.
+"""The index ``base.operations_search`` searches: the words of each operation of the catalogue and of each task of the
+WORKBOOKs of the same code, so a new version of the Hub never searches the words of another. It is worked out the first
+time it is asked for and kept while the process lives. Each word has its weight in each text by BM25, the measure
+full-text engines rank with.
 """
 
-import json
 import math
+import threading
 from collections import Counter, defaultdict
 from collections.abc import Mapping
 from pathlib import Path
@@ -17,9 +16,9 @@ from django.conf import settings
 from django.utils import translation
 from live.meta import all_live_app_configs
 
-from base import catalog, workbook_help, workbook_operations
+from base import catalog, operations_told, workbook_help, workbook_operations
 from base.operations_search import ENGLISH, SPANISH, Scores, stems
-from base.operations_told import SEARCH, Catalog
+from base.operations_told import Catalog
 
 #: The language of each WORKBOOK, as Django calls it.
 LANGUAGES = {ENGLISH: "en", SPANISH: "es"}
@@ -36,14 +35,24 @@ class Task(NamedTuple):
     steps: str
 
 
-def write_index(directory: Path) -> int:
-    """Write the index of the catalogue in ``directory`` beside it, and say its bytes."""
-    content = json.dumps(_index(Catalog(directory)), ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
-    return (directory / SEARCH).write_bytes(content)
+_building = threading.Lock()
+_current: dict | None = None
 
 
-def _index(written: Catalog) -> dict:
-    purposes = written.purposes()
+def current() -> dict:
+    """The index of the catalogue of this process, the same one while it lives; whoever asks while it is worked out
+    waits."""
+    global _current
+    with _building:
+        if _current is None:
+            _current = index_of(operations_told.current())
+        return _current
+
+
+def index_of(operations: Catalog) -> dict:
+    """The weight of each word in each operation of ``operations`` and in each task done of the WORKBOOKs that uses
+    one."""
+    purposes = operations.purposes()
     cited = workbook_operations.cited_operations(Path(settings.BASE_DIR))
     used = {task_id: routed for task_id, names in cited.items() if (routed := [name for name in names if name in purposes])}
     found = {language: _tasks_by_app(code) for language, code in LANGUAGES.items()}

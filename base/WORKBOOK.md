@@ -6013,9 +6013,13 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   que no es el chat (`base/ai/once.py`) no cambia. Va junto con `*`: un negocio fuera de la lista se quedaría sin
   asistente que conteste. En los negocios de `ASSISTANT_CATALOG_HUBS` (`base/assistant_catalog_mode.py`;
   `hub-home.assistant_catalog`; misma forma, y solo donde ya está este asistente) no usa `operations.json` ni los tipos:
-  el índice y lo que responde `hub_describe` salen del catálogo que escribe `collect_operations`, por
-  `base.operation.index` y `base.operation.describe` (`base/operations_told.py`, que quita de los esquemas lo que no es
-  JSON Schema). Junto a los contratos que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app,
+  el índice y lo que responde `hub_describe` salen del catálogo de operaciones, por `base.operation.index` y
+  `base.operation.describe` (`base/operations_told.py`, que quita de los esquemas lo que no es JSON Schema). El catálogo
+  no es un fichero: cada proceso lo calcula en memoria desde el código (`base/operations_catalog.py`: los esquemas y los
+  docstrings de las operaciones y las rutas del OpenAPI que guarda `base/api_docs.py`), una vez y al arrancar
+  (`base/operations_warmup.py`: el web y el worker, en un hilo aparte), así que cada despliegue cuenta lo suyo. Lo que
+  responde `base.operation.describe` solo cambia con la versión: va con su `ETag` y el navegador lo guarda y solo
+  pregunta si cambió (`base/release_cache.py`, un 304 sin cuerpo). Junto a los contratos que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app,
   cada una con la primera frase de su descripción (su docstring, hasta 160 caracteres), para que el modelo vea la que
   hace de una vez lo que le costaría varias escrituras: sin eso, al cambiar el menú del día con una foto iba elección
   por elección y no usaba `combo.combo.renew` (hub#5370). Por entorno, `deploy/app-env.json`: en `pre` y en producción,
@@ -6026,9 +6030,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   los dos idiomas), que lleva a las operaciones que cita su tabla de servicios; por eso el modelo escribe las palabras,
   con sus sinónimos, en inglés y en español, hable como hable la persona. Responde los contratos de las 5 que mejor
   encajan, hasta 15 más por su nombre y las 5 tareas, solo de las apps encendidas y de lo que deja el rol (también lo que
-  puede aprobar un responsable). El índice de palabras (`search.json`, pesos BM25) lo escribe `collect_operations` junto
-  al catálogo al construir la imagen (`base/operations_search_index.py`): cada despliegue busca en lo suyo, sin
-  proveedor, sin red y sin gastar mensajes. `base/tests/test_operations_search.py` guarda 20 peticiones reales con lo que
+  puede aprobar un responsable). El índice de palabras (pesos BM25, `base/operations_search_index.py`) lo calcula el
+  proceso web en memoria al arrancar, desde el catálogo y los WORKBOOK del mismo código: cada despliegue busca en lo
+  suyo, sin proveedor, sin red y sin gastar mensajes. `base/tests/test_operations_search.py` guarda 20 peticiones reales con lo que
   tienen que encontrar.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del

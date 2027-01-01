@@ -3,8 +3,6 @@
 import pytest
 
 from base import api_operations
-from base.operations_catalog import write_catalog
-from base.operations_search_index import write_index
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
 from base.tests.routes import bound_routes, published_routes, spa_routes
 
@@ -33,9 +31,7 @@ def test_the_hub_s_api_publishes_them(client):
 
 
 @HUB_DB
-def test_an_employee_reads_the_index_and_several_contracts_and_a_stranger_nothing(client, make_user, settings, tmp_path):
-    settings.OPERATIONS_CATALOG_DIR = tmp_path / "operations"
-    write_catalog(settings.OPERATIONS_CATALOG_DIR)
+def test_an_employee_reads_the_index_and_several_contracts_and_a_stranger_nothing(client, make_user):
     describe = "/api/operations/describe?app=sale&operations=sale.sale.list&operations=sale.sale.get"
     assert client.get("/api/operations", HTTP_HOST=HOST).status_code in (401, 403)
 
@@ -46,10 +42,7 @@ def test_an_employee_reads_the_index_and_several_contracts_and_a_stranger_nothin
 
 
 @HUB_DB
-def test_an_employee_finds_an_operation_by_its_words_and_a_stranger_nothing(client, make_user, settings, tmp_path):
-    settings.OPERATIONS_CATALOG_DIR = tmp_path / "operations"
-    write_catalog(settings.OPERATIONS_CATALOG_DIR)
-    write_index(settings.OPERATIONS_CATALOG_DIR)
+def test_an_employee_finds_an_operation_by_its_words_and_a_stranger_nothing(client, make_user):
     find = "/api/operations/find?english=create new customer&spanish=crear cliente nuevo"
     assert client.get(find, HTTP_HOST=HOST).status_code in (401, 403)
 
@@ -59,16 +52,55 @@ def test_an_employee_finds_an_operation_by_its_words_and_a_stranger_nothing(clie
     assert client.get("/api/operations/find?english=customer", HTTP_HOST=HOST).status_code == 422
 
 
+DESCRIBE = "/api/operations/describe?app=sale&operations=sale.sale.list"
+
+
 @HUB_DB
-@pytest.mark.parametrize(
-    "path", ["/api/operations", "/api/operations/describe?app=sale", "/api/operations/find?english=sale&spanish=venta"]
-)
-def test_without_the_catalogue_the_answer_says_how_to_write_it(client, make_user, settings, tmp_path, path):
-    settings.OPERATIONS_CATALOG_DIR = tmp_path / "nowhere"
+def test_the_browser_keeps_the_contracts_of_a_release_and_only_asks_whether_they_changed(client, make_user, settings):
+    settings.APP_VERSION = "4da2a10"
     client.force_login(make_user("ana", host=A.key, role="hub_employee"))
-    response = client.get(path, HTTP_HOST=HOST)
-    assert (response.status_code, response.json()["error"]["code"]) == (503, "base.operations_catalog_missing")
-    assert "manage.py collect_operations" in response.json()["error"]["message"]
+    first = client.get(DESCRIBE, HTTP_HOST=HOST)
+    again = client.get(DESCRIBE, HTTP_HOST=HOST, HTTP_IF_NONE_MATCH=first["ETag"])
+
+    assert (first.status_code, first["ETag"], first["Cache-Control"]) == (200, '"4da2a10"', "private, no-cache")
+    assert "sale.sale.list" in first.json()["operations"]
+    assert (again.status_code, again.content, again["ETag"], again["Cache-Control"]) == (
+        304, b"", '"4da2a10"', "private, no-cache"
+    )
+
+    settings.APP_VERSION = "5eb3b21"
+    assert client.get(DESCRIBE, HTTP_HOST=HOST, HTTP_IF_NONE_MATCH=first["ETag"]).status_code == 200
+
+
+@HUB_DB
+def test_what_is_refused_is_never_kept(client, make_user, settings):
+    settings.APP_VERSION = "4da2a10"
+    stranger = client.get(DESCRIBE, HTTP_HOST=HOST, HTTP_IF_NONE_MATCH='"4da2a10"')
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+    missing = client.get("/api/operations/describe?app=nothing", HTTP_HOST=HOST, HTTP_IF_NONE_MATCH='"4da2a10"')
+
+    assert stranger.status_code in (401, 403)
+    assert missing.status_code == 404
+    assert not stranger.has_header("ETag") and not missing.has_header("ETag")
+
+
+@HUB_DB
+@pytest.mark.parametrize("path", ["/api/operations", "/api/operations/find?english=sale&spanish=venta"])
+def test_what_depends_on_the_business_or_the_role_is_never_kept_by_release(client, make_user, settings, path):
+    settings.APP_VERSION = "4da2a10"
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+    response = client.get(path, HTTP_HOST=HOST, HTTP_IF_NONE_MATCH='"4da2a10"')
+    assert response.status_code == 200
+    assert not response.has_header("ETag")
+
+
+@HUB_DB
+def test_a_local_run_without_a_release_keeps_nothing(client, make_user, settings):
+    settings.APP_VERSION = ""
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+    response = client.get(DESCRIBE, HTTP_HOST=HOST, HTTP_IF_NONE_MATCH='""')
+    assert response.status_code == 200
+    assert not response.has_header("ETag")
 
 
 @HUB_DB

@@ -3,7 +3,8 @@
 :func:`public_document` cuts the hub's own OpenAPI document (django-ninja's, of every route) down to what the apps a
 business has publish (``expose_api``): their routes, the bearer key that opens them (``erpk_live_…``, ``base.api_keys``)
 and only the schemas those routes use. The platform's own routes (keys, approvals, people…) are never in it. The whole
-document is built once per process: the routes are fixed from start-up.
+document is built once per process: the routes are fixed from start-up. :func:`routes` reads the same one for the
+catalogue of operations (``base.operations_catalog``).
 """
 
 import copy
@@ -22,6 +23,15 @@ def _whole() -> str:
     from config.api import api
 
     return json.dumps(api.get_openapi_schema())
+
+
+def routes() -> dict[str, dict[str, str]]:
+    """The method and path of every route, by the name of the operation it serves (its ``operationId``)."""
+    return {
+        route["operationId"]: {"method": method, "path": path}
+        for path, methods in json.loads(_whole())["paths"].items()
+        for method, route in methods.items()
+    }
 
 
 def _refs(node: object) -> set[str]:

@@ -7,8 +7,6 @@ from live.operations import Hidden, get, registry
 from pydantic import ValidationError
 
 from base import activation, approvals
-from base.operations_catalog import write_catalog
-from base.operations_search_index import write_index
 from base.permissions import VIEW_HOME
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 
@@ -18,19 +16,6 @@ pytestmark = HUB_DB
 
 EVERYTHING = frozenset(op.permission for op in registry.values() if op.permission)
 REFUND = {"english": "refund return money sale", "spanish": "devolver reembolsar dinero venta"}
-
-
-@pytest.fixture(scope="module")
-def folder(tmp_path_factory):
-    directory = tmp_path_factory.mktemp("catalogue") / "operations"
-    write_catalog(directory)
-    write_index(directory)
-    return directory
-
-
-@pytest.fixture(autouse=True)
-def written(folder, settings):
-    settings.OPERATIONS_CATALOG_DIR = folder
 
 
 def found(permissions=EVERYTHING, actor="ana", **data) -> dict:

@@ -3,7 +3,7 @@
 from live.context import OperationContext
 from live.operations import Hidden, operation, registry
 
-from base import approvals, operations_search, operations_told
+from base import approvals, operations_search, operations_search_index, operations_told
 from base.apps_on import active_apps
 from base.permissions import VIEW_HOME
 from base.schemas.operation_search import OperationFindIn, OperationFindOut
@@ -28,4 +28,5 @@ def operation_find(ctx: OperationContext, data: OperationFindIn) -> dict:
         op = registry[name]
         return op.app_label in on and (ctx.has(op.permission) or approvals.asks_a_manager(ctx, op))
 
-    return operations_search.find(operations_told.current(), data.english, data.spanish, usable)
+    index = operations_search_index.current()
+    return operations_search.find(operations_told.current(), index, data.english, data.spanish, usable)

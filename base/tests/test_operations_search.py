@@ -1,13 +1,10 @@
 """The search of operations by what a person asks: with the catalogue of this code, what it finds for real requests."""
 
-import json
-
 import pytest
-from live.errors import OperationError
+import snowballstemmer
 
-from base.operations_catalog import write_catalog
-from base.operations_search import CONTRACTS, FOUND, TASKS, find, stems
-from base.operations_search_index import write_index
+from base import operations_search, operations_search_index, operations_told
+from base.operations_search import CONTRACTS, FOUND, TASKS, stems
 from base.operations_told import MAX_CHARS, Catalog
 
 #: What a person asks, the words a model wrote for the tool from it, in English and in Spanish, and the operations of
@@ -137,11 +134,12 @@ REQUESTS = [
 
 
 @pytest.fixture(scope="module")
-def catalog(tmp_path_factory):
-    directory = tmp_path_factory.mktemp("catalogue")
-    write_catalog(directory)
-    write_index(directory)
-    return Catalog(directory)
+def catalog():
+    return operations_told.current()
+
+
+def find(catalog: Catalog, english: str, spanish: str, usable) -> dict:
+    return operations_search.find(catalog, operations_search_index.current(), english, spanish, usable)
 
 
 def anything(name: str) -> bool:
@@ -203,11 +201,33 @@ def test_the_contracts_fit_in_what_is_told_at_once_and_one_that_does_not_is_to_c
     whole = find(catalog, *words)
     assert sum(len(contract) for contract in map(str, whole["operations"].values())) <= MAX_CHARS
     first, *_ = whole["operations"]
-    monkeypatch.setattr("base.operations_told.MAX_CHARS", len(catalog._texts(first.split(".")[0])[first]))
+    monkeypatch.setattr("base.operations_told.MAX_CHARS", len(catalog._texts[first.split(".")[0]][first]))
     short = find(catalog, *words)
     assert list(short["operations"]) == [first]
     assert names(short)[0] == first
     assert set(names(short)) == set(names(whole))
+
+
+def test_a_word_said_again_is_cut_to_its_stem_only_the_first_time(monkeypatch):
+    cut = []
+    stemmer = snowballstemmer.stemmer
+
+    class Counted:
+        def __init__(self, language: str) -> None:
+            self.cutting = stemmer(language)
+
+        def stemWord(self, word: str) -> str:
+            cut.append(word)
+            return self.cutting.stemWord(word)
+
+        def stemWords(self, words: list[str]) -> list[str]:
+            return [self.stemWord(word) for word in words]
+
+    monkeypatch.setattr(snowballstemmer, "stemmer", Counted)
+    operations_search._stem.cache_clear()
+    assert stems("Refunds refunds, REFUNDS", "english") == ["refund"] * 3
+    assert stems("refunds sale", "english") == ["refund", "sale"]
+    assert cut == ["refunds", "sale"]
 
 
 def test_a_word_counts_by_its_stem_with_no_accents_nor_capitals():
@@ -215,20 +235,13 @@ def test_a_word_counts_by_its_stem_with_no_accents_nor_capitals():
     assert stems("refunds", "english") == ["refund"]
 
 
-def test_without_the_index_the_answer_says_how_to_write_it(tmp_path):
-    write_catalog(tmp_path)
-    with pytest.raises(OperationError, match=r"manage\.py collect_operations"):
-        find(Catalog(tmp_path), "refund", "devolver", anything)
-
-
-def test_a_contract_too_long_with_its_examples_is_told_without_them(tmp_path, monkeypatch):
-    def written(name: str) -> dict:
+def test_a_contract_too_long_with_its_examples_is_told_without_them(monkeypatch):
+    def said(name: str) -> dict:
         datum = {"type": "string", "examples": ["x" * 400]}
         sides = {"input": {"type": "object", "properties": {"name": datum}}, "output": {"type": "object"}}
         return {"name": name, "kind": "query", "permission": None, "description": "Reads.", "route": {}, **sides}
 
-    (tmp_path / "index.json").write_text('{"demo": {"item": {"reads": ["get", "list"], "writes": [], "without_route": []}}}')
-    (tmp_path / "demo.json").write_text(json.dumps({name: written(name) for name in ("demo.item.get", "demo.item.list")}))
+    demo = Catalog({"demo": {name: said(name) for name in ("demo.item.get", "demo.item.list")}})
     monkeypatch.setattr("base.operations_told.MAX_CHARS", 900)
-    told = Catalog(tmp_path).told(["demo.item.get", "demo.item.list"], contracts=2)["operations"]
+    told = demo.told(["demo.item.get", "demo.item.list"], contracts=2)["operations"]
     assert ["examples" in contract["input"]["properties"]["name"] for contract in told.values()] == [True, False]

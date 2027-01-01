@@ -1,13 +1,13 @@
 """What a model is told of the catalogue of operations (``base.operations_told``): the index and an app's contracts."""
 
 import json
-from pathlib import Path
+import threading
 
 import pytest
-from live.errors import NotFound, OperationError
+from live.errors import NotFound
+from live.operations import registry
 
-from base import operations_told
-from base.operations_catalog import write_catalog
+from base import api_docs, operations_catalog, operations_told
 from base.operations_told import MAX_CHARS, MAX_PURPOSE, Catalog
 
 ROUTE = {"method": "get", "path": "/api/x"}
@@ -21,28 +21,20 @@ def contract(name: str, *, kind: str = "query", route: dict | None = ROUTE, desc
     }
 
 
-def catalog_of(folder: Path, *contracts: dict) -> Catalog:
+def by_app(*contracts: dict) -> dict[str, dict[str, dict]]:
     apps: dict[str, dict] = {}
     for one in contracts:
         apps.setdefault(one["name"].split(".")[0], {})[one["name"]] = one
-    folder.mkdir()
-    for app, operations in apps.items():
-        (folder / f"{app}.json").write_text(json.dumps(operations))
-    entities: dict[str, dict] = {}
-    for one in contracts:
-        app, entity, action = one["name"].split(".")
-        actions = entities.setdefault(app, {}).setdefault(entity, {"reads": [], "writes": [], "without_route": []})
-        actions["reads" if one["kind"] == "query" else "writes"].append(action)
-        if one["route"] is None:
-            actions["without_route"].append(action)
-    (folder / "index.json").write_text(json.dumps(entities))
-    return Catalog(folder)
+    return apps
+
+
+def catalog_of(*contracts: dict) -> Catalog:
+    return Catalog(by_app(*contracts))
 
 
 @pytest.fixture
-def catalog(tmp_path) -> Catalog:
+def catalog() -> Catalog:
     return catalog_of(
-        tmp_path / "operations",
         contract("base.file.delete", kind="command"),
         contract("reservation.availability.day"),
         contract("reservation.reservation.cancel", kind="command"),
@@ -56,10 +48,8 @@ def catalog(tmp_path) -> Catalog:
 
 
 @pytest.fixture(scope="module")
-def ours(tmp_path_factory) -> Catalog:
-    folder = tmp_path_factory.mktemp("catalogue") / "operations"
-    write_catalog(folder)
-    return Catalog(folder)
+def ours() -> Catalog:
+    return operations_told.current()
 
 
 # ── The index ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -115,7 +105,7 @@ def test_a_contract_goes_without_its_name_permission_nor_automatic_titles(ours):
     assert told["input"]["properties"]["confirm_overlap"]["title"] == "Book even if it overlaps"
 
 
-def test_a_contract_has_only_what_json_schema_says(tmp_path):
+def test_a_contract_has_only_what_json_schema_says():
     one = contract("task.task.create")
     one["input"] = {
         "type": "object", "a_new_mark": True, "required": ["money"], "additionalProperties": False,
@@ -125,7 +115,7 @@ def test_a_contract_has_only_what_json_schema_says(tmp_path):
             "extra": {"type": "object", "default": {"money": 1}, "patternProperties": {"^refers$": {"colour": 1}}},
         },
     }
-    [told] = catalog_of(tmp_path / "operations", one).describe("task", [])["operations"].values()
+    [told] = catalog_of(one).describe("task", [])["operations"].values()
     assert told["input"] == {
         "type": "object", "required": ["money"], "additionalProperties": False,
         "properties": {
@@ -134,6 +124,18 @@ def test_a_contract_has_only_what_json_schema_says(tmp_path):
             "extra": {"type": "object", "default": {"money": 1}, "patternProperties": {"^refers$": {}}},
         },
     }
+
+
+def test_a_contract_is_told_the_same_whatever_order_the_code_says_its_keys_in():
+    one = contract("task.task.create")
+    one["input"] = {"type": "object", "properties": {"b": {"type": "string"}, "a": {"type": "integer", "description": "A."}}}
+    backwards = {key: value for key, value in reversed(one.items())}
+    backwards["input"] = {"properties": {"a": {"description": "A.", "type": "integer"}, "b": {"type": "string"}}, "type": "object"}
+    told, again = (json.dumps(catalog_of(said).describe("task", [])) for said in (one, backwards))
+    assert told == again
+    [contract_told] = json.loads(told)["operations"].values()
+    assert list(contract_told) == sorted(contract_told)
+    assert list(contract_told["input"]["properties"]) == ["a", "b"]
 
 
 #: A contract of one datum and its example, with the words of both.
@@ -146,8 +148,8 @@ def shown(name: str, *, description: str = "Books a table.", called: str = "Luc�
     return one
 
 
-def test_the_words_and_the_examples_of_a_contract_reach_the_model(tmp_path):
-    [told] = catalog_of(tmp_path / "operations", shown("task.task.create")).describe("task", [])["operations"].values()
+def test_the_words_and_the_examples_of_a_contract_reach_the_model():
+    [told] = catalog_of(shown("task.task.create")).describe("task", [])["operations"].values()
     assert told["description"] == "Books a table."
     assert told["input"]["examples"] == [{"guest": "Lucía"}]
     assert told["input"]["properties"]["guest"] == {
@@ -155,11 +157,9 @@ def test_the_words_and_the_examples_of_a_contract_reach_the_model(tmp_path):
     }
 
 
-def test_when_the_examples_do_not_fit_the_contracts_are_told_without_them(tmp_path):
+def test_when_the_examples_do_not_fit_the_contracts_are_told_without_them():
     long = "x" * (MAX_CHARS // 2)
-    catalog = catalog_of(
-        tmp_path / "operations", shown("task.task.create", called=long), shown("task.task.update", called=long)
-    )
+    catalog = catalog_of(shown("task.task.create", called=long), shown("task.task.update", called=long))
     told = catalog.describe("task", [])
     assert (names(told), told["notes"]) == (["task.task.create", "task.task.update"], [])
     for one in told["operations"].values():
@@ -170,10 +170,10 @@ def test_when_the_examples_do_not_fit_the_contracts_are_told_without_them(tmp_pa
     assert catalog.describe("task", ["create"])["operations"]["task.task.create"]["input"]["examples"]
 
 
-def test_a_datum_called_examples_is_told_when_the_examples_are_not(tmp_path):
+def test_a_datum_called_examples_is_told_when_the_examples_are_not():
     one = shown("task.task.create", called="x" * MAX_CHARS)
     one["input"]["properties"]["examples"] = {"type": "array", "description": "Its own.", "examples": [["a"]]}
-    [told] = catalog_of(tmp_path / "operations", one).describe("task", [])["operations"].values()
+    [told] = catalog_of(one).describe("task", [])["operations"].values()
     assert "examples" not in told["input"]
     assert told["input"]["properties"]["examples"] == {"type": "array", "description": "Its own."}
 
@@ -184,13 +184,13 @@ def test_no_contract_of_the_hub_carries_a_mark_of_the_assistant_of_the_server(ou
     assert '"description": "The professional\'s name (e.g. Ana)."' in told
 
 
-def test_a_datum_called_title_and_an_example_with_one_are_kept(tmp_path):
+def test_a_datum_called_title_and_an_example_with_one_are_kept():
     one = contract("task.task.create")
     one["input"] = {
         "title": "TaskIn", "type": "object",
         "properties": {"title": {"title": "Title", "type": "string"}, "extra": {"title": "Extra", "default": {"title": "x"}}},
     }
-    [told] = catalog_of(tmp_path / "operations", one).describe("task", [])["operations"].values()
+    [told] = catalog_of(one).describe("task", [])["operations"].values()
     assert told["input"] == {
         "type": "object", "properties": {"title": {"type": "string"}, "extra": {"default": {"title": "x"}}},
     }
@@ -234,10 +234,9 @@ def test_when_none_is_one_the_operations_of_the_app_come_to_choose_from(catalog)
 
 
 @pytest.mark.parametrize("said", [[], ["shop.item.list", "shop.item.read"]])
-def test_too_long_to_tell_at_once_is_the_list_to_choose_fewer_from(tmp_path, said):
+def test_too_long_to_tell_at_once_is_the_list_to_choose_fewer_from(said):
     half = "x" * (MAX_CHARS // 2)
     shop = catalog_of(
-        tmp_path / "operations",
         *(contract(name, description=half) for name in ("shop.item.list", "shop.item.read")),
     )
     told = shop.describe("shop", said)
@@ -247,17 +246,16 @@ def test_too_long_to_tell_at_once_is_the_list_to_choose_fewer_from(tmp_path, sai
     assert names(shop.describe("shop", ["read"])) == ["shop.item.read"]
 
 
-def test_one_operation_alone_is_always_told(tmp_path):
-    shop = catalog_of(tmp_path / "operations", contract("shop.item.list", description="x" * MAX_CHARS))
+def test_one_operation_alone_is_always_told():
+    shop = catalog_of(contract("shop.item.list", description="x" * MAX_CHARS))
     assert names(shop.describe("shop", ["shop.item.list"])) == ["shop.item.list"]
 
 
 # ── What the app's other operations are for ─────────────────────────────────────────────────────────────────────
 
 
-def test_beside_the_contracts_named_come_the_other_operations_of_the_app_with_what_each_is_for(tmp_path):
+def test_beside_the_contracts_named_come_the_other_operations_of_the_app_with_what_each_is_for():
     shop = catalog_of(
-        tmp_path / "operations",
         contract("shop.item.list", description="The items on sale.\n\nPaged, newest first."),
         contract("shop.item.read"),
         contract(
@@ -282,12 +280,8 @@ def test_beside_the_contracts_named_come_the_other_operations_of_the_app_with_wh
         ("word " * MAX_PURPOSE, ("word " * MAX_PURPOSE)[: MAX_PURPOSE - 1].rstrip() + "…"),
     ],
 )
-def test_what_an_operation_is_for_is_the_first_sentence_of_its_description_on_one_short_line(
-    tmp_path, description, purpose
-):
-    shop = catalog_of(
-        tmp_path / "operations", contract("shop.item.list"), contract("shop.item.cancel", description=description)
-    )
+def test_what_an_operation_is_for_is_the_first_sentence_of_its_description_on_one_short_line(description, purpose):
+    shop = catalog_of(contract("shop.item.list"), contract("shop.item.cancel", description=description))
     assert shop.describe("shop", ["list"])["choose_from"] == [f"shop.item.cancel — {purpose}"]
 
 
@@ -298,26 +292,58 @@ def test_an_app_that_is_not_in_the_catalogue_is_not_found(catalog, app):
     assert caught.value.code == "base.operations_app_missing"
 
 
-# ── The files ────────────────────────────────────────────────────────────────────────────────────────────────────
+# ── Once per process ─────────────────────────────────────────────────────────────────────────────────────────────
 
 
-def test_without_the_catalogue_both_say_which_command_writes_it(tmp_path):
-    missing = Catalog(tmp_path / "nowhere")
-    for ask in (lambda: missing.index({"base"}, helped=set()), lambda: missing.describe("base", [])):
-        with pytest.raises(OperationError, match="manage.py collect_operations") as caught:
-            ask()
-        assert (caught.value.code, caught.value.status) == ("base.operations_catalog_missing", 503)
+def built_as(monkeypatch, build) -> None:
+    """A process that has not worked the catalogue out yet, whose code is what ``build`` says; the process's own comes
+    back after the test."""
+    monkeypatch.setattr(operations_told, "_current", None)
+    monkeypatch.setattr(operations_catalog, "build_catalog", build)
 
 
-def test_the_files_are_read_once_per_process(catalog, settings):
-    settings.OPERATIONS_CATALOG_DIR = catalog.directory
+def test_the_catalogue_is_worked_out_from_the_code_the_first_time_and_kept_while_the_process_lives(monkeypatch):
+    built = []
+
+    def build() -> dict:
+        built.append(True)
+        return by_app(contract("shop.item.list"))
+
+    built_as(monkeypatch, build)
     first = operations_told.current()
-    told = first.describe("sale", [])
-    index = first.index({"sale"}, helped=set())
-    for file in catalog.directory.iterdir():
-        file.unlink()
     assert operations_told.current() is first
-    assert (first.describe("sale", []), first.index({"sale"}, helped=set())) == (told, index)
+    assert built == [True]
+    assert first.index({"shop"}, helped=set()) == "shop: item(list)"
+
+
+def test_whoever_asks_while_it_is_worked_out_waits_for_that_same_one(monkeypatch):
+    building, done = threading.Event(), threading.Event()
+    built, got = [], []
+
+    def build() -> dict:
+        built.append(True)
+        building.set()
+        done.wait(5)
+        return by_app(contract("shop.item.list"))
+
+    built_as(monkeypatch, build)
+    first = threading.Thread(target=lambda: got.append(operations_told.current()))
+    first.start()
+    assert building.wait(5)
+    second = threading.Thread(target=lambda: got.append(operations_told.current()))
+    second.start()
+    second.join(0.2)
+    assert second.is_alive()
+    done.set()
+    first.join(5)
+    second.join(5)
+    assert built == [True]
+    assert got[0] is got[1]
+
+
+def test_the_catalogue_of_the_process_has_every_operation_with_a_route_of_the_api(ours):
+    routed = {name for names in ours._apps.values() for name in names}
+    assert routed == {name for name in api_docs.routes() if name in registry}
 
 
 # ── Some operations, of any app ──────────────────────────────────────────────────────────────────────────────────

@@ -123,13 +123,6 @@ def test_it_may_ask_again_what_an_operation_of_the_step_takes_without_what_the_s
     assert "title" not in told["input"]["properties"]
 
 
-def test_without_the_catalogue_of_operations_the_step_stops_with_its_reason(gateway, worker, settings, tmp_path):
-    settings.OPERATIONS_CATALOG_DIR = tmp_path / "nowhere"
-    failed = ended(worker, manual([step()]))
-    assert failed.error_code == "flow.assistant_unavailable"
-    assert failed.log[-1]["error"]["technical"] == "base.operations_catalog_missing"
-
-
 def test_the_editor_offers_the_step_what_the_agent_may_run():
     actions = {action.name: action.assistant for action in run("flow.catalog.read", {"apps": ["task", "invoice"]}).actions}
     assert actions["task.task.create"] is True

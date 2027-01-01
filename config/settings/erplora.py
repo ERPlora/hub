@@ -38,8 +38,8 @@ HUB_BASE_DOMAIN = (
 # The businesses (slugs, comma-separated) that also have the assistant that works from the browser, beside the one of
 # the server; empty, none; `*`, all.
 ASSISTANT_BROWSER_HUBS = config("ASSISTANT_BROWSER_HUBS", default="", cast=Csv())
-# Of those, the ones where it learns the operations from the catalogue collect_operations writes instead of from the types
-# of the frontend; empty, none; `*`, all.
+# Of those, the ones where it learns the operations from the catalogue the server tells instead of from the types of the
+# frontend; empty, none; `*`, all.
 ASSISTANT_CATALOG_HUBS = config("ASSISTANT_CATALOG_HUBS", default="", cast=Csv())
 # Whether the chat of the assistant runs on the server; off, the chat is only the assistant that works from the browser.
 ASSISTANT_SERVER_CHAT_ENABLED = config("ASSISTANT_SERVER_CHAT_ENABLED", default=True, cast=bool)

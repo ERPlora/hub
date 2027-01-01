@@ -46,9 +46,9 @@ describe('the assistant of the browser by the catalogue', () => {
   });
 
   it('does not start without the index: the error of the server is the one of the turn', async () => {
-    const missing = new ApiError(503, 'base.operations_catalog_missing', 'run `manage.py collect_operations`');
-    call.mockRejectedValue(missing);
-    await expect(byCatalog().context(client)).rejects.toBe(missing);
+    const busy = new ApiError(503, 'base.hub_busy', 'The business is busy.');
+    call.mockRejectedValue(busy);
+    await expect(byCatalog().context(client)).rejects.toBe(busy);
   });
 
   it('describes with what the server tells of the operations named, or of the whole app', async () => {
