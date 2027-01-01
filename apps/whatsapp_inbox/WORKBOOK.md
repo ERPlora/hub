@@ -512,7 +512,7 @@ Pasos:
 4. Si ahora no hay agente que conteste, lo dice: «No hay agente para contestar solo», con el motivo (tu plan no lo incluye,
    las demos no tienen, lo has quitado de WhatsApp o ha gastado sus respuestas del mes) y el camino: **Ver planes** para el
    propietario en la web, o **Abrir el agente**. Sin agente, el interruptor encendido no hace nada: quien escribe no recibe
-   ninguna respuesta automática (F20).
+   ninguna respuesta automática.
 Entra: el plan y las respuestas del agente, que dice erplora.com, y si está asignado a WhatsApp (AGENT-F01).
 Sale: el ajuste guardado al momento. Un negocio que ya usaba la bandeja contestando a mano sigue a mano hasta que lo
 encienda; uno que tenía encendida una de las antiguas automatizaciones de respuesta sigue contestando solo, sin ellas.
@@ -580,7 +580,7 @@ Pantalla: WhatsApp: chat del cliente; Bandeja de entrada
 Pasos:
 1. Si no hay agente (el plan no lo incluye, es una demo o lo has quitado de WhatsApp), el cliente no recibe nada: su mensaje
    queda en la bandeja como cualquier otro, sin la marca, y cuenta entre los que esperan respuesta. Lo sabe el negocio,
-   que lo lee en **Ajustes** (F14).
+   que lo lee en **Ajustes**.
 2. Con agente, si ha gastado sus respuestas del mes, o falla o no llega a entregar su mensaje (también con la reserva ya
    hecha), el cliente recibe un texto fijo: «Perdona, ahora mismo no puedo contestarte. Alguien del equipo te escribirá por
    aquí en cuanto pueda.». Su conversación queda marcada «Necesita atención», que se ve junto a su nombre en la bandeja, y la campana la

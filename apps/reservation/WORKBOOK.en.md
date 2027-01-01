@@ -352,7 +352,7 @@ the tab with "Retry".
 Involved: RESERVATION-F01, RESERVATION-F02, SCHEDULE-F02
 
 ### RESERVATION-F06 Take a reservation by hand (phone or counter)
-<!-- from WORKBOOK.md sha256:1f306afa3862 -->
+<!-- from WORKBOOK.md sha256:b0d802766ce1 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations ("New reservation")
@@ -377,6 +377,9 @@ Steps:
    business asks for a phone in every reservation (it does out of the box) and neither the request nor the chosen
    card brings one, the assistant asks for it before showing the card; the same with the email when the business
    asks for it.
+7. By voice, for a time that cannot be booked (closed, with no slot, a blocked day, a full slot or the table already
+   reserved: the reasons of "If it fails"): the assistant says so before showing the card and proposes another time.
+   With the slot full it asks whether to book it anyway.
 In: customer (or name and phone), date, time, guests, table, duration, booked through, notes. The phone is
 saved in international format, as in Customers (`+34` and the digits together, without spaces), also the
 one typed with the card already chosen; one written with another country's prefix keeps its own. It is
@@ -432,7 +435,7 @@ table out of service (blocked, deactivated, deleted or in a deactivated zone), w
 Involved: TABLE-F25, RESERVATION-F19
 
 ### RESERVATION-F08 Change a reservation (day, time, guests, table)
-<!-- from WORKBOOK.md sha256:418be2213ee3 -->
+<!-- from WORKBOOK.md sha256:a80eb3d86976 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations (row → "Edit", or tap the row)
@@ -447,7 +450,9 @@ Steps:
 3. A seated, completed, cancelled or no-show reservation only changes its notes.
 4. By voice: "move Ana's reservation to table 7 on the terrace". Before changing it, the assistant's card
    says the reservation by its customer, its day and its time and the new table with its zone, as Tables
-   names it ("Change in Reservations: Ana García · 15 Oct 2026 · 21:00 · Table: 7 (Terrace)"), never by a code.
+   names it ("Change in Reservations: Ana García · 15 Oct 2026 · 21:00 · Table: 7 (Terrace)"), never by a code. A
+   change that does not pass the gate ("move it to 23:30", with the business closed) shows no card: the assistant says
+   the reason.
 In: the changed fields. The new phone is saved in international format, as on a new reservation; the
 same number written another way (with spaces or without the prefix) is not a change. Whoever does not see the
 customers' contact details (BASE-F119) does not see the phone nor the email and does not change them: saving keeps
@@ -608,7 +613,7 @@ If it fails: an entry that is no longer there: "That waitlist entry does not exi
 Involved: RESERVATION-F14
 
 ### RESERVATION-F16 Convert a waitlist entry into a reservation
-<!-- from WORKBOOK.md sha256:e7a0ef2f155d -->
+<!-- from WORKBOOK.md sha256:79bfd3658ddf -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Waitlist (row → "Convert")
@@ -618,7 +623,8 @@ Steps:
    and the entry becomes Converted.
 2. The conversion checks that the time has not passed, the blocked day, the business's opening hours and
    the slot with room: it is the staff who does it, often for right now (without notice, maximum days nor
-   guest limits). With the slot full, it warns "Book it anyway?" and offers "Convert anyway".
+   guest limits). With the slot full, it warns "Book it anyway?" and offers "Convert anyway". By voice, the assistant
+   says the reason before showing the card.
 3. A notice that floats and leaves on its own says so, without moving the table: "Ana García now has a
    reservation on Thursday, October 15 · 9:00 PM.".
 In: the entry.
@@ -806,7 +812,7 @@ for what the card showed: if the reservation changes its time before confirming,
 card shows. On behalf of the customer themselves (F18), the reservation said is looked up only among theirs.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:ddfdb43d2fa7 -->
+<!-- from WORKBOOK.md sha256:56923aceefb0 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -821,7 +827,9 @@ card shows. On behalf of the customer themselves (F18), the reservation said is 
 | The waitlist, in order of arrival, with search, filters and pages | view waitlist | F14–F16 | `reservation.waitlist.list` |
 | A waitlist entry, by its id or by its customer, with the words it is named with | view waitlist | F14–F16 | `reservation.waitlist.get` |
 | The rules (with the business's time zone) | view settings | F03, F04 | `reservation.settings.get` |
-| Whom a reservation is for before its card is shown: the card chosen or the one of the phone given alone; it refuses it when there is none | add reservations | F06 | `reservation.reservation.check` |
+| Whom a reservation is for before showing its card (the card chosen or the one of the phone given alone; it refuses when there is none) and whether the book takes it: opening hours, blocked days, a slot with room and the table | add reservations | F06 | `reservation.reservation.check` |
+| Whether the book takes a reservation's change, before showing its card | change reservations | F08 | `reservation.reservation.check_change` |
+| Whether a waitlist entry can be converted, before showing its card | change the waitlist | F16 | `reservation.waitlist.check_convert` |
 | The reservation being confirmed, seated, completed, marked as a no-show or deleted, said with words: what the assistant's card reads to name it and what it checks before showing it | change reservations or delete them | F07, F10–F12, F20 | `reservation.reservation.named` |
 | The reservation being changed or cancelled, the same; on behalf of the customer, only among theirs | change reservations | F08, F09, F18 | `reservation.reservation.find` |
 | The waitlist entry being marked, changed, converted or removed, the same | change the waitlist | F15, F16 | `reservation.waitlist.find` |

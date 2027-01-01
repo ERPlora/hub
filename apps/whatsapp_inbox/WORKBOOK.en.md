@@ -510,7 +510,7 @@ If it fails: the notice is retried; repeating it changes nothing.
 Involved: Customers
 
 ### WHATSAPP_INBOX-F14 Let the agent answer your customers
-<!-- from WORKBOOK.md sha256:a6140938552f -->
+<!-- from WORKBOOK.md sha256:285c629dfbca -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
@@ -589,7 +589,7 @@ If it fails: without a list from the last 24 hours, or if what was written does 
 Involved: APPOINTMENT-F02, RESERVATION-F05, WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F38
 
 ### WHATSAPP_INBOX-F20 When the agent cannot answer
-<!-- from WORKBOOK.md sha256:73792d8de75e -->
+<!-- from WORKBOOK.md sha256:df88139292f6 -->
 Status: done
 Actor: system
 Screen: WhatsApp: the customer's chat; Inbox

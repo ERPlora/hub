@@ -17,7 +17,6 @@ vi.mock('./pages/CustomerListPage.vue', () => ({ default: { name: 'CustomerListP
 vi.mock('./pages/CustomerDetailPage.vue', () => ({ default: { name: 'CustomerDetailPage' } }));
 vi.mock('./pages/GroupListPage.vue', () => ({ default: { name: 'GroupListPage' } }));
 vi.mock('./pages/TagListPage.vue', () => ({ default: { name: 'TagListPage' } }));
-vi.mock('./pages/FieldListPage.vue', () => ({ default: { name: 'FieldListPage' } }));
 vi.mock('./pages/CustomerSearchPreviewPage.vue', () => ({ default: { name: 'CustomerSearchPreviewPage' } }));
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -42,14 +41,13 @@ describe('customer routes.ts', () => {
       ['/customer/customers/:id', true],
       ['/customer/groups', true],
       ['/customer/tags', true],
-      ['/customer/fields', true],
       ['/customer/preview/customer-search', true],
     ]);
   });
 
   it('every menu entry of apps.py has its page', () => {
     const menu = [...APPS_PY.matchAll(/path="([^"]+)"/g)].map((m) => m[1]);
-    expect(menu).toEqual(['/customer/customers', '/customer/groups', '/customer/tags', '/customer/fields']);
+    expect(menu).toEqual(['/customer/customers', '/customer/groups', '/customer/tags']);
     for (const path of menu) expect(routes.some((r) => r.path === path), path).toBe(true);
   });
 
@@ -59,7 +57,6 @@ describe('customer routes.ts', () => {
     expect(await load(route('/customer/customers/:id'))).toEqual({ name: 'CustomerDetailPage' });
     expect(await load(route('/customer/groups'))).toEqual({ name: 'GroupListPage' });
     expect(await load(route('/customer/tags'))).toEqual({ name: 'TagListPage' });
-    expect(await load(route('/customer/fields'))).toEqual({ name: 'FieldListPage' });
     expect(await load(route('/customer/preview/customer-search'))).toEqual({ name: 'CustomerSearchPreviewPage' });
   });
 
@@ -78,7 +75,6 @@ describe('customer routes.ts', () => {
         '/customer/customers/:id',
         '/customer/groups',
         '/customer/tags',
-        '/customer/fields',
       ]);
     } finally {
       vi.unstubAllEnvs();
