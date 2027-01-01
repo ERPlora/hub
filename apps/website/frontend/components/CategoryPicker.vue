@@ -9,11 +9,11 @@ import { IonNote, IonSelect, IonSelectOption } from '@ionic/vue';
 import { ref, shallowRef, watch } from 'vue';
 
 import { useT } from '../composables/useT';
-import type { CatalogSource } from '../operations';
+import type { CategoriesIn } from '../../../../frontend/generated/operation-types/website';
 
 const props = withDefaults(
   defineProps<{
-    source: CatalogSource;
+    source: CategoriesIn['source'];
     modelValue: string[];
     disabled?: boolean;
   }>(),
@@ -29,7 +29,7 @@ const loading = ref(false);
 const failed = ref<ApiError | null>(null);
 let asked = 0;
 
-async function read(source: CatalogSource): Promise<void> {
+async function read(source: CategoriesIn['source']): Promise<void> {
   const mine = ++asked;
   loading.value = true;
   failed.value = null;

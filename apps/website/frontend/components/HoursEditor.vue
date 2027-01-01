@@ -10,7 +10,7 @@ import { IonButton, IonItem, IonLabel, IonNote, IonToggle } from '@ionic/vue';
 import { useT } from '../composables/useT';
 import { errorAt, errorUnder } from '../lib/draft';
 import { addInterval, MAX_INTERVALS, removeInterval, setOpen, setTime } from '../lib/hours';
-import type { Day, DayHours, Interval } from '../operations';
+import type { DayHours, Interval } from '../../../../frontend/generated/operation-types/website';
 
 const props = withDefaults(
   defineProps<{
@@ -35,10 +35,10 @@ function emitWeek(week: DayHours[]): void {
   if (!props.disabled) emit('update:modelValue', week);
 }
 
-const open = (day: Day, checked: boolean) => emitWeek(setOpen(props.modelValue, day, checked));
-const add = (day: Day) => emitWeek(addInterval(props.modelValue, day));
-const remove = (day: Day, index: number) => emitWeek(removeInterval(props.modelValue, day, index));
-const time = (day: Day, index: number, edge: keyof Interval, value: unknown) =>
+const open = (day: DayHours['day'], checked: boolean) => emitWeek(setOpen(props.modelValue, day, checked));
+const add = (day: DayHours['day']) => emitWeek(addInterval(props.modelValue, day));
+const remove = (day: DayHours['day'], index: number) => emitWeek(removeInterval(props.modelValue, day, index));
+const time = (day: DayHours['day'], index: number, edge: keyof Interval, value: unknown) =>
   emitWeek(setTime(props.modelValue, day, index, edge, String(value ?? '')));
 </script>
 

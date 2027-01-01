@@ -12,11 +12,11 @@ import { computed } from 'vue';
 
 import { useT } from '../composables/useT';
 import { CURATED, currentColours, PALETTE_IDS, withColour } from '../lib/palettes';
-import type { CustomColours, PaletteId } from '../operations';
+import type { CustomColours, Theme } from '../../../../frontend/generated/operation-types/website';
 
 const props = withDefaults(
   defineProps<{
-    modelValue: PaletteId;
+    modelValue: Theme['palette'];
     /** The owner's two colours over the palette's (`v-model:custom`); null = the palette's own. */
     custom?: CustomColours | null;
     disabled?: boolean;
@@ -25,7 +25,7 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  'update:modelValue': [value: PaletteId];
+  'update:modelValue': [value: Theme['palette']];
   'update:custom': [value: CustomColours | null];
 }>();
 
@@ -34,7 +34,7 @@ const t = useT();
 /** The two colours in the fields. */
 const shown = computed(() => currentColours({ palette: props.modelValue, custom: props.custom }));
 
-function swatch(id: PaletteId): Record<string, string> {
+function swatch(id: Theme['palette']): Record<string, string> {
   const palette = CURATED[id];
   return {
     '--wp-primary': palette.light.primary,
@@ -45,7 +45,7 @@ function swatch(id: PaletteId): Record<string, string> {
   };
 }
 
-function pick(id: PaletteId): void {
+function pick(id: Theme['palette']): void {
   if (props.disabled || id === props.modelValue) return;
   emit('update:modelValue', id);
   if (props.custom) emit('update:custom', null);

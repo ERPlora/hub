@@ -42,11 +42,11 @@ import WebsiteShare from '../components/WebsiteShare.vue';
 import { usePreviewReload } from '../composables/usePreviewReload';
 import { useRefusedSave } from '../composables/useRefusedSave';
 import { useT } from '../composables/useT';
-import { copyOf, errorUnder, sameDraft, toDraft, toSaveIn } from '../lib/draft';
+import { copyOf, type Draft, errorUnder, sameDraft, toDraft, toSaveIn } from '../lib/draft';
 import { defaultHours } from '../lib/hours';
 import { isColour, themeColours } from '../lib/palettes';
 import { makeUploader } from '../lib/upload';
-import type { CatalogSource, Content, SaveIn, ThemeMode } from '../operations';
+import type { CategoriesIn, Theme } from '../../../../frontend/generated/operation-types/website';
 
 /** Saved this long after the last change. */
 const AUTOSAVE_MS = 2000;
@@ -57,8 +57,8 @@ const SOCIALS = ['instagram', 'facebook', 'tiktok', 'x'] as const;
 const CONTACT_FIELDS = ['phone', 'whatsapp', 'email'] as const;
 /** What a link field starts with. (A literal `https://` in a template attribute trips vue-tsc's parser.) */
 const HTTPS = 'https://';
-const SOURCES: readonly CatalogSource[] = ['inventory', 'service'];
-const MODES: readonly ThemeMode[] = ['light', 'dark', 'auto'];
+const SOURCES: readonly CategoriesIn['source'][] = ['inventory', 'service'];
+const MODES: readonly Theme['mode'][] = ['light', 'dark', 'auto'];
 
 const t = useT();
 const session = useSession();
@@ -74,8 +74,8 @@ const uploadImage = useCommand('website.image.upload');
 const upload = makeUploader((input) => uploadImage.run(input));
 
 /** The form: a copy of the site's draft, edited here; `saved` is what the server holds of it. */
-const draft = ref<SaveIn | null>(null);
-const saved = ref<SaveIn | null>(null);
+const draft = ref<Draft | null>(null);
+const saved = ref<Draft | null>(null);
 const previewKey = usePreviewReload(saved);
 /** The sections unfolded in the form. Kept here: Vue sets the group's `value` again on every render, and a constant
  * there folded the section being typed in at each keystroke (the field lost the focus, the page jumped). */
@@ -106,7 +106,7 @@ const state = computed(() => {
 const reviewsChanged = computed(
   () => !!draft.value && !!saved.value && draft.value.content.reviews.place_ref.trim() !== saved.value.content.reviews.place_ref.trim(),
 );
-const colours = computed(() => themeColours((draft.value as SaveIn).theme));
+const colours = computed(() => themeColours((draft.value as Draft).theme));
 /** The catalog's sources this business has on (Inventory, Services). */
 const sources = computed(() => {
   const on = new Set((session.me.value?.apps ?? []).filter((app) => app.state === 'on').map((app) => app.label));
@@ -237,8 +237,8 @@ const text = (value: unknown): string => (value === null || value === undefined 
 const err = (path: string): string | undefined => errorUnder(fields.value, path);
 const invalid = (path: string) => ({ 'ion-invalid': !!err(path), 'ion-touched': !!err(path) });
 
-function section<K extends keyof Content>(name: K): Content[K] {
-  return (draft.value as SaveIn).content[name];
+function section<K extends keyof Draft['content']>(name: K): Draft['content'][K] {
+  return (draft.value as Draft).content[name];
 }
 
 function setShown(name: Optional, shown: boolean): void {
@@ -254,7 +254,7 @@ function setSource(value: unknown): void {
 
 function setMode(value: unknown): void {
   const mode = MODES.find((known) => known === value);
-  if (mode) (draft.value as SaveIn).theme.mode = mode;
+  if (mode) (draft.value as Draft).theme.mode = mode;
 }
 
 function setHoursShown(shown: boolean): void {
