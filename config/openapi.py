@@ -50,7 +50,7 @@ class _OwnerNamedModel:
 
 def _example_of_its_input(model) -> dict:
     """The first example of each schema a route takes its parameters from, all in one."""
-    schema = model.model_json_schema()
+    schema = _OwnerNamedModel(model).model_json_schema()
     shown: dict = {}
     for taken in schema.get("properties", {}).values():
         if "$ref" in taken:
