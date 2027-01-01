@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { click, ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { MANAGER, mountTip } from '../__tests__/mount-tip';
-import type { TipOut } from '../operations';
+import type { TipOut } from '../../../../frontend/generated/operation-types/tip';
 import TipVoidModal from './TipVoidModal.vue';
 
 const TIP = { id: 't1', sale_number: '20261125-0007', pool: false, amount: 250 } as TipOut;

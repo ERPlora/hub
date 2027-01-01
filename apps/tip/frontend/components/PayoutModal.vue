@@ -16,9 +16,9 @@ import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useAmountSave } from '../composables/useAmountSave';
 import { payoutInput } from '../lib/tipInput';
-import type { PayoutWay, PendingRowOut } from '../operations/pools';
+import type { PayoutOut, PendingRowOut } from '../../../../frontend/generated/operation-types/tip';
 
-const WAYS: readonly PayoutWay[] = ['cash', 'other'];
+const WAYS: readonly PayoutOut['way'][] = ['cash', 'other'];
 
 const props = defineProps<{ person: Pick<PendingRowOut, 'member_id' | 'member_name' | 'pending'> | null }>();
 
@@ -29,10 +29,10 @@ const locale = useLocale();
 const money = useBusinessMoney();
 const command = useAttemptedWrite('tip.payout.add', 'tip-payout', () => t('tip.payout.unknown'));
 
-const way = shallowRef<PayoutWay>('cash');
+const way = shallowRef<PayoutOut['way']>('cash');
 const wayChanged = useGroupChange('wayGroup');
 
-function choose(option: PayoutWay): void {
+function choose(option: PayoutOut['way']): void {
   way.value = option;
   wayChanged();
 }

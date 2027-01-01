@@ -6,8 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { flatten } from '../../../../base/frontend/__tests__/app-catalogues';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { ReportOut, ReportRowOut } from '../operations';
-import type { PendingRowOut } from '../operations/pools';
+import type { PendingRowOut, ReportOut, ReportRowOut } from '../../../../frontend/generated/operation-types/tip';
 import { dueCsv, dueFilename, lineName, reportCsv, reportFilename, shiftText } from './report';
 
 const t = (key: string): string =>

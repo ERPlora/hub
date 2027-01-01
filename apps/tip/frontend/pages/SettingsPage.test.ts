@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { click, errorFrame, flush, ionChecked, ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import { MANAGER, OWNER, mountTip } from '../__tests__/mount-tip';
-import type { SettingsOut } from '../operations';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/tip';
 import SettingsPage from './SettingsPage.vue';
 
 const OP = 'tip.settings.get';
@@ -16,8 +16,8 @@ const SETTINGS: SettingsOut = {
   allow_custom: true,
   preselected: 0,
   methods: [
-    { method_id: 'm-cash', method_name: 'Cash', method_type: 'cash', suggestions: [{ percent: 3 }, { percent: 5 }, { percent: 10 }] },
-    { method_id: 'm-card', method_name: 'Card', method_type: 'card', suggestions: [{ percent: 3 }, { percent: 5 }, { amount: 200 }] },
+    { method_id: 'm-cash', method_name: 'Cash', method_type: 'cash', suggestions: [{ percent: 3, amount: null }, { percent: 5, amount: null }, { percent: 10, amount: null }] },
+    { method_id: 'm-card', method_name: 'Card', method_type: 'card', suggestions: [{ percent: 3, amount: null }, { percent: 5, amount: null }, { percent: null, amount: 200 }] },
   ],
 };
 

@@ -22,7 +22,7 @@ import { useMoneyText } from '../../../sale/frontend/composables/useMoneyText';
 import { useBusinessMoney } from '../../../sale/frontend/lib/format';
 import type { SaleOut } from '../../../../frontend/generated/operation-types/sale';
 import { afterMethod, type Choice, opening, type Rechosen } from '../lib/choice';
-import type { SuggestedTip, SuggestionOut } from '../operations';
+import type { SuggestedTipOut, SuggestionOut } from '../../../../frontend/generated/operation-types/tip';
 
 const props = defineProps<StepProps>();
 const emit = defineEmits<{ 'update:added': [added: Added]; ready: [] }>();
@@ -109,7 +109,7 @@ function pick(next: Choice): void {
 }
 
 /** «5 % · 0,50 €», or the amount alone when it is one. */
-function nameOf(suggestion: SuggestedTip): string {
+function nameOf(suggestion: SuggestedTipOut): string {
   return suggestion.percent === null ? money(suggestion.amount) : `${percent(suggestion.percent)} · ${money(suggestion.amount)}`;
 }
 

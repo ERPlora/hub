@@ -16,8 +16,7 @@ import { useAddressDay } from '../../../../base/frontend/lib/address-choice';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useBusinessToday } from '../../../../base/frontend/lib/zone';
 import { hoursText } from '../lib/split';
-import type { PoolOut } from '../operations/pools';
-import type { PreviewLineOut, PreviewOut } from '../operations/split';
+import type { PoolOut, PreviewLineOut, PreviewOut } from '../../../../frontend/generated/operation-types/tip';
 import SplitDayBar from './SplitDayBar.vue';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 

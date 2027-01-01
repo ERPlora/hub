@@ -23,8 +23,7 @@ import PeriodSelect from '../components/PeriodSelect.vue';
 import TipFigures from '../components/TipFigures.vue';
 import { usePeriod } from '../composables/usePeriod';
 import { dueCsv, dueFilename, lineName, REPORT_VIEWS, type ReportView, reportCsv, reportFilename, shiftText } from '../lib/report';
-import type { ReportBy, ReportIn, ReportRowOut } from '../operations';
-import type { PendingRowOut } from '../operations/pools';
+import type { PendingRowOut, ReportIn, ReportOut, ReportRowOut } from '../../../../frontend/generated/operation-types/tip';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 type Line = ReportRowOut & { key: string };
@@ -41,7 +40,7 @@ const zone = useBusinessZone();
 const { period, bounds, today, pick } = usePeriod();
 const view = useAddressChoice('by', REPORT_VIEWS);
 /** The report's own view: «To pay» keeps the last one, which it comes back to. */
-const by = shallowRef<ReportBy>(view.value === 'due' ? 'person' : view.value);
+const by = shallowRef<ReportOut['by']>(view.value === 'due' ? 'person' : view.value);
 watch(view, (next) => {
   if (next !== 'due') by.value = next;
 });
@@ -60,7 +59,7 @@ const tableError = computed(() => (readFailed(onScreen.value.status.value, onScr
     : undefined));
 
 /** The view of the report on screen, which may lag behind the one just picked until the server answers. */
-const shown = computed<ReportBy>(() => data.value?.by ?? by.value);
+const shown = computed<ReportOut['by']>(() => data.value?.by ?? by.value);
 const noShifts = computed(() => data.value?.by === 'shift' && !data.value.shifts_available);
 const lines = computed<Line[]>(() => (data.value?.rows ?? []).map((row) => ({ ...row, key: row.shift_id ?? row.member_id ?? 'nobody' })));
 

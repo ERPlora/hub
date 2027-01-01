@@ -9,23 +9,23 @@ from apps.tip import schemas
 from apps.tip.schemas import pools, split
 from base.tests.typed_operations import ts_fields
 
-TYPES = Path(__file__).resolve().parents[1] / "frontend"
+TYPES = Path(__file__).resolve().parents[3] / "frontend" / "generated" / "operation-types"
 
 
 @pytest.mark.parametrize(
     ("schema", "where"),
     [
-        (schemas.MineOut, "operations.ts"),
-        (split.DeclarationIn, "operations/split.ts"),
-        (split.DeclarationOut, "operations/split.ts"),
-        (pools.PendingIn, "operations/pools.ts"),
-        (pools.PendingRowOut, "operations/pools.ts"),
-        (pools.PendingOut, "operations/pools.ts"),
-        (pools.PoolDayIn, "operations/pools.ts"),
-        (pools.PoolShareOut, "operations/pools.ts"),
-        (pools.PoolOut, "operations/pools.ts"),
-        (pools.PayoutIn, "operations/pools.ts"),
-        (pools.PayoutOut, "operations/pools.ts"),
+        (schemas.MineOut, "tip.ts"),
+        (split.DeclarationIn, "tip.ts"),
+        (split.DeclarationOut, "tip.ts"),
+        (pools.PendingIn, "tip.ts"),
+        (pools.PendingRowOut, "tip.ts"),
+        (pools.PendingOut, "tip.ts"),
+        (pools.PoolDayIn, "tip.ts"),
+        (pools.PoolShareOut, "tip.ts"),
+        (pools.PoolOut, "tip.ts"),
+        (pools.PayoutIn, "tip.ts"),
+        (pools.PayoutOut, "tip.ts"),
     ],
     ids=lambda value: getattr(value, "__name__", value),
 )

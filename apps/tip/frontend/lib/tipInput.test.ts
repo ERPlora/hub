@@ -2,7 +2,7 @@
 // takes travels; an amount that cannot be read stays on screen, said under its field.
 import { describe, expect, it } from 'vitest';
 
-import type { TipOut } from '../operations';
+import type { TipOut } from '../../../../frontend/generated/operation-types/tip';
 import { adjustInput, declareInput, payoutInput, recordInput } from './tipInput';
 
 const EURO = { currency: 'EUR', decimals: 2 };

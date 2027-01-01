@@ -8,7 +8,7 @@ import pytest
 from apps.tip.schemas import split
 from base.tests.typed_operations import ts_fields
 
-SPLIT_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations" / "split.ts"
+SPLIT_TS = Path(__file__).resolve().parents[3] / "frontend" / "generated" / "operation-types" / "tip.ts"
 
 
 @pytest.mark.parametrize(
