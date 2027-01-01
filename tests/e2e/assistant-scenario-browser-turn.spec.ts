@@ -19,6 +19,7 @@ test('the scenario examination reads a turn of the browser’s assistant by oper
   await login(page, A, '/');
   await scripted(page, [
     [['hub_read', { operation: 'demo.item.list', input: { search: name } }]],
+    // Without its name nobody is asked: the server says so before the card.
     [['hub_write', { operation: 'demo.item.create', input: {}, summary: `Create ${name}` }]],
     [['hub_write', { operation: 'demo.item.create!', input: { name }, summary: `Create ${name}` }]],
   ]);
@@ -43,7 +44,7 @@ test('the scenario examination reads a turn of the browser’s assistant by oper
     ['demo.item.create', 'command', 'error'],
     ['demo.item.create', 'command', 'ok'],
   ]);
-  expect(turn.cards.map((shown) => shown.arguments)).toEqual([{}, { name }]);
+  expect(turn.cards.map((shown) => shown.arguments)).toEqual([{ name }]);
   expect(wireOf(bodies, sent)).toEqual({ rounds: 4, describes: 0, apiErrors: { invalid_payload: 1 } });
   const { data } = await api<{ rows: unknown[] }>(context, A, 'GET', `/demo/items?search=${encodeURIComponent(name)}`);
   expect(data.rows).toHaveLength(1);
