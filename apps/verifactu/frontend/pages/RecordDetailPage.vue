@@ -275,7 +275,7 @@ async function correctIt(): Promise<void> {
             :class="{ 'verifactu-record__hash': record.previous_fingerprint }"
             data-testid="verifactu-record-previous"
           >
-            {{ record.previous_fingerprint ? `${record.previous_fingerprint} (${record.previous_number})` : $t('verifactu.detail.firstOfChain') }}
+            <TextWithCodes :text="record.previous_fingerprint ? `${record.previous_fingerprint} (${record.previous_number})` : $t('verifactu.detail.firstOfChain')" />
           </dd>
           <template v-if="record.correction">
             <dt>{{ $t('verifactu.detail.correction') }}</dt>

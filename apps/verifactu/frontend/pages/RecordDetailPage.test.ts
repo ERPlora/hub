@@ -215,6 +215,13 @@ describe('RecordDetailPage', () => {
     expect(event.text()).toContain('Registration record #2 sealed for invoice TICKET-2026-000002.');
   });
 
+  it('the number of the previous record goes whole to the next line, though its fingerprint breaks anywhere', async () => {
+    const s = await setup();
+    const previous = s.find('verifactu-record-previous');
+    expect(previous.findAll('.ep-text-whole').map((part) => part.text())).toEqual(['(TICKET-2026-000001)']);
+    expect(previous.text()).toBe(`${'B'.repeat(64)} (TICKET-2026-000001)`);
+  });
+
   it('in the installed app, «Verify at the AEAT» opens the AEAT’s page in the system browser', async () => {
     const invoke = insideTheInstalledApp();
     const s = await setup();
