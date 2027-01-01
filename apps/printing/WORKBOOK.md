@@ -1079,7 +1079,7 @@ Si falla:
 - si después la impresora no aparece en la WiFi del negocio, «La impresora no ha aparecido en la WiFi del negocio.» y
   «Revisa la clave y que la red no sea solo WPA3, y vuelve a pulsar «Configurar». Puede que la impresora ya no emita
   su red: si la tableta no la encuentra, repite los pasos del botón.»; es el mismo aviso si la orden de reiniciarla no
-  le llega, porque la app no espera respuesta a esa orden: la impresora sigue emitiendo su red y volver a pulsar
+  le llega, porque la app no exige respuesta a esa orden: la impresora sigue emitiendo su red y volver a pulsar
   «Configurar» lo repite todo;
 - sin permiso para la red local o con la app sin vincular al negocio, los mismos avisos que en «Buscar impresoras»;
 - cualquier otro fallo de la app, también si la tableta llega a la red de la impresora pero no puede pasarle la WiFi,

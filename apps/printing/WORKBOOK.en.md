@@ -1032,7 +1032,7 @@ Involved: PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F10, 
 SALE-F21, SALE-F29
 
 ### PRINTING-F27 Set up a WiFi printer straight out of the box
-<!-- from WORKBOOK.md sha256:896b520b2b79 -->
+<!-- from WORKBOOK.md sha256:1570257c59b9 -->
 Status: partial — the ERPlora app for Android, since version 1.1.42, and the "Set up my network printer" window do
 every step, the manual way with "Enter my printer's details" and "Fill in from a photo" too. Tried with the printer on
 a tablet with Android 17 and app 1.1.44: the automatic way with the printer giving out its factory network, as the
@@ -1105,8 +1105,8 @@ If it fails:
 - if the printer then does not show up on the business's WiFi, "The printer did not show up on the business's WiFi."
   and "Check the password and that the network is not WPA3 only, and tap “Set up” again. The printer may no longer
   give out its network: if the tablet does not find it, repeat the button steps."; it is the same notice if the order to
-  restart it does not reach it, because the app waits for no answer to that order: the printer keeps giving out its
-  network and tapping "Set up" again repeats it all;
+  restart it does not reach it, because the app does not need an answer to that order: the printer keeps giving
+  out its network and tapping "Set up" again repeats it all;
 - without permission for the local network or with the app not linked to the business, the same notices as in "Search
   printers";
 - any other failure of the app, also if the tablet reaches the printer's network but cannot give it the WiFi, "This
