@@ -82,6 +82,11 @@ def _save_item(item: PriceItem) -> None:
     },
 )
 def add_price_item(ctx: OperationContext, data: PriceItemIn) -> dict:
+    """Adds the price a price list charges for a product or a service, in cents, from a minimum quantity on (1 by
+    default).
+
+    The same article again with a higher minimum quantity gives a volume price. The list is named by its id, code or
+    name; the article by its id, name or SKU."""
     price_list = find_list(data.price_list_id, data.price_list, lock=True)
     if not price_list.is_active:
         raise Conflict(str(LIST_NOT_FOR_PRICES), code="pricing.price_list_unavailable")
@@ -146,6 +151,8 @@ def _locked_item(item_id: UUID) -> PriceItem:
     },
 )
 def update_price_item(ctx: OperationContext, data: PriceItemPatchIn) -> dict:
+    """Changes one price of a price list, named by its id: its price in cents or its from quantity; only the fields sent
+    change."""
     item = _locked_item(data.id)
     if not item.price_list.is_active:
         # As adding one: the prices of a deactivated list stay as they were (they can still be removed).
@@ -194,6 +201,12 @@ def update_price_item(ctx: OperationContext, data: PriceItemPatchIn) -> dict:
     },
 )
 def remove_price_item(ctx: OperationContext, data: PriceItemRefIn) -> dict:
+    """Removes one price from a price list and answers what the article costs on that list afterwards (from the list or,
+    failing that, the catalog's).
+
+    The price is named by its id, or by the list (code or name), the product (SKU or name) or the service (name) and its
+    from quantity (1 if not given). The answer is read after removing it: price_now in cents, from the list
+    price_now_list or, when that is null, the catalog's (price_now null: not known)."""
     item = _locked_item(find_item(data).pk)
     item_id, list_id = item.id, item.price_list_id
     item.delete()

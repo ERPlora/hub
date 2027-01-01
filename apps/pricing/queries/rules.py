@@ -40,6 +40,11 @@ from base.text_search import contains_text
     },
 )
 def list_rules(ctx: OperationContext, params: RuleListIn) -> dict:
+    """Lists the automatic discount rules, the active ones by default: type and value, what each applies to, customer
+    group, minimum quantity, dates and priority.
+
+    A rule is the discount a product, a service or a category gets by itself on every sale, without anyone applying it.
+    Searches by code or name; filters by type, scope, customer group and status."""
     rows = _status(_rules(), params.status)
     if params.search:
         rows = rows.filter(contains_text(params.search, "code", "name"))
@@ -80,4 +85,6 @@ def list_rules(ctx: OperationContext, params: RuleListIn) -> dict:
     },
 )
 def get_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
+    """One automatic discount rule, active or not, by its id, its code or its name: its type and value, what it applies
+    to and its conditions."""
     return rule_row(find_rule(data.id, data.rule), platform.business_currency(ctx.scope))

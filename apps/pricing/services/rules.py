@@ -125,6 +125,11 @@ def _save_rule(rule: DiscountRule) -> None:
     },
 )
 def create_rule(ctx: OperationContext, data: RuleIn) -> dict:
+    """Creates an automatic discount rule for sale lines: its type and value (percent, amount per unit, buy X get Y or
+    tiers by quantity), scope and conditions.
+
+    The conditions are optional: a customer group, a minimum quantity, a first and last day and a priority. A line
+    gets only the rule that takes the most off it."""
     values = data.model_dump()
     _refuse(rule_problems(values))
     actor = _actor(ctx)
@@ -201,6 +206,10 @@ _COMPARED = (
     },
 )
 def update_rule(ctx: OperationContext, data: RulePatchIn) -> dict:  # noqa: C901
+    """Changes a discount rule named by its id, code or name: only the fields sent; a new type needs its value and a new
+    scope what it applies to.
+
+    null takes the customer group, the minimum quantity or a day off."""
     rule = find_rule(data.id, data.rule, lock=True)
     sent = data.model_fields_set - {"id", "rule"}
     before = {name: getattr(rule, name) for name in _COMPARED}
@@ -276,6 +285,8 @@ def _switch_rule(ctx: OperationContext, data: RuleRefIn, active: bool) -> dict:
     },
 )
 def deactivate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
+    """Deactivates a discount rule, named by its id, code or name, so it takes nothing off new sales; it can be activated
+    again and past sales do not change."""
     return _switch_rule(ctx, data, active=False)
 
 
@@ -305,6 +316,7 @@ def deactivate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
     },
 )
 def activate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
+    """Brings a deactivated discount rule back, named by its id, code or name, so it applies to new sales again."""
     return _switch_rule(ctx, data, active=True)
 
 
@@ -336,6 +348,10 @@ def activate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
     },
 )
 def delete_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
+    """Deletes a discount rule for good, named by its id, code or name; its code is free again and sales already made do
+    not change.
+
+    To stop it for a while and keep it, it is deactivated instead."""
     rule = find_rule(data.id, data.rule, lock=True)
     deleted = {"id": rule.id, "code": rule.code}
     rule.delete()

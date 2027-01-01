@@ -174,10 +174,14 @@ class DeletedOut(Schema):
 class _ArticleFields(In):
     """A product (by id, SKU or name) or a service (by id or name): exactly one."""
 
-    service_id: UUID | None = Field(None, description=D_SERVICE_ID, json_schema_extra=A_SERVICE)
-    service: Said | None = Field(None, description=D_SERVICE)
-    product_id: UUID | None = Field(None, description=D_PRODUCT_ID, json_schema_extra=A_PRODUCT)
-    product: Said | None = Field(None, validate_default=True, description=D_PRODUCT)
+    service_id: UUID | None = Field(
+        None, description=D_SERVICE_ID, json_schema_extra=A_SERVICE, examples=["01957a30-2d3e-7f43-b5c6-d7e8f90a1b2c"]
+    )
+    service: Said | None = Field(None, description=D_SERVICE, examples=["Haircut and blow-dry"])
+    product_id: UUID | None = Field(
+        None, description=D_PRODUCT_ID, json_schema_extra=A_PRODUCT, examples=["01957a2f-9c1d-7e32-a4b5-c6d7e8f90a1b"]
+    )
+    product: Said | None = Field(None, validate_default=True, description=D_PRODUCT, examples=["Espresso"])
 
     @field_validator("product")
     @classmethod

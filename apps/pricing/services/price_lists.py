@@ -121,7 +121,11 @@ def _default_changed(ctx: OperationContext, price_list: PriceList, previous: Pri
     },
 )
 def create_price_list(ctx: OperationContext, data: PriceListIn) -> dict:
-    """Without a currency, the list is in the business's (its country's); the general one, only in that one."""
+    """Creates an empty price list: code and name and, optionally, currency, tax basis, customer group, first and last
+    day and whether it is the general list.
+
+    Its prices are added afterwards, one by one. Without a currency, the list is in the business's (its country's);
+    the general one, only in that one."""
     business = platform.business_currency(ctx.scope)
     currency = data.currency or business
     if data.is_default and currency != business:
@@ -179,6 +183,10 @@ def create_price_list(ctx: OperationContext, data: PriceListIn) -> dict:
     },
 )
 def update_price_list(ctx: OperationContext, data: PriceListPatchIn) -> dict:
+    """Changes a price list named by its id, code or name: only the fields sent (code, name, currency, tax basis,
+    customer group, first and last day).
+
+    null takes the customer group, the tax basis or a day off. The general list cannot get a customer group."""
     price_list = find_list(data.id, data.price_list, lock=True)
     sent = data.model_fields_set
     changes: dict[str, Any] = {
@@ -240,6 +248,10 @@ def update_price_list(ctx: OperationContext, data: PriceListPatchIn) -> dict:
     },
 )
 def set_default_price_list(ctx: OperationContext, data: PriceListDefaultIn) -> dict:
+    """Makes a price list the general one, for every customer, and the previous general list stops being so; with
+    is_default false it takes the mark off.
+
+    Only an active list without a customer group can be the general one."""
     price_list = find_list(data.id, data.price_list, lock=True)
     if price_list.is_default == data.is_default:
         return list_row(price_list)
@@ -307,6 +319,8 @@ def _switch_list(ctx: OperationContext, data: PriceListRefIn, active: bool) -> d
     },
 )
 def deactivate_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
+    """Deactivates a price list, named by its id, code or name, so it no longer prices new sales; its prices are kept and
+    it can be activated again. The general list cannot."""
     return _switch_list(ctx, data, active=False)
 
 
@@ -336,6 +350,7 @@ def deactivate_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
     },
 )
 def activate_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
+    """Brings a deactivated price list back, named by its id, code or name, so it prices new sales again."""
     return _switch_list(ctx, data, active=True)
 
 
@@ -367,7 +382,10 @@ def activate_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
     },
 )
 def delete_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
-    """Its prices go with it (the database's cascade); no other app points at a list: a sale keeps its own price."""
+    """Deletes a price list for good, with all its prices; its code is free again and sales already made keep their own
+    price. The general list cannot be deleted.
+
+    To stop applying a list and keep it, it is deactivated instead."""
     price_list = find_list(data.id, data.price_list, lock=True)
     if price_list.is_default:
         raise Conflict(str(LIST_DEFAULT_KEPT), code="pricing.price_list_is_default")
