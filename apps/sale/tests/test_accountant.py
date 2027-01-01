@@ -1,5 +1,6 @@
 """The accountancy firm (``hub_accountant``, «Gestoría») in Sales: it reads everyone's sales, how they were paid and
-the whole business's figures; it never opens a check, charges nor changes the till's settings.
+the whole business's figures; it never opens a check, charges, voids, refunds nor changes the till's settings, and
+nobody approves it any of that: «What it allows» says «No», and trying it gets the refusal of always.
 
 Over HTTP, as the screens, the assistant and the API ask, with two employees who charge and the firm that reads.
 """
@@ -9,6 +10,7 @@ from django.test import Client
 
 from apps.sale.queries.ownership import SALES
 from apps.sale.tests.conftest import HUB_DB, ctx_for
+from apps.sale.tests.test_approvals import refund_body
 from apps.sale.tests.test_queries_ownership import coffee, get, listed, post, sales
 
 __all__ = ["coffee", "sales"]
@@ -66,3 +68,24 @@ def test_it_neither_sells_charges_nor_changes_the_settings(gema, coffee, path, b
 
     assert response.status_code == 403, response.content
     assert response.json()["error"]["code"] == REFUSED
+
+
+def test_what_it_allows_leaves_nothing_to_a_managers_approval(gema, sales):
+    response = get(gema[1], "/roles/detail", role="hub_accountant")
+
+    assert response.status_code == 200, response.content
+    states = {line["permission"]: line["state"] for app in response.json()["apps"] for line in app["permissions"]}
+    assert (states["sale.void_sale"], states["sale.refund_sale"]) == ("off", "off")
+    assert "approval" not in states.values()
+
+
+@pytest.mark.parametrize("action", ["void", "refund"])
+def test_it_neither_voids_nor_refunds_and_is_not_asked_for_an_approval(gema, sales, action):
+    sale = sales["ana"]
+    body = {"sale_id": sale["id"], "reason": "Wrong table"} if action == "void" else refund_body(sale, 100)
+
+    response = post(gema[1], f"/sale/sales/{action}", body)
+
+    assert response.status_code == 403, response.content
+    assert response.json()["error"]["code"] == REFUSED
+    assert "approval" not in response.json()["error"]

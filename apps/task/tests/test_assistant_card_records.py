@@ -11,7 +11,7 @@ from live.context import OperationContext, Scope
 from live.operations import get
 
 from apps.task.tests.conftest import HUB_DB, A, ctx_for, make_member, make_project, make_task
-from base import assistant
+from base import cards
 from base.tenancy.context import use_hub
 from base.tenancy.tests import hubs
 from base.tests.test_assistant_card_values_references import AN_ID
@@ -45,7 +45,7 @@ ON_A_PERSON = [
 
 
 def fields_of(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx or ctx_for())
+    card = cards.card(get(write), arguments, language, ctx or ctx_for())
     return {field["name"]: field for field in card["fields"]}
 
 
@@ -198,7 +198,7 @@ def test_a_record_deleted_meanwhile_is_left_out():
 def test_nobody_behind_the_request_reads_no_record():
     """An automation's card (no person at hand) names no record: nothing is read for anybody."""
     task = make_task("Clean the store room")
-    card = assistant.cards.card(get("task.task.update"), {"id": str(task.id), "title": "Tidy"}, "en")
+    card = cards.card(get("task.task.update"), {"id": str(task.id), "title": "Tidy"}, "en")
     assert {field["name"]: field["value"] for field in card["fields"]} == {"title": "Tidy"}
 
 

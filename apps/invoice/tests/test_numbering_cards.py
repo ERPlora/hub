@@ -14,7 +14,7 @@ from live.operations import get, registry
 
 from apps.invoice.models import InvoiceSeries
 from apps.invoice.tests.conftest import HUB_DB, ctx_for, run
-from base import assistant
+from base import cards
 
 pytestmark = HUB_DB
 
@@ -26,7 +26,7 @@ EVENTS = {"code": "eventos", "name": "Eventos", "invoice_type": "F1", "year": 20
 def said(name: str, arguments: dict, ctx=None) -> dict:
     """What the card of ``name`` says of the prefix and of the format, by the datum."""
     ctx = ctx or dataclasses.replace(ctx_for(), language="es")
-    card = assistant.cards.card(get(name), arguments, ctx.language, ctx)
+    card = cards.card(get(name), arguments, ctx.language, ctx)
     return {field["name"]: field["value"] for field in card["fields"] if field["name"] in ("prefix", "format")}
 
 
@@ -49,7 +49,7 @@ def test_without_a_prefix_a_new_series_says_its_code():
     assert said(CREATE, {**EVENTS, "format": SHORT}) == {"format": "EVENTOS-2027-0001"}
     assert said(CREATE, {**EVENTS, "prefix": "", "format": ""}) == {"prefix": "EVENTOS", "format": "EVENTOS-2027-000001"}
     # Painted as a text, not as a datum left empty.
-    card = assistant.cards.card(get(CREATE), {**EVENTS, "prefix": "", "format": ""}, "es", ctx_for())
+    card = cards.card(get(CREATE), {**EVENTS, "prefix": "", "format": ""}, "es", ctx_for())
     assert {field["kind"] for field in card["fields"] if field["name"] in ("prefix", "format")} == {"text"}
 
 

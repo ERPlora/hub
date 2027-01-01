@@ -1,4 +1,4 @@
-"""How the assistant's card names the records a write of Tasks takes (base/assistant/cards.py ``REFERS``): by these
+"""How the assistant's card names the records a write of Tasks takes (base/cards/__init__.py ``REFERS``): by these
 reads, run as whoever asks, never by an id. A task goes by its title (what the person says of it: «complete the task
 clean the store room»), a project by its name, as the screens' «Delete» dialog says it, and a person of the team by
 their full name, as Staff names them; under the word its list calls one («Task», «Project»).

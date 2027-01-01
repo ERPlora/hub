@@ -1,4 +1,4 @@
-"""What each write of Files would refuse, read before the assistant's card (``check``, ``base.assistant.cards``): the
+"""What each write of Files would refuse, read before the assistant's card (``check``, ``base.cards``): the
 same refusal as the write's own, with nothing written."""
 
 import posixpath

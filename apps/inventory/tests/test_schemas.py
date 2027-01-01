@@ -18,7 +18,7 @@ from apps.inventory.schemas.product_categories import ProductCategoryIn, Product
 from apps.inventory.schemas.products import (
     ProductIn,
     ProductListIn,
-    ProductOut,
+    ProductListRow,
     ProductPage,
     ProductPatchIn,
     ForSaleListIn,
@@ -61,7 +61,7 @@ def test_page_defaults_and_bounds():
 
 
 def test_product_page_is_the_generic_page_of_products():
-    assert ProductPage is Page[ProductOut]
+    assert ProductPage is Page[ProductListRow]
     assert list(ProductPage.model_fields) == ["rows", "total", "limit", "offset"]
 
 

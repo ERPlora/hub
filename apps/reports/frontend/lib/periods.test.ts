@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { customPeriodError, PERIOD_KEYS, periodText } from './periods';
+import { customPeriodError, PERIOD_KEYS, periodText, samePeriod } from './periods';
 
 describe('report periods', () => {
   it('offers every period of the server, including all time and custom dates', () => {
@@ -26,5 +26,14 @@ describe('periodText', () => {
     expect(periodText({ period: '', period_from: null, period_to: null }, t, 'es')).toBe('Todo');
     expect(periodText({ period: 'custom', period_from: '2026-12-05', period_to: '2026-12-05' }, t, 'es')).toBe('5 dic 2026');
     expect(periodText({ period: 'custom', period_from: '2026-12-01', period_to: '2026-12-05' }, t, 'es')).toBe('1–5 dic 2026');
+  });
+
+  it('tells a period apart by its key and by each of its days', () => {
+    const december = { period: 'custom', period_from: '2026-12-01', period_to: '2026-12-31' } as const;
+    expect(samePeriod(december, { ...december })).toBe(true);
+    expect(samePeriod(december, { ...december, period_to: '2026-12-15' })).toBe(false);
+    expect(samePeriod(december, { ...december, period_from: '2026-12-02' })).toBe(false);
+    expect(samePeriod({ period: 'last_month', period_from: null, period_to: null }, december)).toBe(false);
+    expect(samePeriod({ period: 'last_month', period_from: null, period_to: null }, { period: 'this_month', period_from: null, period_to: null })).toBe(false);
   });
 });

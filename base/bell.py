@@ -3,7 +3,8 @@ words a counter leaves out.
 
 A counter (``live.meta.BellCounter``) may declare how grave it is, its heading, one sentence with the consequence and
 the label of its button, texts filled in with its ``%(count)d`` and its ``%(label)s``, and the field of its query's row
-with its deadline. Read in the language that is on: ``base.bell.counters`` turns on the person's.
+with its deadline. A row that knows why this time brings its own sentence in ``body``, which wins over the declared one.
+Read in the language that is on: ``base.bell.counters`` turns on the person's.
 """
 
 import datetime as dt
@@ -88,10 +89,17 @@ def notice(key: str, counter: BellCounter, row: Mapping[str, Any] | None) -> dic
         "icon": counter.icon or DEFAULT_ICON,
         "severity": counter.severity or DEFAULT_SEVERITY,
         "title": str((counter.title or DEFAULT_TITLE) % values),
-        "body": str(counter.body % values) if counter.body else None,
+        "body": _body(counter, row, values),
         "action_label": str((counter.action_label or DEFAULT_ACTION) % values),
         "due": _due(counter, row),
     }
+
+
+def _body(counter: BellCounter, row: Mapping[str, Any], values: dict) -> str | None:
+    said = row.get("body")
+    if isinstance(said, str) and said:
+        return said
+    return str(counter.body % values) if counter.body else None
 
 
 def _due(counter: BellCounter, row: Mapping[str, Any]) -> dt.datetime | None:

@@ -11,7 +11,7 @@ from live.operations import get
 
 from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.tests.conftest import card, connect, ctx_for, key, receive, run
-from base import assistant
+from base import cards
 from base.tenancy.tests.business import HUB_DB
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
 from base.tests.test_services_assistant import call
@@ -58,7 +58,7 @@ def inbox(make_user):
 
 
 def card_of(write: str, arguments: dict, language: str, ctx=None) -> dict:
-    drawn = assistant.cards.card(get(write), arguments, language, ctx or ctx_for(language=language))
+    drawn = cards.card(get(write), arguments, language, ctx or ctx_for(language=language))
     return {field["name"]: field["value"] for field in drawn["fields"]}
 
 
@@ -118,7 +118,7 @@ def test_a_card_several_fit_is_asked_about_before_the_conversation_as_joining_fi
 
 def test_with_nobody_at_hand_the_card_says_the_words_as_said(inbox):
     """An automation's card has no person to read as: it says what was said rather than leaving it out."""
-    drawn = assistant.cards.card(
+    drawn = cards.card(
         get("whatsapp_inbox.conversation.assign"), {"conversation": "Jorge", "assignee": "luis"}, "en"
     )
     assert {field["name"]: field["value"] for field in drawn["fields"]} == {"conversation": "Jorge", "assignee": "luis"}

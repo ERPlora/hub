@@ -6,7 +6,7 @@ import pytest
 from live.context import OperationContext
 from live.operations import get
 
-from base import assistant
+from base import cards
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 
 __all__ = ["in_business_a"]
@@ -19,7 +19,7 @@ FILES = frozenset({"base.view_home", "base.upload_files", "base.delete_files"})
 
 def drawn(arguments: dict, language: str = "es") -> list[tuple]:
     ctx = OperationContext(scope=A, actor="ana", permissions=FILES, language=language)
-    card = assistant.cards.card(get(MOVE), arguments, language, ctx)
+    card = cards.card(get(MOVE), arguments, language, ctx)
     return [(field["name"], field["label"], field["kind"], field["value"]) for field in card["fields"]]
 
 

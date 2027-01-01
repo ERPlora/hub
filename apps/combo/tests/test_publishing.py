@@ -9,7 +9,7 @@ from live.models import OutboxEvent
 from live.operations import get
 
 from apps.combo.models import Combo
-from base import assistant
+from base import cards
 from base.models import Membership
 from base.tests import test_assistant_asks as asks
 
@@ -87,7 +87,7 @@ def test_the_menus_change_publishes_it_too_when_it_is_sent():
 def test_its_card_is_one_tap_naming_the_menu(write, language, menu):
     """Its verb («Publish», «Unpublish») is the screen's, as every write's (base/tests/test_assistant.py)."""
     combo = make_combo("Menú del día")
-    card = assistant.cards.card(get(write), {"id": str(combo.id)}, language, ctx_for())
+    card = cards.card(get(write), {"id": str(combo.id)}, language, ctx_for())
     assert (card["risk"], card["confirm_word"], card["blocked"]) == ("normal", "", False)
     assert [(field["label"], field["value"]) for field in card["fields"]] == [(menu, "Menú del día")]
     assert shared.confirmed(card, "")

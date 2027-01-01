@@ -13,7 +13,7 @@ from live.operations import get
 
 from apps.sale.models.departments import Department
 from apps.sale.tests.conftest import HUB_DB, A, ctx_for, run
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
 from base.tests.test_services_assistant import call
 
@@ -114,7 +114,7 @@ ON_THE_CHECK = {"sale.order.add_open_line", "sale.order.add_service_line", "sale
 
 
 def card_of(write: str, arguments: dict, language: str) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx_for(language=language))
+    card = cards.card(get(write), arguments, language, ctx_for(language=language))
     return {field["name"]: field["value"] for field in card["fields"]}
 
 

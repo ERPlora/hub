@@ -206,7 +206,9 @@ CHECKS = {
 }
 #: The writes whose card says their data by a summary of their own: the rows of a file by their names, and a new
 #: product by its name, its price and the VAT it charges before the rest.
-CARD_SUMMARY = {"inventory.product.bulk_create", "inventory.category.bulk_create", "inventory.product.create"}
+CARD_SUMMARY = {
+    "inventory.product.bulk_create", "inventory.category.bulk_create", "inventory.product.create", "inventory.product.update",
+}  # fmt: skip
 #: The write whose card says each category of the new order by its name, as the till's strip reads it (``ai={"items": …}``).
 ORDER_SAID = {"inventory.category.reorder"}
 

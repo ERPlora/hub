@@ -1,15 +1,15 @@
 """Whom a booking is for (RESERVATION-F06): the live card with the phone typed, found by Customers' search by phone,
-and the check of a booking's card before the assistant shows it."""
+and the phone as Customers keeps it."""
 
 from live.context import OperationContext
 from live.errors import InvalidPayload
-from live.operations import INTERNAL, operation
 
-from apps.customer.phone_cards import card_with_phone
-from apps.customer.queries.reads import find_customer
+from apps.customer.phone_cards import PHONE_INVALID, card_with_phone
+from apps.customer.queries.reads import business_country
 from apps.customer.schemas.cards import PhoneMatch
 from apps.reservation.schemas.fields import SAY_FOR_WHOM
-from apps.reservation.schemas.reservations import GUEST_BOOKS, BookingGuestOut, ReservationIn
+from apps.reservation.schemas.reservations import GUEST_BOOKS
+from base.phones import InvalidPhone, to_e164
 from base.sensitive import VIEW_CUSTOMER_CONTACT
 
 NO_GUEST = "reservation.no_guest"
@@ -36,18 +36,14 @@ def phone_guest(ctx: OperationContext, phone: str) -> PhoneMatch:
     return card
 
 
-@operation(
-    "reservation.reservation.check",
-    kind="query",
-    permission="reservation.add_reservation",
-    input=ReservationIn,
-    output=BookingGuestOut,
-    ai=INTERNAL,
-)
-def check_booking(ctx: OperationContext, data: ReservationIn) -> dict:
-    """Whom a booking is for, before the assistant shows its card: the card chosen, or the one with the phone a staff
-    booking gives alone; refused when there is none, so the person is asked before any card."""
-    if data.customer_id is not None or data.customer:
-        return {"id": find_customer(ctx, data.customer_id, data.customer).id}
-    return {"id": phone_guest(ctx, data.guest_phone).id if phone_names(data) else None}
-
+def typed_phone(ctx: OperationContext, raw: str | None) -> str:
+    """The phone the caller typed, as Customers keeps it: E.164, a number without prefix read in the business's
+    country, one with a ``+`` kept in its own; empty stays empty. One that is not a valid number of its country is
+    refused with Customers' reason on the phone field, before any other check (RESERVATION-F06)."""
+    try:
+        return to_e164(raw, business_country(ctx))
+    except InvalidPhone:
+        message = str(PHONE_INVALID)
+        raise InvalidPayload(
+            message, code="reservation.phone_invalid", fields={"guest_phone": message}
+        ) from None
