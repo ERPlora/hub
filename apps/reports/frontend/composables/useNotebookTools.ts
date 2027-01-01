@@ -5,7 +5,7 @@ import { computed, onMounted, shallowRef } from 'vue';
 
 import { useT } from '../../../../base/frontend/lib/translate';
 import { actionFailed } from '../lib/action-failed';
-import type { BlockRunIn, BlockRunOut, ToolOut } from '../operations';
+import type { BlockRunIn, BlockRunOut, ToolOut } from '../../../../frontend/generated/operation-types/reports';
 
 interface Options {
   reportId: () => string;

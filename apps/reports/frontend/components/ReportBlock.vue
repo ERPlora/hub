@@ -7,7 +7,7 @@ import { computed, nextTick, shallowRef, useTemplateRef } from 'vue';
 
 import { saveCsv } from '../../../../base/frontend/lib/download';
 import { useT } from '../../../../base/frontend/lib/translate';
-import type { BlockOut, ChartView, Output } from '../operations';
+import type { BlockOut, BlockResultOut } from '../../../../frontend/generated/operation-types/reports';
 import { availableViews, CHART_ICONS, chartOf, errorAction, pinnable, tableOfChart } from '../lib/outputs';
 import BlockMenu from './BlockMenu.vue';
 import BlockOutputs from './BlockOutputs.vue';
@@ -25,14 +25,14 @@ const props = defineProps<{
 const emit = defineEmits<{
   recalculate: [block: BlockOut];
   again: [block: BlockOut];
-  chart: [block: BlockOut, chart: ChartView];
+  chart: [block: BlockOut, chart: BlockOut['chart']];
   change: [value: { block: BlockOut; request: string }];
   duplicate: [block: BlockOut];
   up: [block: BlockOut];
   down: [block: BlockOut];
   delete: [block: BlockOut];
   home: [block: BlockOut, pinned: boolean];
-  download: [file: Extract<Output, { type: 'file' }>];
+  download: [file: Extract<BlockResultOut['outputs'][number], { type: 'file' }>];
 }>();
 const t = useT();
 const client = useLiveClient();

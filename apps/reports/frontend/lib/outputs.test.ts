@@ -2,7 +2,7 @@ import { resolveIcon } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { block } from '../__tests__/fixtures';
-import type { BlockOut, ChartView, Output } from '../operations';
+import type { BlockOut, BlockResultOut } from '../../../../frontend/generated/operation-types/reports';
 import {
   availableViews,
   CHART_ICONS,
@@ -20,11 +20,11 @@ import {
 } from './outputs';
 
 const CHART: ChartOutput = { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [10, null], format: 'number' };
-const FIGURE: Output = { type: 'figure', label: 'Sales', value: 10, format: 'number' };
-const TEXT: Output = { type: 'text', text: 'Sales are up.' };
-const TABLE: Output = { type: 'table', columns: ['Day'], rows: [['Mon']] };
+const FIGURE: BlockResultOut['outputs'][number] = { type: 'figure', label: 'Sales', value: 10, format: 'number' };
+const TEXT: BlockResultOut['outputs'][number] = { type: 'text', text: 'Sales are up.' };
+const TABLE: BlockResultOut['outputs'][number] = { type: 'table', columns: ['Day'], rows: [['Mon']], formats: {} };
 
-function withOutputs(outputs: Output[], chart: ChartView = ''): BlockOut {
+function withOutputs(outputs: BlockResultOut['outputs'][number][], chart: BlockOut['chart'] = ''): BlockOut {
   return { ...block(), chart, result: { ...block().result!, outputs } };
 }
 
@@ -51,7 +51,7 @@ describe('report outputs', () => {
     expect(availableViews(withoutChart)).toEqual([]);
     expect(availableViews({ ...block(), result: { ...block().result!, outputs: [CHART] } })).toEqual(['line', 'bar', 'list']);
     expect(chartOf({ ...block(), result: { ...block().result!, outputs: [CHART] } })).toEqual(CHART);
-    expect(tableOfChart(CHART)).toEqual({ type: 'table', columns: ['Sales by day', 'Value'], rows: [['Mon', 10], ['Tue', null]] });
+    expect(tableOfChart(CHART)).toEqual({ type: 'table', columns: ['Sales by day', 'Value'], rows: [['Mon', 10], ['Tue', null]], formats: {} });
   });
 
   it('writes the values of a chart as a figure of its format is written', () => {
@@ -69,7 +69,7 @@ describe('report outputs', () => {
     expect(table.formats).toEqual({ Value: 'currency' });
     expect(tableCells(table, 'es', money)[0][1]).toEqual({ text: '10,00\u00a0€', number: true });
     expect(tableOfChart({ ...CHART, format: 'percent' }).formats).toEqual({ Value: 'percent' });
-    expect(tableOfChart(CHART).formats).toBeUndefined();
+    expect(tableOfChart(CHART).formats).toEqual({});
   });
 
   it('paints on the Home the first figure and the chart as the notebook draws it', () => {
@@ -104,7 +104,7 @@ describe('report outputs', () => {
       [{ text: 'Card', number: false }, { text: '665,60\u00a0€', number: true }, { text: '97,1\u00a0%', number: true }, { text: '12', number: true }],
       [{ text: 'Cash', number: false }, { text: '—', number: false }, { text: '2,9\u00a0%', number: true }, { text: '1', number: true }],
     ]);
-    expect(tableCells({ ...table, formats: undefined }, 'en', money)[0][1]).toEqual({ text: '665.6', number: true });
+    expect(tableCells({ ...table, formats: {} }, 'en', money)[0][1]).toEqual({ text: '665.6', number: true });
   });
 
   it('chooses the recovery that belongs to each calculation error', () => {
