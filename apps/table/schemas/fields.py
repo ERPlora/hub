@@ -42,6 +42,12 @@ A_RESERVATION = names("table.hold.by_reservation", by="reservation_id", name=("l
 A_HOLD = names("table.hold.find", by="source_ref", within=("source",), name=("label",))
 A_LINE = names("table.session.line")
 
+# The example ids of the inputs that take nothing but an id (UUIDv7, as every key).
+EXAMPLE_CHECK_ID = "019a2f4e-8b1c-7d3e-9f40-5a6b7c8d9e01"
+EXAMPLE_ORDER_ID = "019a2f4e-7c2d-7e4f-8a51-6b7c8d9e0f12"
+EXAMPLE_LINE_ID = "019a2f4f-1d3e-7f50-9b62-7c8d9e0f1a23"
+EXAMPLE_RESERVATION_ID = "019a2e10-4e5f-7a61-8c73-8d9e0f1a2b34"
+
 # Said by words, a check, a table, a zone and a customer are read as the write will find them, so the card names the
 # one found («4 (Terrace)» when «4» was said), never only the words; the zone beside a table, as that table's zone.
 # Beside the id the write takes its record by, the card neither reads nor shows them (``unless``).

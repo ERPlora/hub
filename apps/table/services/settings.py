@@ -54,6 +54,8 @@ def _settings_row_locked() -> TableSettings:
     },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
+    """Changes the room settings: whether seating asks for the guests and after how many minutes an open check turns
+    amber and then red. Only the fields sent change; red sooner than amber is refused."""
     changes = {
         field: value for field, value in data.model_dump(exclude_none=True).items()
     }

@@ -65,6 +65,8 @@ def _zone_out(zone: Zone, scope: Scope) -> dict:
     },
 )
 def create_zone(ctx: OperationContext, data: ZoneIn) -> dict:
+    """Creates a zone of the room (dining room, terrace, bar…) with its name, colour and an optional description; it
+    goes last unless its place is given. A name another zone already has is refused."""
     if _zone_name_taken(data.name):
         raise Conflict(str(ZONE_NAME_TAKEN), code="table.zone_name_taken", fields={"name": str(ZONE_NAME_TAKEN)})
     order = data.sort_order
@@ -110,6 +112,8 @@ def create_zone(ctx: OperationContext, data: ZoneIn) -> dict:
     },
 )
 def update_zone(ctx: OperationContext, data: ZonePatchIn) -> dict:
+    """Changes a zone, named by its id or its name: its name, description, colour, place among the zones or whether it
+    is in service. Only the fields sent change; an inactive zone leaves the service view."""
     zone = find_zone(data.id, data.zone, lock=True)
     if data.name is not None and _zone_name_taken(data.name, except_id=zone.pk):
         raise Conflict(str(ZONE_NAME_TAKEN), code="table.zone_name_taken", fields={"name": str(ZONE_NAME_TAKEN)})
@@ -148,6 +152,8 @@ def update_zone(ctx: OperationContext, data: ZonePatchIn) -> dict:
     },
 )
 def delete_zone(ctx: OperationContext, data: ZoneRefIn) -> dict:
+    """Deletes an empty zone, named by its id or its name. A zone that still has tables is refused: its tables are moved
+    or deleted first."""
     zone = find_zone(data.id, data.zone, lock=True)
     if Table.objects.filter(zone=zone, is_deleted=False).exists():
         raise Conflict(str(ZONE_HAS_TABLES), code="table.zone_has_tables")

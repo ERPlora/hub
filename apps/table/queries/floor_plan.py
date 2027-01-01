@@ -29,6 +29,8 @@ from apps.table.schemas.floor_plan import FloorStatusOut
     },
 )
 def floor_status(ctx: OperationContext, params: NoIn) -> dict:
+    """Tells whether the floor plan is set up: how many tables are in use (active, not deleted) and how many zones the
+    room has."""
     return {
         "usable_tables": Table.objects.filter(is_deleted=False, is_active=True).count(),
         "zones": Zone.objects.filter(is_deleted=False).count(),

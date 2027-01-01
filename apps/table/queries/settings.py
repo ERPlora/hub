@@ -49,4 +49,7 @@ def settings_row(settings: TableSettings) -> dict:
     },
 )
 def get_settings(ctx: OperationContext, params: NoIn) -> dict:
+    """Reads the room settings: whether seating asks for the guests and after how many minutes an open check turns amber
+    and then red. It also gives how long before a reservation its table shows as Reserved, and the business's time
+    zone."""
     return settings_row(current_settings())
