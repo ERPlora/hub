@@ -9,7 +9,6 @@ uv sync && pnpm install
 uv run python manage.py migrate && uv run python manage.py seed_local_hubs   # deja `a` y `b` en el registro
 uv run python manage.py runserver    # Django en a.localhost:8000 y Vite (`pnpm run dev`)
 uv run pytest -q                     # Postgres de compose.yaml (`docker compose up -d`)
-uv run python manage.py collect_operations   # catálogo de operaciones en `operations/` (la imagen lo lleva hecho)
 uv run python manage.py export_operation_routes   # `frontend/generated/operations.json` desde el OpenAPI
 uv run pnpm gen:operation-types         # tipos de las operaciones para las pantallas, tras cambiar un esquema o una ruta (se commitean)
 uv run lint-imports                  # cada app importa solo lo que requiere; contratos en pyproject.toml (la suite lo corre)

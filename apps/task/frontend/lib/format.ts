@@ -5,21 +5,21 @@
 // answers and `Intl` then uses the device's, never a zone written here.
 import { dayIn, formatDateTime, type StatusPillTone } from '@erplora/ui/components';
 
-import type { TaskPriority, TaskStatus } from '../operations';
+import type { TaskOut } from '../../../../frontend/generated/operation-types/task';
 
 /** Today in the business's time zone, `YYYY-MM-DD`. */
 export function businessToday(timeZone: string | undefined, now: Date = new Date()): string {
   return dayIn(now, timeZone);
 }
 
-export function isClosed(status: TaskStatus): boolean {
+export function isClosed(status: TaskOut['status']): boolean {
   return status === 'done' || status === 'cancelled';
 }
 
 /** `overdue` | `today` | `none`. A closed task is never late: there is nothing left to do with it. */
 export function dueTone(
   due: string | null | undefined,
-  status: TaskStatus,
+  status: TaskOut['status'],
   timeZone: string | undefined,
   now: Date = new Date(),
 ): 'overdue' | 'today' | 'none' {
@@ -42,7 +42,7 @@ export function formatMoment(value: string | null | undefined, locale: string, t
 }
 
 /** The colour of each status chip (the old badges: in progress blue, blocked amber, done green, cancelled red). */
-export const STATUS_TONE: Readonly<Record<TaskStatus, StatusPillTone>> = Object.freeze({
+export const STATUS_TONE: Readonly<Record<TaskOut['status'], StatusPillTone>> = Object.freeze({
   todo: 'neutral',
   in_progress: 'info',
   blocked: 'warning',
@@ -51,7 +51,7 @@ export const STATUS_TONE: Readonly<Record<TaskStatus, StatusPillTone>> = Object.
 });
 
 /** The standard escalation of priority: urgent is red and low steps back. */
-export const PRIORITY_TONE: Readonly<Record<TaskPriority, StatusPillTone>> = Object.freeze({
+export const PRIORITY_TONE: Readonly<Record<TaskOut['priority'], StatusPillTone>> = Object.freeze({
   low: 'neutral',
   medium: 'info',
   high: 'warning',

@@ -5,7 +5,7 @@
 import { useCommand } from '@erplora/ui/sdk';
 import { shallowRef } from 'vue';
 
-import type { TargetGroupOut } from '../../../../modifier/frontend/operations';
+import type { TargetGroupOut } from '../../../../../frontend/generated/operation-types/modifier';
 import { refusal } from '../../lib/refusal';
 
 export type DishGroups<G = TargetGroupOut> =

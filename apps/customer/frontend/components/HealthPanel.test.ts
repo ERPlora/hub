@@ -11,7 +11,7 @@ import type { Component } from 'vue';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { errorFrame, flush, json, type MountOptions, mountCustomer, refusal, sent, subId } from '../__tests__/mount-customer';
 import { formatDay } from '../lib/dates';
-import type { HealthOut } from '../operations/health';
+import type { HealthOut } from '../../../../frontend/generated/operation-types/customer';
 import HealthPanel from './HealthPanel.vue';
 
 afterEach(() => {
@@ -30,6 +30,7 @@ const NEVER: HealthOut = {
   sensitivity_test_result: '',
   updated_at: null,
   updated_by: '',
+  updated_by_platform: false,
 };
 const NOTICE =
   'I give my permission for this business to keep my allergies and my sensitivity tests to look after me safely. I can withdraw it whenever I want and they will then be erased.';

@@ -16,7 +16,7 @@ import CheckDiscountItem from '../../../sale/frontend/components/CheckDiscountIt
 import CheckLineItems from '../../../sale/frontend/components/CheckLineItems.vue';
 import DocumentModal from '../../../sale/frontend/components/document/DocumentModal.vue';
 import { type Decision, type Settlement, settles, statusTone } from '../lib/payments';
-import type { PaymentRefundOut } from '../operations/payments';
+import type { PaymentRefundOut } from '../../../../frontend/generated/operation-types/redsys';
 
 const props = withDefaults(defineProps<{ paymentId: string; busy?: ReadonlySet<string> }>(), { busy: () => new Set<string>() });
 const open = defineModel<boolean>('open', { required: true });

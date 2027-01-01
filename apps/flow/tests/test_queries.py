@@ -9,6 +9,7 @@ import uuid
 import pytest
 from django.utils import timezone, translation
 from live.assistant import output_schema
+from live.confirm import Confirm
 from live.context import system_context
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.models import OutboxEvent
@@ -589,14 +590,17 @@ def test_the_catalog_never_offers_an_action_that_needs_a_person():
 
 def test_a_typed_declaration_needs_a_person_as_its_dictionary_did():
     """``live.E017`` (T1 of the SaaS assistant's plan): ``AI(...)`` and ``INTERNAL`` are read as the dictionaries were —
-    a high risk needs a person, ``INTERNAL`` is nothing for the assistant —, and only a dictionary says «in person»."""
+    a high risk needs a person, ``INTERNAL`` is nothing for the assistant —, and ``confirm=`` says both without them."""
 
-    def declared(ai):
+    def declared(ai=None, confirm=None):
         return Operation(
             name="task.task.probe", kind="command", permission="task.manage", input=Schema, output=Schema,
-            expose_api=False, ai=ai, fn=lambda ctx, data: {},
+            expose_api=False, ai=ai, fn=lambda ctx, data: {}, confirm=confirm,
         )
 
+    for confirm in (Confirm(risk="high"), Confirm(in_person=True)):
+        assert queries.catalog.needs_a_person(declared(confirm=confirm))
+    assert not queries.catalog.needs_a_person(declared(confirm=Confirm(check="task.task.detail")))
     assert queries.catalog.needs_a_person(declared(AI(description="Voids the task.", risk="high")))
     assert not queries.catalog.needs_a_person(declared(AI(description="Adds a task.")))
     assert not queries.catalog.needs_a_person(declared(INTERNAL))

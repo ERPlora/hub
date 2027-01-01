@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { useOrderDraft } from '../composables/useOrderDraft';
 import { flush, LOIN, mountSalesOrder, productRow, unpricedRow } from '../__tests__/mount-sales-order';
-import type { ProductRow } from '../operations';
+import type { ProductRow } from '../../../../frontend/generated/operation-types/sales_order';
 import ProductRows from './ProductRows.vue';
 
 const BEER = productRow({ last_boxes: 10 });

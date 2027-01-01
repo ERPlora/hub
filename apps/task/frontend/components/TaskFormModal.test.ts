@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { TaskOut } from '../operations';
+import type { TaskOut } from '../../../../frontend/generated/operation-types/task';
 import { click, ionValue, mountTask, settle } from '../__tests__/mount-task';
 import TaskFormModal from './TaskFormModal.vue';
 

@@ -27,16 +27,15 @@ import { useNow } from '../composables/useNow';
 import { useLocale, useT } from '../composables/useT';
 import { JOB_TONE, jobDetail, jobFlags, jobTitle } from '../lib/format';
 import { refusal } from '../lib/refusal';
-import type { JobStatus, Usage } from '../operations/fields';
-import type { JobListIn, JobOut } from '../operations/jobs';
+import type { JobListIn, JobOut, PrinterOut } from '../../../../frontend/generated/operation-types/printing';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('printing');
 
-const STATUSES: readonly JobStatus[] = ['pending', 'sent', 'done', 'failed', 'unknown', 'cancelled'];
-const USAGES: readonly Usage[] = ['receipt', 'kitchen', 'bar', 'label'];
+const STATUSES: readonly JobOut['status'][] = ['pending', 'sent', 'done', 'failed', 'unknown', 'cancelled'];
+const USAGES: readonly PrinterOut['usage'][] = ['receipt', 'kitchen', 'bar', 'label'];
 
 const session = useSession();
 const canManage = computed(() => session.can('printing.manage_jobs'));
@@ -51,8 +50,8 @@ const filters = ref<DataTableFilters>({});
 const query = computed<Partial<JobListIn>>(() => {
   const f = filters.value;
   return {
-    ...(f.status ? { status: f.status as JobStatus } : {}),
-    ...(f.usage ? { usage: f.usage as Usage } : {}),
+    ...(f.status ? { status: f.status as JobOut['status'] } : {}),
+    ...(f.usage ? { usage: f.usage as PrinterOut['usage'] } : {}),
     ...(f.printer_id ? { printer_id: f.printer_id } : {}),
   };
 });
@@ -220,7 +219,7 @@ function onAction({ actionId, row }: { actionId: string; row: JobOut }): void {
         <span :data-testid="`printing-jobs-status-${row.id}`">
           <StatusPill
             size="sm"
-            :tone="JOB_TONE[row.status as JobStatus]"
+            :tone="JOB_TONE[row.status as JobOut['status']]"
             :busy="row.status === 'sent' && !jobFlags(row as JobOut, now).stale"
             :label="t(`printing.status.${row.status}`)"
           />

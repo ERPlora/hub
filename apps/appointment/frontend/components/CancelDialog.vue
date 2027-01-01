@@ -13,7 +13,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useLocale, useT } from '../composables/useT';
 import { dayOf, formatDay, formatTime, timeOf } from '../lib/clock';
 import { customerLabel } from '../lib/states';
-import type { AppointmentOut, AppointmentRow } from '../operations/appointments';
+import type { AppointmentOut, AppointmentRow } from '../../../../frontend/generated/operation-types/appointment';
 
 const props = defineProps<{ appointment: AppointmentRow | null }>();
 const emit = defineEmits<{ cancelled: [appointment: AppointmentOut] }>();

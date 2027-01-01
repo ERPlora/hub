@@ -19,7 +19,7 @@ import FloorCanvas from '../components/FloorCanvas.vue';
 import TableFormModal from '../components/TableFormModal.vue';
 import TableSheet from '../components/TableSheet.vue';
 import ZoneFormModal from '../components/ZoneFormModal.vue';
-import type { TableOut } from '../operations/floor';
+import type { TableOut } from '../../../../frontend/generated/operation-types/table';
 import FloorPlanPage from './FloorPlanPage.vue';
 
 vi.mock('@erplora/ui/shell', (actual) => import('../../../../base/frontend/__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));

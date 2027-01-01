@@ -21,7 +21,7 @@ import { useRowEditing } from '../composables/useRowEditing';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate } from '../lib/format';
 import { hoursSummary } from '../lib/intervals';
-import type { OverrideListIn, OverrideOut } from '../operations';
+import type { OverrideListIn, OverrideOut } from '../../../../frontend/generated/operation-types/schedule';
 import OverrideFormModal from './OverrideFormModal.vue';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import { useListFailure } from '../../../../base/frontend/lib/live-read';

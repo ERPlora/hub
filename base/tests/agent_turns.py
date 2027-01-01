@@ -1,5 +1,5 @@
 """What erplora.com's door of the agent (``fake_gateway``) answers to a turn, as a test scripts it, and what the Hub sent
-it; with the catalogue of operations the agent reads, which an image writes when it is built."""
+it."""
 
 import json
 
@@ -9,21 +9,6 @@ from live.operations import registry
 TURN = "/internal/agent/turn"
 USAGE = "/internal/agent/usage"
 QUOTA = {"used": 1, "limit": 1000, "resets_at": "2026-11-01T00:00:00Z", "demo": False}
-
-
-@pytest.fixture(scope="session")
-def written_catalog(tmp_path_factory):
-    from base.operations_catalog import write_catalog
-
-    folder = tmp_path_factory.mktemp("catalogue") / "operations"
-    write_catalog(folder)
-    return folder
-
-
-@pytest.fixture
-def operations_catalog(written_catalog, settings):
-    settings.OPERATIONS_CATALOG_DIR = written_catalog
-    return written_catalog
 
 
 def put_to_work(hub, *, replies: int = 1000) -> None:
@@ -36,9 +21,8 @@ def put_to_work(hub, *, replies: int = 1000) -> None:
 
 
 @pytest.fixture(autouse=True)
-def agent_at_work(request, in_business_a, written_catalog, settings):
+def agent_at_work(request, in_business_a):
     """Business A has the agent in its plan: imported by the tests of an app whose work it does."""
-    settings.OPERATIONS_CATALOG_DIR = written_catalog
     if in_business_a is not None:
         put_to_work(in_business_a)
 

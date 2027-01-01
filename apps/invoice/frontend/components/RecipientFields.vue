@@ -12,7 +12,7 @@ import { tellFieldChanged } from '../../../../base/frontend/lib/group-change';
 import CustomerSearch, { countryOptions, type CustomerSnapshot } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { useLocale } from '../composables/useT';
 import { defaultIdType, HOME_COUNTRY, ID_TYPES, type Recipient, recipientFrom } from '../lib/recipient';
-import type { IdType } from '../operations/fields';
+import type { InvoiceCreateIn } from '../../../../frontend/generated/operation-types/invoice';
 
 withDefaults(
   defineProps<{
@@ -83,7 +83,7 @@ function setCountry(value: unknown): void {
 }
 
 function setIdType(value: unknown): void {
-  model.value = { ...model.value, idType: String(value ?? '') as IdType };
+  model.value = { ...model.value, idType: String(value ?? '') as NonNullable<InvoiceCreateIn['customer_id_type']> };
 }
 
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });

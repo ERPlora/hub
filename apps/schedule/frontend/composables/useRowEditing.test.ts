@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { EMPLOYEE, flush, mountSchedule, settle } from '../__tests__/mount-schedule';
-import type { OverrideOut } from '../operations';
+import type { OverrideOut } from '../../../../frontend/generated/operation-types/schedule';
 import { useRowEditing } from './useRowEditing';
 
 const EASTER: OverrideOut = { id: 'o1', start_date: '2026-04-01', end_date: '2026-04-05', reason: 'Easter', is_closed: true, intervals: [] };

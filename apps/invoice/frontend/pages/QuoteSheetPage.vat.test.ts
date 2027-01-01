@@ -12,7 +12,7 @@ import { QUOTE } from '../__tests__/quote';
 import QuoteHeadDates from '../components/QuoteHeadDates.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
 import { plain } from '../lib/format';
-import type { QuoteOut } from '../operations/quotes';
+import type { QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 import QuoteSheetPage from './QuoteSheetPage.vue';
 
 const RATES = 'invoice.quote.category_rates';

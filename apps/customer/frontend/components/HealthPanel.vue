@@ -15,7 +15,7 @@ import { computed, ref, useTemplateRef } from 'vue';
 import { refusalFields, refusalOutsideFields } from '../lib/apiErrors';
 import { formatDay } from '../lib/dates';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { HealthTestResult } from '../operations/health';
+import type { HealthOut } from '../../../../frontend/generated/operation-types/customer';
 import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
@@ -66,7 +66,7 @@ const withdrawing = ref(false);
 
 const allergies = ref('');
 const testOn = ref('');
-const result = ref<HealthTestResult>('');
+const result = ref<HealthOut['sensitivity_test_result']>('');
 const asSaved = () => [data.value?.allergies ?? '', data.value?.sensitivity_test_on ?? '', data.value?.sensitivity_test_result ?? ''];
 useUnsavedScreen(() => editing.value && [allergies.value, testOn.value, result.value].some((value, at) => value !== asSaved()[at]));
 

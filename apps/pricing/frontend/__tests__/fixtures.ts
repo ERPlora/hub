@@ -1,8 +1,6 @@
 // Rows of the pricing app as the server sends them, for the page and component tests.
 import type { Business } from '../../../../base/frontend/operations/business';
-import type { PriceListOut } from '../operations/price_lists';
-import type { PriceItemOut } from '../operations/prices';
-import type { RuleOut } from '../operations/rules';
+import type { PriceItemOut, PriceListOut, RuleOut } from '../../../../frontend/generated/operation-types/pricing';
 
 /** The hub's business (`base.business.get`, the platform's): one in Spain, in euros, unless a test says another
  *  (the money pricing paints and reads is the business's, and a list's own). */

@@ -4,8 +4,7 @@ after a refusal."""
 
 import pytest
 
-from base.operations_catalog import write_catalog
-from base.operations_told import Catalog
+from base import operations_told
 
 CREATE = "service.service.create"
 BULK = "service.service.bulk_create"
@@ -23,10 +22,8 @@ TAX_TOLD = (
 
 
 @pytest.fixture(scope="module")
-def told(tmp_path_factory) -> dict:
-    folder = tmp_path_factory.mktemp("catalogue") / "operations"
-    write_catalog(folder)
-    return Catalog(folder).describe("service", [CREATE, BULK])["operations"]
+def told() -> dict:
+    return operations_told.current().describe("service", [CREATE, BULK])["operations"]
 
 
 def test_creating_a_service_says_one_without_a_tax_category_is_refused_and_how_to_settle_it_first(told):

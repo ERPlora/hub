@@ -13,7 +13,7 @@ import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue'
 
 import { judged } from '../../../../base/frontend/lib/judged';
 import { useT } from '../composables/useT';
-import type { GroupOut, GroupPatchIn } from '../operations';
+import type { GroupOut, GroupPatchIn } from '../../../../frontend/generated/operation-types/combo';
 
 const props = defineProps<{
   comboId: string;

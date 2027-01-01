@@ -6,7 +6,7 @@ import { columnHeaders, openRow, resize, rowCells } from '@erplora/ui/testing/da
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow } from '../../../../frontend/generated/operation-types/appointment';
 import { appointmentRow } from '../__tests__/rows';
 import { ionValue, mountAppointment } from '../__tests__/mount-appointment';
 import AppointmentList from './AppointmentList.vue';

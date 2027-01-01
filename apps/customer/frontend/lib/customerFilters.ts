@@ -5,21 +5,20 @@
 // says why under it (`amountFilterErrors` on `SPENT_ENDS`).
 import type { DataTableFilters } from '@erplora/ui/components';
 
-import type { CustomerFilters } from '../operations/cards';
-import type { CustomerSource, CustomerStage } from '../operations/fields';
+import type { CustomerDetailOut, CustomerExportIn } from '../../../../frontend/generated/operation-types/customer';
 import { filterCents, type Money } from './money';
 
 /** Every source a card can have (an imported card says so): the «Source» filter's choices. */
-export const SOURCES: readonly CustomerSource[] = ['walk_in', 'phone', 'whatsapp', 'email', 'website', 'social', 'referral', 'import', 'other'];
+export const SOURCES: readonly CustomerDetailOut['source'][] = ['walk_in', 'phone', 'whatsapp', 'email', 'website', 'social', 'referral', 'import', 'other'];
 
 /** The two ends of «Spent», in the business's money as typed. */
 export const SPENT_ENDS = ['spent_from', 'spent_to'] as const;
 
 /** The filters as `customer.customer.list` takes them, «Spent» in minor units of `money`. */
-export function filterParams(values: DataTableFilters, money?: Money): Partial<CustomerFilters> {
-  const out: Partial<CustomerFilters> = {};
-  if (values.lifecycle_stage) out.lifecycle_stage = values.lifecycle_stage as CustomerStage;
-  if (values.source) out.source = values.source as CustomerSource;
+export function filterParams(values: DataTableFilters, money?: Money): Partial<CustomerExportIn> {
+  const out: Partial<CustomerExportIn> = {};
+  if (values.lifecycle_stage) out.lifecycle_stage = values.lifecycle_stage as CustomerDetailOut['lifecycle_stage'];
+  if (values.source) out.source = values.source as CustomerDetailOut['source'];
   if (values.is_active) out.is_active = values.is_active === 'true';
   const min = filterCents(values.spent_from, money);
   const max = filterCents(values.spent_to, money);

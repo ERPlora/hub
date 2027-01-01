@@ -6,7 +6,7 @@ import { defineComponent } from 'vue';
 
 import { EMPLOYEE, flush, type MountOptions, mountReservation } from '../__tests__/mount-reservation';
 import { slotRow } from '../__tests__/rows';
-import type { TimeSlotOut } from '../operations/slots';
+import type { TimeSlotOut } from '../../../../frontend/generated/operation-types/reservation';
 import { useRowRemoval } from './useRowRemoval';
 
 async function setup(options: MountOptions = {}) {

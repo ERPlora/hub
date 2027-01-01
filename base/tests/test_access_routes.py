@@ -3,7 +3,7 @@ address. And each of its operations tells the assistant what it does, or that it
 
 import pytest
 from live.assistant import description
-from live.operations import AI, get
+from live.operations import get
 
 from base.tests.routes import bound_routes
 
@@ -49,7 +49,7 @@ def test_each_operation_of_the_way_in_declares_what_it_does_to_the_assistant(nam
     op = get(name)
     assert description(op)
     if op.kind == "command":
-        assert (op.ai.risk if isinstance(op.ai, AI) else op.ai["risk"]) in {"normal", "high"}
+        assert op.confirmation.risk in {"normal", "high"}
 
 
 @pytest.mark.parametrize("name", NOT_ASSISTANT_TOOLS)
@@ -59,4 +59,4 @@ def test_what_the_assistant_must_not_run_says_so_where_it_is_declared(name):
 
 def test_choosing_ones_pin_is_never_run_without_the_person_in_front():
     # «high»: the assistant would ask first, and an automation never gets it (apps/flow's needs_a_person).
-    assert get("base.pin.set").ai["risk"] == "high"
+    assert get("base.pin.set").confirmation.risk == "high"

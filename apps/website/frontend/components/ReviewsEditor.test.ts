@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ionValue, mountWebsite, OWNER } from '../__tests__/mount-website';
-import type { ReviewsStatusOut } from '../operations';
+import type { ReviewsStatusOut } from '../../../../frontend/generated/operation-types/website';
 import ReviewsEditor from './ReviewsEditor.vue';
 
 const PLACE = 'https://maps.app.goo.gl/AbCdEf123';

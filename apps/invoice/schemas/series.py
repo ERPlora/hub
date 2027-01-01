@@ -217,7 +217,7 @@ class SeriesOut(Schema):
     display_name: str = Field(
         description="Its name in the reader's language: a series created on its own reads translated."
     )
-    invoice_type: str = Field(description="Type of the documents it numbers: F1, F2, F3 or R1–R5.")
+    invoice_type: InvoiceTypeCode = Field(description="Type of the documents it numbers: F1, F2, F3 or R1–R5.")
     year: int = Field(description="Year it numbers.")
     prefix: str = Field(description="Text before the number.")
     format: str = Field(

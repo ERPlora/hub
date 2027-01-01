@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { expectTheCorrectedFieldAloneLosesItsMark, refusedWithTheSameWords } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { expectAmountLeftWaitsForMoney, expectSaveWaitsForMoney } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
-import type { AssignmentOut } from '../operations/assignments';
+import type { AssignmentOut } from '../../../../frontend/generated/operation-types/service';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, click, errorFrame, flush, ionChecked, ionValue, JAPANESE, mountService, page, POLISH } from '../__tests__/mount-service';
 import ServiceProfessionals from './ServiceProfessionals.vue';

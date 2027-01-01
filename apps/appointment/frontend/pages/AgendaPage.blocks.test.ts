@@ -10,7 +10,7 @@ import { BOOKED } from '../__tests__/appointment-form';
 import AppointmentFormModal from '../components/AppointmentFormModal.vue';
 import CancelDialog from '../components/CancelDialog.vue';
 import { EMPLOYEE, OWNER, settle } from '../__tests__/mount-appointment';
-import type { BlockedTimeOut } from '../operations/blocked_times';
+import type { BlockedTimeOut } from '../../../../frontend/generated/operation-types/appointment';
 
 const BLOCK: BlockedTimeOut = {
   id: 'b1',

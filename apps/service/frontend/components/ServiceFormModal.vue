@@ -32,10 +32,10 @@ import type { CustomFieldValueOut } from '../../../../base/frontend/operations/c
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { searchServiceCategories, searchTaxCategories } from '../lib/pickers';
-import type { PricingType, ServiceOut, ServicePatchIn } from '../operations/catalog';
+import type { ServiceDetailOut, ServiceOut, ServicePatchIn } from '../../../../frontend/generated/operation-types/service';
 import ServiceProfessionals from './ServiceProfessionals.vue';
 
-const PRICING: readonly PricingType[] = ['fixed', 'hourly', 'from', 'variable', 'free'];
+const PRICING: readonly ServiceOut['pricing_type'][] = ['fixed', 'hourly', 'from', 'variable', 'free'];
 /** The library's sectors a service's photo is looked for in first. */
 const PHOTO_FOLDERS = ['beauty_hair', 'beauty_body'] as const;
 
@@ -67,7 +67,7 @@ const canDismiss = useUnsavedForm(
 
 interface Form {
   name: string;
-  pricing: PricingType;
+  pricing: ServiceOut['pricing_type'];
   price: string;
   duration: string;
   buffer: string;
@@ -92,14 +92,14 @@ const update = useCommand('service.service.update');
 const setImage = useCommand('service.service.set_image');
 const uploadImage = useCommand('service.service.upload_image');
 const image = ref<ImageDraft>(draftOf(props.service));
-const photo = useImageSave<ServiceOut>(
+const photo = useImageSave<ServiceOut | ServiceDetailOut>(
   { set: (id, chosen) => setImage.run({ id, image: chosen }), upload: (id, data) => uploadImage.run({ id, data_base64: data }) },
   image,
 );
 /** The service the form edits: the one it opened on, or the one it saved (`null`: a new one, not made yet). */
 const current = photo.record;
 /** The business's own fields: those of the service it saved, once it did. */
-const customFields = computed(() => current.value?.custom_fields ?? props.customFields);
+const customFields = computed(() => (current.value && 'custom_fields' in current.value ? current.value.custom_fields : props.customFields));
 const own = useCustomFieldsForm(() => customFields.value);
 const ownFields = useTemplateRef<InstanceType<typeof CustomFieldsForm>>('ownFields');
 const pending = computed(() => creation.pending.value || update.pending.value || photo.pending.value || !!professionals.value?.saving);
@@ -291,7 +291,7 @@ async function save(): Promise<void> {
           mode="md"
           interface="popover"
           :error-text="fieldErrors.pricing_type"
-          @ion-change="form = { ...form, pricing: $event.detail.value as PricingType }"
+          @ion-change="form = { ...form, pricing: $event.detail.value as ServiceOut['pricing_type'] }"
         >
           <ion-select-option
             v-for="type in PRICING"

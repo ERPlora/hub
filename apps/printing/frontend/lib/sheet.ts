@@ -2,7 +2,7 @@
 // expense's document (`printing.printer.read_sheet`): whether «Fill in from a photo» is offered, and what its answer
 // does to the printer's fields.
 import type { AssistantUsage } from '../../../../base/frontend/operations/usage';
-import type { PrinterSheetOut } from '../operations/printers';
+import type { PrinterSheetOut } from '../../../../frontend/generated/operation-types/printing';
 import type { PrinterDetails } from './setup';
 
 export type SheetRead = { kind: 'filled'; details: PrinterDetails } | { kind: 'client' | 'nothing' | 'quota' | 'unavailable' };

@@ -3,8 +3,7 @@ asks for a phone by default, so the assistant asks for it before the card instea
 
 import pytest
 
-from base.operations_catalog import write_catalog
-from base.operations_told import Catalog
+from base import operations_told
 
 CREATE = "reservation.reservation.create"
 CONTACT_TOLD = (
@@ -17,10 +16,8 @@ PHONE_NEEDED = ("Needed unless the restaurant turned it off", "without it the bo
 
 
 @pytest.fixture(scope="module")
-def told(tmp_path_factory) -> dict:
-    folder = tmp_path_factory.mktemp("catalogue") / "operations"
-    write_catalog(folder)
-    return Catalog(folder).describe("reservation", [CREATE])["operations"][CREATE]
+def told() -> dict:
+    return operations_told.current().describe("reservation", [CREATE])["operations"][CREATE]
 
 
 def test_taking_a_reservation_says_the_phone_the_book_needs_by_default_is_asked_before_the_card(told):

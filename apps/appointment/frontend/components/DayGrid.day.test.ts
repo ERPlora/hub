@@ -5,8 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { LUNCH } from '../__tests__/blocks';
 import { mountAppointment, settle } from '../__tests__/mount-appointment';
-import type { LaneOut } from '../operations/agenda';
-import type { BlockedTimeOut } from '../operations/blocked_times';
+import type { BlockedTimeOut, LaneOut } from '../../../../frontend/generated/operation-types/appointment';
 import DayGrid from './DayGrid.vue';
 
 const DAY = '2026-12-30';

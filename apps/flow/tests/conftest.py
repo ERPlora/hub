@@ -24,7 +24,7 @@ from base.models import Membership
 from base.permissions import permissions_of_role
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from base.tenancy.tests.concurrency import hub_staff, plan_with_room
-from base.tests.agent_turns import QUOTA, TURN as CHAT, agent_at_work, written_catalog
+from base.tests.agent_turns import QUOTA, TURN as CHAT, agent_at_work
 from base.tests.fake_gateway import gateway
 from base.tests.relay_pass import no_pauses, worker
 
@@ -32,7 +32,7 @@ from base.tests.relay_pass import no_pauses, worker
 #: these tests take from here.
 __all__ = [
     "B", "CHAT", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "QUOTA", "agent_at_work", "gateway",
-    "hub_staff", "in_business_a", "no_pauses", "plan_with_room", "worker", "written_catalog",
+    "hub_staff", "in_business_a", "no_pauses", "plan_with_room", "worker",
 ]
 
 MADRID = dt.timezone(dt.timedelta(hours=2))

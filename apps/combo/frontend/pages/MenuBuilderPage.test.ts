@@ -16,7 +16,7 @@ import { business, EMPLOYEE, errorFrame, flush, type MountOptions, mountCombo, P
 import CourseCard from '../components/CourseCard.vue';
 import CourseForm from '../components/CourseForm.vue';
 import PublishSwitch from '../components/PublishSwitch.vue';
-import type { GroupOut } from '../operations';
+import type { GroupOut } from '../../../../frontend/generated/operation-types/combo';
 import MenuBuilderPage from './MenuBuilderPage.vue';
 
 const OP = 'combo.combo.get';

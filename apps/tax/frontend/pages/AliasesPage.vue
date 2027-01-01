@@ -14,12 +14,12 @@ import SetupNotice from '../components/SetupNotice.vue';
 import { useListErrors } from '../composables/useListErrors';
 import { useT } from '../composables/useT';
 import { useCategoryFilter } from '../lib/pickers';
-import type { AliasListIn, AliasOut, AliasSource } from '../operations/aliases';
+import type { AliasListIn, AliasOut } from '../../../../frontend/generated/operation-types/tax';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('tax');
 
-const SOURCES: readonly AliasSource[] = ['shipped', 'learned'];
+const SOURCES: readonly AliasOut['source'][] = ['shipped', 'learned'];
 
 const session = useSession();
 const canManage = computed(() => session.can('tax.manage'));

@@ -12,7 +12,7 @@ import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 
-import type { SaleComboOut } from '../../../../combo/frontend/operations';
+import type { SaleComboOut } from '../../../../../frontend/generated/operation-types/combo';
 import { useLocale, useT } from '../../composables/useT';
 import { useAppOn } from '../../../../../base/frontend/lib/use-app-on';
 import { useDishGroups } from '../../composables/pos/useDishGroups';

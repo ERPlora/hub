@@ -12,7 +12,7 @@ import { useTaxKind } from '../../../tax/frontend/composables/useTaxName';
 import { blankItem, blankLine, type DraftLine, linePayload, linesReady, unreadablePrice } from '../components/lines';
 import { amountProblem, type Money, typedRate, useBusinessMoney } from '../lib/format';
 import type { SheetReads } from '../lib/sheetReads';
-import type { ManualLineIn } from '../operations/invoices';
+import type { ManualLineIn } from '../../../../frontend/generated/operation-types/invoice';
 import { type PricedOn, useCategoryRates } from './useCategoryRates';
 import { useLocale, useT } from './useT';
 

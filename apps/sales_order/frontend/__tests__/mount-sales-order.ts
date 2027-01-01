@@ -10,7 +10,8 @@ import { type BusinessMountOptions, flush, mountInShell, overBase } from '../../
 import DeliverModal from '../components/DeliverModal.vue';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { CustomerRow, LineOut, OrderOut, OrderRow, PricedRow, ProductRow } from '../operations';
+import type { CustomerRow, LineOut, OrderOut, OrderRow, ProductRow } from '../../../../frontend/generated/operation-types/sales_order';
+import type { PricedRow } from '../lib/pricedRow';
 
 /** Whoever takes the orders and invoices them: both permissions of the app (apps.py `role_permissions`) and Invoicing's
  *  to issue invoices, which the employee has. */

@@ -15,8 +15,7 @@ import serviceEn from '../../../service/frontend/locale/en.json';
 import serviceEs from '../../../service/frontend/locale/es.json';
 import taxEn from '../../../tax/frontend/locale/en.json';
 import taxEs from '../../../tax/frontend/locale/es.json';
-import type { TerritoryTaxKind } from '../../../tax/frontend/operations/jurisdiction';
-import type { TaxSettingsOut } from '../../../tax/frontend/operations/settings';
+import type { TaxSettingsOut } from '../../../../frontend/generated/operation-types/tax';
 import { ComposableHost } from './composable-host';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
@@ -121,7 +120,7 @@ export async function mountSale(component: Component, options: MountOptions = {}
 
 /** Taxes' settings of a business whose territory declares `tax_kind` (`tax.settings.get`, what every sale
  *  screen names the tax by). */
-export function taxSettings(tax_kind: TerritoryTaxKind): TaxSettingsOut {
+export function taxSettings(tax_kind: TaxSettingsOut['tax_kind']): TaxSettingsOut {
   const region_code = { vat: null, igic: 'ES-CN', ipsi: 'ES-CE' }[tax_kind];
   return { country_code: 'ES', region_code, regions: ['ES-CN', 'ES-CE', 'ES-ML'], tax_kind, updated_at: null };
 }

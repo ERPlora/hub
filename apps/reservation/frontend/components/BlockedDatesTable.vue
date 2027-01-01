@@ -7,7 +7,7 @@ import { computed, ref } from 'vue';
 import { useRowRemoval } from '../composables/useRowRemoval';
 import { useLocale, useT } from '../composables/useT';
 import { formatShortDate, formatTime } from '../lib/clock';
-import type { BlockedDateOut } from '../operations/blocked_dates';
+import type { BlockedDateListIn, BlockedDateOut } from '../../../../frontend/generated/operation-types/reservation';
 import BlockedDateFormModal from './BlockedDateFormModal.vue';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
@@ -19,7 +19,7 @@ const t = useT();
 const locale = useLocale();
 const time = (hhmm: string): string => formatTime(hhmm, locale.value);
 
-const table = useServerTable({ sort: 'date' });
+const table = useServerTable<NonNullable<BlockedDateListIn['sort']>>({ sort: 'date' });
 const filters = ref<DataTableFilters>({});
 const dates = useLiveList(
   'reservation.blocked_date.list',

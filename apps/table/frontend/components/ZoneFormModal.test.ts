@@ -9,7 +9,7 @@ import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests
 import type { ApiHandler } from '../../../../packages/ui/src/sdk/__tests__/live-harness';
 import { click, ionChecked, ionValue, mountTable, page, settle } from '../__tests__/mount-table';
 import { zoneRow } from '../__tests__/tables';
-import type { ZoneOut } from '../operations/zones';
+import type { ZoneOut } from '../../../../frontend/generated/operation-types/table';
 import ZoneFormModal from './ZoneFormModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; disabled?: boolean };

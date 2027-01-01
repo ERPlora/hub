@@ -6,7 +6,7 @@ import { SettingsFormFooter, useSettingsForm } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 
 import { useT } from '../composables/useT';
-import type { IssuerOut } from '../operations/issuer';
+import type { IssuerOut } from '../../../../frontend/generated/operation-types/invoice';
 import PaymentDetailsFields from './PaymentDetailsFields.vue';
 
 const props = defineProps<{ issuer: IssuerOut; readonly: boolean }>();

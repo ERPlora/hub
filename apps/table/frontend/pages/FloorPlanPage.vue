@@ -19,9 +19,7 @@ import { type Whose, whoseParty } from '../composables/usePartyLines';
 import { useT } from '../composables/useT';
 import { paintedStatus, type PickMode, targetable } from '../lib/floor';
 import { zoneSummary, zoneTabs } from '../lib/floor-summary';
-import type { TableCheckOut, TableOut } from '../operations/floor';
-import type { SettingsOut } from '../operations/settings';
-import type { ZoneOut } from '../operations/zones';
+import type { SettingsOut, TableCheckOut, TableListIn, TableOut, ZoneOut } from '../../../../frontend/generated/operation-types/table';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
@@ -72,7 +70,7 @@ const narrow = useNarrowPage();
 
 // Every table of the room is read from the start and the zone strip only picks the zone painted: a query that
 // waited for the zones would change when they came and drop its first stream, and a zone tap would reopen it.
-const plan = useLiveAllRows('table.table.list', () => ({ sort: 'number' }));
+const plan = useLiveAllRows('table.table.list', (): TableListIn => ({ sort: 'number' }));
 /** The tables as the clock paints them now: a reservation enters its window or ends with no event. */
 const painted = computed<TableOut[]>(() =>
   plan.rows.value.map((table) => {

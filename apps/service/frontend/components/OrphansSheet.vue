@@ -8,7 +8,7 @@ import { computed } from 'vue';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, useBusinessMoney } from '../lib/format';
-import type { OrphanOut } from '../operations/grants';
+import type { OrphanOut } from '../../../../frontend/generated/operation-types/service';
 import SheetModal from './SheetModal.vue';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 

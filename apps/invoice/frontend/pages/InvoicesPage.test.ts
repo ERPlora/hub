@@ -23,7 +23,7 @@ import { expectAnAdministratorToSetUpTheIssuer, expectIssuerSaidNoMore, expectIs
 import { itReadsAmountFiltersAsTheHub } from '../../../../base/frontend/__tests__/amount-filter';
 import RectifyModal from '../components/RectifyModal.vue';
 import { plain } from '../lib/format';
-import type { InvoiceRowOut } from '../operations/invoices';
+import type { InvoiceRowOut } from '../../../../frontend/generated/operation-types/invoice';
 import source from './InvoicesPage.vue?raw';
 import { row } from '../__tests__/invoice-row';
 import { EMPTY, OP, PAGE, setup } from '../__tests__/invoices-page';

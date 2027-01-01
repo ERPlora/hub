@@ -11,7 +11,7 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { TimeOffDetailOut, TimeOffOut } from '../operations/time_off';
+import type { TimeOffDetailOut, TimeOffOut } from '../../../../frontend/generated/operation-types/staff';
 import { EMPLOYEE, errorFrame, MANAGER, flush, type MountOptions, mountStaff, page, settle } from '../__tests__/mount-staff';
 import { timeOff as off } from '../__tests__/rows';
 import TimeOffDetailModal from '../components/TimeOffDetailModal.vue';

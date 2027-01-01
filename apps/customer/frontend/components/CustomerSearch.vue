@@ -1,6 +1,6 @@
 <script lang="ts">
 import { countryName, countryOptions, type CountryOption } from '../lib/countries';
-import type { CustomerDetailOut } from '../operations/cards';
+import type { CustomerDetailOut } from '../../../../frontend/generated/operation-types/customer';
 
 /** What the sale receives when a customer is assigned: a COPY of the card's tax details (F17). */
 export interface CustomerSnapshot {

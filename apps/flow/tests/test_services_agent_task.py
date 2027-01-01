@@ -2,13 +2,14 @@
 history says why; what it does is signed by the agent and still belongs to the run, so an automation never starts itself."""
 
 import pytest
+from live.errors import OperationError
 from live.models import OutboxEvent
 
 from apps.flow.apps import RUN_ACTOR
 from apps.flow.models import Flow, FlowRun, Question
 from apps.pricing.models import PriceList
 from apps.task.models import Task
-from base import activation
+from base import activation, operations_told
 from base.actors import AGENT
 from base.models.activation import AppActivation
 from base.tests.agent_turns import calls_tool, offered, put_to_work, results, said, wants
@@ -123,8 +124,11 @@ def test_it_may_ask_again_what_an_operation_of_the_step_takes_without_what_the_s
     assert "title" not in told["input"]["properties"]
 
 
-def test_without_the_catalogue_of_operations_the_step_stops_with_its_reason(gateway, worker, settings, tmp_path):
-    settings.OPERATIONS_CATALOG_DIR = tmp_path / "nowhere"
+def test_without_the_catalogue_of_operations_the_step_stops_with_its_reason(gateway, worker, monkeypatch):
+    def missing() -> None:
+        raise OperationError("The log says why.", code="base.operations_catalog_missing", status=503)
+
+    monkeypatch.setattr(operations_told, "current", missing)
     failed = ended(worker, manual([step()]))
     assert failed.error_code == "flow.assistant_unavailable"
     assert failed.log[-1]["error"]["technical"] == "base.operations_catalog_missing"

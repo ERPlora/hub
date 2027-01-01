@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { pageEnters, pageLeft } from '../../../../base/frontend/__tests__/page-view';
 import { ionValue, mountWebsite, settle } from '../__tests__/mount-website';
 import { SITE } from '../__tests__/site';
-import type { SiteOut } from '../operations';
+import type { SiteOut } from '../../../../frontend/generated/operation-types/website';
 import WebsitePage from './WebsitePage.vue';
 
 async function setup() {

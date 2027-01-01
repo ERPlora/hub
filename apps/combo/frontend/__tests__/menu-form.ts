@@ -4,7 +4,7 @@ import { Combo } from '@erplora/ui/components';
 
 import type { Business } from '../../../../base/frontend/operations/business';
 import MenuFormModal from '../components/MenuFormModal.vue';
-import type { ComboOut } from '../operations';
+import type { ComboOut } from '../../../../frontend/generated/operation-types/combo';
 import { business, mountCombo, settle } from './mount-combo';
 
 export type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; disabled?: boolean; checked?: boolean };
@@ -21,6 +21,8 @@ export const MENU: ComboOut = {
   is_active: true,
   is_published: false,
   group_count: 3,
+  image: '',
+  image_url: '',
   created_at: '2026-10-15T10:00:00Z',
   updated_at: '2026-10-15T10:00:00Z',
 };

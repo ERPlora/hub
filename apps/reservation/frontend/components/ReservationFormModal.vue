@@ -22,8 +22,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import CustomerSearch, { type CustomerSnapshot, personName } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { useT } from '../composables/useT';
 import { cancellationNote } from '../lib/states';
-import type { FreeTableOut } from '../operations/availability';
-import type { BookingSource, ReservationIn, ReservationOut, ReservationPatchIn } from '../operations/reservations';
+import type { FreeTableOut, ReservationIn, ReservationOut, ReservationPatchIn } from '../../../../frontend/generated/operation-types/reservation';
 import PartyField from './PartyField.vue';
 
 const props = defineProps<{
@@ -43,7 +42,7 @@ const create = useAttemptedWrite('reservation.reservation.create', 'reservation'
 const update = useCommand('reservation.reservation.update');
 const pending = computed(() => create.pending.value || update.pending.value);
 
-const SOURCES: readonly BookingSource[] = ['phone', 'in_person'];
+const SOURCES: readonly NonNullable<ReservationIn['source']>[] = ['phone', 'in_person'];
 /** What the server keeps once a reservation is seated, completed, cancelled or not shown. */
 const OPEN_STATUSES = ['pending', 'confirmed'];
 
@@ -56,7 +55,7 @@ const time = ref('');
 const party = ref('2');
 const duration = ref('');
 const table = ref<ComboOption | null>(null);
-const source = ref<BookingSource>('phone');
+const source = ref<NonNullable<ReservationIn['source']>>('phone');
 const notes = ref('');
 const internalNotes = ref('');
 const failure = ref<ApiError | null>(null);
@@ -379,7 +378,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
             data-testid="reservation-form-source"
             :value="source"
             mode="md"
-            @ion-change="source = ($event.detail.value as BookingSource) ?? 'phone'"
+            @ion-change="source = ($event.detail.value as NonNullable<ReservationIn['source']>) ?? 'phone'"
           >
             <ion-segment-button
               v-for="option in SOURCES"

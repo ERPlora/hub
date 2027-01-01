@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { SpecialDayOut } from '../operations';
+import type { SpecialDayOut } from '../../../../frontend/generated/operation-types/schedule';
 import { click, ionChecked, ionValue, mountSchedule, settle } from '../__tests__/mount-schedule';
 import SpecialDayFormModal from './SpecialDayFormModal.vue';
 

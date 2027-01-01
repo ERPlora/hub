@@ -20,9 +20,7 @@ import { formatDay, formatTime, minutesOf, wallLength } from '../lib/clock';
 import { drawnHours } from '../lib/grid-hours';
 import { allows, customerLabel } from '../lib/states';
 import { type Across, sideBySide, type Stretch } from '../lib/tracks';
-import type { LaneOut } from '../operations/agenda';
-import type { AppointmentRow } from '../operations/appointments';
-import type { BlockedTimeOut } from '../operations/blocked_times';
+import type { AppointmentRow, BlockedTimeOut, LaneOut } from '../../../../frontend/generated/operation-types/appointment';
 import DayGridBlock from './DayGridBlock.vue';
 
 /** The day's hours from Schedules (`schedule.hours.for_range`). */

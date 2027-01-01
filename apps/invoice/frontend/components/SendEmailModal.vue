@@ -15,8 +15,7 @@ import type { MailRecipient } from '../../../../base/frontend/operations/people'
 import { useT } from '../composables/useT';
 import { type DocumentKind, emailWords } from '../lib/emails';
 import { refusal } from '../lib/refusal';
-import type { DocumentLinkOut } from '../operations/fields';
-import '../operations/emails';
+import type { DocumentLinkOut } from '../../../../frontend/generated/operation-types/invoice';
 
 const props = withDefaults(
   defineProps<{

@@ -9,7 +9,7 @@ import { AllergenRow } from '@erplora/ui/components';
 import { computed, useTemplateRef, watch } from 'vue';
 
 import type { ProductOut } from '../../../../../frontend/generated/operation-types/inventory';
-import type { TargetGroupOut } from '../../../../modifier/frontend/operations';
+import type { TargetGroupOut } from '../../../../../frontend/generated/operation-types/modifier';
 import { useSheetChoice } from '../../composables/pos/useSheetChoice';
 import { useLocale, useT } from '../../composables/useT';
 import { formatMoney, useBusinessMoney } from '../../lib/format';

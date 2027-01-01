@@ -130,15 +130,15 @@ def _grantable_of(apps: dict[str, LiveAppConfig]) -> dict[str, Operation]:
 
 
 def needs_a_person(op: Operation) -> bool:
-    """An action the assistant confirms before running (``ai.risk == "high"``: voiding, refunding,
-    erasing, sending to the tax agency…) or one done in person (``ai.in_person``: seating a party at the
+    """An action the assistant confirms before running (``Confirm.risk``, ``high``: voiding, refunding,
+    erasing, sending to the tax agency…) or one done in person (``Confirm.in_person``: seating a party at the
     door): never for an automation, which acts with nobody in front."""
     return risk(op) == "high" or in_person(op)
 
 
 def in_person(op: Operation) -> bool:
-    """An action done in person (``ai.in_person``, a key of the ``ai=`` dictionary: seating a party at the door)."""
-    return isinstance(op.ai, dict) and op.ai.get("in_person") is True
+    """An action done in person (``Confirm.in_person``: seating a party at the door)."""
+    return op.confirmation.in_person is True
 
 
 def asks_first(op: Operation) -> bool:

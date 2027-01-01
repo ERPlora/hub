@@ -31,15 +31,15 @@ import PackageFormModal from '../components/PackageFormModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/format';
-import type { PackageListIn, PackageOut, PackageStatus } from '../operations/packages';
+import type { PackageListIn, PackageOut } from '../../../../frontend/generated/operation-types/service';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('service');
 
-const STATUSES: readonly PackageStatus[] = ['active', 'archived', 'deleted'];
-const TONE: Record<PackageStatus, 'success' | 'neutral' | 'danger'> = { active: 'success', archived: 'neutral', deleted: 'danger' };
+const STATUSES: readonly PackageOut['status'][] = ['active', 'archived', 'deleted'];
+const TONE: Record<PackageOut['status'], 'success' | 'neutral' | 'danger'> = { active: 'success', archived: 'neutral', deleted: 'danger' };
 
 const session = useSession();
 const t = useT();
@@ -55,10 +55,10 @@ const canSeeOrphans = computed(() => session.can('service.view_orphan_grant'));
 const filters = ref<DataTableFilters>({});
 const deletedView = computed(() => filters.value.status === 'deleted');
 const query = computed<Partial<PackageListIn>>(() => ({
-  ...(filters.value.status ? { status: filters.value.status as PackageStatus } : {}),
+  ...(filters.value.status ? { status: filters.value.status as PackageOut['status'] } : {}),
   ...(filters.value.name ? { name: filters.value.name } : {}),
 }));
-const table = useServerTable({ operation: 'service.package.list', sort: 'sort_order', filters: () => query.value });
+const table = useServerTable<NonNullable<PackageListIn['sort']>>({ operation: 'service.package.list', sort: 'sort_order', filters: () => query.value });
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;

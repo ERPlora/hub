@@ -1,11 +1,11 @@
 // Fixtures of the till's tests: what the server answers (a product of Inventory, an open check with its
 // lines, a preview, the till settings, a page) and the browser's localStorage the test environment lacks.
-import type { SaleComboOut } from '../../../../../combo/frontend/operations';
 import type { CategoryOut, ProductOut } from '../../../../../../frontend/generated/operation-types/inventory';
 import { item as kitchenDish } from '../../../../../kitchen/frontend/__tests__/kitchen';
-import type { ItemOut, TicketOut } from '../../../../../kitchen/frontend/operations/tickets';
-import type { ServiceSaleOut } from '../../../../../service/frontend/operations/catalog';
 import type { OrderLineOut, OrderOut, OrderRow, PreviewOut, SettingsOut } from '../../../../../../frontend/generated/operation-types/sale';
+import type { SaleComboOut } from '../../../../../../frontend/generated/operation-types/combo';
+import type { ItemOut, TicketOut } from '../../../../../../frontend/generated/operation-types/kitchen';
+import type { ServiceSaleOut } from '../../../../../../frontend/generated/operation-types/service';
 
 export const product = (over: Partial<ProductOut> = {}): ProductOut => ({
   id: 'p1',
@@ -58,6 +58,8 @@ export const service = (over: Partial<ServiceSaleOut> = {}): ServiceSaleOut => (
   tax_category_id: 't9',
   tax_category_key: 'service.generic',
   needs_tax_setup: false,
+  image: '',
+  image_url: '',
   ...over,
 });
 
@@ -237,7 +239,10 @@ export const saleMenu = (groups: SaleComboOut['groups']): SaleComboOut => ({
   kitchen_name: 'MENU',
   price: 1350,
   supply_kind: 'service',
+  tax_category_key: null,
   sort_order: 0,
+  image: '',
+  image_url: '',
   groups,
 });
 

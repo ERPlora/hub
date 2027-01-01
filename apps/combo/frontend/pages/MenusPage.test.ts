@@ -9,7 +9,7 @@ import type { Component } from 'vue';
 
 import { business, EMPLOYEE, errorFrame, flush, JAPANESE, type MountOptions, mountCombo, page, POLISH } from '../__tests__/mount-combo';
 import MenuFormModal from '../components/MenuFormModal.vue';
-import type { ComboOut } from '../operations';
+import type { ComboOut } from '../../../../frontend/generated/operation-types/combo';
 import MenusPage from './MenusPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutTables } from '../../../../frontend/testing/table-box';
@@ -28,6 +28,8 @@ const menu = (fields: Partial<ComboOut> = {}): ComboOut => ({
   is_active: true,
   is_published: false,
   group_count: 3,
+  image: '',
+  image_url: '',
   created_at: '2026-10-15T10:00:00Z',
   updated_at: '2026-10-15T10:00:00Z',
   ...fields,
