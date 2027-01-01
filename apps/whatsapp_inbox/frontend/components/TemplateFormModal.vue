@@ -16,8 +16,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { acceptsSample, fileToBase64, formatSize, SAMPLE_RULES } from '../lib/files';
 import { rejectedText } from '../lib/verdict';
-import type { FileHeaderFormat, TemplateSampleOut } from '../operations/template_samples';
-import type { TemplateButtonIn, TemplateButtonType, TemplateOut, WritableCategory } from '../operations/templates';
+import type { TemplateButtonIn, TemplateCreateIn, TemplateOut, TemplateSampleOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import HeaderFilePreview from './HeaderFilePreview.vue';
 
 const props = defineProps<{
@@ -30,8 +29,8 @@ const ID = 'whatsapp-inbox-template-editor';
 const MAX_BUTTONS = 10;
 /** Meta's languages a Spanish business writes in most; an edit keeps its own whatever it is. */
 const LANGUAGES = ['es', 'es_ES', 'es_MX', 'es_AR', 'ca', 'eu', 'gl', 'en', 'en_US', 'en_GB', 'fr', 'de', 'it', 'pt_PT', 'pt_BR', 'nl', 'ro', 'ar'];
-const CATEGORIES: WritableCategory[] = ['UTILITY', 'MARKETING'];
-const BUTTON_TYPES: TemplateButtonType[] = ['QUICK_REPLY', 'URL', 'PHONE_NUMBER'];
+const CATEGORIES: NonNullable<TemplateCreateIn['category']>[] = ['UTILITY', 'MARKETING'];
+const BUTTON_TYPES: TemplateButtonIn['type'][] = ['QUICK_REPLY', 'URL', 'PHONE_NUMBER'];
 /** A text header (empty: none), or one with a file. */
 const HEADER_FORMATS = ['TEXT', 'IMAGE', 'VIDEO', 'DOCUMENT'] as const;
 type HeaderKind = (typeof HEADER_FORMATS)[number];
@@ -41,7 +40,7 @@ const NAME = /^[a-z0-9_]+$/;
 const PHONE = /^\+[1-9]\d{6,14}$/;
 
 interface ButtonForm {
-  type: TemplateButtonType;
+  type: TemplateButtonIn['type'];
   text: string;
   url: string;
   phone_number: string;
@@ -49,7 +48,7 @@ interface ButtonForm {
 interface Form {
   name: string;
   language: string;
-  category: WritableCategory;
+  category: NonNullable<TemplateCreateIn['category']>;
   headerFormat: HeaderKind;
   header: string;
   /** The file of a photo, video or document header, kept in the business's files. */
@@ -105,7 +104,7 @@ function empty(): Form {
   };
 }
 
-const isFileKind = (kind: string): kind is FileHeaderFormat => kind === 'IMAGE' || kind === 'VIDEO' || kind === 'DOCUMENT';
+const isFileKind = (kind: string): kind is TemplateSampleOut['header_format'] => kind === 'IMAGE' || kind === 'VIDEO' || kind === 'DOCUMENT';
 
 function fromTemplate(template: TemplateOut | null): Form {
   if (!template) return empty();
@@ -116,14 +115,14 @@ function fromTemplate(template: TemplateOut | null): Form {
     name: template.name,
     language: template.language,
     category: content.category === 'MARKETING' ? 'MARKETING' : 'UTILITY',
-    headerFormat: withFile ? (content.header_format as FileHeaderFormat) : 'TEXT',
+    headerFormat: withFile ? (content.header_format as TemplateSampleOut['header_format']) : 'TEXT',
     header: withFile ? '' : content.header,
     sample: withFile ? content.header_sample : null,
     body: content.body,
     examples: [...content.body_examples],
     footer: content.footer,
     buttons: content.buttons.map((button) => ({
-      type: (BUTTON_TYPES as string[]).includes(button.type) ? (button.type as TemplateButtonType) : 'QUICK_REPLY',
+      type: (BUTTON_TYPES as string[]).includes(button.type) ? (button.type as TemplateButtonIn['type']) : 'QUICK_REPLY',
       text: button.text,
       url: button.url,
       phone_number: button.phone_number,
@@ -164,7 +163,7 @@ function buttonComplete(button: ButtonForm): boolean {
 }
 
 /** The header's kind when it carries a file. */
-const fileKind = computed<FileHeaderFormat | null>(() => (isFileKind(form.value.headerFormat) ? form.value.headerFormat : null));
+const fileKind = computed<TemplateSampleOut['header_format'] | null>(() => (isFileKind(form.value.headerFormat) ? form.value.headerFormat : null));
 
 const blankExample = computed(() => Math.max(0, form.value.examples.findIndex((example) => !example.trim())));
 const missing = computed(() =>
@@ -595,7 +594,7 @@ const canDismiss = useUnsavedFormOnOpen(ID, form, open);
               fill="outline"
               mode="md"
               interface="popover"
-              @ion-change="setButton(index, { type: (BUTTON_TYPES as string[]).includes(text($event.detail.value)) ? (text($event.detail.value) as TemplateButtonType) : 'QUICK_REPLY' })"
+              @ion-change="setButton(index, { type: (BUTTON_TYPES as string[]).includes(text($event.detail.value)) ? (text($event.detail.value) as TemplateButtonIn['type']) : 'QUICK_REPLY' })"
             >
               <ion-select-option
                 v-for="kind in BUTTON_TYPES"

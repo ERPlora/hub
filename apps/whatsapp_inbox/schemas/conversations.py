@@ -104,7 +104,7 @@ class ConversationOut(Schema):
         description="When the last message was said."
     )
     last_message_preview: str = Field(description="The start of the last message.")
-    last_message_direction: str = Field(
+    last_message_direction: Literal["", "inbound", "outbound"] = Field(
         description="inbound (customer) or outbound (business)."
     )
     last_message_kind: str = Field(description="Meta's type of the last message (text, image, location…).")

@@ -14,7 +14,7 @@ import { computed, ref, watch } from 'vue';
 import { useMetaSignup } from '../composables/useMetaSignup';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useT } from '../../../../base/frontend/lib/translate';
-import type { ChannelConnectOut, ChannelOut, ChannelPrepareOut } from '../operations/channel';
+import type { ChannelConnectOut, ChannelOut, ChannelPrepareOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 
 const props = defineProps<{ channel: ChannelOut }>();
 

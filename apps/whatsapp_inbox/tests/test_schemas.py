@@ -15,7 +15,7 @@ from pydantic import ValidationError
 
 from apps.whatsapp_inbox import schemas
 from apps.whatsapp_inbox.schemas.channel import ChannelConnectIn, ChannelSyncIn
-from apps.whatsapp_inbox.schemas.conversations import AssignIn, ConversationListIn, LinkCustomerIn
+from apps.whatsapp_inbox.schemas.conversations import AssignIn, ConversationListIn, ConversationOut, LinkCustomerIn
 from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
 from apps.whatsapp_inbox.schemas.notes import NoteAddIn
 from apps.whatsapp_inbox.schemas.received import ReceiveIn, StatusIn
@@ -240,3 +240,8 @@ def test_meta_s_window_gives_its_one_time_code_and_nothing_else_is_asked():
 @pytest.mark.parametrize("code", ["", "x" * 2049])
 def test_a_code_the_window_did_not_give_is_never_sent_to_erplora(code):
     assert "code" in errors(ChannelConnectIn, {"code": code})
+
+
+def test_a_conversation_says_who_said_its_last_message_and_nothing_before_the_first():
+    field = ConversationOut.model_json_schema()["properties"]["last_message_direction"]
+    assert field["enum"] == ["", "inbound", "outbound"]
