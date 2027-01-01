@@ -13,12 +13,13 @@ import { useLocale, useT } from '../composables/useT';
 import { dayOf, formatDay, formatTime, timeOf } from '../lib/clock';
 import type { HistoryOut } from '../operations/appointments';
 import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ appointmentId: string }>();
 
 const t = useT();
 const locale = useLocale();
-const { data, status, pending, refresh } = useLive(
+const { data, status, pending, refresh, error } = useLive(
   'appointment.appointment.history',
   computed(() => ({ id: props.appointmentId, limit: 100 })),
 );
@@ -88,7 +89,7 @@ function change(line: HistoryOut): string {
       {{ $t('appointment.loading') }}
     </div>
     <InlineFeedback
-      v-else-if="status === 'error'"
+      v-else-if="readFailed(status, error, data !== undefined)"
       tone="danger"
       data-testid="appointment-history-error"
     >

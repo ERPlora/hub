@@ -11,14 +11,15 @@ import { useRouter } from 'vue-router';
 
 import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { useBaseI18n } from '../lib/i18n';
+import { readFailed } from '../lib/live-read';
 
 const { t } = useBaseI18n();
 const router = useRouter();
 
-const { data, status, refresh } = useLive('base.access.grantors', {});
+const { data, status, refresh, error } = useLive('base.access.grantors', {});
 
 const grantors = computed(() => data.value?.grantors ?? []);
-const failed = computed(() => status.value === 'error' && data.value === undefined);
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && data.value === undefined);
 const checking = computed(() => data.value === undefined && !failed.value);
 
 function toHome(): void {

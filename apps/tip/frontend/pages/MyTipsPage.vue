@@ -17,6 +17,7 @@ import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import DeclareTipsModal from '../components/DeclareTipsModal.vue';
 import TipFigures from '../components/TipFigures.vue';
 import TipFormModal from '../components/TipFormModal.vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 /** The refusal of a user with no record of the team: nothing to retry until a manager links one. */
 const UNLINKED = 'tip.member_not_linked';
@@ -37,7 +38,7 @@ const declaring = shallowRef(false);
 
 const blocked = computed(() => blockingError(error.value));
 const unlinked = computed(() => error.value?.code === UNLINKED);
-const failed = computed(() => status.value === 'error' && !blocked.value);
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && !blocked.value);
 const empty = computed(() => data.value?.week.count === 0);
 const canRecord = computed(() => session.can('tip.add_tip') && !blocked.value);
 const canDeclare = computed(() => canRecord.value && !unlinked.value);

@@ -13,6 +13,7 @@ import { formatMoney, useBusinessMoney } from '../lib/money';
 import type { CountOut } from '../operations/counts';
 import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ sessionId: string }>();
 
@@ -24,7 +25,7 @@ const headingId = useId();
 
 /** The most a session's counts page holds: far above the one to three a session has, so one read brings them all. */
 const ALL = 100;
-const { data, status, refresh } = useLive('cash_register.count.list', () => ({
+const { data, status, refresh, error } = useLive('cash_register.count.list', () => ({
   session_id: props.sessionId,
   sort: 'counted_at',
   dir: 'asc',
@@ -32,7 +33,7 @@ const { data, status, refresh } = useLive('cash_register.count.list', () => ({
 }));
 
 const counts = computed(() => data.value?.rows ?? []);
-const failed = computed(() => status.value === 'error');
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined));
 const loading = computed(() => !data.value && !failed.value);
 
 const ICONS: Record<CountOut['type'], string> = { opening: 'ion:log-in-outline', closing: 'ion:log-out-outline' };

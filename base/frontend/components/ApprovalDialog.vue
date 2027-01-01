@@ -14,16 +14,17 @@ import { APPROVED, type ApprovalQuestion } from '../lib/approval';
 import { useBaseI18n } from '../lib/i18n';
 import type { ApprovalInput } from '../operations/approvals';
 import PinDoor from './PinDoor.vue';
+import { readFailed } from '../lib/live-read';
 
 const props = defineProps<{ question: ApprovalQuestion }>();
 
 const { t } = useBaseI18n();
-const { data, status, refresh } = useLive('base.approval.approvers', { operation: props.question.operation });
+const { data, status, refresh, error: readError } = useLive('base.approval.approvers', { operation: props.question.operation });
 const approve = useCommand('base.approval.approve');
 
 const people = computed(() => data.value?.people ?? []);
-const loading = computed(() => data.value === undefined && status.value !== 'error');
-const failed = computed(() => data.value === undefined && status.value === 'error');
+const loading = computed(() => data.value === undefined && !readFailed(status.value, readError.value, data.value !== undefined));
+const failed = computed(() => data.value === undefined && readFailed(status.value, readError.value, data.value !== undefined));
 const action = computed(() => props.question.label || t('base.approval.unnamed'));
 const busy = ref(false);
 const error = ref('');

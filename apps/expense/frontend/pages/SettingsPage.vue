@@ -15,6 +15,7 @@ import SettingsReminders from '../components/SettingsReminders.vue';
 import SettingsSending from '../components/SettingsSending.vue';
 import { type SettingsChanges, toForm, toServer } from '../lib/expenseSettings';
 import type { ExpenseSettings } from '../operations/settings';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('expense');
 const session = useSession();
@@ -28,7 +29,7 @@ const command = {
   error: update.error,
 };
 const settingsForm = useSettingsForm(data, command, { toForm, numbers: ['remind_days'] });
-const failed = computed(() => status.value === 'error' && !data.value);
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && !data.value);
 </script>
 
 <template>

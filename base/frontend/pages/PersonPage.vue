@@ -23,6 +23,7 @@ import '../settings.css';
 import NoAccessPage from './NoAccessPage.vue';
 import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { useBusinessZone } from '../lib/zone';
+import { readFailed } from '../lib/live-read';
 
 const { t, locale } = useBaseI18n();
 const zone = useBusinessZone();
@@ -37,7 +38,7 @@ const setBadge = useCommand('base.person.badge_set');
 const removeBadge = useCommand('base.person.badge_remove');
 
 const person = computed(() => data.value);
-const failed = computed(() => status.value === 'error' && data.value === undefined);
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && data.value === undefined);
 const notFound = computed(() => failed.value && error.value?.code === 'base.person_not_found');
 const noAccess = computed(() => error.value?.code === 'permission_denied');
 const when = (value: string | null) => formatDateTime(value, locale.value, { timeZone: zone.value });

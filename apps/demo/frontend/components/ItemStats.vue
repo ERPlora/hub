@@ -7,8 +7,9 @@
 import { useLive } from '@erplora/ui/sdk';
 import { IonChip } from '@ionic/vue';
 import { computed } from 'vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
-const { data, status } = useLive('demo.item.stats', {});
+const { data, status, error } = useLive('demo.item.stats', {});
 
 const loading = computed(() => data.value === undefined);
 </script>
@@ -22,7 +23,7 @@ const loading = computed(() => data.value === undefined);
     :aria-busy="loading ? 'true' : 'false'"
   >
     <p
-      v-if="status === 'error'"
+      v-if="readFailed(status, error, data !== undefined)"
       class="demo-stats__error"
       data-testid="demo-stats-error"
       role="alert"
