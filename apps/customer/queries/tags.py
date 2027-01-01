@@ -30,6 +30,7 @@ def _tags() -> QuerySet:
     ),
 )
 def list_tags(ctx: OperationContext, params: TagListIn) -> dict:
+    """Lists the customer tags, active and inactive, with how many customers have each."""
     tags = _tags()
     if params.search:
         tags = tags.filter(contains_text(params.search, "name"))

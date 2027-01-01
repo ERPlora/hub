@@ -45,6 +45,8 @@ def _cell(value) -> str:
     ),
 )
 def export_customers(ctx: OperationContext, params: CustomerExportIn) -> dict:
+    """Exports every customer that matches the search and the filters as a CSV file, with contact details, stage,
+    figures, groups and tags. It hands out personal data. To read them, use customer.customer.list."""
     cards = _customers(ctx, params).prefetch_related("groups", "tags")
     columns = visible_columns(ctx, CustomerExportRow)
     # «Spent» with the decimals of the business's currency (its country's: 0 in JPY), never two fixed.

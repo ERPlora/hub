@@ -30,6 +30,9 @@ from apps.customer.schemas.fields import CustomerRefIn, DeletedOut
     },
 )
 def delete_customer(ctx: OperationContext, data: CustomerRefIn) -> dict:
+    """Deletes a customer's card: it leaves every list, the till and the phone lookup, but its data, purchases and
+    orders are kept. Repeating it on a card already gone answers well. Erasing the personal data for good is
+    customer.customer.erase."""
     customer = find_customer(ctx, data.id, data.customer, lock=True, live=False)
     if customer.deleted_at is None:
         customer.deleted_at = timezone.now()

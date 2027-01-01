@@ -190,6 +190,11 @@ def _materialize_out(series: Recurring, report: dict) -> dict:
     },
 )
 def create_series(ctx: OperationContext, data: RecurringCreateIn) -> dict:
+    """Creates an appointment that repeats every day, week, two weeks or month for a customer, and books the dates
+    of the booking window at once. It starts on a date and goes on until another one, for a number of appointments
+    or with no end. The dates that did not fit come with their reason. first_booked and last_booked are the first
+    and last dates booked (empty when none was); to is only the end of the booking window, never the last date of
+    the repeating appointment."""
     customer = _locked_card(ctx, data)
     if (already := series_before(data)) is not None:
         # Its dates were booked by the first try: this one books only what is still missing, and says what was.
@@ -258,6 +263,10 @@ def create_series(ctx: OperationContext, data: RecurringCreateIn) -> dict:
     },
 )
 def materialize(ctx: OperationContext, data: MaterializeIn) -> dict:
+    """Books the dates of a repeating appointment that are not booked yet, within the booking window. At most 50 a
+    run: run it again from next_from until there is none. A date that does not fit is skipped and comes with its
+    reason; a date cancelled by hand is never booked again. first_booked and last_booked are the first and last
+    dates booked; to is only the end of the booking window."""
     series = find_series(ctx, data.id, lock=True)
     if not may_book_for(ctx, series.staff_id):
         raise PermissionDenied(str(BOOK_OWN_ONLY))

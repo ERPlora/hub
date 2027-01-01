@@ -49,4 +49,6 @@ def load_health(customer: Customer) -> dict:
     ai=INTERNAL,
 )
 def health_detail(ctx: OperationContext, data: HealthDetailIn) -> dict:
+    """A customer's health and allergies data, and whether the customer gave permission to keep them: allergies and
+    the last sensitivity (patch) test."""
     return load_health(find_customer(ctx, data.customer_id, data.customer))

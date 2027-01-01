@@ -5,6 +5,7 @@ from typing import Literal
 from uuid import UUID
 
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from apps.customer.schemas.fields import ConsentSource, CustomerOfIn, _text
 from base.who_acted import says_platform
@@ -25,10 +26,22 @@ NOT_FOR_HEALTH_DATA = (
 
 
 class HealthDetailIn(CustomerOfIn):
-    pass
+    model_config = ConfigDict(json_schema_extra={"examples": [{"customer": "Lucía Martín"}]})
 
 
 class HealthGrantIn(CustomerOfIn):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "customer": "Lucía Martín",
+                    "notice_text": "Do you agree that we keep your allergies to treat you safely?",
+                    "notice_version": "1",
+                },
+            ],
+        }
+    )
+
     notice_text: _text(2000, 1) = Field(
         description="The exact words read to the customer, stored as proof."
     )
@@ -46,6 +59,8 @@ class HealthGrantIn(CustomerOfIn):
 
 
 class HealthWithdrawIn(CustomerOfIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"customer": "Lucía Martín", "source": "counter"}]})
+
     source: ConsentSource = Field(
         "counter",
         description="Where it was withdrawn: counter, web_form, phone, email, import or receipt.",
@@ -54,6 +69,19 @@ class HealthWithdrawIn(CustomerOfIn):
 
 
 class HealthIn(CustomerOfIn):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "customer": "Lucía Martín",
+                    "allergies": "Ammonia",
+                    "sensitivity_test_on": "2026-10-12",
+                    "sensitivity_test_result": "negative",
+                },
+            ],
+        }
+    )
+
     allergies: _text(2000) = Field(
         "", description="Allergies and sensitivities, as the customer tells them."
     )

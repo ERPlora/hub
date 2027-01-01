@@ -4,6 +4,7 @@ order, each under the header the import reads.
 A column marked with a data permission is left out of the file of whoever lacks it (``base.exports``)."""
 
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from base.schemas.assistant import A_HANDED_FILE
 
@@ -38,7 +39,7 @@ class CustomerExportRow(Schema):
 
 
 class CustomerExportIn(CustomerFilters):
-    pass
+    model_config = ConfigDict(json_schema_extra={"examples": [{"lifecycle_stage": "vip"}]})
 
 
 class ExportOut(Schema):

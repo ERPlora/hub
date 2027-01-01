@@ -31,6 +31,8 @@ from . import contact
     ),
 )
 def list_purchases(ctx: OperationContext, params: PurchaseListIn) -> dict:
+    """The purchase history of a customer: each sale with its amount, currency and status (paid, voided or
+    refunded). It filters by status and by days; the voided ones are kept."""
     customer = find_customer(ctx, params.customer_id, params.customer)
     purchases = Purchase.objects.filter(customer=customer)
     if params.search:
@@ -62,6 +64,8 @@ def list_purchases(ctx: OperationContext, params: PurchaseListIn) -> dict:
     ),
 )
 def purchase_divergences(ctx: OperationContext, params: DivergencesIn) -> dict:
+    """The customers whose purchase count or spend do not agree with their purchase history, as an audit of the
+    figures. Empty means that all agree."""
     confirmed = Q(purchases__status=Purchase.Status.CONFIRMED)
     # The spend is what was paid minus what came back (refund lines carry a negative amount).
     spent = confirmed | Q(purchases__status=Purchase.Status.REFUNDED)

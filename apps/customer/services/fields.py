@@ -39,6 +39,8 @@ FIELD_NAME_TAKEN = _("There is already a field with that name. Choose another na
     ),
 )
 def create_field(ctx: OperationContext, data: FieldIn) -> CustomField:
+    """Creates a custom field on every customer's card: its name, its type, the options of a select, its order and
+    whether it is required. The types are text, number, date, boolean, select and textarea."""
     field = CustomField(**data.model_dump())
     _save_named(field, FIELD_NAME_TAKEN, "customer.field_name_taken")
     record_event(ctx, events.FIELD_CREATED, {"id": str(field.id)})
@@ -67,6 +69,8 @@ def create_field(ctx: OperationContext, data: FieldIn) -> CustomField:
     },
 )
 def update_field(ctx: OperationContext, data: FieldPatchIn) -> CustomField:
+    """Changes a custom field of the customers' cards, by its id or current name. Its type cannot change once cards
+    have values, and a select keeps at least one option."""
     field = find_field(data.id, data.field, lock=True)
     new_type = data.field_type or field.field_type
     if (
@@ -111,6 +115,7 @@ def update_field(ctx: OperationContext, data: FieldPatchIn) -> CustomField:
     },
 )
 def delete_field(ctx: OperationContext, data: FieldRefIn) -> dict:
+    """Deletes a custom field of the customers' cards, and the values every card had in it."""
     field = find_field(data.id, data.field, lock=True)
     field_id = field.id
     field.delete()

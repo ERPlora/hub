@@ -199,6 +199,8 @@ def place(block: BlockedTime, data: BlockedTimeCreateIn) -> None:
     },
 )
 def create_blocked_time(ctx: OperationContext, data: BlockedTimeCreateIn) -> dict:
+    """Blocks a period of the agenda so nobody can book it: a break, a lunch, a meeting, a training or a holiday. It
+    is for the whole business or for one professional, between two times or whole days (all_day), once or repeated."""
     if (already := block_before(data)) is not None:
         return blocked_out(already)
     member = member_of(data, None)
@@ -233,6 +235,8 @@ def create_blocked_time(ctx: OperationContext, data: BlockedTimeCreateIn) -> dic
     },
 )
 def delete_blocked_time(ctx: OperationContext, data: BlockedTimeDeleteIn) -> dict:
+    """Removes a blocked period, whose id appointment.blocked_time.list gives: its time can be booked again. Of one
+    that repeats, one date goes, or that one and all that follow it when the scope is following."""
     block = lock_block(data.id)
     series_id = None
     if data.scope == "following" and block.series is not None:
@@ -313,6 +317,8 @@ def change_following(block: BlockedTime, data: BlockedTimeUpdateIn) -> BlockedTi
     },
 )
 def update_blocked_time(ctx: OperationContext, data: BlockedTimeUpdateIn) -> dict:
+    """Changes a blocked period: its title, type, times or whole days, professional or reason. Only what is sent
+    changes. One that repeats changes on that date alone (scope one) or from it on (scope following)."""
     block = lock_block(data.id)
     if data.scope == "following" and block.series is not None:
         block = change_following(block, data)

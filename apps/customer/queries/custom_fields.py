@@ -25,6 +25,7 @@ from base.text_search import contains_text
     ),
 )
 def list_fields(ctx: OperationContext, params: FieldListIn) -> dict:
+    """Lists the custom fields of the customers' cards, with their type, their options and whether they are required."""
     fields = CustomField.objects.all()
     if params.search:
         fields = fields.filter(contains_text(params.search, "name"))

@@ -17,13 +17,11 @@ from base.operations_told import _purpose
 PENDING = frozenset(
     """
     agent
-    appointment
     attendance
     base
     cash_register
     chat
     combo
-    customer
     demo
     email_inbox
     expense

@@ -31,6 +31,7 @@ GROUP_NAME_TAKEN = _("There is already a group with that name. Choose another na
     ),
 )
 def create_group(ctx: OperationContext, data: GroupIn) -> dict:
+    """Creates a customer group, with a name unique among the active groups, a description, a color and its order."""
     group = CustomerGroup(**data.model_dump())
     _save_named(group, GROUP_NAME_TAKEN, "customer.group_name_taken")
     record_event(ctx, events.GROUP_CREATED, {"id": str(group.id)})
@@ -55,6 +56,8 @@ def create_group(ctx: OperationContext, data: GroupIn) -> dict:
     },
 )
 def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
+    """Changes a customer group, by its id or current name: its name, description, color, order and whether it is
+    active. Who is in it is changed on each card, with customer.customer.set_groups."""
     group = find_group(data.id, data.group, lock=True)
     if _patched(group, data, {"id", "group"}):
         _save_named(group, GROUP_NAME_TAKEN, "customer.group_name_taken")
@@ -80,6 +83,7 @@ def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
     },
 )
 def delete_group(ctx: OperationContext, data: GroupRefIn) -> dict:
+    """Deletes a customer group, by its id or name; the customers in it lose it and their cards stay."""
     group = find_group(data.id, data.group, lock=True)
     group_id = group.id
     group.delete()

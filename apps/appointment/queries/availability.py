@@ -75,6 +75,11 @@ def _windows(agenda: engine.Agenda, day: dt.date, *, professional: bool) -> list
     },
 )
 def availability_slots(ctx: OperationContext, data: SlotsIn) -> dict:
+    """The free times of a business day to book some services (or a length), with one professional or with anybody
+    who does them. Each time says which professionals are free, and the day says the spans the professional works
+    (empty: not that day; without a professional, the opening hours). It crosses the opening hours, each
+    professional's shift and time off, the blocked time and the appointments already booked, each with the buffer
+    its services leave. for_customer is true when the customer books herself: the minimum notice applies."""
     services, members, lengths = _who_and_how_long(
         data.service_refs(),
         data.staff_id,
@@ -175,6 +180,10 @@ def availability_slots(ctx: OperationContext, data: SlotsIn) -> dict:
     },
 )
 def availability_check(ctx: OperationContext, data: CheckIn) -> dict:
+    """Whether one given time can be booked, for a professional or for the business alone, and why not. The reasons:
+    invalid_start, in_past, too_soon, too_far, outside_schedule (the business is shut), outside_staff_hours (the
+    professional does not work then or is off), blocked and overlap (with the appointments it overlaps). They are
+    the rules a booking applies. To find a free time use appointment.availability.slots."""
     start = read_moment(data.start, "start")
     member = (
         resolve_member(data.staff_id, data.staff)

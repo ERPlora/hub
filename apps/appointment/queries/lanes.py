@@ -42,6 +42,9 @@ def takes_bookings(member: Member) -> bool:
     },
 )
 def agenda_lanes(ctx: OperationContext, data: LanesIn) -> dict:
+    """The professionals of the agenda for some business days: the bookable team, then whoever no longer takes
+    bookings but still has appointments then. It also counts the pending or confirmed appointments, not yet charged,
+    that have no professional. The appointments themselves are in appointment.appointment.list."""
     start, end = day_bounds(data.date_from, data.date_to)
     in_range = appointments(ctx).filter(start__gte=start, start__lt=end)
     own, everyone = own_staff_id(ctx), APPOINTMENTS.sees_all(ctx)

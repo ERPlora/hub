@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from ninja import Field, Schema
-from pydantic import StringConstraints, ValidationInfo, field_validator
+from pydantic import ConfigDict, StringConstraints, ValidationInfo, field_validator
 
 from apps.customer.schemas.contact import EMAIL, PHONE
 from apps.customer.schemas.fields import INT4_MAX, OPTIONS_MISSING, FieldRefIn, FieldType, Page, PageIn, _text
@@ -13,6 +13,8 @@ from base.schemas.assistant import IN_OWN_WORDS
 
 
 class FieldListIn(PageIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"is_active": True}]})
+
     search: str | None = Field(
         None, max_length=200, description="Text to look for in the name."
     )
@@ -49,6 +51,12 @@ Options = Annotated[
 
 
 class FieldIn(Schema):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [{"name": "Hair type", "field_type": "select", "options": ["Fine", "Normal", "Thick"]}],
+        }
+    )
+
     name: _text(100, 1) = Field(
         description="The field's name, unique among the active fields."
     )
@@ -65,6 +73,10 @@ class FieldIn(Schema):
 
 
 class FieldPatchIn(FieldRefIn):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"field": "Hair type", "options": ["Fine", "Normal", "Thick", "Curly"]}]}
+    )
+
     name: _text(100, 1) | None = Field(None, description="The new name.")
     field_type: FieldType | None = Field(
         None, description="The new type; not possible once cards have values."

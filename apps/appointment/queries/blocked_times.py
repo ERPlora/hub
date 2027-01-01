@@ -63,6 +63,7 @@ def blocked_out(block: BlockedTime) -> dict:
     },
 )
 def list_blocked_times(ctx: OperationContext, params: BlockedTimeListIn) -> dict:
+    """Lists the blocked periods (holidays, a professional's break, a meeting) that touch some business days."""
     start, end = day_bounds(params.date_from, params.date_to)
     rows = BlockedTime.objects.select_related("staff", "series").filter(
         start__lt=end, end__gt=start

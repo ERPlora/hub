@@ -278,6 +278,11 @@ def _apply(ctx: OperationContext, series: Recurring, target: Recurring, data: Re
     },
 )
 def update_series(ctx: OperationContext, data: RecurringUpdateIn) -> dict:
+    """Changes a repeating appointment from one of its dates on: its time, length, repetition, weekday, professional
+    or services. Before that date nothing changes. moves_to takes that date to another day, and the rest follow it.
+    The booked ones that still fit the pattern move and the others are cancelled; the ones charged, with their check
+    open, in progress or completed are left alone. What does not fit comes with its reason, and next_from is the
+    date appointment.recurring.materialize goes on from."""
     series = find_series(ctx, data.id, lock=True)
     if not may_change(ctx, series.staff_id):
         raise PermissionDenied(str(CHANGE_OWN_ONLY))

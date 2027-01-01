@@ -78,6 +78,8 @@ def _health_fact(
     ai=INTERNAL,
 )
 def grant_health(ctx: OperationContext, data: HealthGrantIn) -> dict:
+    """Records that a customer gave explicit permission to keep their health data, with the exact words that were
+    read out. Without it customer.health.update is refused."""
     customer = find_customer(ctx, data.customer_id, data.customer, lock=True)
     _health_fact(ctx, data, customer, Consent.State.GRANTED)
     return load_health(customer)
@@ -94,6 +96,8 @@ def grant_health(ctx: OperationContext, data: HealthGrantIn) -> dict:
     ai=INTERNAL,
 )
 def withdraw_health(ctx: OperationContext, data: HealthWithdrawIn) -> dict:
+    """Records that a customer withdrew the permission to keep their health data, and deletes those data in the same
+    step."""
     customer = find_customer(ctx, data.customer_id, data.customer, lock=True)
     _health_fact(ctx, data, customer, Consent.State.WITHDRAWN)
     # Withdrawing the only ground to keep them erases them in the same step (GDPR arts. 7.3, 17.1.b).
@@ -112,6 +116,9 @@ def withdraw_health(ctx: OperationContext, data: HealthWithdrawIn) -> dict:
     ai=INTERNAL,
 )
 def update_health(ctx: OperationContext, data: HealthIn) -> dict:
+    """Saves a customer's health and allergies data: the allergies and the day and result of the last sensitivity
+    (patch) test. The three are replaced by what is sent. It is refused without the customer's permission
+    (customer.health.grant), with a test day still to come and with a result without its day."""
     customer = find_customer(ctx, data.customer_id, data.customer, lock=True)
     fact = health_consent(customer)
     if fact is None or fact.state != Consent.State.GRANTED:

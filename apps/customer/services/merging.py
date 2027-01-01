@@ -73,6 +73,10 @@ MERGE_FILLED = (
     },
 )
 def merge_customers(ctx: OperationContext, data: MergeIn) -> dict:
+    """Merges two cards of the same customer: customer is the card that stays and absorbed the duplicate that goes
+    into it. The one that stays keeps its data and fills only its empty fields; notes are appended and figures
+    summed; activity, custom values, groups, tags, purchases, orders and consent move to it, and the duplicate is
+    retired. It cannot be undone."""
     survivor_id = find_customer(ctx, data.id, data.customer).id
     absorbed_id = find_customer(ctx, data.absorbed_id, data.absorbed).id
     if survivor_id == absorbed_id:

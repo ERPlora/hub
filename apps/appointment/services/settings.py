@@ -41,6 +41,8 @@ CALENDAR_UPSIDE_DOWN = _("The calendar has to end after it starts.")
     },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
+    """Changes the booking rules of Appointments, such as the minimum notice or whether the customer's own bookings
+    are confirmed by themselves. Only what is sent changes."""
     settings = Settings.objects.select_for_update().first() or Settings()
     sent = {
         field: getattr(data, field)

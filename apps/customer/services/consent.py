@@ -99,6 +99,10 @@ def _record_consent(ctx: OperationContext, data, state: str) -> Consent:
     },
 )
 def grant_consent(ctx: OperationContext, data: ConsentGrantIn) -> Consent:
+    """Records that a customer said yes to be contacted for a purpose, marketing by default, on a channel: email,
+    SMS, WhatsApp, phone or post. Only after the customer said it. It is a new fact with its evidence: the
+    business's own consent sentence and its version, where and when, the customer's address on that channel at that
+    moment and who wrote it down. The permission to keep health data is another one: customer.health.grant."""
     return _record_consent(ctx, data, Consent.State.GRANTED)
 
 
@@ -121,4 +125,7 @@ def grant_consent(ctx: OperationContext, data: ConsentGrantIn) -> Consent:
     },
 )
 def withdraw_consent(ctx: OperationContext, data: ConsentWithdrawIn) -> Consent:
+    """Records that a customer no longer wants to be contacted for a purpose on a channel: email, SMS, WhatsApp,
+    phone or post. It is a new fact, in force at once; the consent it revokes is kept in the history. The reason is
+    optional."""
     return _record_consent(ctx, data, Consent.State.WITHDRAWN)

@@ -30,6 +30,7 @@ def _groups() -> QuerySet:
     ),
 )
 def list_groups(ctx: OperationContext, params: GroupListIn) -> dict:
+    """Lists the customer groups, active and inactive, with how many customers are in each."""
     groups = _groups()
     if params.search:
         groups = groups.filter(contains_text(params.search, "name", "description"))

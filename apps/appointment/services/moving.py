@@ -195,6 +195,10 @@ def _move(ctx: OperationContext, appointment: Appointment, **asked: Unpack[Asked
     },
 )
 def reschedule(ctx: OperationContext, data: RescheduleIn) -> dict:
+    """Moves an appointment to another time, or changes its length, its professional or its services. Only a pending
+    or confirmed one, not charged, moves, and it is judged like a new booking. When the customer herself asks,
+    on_behalf_of_customer goes true with the customer: it must be hers and keep the minimum notice. For its notes or
+    contact use appointment.appointment.update."""
     appointment = find_appointment(ctx, data.id, data.number, lock=True)
     by_customer = _acting_for_customer(ctx, appointment, data)
     _move(
@@ -239,6 +243,9 @@ def reschedule(ctx: OperationContext, data: RescheduleIn) -> dict:
     },
 )
 def update_appointment(ctx: OperationContext, data: UpdateIn) -> dict:
+    """Edits the notes, the customer's phone or email of an appointment, or its time, length, professional or
+    services. Only what is sent changes. The notes change in any state; the phone is saved with its country code;
+    the time, length, professional and services are judged like a move."""
     appointment = find_appointment(ctx, data.id, data.number, lock=True)
     if not may_change(ctx, appointment.staff_id):
         raise PermissionDenied(str(CHANGE_OWN_ONLY))

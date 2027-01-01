@@ -142,6 +142,8 @@ def _customers(ctx: OperationContext, params: CustomerFilters) -> QuerySet:
     ),
 )
 def list_customers(ctx: OperationContext, params: CustomerListIn) -> dict:
+    """Lists the business's customers, with a search over name, email, phone, tax id and company. It filters by
+    stage, source, active or not, purchases, spend, last purchase and the day of their birthday."""
     return page(_customers(ctx, params), params)
 
 
@@ -161,6 +163,9 @@ def list_customers(ctx: OperationContext, params: CustomerListIn) -> dict:
     ),
 )
 def customer_detail(ctx: OperationContext, data: CustomerRefIn) -> dict:
+    """A customer's whole card, by its id or by its name, phone or email: contact and tax details, birthday and
+    anniversary, groups, tags, custom fields and consent. Its purchases are in customer.purchase.list and its
+    history in customer.activity.list."""
     return load_detail(find_customer(ctx, data.id, data.customer))
 
 
@@ -183,6 +188,7 @@ def customer_detail(ctx: OperationContext, data: CustomerRefIn) -> dict:
     ),
 )
 def customer_stats(ctx: OperationContext, data: CustomerStatsIn) -> dict:
+    """The figures of the business's customers: how many, how many active, how many VIP and the revenue."""
     return Customer.objects.live().aggregate(
         total=Count("id"),
         active=Count("id", filter=Q(is_active=True)),
@@ -216,6 +222,9 @@ def customer_stats(ctx: OperationContext, data: CustomerStatsIn) -> dict:
     ),
 )
 def customers_by_phone(ctx: OperationContext, data: ByPhoneIn) -> dict:
+    """Finds the customers who have a phone number, however it was typed: with spaces, dashes, + or 00, or the bare
+    digits WhatsApp sends. A number without prefix is read in the business's country; the same digits in another
+    country are another person, and an unreadable number matches nobody."""
     numbers = candidates(data.phone, business_country(ctx))
     if not numbers:
         return {"rows": []}
