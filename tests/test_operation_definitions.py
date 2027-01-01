@@ -352,8 +352,6 @@ UNTYPED = {
     "base.qr_card.page",
     "base.support.attachment",
     "chat.page.qr",
-    "combo.combo.set_active",
-    "combo.qr.get",
     "expense.folder.list",
     "invoice.invoice.page",
     "invoice.quote.page",

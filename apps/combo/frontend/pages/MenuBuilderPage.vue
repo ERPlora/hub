@@ -24,7 +24,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import PublishSwitch from '../components/PublishSwitch.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/format';
-import type { GroupOut } from '../operations';
+import type { GroupOut } from '../../../../frontend/generated/operation-types/combo';
 
 const props = defineProps<{ id: string }>();
 

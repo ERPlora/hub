@@ -20,7 +20,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, perUnitPrice, useBusinessMoney } from '../lib/format';
 import { isPortion, searchCategories } from '../lib/pickers';
-import type { GroupOut } from '../operations';
+import type { GroupOut } from '../../../../frontend/generated/operation-types/combo';
 
 const props = defineProps<{ course: GroupOut }>();
 const open = defineModel<boolean>('open', { default: false });

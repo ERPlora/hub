@@ -1,6 +1,6 @@
 // Fixtures of the till's tests: what the server answers (a product of Inventory, an open check with its
 // lines, a preview, the till settings, a page) and the browser's localStorage the test environment lacks.
-import type { SaleComboOut } from '../../../../../combo/frontend/operations';
+import type { SaleComboOut } from '../../../../../../frontend/generated/operation-types/combo';
 import type { CategoryOut } from '../../../../../inventory/frontend/operations/categories';
 import type { ProductOut } from '../../../../../inventory/frontend/operations/products';
 import { item as kitchenDish } from '../../../../../kitchen/frontend/__tests__/kitchen';
@@ -236,7 +236,10 @@ export const saleMenu = (groups: SaleComboOut['groups']): SaleComboOut => ({
   kitchen_name: 'MENU',
   price: 1350,
   supply_kind: 'service',
+  tax_category_key: null,
   sort_order: 0,
+  image: '',
+  image_url: '',
   groups,
 });
 

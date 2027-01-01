@@ -12,7 +12,7 @@ import { computed, ref, watch } from 'vue';
 
 import QrCardsWindow from '../../../../base/frontend/components/QrCardsWindow.vue';
 import QrShareActions from '../../../../base/frontend/components/QrShareActions.vue';
-import type { ComboViewOut } from '../operations-public';
+import type { ComboViewOut } from '../../../../frontend/generated/operation-types/combo';
 import './publish-switch.css';
 
 const props = defineProps<{ menu: ComboViewOut }>();
