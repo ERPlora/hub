@@ -88,7 +88,11 @@ CONTACT_SEARCH = ("email", "phone")
     },
 )
 def list_members(ctx: OperationContext, params: MemberListIn) -> dict:
-    """The directory with the old table's filters and sorts; its hourly rate only to whoever sees the pay (STAFF-F09)."""
+    """Lists the staff members (the team directory) with their status, role and contact details, filtered and
+    sorted, in pages of up to 100.
+
+    The hourly rate comes only to whoever may see the team's pay, and the email and phone only to whoever may see
+    the team's contact details. Terminated records are never listed; the pay sheet is staff.member.compensation."""
     members = filter_members(live_members(), params, contact=ctx.has(VIEW_TEAM_CONTACT))
     return _page(members.order_by(*list_order_for(params.sort, columns=MEMBER_ORDER, nulls_last=True)), params)
 
@@ -131,6 +135,11 @@ def filter_members(members: QuerySet[Member], params: MemberListIn, *, contact: 
     },
 )
 def member_detail(ctx: OperationContext, data: MemberDetailIn) -> Member:
+    """Returns one staff member's record, named by id or by name: contact details, role, status, whether they take
+    appointments, hire date, specialties and biography; never their pay.
+
+    The email and phone come only to whoever may see the team's contact details. The pay is
+    staff.member.compensation."""
     return resolve_member(data.id, data.member)
 
 
@@ -210,6 +219,10 @@ def find_holder(ctx: OperationContext, data: MemberOfIn) -> Member:
     },
 )
 def my_record(ctx: OperationContext, data: MineIn) -> dict:
+    """Returns the signed-in user's own staff record, with their own contact details, hourly rate and commission;
+    member is null when the user has no record.
+
+    The team's records are staff.member.detail; the id and name alone, staff.member.current."""
     return {"member": own_member(ctx)}
 
 
@@ -225,6 +238,11 @@ def my_record(ctx: OperationContext, data: MineIn) -> dict:
     ai=INTERNAL,
 )
 def current_record(ctx: OperationContext, data: CurrentMemberIn) -> dict:
+    """Returns the id and the name of the staff record linked to the signed-in user, or null without one; never
+    their pay or contact details.
+
+    It needs no Staff permission, so a cashier who does not see the team still sells under her own name. The whole
+    record with its pay is staff.member.mine."""
     return {"member": own_member(ctx)}
 
 
@@ -251,8 +269,11 @@ def current_record(ctx: OperationContext, data: CurrentMemberIn) -> dict:
     },
 )
 def compensation(ctx: OperationContext, params: CompensationListIn) -> dict:
-    """Pay and HR notes of each record, with both ids a person's sales can carry (STAFF-F21). Same
-    filters, sort and pages as the directory: a screen reads the pay of exactly the rows it shows."""
+    """Lists the pay of the staff members: hourly rate, commission rate and private HR notes, with the record id and
+    the user id a person's sales can carry.
+
+    It takes the same filters, sort and pages as staff.member.list, so a screen reads the pay of exactly the rows it
+    shows; id narrows it to one person."""
     members = filter_members(live_members(), params, contact=ctx.has(VIEW_TEAM_CONTACT))
     if params.id:
         members = members.filter(pk=params.id)
@@ -283,7 +304,10 @@ def compensation(ctx: OperationContext, params: CompensationListIn) -> dict:
     },
 )
 def member_stats(ctx: OperationContext, data: MemberStatsIn) -> dict:
-    """Head count by status, who is away today and how many requests wait (STAFF-F20, STAFF-F23)."""
+    """Counts the team: staff members by status, how many are away today on approved time off and how many time-off
+    requests wait for an answer.
+
+    Terminated records are not counted."""
     counts = live_members().aggregate(
         total=Count("id"),
         active=Count("id", filter=Q(status=Member.Status.ACTIVE)),

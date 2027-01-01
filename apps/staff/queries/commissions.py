@@ -55,6 +55,10 @@ COMMISSION_LINES = Owned(
     },
 )
 def commission_summary(ctx: OperationContext, params: CommissionSummaryIn) -> dict:
+    """Lists the commission rate of each staff member who can earn one (active or on leave), with their record id
+    and the id of the user their record is linked to.
+
+    The search looks into the name. What each one earned in a period is staff.commission.report."""
     members = live_members().exclude(status=Member.Status.INACTIVE)
     if params.search:
         members = members.annotate(
@@ -98,9 +102,15 @@ EARNING = (Member.Status.ACTIVE, Member.Status.ON_LEAVE)
     },
 )
 def commission_report(ctx: OperationContext, params: CommissionReportIn) -> dict:
-    """STAFF-F21 step 3: what each professional produced in the period (``sale.sale.by_staff``, refunds and vouchers
-    sold taken off, voucher sessions added) times their rate, rounded half up once per person, on the lines the caller
-    counts (``COMMISSION_LINES``). A sale with nobody, or with an id of no record, counts for nobody."""
+    """Works out the commission each professional earned in a period of business days, with what they sold, their
+    rate and the totals, in cents.
+
+    The period is today by default, yesterday, this week, this month or two chosen days. What they sold is their
+    sales with taxes, refunds and the vouchers they sold taken off, plus the value of the voucher sessions they did;
+    each commission is rounded half up once per person. Everyone who can earn a commission is listed, also without
+    sales, and so is whoever sold in the period though no longer active; a sale with no professional counts for
+    nobody. Whoever may not see the team's pay gets only their own line. Without Sales in the business,
+    sales_available is false and nobody is listed."""
     first, last = report_period(params, business_today())
     sold = _sold_by_staff(ctx, first, last)
     if sold is None:
