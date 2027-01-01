@@ -26,7 +26,7 @@ TRIGGER_KIND = {"choices_of": "trigger_kind"}
 
 
 class EventTrigger(In):
-    kind: Literal["event"] = Field(title=gettext_noop("Starts"), json_schema_extra=TRIGGER_KIND, description="Something happens in the business.")
+    kind: Literal["event"] = Field(title=gettext_noop("Kind"), json_schema_extra=TRIGGER_KIND, description="Something happens in the business.")
     event: str = Field(title=gettext_noop("What happens"), json_schema_extra=AN_EVENT,
         max_length=EVENT_MAX_LENGTH,
         description="The event's name (`sale.sale.completed`).",
@@ -55,7 +55,7 @@ class EventTrigger(In):
 
 
 class ScheduleTrigger(In):
-    kind: Literal["schedule"] = Field(title=gettext_noop("Starts"), json_schema_extra=TRIGGER_KIND,
+    kind: Literal["schedule"] = Field(title=gettext_noop("Kind"), json_schema_extra=TRIGGER_KIND,
         description="On a schedule, in the business's time zone."
     )
     every: Literal["day", "week", "month"] = Field(title=gettext_noop("How often"),
@@ -82,14 +82,14 @@ class ScheduleTrigger(In):
 
 
 class AtTrigger(In):
-    kind: Literal["at"] = Field(title=gettext_noop("Starts"), json_schema_extra=TRIGGER_KIND, description="Once, at a date and time.")
+    kind: Literal["at"] = Field(title=gettext_noop("Kind"), json_schema_extra=TRIGGER_KIND, description="Once, at a date and time.")
     at: AwareDatetime = Field(title=gettext_noop("When"),
         description="When, as an ISO date and time with its offset."
     )
 
 
 class ManualTrigger(In):
-    kind: Literal["manual"] = Field(title=gettext_noop("Starts"), json_schema_extra=TRIGGER_KIND, description="Only when somebody runs it.")
+    kind: Literal["manual"] = Field(title=gettext_noop("Kind"), json_schema_extra=TRIGGER_KIND, description="Only when somebody runs it.")
 
 
 Trigger = Annotated[

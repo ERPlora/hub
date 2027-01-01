@@ -3913,7 +3913,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:9739097abf91 -->
+<!-- from WORKBOOK.md sha256:4bcb52ec3521 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3945,7 +3945,7 @@ Steps:
      inside another datum also has its label in their language ("Line: Draught beer", "Works: No"), and what the Hub
      fills on its own and the person never reads (the version of the check the screen read, the key of a step inside its
      automation, what Microsoft sends on the way back from signing in) does not show. An automation shows in the words
-     of its editor: how it starts ("Starts: Something happens"), what has to happen ("What happens: An item crosses its
+     of its editor: how it starts ("Kind: Something happens"), what has to happen ("What happens: An item crosses its
      minimum stock"), each step by what it does ("Step: Do something · Action: Create a task") and what each step sends
      in the words of that action ("With: Priority: High"). A record whose name the person cannot read shows its
      identifier, and a password is covered. The sentence is in the person's language, and a text

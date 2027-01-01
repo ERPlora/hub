@@ -3817,7 +3817,7 @@ Pasos:
      dentro de una lista o de otro dato lleva también su etiqueta en su idioma («Línea: Caña de cerveza», «Trabaja: No»),
      y lo que el Hub pone por su cuenta y la persona no lee (la versión de la cuenta que leyó la pantalla, la clave de un
      paso dentro de su automatización, lo que manda Microsoft al volver de iniciar sesión) no sale. Una automatización
-     sale con las palabras de su editor: cómo arranca («Arranca: Pasa algo»), qué tiene que pasar («Qué pasa: Un
+     sale con las palabras de su editor: cómo arranca («Tipo: Pasa algo»), qué tiene que pasar («Qué pasa: Un
      artículo cruza su stock mínimo»), cada paso por lo que hace («Paso: Hacer algo · Acción: Crear una tarea») y lo que
      manda cada paso con las palabras de esa acción («Con: Prioridad: Alta»). Un
      registro cuyo nombre la persona no puede leer sale con su identificador,

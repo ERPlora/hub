@@ -190,7 +190,7 @@ test('BASE-F144 — an automation is said in the words of its editor, and the ke
     await openBrowserAssistant(page);
 
     await askForACard(page, 'Avísame cuando quede poco stock');
-    for (const said of ['Starts: Something happens', 'What happens: An item crosses its minimum stock', 'Step: Do something', 'Action: Create a task', 'Priority: High']) {
+    for (const said of ['Kind: Something happens', 'What happens: An item crosses its minimum stock', 'Step: Do something', 'Action: Create a task', 'Priority: High']) {
       await expect(card(page)).toContainText(said);
     }
     await expect(card(page)).not.toContainText('restock');

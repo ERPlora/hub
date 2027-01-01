@@ -1060,3 +1060,6 @@ msgstr "Que me lo pregunte"
 msgctxt "automation assistant"
 msgid "On its own"
 msgstr "Que lo haga por su cuenta"
+
+msgid "Kind"
+msgstr "Tipo"

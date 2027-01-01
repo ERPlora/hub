@@ -159,7 +159,7 @@ def test_no_card_shows_the_version_of_the_record_the_page_read():
 class LineIn(Schema):
     line_id: str
     order_version: int = Field(1, json_schema_extra=SYSTEM_DATUM)
-    kind: str = Field("event", json_schema_extra={"enum": ["event"]})
+    trigger_code: str = Field("event", json_schema_extra={"enum": ["event"]})
 
 
 class RefundIn(Schema):
@@ -184,8 +184,8 @@ def refund() -> Operation:
 def test_the_checks_find_an_untranslated_name_an_unnamed_value_and_a_version_inside_a_list(refund):
     """The name pydantic makes up, a code of a closed list and a version not marked are found at any depth; a marked
     one is left out with what it holds."""
-    assert untranslated_labels(refund) == ["demo.item.refund:lines.line_id", "demo.item.refund:lines.kind", "demo.item.refund:version"]
-    assert unnamed_values(refund) == ["demo.item.refund:lines.kind=event"]
+    assert untranslated_labels(refund) == ["demo.item.refund:lines.line_id", "demo.item.refund:lines.trigger_code", "demo.item.refund:version"]
+    assert unnamed_values(refund) == ["demo.item.refund:lines.trigger_code=event"]
     assert system_data_shown(refund) == ["demo.item.refund:version"]
 
 
