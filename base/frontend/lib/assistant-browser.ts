@@ -20,6 +20,7 @@ import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
 import { drawnCard } from './assistant-card-preview';
 import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-catalog';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
+import { findTool } from './assistant-find';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
 import { inBusinessTime } from './assistant-moments';
@@ -200,6 +201,7 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
   }
 
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
+    ...(catalog ? [findTool(client)] : []),
     { ...DESCRIBE, ...(catalog ? { description: CONTRACTS_TOLD.tool } : {}), run: async (args) => described(client, args) },
     { ...READ, run: async (args) => called(client, askedOf(args, 'query'), ask) },
     { ...writeTool(t), run: async (args, _signal, call) => written(client, args, call) },

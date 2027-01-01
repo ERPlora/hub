@@ -5947,7 +5947,16 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   JSON Schema). Junto a los contratos que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app,
   cada una con la primera frase de su descripción (su docstring, hasta 160 caracteres), para que el modelo vea la que
   hace de una vez lo que le costaría varias escrituras: sin eso, al cambiar el menú del día con una foto iba elección
-  por elección y no usaba `combo.combo.renew` (hub#5370). Por entorno, `deploy/app-env.json`: en `pre` y en producción,
+  por elección y no usaba `combo.combo.renew` (hub#5370). Ahí tiene una herramienta más, `hub_find`
+  (`assistant-find.ts`): cuando no sabe qué operación hace lo que le piden, la busca por palabras con
+  `base.operation.find` (`base/operations_search.py`). Busca en lo que dice cada operación (en inglés) y cada tarea hecha
+  de los WORKBOOK (en los dos idiomas), que lleva a las operaciones que cita su tabla de servicios; por eso el modelo
+  escribe las palabras, con sus sinónimos, en inglés y en español, hable como hable la persona. Responde los contratos de
+  las 5 que mejor encajan, hasta 15 más por su nombre y las 5 tareas, solo de las apps encendidas y de lo que deja el rol
+  (también lo que puede aprobar un responsable). El índice de palabras (`search.json`, pesos BM25) lo escribe
+  `collect_operations` junto al catálogo al construir la imagen (`base/operations_search_index.py`): cada despliegue
+  busca en lo suyo, sin proveedor, sin red y sin gastar mensajes. `base/tests/test_operations_search.py` guarda 20
+  peticiones reales con lo que tienen que encontrar. Por entorno, `deploy/app-env.json`: en `pre` y en producción,
   este asistente en todos los negocios y el chat por servidor apagado.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
