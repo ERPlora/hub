@@ -305,9 +305,9 @@ lo usado y el límite del plan («{used} de {limit}») o «{used} en uso · Sin 
 carpetas y luego los archivos, cada uno con su icono, su nombre, su tamaño (en la lista, también cuándo cambió) y un ⋮ con
 lo que la persona puede hacer: «Abrir» y «Descargar», solo en los archivos, «Renombrar», «Mover a…» y «Eliminar»; en
 la carpeta que enseña una app, «Abrir», «Descargar» y la opción que lleva a su ficha («Abrir el gasto»). Una
-carpeta con la que no puede hacer nada de eso no lleva ⋮. En la lista, cada nombre ocupa una línea: lo que no cabe se
-corta con «…» y la extensión se ve siempre entera; en el móvil, el tamaño y la fecha van debajo del nombre, en gris.
-Pulsar un archivo lo abre en el visor, con su nombre, «Descargar» y «Cerrar» («Ampliar» y «Reducir» en imágenes y PDF).
+carpeta con la que no puede hacer nada de eso no lleva ⋮. En la lista, cada nombre se lee entero, en las líneas que
+necesite; en el móvil, el tamaño y la fecha van debajo del nombre, en gris. Pulsar un archivo lo abre en el visor, con su
+nombre, «Descargar» y «Cerrar» («Ampliar» y «Reducir» en imágenes y PDF).
 
 ### Empleados · Personal
 Lo que se abre con «Empleados» en el menú lateral: la primera pestaña de abajo, «Personal», con las plazas del plan,
@@ -1584,8 +1584,8 @@ Pasos:
      tareas hechas o canceladas se quedan, como el resto del historial. De Tarifas se borran las tarifas activas con
      sus precios, también la general, y las reglas de descuento activas; las desactivadas se quedan.
   4. Marca las secciones y pulsa «Restablecer el negocio»: «Esto no se puede deshacer», con «Se borrarán
-     definitivamente 120 filas:» y el desglose. Escribe el nombre del negocio («Escribe «Casa Ramón» para confirmar») y
-     pulsa «Borrar definitivamente» (o «Cancelar»).
+     definitivamente 120 filas:» y el desglose. Escribe en «Nombre del negocio» el que dice la frase de encima («Para
+     confirmar, escribe Casa Ramón:») y pulsa «Borrar definitivamente» (o «Cancelar»).
   5. Sale «Copiando los datos del negocio antes de vaciar…», con «Después se vaciará: Inventario, Clientes. Puedes salir
      de esta pantalla: sigue sola.», y luego «Vaciando: Inventario, Clientes…». Mientras tanto no se ofrece otro: «Se
      está restableciendo el negocio: espera a que termine.».

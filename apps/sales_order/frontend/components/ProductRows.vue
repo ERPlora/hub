@@ -154,8 +154,8 @@ function change(row: PricedRow, typed: string): void {
 }
 
 .product-rows__name {
+  min-width: 0;
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 
 .product-rows__meta {

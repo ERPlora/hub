@@ -15,7 +15,7 @@ import { psql } from './psql';
 import { stamp } from './sale-helpers';
 import { A } from './stack';
 import { untilStill } from './still';
-import { measureInOneFont } from './text-cut';
+import { measureInOneFont } from './one-font';
 import { compactBar, pressBarAction, topbar, topbarMore, topbarMoreMenu } from './topbar';
 
 const RUN = stamp();

@@ -4,7 +4,8 @@
 // alone what is whole, what one press opens whole, what scrolls, what is hidden on purpose and a form field's value.
 import { expect, type Page, test } from '@playwright/test';
 
-import { type CutText, cutTexts, inRoboto, measureInOneFont } from './text-cut';
+import { inRoboto, measureInOneFont } from './one-font';
+import { type CutText, cutTexts } from './text-cut';
 
 // In Chrome, as the walk measures: it lays out a field otherwise than Playwright's own Chromium.
 test.use({ channel: 'chrome' });
@@ -164,6 +165,32 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, card(80)), 'elsewhere its title reads it').toEqual([]);
     expect(await pageOf(page, card(80), '.appointment')).toEqual([{ kind: 'ellipsis', box: 'span.pos-tile__name', text: LONG }]);
     expect(await pageOf(page, card(360), '.appointment')).toEqual([]);
+  });
+
+  // A code inside a text is a text of its own, kept whole (TextWithCodes): the cell is shortened for what it says in all.
+  test('e2e-text-cut: a description a table shortens is right where its «…» falls on a code in it; a short text with one is not', async ({ page }) => {
+    const cell = (before: string, width: number) =>
+      `<table><tr><td data-column="what" title="${before} FACT-2026-000003."><div class="text" style="width: ${width}px; ${NOWRAP}; text-overflow: ellipsis">${before} <span>FACT-2026-000003</span>.</div></td></tr></table>`;
+    expect(await pageOf(page, cell('Se ha corregido el registro de la venta a la que sustituye', 480)), 'longer than a column grows').toEqual([]);
+    expect((await pageOf(page, cell('Anulación de', 150))).map(({ text }) => text), 'a column shows it whole').toContain('FACT-2026-000003');
+  });
+
+  // «Ajustar la propina de 20261231-» with «0005» alone below: a line may break after any hyphen.
+  test('e2e-text-cut: a number or a code broken at its hyphen is split; whole on the next line, in words or in a long name, it is not', async ({ page }) => {
+    const box = (width: number, text: string) => `<div class="head" style="width: ${width}px">${text}</div>`;
+    const split = (text: string) => [{ kind: 'split-word', box: 'div.head', text }];
+    expect(await pageOf(page, box(170, 'Propina de 20261231-0005')), 'it fits on a line of its own').toEqual(split('20261231-0005'));
+    expect(await pageOf(page, box(170, 'Factura (TICKET-2026-000001)')), 'longer than a word, in brackets').toEqual(split('TICKET-2026-000001'));
+    const padded = '<div class="head" style="width: 170px; padding: 0 60px; box-sizing: border-box">';
+    expect(await pageOf(page, `${padded}20261231-0005</div>`), 'wider than the line its box leaves it: no other place to break').toEqual([]);
+    expect(await pageOf(page, box(90, '20261231-0005')), 'wider than its line').toEqual([]);
+    const cell = (width: number, text: string) => `<table><tr><td data-column="number"><div class="head" style="width: ${width}px">${text}</div></td><td>1</td></tr></table>`;
+    expect(await pageOf(page, cell(90, 'FACT-2026-0004')), 'wider than its cell, beside the other columns').toEqual([]);
+    expect(await pageOf(page, cell(170, 'Factura FACT-2026-0004')), 'it fits in its cell').toEqual(split('FACT-2026-0004'));
+    expect(await pageOf(page, box(40, '20261231-0005').replace('width', 'overflow-wrap: anywhere; width')), 'a figure broken inside is still split').toEqual([...split('20261231'), ...split('0005')]);
+    expect(await pageOf(page, box(120, 'Propina de 20261231-0005')), 'whole below').toEqual([]);
+    expect(await pageOf(page, box(90, 'Fernández-Villaverde')), 'no figure').toEqual([]);
+    expect(await pageOf(page, box(200, 'distribuciones-hosteleras-factura-0412')), 'the name of a file').toEqual([]);
   });
 
   test('e2e-text-cut: a short word split over two lines is split; a long token broken anywhere is not', async ({ page }) => {
