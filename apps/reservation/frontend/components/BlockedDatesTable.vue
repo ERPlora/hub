@@ -10,6 +10,7 @@ import { formatShortDate, formatTime } from '../lib/clock';
 import type { BlockedDateOut } from '../operations/blocked_dates';
 import BlockedDateFormModal from './BlockedDateFormModal.vue';
 import PageNotices, { blockingError } from './PageNotices.vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 /** The date a new block starts on: the day picked in Occupancy. */
 defineProps<{ day: string }>();
@@ -95,7 +96,7 @@ const removeMessage = computed(() =>
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('reservation.availability.blockedEntity.one'), many: $t('reservation.availability.blockedEntity.many') }"
       :loading="dates.pending.value"
-      :error="dates.status.value === 'error' ? $t('reservation.availability.blockedError') : undefined"
+      :error="readFailed(dates.status.value, dates.error.value, dates.data.value !== undefined) ? $t('reservation.availability.blockedError') : undefined"
       :addable="canChange"
       :actions="actions"
       :labels="{ add: $t('reservation.availability.addBlocked'), loadError: $t('reservation.availability.blockedError'), retry: $t('reservation.retry') }"

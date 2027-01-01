@@ -37,6 +37,7 @@ import { useCustomFieldList } from '../../../../base/frontend/lib/custom-field-l
 import { listLink } from '../../../../base/frontend/lib/list-link';
 import type { CustomerListIn, CustomerRow } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('customer');
 
@@ -211,7 +212,7 @@ function onAction(event: { actionId: string; row: CustomerRow }): void {
         :sort-dir="list.dir.value"
         :entity-label="{ one: $t('customer.list.entity.one'), many: $t('customer.list.entity.many') }"
         :loading="pending"
-        :error="status === 'error' ? error?.message : undefined"
+        :error="readFailure(status, error, result !== undefined)?.message"
         :addable="canManage"
         :actions="actions"
         :search-placeholder="$t(canContact ? 'customer.list.search' : 'customer.list.searchWithoutContact')"

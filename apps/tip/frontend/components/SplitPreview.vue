@@ -19,6 +19,7 @@ import { hoursText } from '../lib/split';
 import type { PoolOut } from '../operations/pools';
 import type { PreviewLineOut, PreviewOut } from '../operations/split';
 import SplitDayBar from './SplitDayBar.vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 type Amount = 'tips' | 'declared' | 'gives' | 'receives' | 'total';
 type Figure = 'tips' | 'declared' | 'unassigned';
@@ -42,12 +43,13 @@ const pool = useLive('tip.pool.get', () => ({ day: day.value }));
 /** The day picked, approved: what was fixed then, which no failure of the preview takes off the screen. */
 const fixed = computed<PoolOut | undefined>(() => (pool.data.value?.settled && pool.data.value.day === day.value ? pool.data.value : undefined));
 const blocked = computed(() => blockingError(error.value));
-const failedWith = (code: string) => !fixed.value && status.value === 'error' && error.value?.code === code;
+const previewFailed = computed(() => readFailed(status.value, error.value, data.value !== undefined));
+const failedWith = (code: string) => !fixed.value && previewFailed.value && error.value?.code === code;
 const noTips = computed(() => failedWith('tip.day_without_tips'));
 const attendanceOff = computed(() => failedWith('tip.attendance_off'));
 const tableError = computed(() => {
-  if (pool.status.value === 'error') return pool.error.value?.message;
-  return !fixed.value && status.value === 'error' && !noTips.value ? error.value?.message : undefined;
+  if (readFailed(pool.status.value, pool.error.value, pool.data.value !== undefined)) return pool.error.value?.message;
+  return !fixed.value && previewFailed.value && !noTips.value ? error.value?.message : undefined;
 });
 /** The preview as the server last answered it; none while it fails. */
 const preview = computed<PreviewOut | undefined>(() => (status.value === 'error' ? undefined : data.value));

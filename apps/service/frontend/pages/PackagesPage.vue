@@ -34,6 +34,7 @@ import { formatMoney, useBusinessMoney } from '../lib/format';
 import type { PackageListIn, PackageOut, PackageStatus } from '../operations/packages';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('service');
 
@@ -210,7 +211,7 @@ function onRowClick(row: PackageOut): void {
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('service.packages.entity.one'), many: $t('service.packages.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('service.packages.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('service.packages.loadError') : undefined"
       :addable="canAdd && !deletedView"
       :row-clickable="deletedView ? canSeeSales : canChange"
       :actions="actions"

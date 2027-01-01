@@ -27,6 +27,7 @@ import { formatDate } from '../../../invoice/frontend/lib/format';
 import { uploadContent } from '../lib/uploadContent';
 import type { BankCharge, ChargeSort, ChargeStatus } from '../operations/bank';
 import BankChargeLinkModal from './BankChargeLinkModal.vue';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
 const props = withDefaults(
   defineProps<{
@@ -188,7 +189,7 @@ async function picked([file]: File[]): Promise<void> {
       :filter-fields="filterFields"
       :file-drop="canManage"
       :loading="!data && pending"
-      :error="status === 'error' ? error?.message : undefined"
+      :error="readFailure(status, error, data !== undefined)?.message"
       :search-placeholder="$t('expense.bank.search')"
       :labels="{ loadError: $t('expense.bank.chargesError'), retry: $t('expense.live.retry'), fileDrop: $t('expense.bank.drop'), fileDropHint: $t('expense.bank.formats') }"
       route-query
