@@ -50,8 +50,9 @@ describe('OrderBreakdown (SALES_ORDER-F04)', () => {
 
   it('reads in English', async () => {
     const s = await setup([beer], 'en');
-    expect(s.rows()[0]).toBe('Taxable base 21 % €159.60');
+    expect(s.rows()[0]).toBe('Taxable base 21% €159.60');
     const hinge = await setup([{ ...beer, boxes: 20, price: 237, surchargeRate: '5.20' }], 'en');
-    expect(hinge.rows()[3]).toBe('Equivalence surcharge 5.2 % €2.46');
+    expect(hinge.rows()[3]).toBe('Equivalence surcharge 5.2% €2.46');
+    expect(hinge.rows()[0]).toBe('Taxable base 21% + 5.2% €47.40');
   });
 });

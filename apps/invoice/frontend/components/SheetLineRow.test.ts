@@ -9,7 +9,7 @@ import SheetLineRow from './SheetLineRow.vue';
 const EUR = { currency: 'EUR', decimals: 2 };
 const ITEM: DraftLine = { uid: 7, kind: 'item', description: 'Analysis', quantity: '4', price: '45', taxRate: '21' };
 
-async function setup(line: DraftLine, extra: Record<string, unknown> = {}) {
+async function setup(line: DraftLine, extra: Record<string, unknown> = {}, options: { locale?: 'en' | 'es' } = {}) {
   const shown = ref(line);
   const Host = defineComponent(() => () =>
     h(SheetLineRow, {
@@ -26,7 +26,7 @@ async function setup(line: DraftLine, extra: Record<string, unknown> = {}) {
       ...extra,
     }),
   );
-  const m = await mountInvoice(Host);
+  const m = await mountInvoice(Host, options);
   return { ...m, shown };
 }
 
@@ -50,7 +50,12 @@ describe('SheetLineRow', () => {
   it('reads as the paper prints it, the price in the business money', async () => {
     const s = await setup(ITEM, { readonly: true });
     expect(s.find('sheet-row-7-price').exists()).toBe(false);
-    expect(plain(s.find('sheet-row-7').text())).toBe('Analysis4€45.0021 %€180.00');
+    expect(plain(s.find('sheet-row-7').text())).toBe('Analysis4€45.0021%€180.00');
+  });
+
+  it('reads the rate typed with a comma with the sign where Spanish puts it', async () => {
+    const s = await setup({ ...ITEM, taxRate: '10,5' }, { readonly: true }, { locale: 'es' });
+    expect(plain(s.find('sheet-row-7').text())).toContain('10,5 %');
   });
 
   it('reads a price written with its thousands grouped (hub#4234)', async () => {

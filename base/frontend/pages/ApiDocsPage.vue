@@ -9,6 +9,7 @@ import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
+import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { apiDocFileName, apiDocSections } from '../lib/api-docs';
 import { saveFile } from '../lib/download';
 import { useBaseI18n } from '../lib/i18n';
@@ -63,6 +64,7 @@ async function download(): Promise<void> {
     content-layout="detail"
   >
     <div class="api-docs">
+      <ReconnectingNotice :status="settings.status.value" />
       <template v-if="hidden">
         <InlineFeedback
           tone="info"
