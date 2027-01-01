@@ -6,6 +6,8 @@ import { testid } from './page-on-view';
 
 /** Sales as a report or a block answers it. */
 export const SALES_SOURCE = { key: 'sales', label: 'Sales', params: {}, shown: [], dates: [] };
+/** The period a new report is opened with, as the Hub says a block counted it. */
+export const THIS_MONTH = { period: 'this_month', period_from: null, period_to: null };
 
 export function answerBlock(reportId: string) {
   return {
@@ -28,6 +30,7 @@ export function answerBlock(reportId: string) {
       calculated_at: '2026-12-05T10:00:00Z',
     },
     told: '{"ok":true,"block_id":"e2e-block"}',
+    report_period: THIS_MONTH,
   };
 }
 

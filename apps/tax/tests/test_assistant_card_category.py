@@ -13,7 +13,7 @@ from live.operations import Operation, get
 
 from apps.tax.models import TaxCategory, TaxRule
 from apps.tax.tests.conftest import HUB_DB, ctx_for
-from base import assistant
+from base import cards
 from base.tests.card_values import writes
 from base.tests.test_assistant_yes_for_its_card import said, yes_to_its_card
 
@@ -58,7 +58,7 @@ def sent_at(path: tuple[str, ...], value: str):
 
 
 def drawn(op: Operation, arguments: dict, language: str, ctx=None) -> str:
-    card = assistant.cards.card(op, arguments, language, ctx or ctx_for(role="hub_owner", language=language))
+    card = cards.card(op, arguments, language, ctx or ctx_for(role="hub_owner", language=language))
     return json.dumps(card["fields"], ensure_ascii=False)
 
 
@@ -147,5 +147,5 @@ def test_a_text_that_names_no_category_is_said_as_said():
     without a person at hand (an automation's card) nothing is read for anybody: the text goes as sent."""
     write = get("sale.department.create")
     assert '"chucherías"' in drawn(write, {"tax_category_key": "chucherías"}, "es")
-    card = assistant.cards.card(write, {"tax_category_key": KEY}, "es")
+    card = cards.card(write, {"tax_category_key": KEY}, "es")
     assert [field["value"] for field in card["fields"]] == [KEY]

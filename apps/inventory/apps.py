@@ -6,6 +6,7 @@ from live.meta import Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep,
 
 from apps.inventory.events import FIGURE_EVENTS, PRODUCT_EVENTS
 from base.allergens import ALLERGENS
+from base.custom_fields import CustomFieldEntity
 
 #: A product's status, as the filter of its list names it.
 PRODUCT_STATUSES = (
@@ -67,6 +68,9 @@ class InventoryConfig(LiveAppConfig):
     verticals = ["distribution", "restaurant"]
     # Each product and category points at a tax category (tax.TaxCategory).
     requires = ["tax"]
+    custom_field_entities = (
+        CustomFieldEntity("Product", _("Products"), known_by=("sku",), update="inventory.product.update"),
+    )
     # The CSV of Products and of Categories is the one their import reads back (base.list.export).
     list_exports = {
         "inventory.product.list": {"csv": "inventory.product.export"},

@@ -16,7 +16,8 @@ from django.conf import settings
 from live.context import OperationContext
 from live.operations import get
 
-from base import assistant, business
+from base import business
+from base import cards
 from base.home.device_notices import moment
 from base.models import Hub
 from base.permissions import VIEW_HOME
@@ -94,7 +95,7 @@ def test_settings_names_the_clock_every_app_reads():
 def test_a_card_says_the_businesss_hour_also_with_no_person_at_hand(hub_a):
     """An automation's card has no person to read Settings › Business as: it is the same business, the same clock."""
     with in_hub(CANARY, hub_a):
-        card = assistant.cards.card(get("appointment.appointment.create"), {"start": INSTANT}, "es")
+        card = cards.card(get("appointment.appointment.create"), {"start": INSTANT}, "es")
     assert {field["name"]: field["value"] for field in card["fields"]}["start"] == "2 nov 2026, 9:00"
 
 

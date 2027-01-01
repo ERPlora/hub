@@ -9,7 +9,7 @@ import pytest
 from live.operations import get
 
 from apps.email_inbox.tests.conftest import HUB_DB, as_person, make_account, make_conversation
-from base import assistant
+from base import cards
 from base.models import Membership
 
 pytestmark = HUB_DB
@@ -29,7 +29,7 @@ def luis(make_user):
 
 def card_of(name: str, arguments: dict, user, language: str) -> dict:
     ctx = as_person(user, Membership.Role.OWNER, language=language)
-    return assistant.cards.card(get(name), arguments, language, ctx)
+    return cards.card(get(name), arguments, language, ctx)
 
 
 def said(card: dict) -> dict:

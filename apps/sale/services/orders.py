@@ -24,7 +24,7 @@ from apps.sale.queries.orders import ORDER_CHANGED, find_order, order_detail
 from apps.sale.queries.people import member_name
 from apps.sale.queries.service_lines import Booking
 from apps.sale.schemas.orders import OrderOpenIn, OrderOut
-from base.assistant import card_order
+from base.cards import card_order
 from base.operations import call
 
 #: What the assistant's card says of a new check with nothing on it, which the till calls «New check».
@@ -205,7 +205,7 @@ def _guard_covered(line: OrderLine) -> None:
     permission="sale.add_sale",
     input=OrderOpenIn,
     output=OrderOut,
-    # A dict, not AI(...): AI has no ``items``, who says each line on the card (base.assistant.card_items).
+    # A dict, not AI(...): AI has no ``items``, who says each line on the card (base.cards.card_items).
     ai={
         "description": "Open a check (an open ticket), empty or with lines: products of the catalog (by id, SKU or name, priced "
         "by the catalog and frozen), services of Services (by id or name) and, with the open-price permission, "

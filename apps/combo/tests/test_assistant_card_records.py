@@ -15,7 +15,7 @@ from live.context import OperationContext, Scope
 from live.operations import INTERNAL, get, registry
 
 from apps.combo.tests.conftest import HUB_DB, A, ctx_for, make_combo, make_group, make_option, make_product
-from base import assistant
+from base import cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant_card_values_references import AN_ID
 
@@ -124,7 +124,7 @@ def make_menu(
 
 
 def fields_of(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx or ctx_for())
+    card = cards.card(get(write), arguments, language, ctx or ctx_for())
     return {field["name"]: field for field in card["fields"]}
 
 
@@ -239,7 +239,7 @@ def test_a_change_keeps_saying_the_record_beside_what_it_changes():
 
 
 def said_in_order(write: str, arguments: dict, language: str = "es") -> list[tuple]:
-    card = assistant.cards.card(get(write), arguments, language, ctx_for())
+    card = cards.card(get(write), arguments, language, ctx_for())
     return [(field["name"], field["label"], field["value"]) for field in card["fields"]]
 
 
@@ -363,7 +363,7 @@ def test_a_record_removed_meanwhile_is_left_out():
 def test_nobody_behind_the_request_reads_no_record():
     """An automation's card (no person at hand) names no record: nothing is read for anybody."""
     menu = make_menu()
-    card = assistant.cards.card(get("combo.combo.update"), {"id": str(menu.combo.id), "name": "Menú de noche"}, "en")
+    card = cards.card(get("combo.combo.update"), {"id": str(menu.combo.id), "name": "Menú de noche"}, "en")
     assert {field["name"]: field["value"] for field in card["fields"]} == {"name": "Menú de noche"}
 
 

@@ -1,5 +1,5 @@
 import { dayRange } from '../../../../base/frontend/lib/day-range';
-import type { PeriodKey, ReportOut } from '../operations';
+import type { PeriodKey, ReportOut, ReportPeriod } from '../operations';
 
 export const PERIOD_KEYS: readonly PeriodKey[] = [
   'today',
@@ -25,4 +25,8 @@ export function periodText(report: Pick<ReportOut, 'period' | 'period_from' | 'p
   const { period, period_from: from, period_to: to } = report;
   if (period === 'custom' && from && to) return dayRange(from, to, locale);
   return t(`reports.periods.${period || 'all'}`);
+}
+
+export function samePeriod(one: ReportPeriod, other: ReportPeriod): boolean {
+  return one.period === other.period && one.period_from === other.period_from && one.period_to === other.period_to;
 }

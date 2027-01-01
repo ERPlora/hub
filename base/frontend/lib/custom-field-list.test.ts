@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { flush, mountBase } from '../__tests__/mount-base';
-import { type CustomFieldList, useCustomFieldList } from './custom-field-list';
+import { type CustomFieldList, useCustomFieldList, withoutCustomFields } from './custom-field-list';
 
 const field = (id: string, field_type: string, options: string[] = []) => ({
   id, entity: 'customer.customer', name: id, field_type, options, is_required: false, sort_order: 0, is_active: true,
@@ -57,5 +57,27 @@ describe('useCustomFieldList', () => {
     const chosen: DataTableFilters = { 'field:size': 'M', 'field:vip': 'false', source: 'phone' };
     expect(s.list.params(chosen)).toEqual({ field_filters: ['size:M', 'vip:false'] });
     expect(s.list.params({ source: 'phone' })).toEqual({});
+  });
+
+  it('a list that passes its own filters as they are leaves these out', () => {
+    expect(withoutCustomFields({ 'field:size': 'M', source: 'phone' })).toEqual({ source: 'phone' });
+  });
+
+  it('gives a record its fields with what the list says it keeps, and a new one all of them empty', async () => {
+    const s = await setup();
+    await s.result(s.call, 'base.record_field.list', FIELDS);
+    await flush();
+    const valued = (record: Parameters<typeof s.list.of>[0]) => s.list.of(record).map((f) => [f.field_id, f.value]);
+    expect(valued({ field_values: { pet: 'Luna', gone: 'x' } })).toEqual([['pet', 'Luna'], ['size', ''], ['vip', '']]);
+    expect(valued(null)).toEqual([['pet', ''], ['size', ''], ['vip', '']]);
+    expect(s.list.of(null)[1]).toEqual({ field_id: 'size', name: 'size', field_type: 'select', options: ['S', 'M'], is_required: false, sort_order: 0, value: '' });
+  });
+
+  it('keeps the fields of a record read on its own as that read gives them', async () => {
+    const s = await setup();
+    await s.result(s.call, 'base.record_field.list', FIELDS);
+    await flush();
+    const own = [{ ...s.list.of(null)[0], value: 'Rex' }];
+    expect(s.list.of({ custom_fields: own })).toEqual(own);
   });
 });

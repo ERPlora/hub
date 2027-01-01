@@ -9,14 +9,14 @@ from live.assistant import NAMED
 from live.operations import get
 
 from apps.kitchen.tests.conftest import HUB_DB, ctx_for
-from base import assistant
+from base import cards
 
 CREATE = "kitchen.ticket.create"
 
 
 def drawn(arguments: dict, language: str = "en") -> list[dict]:
     ctx = dataclasses.replace(ctx_for(), language=language)
-    return assistant.cards.card(get(CREATE), arguments, language, ctx)["fields"]
+    return cards.card(get(CREATE), arguments, language, ctx)["fields"]
 
 
 def dishes(arguments: dict, language: str = "en") -> dict:

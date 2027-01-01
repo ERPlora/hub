@@ -12,7 +12,7 @@ from live.ninja import ensure_api_parity
 from apps.printing.api import router
 from apps.printing.tests.conftest import HOST, HUB_DB, RECEIPT, A
 from apps.printing.tests.test_sheet import ON_ITS_OWN, photo, wants
-from base.assistant import once
+from base.ai import once
 from base.files.create import MAX_FILE_BYTES
 from base.tests.routes import spa_routes
 from config.api import api

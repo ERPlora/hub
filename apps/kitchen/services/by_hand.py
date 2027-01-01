@@ -20,7 +20,7 @@ from apps.kitchen.services.attempts import ticket_before
 from apps.kitchen.services.paper import _print_round
 from apps.kitchen.services.settling import begin, out
 from apps.kitchen.services.writes import _ticket_event, actor, take_number, write_log
-from base.assistant import card_order
+from base.cards import card_order
 from base.attempts import attempt_of
 from base.queries.people import acting_name
 

@@ -9,7 +9,7 @@ import uuid
 
 from live.operations import get
 
-from base import assistant
+from base import cards
 
 from .conftest import HUB_DB, ctx_for, make_series
 
@@ -19,7 +19,7 @@ HAIRCUT = [{"service": "Corte de mujer"}]
 
 
 def fields_of(write: str, arguments: dict, language: str = "es") -> list[dict]:
-    return assistant.cards.card(get(write), arguments, language, ctx_for(language=language))["fields"]
+    return cards.card(get(write), arguments, language, ctx_for(language=language))["fields"]
 
 
 def its_line(fields: list[dict]) -> list[dict]:

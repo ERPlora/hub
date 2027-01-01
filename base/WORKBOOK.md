@@ -1898,8 +1898,8 @@ Actor: propietario, administrador, responsable; un empleado, pidiéndoselo al as
 Pantalla: Ajustes · Campos
 Operaciones: `base.record_field.entities`, `base.record_field.list`, `base.record_field.create`, `base.record_field.update`, `base.record_field.delete`
 Pasos:
-  1. En «Campos de» elige las fichas a las que quiere añadir un dato; salen las de las apps encendidas que los admiten
-     (hoy, las de Clientes).
+  1. En «Campos de» elige las fichas a las que quiere añadir un dato; salen las de las apps encendidas que los
+     admiten.
   2. Pulsa «Añadir» («Nuevo campo personalizado»): «Nombre», «Tipo» («Texto», «Número», «Fecha», «Sí/No», «Selección»
      o «Texto largo»), las «Opciones» si es de selección, «Orden» y, si hace falta, «Obligatorio».
   3. Pulsa «Guardar»: sale «Campo creado», y el campo aparece en todas esas fichas, al verlas y al editarlas, con su
@@ -1911,7 +1911,7 @@ Pasos:
      ficha guardaba en él se borran, y sale «Campo Talla eliminado».
 Entra: la definición del campo.
 Sale: el campo y su aviso (`base.record_field.created`, `.updated`, `.deleted`). «Obligatorio» solo se exige al guardar
-la ficha completa en su formulario, nunca al darla de alta, al importarla ni cuando la crea otra app. Los valores son
+la ficha completa en su formulario, nunca en un alta rápida, al importarla ni cuando la crea otra app. Los valores son
 datos internos del negocio: no se imprimen ni salen en la web pública, el TPV ni la reserva online.
 Si falla: «Ya hay un campo con ese nombre. Elige otro nombre.» debajo de «Nombre»; un campo de selección sin opciones,
 «Añade al menos una opción.»; cambiar el tipo de un campo con valores, «Este campo ya tiene valores: su tipo no se puede
@@ -2814,8 +2814,9 @@ Pasos:
   3. «Gestoría» es el de la asesoría que lleva las cuentas del negocio, y solo lee: las ventas de todos, con los
      totales del negocio, y las facturas emitidas, que abre, imprime y descarga, cada una con sus impuestos y su
      registro de VeriFactu. En el menú le salen Ventas y Facturación. No vende, no cobra, no emite ni rectifica
-     facturas y no cambia ningún ajuste, y no ocupa plaza del plan. Por eso no se le da un rol propio: con él, una
-     plaza gratis podría hacer más que leer.
+     facturas y no cambia ningún ajuste, y no ocupa plaza del plan. Tampoco se le aprueba nada: lo que otros roles
+     hacen «Con aprobación», como anular o devolver una venta, a la gestoría le sale en «No». Por eso no se le da un
+     rol propio: con él, una plaza gratis podría hacer más que leer.
   4. Al tocar un rol se abre «Qué permite»: lo que este rol deja hacer en este negocio, app por app. Arriba, el nombre
      del rol, «Copiar enlace» en la barra (lo manda a otra persona, que lo abre tal cual) y «Personas con este rol: 2»;
      un rol de erplora.com se da allí y aquí no se cambia. Debajo, un panel por app: «El
@@ -3013,7 +3014,7 @@ Pasos:
      pasar, tampoco una aprobación que ya le hubieran dado. Si el rol cambia, vale desde la acción siguiente, sin cerrar
      la sesión (BASE-F13). Una app que se encendió después de guardar el rol pregunta como el rol básico del que salió;
      un permiso que una app añadió después está en «No» hasta que se revisa (BASE-F131). Al propietario no se le pregunta
-     nunca.
+     nunca, y a la gestoría tampoco: solo lee, y lo que intenta se le rechaza sin la pregunta, como con «No».
   6. Quien puede hacerla por su rol no ve la pregunta: la hace y queda anotada como hecha por él, sin que nadie la
      apruebe (BASE-F85).
   También desde el asistente: el «sí» de su tarjeta abre el mismo diálogo, con las cifras de lo que se le pidió.
@@ -5229,14 +5230,17 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`base.models.custom_fields.CustomField`, con el modelo en `entity`) y el valor vive en el `custom_data` de la ficha,
   bajo el id de su campo: renombrarlo no pierde nada y borrarlo lo quita de todas (`forget_values`). Las lecturas de
   la app los dan con `base.queries.custom_fields.shown_on` y sus escrituras los comprueban con
-  `base.services.custom_values.set_values`, que toma antes los campos (`hold_fields`) que la ficha. Un permiso propio
+  `base.services.custom_values.set_values`, que toma antes los campos (`hold_fields`) que la ficha; el alta y el cambio
+  de su formulario usan `hold_sent` y `put_sent`, que no tocan nada ni piden los obligatorios si no llega `field_values`. Un permiso propio
   de la entidad los esconde a quien no lo tiene, también en Ajustes. Viajan solos en la exportación
   (`base.blueprint.custom_fields`): los campos antes que las fichas de su app y los valores después, con el cambio de
   la propia ficha. En la lista de sus fichas, `base.queries.custom_field_lists` busca en los de texto (`saying`), filtra
   por los de selección y de sí o no (`narrowed`) y da a cada fila sus valores para la descarga (`with_values`), y
-  `useCustomFieldList` pone esas columnas y filtros en la tabla; con 20.000 fichas, filtrar tarda unos 2 ms y buscar
+  `useCustomFieldList` pone esas columnas y filtros en la tabla y da al formulario y a la ficha los campos de cada fila
+  (`of`); con 20.000 fichas, filtrar tarda unos 2 ms y buscar
   unos 9 sin índice, así que no lleva ninguno. Son datos internos: ninguna lectura para imprimir, vender o publicar los lleva. En pantalla,
-  `CustomFieldsForm.vue`, `CustomFieldFacts.vue` y `lib/custom-fields.ts`; en la tarjeta del asistente,
+  `CustomFieldsForm.vue`, `CustomFieldFacts.vue`, `lib/custom-fields.ts` y `lib/custom-fields-form.ts` (lo escrito, si
+  queda algo por guardar y lo que se envía, que es solo lo cambiado); en la tarjeta del asistente,
   `base.custom_field_words.said_values`.
 - Frontend: `base/frontend/pages/SettingsPage.vue` (`/settings`, pestaña en el hash `#data`; `/import` y `/export`
   llevan aquí), `components/data/*` y `lib/data.ts`; la tarjeta `components/BlueprintCard.vue` («Ahora
@@ -5970,7 +5974,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   nombrar herramienta (lo que la persona quizá quiera después) no cuentan.
 - **El asistente que trabaja desde el navegador** (BASE-F144) convive con el del servidor sin compartir nada suyo
   (ni catálogo, ni relevancia, ni tarjetas, ni instrucciones), para comparar los dos. Está en los negocios de
-  `ASSISTANT_BROWSER_HUBS` (`base/assistant/browser_mode.py`; `hub-home.assistant_browser`). El servidor solo reenvía
+  `ASSISTANT_BROWSER_HUBS` (`base/ai/browser_mode.py`; `hub-home.assistant_browser`). El servidor solo reenvía
   cada ronda a erplora.com (`base.assistant.browser_turn`), porque el navegador no puede llamarlo. Lo demás es
   `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas (de
   `operations.json`), cada app activa por su id, su nombre y para qué sirve, y las apagadas por su nombre
@@ -5984,7 +5988,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara su `ai=`, sin nada escrito por app) y con los nombres que leen esas
   lecturas, como la persona (`assistant-card-words.ts`): las pide todas a `base.operation.name`, que corre en el
   servidor la lectura que marca el dato de esa escritura (tenga ruta o no) con el permiso con el que la tarjeta del
-  servidor la lee (`base/assistant/card_reads.py`) y devuelve solo el nombre; un dato marcado `unless` no sale si viene
+  servidor la lee (`base/cards/card_reads.py`) y devuelve solo el nombre; un dato marcado `unless` no sale si viene
   el que nombra lo mismo por su identificador.
   Un fichero adjunto va en los datos como
   `{"$attachment": "<nombre>"}` (`assistant-attachments.ts`): el navegador pone ahí su contenido, de los ficheros que la
@@ -5998,7 +6002,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   en el servidor: `base.assistant.turn` responde 403 `base.assistant_server_off` y la librería recibe
   `browser.only`, que deja un solo botón con los destellos y manda toda conversación, también la de `usePageAssistant`,
   por el reenvío; las herramientas que una app ofrece solas (`assistant_page_tools_alone`) van solas también aquí. Lo
-  que no es el chat (`base/assistant/once.py`) no cambia. Va junto con `*`: un negocio fuera de la lista se quedaría sin
+  que no es el chat (`base/ai/once.py`) no cambia. Va junto con `*`: un negocio fuera de la lista se quedaría sin
   asistente que conteste. En los negocios de `ASSISTANT_CATALOG_HUBS` (`base/assistant_catalog_mode.py`;
   `hub-home.assistant_catalog`; misma forma, y solo donde ya está este asistente) no usa `operations.json` ni los tipos:
   el índice y lo que responde `hub_describe` salen del catálogo que escribe `collect_operations`, por
@@ -6084,7 +6088,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   catorce alérgenos los nombra la plataforma (`base.allergens.NAMED`); el paso del asistente de Automatizaciones lo
   lee igual); y cada registro que una respuesta nombra por su clave (la categoría fiscal de un producto, de una línea
   o de un cálculo) va escrito con el nombre que lee para la persona la misma lectura que la tarjeta, en lugar de la clave
-  (`reference`: `base.assistant.cards.record_name` con la marca `refers` del dato, en Impuestos `ITS_TAX_CATEGORY`, el
+  (`reference`: `base.cards.record_name` con la marca `refers` del dato, en Impuestos `ITS_TAX_CATEGORY`, el
   nombre solo, porque la línea o el cálculo dicen su propio tipo; ese nombre devuelto lo resuelve a su clave la lectura
   de la marca, `tax.category.get`), mientras que un registro que se nombra por su id conserva el id, con su nombre bajo
   `screen_names`: lo comprueba `base/tests/test_assistant_record_names.py`
@@ -6224,7 +6228,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   SaaS de verdad y su pasarela, detrás de la cual hay un proveedor falso que habla la API de OpenAI (receta en
   `tests/e2e/README.md`, «El asistente»).
 - **Resumen propio de una escritura** (hub#693): `ai["summary"]` es un callable
-  `(ctx, arguments, fields) -> list[dict]`; `base.assistant.cards.card` lo ejecuta solo con `ctx`, como esa persona y bajo
+  `(ctx, arguments, fields) -> list[dict]`; `base.cards.card` lo ejecuta solo con `ctx`, como esa persona y bajo
   `translation.override(language)`, con `fields` ya en ese idioma, y pone exactamente los campos que devuelve. Sin
   `ctx` o sin callable, deja el detalle normal. `website.site.save` es el primer uso; su contrato está en
   `base/tests/test_assistant.py`.
@@ -6412,7 +6416,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   la cuenta, «From: Hub» y el negocio). Un 429 del SaaS es 429 `base.too_many_attempts`; caído, fuera de tiempo o
   cualquier otra respuesta, 503 `base.report_not_sent` con `SUPPORT_EMAIL`. El hub no pone límite propio (el del SaaS ya
   va por cuenta) ni registra el texto. En el asistente es una herramienta distinta de `base.support.send`, cada una con sus
-  frases y con su sitio en la tarjeta y en el recibo (`BASE_SCREENS` de `base/assistant/cards.py`). Tests:
+  frases y con su sitio en la tarjeta y en el recibo (`BASE_SCREENS` de `base/cards/__init__.py`). Tests:
   `base/tests/test_support_report.py` y `test_support_tool.py`; Vitest de `base/frontend/lib/report-problem.test.ts`,
   `components/ReportProblemDialog.test.ts` y `frontend/main.test.ts`; e2e `tests/e2e/base-report-problem.spec.ts`
   contra el SaaS de la pila.

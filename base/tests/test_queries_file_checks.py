@@ -10,7 +10,7 @@ from django.core.files.storage import storages
 from live import assistant as shared
 from live.operations import get, registry
 
-from base import assistant
+from base import cards
 from base.models import Hub, Membership
 from base.storage import hub_prefix
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
@@ -158,7 +158,7 @@ def test_every_path_a_write_of_files_takes_is_checked_before_its_card():
     for op in registry.values():
         if op.kind != "command" or not op.name.startswith("base.file."):
             continue
-        declared = assistant.cards.check_of(op)
+        declared = cards.check_of(op)
         reads = [declared] if isinstance(declared, str) else list(declared or ())
         looked_up = {name for read in reads for name in registry[read].input.model_fields}
         if missing := PATHS & set(op.input.model_fields) - looked_up:

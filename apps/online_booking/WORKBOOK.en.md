@@ -374,7 +374,7 @@ If it fails: Appointments is never left halfway and the relay retries on its own
 Involved: APPOINTMENT-F23, CUSTOMER-F13
 
 ### ONLINE_BOOKING-F10 The customer sees her booking with her link
-<!-- from WORKBOOK.md sha256:65ed4f63750b -->
+<!-- from WORKBOOK.md sha256:ba4ede9f9650 -->
 Status: done
 Actor: customer (no session)
 Screen: Booking page (her link's, `/p/<business>/book/<link>`, at the business's address; once booked, the page
@@ -384,6 +384,9 @@ Steps:
 2. She sees whose business it is, with its name and its logo if it has one, as on the booking page; and the number,
    the status, the day and the time, the services with the price they were booked at, with its VAT (if the business shows prices), the
    professional, the cancellation policy and whether she can still cancel and until when. Never the card's name: whoever has the link does not find out whom a mobile belongs to.
+3. Once booked, with **See my booking** on the page itself, the confirmation message only stays while the booking is
+   as it was born: if the business has already confirmed it, it no longer says "The business will confirm it
+   shortly." and its status is enough, **Confirmed**; if it is already cancelled, it says "This booking is cancelled.".
 In: the link she got when booking; the cancellation rules of Appointments.
 Out: nothing is written. The link stays valid, and keeps saying whose business it is, even if the business switches the
 page off.

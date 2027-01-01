@@ -186,7 +186,7 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:18aa1687ac07 -->
+<!-- from WORKBOOK.md sha256:6640d591c845 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -206,7 +206,11 @@ Steps:
    not show here.
 4. The block stays with the sentence, its figures and a chart or a table, or an image if the chart is not a line chart,
    a bar chart or a bar list. Its title says what it answers, without the period ("Sales", not "Sales this month"): the
-   period is the report's, at the top, and holds for all its blocks. Moving the finger or the mouse over the chart shows
+   period is the report's, at the top, and holds for all its blocks. If the question names a period ("how much did we
+   sell in December?", "last year", "yesterday"), that one becomes the report's before calculating, and the block counts
+   it: a month or a year by its name stays as "Custom" with its days, and "last month" as "Last month". If the report
+   already had other blocks, they are calculated again with it and a notice says so: "The report's period is now “Last
+   month”: its other blocks are calculated again.". Moving the finger or the mouse over the chart shows
    the value of that point. In the
    table and in the values of a chart, the amounts carry the business's currency and its decimals and the percentages
    their sign, as the figures, and a value of a list is named as its screen names it: a customer's stage is "Lead" or
@@ -216,7 +220,7 @@ Steps:
 In: what the person asks for and the data they can see, from any app turned on: "Compare the invoices with this month's
 expenses" gives a block with both.
 Out: a block at the end of the notebook, already kept with it (an unsaved notebook belongs only to whoever opened it);
-`reports.block.calculated`. One message of the month's assistant per request, also if the calculation adjusts
+`reports.block.calculated`, and with a period named, the period kept with the report (`reports.report.updated`). One message of the month's assistant per request, also if the calculation adjusts
 itself.
 If it fails: without data in the period, the block says "No data in this period." and keeps what was asked.
 If what was asked cannot be answered with the business's data (tomorrow's weather, another business's data), the
@@ -229,10 +233,10 @@ needs data the block does not read, the block calculates with what it reads and 
 read. If some rows lack a value (the cost of a product that has none set), the block calculates with the rows that have
 it and its sentence says what it leaves out; if none has it, it says that it cannot be calculated, never zero. With the month's messages spent, "You have used the assistant's messages in your plan this month." with **See
 plans**. Offline or with the assistant down, its usual notice with **Retry**.
-Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
+Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, REPORTS-F14, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Ask for a change to a block
-<!-- from WORKBOOK.md sha256:fb945a38039d -->
+<!-- from WORKBOOK.md sha256:b68a9352ccd3 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -249,11 +253,13 @@ Steps:
 4. If the change asks for data the block does not read ("compare it with the expenses"), the block reads it from then
    on together with its own, without losing any or changing their filters, up to four per block: that is how a block
    that could not be calculated because it lacked data is mended.
+5. If the change names a period ("now for last year"), that one becomes the report's, as when asking for a block, and
+   the other blocks are calculated again with it.
 In: the block, what is asked to change and the data the person can see.
 Out: the block changed in its place (`reports.block.calculated`); one message of the month's assistant.
 If it fails: as when asking for a block in the notebook. If the change cannot be made, the block stays as it was and the assistant says why. To keep
 both versions, the block is duplicated first.
-Involved: REPORTS-F01, REPORTS-F02, REPORTS-F05
+Involved: REPORTS-F01, REPORTS-F02, REPORTS-F05, REPORTS-F14
 
 ### REPORTS-F04 Change the type of chart and see the data
 <!-- from WORKBOOK.md sha256:64a97d48ad71 -->
@@ -455,7 +461,7 @@ panel; a deleted block or report disappears from the board.
 Involved: REPORTS-F01, REPORTS-F07, BASE-F06, BASE-F07
 
 ### REPORTS-F14 Change the report's period
-<!-- from WORKBOOK.md sha256:8ad4b33a25a3 -->
+<!-- from WORKBOOK.md sha256:da41a032be8f -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager; the assistant, with the session of whoever speaks
@@ -474,7 +480,7 @@ Out: the period kept with the report (`reports.report.updated`) and the new resu
 without dates (products, customers) does not change with the period.
 If it fails: a "Custom" period without both dates, or with "To" before "From", is shown next to the dates and nothing
 changes.
-Involved: REPORTS-F01, REPORTS-F08
+Involved: REPORTS-F01, REPORTS-F02, REPORTS-F03, REPORTS-F08
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:90441a1c9544 -->

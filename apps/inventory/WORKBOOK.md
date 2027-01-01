@@ -183,8 +183,8 @@ El **+** y «Editar» abren el panel lateral del formulario: Nombre, SKU (al cre
 para numerarlo solo (10000, 10001…).»; bloqueado al editar: «El SKU es la identidad del producto: no se edita»), Precio, «Coste (<moneda>)», «Stock inicial» (solo al
 crear), «Umbral stock bajo», «EAN-13», «Descripción», «Tipo» («Físico» o «Servicio», solo al
 crear), la casilla «Controlar stock de este artículo» con su nota, «Unidad de medida», «Peso aproximado
-por caja (kg)» (solo con una unidad de peso), «Categoría fiscal» («Elige una categoría fiscal»), «Categorías» (si hay alguna) y la casilla «Mostrar en la página web»
-(marcada en un alta), y «Guardar» / «Guardar cambios» («Guardando…»). Si al pulsarlo falta el nombre o la categoría
+por caja (kg)» (solo con una unidad de peso), «Categoría fiscal» («Elige una categoría fiscal»), «Categorías» (si hay alguna), la casilla «Mostrar en la página web»
+(marcada en un alta) y los campos propios del negocio (INVENTORY-F40), y «Guardar» / «Guardar cambios» («Guardando…»). Si al pulsarlo falta el nombre o la categoría
 fiscal, cada uno sale marcado («Rellena este campo.»).
 
 La foto del artículo (INVENTORY-F30 a F32): la tabla lleva delante del nombre, en su misma celda, la
@@ -201,7 +201,7 @@ rechazo del formulario sale dentro del panel; el de una acción de fila, en un a
 #### Ficha del producto
 Ventana con el nombre del producto: SKU, Precio (con la cantidad a la que se refiere si no es por una unidad:
 «32,00 € / kg»), Stock, Estado («Sí · Agotado» si está agotado) y «Página web»
-(«Visible» u «Oculto»); el
+(«Visible» u «Oculto»), los campos propios del negocio; el
 código de barras del SKU en una placa blanca con el SKU debajo; «Imprimir código de barras» y, con
 permiso de stock y en un producto físico, «Recibir stock» y «Contar stock», y «Dar de baja stock» si
 el artículo controla su stock; con permiso para cambiar productos, «Marcar agotado» o «Volver a poner
@@ -330,6 +330,7 @@ Escape y tocar fuera del panel (hub#1023).
 | INVENTORY-F37 | Ordenar las categorías del TPV | hecho |
 | INVENTORY-F38 | Traducir un producto o una categoría para la carta pública | no hecho — el nombre y la descripción se guardan en un solo idioma (hub#2312) |
 | INVENTORY-F39 | Bajar el stock al entregar un pedido de venta | hecho |
+| INVENTORY-F40 | Rellenar los campos propios del negocio en un producto y buscar por ellos | hecho |
 | | **Importar y exportar** | |
 | INVENTORY-F09 | Importar productos desde un CSV o un Excel | hecho |
 | INVENTORY-F10 | Importar categorías desde un CSV o un Excel | hecho |
@@ -1454,6 +1455,27 @@ Si falla: el pedido ya está facturado. Si Inventario no puede aplicarlo en ese 
 pedido entregado dos veces baja una sola vez.
 Implicados: SALES_ORDER-F06, SALES_ORDER-F07
 
+### INVENTORY-F40 Rellenar los campos propios del negocio en un producto y buscar por ellos
+Estado: hecho
+Actor: administrador, responsable
+Pantalla: Productos
+Pasos:
+1. El negocio crea sus campos en Ajustes · Campos, en «Campos de» «Productos».
+2. En **Productos**, el formulario de **+** y el de «Editar» los enseñan al final, en «Campos personalizados», cada uno
+   con su forma. Se rellenan y se guardan con el resto del producto.
+3. La ficha del producto los enseña con su valor, o «—» sin él.
+4. El buscador de la tabla encuentra también lo que dicen los de texto. Los de selección y los de sí o no son filtros;
+   «No» incluye los productos que no lo tienen dicho.
+5. **Descargar** los lleva en Excel y en PDF, cada uno en su columna; en la tabla no son columna.
+Entra: los campos del negocio, de la plataforma.
+Sale: el producto con sus valores; Inventario avisa del cambio como en cualquier edición. Son datos internos: no salen en
+el TPV, en la etiqueta, en un tique ni en la página web. En una copia de seguridad o una plantilla viajan los campos y
+sus valores, cada uno en el producto con ese SKU.
+Si falla: el motivo sale debajo de su campo y no se guarda nada del producto: «Este campo es obligatorio.», «Introduce un
+número.», «Introduce una fecha válida.». Un campo obligatorio se pide al guardar el formulario; no lo piden la
+importación, el interruptor de la tabla ni un alta del asistente o de la API que no diga ninguno.
+Implicados: BASE-F145, INVENTORY-F01, INVENTORY-F02
+
 ## Qué comparten los verticales
 
 El restaurante usa Inventario para la carta y la peluquería para los productos de venta, con las
@@ -1496,8 +1518,8 @@ el asistente dice cuál no está (en una recepción, en qué línea) o pregunta 
 
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Los productos con su stock y si están agotados, con búsqueda, filtros (nombre, SKU, precio, stock, estado, agotado) y páginas; «a la venta» da lo que ofrece el TPV | ver productos | F03, F05, F27, F29, F32, F33, F36 | `inventory.product.list` |
-| La ficha completa de un producto (por su id, su SKU o su nombre) | ver productos | F02, F25 | `inventory.product.get` |
+| Los productos con su stock y si están agotados, con búsqueda, filtros (nombre, SKU, precio, stock, estado, agotado) y páginas; «a la venta» da lo que ofrece el TPV | ver productos | F03, F05, F27, F29, F32, F33, F36, F40 | `inventory.product.list` |
+| La ficha completa de un producto (por su id, su SKU o su nombre) | ver productos | F02, F25, F40 | `inventory.product.get` |
 | El catálogo de venta entero: productos a la venta (activos y no agotados) con precio, coste (vacío para quien no ve los costes), categoría fiscal, unidad, alérgenos, descripción, foto y si llevan control de stock | ver productos | F27 | `inventory.product.list_for_sale` |
 | Los productos en su umbral o por debajo, del que menos tiene al que más | ver productos | F17 | `inventory.product.list_low_stock` |
 | Qué categorías tiene cada producto activo | ver productos | F08, F27 | `inventory.product_category.list` |
@@ -1516,9 +1538,9 @@ el asistente dice cuál no está (en una recepción, en qué línea) o pregunta 
 
 | Qué hace | Quién puede | Confirmación en el asistente | Flujos | Servicio |
 |---|---|---|---|---|
-| Da de alta un producto, con sus categorías, sus alérgenos y su stock inicial | dar de alta productos | un clic | F01, F20, F26, F35, F36 | `inventory.product.create` |
+| Da de alta un producto, con sus categorías, sus alérgenos y su stock inicial | dar de alta productos | un clic | F01, F20, F26, F35, F36, F40 | `inventory.product.create` |
 | Da de alta muchos productos de una vez y dice qué fila entró, cuál se omitió y cuál falló | importar productos | un clic | F09, F12, F26, F33, F35 | `inventory.product.bulk_create` |
-| Cambia un producto: datos, alérgenos, activo o inactivo, control de stock y categorías | cambiar productos | un clic | F02, F03, F05, F08, F12, F20, F35, F36 | `inventory.product.update` |
+| Cambia un producto: datos, alérgenos, activo o inactivo, control de stock y categorías | cambiar productos | un clic | F02, F03, F05, F08, F12, F20, F35, F36, F40 | `inventory.product.update` |
 | Elimina un producto | eliminar productos | escribir para confirmar | F04 | `inventory.product.delete` |
 | Devuelve al catálogo un producto eliminado, tal como era (solo el sistema, al recuperar desde una copia aparte) | sistema | no es del asistente: solo lo hace la plataforma | F34 | `inventory.product.restore` |
 | Marca un producto como agotado o lo vuelve a poner a la venta | cambiar productos | un clic | F29 | `inventory.product.set_sold_out` |

@@ -13,7 +13,7 @@ from live.operations import get
 from apps.expense import documents, proposal
 from apps.expense.schemas import Proposal, ReadingRecordIn
 from base import outbound
-from base.assistant import once, reading
+from base.ai import once, reading
 
 #: How long a reading may take before it is sent again: three tries of a minute each, and room to spare.
 LEASE = dt.timedelta(minutes=5)
