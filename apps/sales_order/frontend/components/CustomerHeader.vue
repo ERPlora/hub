@@ -8,7 +8,7 @@ import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
-import type { CustomerRow } from '../operations';
+import type { CustomerRow } from '../../../../frontend/generated/operation-types/sales_order';
 
 const props = withDefaults(defineProps<{ customer: CustomerRow; priceList: string | null; canChange?: boolean }>(), { canChange: true });
 defineEmits<{ change: [] }>();

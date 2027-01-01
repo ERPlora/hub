@@ -14,7 +14,8 @@ import type { OrderDraft } from '../composables/useOrderDraft';
 import { discountNote } from '../lib/discount';
 import { about } from '../lib/estimated';
 import { lineAmount } from '../lib/totals';
-import { isPriced, type PricedRow, type ProductRow } from '../operations';
+import type { ProductRow } from '../../../../frontend/generated/operation-types/sales_order';
+import { isPriced, type PricedRow } from '../lib/pricedRow';
 
 const props = defineProps<{ rows: ProductRow[]; draft: OrderDraft }>();
 

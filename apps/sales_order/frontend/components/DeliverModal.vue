@@ -22,7 +22,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import type { DraftItem, OrderDraft } from '../composables/useOrderDraft';
 import { about } from '../lib/estimated';
 import { lineAmount } from '../lib/totals';
-import type { Payment, Terms } from '../operations';
+import type { DeliverIn } from '../../../../frontend/generated/operation-types/sales_order';
 import OrderBreakdown from './OrderBreakdown.vue';
 
 const props = withDefaults(
@@ -41,15 +41,15 @@ const props = withDefaults(
   { number: '', pending: false, error: null, taxChanged: false },
 );
 const open = defineModel<boolean>('open', { default: false });
-const emit = defineEmits<{ confirm: [choice: { payment: Payment; days: Terms }] }>();
+const emit = defineEmits<{ confirm: [choice: { payment: DeliverIn['payment']; days: NonNullable<DeliverIn['days']> }] }>();
 
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const step = ref<'weigh' | 'charge'>('charge');
 const missing = ref(false);
 const typed = ref<Record<string, string>>({});
-const payment = ref<Payment>('credit');
-const days = ref<Terms>(30);
+const payment = ref<DeliverIn['payment']>('credit');
+const days = ref<NonNullable<DeliverIn['days']>>(30);
 
 /** Once «Issue invoice» is pressed, the header keeps the order it was pressed for: when the invoice is issued, the page
  *  lets go of the order while Ionic still paints the window leaving. A refusal, or opening it again, says it as it is. */
