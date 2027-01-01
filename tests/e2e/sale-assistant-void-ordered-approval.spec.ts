@@ -8,7 +8,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { approvalDialog, forgetThePinAndTheApprovalsSince, ownerApproves, ownerChoosesPin } from './approval-helpers';
-import { openBrowserAssistant, scripted, type Turn } from './assistant-browser-script';
+import { heardIn, openBrowserAssistant, scripted } from './assistant-browser-script';
 import { askForACard, card, decide, lastAnswer, receipts } from './assistant-panel';
 import { api } from './hub-api';
 import { cleanInventory, createProduct } from './inventory-helpers';
@@ -54,10 +54,6 @@ test.afterAll(async () => {
   cleanSales();
   cleanInventory();
 });
-
-/** What the tools answered the model, in the round `at` received. */
-const heardIn = (seen: Turn[], at: number): unknown[] =>
-  seen[at].messages.filter(({ role }) => role === 'tool').map(({ content }) => JSON.parse(String(content)));
 
 test('SALE-F18 — a waiter who asks the assistant to delete a check with a coffee sent to the kitchen gets it approved by a manager', async () => {
   const page = waiter!;
