@@ -3,7 +3,7 @@
 import type { FieldOut, ItemOut } from '../../../../frontend/generated/operation-types/flow';
 import { isId } from './paths';
 
-type Listed = Pick<FieldOut, 'type' | 'item'>;
+type Listed = Pick<FieldOut, 'type'> & Partial<Pick<FieldOut, 'item'>>;
 
 /** Whether nobody can type it: it takes rows, or several data together, and only a datum of the automation fits. */
 export const onlyData = ({ type, item }: Listed): boolean => type === 'object' || (item?.type === 'object' && !item.words);

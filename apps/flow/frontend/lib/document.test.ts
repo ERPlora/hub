@@ -3,7 +3,7 @@
 // server reads, the permissions the steps ask for and the server's 422 put next to its step. Pure.
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogOut, FlowOut } from '../../../../frontend/generated/operation-types/flow';
+import type { FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { addStep, asCallText, callChoices, conditionRows, dataChoices, delayParts, emptyDocument, fieldErrors, fromFlow, missingGrants, moveStep, newStepId, partsToValue, removeStep, replaceStep, requiredGrants, rowsToCondition, secondsOf, toPayload, valueToParts, type Step } from './document';
 import { catalogOf } from '../__tests__/catalog';
 

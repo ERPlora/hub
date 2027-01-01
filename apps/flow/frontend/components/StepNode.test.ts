@@ -18,7 +18,7 @@ import MessageStepPanel from './MessageStepPanel.vue';
 import StepNode from './StepNode.vue';
 import StepOptions from './StepOptions.vue';
 import ValueBox from './ValueBox.vue';
-import { actionOf, fieldOf } from '../__tests__/catalog';
+import { fieldOf } from '../__tests__/catalog';
 
 const CATALOG = {
   events: [],

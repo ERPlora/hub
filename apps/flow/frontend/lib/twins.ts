@@ -11,9 +11,9 @@ import { isId } from './paths';
 interface Datum {
   name: string;
   required: boolean;
-  by_id: string | null;
+  by_id?: string | null;
   type: string;
-  item: ItemOut | null;
+  item?: ItemOut | null;
 }
 
 /** `{words: id}` of the records `fields` takes two ways. */

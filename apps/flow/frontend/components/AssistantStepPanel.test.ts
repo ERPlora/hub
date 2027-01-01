@@ -3,7 +3,7 @@
 // yes («Ask me first») or it makes it on its own, and its most turns. Refusals show by field.
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogOut, FixedByAppOut } from '../../../../frontend/generated/operation-types/flow';
+import type { FixedByAppOut } from '../../../../frontend/generated/operation-types/flow';
 import type { AssistantStep, Step } from '../lib/document';
 import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from '../__tests__/internal-codes';
 import { ionValue, mountFlow } from '../__tests__/mount-flow';

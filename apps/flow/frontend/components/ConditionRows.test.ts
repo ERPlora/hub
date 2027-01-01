@@ -8,7 +8,6 @@ import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from
 import { click, ionValue, mountFlow, saleCharged, TASK_LISTS, whatsappReceived } from '../__tests__/mount-flow';
 import { EVENT_SAMPLE, type SampleState } from '../composables/useEventSample';
 import { TRIGGER_EVENT } from '../composables/useTriggerEvent';
-import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
 import ConditionRows from './ConditionRows.vue';
 import { catalogOf } from '../__tests__/catalog';
 
