@@ -6,10 +6,11 @@
 // A class that charges no tax pins the rate to 0 % and says why; the server's refusals (an overlap
 // on «Valid from», a 422 per field) stay in the dialog under their field, with what was typed kept.
 import { Combo, type ComboOption } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
+import { formsOfTheScreens } from '../../../../base/frontend/__tests__/operation-forms';
 import { pick as pickDay, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itLiftsAReasonAboutBoth, itTellsTheCorrectedFieldApart, type OpenRefused } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { CategoryRowOut } from '../operations/categories';
@@ -373,5 +374,22 @@ describe('RuleCreateModal: fields refused with the same words (hub#888)', () => 
       s.answer(422, refusal);
       return { field: s.field, send: () => click(s.add()), settle };
     });
+  });
+});
+
+describe('RuleCreateModal: its rules are the ones the server describes', () => {
+  afterEach(() => formsOfTheScreens());
+
+  it('keeps each code to the length the server takes and waits for what it requires', async () => {
+    formsOfTheScreens({
+      'tax.rule.create': (form) => ({
+        ...form,
+        fields: form.fields.map((field) => ({ ...field, ...(field.name === 'region_code' ? { max_length: 4 } : {}), ...(field.name === 'regime_key' ? { required: true } : {}) })),
+      }),
+    });
+    const s = await setup();
+    const length = (name: string) => (s.control(name) as Control & { maxlength?: number }).maxlength;
+    expect(['region_code', 'regime_key', 'component_label'].map(length)).toEqual([4, 10, 120]);
+    expect(await markedOnPress(s.add())).toEqual(['country_code', 'tax_category_key', 'rate_pct', 'regime_key']);
   });
 });

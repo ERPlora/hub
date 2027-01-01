@@ -4,8 +4,9 @@
 // searching the server among all the business's), %, Type, Qualification, Exemption reason (only when exempt),
 // Regime, Valid from, Valid to, «Root rule (component of)» (the roots the server says the component
 // may hang from: ParentRuleSelect) and «Component label». A class that charges no tax pins the rate to
-// 0 % (the server refuses any other). The server decides; its refusals stay here under their field.
-import { Combo, type ComboOption, DateField, DecimalInput, FormModal, missingOf, serverDecimal } from '@erplora/ui/components';
+// 0 % (the server refuses any other). What is required and how long each code may be are read from the model of
+// `tax.rule.create`. The server decides; its refusals stay here under their field.
+import { Combo, type ComboOption, DateField, DecimalInput, FormModal, serverDecimal, useOperationForm } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -55,6 +56,7 @@ const blank = (): RuleForm => ({
 const locale = useLocale();
 const form = ref(blank());
 const { run, error, pending } = useCommand('tax.rule.create');
+const { rules } = useOperationForm('tax.rule.create');
 
 /** What the two Combos show: the chosen option (its code or key is what the form keeps). */
 const country = ref<ComboOption | null>(null);
@@ -148,7 +150,7 @@ const canDismiss = useUnsavedFormOnOpen('tax-rule-form', form, open);
     :pending="pending"
     :error="error"
     :ranges="[['valid_from', 'valid_to'], ['country_code', 'region_code', 'tax_category_key', 'valid_from']]"
-    :missing="missingOf({ country_code: form.country_code, tax_category_key: form.tax_category_key, rate_pct: form.rate_pct })"
+    :missing="rules.missing(form)"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
@@ -172,7 +174,7 @@ const canDismiss = useUnsavedFormOnOpen('tax-rule-form', form, open);
           label-placement="floating"
           fill="outline"
           mode="md"
-          :maxlength="6"
+          :maxlength="rules.maxLength('region_code')"
           autocapitalize="characters"
           :error-text="fieldErrors.region_code"
           :class="invalid(fieldErrors.region_code)"
@@ -251,7 +253,7 @@ const canDismiss = useUnsavedFormOnOpen('tax-rule-form', form, open);
           label-placement="floating"
           fill="outline"
           mode="md"
-          :maxlength="10"
+          :maxlength="rules.maxLength('exempt_reason')"
           :error-text="fieldErrors.exempt_reason"
           :class="invalid(fieldErrors.exempt_reason)"
           @ion-input="set('exempt_reason', $event.detail.value)"
@@ -265,7 +267,7 @@ const canDismiss = useUnsavedFormOnOpen('tax-rule-form', form, open);
           label-placement="floating"
           fill="outline"
           mode="md"
-          :maxlength="10"
+          :maxlength="rules.maxLength('regime_key')"
           :error-text="fieldErrors.regime_key"
           :class="invalid(fieldErrors.regime_key)"
           @ion-input="set('regime_key', $event.detail.value)"
@@ -307,7 +309,7 @@ const canDismiss = useUnsavedFormOnOpen('tax-rule-form', form, open);
           label-placement="floating"
           fill="outline"
           mode="md"
-          :maxlength="120"
+          :maxlength="rules.maxLength('component_label')"
           :error-text="fieldErrors.component_label"
           :class="invalid(fieldErrors.component_label)"
           @ion-input="set('component_label', $event.detail.value)"

@@ -2,9 +2,10 @@
 // dialog — what it means, the last day the rule applies (its current end, if any, to begin with) and
 // «Save end date». It sends `tax.rule.end` for that rule; a refusal (an end before the start, an
 // overlap) stays in the dialog under the date, with the server's words.
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
+import { formsOfTheScreens } from '../../../../base/frontend/__tests__/operation-forms';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import type { RuleOut } from '../operations/rules';
 import { ruleRow } from '../__tests__/rules';
@@ -86,5 +87,18 @@ describe('RuleEndModal: Android Back with unsaved changes (hub#1020, BASE-F05)',
       change: () => pick(s.date(), '2027-01-31'),
       restore: () => pick(s.date(), '2026-12-31'),
     });
+  });
+});
+
+describe('RuleEndModal: what it requires is what the server requires', () => {
+  afterEach(() => formsOfTheScreens());
+
+  it('asks for the last day as long as the server requires it', async () => {
+    formsOfTheScreens({
+      'tax.rule.end': (form) => ({ ...form, fields: form.fields.map((field) => (field.name === 'valid_to' ? { ...field, required: false } : field)) }),
+    });
+    const s = await setup();
+    expect(s.date().required).toBe(false);
+    expect(await markedOnPress(s.save())).toEqual([]);
   });
 });

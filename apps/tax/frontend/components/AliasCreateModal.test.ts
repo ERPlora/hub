@@ -3,10 +3,11 @@
 // typed key: a wrong key would put the wrong VAT on an import) and the Origin, «Learned» to begin with; «Add». A
 // repeated alias (409) is said under Alias; the dialog closes when the server saved it.
 import { Combo, type ComboOption } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
+import { formsOfTheScreens } from '../../../../base/frontend/__tests__/operation-forms';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { CategoryRowOut } from '../operations/categories';
 import { click, ionValue, mountTax, settle } from '../__tests__/mount-tax';
@@ -143,5 +144,45 @@ describe('AliasCreateModal: fields refused with the same words (hub#888)', () =>
     await s.chooseCategory('restaurant.food');
     s.answer(422, refusal);
     return { field: (key) => s.field(FIELD_OF[key] ?? key), send: () => click(s.add()), settle };
+  });
+});
+
+describe('AliasCreateModal: its fields are the ones the server describes', () => {
+  afterEach(() => formsOfTheScreens());
+
+  it('offers the origins the server names, in its order, starting on its default', async () => {
+    formsOfTheScreens({
+      'tax.alias.create': (form) => ({
+        ...form,
+        fields: form.fields.map((field) =>
+          field.name === 'source'
+            ? { ...field, default: 'shipped', options: [{ value: 'shipped', label: 'Factory' }, { value: 'learned', label: 'Taught' }] }
+            : field,
+        ),
+      }),
+    });
+    const s = await setup();
+    expect([s.field('source').value, s.options('source')]).toEqual([
+      'shipped',
+      [
+        ['shipped', 'Factory'],
+        ['learned', 'Taught'],
+      ],
+    ]);
+  });
+
+  it('paints a field the server adds and sends it', async () => {
+    formsOfTheScreens({
+      'tax.alias.create': (form) => ({ ...form, fields: [...form.fields, { ...form.fields[0], name: 'note', label: 'Note', required: false }] }),
+    });
+    const s = await setup();
+    s.answer(201, { id: 'a1' });
+    await ionValue(s.field('alias'), 'comida', 'ionInput');
+    await s.chooseCategory('restaurant.food');
+    await ionValue(s.field('note'), ' from the supplier ', 'ionInput');
+    await click(s.add());
+    expect(s.sent().map(({ body }) => body)).toEqual([
+      { alias: 'comida', tax_category_key: 'restaurant.food', source: 'learned', note: 'from the supplier' },
+    ]);
   });
 });

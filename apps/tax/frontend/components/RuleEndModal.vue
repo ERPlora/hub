@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // TAX-F07 (change a rate from a date): a rule is never edited; its rate changes by ending
 // it the day before the new one starts (Oracle E-Business Tax, Dynamics 365, SAP). This dialog asks
-// for that last day (the old `ion-alert` with a date) and sends `tax.rule.end`. A refusal (an end
-// before the start, an overlap with another active rule) stays here, under the date.
-import { DateField, FormModal, missingOf } from '@erplora/ui/components';
+// for that last day (the old `ion-alert` with a date), required as the model of `tax.rule.end` says, and sends it. A
+// refusal (an end before the start, an overlap with another active rule) stays here, under the date.
+import { DateField, FormModal, useOperationForm } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { ref, watch } from 'vue';
 
@@ -20,6 +20,7 @@ const open = defineModel<boolean>('open', { default: false });
 
 const validTo = ref('');
 const { run, error, pending } = useCommand('tax.rule.end');
+const { rules } = useOperationForm('tax.rule.end');
 
 // Each opening starts from the end the rule already has (empty for an open-ended one).
 watch(
@@ -57,7 +58,7 @@ const canDismiss = useUnsavedFormOnOpen('tax-rule-end', validTo, open);
     submit-icon="ion:calendar-outline"
     :pending="pending"
     :error="error"
-    :missing="missingOf({ valid_to: validTo })"
+    :missing="rules.missing({ valid_to: validTo })"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
@@ -72,7 +73,7 @@ const canDismiss = useUnsavedFormOnOpen('tax-rule-end', validTo, open);
         testid="tax-rule-end-valid_to"
         name="valid_to"
         :label="$t('tax.rules.end.field')"
-        required
+        :required="rules.required('valid_to')"
         :error-text="fieldErrors.valid_to"
       />
     </template>

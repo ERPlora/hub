@@ -12,8 +12,9 @@
 // that is open presents its content as in a browser (the test double of @erplora/ui). The shell's toasts are spies
 // that each test starts with unused (a real toast would leave its timer armed), also those a piece of the library says
 // itself. A test fails when a window its page closed right after Save showed, as it closed, another title, other buttons
-// or other fields than when Save was pressed (`leaving-window.ts`, hub#4973). A file that mocks `@ionic/vue` or
-// `@erplora/ui/shell` itself replaces that mock.
+// or other fields than when Save was pressed (`leaving-window.ts`, hub#4973). A screen reads the form of an operation
+// from its app's test copy of what the server describes (`operation-forms.ts`), never from the test's network. A file
+// that mocks `@ionic/vue` or `@erplora/ui/shell` itself replaces that mock.
 // A `vi.waitFor` waits as long as the machine's load says, as each test and hook does (vitest.load.ts, hub#765).
 // With TEST_CLOCK set, every test runs on the instant it names unless it sets its own clock (vitest.clock.ts).
 import { dirname } from 'node:path';
@@ -25,6 +26,7 @@ import { afterEach, beforeEach, inject, vi } from 'vitest';
 import { render, toRaw } from 'vue';
 
 import { changedLeaves, saidOf } from './base/frontend/__tests__/leaving-window';
+import { formsOfTheScreens } from './base/frontend/__tests__/operation-forms';
 import { clearToastSpies } from './base/frontend/__tests__/toast-spies';
 // The hub does not depend on ionicons itself: its registry is global (`window.Ionicons`), so the copy @erplora/ui
 // installs registers the shell's icons, as apps/inventory's and apps/customer's harnesses did; the shell's registry
@@ -110,6 +112,9 @@ fillHappyDomGaps();
 // From the file's first line, before its imports read the clock; and again before each test once a test before it
 // gave the real clock back.
 const putClockBack = moveClock(testClock());
+
+// Before the file's imports: a file that boots the app (main.ts) sets its own way of reading them after this.
+formsOfTheScreens();
 
 beforeEach(() => {
   putClockBack();
