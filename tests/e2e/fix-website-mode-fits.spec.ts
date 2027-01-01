@@ -14,7 +14,7 @@ import { api } from './hub-api';
 import { horizontalOverflow } from './page-on-view';
 import { A } from './stack';
 import { untilStill } from './still';
-import { inRoboto } from './text-cut';
+import { inRoboto } from './one-font';
 import { ownerOnTheEditorIn, type Site, siteAsFound } from './website-helpers';
 
 const KEY = 'FIX-WEBSITE-MODE-FITS';

@@ -279,7 +279,7 @@ export function runStatusPill(status: RunStatus, p: Phrasing, log: readonly LogE
   return { tone: tones[status], label: p.t(`flow.history.statuses.${status}`) };
 }
 
-/** A run parked on «Ask the assistant» waits for the assistant, not for another system (FLOW-F38): also between two
+/** A run parked on «Ask the agent» waits for the assistant, not for another system (FLOW-F38): also between two
  *  of its turns, when its last line is what the assistant used. */
 export function waitsForAssistant(status: RunStatus, log: readonly LogEntry[]): boolean {
   return status === 'calling' && log.at(-1)?.kind === 'assistant';

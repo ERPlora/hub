@@ -3,7 +3,7 @@
 // drawer closes — Sales' open checks, the kitchen tickets not served yet and the prints that did not come
 // out, each with what names it. It warns, it never prevents: the page asks for a second press when there is
 // pending work.
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, TextWithCodes } from '@erplora/ui/components';
 import { computed } from 'vue';
 
 const props = defineProps<{
@@ -54,7 +54,7 @@ const pending = computed(() => props.openChecks + props.unserved + props.prints)
         <span
           v-if="labels.length"
           class="shift-review__labels"
-        >{{ labels.join(' · ') }}</span>
+        ><TextWithCodes :text="labels.join(' · ')" /></span>
       </li>
       <li
         v-if="unserved > 0"
@@ -64,7 +64,7 @@ const pending = computed(() => props.openChecks + props.unserved + props.prints)
         <span
           v-if="unservedLabels.length"
           class="shift-review__labels"
-        >{{ unservedLabels.join(' · ') }}</span>
+        ><TextWithCodes :text="unservedLabels.join(' · ')" /></span>
       </li>
       <li
         v-if="prints > 0"

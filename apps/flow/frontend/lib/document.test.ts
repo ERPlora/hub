@@ -296,7 +296,7 @@ describe('a question before going on', () => {
 });
 
 
-describe('«Ask the assistant» (FLOW-F37)', () => {
+describe('«Ask the agent» (FLOW-F37)', () => {
   const assistant: Step = { id: 's2', kind: 'assistant', prompt: 'Book it', tools: ['appointment.slot.list', 'task.task.create'], mode: 'ask', max_rounds: 6 };
 
   it('what it may use are permissions of the automation, once each', () => {

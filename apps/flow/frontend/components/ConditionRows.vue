@@ -393,6 +393,9 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
   flex-direction: column;
   gap: 0.2rem;
 }
+.flow-conditions__pill > span {
+  min-width: 0;
+}
 .flow-conditions__pill {
   display: inline-flex;
   align-items: center;
@@ -406,7 +409,6 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
   color: var(--ion-color-primary-shade, var(--ion-color-primary));
   font-size: 0.85rem;
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 .flow-conditions__unpill {
   display: inline-flex;
@@ -446,6 +448,5 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
 ion-popover.flow-conditions__wrapped-list ion-radio::part(label),
 ion-popover.flow-conditions__wrapped-list ion-checkbox::part(label) {
   white-space: normal;
-  overflow-wrap: anywhere;
 }
 </style>

@@ -10,7 +10,8 @@ import { A } from './stack';
 import { settled } from './still';
 import { signedIn } from './flow-helpers';
 import { rememberInterfaceSize, THREE_SIZES } from './screen';
-import { cutTexts, measureInOneFont } from './text-cut';
+import { measureInOneFont } from './one-font';
+import { cutTexts } from './text-cut';
 
 const CHOICES = { en: ['System (auto)', 'Light', 'Dark'], es: ['Sistema (auto)', 'Claro', 'Oscuro'] };
 

@@ -2,7 +2,7 @@
 
 The worker relays the outbox of every hub and runs the scheduled tasks in one loop, one transaction each, and Django
 runs what a transaction leaves for after its COMMIT right there, in that loop: a reaction that calls another system (a
-«Call another system» step, up to 30 s; «Ask the assistant», minutes) would hold every other delivery, of every hub,
+«Call another system» step, up to 30 s; «Ask the agent», minutes) would hold every other delivery, of every hub,
 until it answered, and a call the tick sent again would hold the scheduled tasks. ``after_commit(fn, *args)`` is the one
 way an app makes such I/O: after the COMMIT of the running operation (never after a rollback), ``fn(*args)`` goes to a
 few threads of the process's own, in the database context of the operation that asked (its ``use_hub``, or
@@ -16,6 +16,8 @@ hub's (hub#1053).
 - **Bounded**: ``THREADS`` jobs at once and ``QUEUED`` waiting; past that a job is dropped with a warning. The same
   ``fn`` with the same arguments already waiting is not queued twice (a sweep sends again, every minute, what still
   waits); one that already runs may be (the next step of its run may need it: its claim says whether it goes).
+- **A share** (``Lane``): the jobs of a lane take at most its threads, never the last one, and the rest of them wait
+  apart, so slow work that comes in bursts (the agent's turns) never leaves the others without a thread.
 - **Connections**: a job's thread gives its connections back when the job ends, and ``release()`` gives them back
   before the job waits on the network: no thread idles holding one (``close_old_connections``, as the loop does: every
   alias has ``CONN_MAX_AGE`` 0; the loop's and these fit in the default alias's pool of 8, ``config/settings/backends.py``).
@@ -40,8 +42,9 @@ import logging
 import queue
 import threading
 import time
+from collections import deque
 from collections.abc import Callable, Hashable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import partial
 from typing import Any
 
@@ -71,6 +74,14 @@ PASSING = (HubBusy, DatabaseCut, OperationalError, InterfaceError)
 _thread = threading.local()
 
 
+@dataclass(frozen=True)
+class Lane:
+    """A kind of job with a share of its own: at most ``threads`` of the pool's at once."""
+
+    name: str
+    threads: int
+
+
 @dataclass(frozen=True, eq=False)
 class Job:
     """``fn(*args)`` in ``database``: the context of the operation that asked."""
@@ -78,6 +89,7 @@ class Job:
     fn: Callable[..., Any]
     args: tuple[Hashable, ...]
     database: context.DatabaseContext
+    lane: Lane | None = None
 
     @property
     def key(self) -> tuple:
@@ -93,6 +105,14 @@ class Job:
         return f"{name}{self.args!r}"
 
 
+@dataclass
+class _Share:
+    """What a lane has in the pool: how many of its jobs run or are next, and those that wait for one of them to end."""
+
+    taken: int = 0
+    held: deque[Job] = field(default_factory=deque)
+
+
 class Pool:
     """The threads of the process that run the jobs: ``threads`` at once, at most ``queued`` waiting."""
 
@@ -104,6 +124,7 @@ class Pool:
         #: The keys of the jobs that wait: a job already waiting is not queued twice.
         self._waiting: set[tuple] = set()
         self._threads: list[threading.Thread] = []
+        self._shares: dict[str, _Share] = {}
         self._stopped = False
 
     def submit(self, job: Job) -> bool:
@@ -120,19 +141,41 @@ class Pool:
                 )
                 return False
             self._waiting.add(job.key)
-            self._jobs.put(job)
+            self._line_up(job)
             if len(self._threads) < self._size:
                 thread = threading.Thread(target=self._work, name=f"outbound-{len(self._threads) + 1}", daemon=True)
                 self._threads.append(thread)
                 thread.start()
         return True
 
+    def _line_up(self, job: Job) -> None:
+        """Put ``job`` in the queue or, its lane's share taken, among those that wait for it; the lock held."""
+        if job.lane is None:
+            self._jobs.put(job)
+            return
+        share = self._shares.setdefault(job.lane.name, _Share())
+        if share.taken >= max(1, min(job.lane.threads, self._size - 1)):
+            share.held.append(job)
+            return
+        share.taken += 1
+        self._jobs.put(job)
+
+    def _give_back(self, lane: Lane) -> None:
+        """A job of ``lane`` ended: its place is the next one's that waits for it."""
+        with self._lock:
+            share = self._shares[lane.name]
+            share.taken -= 1
+            if share.held:
+                self._line_up(share.held.popleft())
+
     def stop(self, grace: float) -> bool:
         """Drop what waits and give what runs ``grace`` seconds; ``True`` when nothing runs any more. A stopped pool
         takes nothing more."""
         with self._lock:
             self._stopped = True
-            dropped = 0
+            dropped = sum(len(share.held) for share in self._shares.values())
+            for share in self._shares.values():
+                share.held.clear()
             while True:
                 try:
                     job = self._jobs.get_nowait()
@@ -168,6 +211,8 @@ class Pool:
                 logger.exception("outbound: %s failed; its app sends it again (its lease, its sweep).", job)
             finally:
                 close_old_connections()
+                if job.lane is not None:
+                    self._give_back(job.lane)
 
 
 _pool: Pool | None = None
@@ -182,10 +227,11 @@ def _the_pool() -> Pool:
         return _pool
 
 
-def after_commit(fn: Callable[..., Any], *args: Hashable) -> None:
+def after_commit(fn: Callable[..., Any], *args: Hashable, lane: Lane | None = None) -> None:
     """Run ``fn(*args)`` after the COMMIT of the running operation, in a thread of the pool and in this operation's
-    database context; nothing after a rollback. ``args`` say which job it is (ids: hashable, logged on a failure)."""
-    job = Job(fn, args, context.current())
+    database context; nothing after a rollback. ``args`` say which job it is (ids: hashable, logged on a failure);
+    ``lane``, the share of the threads it goes in."""
+    job = Job(fn, args, context.current(), lane)
     hash(job.key)
     on_commit(partial(_submit, job), robust=True)
 

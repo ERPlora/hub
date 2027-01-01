@@ -67,7 +67,7 @@ const { data: countriesInUse } = useLive('tax.rule.countries', {});
 /** The Category filter searches the server: all the business's categories, not a first page. */
 const byCategory = useCategoryFilter(client, () => filters.value.tax_category_key);
 
-const { blocked, filterErrors, tableError } = useListErrors(error, status);
+const { blocked, filterErrors, tableError } = useListErrors(error, status, result);
 
 // ── Filters ────────────────────────────────────────────────────────────────────────────────────
 /** The countries of the business's rules, named for the reader (the chosen one kept while it is). */

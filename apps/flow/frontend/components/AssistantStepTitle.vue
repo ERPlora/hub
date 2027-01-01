@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The line of a closed «Ask the assistant» (FLOW-F37): the step by its kind, as the other steps are named, and beneath
+// The line of a closed «Ask the agent» (FLOW-F37): the step by its kind, as the other steps are named, and beneath
 // it the start of what it asks, cut at two lines by the card, whole on hover; it is read and changed whole with the step open.
 import { HubIcon } from '@erplora/ui/shell';
 

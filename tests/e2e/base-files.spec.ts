@@ -113,7 +113,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await testid(page, 'files-view-list').click();
       await expect(testid(page, 'files-items')).toHaveClass(/files-list/);
       await expect(item(page, 'notes.txt')).toContainText(`${NOTE.length} B ·`);
-      // Each name on one line, cut in what it says and never in its extension (Drive, Dropbox, iOS Files); the size
+      // Each name whole, on as many lines as it needs: its end is what tells two similar files apart; the size
       // and the date under it on a phone, beside it from a tablet up.
       const rows = await shown(page)
         .locator('[data-item]')
@@ -125,7 +125,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
             const box = name.getBoundingClientRect();
             return {
               item: row.getAttribute('data-item'),
-              oneLine: box.height < parseFloat(getComputedStyle(name).fontSize) * 2,
+              whole: [name, ...name.querySelectorAll<HTMLElement>('*')].every((part) => part.scrollWidth <= part.clientWidth + 1 || getComputedStyle(part).overflow === 'visible'),
               extensionWhole:
                 !extension ||
                 (extension.scrollWidth <= extension.clientWidth + 1 &&
@@ -135,7 +135,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
           }),
         );
       for (const row of rows) {
-        expect(row.oneLine, `${row.item} at ${width}: its name on one line`).toBe(true);
+        expect(row.whole, `${row.item} at ${width}: its name whole`).toBe(true);
         expect(row.extensionWhole, `${row.item} at ${width}: its extension whole`).toBe(true);
         expect(row.metaBelow, `${row.item} at ${width}: size and date ${width <= 600 ? 'under' : 'beside'} the name`).toBe(
           width <= 600,

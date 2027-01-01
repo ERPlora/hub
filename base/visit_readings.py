@@ -1,8 +1,8 @@
 """What a visit to a business reads there for the worker's metrics (``base.metrics``), kept out of Postgres.
 
 At the end of each visit (``base.hub_visits``), in the transaction that reads what comes next, the worker reads in the
-business's own database since when its oldest fiscal record waits to reach the tax authority and which of its apps
-failed turning on or are still making their tables. It keeps that in the cache (Valkey in AWS; the machine's disk or the
+business's own database since when its oldest fiscal record waits to reach the tax authority, which of its apps
+failed turning on or are still making their tables, and since when the oldest turn of the agent waits. It keeps that in the cache (Valkey in AWS; the machine's disk or the
 process's memory without it), one key per business with the hash tag of the list of visits (``base.visit_index``), so
 the metrics read every business's in one ``get_many`` from one slot of the cluster and never enter a business's
 database. A reading lasts ``TTL_SECONDS``, longer than a business ever goes without a visit; a visit that fails, or a
@@ -24,7 +24,7 @@ from django.core.cache import cache
 from live.meta import all_live_app_configs
 from live.operations import atomic
 
-from base import activation, queries
+from base import activation, agent_waits, queries
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +42,8 @@ class Reading:
     fiscal_since: dt.datetime | None
     failed_apps: int
     creating_since: tuple[dt.datetime, ...]
+    #: Since when the oldest turn of the agent nobody has begun waits (``base.agent_waits``).
+    agent_since: dt.datetime | None = None
 
     def stuck_apps(self, now: dt.datetime) -> int:
         """How many of its apps are stuck turning on at ``now``: those that failed (an error the business already sees)
@@ -75,7 +77,7 @@ def read(host: str, apps_on: Collection[str]) -> Reading | None:
     try:
         with atomic():  # a savepoint: what fails here never aborts the visit's transaction
             failed, creating = queries.apps.activations_turning_on(host)
-            return Reading(fiscal_pending_since(apps_on), failed, creating)
+            return Reading(fiscal_pending_since(apps_on), failed, creating, agent_waits.since(apps_on))
     except Exception:
         logger.exception("worker: the reading of the hub %s could not be read; the metrics count it unread.", host)
         return None

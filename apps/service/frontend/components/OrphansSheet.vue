@@ -10,6 +10,7 @@ import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, useBusinessMoney } from '../lib/format';
 import type { OrphanOut } from '../operations/grants';
 import SheetModal from './SheetModal.vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -51,7 +52,7 @@ const columns = computed<DataTableColumn<OrphanOut>[]>(() => [
       :page-size="table.pageSize.value"
       :entity-label="{ one: t('service.orphans.entity.one'), many: t('service.orphans.entity.many') }"
       :loading="pending"
-      :error="status === 'error' ? error?.message || t('service.orphans.error') : undefined"
+      :error="readFailed(status, error, result !== undefined) ? error?.message || t('service.orphans.error') : undefined"
       :labels="{ loadError: t('service.orphans.error'), retry: t('service.live.retry') }"
       :columns="columns"
       @page-change="table.goToPage"

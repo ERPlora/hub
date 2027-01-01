@@ -4,6 +4,7 @@
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
+import { forgottenDay, seedForgottenDay } from './attendance-helpers';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
@@ -36,7 +37,17 @@ async function signedIn(browser: Browser, viewport: { width: number; height: num
   return { context, page };
 }
 
-/** Two working days of the team: one closed, one forgotten 13 hours ago (it waits for review). */
+// The list opens on the business's current month, so the forgotten day has to be in it whatever the hour: the hours of a
+// 1st are simulated here, not waited for.
+test('the forgotten day is seeded in the month the list opens on, at any hour of the 1st', () => {
+  for (const hour of ['00:00:01', '09:27', '12:59', '23:59']) {
+    const now = `timestamptz '2027-01-01 ${hour} ${ZONE}'`;
+    const day = forgottenDay(ZONE, now);
+    expect(psql(`select to_char(${day.workDate}, 'YYYY-MM') || ' ' || (${day.clockIn} <= ${now})::text`), `at ${hour}`).toBe('2027-01 true');
+  }
+});
+
+/** Two working days of the team: one closed, one forgotten (it waits for review). */
 async function seedDays(page: Page, label: string): Promise<void> {
   const context = page.context();
   const member = async (first: string): Promise<string> => {
@@ -48,9 +59,7 @@ async function seedDays(page: Page, label: string): Promise<void> {
   const cid = await member(`${TAG}${label}Cid`);
   expect((await api(context, A, 'POST', '/attendance/clock_in', { member: `${TAG}${label}Bea Clock` })).status).toBe(200);
   expect((await api(context, A, 'POST', '/attendance/clock_out', { member_id: bea })).status).toBe(200);
-  psql(
-    `insert into attendance_record (id, work_date, clock_in_at, status, source, note, created_at, updated_at, member_id) values (gen_random_uuid(), ((now() - interval '13 hours') at time zone '${ZONE}')::date, now() - interval '13 hours', 'open', 'shared', '', now(), now(), '${cid}')`,
-  );
+  seedForgottenDay(cid);
 }
 
 /** Puts every column in the table in the list's column chooser (the person's own choice), one after the other. */

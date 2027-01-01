@@ -101,7 +101,9 @@ export function paperDocument(paper: HTMLElement, options: PaperDocumentOptions,
     // Offscreen, a lazy image would never load.
     img.removeAttribute('loading');
   });
-  const css = [...paperStyles(paper, doc), options.css ?? '', 'html, body { margin: 0; background: #fff; }']
+  // Said on the page's body, which is not the paper's: its texts inherit it.
+  const wrap = doc.defaultView?.getComputedStyle(doc.body).overflowWrap || 'normal';
+  const css = [...paperStyles(paper, doc), options.css ?? '', `html, body { margin: 0; background: #fff; overflow-wrap: ${wrap}; }`]
     .filter(Boolean)
     .join('\n')
     // A `</style` inside a rule would close the element: `\/` is the same character to CSS.

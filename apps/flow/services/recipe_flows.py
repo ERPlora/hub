@@ -12,12 +12,13 @@ from live.outbox import record_event
 
 from apps.flow import events, recipes
 from apps.flow.models import Flow
-from apps.flow.queries.catalog import grantable_operations, yes_permission
+from apps.flow.queries.catalog import grantable_operations
 from apps.flow.queries.flows import flow_row
 from apps.flow.queries.reads import MANAGE
 from apps.flow.queries.recipe_flows import built_flow, recipe_flow
 from apps.flow.schemas.flows import CreateIn, FlowOut
 from apps.flow.schemas.recipe_flows import BuiltRecipeIn, RecipeEnabledOut, RecipeRefIn
+from base.acting_alone import yes_permission
 
 from .flow_document import _apply_trigger, _next_fire
 from .flows import _switch

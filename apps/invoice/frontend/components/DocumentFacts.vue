@@ -129,7 +129,6 @@ const said = (field: DocumentFact): readonly FactLine[] =>
 .document-facts :slotted(dd) {
   margin: 0 0 0.4rem;
   font-weight: 500;
-  word-break: break-word;
 }
 .document-facts__document {
   display: inline-block;

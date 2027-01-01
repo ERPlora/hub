@@ -127,13 +127,13 @@ def flow_operations():
     return {name: op for name, op in registry.items() if op.app_label == "flow"}
 
 
-def test_flow_is_a_live_app_that_requires_no_other_app():
+def test_flow_is_a_live_app_that_requires_only_the_agent():
     config = flow_app()
     assert isinstance(config, LiveAppConfig)
     assert config.name == "apps.flow"
     assert config.label == "flow"
     # Actions and reads of other apps are called by their name, never by their models (WORKBOOK).
-    assert config.requires == []
+    assert config.requires == ["agent"]
 
 
 def test_flow_is_a_free_module_of_the_organization_group():

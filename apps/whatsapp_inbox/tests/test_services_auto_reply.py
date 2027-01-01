@@ -152,11 +152,11 @@ def test_what_an_automation_sends_or_assigns_does_not_pause_it(make_user):
     assert not paused()
 
 
-def test_what_the_assistant_sends_for_a_person_does_not_pause_it(luis):
+def test_what_the_assistant_sends_because_a_person_asks_is_theirs_and_pauses_it(luis):
     conversation = ready()
     with on_behalf.running():
         send({"id": str(conversation.id), "text": "Tu pedido está listo"}, luis)
-    assert not paused()
+    assert paused()
 
 
 def test_it_is_paused_in_that_conversation_only(luis):
