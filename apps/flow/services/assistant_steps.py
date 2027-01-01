@@ -224,7 +224,7 @@ def _heard(at: _Asking, call: Call) -> str | _Change:
     """What the assistant hears of ``call``, made for the automation, or the change that waits for a yes."""
     try:
         if call.name == agent_tools.DESCRIBE:
-            return agent_tools.described(at.ctx.scope, at.task, call)
+            return agent_tools.described(at.task, call)
         asked = agent_tools.asked_for(at.task, call)
     except agent_tools.NotDone as refused:
         return refused.content

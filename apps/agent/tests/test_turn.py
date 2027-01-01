@@ -1,7 +1,5 @@
 """A task of the agent from its first turn to its answer, with erplora.com's door on 127.0.0.1."""
 
-import json
-
 import pytest
 from live.models import OutboxEvent
 
@@ -12,19 +10,24 @@ from apps.task.models import Task as Todo
 from base import outbound
 from base.actors import AGENT
 from base.tests.agent_turns import (
-    TURN, calls_tool, no_agent_pauses, operations_catalog, results, said, together, wants, words, written_catalog,
+    TURN, calls_tool, no_agent_pauses, results, said, together, wants, words,
 )
 from base.tests.fake_gateway import gateway
 from control.models.hubs import Hub
 
 from .conftest import HUB_DB, A, in_business_a, run, turn_off, with_replies
 
-__all__ = ["gateway", "in_business_a", "no_agent_pauses", "operations_catalog", "written_catalog"]
+__all__ = ["gateway", "in_business_a", "no_agent_pauses"]
 
-pytestmark = [HUB_DB, pytest.mark.usefixtures("operations_catalog", "no_agent_pauses")]
+pytestmark = [HUB_DB, pytest.mark.usefixtures("no_agent_pauses")]
 
 ASKED = [{"role": "user", "content": "Leave a task to call Ana"}]
-WORK = Task(app="flow", language="en", instructions="Do what is asked.")
+OPERATIONS = {
+    "task.task.create": {"kind": "command", "input": {"properties": {"title": {"type": "string"}}}},
+    "task.task.list": {"kind": "query", "input": {}},
+    "sale.sale.complete": {"kind": "command", "input": {}},
+}
+WORK = Task(app="flow", language="en", instructions="Do what is asked.", operations=OPERATIONS)
 
 
 @pytest.fixture(autouse=True)
@@ -57,7 +60,7 @@ def test_it_looks_up_reads_writes_hears_a_no_and_answers(gateway):
     first, second, third, fourth = gateway.sent(TURN)
     assert [tool["name"] for tool in first.body["tools"]] == ["describe", "read", "write", "answer"]
     assert first.body["messages"] == ASKED and "continuation" not in first.body
-    assert "title" in json.dumps(results(second)["call_1"]["operations"]["task.task.create"]["input"])
+    assert results(second)["call_1"]["operations"] == {"task.task.create": OPERATIONS["task.task.create"]}
     assert third.body["messages"][-3]["content"] == "Let me see"
     assert [call["function"]["name"] for call in third.body["messages"][-3]["tool_calls"]] == ["read", "write"]
     assert results(third)["call_2"]["rows"] == []
@@ -70,7 +73,7 @@ def test_it_looks_up_reads_writes_hears_a_no_and_answers(gateway):
 def test_the_events_of_a_task_say_what_started_it(gateway):
     gateway.reply(TURN, json=wants("task.task.create", {"title": "Call Ana"}))
     gateway.reply(TURN, json=said("Done"))
-    worked(Task(app="flow", language="en", instructions="", cause="flow_run:1"))
+    worked(Task(app="flow", language="en", instructions="", operations=OPERATIONS, cause="flow_run:1"))
     assert OutboxEvent.objects.get(name="task.task.created").actor == "flow_run:1"
 
 
