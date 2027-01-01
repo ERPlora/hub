@@ -12,10 +12,9 @@ from apps.customer import queries, services
 from apps.customer.schemas.activity import ActivityIn, ActivityListIn, NoteIn
 from apps.customer.schemas.cards import ByPhoneIn, CustomerCreateIn, CustomerListIn, CustomerPatchIn
 from apps.customer.schemas.consent import ConsentGrantIn, ConsentHistoryIn, ConsentStateIn, ConsentWithdrawIn
-from apps.customer.schemas.custom_fields import FieldIn, FieldListIn, FieldPatchIn
 from apps.customer.schemas.erasing import EraseIn
 from apps.customer.schemas.exports import CustomerExportIn
-from apps.customer.schemas.fields import CustomerRefIn, FieldRefIn, GroupRefIn, TagRefIn
+from apps.customer.schemas.fields import CustomerRefIn, GroupRefIn, TagRefIn
 from apps.customer.schemas.groups import GroupIn, GroupListIn, GroupPatchIn
 from apps.customer.schemas.health import HealthDetailIn, HealthGrantIn, HealthIn, HealthWithdrawIn
 from apps.customer.schemas.importing import ImportIn
@@ -96,7 +95,7 @@ async def customer_erase(request, data: EraseIn):
     return await run_operation(request, services.erasing.erase_customer, data)
 
 
-# Groups, tags and custom fields
+# Groups and tags
 
 
 @bind(router, "customer.group.list", "/customer/groups")
@@ -147,31 +146,6 @@ async def tag_update(request, data: TagPatchIn):
 @bind(router, "customer.tag.delete", "/customer/tags/delete")
 async def tag_delete(request, data: TagRefIn):
     return await run_operation(request, services.tags.delete_tag, data)
-
-
-@bind(router, "customer.field.list", "/customer/fields")
-async def field_list(request, params: Query[FieldListIn]):
-    return await run_operation(request, queries.custom_fields.list_fields, params)
-
-
-@bind(router, "customer.field.detail", "/customer/fields/detail")
-async def field_detail(request, params: Query[FieldRefIn]):
-    return await run_operation(request, queries.records.field_detail, params)
-
-
-@bind(router, "customer.field.create", "/customer/fields", status=201)
-async def field_create(request, data: FieldIn):
-    return await run_operation(request, services.fields.create_field, data)
-
-
-@bind(router, "customer.field.update", "/customer/fields/update")
-async def field_update(request, data: FieldPatchIn):
-    return await run_operation(request, services.fields.update_field, data)
-
-
-@bind(router, "customer.field.delete", "/customer/fields/delete")
-async def field_delete(request, data: FieldRefIn):
-    return await run_operation(request, services.fields.delete_field, data)
 
 
 # A card's notes, activity, purchases, consent and orders

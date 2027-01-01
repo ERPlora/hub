@@ -38,9 +38,6 @@ GROUP_DELETED = "customer.group.deleted"
 TAG_CREATED = "customer.tag.created"
 TAG_UPDATED = "customer.tag.updated"
 TAG_DELETED = "customer.tag.deleted"
-FIELD_CREATED = "customer.field.created"
-FIELD_UPDATED = "customer.field.updated"
-FIELD_DELETED = "customer.field.deleted"
 HEALTH_CONSENT_GRANTED = "customer.health.consent_granted"
 HEALTH_CONSENT_WITHDRAWN = "customer.health.consent_withdrawn"
 HEALTH_UPDATED = "customer.health.updated"
@@ -69,9 +66,6 @@ ALL = [
     TAG_CREATED,
     TAG_UPDATED,
     TAG_DELETED,
-    FIELD_CREATED,
-    FIELD_UPDATED,
-    FIELD_DELETED,
     HEALTH_CONSENT_GRANTED,
     HEALTH_CONSENT_WITHDRAWN,
     HEALTH_UPDATED,

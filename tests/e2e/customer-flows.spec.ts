@@ -146,7 +146,7 @@ test('CUSTOMER-F04 in Spanish: «tres» in a number field is told under it, and 
     await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
     // The owner's Spanish session for the fleet's visual sweep (`ui-clip-sweep.sh --storage-state`), when asked.
     if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
-    const created = await api<{ id: string }>(context, A, 'POST', '/customer/fields', { name: e2eName('F04 Visits'), field_type: 'number' });
+    const created = await api<{ id: string }>(context, A, 'POST', '/custom-fields', { entity: 'customer.customer', name: e2eName('F04 Visits'), field_type: 'number' });
     expect(created.status, 'create the number field').toBe(201);
     const visits = created.data.id;
     const card = await createCard(context, { name: e2eName('F04 Spanish') });
@@ -433,17 +433,17 @@ test('CUSTOMER-F28: a tag is created in «New tag» and listed', async ({ page }
   await expect(rowNamed(page, 'customer-tags', name)).toBeVisible();
 });
 
-// flow: CUSTOMER-F29
-test('CUSTOMER-F29: a custom field is created and shows on every card', async ({ page, context }) => {
-  await login(page, A, '/customer/fields');
-  const name = e2eName('F29 Field');
-  await shown(page).locator('[data-testid=customer-fields-add]').click();
-  const form = page.locator('ion-modal[data-testid=customer-field-form]');
-  await inputOf(form, 'customer-field-form-name').fill(name);
-  await threeShots(page, 'CUSTOMER-F29', () => page.locator('[data-testid=customer-field-form-submit]'));
-  await form.locator('[data-testid=customer-field-form-submit]').click();
+// flow: BASE-F145
+test('BASE-F145: a custom field is created and shows on every card', async ({ page, context }) => {
+  await login(page, A, '/settings#fields');
+  const name = e2eName('F145 Field');
+  await shown(page).locator('[data-testid=custom-fields-add]').click();
+  const form = page.locator('ion-modal[data-testid=custom-field-form]');
+  await inputOf(form, 'custom-field-form-name').fill(name);
+  await threeShots(page, 'BASE-F145', () => page.locator('[data-testid=custom-field-form-submit]'));
+  await form.locator('[data-testid=custom-field-form-submit]').click();
   await expect(form).toBeHidden();
-  const card = await createCard(context, { name: e2eName('F29 Card') });
+  const card = await createCard(context, { name: e2eName('F145 Card') });
   await openCard(page, card.id);
   await expect(shown(page).locator('[data-testid=customer-facts-custom]')).toContainText(name);
 });

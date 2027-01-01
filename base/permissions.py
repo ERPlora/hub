@@ -26,6 +26,8 @@ ADMINISTER_HUB = "base.administer_hub"
 #: Who makes, adjusts and deletes the roles of the business (``base.role.*``): the owner, an administrator and whoever a
 #: role of the business lets.
 MANAGE_ROLES = "base.manage_roles"
+#: Who creates, changes and deletes the fields the business adds to its records (``base.record_field.*``).
+CONFIGURE_CUSTOM_FIELDS = "base.configure_custom_fields"
 #: Who may open this business and its «Members» on erplora.com's panel from the Hub. erplora.com lets only the owner and
 #: an administrator manage it, by the role of their invitation, and knows no role of the business.
 OPEN_MANAGEMENT = "base.open_management"

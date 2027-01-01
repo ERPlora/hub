@@ -15,12 +15,10 @@ from apps.customer import events
 from apps.customer.schemas.activity import ActivityIn, ActivityRow, NoteIn
 from apps.customer.schemas.cards import CustomerCreateIn, CustomerDetailOut, CustomerPatchIn
 from apps.customer.schemas.consent import ConsentGrantIn, ConsentRow, ConsentWithdrawIn
-from apps.customer.schemas.custom_fields import FieldIn, FieldPatchIn, FieldRow
 from apps.customer.schemas.erasing import EraseIn, ErasedOut
 from apps.customer.schemas.fields import (
     CustomerRefIn as RefIn,
     DeletedOut,
-    FieldRefIn as FieldRef,
     GroupRefIn,
     TagRefIn,
 )
@@ -83,9 +81,6 @@ QUIET = 0.3
         ("customer.tag.create", "customer.configure", TagIn, TagRow),
         ("customer.tag.update", "customer.configure", TagPatchIn, TagRow),
         ("customer.tag.delete", "customer.delete", TagRefIn, DeletedOut),
-        ("customer.field.create", "customer.configure", FieldIn, FieldRow),
-        ("customer.field.update", "customer.configure", FieldPatchIn, FieldRow),
-        ("customer.field.delete", "customer.configure", FieldRef, DeletedOut),
         (
             "customer.purchase.record",
             "customer.record_purchase",
