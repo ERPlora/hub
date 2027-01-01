@@ -14,9 +14,14 @@ to forget (``erasing.forget``), and a template with its registration and deletio
 thread of the process's own (``base.outbound``), never in the loop that committed: the worker's relay and tick
 go on for every hub while erplora.com answers. What a crash or a stopping worker leaves half-way, the worker's
 ``delivery.resume`` hands over again. A message is never «sent» without Meta's id.
+
+What a customer writes is answered by the agent in the same way (``agent_turns.attend``): a claim, the model asked with
+no transaction, and what it asks for (``agent_calls``) and answers in short ones.
 """
 
 from . import (
+    agent_calls as agent_calls,
+    agent_turns as agent_turns,
     attempts as attempts,
     auto_reply as auto_reply,
     channel as channel,
@@ -25,6 +30,8 @@ from . import (
     deliveries as deliveries,
     erasing as erasing,
     notes as notes,
+    proposal_answers as proposal_answers,
+    proposals as proposals,
     received as received,
     sending as sending,
     settings as settings,

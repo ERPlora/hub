@@ -23,6 +23,7 @@ import { useAddressValue } from '../../lib/address-choice';
 import { withApproval } from '../../lib/approval';
 import { useBaseI18n } from '../../lib/i18n';
 import { listLink } from '../../lib/list-link';
+import { readFailed } from '../../lib/live-read';
 import { CUSTOM_FIELD_TYPES, type CustomFieldListIn, type CustomFieldRow } from '../../operations/custom_fields';
 import ReconnectingNotice from '../ReconnectingNotice.vue';
 import CustomFieldModal from './CustomFieldModal.vue';
@@ -31,7 +32,7 @@ const LIST = 'base.record_field.list';
 const { t } = useBaseI18n();
 const client = useLiveClient();
 
-const { data: offered, status: asked, pending: offering, refresh: askAgain } = useLive('base.record_field.entities', {});
+const { data: offered, status: asked, pending: offering, error: askError, refresh: askAgain } = useLive('base.record_field.entities', {});
 const entities = computed(() => offered.value?.entities ?? []);
 /** The records whose fields are shown, kept in the address: the first ones offered until the person picks others. */
 const entity = useAddressValue('of', {
@@ -57,6 +58,11 @@ const query = computed(() => {
 });
 const tableLink = listLink(LIST, () => query.value);
 const { data: result, status, pending, error, refresh } = useLiveList(LIST, () => query.value, () => list.windows.value);
+const tableError = computed(() =>
+  readFailed(asked.value, askError.value, offered.value !== undefined) || readFailed(status.value, error.value, result.value !== undefined)
+    ? (error.value?.message ?? t('base.customFields.loadError'))
+    : undefined,
+);
 
 const yesNo = (value: boolean): string => t(value ? 'base.customFields.yes' : 'base.customFields.no');
 const columns = computed<DataTableColumn<CustomFieldRow>[]>(() => [
@@ -161,7 +167,7 @@ async function confirmDelete(): Promise<void> {
         :sort-dir="list.dir.value"
         :entity-label="{ one: t('base.customFields.one'), many: t('base.customFields.many') }"
         :loading="offering || pending"
-        :error="asked === 'error' || status === 'error' ? (error?.message ?? t('base.customFields.loadError')) : undefined"
+        :error="tableError"
         :addable="!!entity"
         :actions="actions"
         :search-placeholder="t('base.customFields.search')"

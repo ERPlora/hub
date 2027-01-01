@@ -36,4 +36,15 @@ describe('useRevenue', () => {
     expect([s.read().failed.value, s.read().loading.value]).toEqual([true, false]);
     expect(typeof s.read().retry).toBe('function');
   });
+
+  it('a failure heard while the connection tries again, before the first answer, is said apart and not loading', async () => {
+    let read!: ReturnType<typeof useRevenue>;
+    const m = await mountComposable(() => {
+      read = useRevenue(() => 'this_month');
+    });
+    m.net.refuseLive(() => new Response('Service unavailable', { status: 503 }));
+    await m.clock.advance(150);
+    await flush();
+    expect([read.failed.value, read.loading.value, read.data.value]).toEqual([true, false, undefined]);
+  });
 });

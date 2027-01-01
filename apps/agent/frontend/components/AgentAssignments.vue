@@ -52,7 +52,7 @@ async function save(row: Assignment, assigned: boolean): Promise<boolean> {
       tone="danger"
       answers
       data-testid="agent-assignments-refused"
-      :heading="$t('agent.where.refused')"
+      :heading="$t('agent.refused')"
     >
       {{ refused.message }}
     </InlineFeedback>
@@ -102,7 +102,7 @@ async function save(row: Assignment, assigned: boolean): Promise<boolean> {
       >
         <span class="ep-icon-tile"><HubIcon :name="row.icon" /></span>
         <div class="agent-apps__what">
-          <p class="agent-apps__name">
+          <p class="agent-apps__name ep-text-words">
             {{ row.name }}
             <StatusPill
               v-if="!row.active"
@@ -164,7 +164,6 @@ async function save(row: Assignment, assigned: boolean): Promise<boolean> {
   gap: 4px 8px;
   margin: 0;
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 
 .agent-apps__bone {

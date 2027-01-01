@@ -44,20 +44,20 @@ def test_the_roots_are_the_modules_on_that_no_other_module_on_needs():
     assert activation.roots(["tax", "customer"], GRAPH) == {"tax", "customer"}
 
 
-def test_every_module_on_has_22_roots_of_34_on_main():
+def test_every_module_on_has_21_roots_of_34_on_main():
     graph = activation.module_graph()
     assert len(graph) == 34
-    # Sales orders requires Price lists: Price lists is no root, Sales orders is.
+    # Sales orders requires Price lists and Automations the Agent: those two are no roots.
     assert sorted(activation.roots(graph, graph)) == [
-        "agent", "attendance", "chat", "combo", "demo", "email_inbox", "expense", "flow", "kitchen",
+        "attendance", "chat", "combo", "demo", "email_inbox", "expense", "flow", "kitchen",
         "modifier", "online_booking", "online_order", "printing", "redsys", "reports", "reservation",
         "sales_order", "task", "tip", "verifactu", "website", "whatsapp_inbox",
     ]  # fmt: skip
 
 
-@pytest.mark.parametrize(("vertical", "modules", "chosen"), [("restaurant", 21, 12), ("hair_salon", 19, 9)])
+@pytest.mark.parametrize(("vertical", "modules", "chosen"), [("restaurant", 22, 12), ("hair_salon", 20, 9)])
 def test_a_vertical_template_counts_only_its_roots_as_chosen(vertical, modules, chosen):
-    """The restaurant's template has 21 modules and 12 roots; the hair salon's, 19 and 9. Sales requires Invoicing, so
+    """The restaurant's template has 22 modules and 12 roots; the hair salon's, 20 and 9. Sales requires Invoicing, so
     Invoicing is no root of either."""
     graph = activation.module_graph()
     apps = template_apps(vertical)
@@ -229,6 +229,12 @@ def test_only_the_chosen_modules_on_count():
     current = states(invoice="on*", sale="on", tax="on*", customer="on", task="off")
     assert activation.chosen_on(current) == 2
     assert activation.chosen_on(current, among={"invoice", "sale"}) == 1
+
+
+def test_the_agent_comes_with_the_platform_and_takes_no_place_of_the_plan():
+    current = states(invoice="on*", agent="on*")
+    assert activation.chosen_on(current) == 1
+    assert activation.chosen_on(current, among={"invoice", "agent"}) == 1
 
 
 # ── An app's veto ───────────────────────────────────────────────────────────────────────────────────────────────

@@ -58,12 +58,10 @@ def test_what_an_automation_or_the_platform_does_never_pauses_it(actor):
     assert not paused_for(row, 0)
 
 
-def test_what_the_assistant_writes_for_a_person_does_not_pause_it_and_what_the_person_writes_does():
+def test_what_the_assistant_does_because_a_person_asks_is_that_person_s():
     row = Row()
     with on_behalf.running():
-        assert auto_reply.pause_for_writer(person(), row, at=NOW) == ()
-    assert not paused_for(row, 0)
-    auto_reply.pause_for_writer(person(), row, at=NOW)
+        auto_reply.pause_for_person(person(), row, at=NOW)
     assert paused_for(row, 1)
 
 

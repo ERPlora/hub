@@ -8,6 +8,7 @@ from django.utils import timezone, translation
 from live.context import OperationContext, Scope, system_context
 from live.operations import get, operation
 
+from apps.agent import turn as agent
 from apps.flow import document, http, vault
 from apps.flow.models import FlowRun, Secret
 from apps.flow.queries.reads import SYSTEM
@@ -75,14 +76,18 @@ def call_parked(ctx: OperationContext, data: RunRefIn) -> dict:
     parked = FlowRun.objects.filter(pk=data.id, status=FlowRun.Status.CALLING).values("definition", "step_index").first()
     if parked is None:
         return {"count": 0}
-    outbound.after_commit(_dispatcher(parked), ctx.scope, data.id)
+    dispatch_later(ctx.scope, data.id, parked)
     return {"count": 1}
 
 
-def _dispatcher(parked: dict):
-    """What a run that waits on something outside the Hub makes, outside any transaction: its call, or its turn."""
+def dispatch_later(scope: Scope, run_id: uuid.UUID, parked: dict) -> None:
+    """After this COMMIT, outside any transaction, a run that waits on something outside the Hub makes its call, or gives
+    the agent its step, in the agent's share of the threads."""
     step = parked["definition"]["steps"][parked["step_index"]]
-    return dispatch_assistant if step["kind"] == "assistant" else dispatch_call
+    if step["kind"] == "assistant":
+        agent.after_commit(dispatch_assistant, scope, run_id)
+    else:
+        outbound.after_commit(dispatch_call, scope, run_id)
 
 
 @operation(

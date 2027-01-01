@@ -404,7 +404,7 @@ async function choose(item: RecentFile): Promise<void> {
   min-width: 0;
 }
 .hub-files__name {
-  overflow-wrap: anywhere;
+  min-width: 0;
   font-weight: 550;
 }
 .hub-files__meta {

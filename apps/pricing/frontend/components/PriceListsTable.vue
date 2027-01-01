@@ -31,6 +31,7 @@ import type { PriceListListIn, PriceListOut, TaxBasis } from '../operations/pric
 import ListConfirm, { type ListAction } from './ListConfirm.vue';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import PriceListFormModal from './PriceListFormModal.vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const BASES: readonly TaxBasis[] = ['business', 'included', 'excluded'];
 
@@ -197,7 +198,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceListOut }): v
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('pricing.lists.entity.one'), many: $t('pricing.lists.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('pricing.lists.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('pricing.lists.loadError') : undefined"
       :addable="canManage"
       row-clickable
       :actions="actions"
@@ -266,6 +267,5 @@ function onAction({ actionId, row }: { actionId: string; row: PriceListOut }): v
 }
 .pricing-name > span:first-child {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 </style>

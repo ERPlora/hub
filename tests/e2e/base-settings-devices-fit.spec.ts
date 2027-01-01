@@ -12,7 +12,8 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { settled } from './still';
 import { THREE_SIZES } from './screen';
-import { cutTexts, measureInOneFont } from './text-cut';
+import { measureInOneFont } from './one-font';
+import { cutTexts } from './text-cut';
 
 /** The devices the spec writes, known by their token's digest: two with no name and one named by its place. */
 const DEVICES = [

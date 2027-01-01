@@ -262,6 +262,8 @@ Pasos:
    de su regla de Tarifas, que la línea guarda con el nombre de la regla. Con productos al peso, se guarda con el total
    estimado, sin pedir nada más.
 3. Sale «Pedido P-2026-0142 guardado» y la pantalla vuelve a elegir cliente.
+4. El agente también guarda así el pedido que un cliente repite por WhatsApp, con el sí del cliente:
+   su comercial es «Agente de ERPlora».
 Entra: el cliente, las líneas, la entrega y la nota.
 Sale: el pedido pendiente. Pedidos de venta avisa de un pedido nuevo (`sales_order.order.created`).
 Si falla: «No se pudo guardar el pedido» con el motivo y «Reintentar»; el pedido sigue en pantalla. Dos pedidos
@@ -273,7 +275,7 @@ a guardarlo no se duplicará.», sin decir que no se pudo guardar, y el pedido s
 pedido» o «Reintentar», si ya se había guardado, se queda ese, con su número. Si antes se cambia el pedido y ya se había
 guardado, no se guarda otro: «El pedido P-2026-0142 ya está guardado, tal como estaba antes de tus últimos cambios. Búscalo
 en Pedidos: si vuelves a guardarlo, saldrá otro.».
-Implicados: SALES_ORDER-F08
+Implicados: SALES_ORDER-F08, WHATSAPP_INBOX-F45
 
 ### SALES_ORDER-F06 Entregar y facturar un pedido
 Estado: hecho

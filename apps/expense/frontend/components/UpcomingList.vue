@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { InlineFeedback, StatusPill } from '@erplora/ui/components';
+import { InlineFeedback, StatusPill, TextWithCodes } from '@erplora/ui/components';
 import { IonButton, IonItem, IonLabel, IonList, IonNote, IonSkeletonText } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 
@@ -59,7 +59,7 @@ const amount = (value: number | null) => (value === null ? '—' : formatMoney(v
       <ion-label>
         <h3>{{ row.supplier_name }}</h3>
         <p>
-          <span>{{ row.number }} · {{ formatDate(row.due_date, locale) }}</span>
+          <span><TextWithCodes :text="`${row.number} · ${formatDate(row.due_date, locale)}`" /></span>
           <StatusPill
             v-if="row.overdue"
             :label="$t('expense.balance.overdue')"

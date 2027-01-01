@@ -162,7 +162,7 @@ describe('InboxPage: the live list', () => {
     expect(name.text()).toBe('Lucía Fernández de la Peña');
     expect(name.element.nextElementSibling?.getAttribute('data-testid')).toBe('whatsapp-inbox-flagged');
     // Beside the mark, the name shrinks in a box of its own and goes on to another line, never past its cell.
-    expect(source).toMatch(/\.wa-inbox__display \{[^}]*min-width: 0;[^}]*overflow-wrap: break-word;/);
+    expect(source).toMatch(/\.wa-inbox__display \{[^}]*min-width: 0;/);
   });
 
   it('a last message without text is named by its type, in the reader’s language', async () => {
