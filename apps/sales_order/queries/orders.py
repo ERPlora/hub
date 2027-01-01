@@ -131,8 +131,8 @@ def _filtered(params: OrderListIn) -> QuerySet[SalesOrder]:
 )
 def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     """Lists the sales orders, the newest first, by part of their number or their customer's name, by status or by
-    customer. Each has its delivery day, its sales rep, its total with VAT and its invoice, not its lines
-    (sales_order.order.get). By customer, the first one is their latest order, a cancelled one too; to repeat what
+    customer. Each has its delivery day, its sales rep, its total with VAT and its invoice; the whole order is
+    sales_order.order.get. By customer, the first one is their latest order, a cancelled one too; to repeat what
     they last ordered, sales_order.order.usual."""
     column = F(params.sort).desc() if params.dir == "desc" else F(params.sort).asc()
     orders = _filtered(params).order_by(column, *NEWEST)

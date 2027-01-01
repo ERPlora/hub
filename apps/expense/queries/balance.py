@@ -151,8 +151,8 @@ def breakdown(ctx: OperationContext, data: BalanceIn) -> dict:
 )
 def payable(ctx: OperationContext, data: NothingIn) -> dict:
     """What the business owes its suppliers today, whatever the date of each bill: the total in cents, how many bills they
-    are, and the next due dates, overdue first. Unlike expense.balance.summary it takes no period; the amounts are null
-    for whoever may not see the business's totals."""
+    are, and the next due dates, overdue first. It takes no period, unlike the summary of a period's income and
+    expenses; the amounts are null for whoever may not see the business's totals."""
     owed = _owed()
     return {"payable": owed["total"], "payable_count": owed["count"], "upcoming": _upcoming()}
 

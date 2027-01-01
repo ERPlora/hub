@@ -65,6 +65,11 @@ def _told(field: CustomField) -> dict[str, str]:
     ),
 )
 def create_field(ctx: OperationContext, data: CustomFieldIn) -> CustomField:
+    """Creates a field of the business's own on every record of a kind. It has a name, a type, the options of a select,
+    a place and whether it is required when the record is saved in full.
+
+    The types are text, number, date, boolean, select and textarea; base.record_field.entities lists the records that
+    take fields. A kind of record the business cannot add fields to is refused."""
     if data.entity not in offered(ctx):
         raise InvalidPayload(
             ENTITY_UNKNOWN, code="base.record_field_entity_unknown", fields={"entity": ENTITY_UNKNOWN}
@@ -97,6 +102,9 @@ def create_field(ctx: OperationContext, data: CustomFieldIn) -> CustomField:
     },
 )
 def update_field(ctx: OperationContext, data: CustomFieldPatchIn) -> CustomField:
+    """Changes or deactivates a field of the business's own, by its id or current name; only what is sent changes.
+
+    Its type cannot change once records have values in it, and a select keeps at least one option."""
     field = find_field(ctx, data, lock=True)
     sent = data.model_dump(exclude_none=True, exclude={"id", "field"})
     new_type = sent.get("field_type", field.field_type)
@@ -132,6 +140,7 @@ def update_field(ctx: OperationContext, data: CustomFieldPatchIn) -> CustomField
     },
 )
 def delete_field(ctx: OperationContext, data: CustomFieldRefIn) -> dict:
+    """Deletes a field of the business's own, by its id or name, and the value every record had in it."""
     field = find_field(ctx, data, lock=True)
     told = _told(field)
     forget_values(field)
