@@ -15,25 +15,12 @@ from apps.online_order.models import DeliveryZone
 from base import access, activation, operations_told
 from base import cards
 from base.models.access import TrustedDevice
-from base.operations_catalog import write_catalog
 from base.queries.app_help import ready_apps
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 
 __all__ = ["in_business_a"]
 
 pytestmark = HUB_DB
-
-
-@pytest.fixture(scope="module")
-def folder(tmp_path_factory):
-    directory = tmp_path_factory.mktemp("catalogue") / "operations"
-    write_catalog(directory)
-    return directory
-
-
-@pytest.fixture(autouse=True)
-def written(folder, settings):
-    settings.OPERATIONS_CATALOG_DIR = folder
 
 
 DATA = {

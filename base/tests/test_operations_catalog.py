@@ -1,4 +1,5 @@
-"""The catalogue of operations (``base.operations_catalog``): what each file says, from the operations' own contracts."""
+"""The catalogue of operations (``base.operations_catalog``): what it says of each app's, from the operations' own
+contracts."""
 
 import json
 
@@ -9,14 +10,15 @@ from live.operations import Operation, registry
 from ninja import Schema
 from pydantic import Field
 
+from base import api_docs, operations_catalog
 from base.operation_call import CLIENT
 from base.operation_description import description_of
-from base.operations_catalog import INDEX, OperationsCatalogError, build_catalog, write_catalog
+from base.operations_catalog import OperationsCatalogError, contracts_by_app
 
 
 @pytest.fixture(scope="module")
 def catalog() -> dict[str, dict]:
-    return build_catalog()
+    return dict(contracts_by_app())
 
 
 class DocumentedIn(Schema):
@@ -49,18 +51,29 @@ def entry(monkeypatch, op: Operation) -> dict:
     for name in list(registry):
         monkeypatch.delitem(registry, name)
     monkeypatch.setitem(registry, op.name, op)
-    return build_catalog()["demo.json"][op.name]
+    return dict(contracts_by_app())["demo"][op.name]
 
 
-def test_every_registered_operation_is_in_the_file_of_its_app(catalog):
-    files = {name: document for name, document in catalog.items() if name != INDEX}
-    assert {op["name"] for document in files.values() for op in document.values()} == set(registry)
-    assert all(name.split(".")[0] == file.removesuffix(".json") for file, ops in files.items() for name in ops)
-    assert "base.json" in files
+def test_the_contracts_are_worked_out_one_app_at_a_time(monkeypatch):
+    said = []
+    contract = operations_catalog._contract
+    monkeypatch.setattr(operations_catalog, "_contract", lambda op: said.append(op.name) or contract(op))
+    apps = contracts_by_app()
+    app, first = next(apps)
+    assert said == list(first)
+    assert {name.split(".")[0] for name in said} == {app}
+    assert [app, *(other for other, _ in apps)] == sorted({op.app_label for op in registry.values()})
+    assert len(said) == len(registry)
+
+
+def test_every_registered_operation_is_in_its_app(catalog):
+    assert {op["name"] for ops in catalog.values() for op in ops.values()} == set(registry)
+    assert all(name.split(".")[0] == app for app, ops in catalog.items() for name in ops)
+    assert "base" in catalog
 
 
 def test_an_operation_says_its_contract(catalog):
-    op = catalog["appointment.json"]["appointment.appointment.create"]
+    op = catalog["appointment"]["appointment.appointment.create"]
     assert set(op) == {"name", "kind", "permission", "route", "description", "input", "output", "tasks"}
     assert (op["kind"], op["permission"]) == ("command", registry[op["name"]].permission)
     assert op["route"] == {"method": "post", "path": "/api/appointment/appointments"}
@@ -72,7 +85,7 @@ def test_an_operation_says_its_contract(catalog):
 
 
 def test_what_the_server_makes_is_only_in_the_output(catalog):
-    op = catalog["appointment.json"]["appointment.appointment.create"]
+    op = catalog["appointment"]["appointment.appointment.create"]
     made = {"id", "number"}
     assert made <= set(op["output"]["properties"])
     assert not made & set(op["input"]["properties"])
@@ -83,7 +96,7 @@ def test_an_operation_without_a_route_says_so(monkeypatch):
 
 
 def test_an_operation_says_the_tasks_of_the_workbooks_it_takes_part_in(catalog):
-    tasks = catalog["appointment.json"]["appointment.appointment.confirm"]["tasks"]
+    tasks = catalog["appointment"]["appointment.appointment.confirm"]["tasks"]
     assert {"id": "APPOINTMENT-F03", "title": "Confirm a pending appointment"} in tasks
 
 
@@ -92,18 +105,19 @@ def test_an_operation_no_task_uses_says_none(monkeypatch):
 
 
 def test_an_operation_is_told_in_its_own_words_without_how_the_api_s_documentation_calls_it(catalog):
-    entries = [one for name, document in catalog.items() if name != INDEX for one in document.values()]
+    entries = [one for document in catalog.values() for one in document.values()]
     assert {one["name"] for one in entries if one["description"] != description_of(registry[one["name"]])} == set()
     assert CLIENT not in json.dumps(catalog)
 
 
-def test_the_index_groups_each_app_by_entity(catalog):
-    assert set(catalog[INDEX]) == {file.removesuffix(".json") for file in catalog} - {"index"}
-    appointment = catalog[INDEX]["appointment"]["appointment"]
-    assert "create" in appointment["writes"]
-    assert "list" in appointment["reads"]
-    assert "create" not in appointment["reads"] + appointment["without_route"]
-    assert "find" in catalog[INDEX]["appointment"]["customer"]["without_route"]
+def test_the_routes_are_those_of_the_api_document_the_process_already_keeps(monkeypatch):
+    from config.api import api
+
+    api_docs.routes()
+    worked_out = []
+    monkeypatch.setattr(api, "get_openapi_schema", lambda *args, **kwargs: worked_out.append(True))
+    assert dict(contracts_by_app())["appointment"]["appointment.customer.find"]["route"] is None
+    assert worked_out == []
 
 
 def test_the_description_is_the_docstring_of_the_function(monkeypatch):
@@ -127,7 +141,7 @@ def test_the_assistants_declaration_is_never_read(monkeypatch):
     monkeypatch.setattr(Operation, "__getattribute__", guarded)
     with pytest.raises(AssertionError, match=r"Operation\.ai"):
         _ = declared().ai
-    assert build_catalog()[INDEX]
+    assert dict(contracts_by_app())
 
 
 def test_a_lazy_text_is_written_in_english(monkeypatch):
@@ -154,29 +168,3 @@ def test_a_mark_json_cannot_write_names_its_operation(monkeypatch):
 
     with pytest.raises(OperationsCatalogError, match=r"demo\.thing\.rename"):
         entry(monkeypatch, declared(input=MarkedIn))
-
-
-def test_two_runs_write_the_same_files(tmp_path):
-    first = write_catalog(tmp_path / "first")
-    assert write_catalog(tmp_path / "second") == first
-    written = {path.name: path.read_bytes() for path in (tmp_path / "first").iterdir()}
-    assert written == {path.name: path.read_bytes() for path in (tmp_path / "second").iterdir()}
-    assert first.operations == len(registry)
-    assert first.apps == len(written) - 1
-    assert first.total_bytes == sum(map(len, written.values()))
-    assert (first.largest_file, first.largest_bytes) == max(
-        ((name, len(content)) for name, content in written.items()), key=lambda file: file[1]
-    )
-    for content in written.values():
-        text = content.decode()
-        assert text == json.dumps(json.loads(text), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-
-
-def test_nothing_is_written_when_an_operation_cannot_be_described(monkeypatch, tmp_path):
-    class MarkedIn(Schema):
-        name: str = Field(json_schema_extra={"mark": object()})
-
-    monkeypatch.setitem(registry, "demo.thing.rename", declared(input=MarkedIn))
-    with pytest.raises(OperationsCatalogError):
-        write_catalog(tmp_path / "operations")
-    assert not (tmp_path / "operations").exists()

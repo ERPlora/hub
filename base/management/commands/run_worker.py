@@ -11,7 +11,7 @@ import signal
 
 from django.core.management.base import BaseCommand, CommandError
 
-from base import worker
+from base import operations_warmup, worker
 from base.stop_request import StopRequest
 
 STOP_SIGNALS = (signal.SIGTERM, signal.SIGINT)
@@ -41,6 +41,8 @@ class Command(BaseCommand):
         try:
             self.stdout.write("worker: started")
             self.stdout.flush()
+            # The agent's turns read the catalogue of operations; only the browser's assistant searches it.
+            operations_warmup.start(search=False)
             code = worker.run(stop, databases_only=databases_only)
         finally:
             for sig, handler in previous.items():

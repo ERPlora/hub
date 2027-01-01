@@ -10,7 +10,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { type Provider, startProvider } from './assistant-provider';
-import { agentAtRest, agentAtWork } from './agent-at-work';
+import { agentAtRest, agentInThePlan } from './agent-at-work';
 import { emptyMonth, saasSql } from './assistant-real';
 import { parkedEvent, RELAY, runNowAsksTheAssistant } from './flow-helpers';
 import { STACK } from './stack';
@@ -43,7 +43,7 @@ export function providerSpec(cleanUp: () => void): () => Provider {
 /** `providerSpec` for a spec of an automation's «Ask the agent» step, which the agent of `a` does. */
 export function agentSpec(cleanUp: () => void): () => Provider {
   const provider = providerSpec(cleanUp);
-  test.beforeAll(agentAtWork);
+  test.beforeAll(agentInThePlan);
   test.afterAll(agentAtRest);
   return provider;
 }

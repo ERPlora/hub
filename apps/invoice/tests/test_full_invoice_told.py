@@ -4,8 +4,7 @@ the customer's name, tax ID and address, so the assistant goes the right way at 
 
 import pytest
 
-from base.operations_catalog import write_catalog
-from base.operations_told import Catalog
+from base import operations_told
 
 FROM_SALE = "invoice.invoice.create_from_sale"
 SUBSTITUTE = "invoice.invoice.substitute"
@@ -33,10 +32,8 @@ RECIPIENT_TOLD = {
 
 
 @pytest.fixture(scope="module")
-def told(tmp_path_factory) -> dict:
-    folder = tmp_path_factory.mktemp("catalogue") / "operations"
-    write_catalog(folder)
-    catalog = Catalog(folder)
+def told() -> dict:
+    catalog = operations_told.current()
     # One at a time: with their outputs described, the two contracts are longer than one answer tells at once.
     return {name: catalog.describe("invoice", [name])["operations"][name] for name in (FROM_SALE, SUBSTITUTE)}
 

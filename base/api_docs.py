@@ -3,12 +3,14 @@
 :func:`public_document` cuts the hub's own OpenAPI document (django-ninja's, of every route) down to what the apps a
 business has publish (``expose_api``): their routes, the bearer key that opens them (``erpk_live_…``, ``base.api_keys``)
 and only the schemas those routes use. The platform's own routes (keys, approvals, people…) are never in it. The whole
-document is built once per process: the routes are fixed from start-up.
+document is built once per process: the routes are fixed from start-up. :func:`routes` reads the same one for the
+catalogue of operations (``base.operations_catalog``).
 """
 
 import copy
 import json
 from functools import cache
+from pathlib import Path
 
 from live.assistant import description
 from live.operations import registry as operation_registry
@@ -24,6 +26,31 @@ def _whole() -> str:
     from config.api import api
 
     return json.dumps(api.get_openapi_schema())
+
+
+def routes() -> dict[str, dict[str, str]]:
+    """The method and path of every route, by the name of the operation it serves (its ``operationId``)."""
+    return route_map(json.loads(_whole()))
+
+
+#: The SPA's op → route map, from the Hub's root: the SDK's API client reads it (frontend/generated/operation-routes.ts).
+#: ``manage.py export_operation_routes`` writes it with ``route_map_text``; nobody edits it by hand.
+ROUTE_MAP = Path("frontend", "generated", "operations.json")
+
+
+def route_map(schema: dict) -> dict[str, dict[str, str]]:
+    """The method and path of every route of ``schema``, the API's OpenAPI, by its ``operationId``: its operation's
+    name."""
+    return {
+        route["operationId"]: {"method": method, "path": path}
+        for path, methods in schema["paths"].items()
+        for method, route in methods.items()
+    }
+
+
+def route_map_text(schema: dict) -> str:
+    """The text of ``ROUTE_MAP``: ``route_map`` sorted by name, with two spaces of indent and a newline at the end."""
+    return json.dumps(dict(sorted(route_map(schema).items())), ensure_ascii=False, indent=2) + "\n"
 
 
 def _refs(node: object) -> set[str]:

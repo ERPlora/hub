@@ -116,3 +116,6 @@ WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 # Every operation's schemas, built on a thread of their own once config.asgi serves (base/schema_warmup.py).
 SCHEMA_WARMUP_ENABLED = True
+# The catalogue of operations, worked out on a thread of its own when the web or the worker starts
+# (base/operations_warmup.py).
+OPERATIONS_WARMUP_ENABLED = True

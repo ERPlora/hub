@@ -16,7 +16,6 @@ __pycache__/
 node_modules/
 frontend/dist/
 staticfiles/
-/operations/
 tests/e2e/.artifacts/
 
 # OS

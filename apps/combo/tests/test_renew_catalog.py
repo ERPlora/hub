@@ -3,7 +3,7 @@ asking for the operations that change one choice at a time also tells what this 
 
 import pytest
 
-from base.operations_catalog import write_catalog
+from base import operations_told
 from base.operations_told import Catalog
 
 RENEW_FOR = (
@@ -20,10 +20,8 @@ RENEW_TOLD = (
 
 
 @pytest.fixture(scope="module")
-def catalog(tmp_path_factory) -> Catalog:
-    folder = tmp_path_factory.mktemp("catalogue") / "operations"
-    write_catalog(folder)
-    return Catalog(folder)
+def catalog() -> Catalog:
+    return operations_told.current()
 
 
 def test_asking_for_the_choices_of_a_menu_also_tells_what_changing_its_dishes_with_a_photo_does(catalog):

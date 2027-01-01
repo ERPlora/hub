@@ -6,9 +6,8 @@ from live.errors import PermissionDenied
 from live.operations import Hidden, get, registry
 from pydantic import ValidationError
 
-from base import activation, approvals
-from base.operations_catalog import write_catalog
-from base.operations_search_index import write_index
+from base import activation, approvals, operations_catalog, operations_search, operations_search_index, operations_told
+from base.assistant.tools import NOT_FROM_CHAT
 from base.permissions import VIEW_HOME
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 
@@ -18,19 +17,6 @@ pytestmark = HUB_DB
 
 EVERYTHING = frozenset(op.permission for op in registry.values() if op.permission)
 REFUND = {"english": "refund return money sale", "spanish": "devolver reembolsar dinero venta"}
-
-
-@pytest.fixture(scope="module")
-def folder(tmp_path_factory):
-    directory = tmp_path_factory.mktemp("catalogue") / "operations"
-    write_catalog(directory)
-    write_index(directory)
-    return directory
-
-
-@pytest.fixture(autouse=True)
-def written(folder, settings):
-    settings.OPERATIONS_CATALOG_DIR = folder
 
 
 def found(permissions=EVERYTHING, actor="ana", **data) -> dict:
@@ -89,6 +75,19 @@ def test_it_never_finds_what_is_never_done_from_the_chat():
         ("base.hub.reset", {"english": "reset empty business", "spanish": "vaciar restablecer negocio"}),
     ]
     assert [name for name, words in asked if name in names(found(**words))] == []
+
+
+def test_it_never_finds_what_is_never_done_from_the_chat_even_when_the_catalogue_tells_it(monkeypatch):
+    with monkeypatch.context() as whole:
+        whole.setattr(operations_told, "NOT_FROM_CHAT", frozenset())
+        platform = [(app, told) for app, told in operations_catalog.contracts_by_app() if app == "base"]
+        catalog = operations_told.Catalog(platform)
+        index = operations_search_index.index_of(catalog)
+    monkeypatch.setattr(operations_told, "current", lambda: catalog)
+    monkeypatch.setattr(operations_search_index, "current", lambda: index)
+    revoke = {"english": "revoke api key", "spanish": "revocar clave api"}
+    assert "base.api_key.revoke" in operations_search.find(catalog, index, **revoke, usable=lambda name: True)["operations"]
+    assert not names(found(**revoke)) & set(NOT_FROM_CHAT)
 
 
 def test_it_takes_both_languages_and_no_more_than_a_few_words():
