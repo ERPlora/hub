@@ -170,6 +170,14 @@ def test_when_the_examples_do_not_fit_the_contracts_are_told_without_them(tmp_pa
     assert catalog.describe("task", ["create"])["operations"]["task.task.create"]["input"]["examples"]
 
 
+def test_a_datum_called_examples_is_told_when_the_examples_are_not(tmp_path):
+    one = shown("task.task.create", called="x" * MAX_CHARS)
+    one["input"]["properties"]["examples"] = {"type": "array", "description": "Its own.", "examples": [["a"]]}
+    [told] = catalog_of(tmp_path / "operations", one).describe("task", [])["operations"].values()
+    assert "examples" not in told["input"]
+    assert told["input"]["properties"]["examples"] == {"type": "array", "description": "Its own."}
+
+
 def test_no_contract_of_the_hub_carries_a_mark_of_the_assistant_of_the_server(ours):
     told = json.dumps(ours.describe("appointment", ["appointment.appointment.create"]))
     assert all(f'"{mark}":' not in told for mark in ("refers", "name_of", "as_said", "unless", "money"))
