@@ -98,7 +98,7 @@ function change(): void {
         :title="block.request"
       >
         <HubIcon name="ion:sparkles-outline" />
-        <span>{{ block.request }}</span>
+        <span class="ep-text-two-lines">{{ block.request }}</span>
       </h2>
       <div class="report-block__actions">
         <template v-if="block.result?.status === 'done'">

@@ -20,6 +20,7 @@ import { useBaseI18n } from '../lib/i18n';
 import type { ApprovalListQuery, ApprovalRow, ApprovalSort, ApprovalWay } from '../operations/approvals';
 import { whoDidIt } from '../lib/who-acted';
 import { useBusinessZone } from '../lib/zone';
+import { readFailed } from '../../../base/frontend/lib/live-read';
 
 const { t, locale } = useBaseI18n();
 const zone = useBusinessZone();
@@ -37,10 +38,10 @@ const paging = tablePaging(list);
 // What the person has on screen, without the page: the search, the active filters (the table drops the empty ones) and
 // the order.
 const query = computed(() => list.query.value as ApprovalListQuery);
-const { data, status, refresh } = liveListOf('approvals')('base.approval.list', () => query.value, () => list.windows.value);
+const { data, status, refresh, error } = liveListOf('approvals')('base.approval.list', () => query.value, () => list.windows.value);
 
 const rows = computed<ApprovalRow[]>(() => data.value?.approvals ?? []);
-const failed = computed(() => status.value === 'error' && data.value === undefined);
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && data.value === undefined);
 
 /** The actions of the whole record, by their names without figures (a row says «… 50 %»), each once and in
  *  alphabetical order: what the «Action» filter offers. */

@@ -302,8 +302,8 @@
   border-bottom: 2px solid var(--sheet-accent);
 }
 .sheet-head__business {
+  max-width: 100%;
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 .sheet-head__brand {
   margin: 0;

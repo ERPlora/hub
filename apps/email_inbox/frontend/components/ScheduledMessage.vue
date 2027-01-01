@@ -177,7 +177,6 @@ function pick(): void {
 }
 .ei-scheduled__text {
   margin: 0;
-  overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 .ei-scheduled__state {

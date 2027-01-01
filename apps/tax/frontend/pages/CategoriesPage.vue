@@ -59,7 +59,7 @@ const table = useServerTable({
 });
 const { data: result, status, pending, error, refresh } = useLiveList('tax.category.list', () => table.query.value as CategoryListIn, () => table.windows.value);
 
-const { blocked, filterErrors, tableError } = useListErrors(error, status);
+const { blocked, filterErrors, tableError } = useListErrors(error, status, result);
 
 
 const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [

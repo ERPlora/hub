@@ -9,9 +9,10 @@ import { forgetExpenses, insertExpense } from './expense-helpers';
 import { api } from './hub-api';
 import { cleanTickets } from './kitchen-helpers';
 import { login, saveSessionForTheSweep, signedInSpanish } from './login';
+import { inRoboto, measureInOneFont } from './one-font';
 import { shown } from './page-on-view';
 import { A } from './stack';
-import { cutTexts, inRoboto, measureInOneFont } from './text-cut';
+import { cutTexts } from './text-cut';
 
 const SIZES = [
   { width: 1440, height: 900 },

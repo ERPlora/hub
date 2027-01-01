@@ -46,6 +46,7 @@ import type { AppointmentOut, AppointmentRow } from '../operations/appointments'
 import type { BlockedTimeOut } from '../operations/blocked_times';
 import { useAddressChoice, useAddressDay } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 /** The zone until the settings say the business's. */
 const FALLBACK_ZONE = 'Europe/Madrid';
@@ -256,7 +257,7 @@ function onSaved(saved: AppointmentOut): void {
 
 const zoom = useGridZoom();
 const tabs = useAppTabs('appointment');
-const listError = computed(() => (list.status.value === 'error' ? t('appointment.list.loadError') : undefined));
+const listError = computed(() => (readFailed(list.status.value, list.error.value, list.complete.value) ? t('appointment.list.loadError') : undefined));
 </script>
 
 <template>

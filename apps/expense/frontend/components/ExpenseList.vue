@@ -32,6 +32,7 @@ import type { ExpenseCategory, ExpenseKind, ExpenseListStatus, ExpenseRow, Expen
 import ExpenseListFigures from './ExpenseListFigures.vue';
 import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 import ExpenseUpload from './ExpenseUpload.vue';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
 const LIST_PATH = '/expense/expenses';
 const FILTER_KEYS = ['status', 'paid', 'kind', 'category', 'supplier_id', 'no_data'];
@@ -260,7 +261,7 @@ async function send(files: File[]): Promise<void> {
         :sort="sort"
         :sort-dir="dir"
         :loading="!result && livePending"
-        :error="liveStatus === 'error' ? error?.message : undefined"
+        :error="readFailure(liveStatus, error, result !== undefined)?.message"
         :columns="columns"
         :actions="actions"
         :search-placeholder="$t('expense.list.search')"
@@ -284,7 +285,7 @@ async function send(files: File[]): Promise<void> {
         </template>
         <template #number="{ row }">
           <span
-            class="expense-list__wrap"
+            class="expense-list__wrap ep-text-whole"
             data-testid="expense-number"
           >{{ row.number || '—' }}</span>
         </template>
@@ -359,10 +360,8 @@ async function send(files: File[]): Promise<void> {
 .expense-list__wrap,
 .expense-list :deep(.data-table__identity-title) {
   overflow: visible;
-  overflow-wrap: break-word;
   text-overflow: clip;
   white-space: normal;
-  word-break: normal;
 }
 .expense-list__reading {
   margin: 0 0 8px;

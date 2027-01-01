@@ -38,7 +38,7 @@ const correct = useCommand('verifactu.record.correct');
 const cancelling = shallowRef(false);
 const refused = shallowRef<string | null>(null);
 
-const notFound = computed(() => status.value === 'error' && (error.value?.code === 'not_found' || error.value?.code === 'verifactu.not_found'));
+const notFound = computed(() => error.value?.code === 'not_found' || error.value?.code === 'verifactu.not_found');
 const loadError = computed(() =>
   status.value === 'error' && !notFound.value && error.value?.code !== 'app_inactive' && error.value?.code !== 'permission_denied'
     ? error.value?.message ?? ''

@@ -21,6 +21,8 @@ MAX_CHARS = 32_000
 MAX_PURPOSE = 160
 TOO_LONG = "Too long to tell at once: name fewer operations to read their contracts."
 HELP_NOTE = "[help]: the app has a help, which `base.help.get` reads with the app's id."
+#: The index of the words of the operations and their tasks (``base.operations_search_index``).
+SEARCH = "search.json"
 #: Each says data or a value, never a schema.
 _VALUES = frozenset(
     "$ref type format description enum const default examples required minimum maximum exclusiveMinimum exclusiveMaximum"
@@ -123,6 +125,31 @@ class Catalog:
                 for name in self._apps[app]
             }
         return self._read[app]
+
+    def told(self, names: list[str], *, contracts: int) -> dict:
+        """The first ``contracts`` of ``names``, the best first, with their contract while they fit in what is told at
+        once, one that does not without its examples, and the rest by what they are for. The first one always has its
+        contract."""
+        told: dict[str, str] = {}
+        for name in names[:contracts]:
+            contract = self._texts(name.split(".")[0])[name]
+            if _length(told) + len(contract) > MAX_CHARS:
+                contract = _text(_without_examples(json.loads(contract)))
+            if not told or _length(told) + len(contract) <= MAX_CHARS:
+                told[name] = contract
+        others = [self._offered(name.split(".")[0], name) for name in names if name not in told]
+        return {"operations": {name: json.loads(contract) for name, contract in told.items()}, "choose_from": others}
+
+    def purposes(self) -> dict[str, str]:
+        """The whole description of every operation with a route, by its name."""
+        return {
+            name: json.loads(contract)["description"] for app in self._apps for name, contract in self._texts(app).items()
+        }
+
+    @cached_property
+    def search_index(self) -> dict:
+        """The words of the operations and their tasks, as ``base.operations_search_index`` writes them."""
+        return self._file(SEARCH)
 
     def _file(self, name: str) -> dict:
         try:
