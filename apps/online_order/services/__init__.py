@@ -88,8 +88,10 @@ CODE_BYTES = 16
     },
 )
 def regenerate_qr_code(ctx: OperationContext, data: QrTableRefIn) -> dict:
-    """One upsert on the table's row: two regenerations at once of a table without a code never collide."""
+    """Gives a table a new QR, its first one or one that replaces the QR it has. The QR printed before stops
+    working, so the new card has to be printed and put on the table. It cannot be undone."""
     table = call(ctx, "table.table.get", data.model_dump(exclude_none=True))
+    # One upsert on the table's row: two regenerations at once of a table without a code never collide.
     code = TableCode(table_id=table.id, code=secrets.token_urlsafe(CODE_BYTES), issued_at=timezone.now())
     TableCode.objects.bulk_create(
         [code], update_conflicts=True, unique_fields=["table_id"], update_fields=["code", "issued_at"]
@@ -294,6 +296,9 @@ def _waiting(order_id, table_id=None) -> Order:
     },
 )
 def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
+    """Accepts an online order that waits for the staff and sends its dishes to the kitchen. One a table's customer
+    sent from their phone goes on the table's check; one ordered ahead for pickup or delivery opens a check of its
+    own in the customer's name, with the delivery charge if it is delivered."""
     order = _waiting(data.id)
     # With the person's own permissions: whoever accepts is who seats the table, or opens the order ahead's check, and
     # writes in it.
@@ -326,6 +331,9 @@ def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     },
 )
 def reject_order(ctx: OperationContext, data: OrderRefIn) -> dict:
+    """Rejects an online order that waits for the staff: nothing of it goes into a check nor to the kitchen. It is
+    for one a table's customer sent from their phone or one ordered ahead for pickup or delivery. It cannot be
+    undone."""
     order = _waiting(data.id)
     record_event(ctx, events.ORDER_REJECTED, _decided(ctx, order, Order.Status.REJECTED, _who(ctx)))
     return {"id": order.id, "status": order.status}
@@ -393,6 +401,8 @@ def _settings_row_locked() -> Settings:
     },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
+    """Changes the settings of Online orders, such as turning pickup or delivery on, or letting a table's order go
+    straight to the kitchen. Only what is sent changes."""
     wanted, current = data.model_dump(exclude_none=True), current_settings()
     changed = sorted(field for field, value in wanted.items() if getattr(current, field) != value)
     if not changed:

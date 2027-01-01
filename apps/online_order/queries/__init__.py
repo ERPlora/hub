@@ -118,6 +118,9 @@ def code_row(ctx: OperationContext, table, code: TableCode | None) -> dict:
     },
 )
 def list_qr_codes(ctx: OperationContext, params: TableCodeListIn) -> dict:
+    """Lists the tables with the QR of each one: its code, the address of the table's ordering page and when it was
+    generated. The tables go in the floor plan's order with their zone; one whose QR was never generated has no code
+    yet."""
     tables = call(ctx, "table.table.list", {"limit": params.limit, "offset": params.offset})
     codes = TableCode.objects.in_bulk([table.id for table in tables.rows], field_name="table_id")
     return {
@@ -191,6 +194,9 @@ def settings_row(ctx: OperationContext, settings: Settings) -> dict:
     },
 )
 def get_settings(ctx: OperationContext, data: NoIn) -> dict:
+    """The settings of Online orders: how the tables' orders come in and whether customers may order ahead. They say
+    whether what a table chooses from its QR goes straight onto its check, whether tables order only within the
+    opening hours, and whether pickup and delivery are taken, with the pickup address."""
     return settings_row(ctx, current_settings())
 
 
@@ -400,6 +406,9 @@ def waiting_orders():
     },
 )
 def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
+    """Lists the online orders that still wait for the staff to accept or reject them, oldest first, with the dishes
+    and the total of each. One sent from a table names it; one ordered ahead says who ordered it, their phone and
+    when it is picked up or delivered. One already decided is not here: an accepted order is a check in Sales."""
     waiting = waiting_orders()
     page = list(waiting.prefetch_related("lines")[params.offset : params.offset + params.limit])
     tables = _tables(ctx, {order.table_id for order in page} - {None})
@@ -423,6 +432,8 @@ def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     ai=INTERNAL,
 )
 def count_pending(ctx: OperationContext, data: WaitingCountIn) -> dict:
+    """How many orders ahead, for pickup or delivery, still wait for the staff to accept or reject them. What the
+    tables send from their phones is not counted."""
     return {"count": waiting_orders().exclude(channel=Order.Channel.DINE_IN).count()}
 
 

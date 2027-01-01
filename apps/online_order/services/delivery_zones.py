@@ -11,7 +11,7 @@ from live.outbox import record_event
 from apps.online_order import events
 from apps.online_order.models import DeliveryPostalCode, DeliveryZone
 from apps.online_order.queries.delivery_zones import zone_not_found, zone_row
-from apps.online_order.schemas import (
+from apps.online_order.schemas.delivery_zones import (
     DeliveryZoneDeletedOut,
     DeliveryZoneIn,
     DeliveryZoneOut,
@@ -76,6 +76,9 @@ def _row(zone: DeliveryZone) -> dict:
     },
 )
 def create_delivery_zone(ctx: OperationContext, data: DeliveryZoneIn) -> dict:
+    """Adds a delivery zone: its name, the postal codes it delivers to, its minimum order and its delivery charge. A
+    postal code is in one zone at most; the minimum (0, none) is what the dishes must add up to, and the charge (0,
+    free) is what delivering costs."""
     zone = DeliveryZone.objects.create(
         name=data.name, min_order=data.min_order, delivery_fee=data.delivery_fee
     )
@@ -104,6 +107,9 @@ def create_delivery_zone(ctx: OperationContext, data: DeliveryZoneIn) -> dict:
     },
 )
 def update_delivery_zone(ctx: OperationContext, data: DeliveryZonePatchIn) -> dict:
+    """Changes a delivery zone: its name, its postal codes, its minimum order or its delivery charge. Only what is
+    sent changes, and the postal codes sent replace all the ones it has. Orders already waiting keep the delivery
+    charge they were sent with."""
     zone = _zone(data.id)
     for field in ("name", "min_order", "delivery_fee"):
         value = getattr(data, field)
@@ -135,6 +141,8 @@ def update_delivery_zone(ctx: OperationContext, data: DeliveryZonePatchIn) -> di
     },
 )
 def delete_delivery_zone(ctx: OperationContext, data: DeliveryZoneRefIn) -> dict:
+    """Deletes a delivery zone: nobody can order delivery to its postal codes any more, and another zone may then
+    take them."""
     zone = _zone(data.id)
     zone.delete()
     record_event(ctx, events.DELIVERY_ZONE_DELETED, {"id": str(data.id)})

@@ -68,8 +68,8 @@ def _rows(ctx: OperationContext, cards: list) -> list[dict]:
     output=CustomersOut,
 )
 def customers(ctx: OperationContext, params: CustomersIn) -> dict:
-    """The customers an order can be taken for, by part of their name, tax ID or company: each with the day of their last
-    order and what they still owe, overdue apart; and the three who ordered last."""
+    """The customers an order can be taken for, by part of their name, tax ID or company, and the three who ordered
+    last. Each has the day of their last order and what they still owe, with the overdue part apart."""
     asked = {"search": params.search, "sort": "name", "limit": params.limit, "offset": params.offset}
     if params.customer_id:
         cards = [card for card in [_card(ctx, params.customer_id)] if card is not None]

@@ -37,4 +37,6 @@ def pickup_cards(ctx: OperationContext, data: NoIn) -> QrCardsOut:
     ai=INTERNAL,
 )
 def pickup_qr(ctx: OperationContext, data: QrFileIn) -> dict:
+    """The QR of the page where customers order ahead for pickup, as an image file: PNG to print or SVG to scale. A
+    table's own QR is in online_order.qr_code.pdf."""
     return qr_file(pickup_url(ctx), data.format, f"{pgettext('file name', 'pickup-qr')}-{ctx.scope.key}")

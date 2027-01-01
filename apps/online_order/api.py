@@ -5,14 +5,16 @@ from ninja import Query, Router
 
 from apps.online_order import queries, services
 from apps.online_order.schemas import (
-    DeliveryZoneIn,
-    DeliveryZoneListIn,
-    DeliveryZonePatchIn,
-    DeliveryZoneRefIn,
     OrderListIn,
     OrderRefIn,
     SettingsIn,
     TableCodeListIn,
+)
+from apps.online_order.schemas.delivery_zones import (
+    DeliveryZoneIn,
+    DeliveryZoneListIn,
+    DeliveryZonePatchIn,
+    DeliveryZoneRefIn,
 )
 from apps.online_order.schemas.qr_cards import TableQrCardsIn
 from apps.online_order.schemas.said import QrTableRefIn

@@ -8,7 +8,12 @@ from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
 from apps.online_order.models import DeliveryZone
-from apps.online_order.schemas import DeliveryZoneListIn, DeliveryZoneOut, DeliveryZonePage, DeliveryZoneRefIn
+from apps.online_order.schemas.delivery_zones import (
+    DeliveryZoneListIn,
+    DeliveryZoneOut,
+    DeliveryZonePage,
+    DeliveryZoneRefIn,
+)
 
 ZONE_NOT_FOUND = _("This delivery zone does not exist.")
 
@@ -44,6 +49,7 @@ def zone_row(zone: DeliveryZone) -> dict:
     },
 )
 def list_delivery_zones(ctx: OperationContext, params: DeliveryZoneListIn) -> dict:
+    """Lists the delivery zones by name: the postal codes of each one, its minimum order and its delivery charge."""
     zones = DeliveryZone.objects.order_by(Lower("name"), "id")
     page = zones.prefetch_related("postal_codes")[params.offset : params.offset + params.limit]
     return {
