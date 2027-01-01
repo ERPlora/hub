@@ -48,7 +48,7 @@ const index = vi.fn();
 /** What the role of the person reaches. */
 const reach = vi.fn();
 const preview = vi.fn();
-const apart: Record<string, typeof call> = { 'base.operation.words': words, 'base.operation.reach': reach, 'base.operation.preview': preview };
+const apart: Record<string, typeof call> = { 'base.operation.words': words, 'base.operation.index': index, 'base.operation.reach': reach, 'base.operation.preview': preview };
 const api = { call: (operation: string, input: unknown) => (apart[operation] ?? call)(operation, input) };
 const client = { api, stream: { subscribe } } as unknown as LiveClient;
 let ask: AskApproval;
