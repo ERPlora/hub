@@ -1,6 +1,6 @@
 """A write of the inbox that takes a booking by the words a person said, its number or its customer and day, shows on
 its card the booking it found, as the diary names it, never only those words: «confirm Lucía's booking» says «Lucía
-Pérez · Tuesday, March 5, 2030 · 10:00 · Ana López». The write checks it with that same read before any card: words
+Pérez · Tuesday, March 5, 2030 · 10:00 AM · Ana López». The write checks it with that same read before any card: words
 several bookings fit, or none, draw no card and the model asks which one; and the yes holds only for the booking the
 card showed (hub#3364, ONLINE_BOOKING-F02 to F06, BASE-F97)."""
 
@@ -85,7 +85,7 @@ def test_the_day_said_tells_apart_two_bookings_of_the_same_customer():
     salon = make_salon()
     make_appointment(salon.lucias.customer, salon.bea, [salon.cut], at(WEDNESDAY, "12:00"), number="APT-0005")
     said = shown("online_booking.booking.confirm", {"customer": "Lucía", "date": WEDNESDAY.isoformat()})
-    assert said["customer"] == "Lucía Pérez · Wednesday, March 6, 2030 · 12:00 · Bea Ruiz"
+    assert said["customer"] == "Lucía Pérez · Wednesday, March 6, 2030 · 12:00\u202fPM · Bea Ruiz"
     assert shown("online_booking.booking.confirm", {"customer": "Lucía"})["customer"] == LUCIAS["en"]
 
 
@@ -191,6 +191,6 @@ def test_the_yes_cancels_nothing_when_an_earlier_booking_of_hers_comes_in_before
     done = yes_to_its_card(asking(), "online_booking.booking.cancel", {"customer": "Pablo", "reason": "Called"},
                            meanwhile=earlier)
     assert done["executed"] == []
-    assert card_fields(done)[0] == ("customer", "Pablo Ruiz · martes, 5 de marzo de 2030 · 09:00 · Ana López")
+    assert card_fields(done)[0] == ("customer", "Pablo Ruiz · martes, 5 de marzo de 2030 · 9:00 · Ana López")
     assert Appointment.objects.filter(status="cancelled").count() == 0
     assert Appointment.objects.get(pk=salon.pablos.pk).start == at(WEDNESDAY, "17:30")

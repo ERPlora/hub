@@ -1,5 +1,5 @@
 // The drawer settings (CASH_REGISTER-F01; WORKBOOK «Pantallas · Ajustes de Caja»): the heading «Cash
-// register» and one row per setting — six switches and the auto-close hour (00:00 to 23:00) — and «Save»,
+// register» and one row per setting — six switches and the auto-close hour (on the hour) — and «Save»,
 // which sends only what changed and says «Settings saved.». The values are the business's, live; a read
 // that fails shows no values (never the factory ones as if they were the business's). Whoever may not
 // change them sees them blocked, without «Save».
@@ -40,6 +40,22 @@ describe('SettingsCard', () => {
     expect(prop(s.field('require_blind_count'), 'checked')).toBe(false);
     expect(prop(s.field('auto_close_time'), 'value')).toBe('04:00');
     expect(s.field('auto_close_time')?.querySelectorAll('ion-select-option')).toHaveLength(24);
+  });
+
+  it('writes the auto-close hours as the reader’s language does, and keeps the hour it saves as it is', async () => {
+    const hours = (s: Awaited<ReturnType<typeof setup>>) =>
+      [...(s.field('auto_close_time')?.querySelectorAll('ion-select-option') ?? [])].map((option) => [
+        option.textContent?.trim().replace(/\s/g, ' '),
+        prop(option, 'value'),
+      ]);
+    const english = await setup();
+    await english.result(OP, FACTORY);
+    expect(hours(english).slice(0, 2)).toEqual([['12:00 AM', '00:00'], ['1:00 AM', '01:00']]);
+    expect(hours(english)[4]).toEqual(['4:00 AM', '04:00']);
+    expect(hours(english).at(-1)).toEqual(['11:00 PM', '23:00']);
+    const spanish = await setup(true, 'es');
+    await spanish.result(OP, FACTORY);
+    expect([hours(spanish)[0], hours(spanish)[4], hours(spanish).at(-1)]).toEqual([['0:00', '00:00'], ['4:00', '04:00'], ['23:00', '23:00']]);
   });
 
   itKeepsWhatIsTypedWhileSaving(async () => {
