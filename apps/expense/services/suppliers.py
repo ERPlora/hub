@@ -39,6 +39,8 @@ SUPPLIER_EXISTS = _("There is already a supplier with that tax ID.")
     },
 )
 def supplier_update(ctx: OperationContext, data: SupplierPatchIn) -> Supplier:
+    """Changes a supplier's name, tax ID or custom fields, by its id, only in what is sent; the tax ID is kept in
+    capitals. A tax ID another supplier already has is refused."""
     hold_sent(Supplier, data.field_values)
     supplier = find_supplier(data.id, lock=True)
     given = data.model_dump(exclude_unset=True, exclude={"id", "field_values"})

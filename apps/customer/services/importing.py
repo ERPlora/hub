@@ -101,6 +101,8 @@ def _import_row(
     },
 )
 def import_customers(ctx: OperationContext, data: ImportIn) -> dict:
+    """Creates customers in bulk from up to 50 rows of a CSV file. Each row is checked on its own: the bad ones are
+    skipped with their reason and the rest are created, without consent."""
     rows = []
     for index, row in enumerate(data.rows):
         values, errors, warnings = _import_row(row, ctx)

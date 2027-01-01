@@ -178,6 +178,10 @@ def count_total(denominations: dict, currency: str) -> int:
     },
 )
 def get_currency(ctx: OperationContext, params: EmptyIn) -> dict:
+    """Reads the business's currency (ISO 4217), its decimals and its notes and coins, largest first, by face value in
+    major units.
+
+    cash_register.count.add takes the notes and coins of a count by these face values."""
     currency = business_currency(ctx)
     table = DENOMINATIONS.get(currency, {})
     with translation.override(ctx.language):

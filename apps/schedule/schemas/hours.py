@@ -7,7 +7,14 @@ from django.utils.translation import gettext_lazy as _
 from ninja import Field, Schema
 from pydantic import ConfigDict, ValidationInfo, field_validator
 
-from apps.schedule.schemas.fields import RANGE_BACKWARDS, Source, _in_calendar
+from apps.schedule.schemas.fields import (
+    D_TIMEZONE,
+    EXAMPLE_SPECIAL_DAY_ID,
+    EXAMPLE_TIMEZONE,
+    RANGE_BACKWARDS,
+    Source,
+    _in_calendar,
+)
 from apps.schedule.schemas.intervals import IntervalOut
 
 RANGE_TOO_LONG = _("At most 366 days at once.")
@@ -18,12 +25,14 @@ class HoursRangeIn(Schema):
     model_config = ConfigDict(extra="forbid")
 
     date_from: dt.date = Field(
-        description="First day, YYYY-MM-DD, on the business's calendar (between 1900 and 2200)."
+        description="First day, YYYY-MM-DD, on the business's calendar (between 1900 and 2200).",
+        examples=["2027-12-01"],
     )
     date_to: dt.date | None = Field(
         None,
         validate_default=True,
-        description="Last day, YYYY-MM-DD (included); empty = the first day alone.",
+        description="Last day, YYYY-MM-DD (included), at most 365 days after the first; empty = the first day alone.",
+        examples=["2027-12-15"],
     )
 
     @field_validator("date_from")
@@ -48,29 +57,38 @@ class HoursRangeIn(Schema):
 
 class SpanOut(Schema):
     start: dt.datetime = Field(
-        description="Opening, the business's wall-clock date and time."
+        description="Opening, the business's wall-clock date and time, without offset.",
+        examples=["2027-12-24T10:00:00"],
     )
     end: dt.datetime = Field(
-        description="Closing (excluded); the next day when it crosses midnight."
+        description="Closing (excluded), without offset; the next day when it crosses midnight.",
+        examples=["2027-12-24T14:00:00"],
     )
 
 
 class DayHoursOut(Schema):
-    date: dt.date
+    date: dt.date = Field(description="The day, YYYY-MM-DD, on the business's calendar.", examples=["2027-12-24"])
     source: Source = Field(
-        description="Which rule governs the day: special_day, override, weekly or none."
+        description="Which rule governs the day: special_day, override (a temporary change), weekly (the usual week) "
+        "or none (nothing configured: closed).",
+        examples=["special_day"],
     )
-    rule_id: UUID | None
+    rule_id: UUID | None = Field(
+        description="The id of the special day, temporary change or weekday row that governs the day; null with none.",
+        examples=[EXAMPLE_SPECIAL_DAY_ID],
+    )
     name: str = Field(
-        description="The special day's name or the change's reason; empty for the week."
+        description="The special day's name or the change's reason; empty for the week.", examples=["Christmas Eve"]
     )
-    is_closed: bool
-    intervals: list[IntervalOut]
+    is_closed: bool = Field(description="True: closed all day.", examples=[False])
+    intervals: list[IntervalOut] = Field(
+        description="The day's opening intervals under its rule, sorted by opening time; empty when closed."
+    )
     spans: list[SpanOut] = Field(
         description="The intervals as wall-clock date and time; a booking fits inside one."
     )
 
 
 class HoursRangeOut(Schema):
-    timezone: str
-    days: list[DayHoursOut]
+    timezone: str = Field(description=D_TIMEZONE, examples=[EXAMPLE_TIMEZONE])
+    days: list[DayHoursOut] = Field(description="One entry per day of the range, in date order.")

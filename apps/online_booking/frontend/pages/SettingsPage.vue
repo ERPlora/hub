@@ -12,6 +12,7 @@ import PageNotices from '../components/PageNotices.vue';
 import { useT } from '../composables/useT';
 import type { SettingsOut } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('online_booking');
 
@@ -95,7 +96,7 @@ async function toggleService(event: Event, id: string, online: boolean): Promise
         :error="error"
       />
       <InlineFeedback
-        v-if="status === 'error' && error && error.code !== 'app_inactive' && error.code !== 'permission_denied'"
+        v-if="readFailed(status, error, data !== undefined) && error && error.code !== 'app_inactive' && error.code !== 'permission_denied'"
         tone="danger"
         data-testid="ob-settings-load-error"
         :heading="$t('online_booking.settings.loadError')"
@@ -103,7 +104,7 @@ async function toggleService(event: Event, id: string, online: boolean): Promise
         {{ error.message }}
       </InlineFeedback>
       <p
-        v-if="!form && status !== 'error'"
+        v-if="!form && !readFailed(status, error, data !== undefined)"
         class="ob-settings__loading"
         data-testid="ob-settings-loading"
       >
@@ -260,7 +261,7 @@ async function toggleService(event: Event, id: string, online: boolean): Promise
           {{ serviceError.message }}
         </InlineFeedback>
         <InlineFeedback
-          v-if="services.status.value === 'error'"
+          v-if="readFailed(services.status.value, services.error.value, services.data.value !== undefined)"
           tone="danger"
           data-testid="ob-settings-services-load-error"
           :heading="$t('online_booking.settings.services.loadError')"

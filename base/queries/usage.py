@@ -67,14 +67,11 @@ BUSY_WINDOW_DAYS = 7
     ),
 )
 def plan_usage(ctx: OperationContext, data: PlanUsageIn) -> dict:
-    """What «Usage and plan» of System says: the limits of the plan the SaaS's last photo carries (``plan``:
-    ``max_users``, ``max_devices``, ``max_apps``; 0 = no limit) against the places its people take (the same count as
-    Employees), the devices in use (those with a session open on this hub: the ones the cap on devices keeps)
-    and the apps it chose; what the last night measured (``database``, ``files``, the 30 days of ``activity``);
-    what is counted during the day (``base.meter``: ``connections``, ``requests``, who is active now), as control has it
-    plus what this process has not written yet. The assistant's messages wait on erplora.com, so the screen asks
-    ``base.assistant.usage`` apart. Memory and CPU cannot be attributed
-    to a business. For who runs the business."""
+    """The business's plan against what it uses: places taken by its people, devices in use and apps chosen. Also the
+    size of its database and files, its connections at once, this month's requests and its active people.
+
+    For who runs the business. What the last night measures and what is counted during the day come as null until
+    measured, never as a zero. The assistant's messages are read apart, with base.assistant.usage."""
     hub = Hub.objects.filter(slug=ctx.scope.key).first()
     state, plan, known = _plan_of(hub)
     people = seats_taken(ctx.scope.key)

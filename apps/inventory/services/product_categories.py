@@ -37,6 +37,11 @@ from apps.inventory.services.writes import _record_link
     },
 )
 def add_product_category(ctx: OperationContext, data: ProductCategoryIn) -> dict:
+    """Puts a product in a category so that the till groups it there; the product by its id, SKU or name and the
+    category by its id, name or slug.
+
+    A link that is already there changes nothing (changed is false).
+    """
     product = find_product(data.product_id, data.product, lock=True)
     category = find_category(data.category_id, data.category, hold=True)
     _, created = ProductCategory.objects.get_or_create(product=product, category=category)
@@ -70,6 +75,11 @@ def add_product_category(ctx: OperationContext, data: ProductCategoryIn) -> dict
     },
 )
 def remove_product_category(ctx: OperationContext, data: ProductCategoryIn) -> dict:
+    """Takes a product out of a category, the product by its id, SKU or name and the category by its id, name or slug;
+    both stay as they are.
+
+    A link that is not there changes nothing (changed is false).
+    """
     product = find_product(data.product_id, data.product, lock=True)
     category = find_category(data.category_id, data.category)
     removed, _ = ProductCategory.objects.filter(product=product, category=category).delete()

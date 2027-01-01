@@ -46,6 +46,9 @@ ERASE_RETAINED = ["purchases", "orders"]
     },
 )
 def erase_customer(ctx: OperationContext, data: EraseIn) -> dict:
+    """Erases a customer's personal data for good (GDPR): contact, tax and address data, notes, activity, custom
+    values and memberships. The card keeps its id and figures, one audit entry says who, when and why, and the
+    purchases and orders stay. It cannot be undone; repeating it changes nothing."""
     customer = find_customer(ctx, data.id, data.customer, lock=True, live=False)
     # The same person's duplicates merged into this card keep their own data (CUSTOMER-F13):
     # erasing the person erases them too, however deep the chain, all locked in this transaction.

@@ -101,6 +101,11 @@ def _tell(ctx: OperationContext, step: str, email: ReceiptEmail) -> None:
     },
 )
 def send_email(ctx: OperationContext, data: SendReceiptEmailIn) -> dict:
+    """Emails a sale's receipt or invoice as a PDF, the original or a copy, to one address.
+
+    From ERPlora's address it goes only to one of the business's people, who forwards it; from one of the business's
+    own, to anybody. It leaves in a moment and cannot be called back: sale.email.list tells whether it left. The same
+    attempt_key on a retry never sends twice."""
     sale = visible_sale(ctx, data.sale_id, data.sale)
     send_from = sent_from(ctx, sale, data)
     wanted = {

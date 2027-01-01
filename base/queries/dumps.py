@@ -77,9 +77,8 @@ def gets_copies(hub: Hub) -> bool:
     ),
 )
 def hub_dumps(ctx: OperationContext, data: HubDumpsIn) -> dict:
-    """Settings › Data's «Copies»: the copies of the business's own database, without their links
-    (``base.hub.dump_link`` gives one on each click), and how its last reset went (``base.services``, «The reset of a
-    business»)."""
+    """The copies of the business's database, newest first, and how its last reset went; without their links, which
+    base.hub.dump_link gives one at a time."""
     with translation.override(ctx.language):
         hub = Hub.objects.get(slug=ctx.scope.key)
         return {
@@ -101,7 +100,7 @@ def hub_dumps(ctx: OperationContext, data: HubDumpsIn) -> dict:
     ai=INTERNAL,
 )
 def hub_dump_link(ctx: OperationContext, data: HubDumpLinkIn) -> dict:
-    """The link of one copy of the business's data, signed for 15 minutes when it is asked (each «Download»); a copy of
+    """A download link for one copy of the business's database, signed for 15 minutes from when it is asked; a copy of
     another business is not found."""
     from base.tenancy import dumps
 

@@ -56,6 +56,9 @@ def _status_label(job: PrintJob) -> str:
     },
 )
 def retry_job(ctx: OperationContext, data: JobRefIn) -> dict:
+    """Sends a queued, failed or unknown print job, or a sent one with no answer, back to the queue, named by its id or
+    its document's number. Its attempts start again, and if its printer is no longer active it goes to the printer of
+    its function now. An unknown job may have printed: sending it again may print it twice."""
     job = find_job(data.job_id, data.reference, lock=True)
     now = timezone.now()
     if not retryable(job, now):
@@ -99,6 +102,9 @@ def retry_job(ctx: OperationContext, data: JobRefIn) -> dict:
     },
 )
 def cancel_job(ctx: OperationContext, data: JobCancelIn) -> dict:
+    """Cancels a print job that is queued, failed, unknown or sent with no answer, named by its id or its document's
+    number, with an optional reason. It never prints and stays in the queue with who cancelled it, when and why; the
+    content of its document is erased. A job that is printing or has printed is not cancelled."""
     job = find_job(data.job_id, data.reference, lock=True)
     now = timezone.now()
     if not cancellable(job, now):

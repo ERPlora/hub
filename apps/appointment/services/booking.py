@@ -53,6 +53,11 @@ BATCH_AT = _("%(time)s: %(reason)s")
     },
 )
 def create_appointment(ctx: OperationContext, data: AppointmentCreateIn) -> dict:
+    """Books an appointment for a customer, one or more services and a professional, each by name or id, at a time
+    of the business's clock. Names, prices and lengths are frozen from the catalog. It is refused with its reason
+    when the business is shut, the professional does not work then or is off, the time is blocked or too far ahead;
+    and when it overlaps another appointment of the professional, unless confirm_overlap is true. source is online
+    or whatsapp when the customer books herself. The free times are in appointment.availability.slots."""
     customer, member, lines, minutes = _booking_basis(ctx, data)
     start = read_moment(data.start, "start")
     by_customer = data.source in CUSTOMER_SOURCES
@@ -106,6 +111,10 @@ def create_appointment(ctx: OperationContext, data: AppointmentCreateIn) -> dict
     },
 )
 def bulk_create(ctx: OperationContext, data: BulkCreateIn) -> dict:
+    """Books several times at once (1 to 50) for the same customer, services and professional, such as the sessions
+    of a voucher or a course. All or none: the first time that does not fit refuses the whole batch with its reason.
+    For one time use appointment.appointment.create; for a visit that repeats every week or month,
+    appointment.recurring.create."""
     customer, member, lines, minutes = _booking_basis(ctx, data)
     starts = sorted(read_moment(value, "starts") for value in data.starts)
     zone = business_zone()

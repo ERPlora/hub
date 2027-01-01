@@ -66,6 +66,8 @@ def _member(named, sale: Sale | None) -> Member | None:
     },
 )
 def add_tip(ctx: OperationContext, data: TipAddIn) -> dict:
+    """Records a tip in cents on a sale, by its id or number, with its payment method, or cash to the pool. It enters
+    the open drawer as its own line; tip.tip.update and tip.tip.void change or cancel it later."""
     refuse_pool_to_others(ctx, data.pool)
     already = tip_before(data)
     if already is not None:
@@ -138,6 +140,8 @@ def _figures(tip: Tip) -> dict:
     },
 )
 def update_tip(ctx: OperationContext, data: TipPatchIn) -> dict:
+    """Adjusts a tip, by its id or its sale's number, with a reason: its amount in cents or who it belongs to. The
+    difference enters or leaves the open drawer; a voided tip does not change."""
     tip = changeable_tip(data, lock=True)
     member = _member(data.member_id, None) if data.member_id else tip.member
     amount = tip.amount if data.amount is None else data.amount
@@ -208,6 +212,8 @@ def void_one(ctx: OperationContext, tip: Tip, by: str, reason: str, *, with_its_
     },
 )
 def void_tip(ctx: OperationContext, data: TipVoidIn) -> dict:
+    """Voids a tip, by its id or its sale's number, with a reason: what it put in the open drawer goes out again. It
+    cannot be undone; a wrong amount is fixed with tip.tip.update instead."""
     tip = changeable_tip(data, lock=True)
     void_one(ctx, tip, actor(ctx), data.reason)
     return tip_row(tip)

@@ -87,6 +87,10 @@ def locked_settings(ctx: OperationContext) -> Settings:
     ),
 )
 def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
+    """Changes the till settings: only the fields sent, the rest keep their value.
+
+    Which payment types charge, products and services shown, customer required, discounts and their cap (in %, per
+    discount), parked checks, prices with VAT, the default document (ticket or invoice) and the receipt's texts."""
     settings = locked_settings(ctx)
     sent = data.model_dump(exclude_unset=True, exclude_none=True)
     changes = {
@@ -132,6 +136,10 @@ def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
     ),
 )
 def create_payment_method(ctx: OperationContext, data: PaymentMethodIn) -> dict:
+    """Adds a payment method to the charge sheet (Bizum, bank transfer, vouchers…) with its type: cash, card,
+    transfer or other.
+
+    Without a type it is cash: it counts in the till, and in Spain a charge in cash is limited from 1,000 €."""
     taken = {
         name.casefold() for name in PaymentMethod.objects.values_list("name", flat=True)
     }
@@ -186,6 +194,8 @@ def _department_out(ctx: OperationContext, department: Department) -> dict:
     ),
 )
 def create_department(ctx: OperationContext, data: DepartmentIn) -> dict:
+    """Adds a section to the till's open-price sheet: the name the cashier reads, the tax category it charges at
+    (key, name or alias) and its position."""
     if (already := department_before(data)) is not None:
         return _department_out(ctx, already)
     department = Department(
@@ -232,6 +242,10 @@ def create_department(ctx: OperationContext, data: DepartmentIn) -> dict:
     },
 )
 def update_department(ctx: OperationContext, data: DepartmentUpdateIn) -> dict:
+    """Changes the name, the tax category or the position of a section of the open-price sheet, named by its id or
+    its current name.
+
+    What was already sold keeps the name and the VAT it was charged with."""
     department = find_department(data.id, data.department, lock=True)
     if data.name is not None:
         department.name = data.name
@@ -269,6 +283,8 @@ def update_department(ctx: OperationContext, data: DepartmentUpdateIn) -> dict:
     },
 )
 def delete_department(ctx: OperationContext, data: DepartmentRefIn) -> dict:
+    """Retires a section of the open-price sheet, named by its id or its name; the lines already sold keep their name
+    and VAT."""
     department = find_department(data.id, data.department, lock=True)
     department.is_deleted = True
     department.deleted_at = timezone.now()
@@ -303,6 +319,7 @@ def delete_department(ctx: OperationContext, data: DepartmentRefIn) -> dict:
     ),
 )
 def create_quick_note(ctx: OperationContext, data: QuickNoteIn) -> dict:
+    """Adds a quick note to the till (no salt): a chip of the line-note sheet, at a position."""
     if (already := quick_note_before(data)) is not None:
         return quick_note_row(already)
     note = QuickNote(text=data.text, sort_order=data.sort_order, created_by=actor(ctx), **attempt_of(data))
@@ -341,6 +358,7 @@ def create_quick_note(ctx: OperationContext, data: QuickNoteIn) -> dict:
     },
 )
 def update_quick_note(ctx: OperationContext, data: QuickNoteUpdateIn) -> dict:
+    """Changes the text or the position of a quick note of the till, named by its id or its current text."""
     note = find_quick_note(data.id, data.quick_note, lock=True)
     if data.text is not None:
         note.text = data.text
@@ -375,6 +393,7 @@ def update_quick_note(ctx: OperationContext, data: QuickNoteUpdateIn) -> dict:
     },
 )
 def delete_quick_note(ctx: OperationContext, data: QuickNoteRefIn) -> dict:
+    """Retires a quick note of the till, named by its id or its text; the notes already written keep their text."""
     note = find_quick_note(data.id, data.quick_note, lock=True)
     note.is_deleted = True
     note.deleted_at = timezone.now()

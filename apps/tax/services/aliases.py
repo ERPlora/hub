@@ -42,6 +42,11 @@ ALIAS_EXISTS = _("That alias already exists.")
     },
 )
 def create_alias(ctx: OperationContext, data: AliasIn) -> dict:
+    """Teach the inventory importer that an outside text (a CSV cell such as «cerveza» or «IVA 10») means a tax category.
+
+    The text is kept lowercase with single spaces and must not exist yet; the category is named by its key, its name or
+    an alias.
+    """
     category = _category(data.tax_category_key)
     try:
         with atomic():

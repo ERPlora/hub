@@ -43,9 +43,9 @@ cuenta y ERPlora no cobra nada por cada pago.
 - El **responsable** decide qué se hace con un pago sin confirmar y con una devolución que Redsys no ha hecho; el
   propietario y el administrador, también.
 - El **empleado** ve los pagos online e imprime el tique del cliente que pasa por caja.
-- El **asistente** (por voz o por texto, con la sesión de quien habla) hace lo mismo, menos guardar la clave secreta:
-  «¿qué pagos de las mesas están sin confirmar?», «sácame el tique de lo que ha pagado la mesa 4 con el móvil», «deja
-  que las mesas paguen con tarjeta desde su QR».
+- El **asistente** (por voz o por texto, con la sesión de quien habla) hace lo mismo, menos cambiar los ajustes (los
+  datos del TPV virtual, su clave y el pago desde la mesa), de los que da el enlace a **Ajustes**: «¿qué pagos de las
+  mesas están sin confirmar?», «sácame el tique de lo que ha pagado la mesa 4 con el móvil».
 - Del otro lado, el **cliente** solo usa su móvil, sin cuenta ni app instalada.
 
 ## Referencia adoptada
@@ -173,7 +173,7 @@ pago** con el importe y su estado:
 ### REDSYS-F01 Poner los datos del TPV virtual del banco
 Estado: hecho
 Vertical: restaurante
-Actor: propietario, administrador; el asistente, con la sesión de quien habla, todo menos la clave secreta
+Actor: propietario, administrador
 Pantalla: Ajustes
 Pasos:
 1. Abre **Redsys → Ajustes** y escribe el **Código de comercio (FUC)**, el **Terminal** y la **Clave secreta** que te dio
@@ -190,19 +190,21 @@ cambiaron y nunca la clave. Nada devuelve la clave: ni la pantalla, ni la API, n
 Si falla: no se guarda nada y el aviso dice el motivo. Si este Hub no puede guardar claves de forma segura, «No se puede
 guardar la clave secreta en este momento.». El entorno **Real** solo se puede elegir en el Hub de producción. El Hub no
 comprueba los datos por su cuenta: un dato mal puesto lo dice Redsys en el primer pago. Si se le pide al asistente que
-guarde la clave, contesta que se escribe en **Ajustes**.
+guarde la clave o cambie estos datos, contesta que se hace en **Ajustes** y da el enlace.
 Implicados: REDSYS-F02, REDSYS-F05, REDSYS-F10
 
 ### REDSYS-F02 Encender el pago de la cuenta desde la mesa
 Estado: hecho
 Vertical: restaurante
-Actor: propietario, administrador; el asistente, con la sesión de quien habla
+Actor: propietario, administrador
 Pantalla: Ajustes
 Pasos:
 1. En **Redsys → Ajustes**, con los datos del TPV virtual guardados, enciende **Pagar la cuenta desde la mesa** y pulsa
    **Guardar**.
 2. Desde ese momento, la página de cada mesa con la cuenta abierta enseña la cuenta y deja pagarla con tarjeta.
 3. Para dejar de ofrecerlo, apágalo y guarda. Un pago que ya estaba en la página del banco se confirma igual.
+4. Pedido al asistente («deja que las mesas paguen con tarjeta desde su QR»), contesta que se hace en **Ajustes** y da
+   el enlace.
 Entra: los ajustes y, si está encendida, Pedidos online.
 Sale: el ajuste guardado, con quién y cuándo; aviso `redsys.settings.updated`.
 Si falla: no se guarda nada y el aviso dice el motivo. Sin el código de comercio, el terminal o la clave, «Pon primero
@@ -413,7 +415,8 @@ Implicados: REDSYS-F06, REDSYS-F10
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por la pantalla, la API y el asistente (por voz o por texto, con la sesión de quien habla), con las
-mismas reglas y permisos, salvo la clave secreta, que solo se escribe en **Ajustes** o se manda por la API, y lo que usan
+mismas reglas y permisos, salvo los ajustes, que el asistente no cambia (la clave secreta solo se escribe en **Ajustes**
+o se manda por la API), y lo que usan
 el móvil del cliente y Redsys, que entra por la puerta pública del Hub.
 
 ### Lo que ofrece: consultas
@@ -434,7 +437,7 @@ el móvil del cliente y Redsys, que entra por la puerta pública del Hub.
 
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Cambia los ajustes menos la clave; solo cambia lo que se manda | cambiar los ajustes | F01, F02 | `redsys.settings.update` |
+| Cambia los ajustes menos la clave; solo cambia lo que se manda | cambiar los ajustes (nunca el asistente) | F01, F02 | `redsys.settings.update` |
 | Guarda la clave secreta, cifrada | cambiar los ajustes (nunca el asistente) | F01 | `redsys.settings.set_key` |
 | Empieza un pago: el intento con su número de pedido y los tres campos firmados que el navegador envía a Redsys | Pedidos online, para la página de la mesa | F03 | `redsys.payment.start` |
 | Recibe el aviso firmado de Redsys: cobra, da por no pagado o deja por devolver | Redsys, con la firma del negocio | F05, F06 | `redsys.payment.notify` |

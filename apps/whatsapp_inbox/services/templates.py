@@ -107,6 +107,9 @@ def _queue(ctx: OperationContext, row: Template, key: UUID, event: str) -> None:
     },
 )
 def create_template(ctx: OperationContext, data: TemplateCreateIn) -> dict:
+    """Creates a WhatsApp message template and sends it to Meta for review: it can be sent once Meta approves it. It
+    has a name, a language, a category (utility or marketing), a header, a text with {{1}}… and an example of each,
+    a footer and buttons. submit_key is new for each save and the same on a retry: it is registered once."""
     already = templates_of(ctx.scope).filter(submit_key=data.submit_key).first()
     if already is not None:
         return template_out(already)
@@ -171,6 +174,9 @@ def _changeable(row: Template, content: dict) -> None:
     },
 )
 def update_template(ctx: OperationContext, data: TemplateUpdateIn) -> dict:
+    """Changes a WhatsApp template, except its name and language, and sends it to Meta for review again. Until Meta
+    takes the change, the approved one is still the one sent. It cannot be changed while Meta reviews it, and its
+    category only changes when Meta rejected it."""
     row = live_templates(ctx.scope).select_for_update().filter(pk=data.id).first()
     if row is None:
         raise NotFound(str(TEMPLATE_GONE), code="whatsapp_inbox.template_not_found")
@@ -219,6 +225,8 @@ def update_template(ctx: OperationContext, data: TemplateUpdateIn) -> dict:
     },
 )
 def retry_template(ctx: OperationContext, data: TemplateRefIn) -> dict:
+    """Sends again to Meta a template that did not reach it, or a deletion it has not confirmed. It is never
+    registered twice."""
     row = templates_of(ctx.scope).select_for_update().filter(pk=data.id).first()
     if row is None or (row.deleted_at is not None and row.delete_state != Template.DeleteState.PENDING):
         raise NotFound(str(TEMPLATE_GONE), code="whatsapp_inbox.template_not_found")
@@ -263,6 +271,8 @@ def retry_template(ctx: OperationContext, data: TemplateRefIn) -> dict:
     },
 )
 def delete_template(ctx: OperationContext, data: TemplateRefIn) -> dict:
+    """Deletes a WhatsApp template here and at Meta, in that language only. It cannot be undone: a new template
+    takes days to be approved again."""
     row = live_templates(ctx.scope).select_for_update().filter(pk=data.id).first()
     if row is None:
         raise NotFound(str(TEMPLATE_GONE), code="whatsapp_inbox.template_not_found")

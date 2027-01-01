@@ -12,13 +12,14 @@ import { useSavedSwitch } from '../lib/saved-switch';
 import SettingsRow from './settings/SettingsRow.vue';
 import '../settings.css';
 import { useBusinessZone } from '../lib/zone';
+import { readFailed } from '../lib/live-read';
 
 const { t, locale } = useBaseI18n();
 const zone = useBusinessZone();
-const { data, status, refresh } = useLive('base.support_access.get', {});
+const { data, status, refresh, error } = useLive('base.support_access.get', {});
 const { run, pending } = useCommand('base.support_access.update');
 
-const failed = computed(() => status.value === 'error' && !data.value);
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && !data.value);
 const enabled = computed(() => data.value?.enabled === true);
 const canChange = computed(() => data.value?.can_change === true);
 const when = (value: string | null): string => formatDateTime(value, locale.value, { timeZone: zone.value });

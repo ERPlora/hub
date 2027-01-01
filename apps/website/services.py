@@ -208,6 +208,12 @@ def _at(section: dict, path: str) -> Any:
     },
 )
 def save_site(ctx: OperationContext, data: SaveIn) -> dict:
+    """Saves the website's whole draft (template, theme and every section's content), which replaces the one kept;
+    visitors see it only once it is published.
+
+    Read it first with website.site.get and send it all back: a section left out goes back to empty. Images are ids of
+    uploads (website.image.upload), whose addresses the server writes.
+    """
     site, created = _locked_site()
     content = _with_whatsapp_read(ctx.scope, _with_image_urls(hub_id(ctx.scope), data.content))
     new = {"template": data.template, "theme": data.theme.model_dump(), "content": kept(content)}
@@ -249,6 +255,12 @@ def save_site(ctx: OperationContext, data: SaveIn) -> dict:
     },
 )
 def publish_site(ctx: OperationContext, data: NoIn) -> dict:
+    """Publishes the website's draft as a new version: whoever opens the business's address sees it from now on, with
+    a copy of the catalog as it is now.
+
+    Later changes to the draft do not touch what is published until it is published again; website.site.unpublish
+    takes it offline.
+    """
     site, _created = _locked_site()
     now = draft(site)
     content = _with_image_urls(hub_id(ctx.scope), Content.model_validate(now["content"]))
@@ -296,6 +308,10 @@ def publish_site(ctx: OperationContext, data: NoIn) -> dict:
     },
 )
 def unpublish_site(ctx: OperationContext, data: NoIn) -> dict:
+    """Takes the website offline: the business's address leads to the team's sign-in again, and nothing is lost.
+
+    Publishing again goes on with the next version; a website already offline stays as it is.
+    """
     # A hub that never saved its site has nothing online: no row is created for it.
     site = Site.objects.select_for_update().first() or Site()
     if site.is_live:
@@ -356,6 +372,11 @@ def _publication(site: Site) -> dict[str, Any]:
     ai=INTERNAL,
 )
 def upload_image(ctx: OperationContext, data: ImageUploadIn) -> dict:
+    """Uploads an image for the website (JPEG, PNG or WebP in base64, up to 5 MB and 8000 pixels a side) and answers
+    the id the draft's content names it by.
+
+    The same image again is the same file and the same id; a new one past the plan's storage space is refused with 409.
+    """
     hub = hub_id(ctx.scope)
     kept = public_images.keep(ctx, FOLDER, data)
     # The same file, uploaded at the same moment by someone else: theirs is ours. ``get_or_create`` recovers from the

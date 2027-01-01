@@ -47,6 +47,10 @@ NO_BREAK_RUNNING = _("There is no running break to end.")
     },
 )
 def start_break(ctx: OperationContext, data: BreakIn) -> dict:
+    """Starts a break inside the open working day of the caller, or of the person named; the day stays open.
+
+    Refused when the person is not clocked in, a break is already running or the day is past the review hours. To
+    leave for the day, attendance.record.clock_out instead."""
     member, _mine = _target(ctx, data)
     now = timezone.now()
     record = _day_now(member, now)
@@ -97,6 +101,9 @@ def start_break(ctx: OperationContext, data: BreakIn) -> dict:
     },
 )
 def end_break(ctx: OperationContext, data: BreakIn) -> dict:
+    """Ends the running break of the caller, or of the person named, and they are back at work.
+
+    Refused when no break is running. Clocking out also ends a running break, so this is only for returning to work."""
     member, _mine = _target(ctx, data)
     now = timezone.now()
     record = _day_now(member, now)

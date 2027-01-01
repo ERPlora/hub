@@ -50,6 +50,12 @@ NEGATIVE_BALANCE = _(
     },
 )
 def add_movement(ctx: OperationContext, data: MovementAddIn) -> dict:
+    """Records cash brought into the drawer (in: change from the safe) or taken out (out: a supplier paid, money to
+    the bank) in the open session.
+
+    The amount is in cents and always positive: the type gives the sign. Cash by default; card, transfer or other do
+    not count for the drawer. A cash-out that would leave the drawer below zero is refused unless the settings allow
+    it. The same attempt_key sent again answers the line already recorded, never a second one."""
     already = recorded_before(Movement, data)
     if already is None:
         session = session_to_close(ctx, data.session_id, data.session, lock=True)

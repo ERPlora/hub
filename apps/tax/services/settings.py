@@ -58,6 +58,12 @@ def _actor(ctx: OperationContext) -> str:
     },
 )
 def update_settings(ctx: OperationContext, data: TaxSettingsIn) -> dict:
+    """Keep the business's tax region: ES-CN (Canary Islands, IGIC), ES-CE (Ceuta, IPSI), ES-ML (Melilla, IPSI), or empty
+    for the whole country (VAT).
+
+    From then on every sale and invoice charges the rule of that region; a category without one cannot be charged there
+    until it has it, because the national VAT never applies in those territories.
+    """
     country, _kept = business_jurisdiction()
     region = data.region_code
     if region and region not in TAX_REGIONS.get(country, ()):

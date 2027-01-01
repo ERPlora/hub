@@ -47,6 +47,9 @@ from apps.tax.queries.jurisdiction import business_today
     },
 )
 def numbering_status(ctx: OperationContext, params: NumberingStatusIn) -> dict:
+    """Whether this year's invoice numbering is set up: how many ordinary (F1–F3), rectifying (R1–R5) and default series
+    the year has. Nothing has to be done for the numbering to work: the series are created on their own with the first
+    sale."""
     year = business_today().year
     own = business_series(ctx)
     this_year = own.filter(year=year)
@@ -87,6 +90,9 @@ def numbering_status(ctx: OperationContext, params: NumberingStatusIn) -> dict:
     },
 )
 def numbering_gaps(ctx: OperationContext, params: GapsIn) -> dict:
+    """List the gaps of the invoice numbering: one row per missing stretch inside a series and year. Each says the
+    number it follows, the first missing, the next recorded and how many are missing; an empty list means the numbering
+    is correlative."""
     documents = Invoice.objects.all()
     if params.code:
         documents = documents.filter(series_code=params.code.strip().upper())
@@ -160,6 +166,8 @@ def _allocation(invoice: Invoice) -> dict:
     },
 )
 def allocations(ctx: OperationContext, params: AllocationsIn) -> dict:
+    """List the numbering book: one row per number handed out, by series, year and sequence, with the number written and
+    the invoice behind it. Search by number or series code; invoice.numbering.gaps lists the numbers missing."""
     documents = Invoice.objects.all()
     if params.search:
         text = params.search.strip()

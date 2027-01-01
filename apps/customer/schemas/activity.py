@@ -6,7 +6,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import field_validator
+from pydantic import ConfigDict, field_validator
 
 from apps.customer.models import Activity
 from apps.customer.schemas.fields import OWN_KIND, CustomerOfIn, Page, PageIn, _decimals, _text
@@ -16,6 +16,12 @@ from base.who_acted import says_platform
 
 
 class NoteIn(AttemptIn, CustomerOfIn):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [{"customer": "Lucía Martín", "content": "Prefers the first hour of the morning"}],
+        }
+    )
+
     content: _text(5000, 1) = Field(title=gettext_noop("Note"), description="The note.")
     title: _text(200) = Field(
         "", description="A title of the caller's own; empty: the history titles it by its kind, in the reader's language."
@@ -36,6 +42,20 @@ def _own_kinds() -> set[str]:
 
 
 class ActivityIn(CustomerOfIn):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "customer": "Lucía Martín",
+                    "kind": "appointment.visit",
+                    "title": "Haircut with Inés",
+                    "related_type": "appointment",
+                    "related_id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c02",
+                },
+            ],
+        }
+    )
+
     kind: str = Field(
         max_length=40,
         pattern=r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$",
@@ -64,6 +84,8 @@ class ActivityIn(CustomerOfIn):
 
 
 class ActivityListIn(CustomerOfIn, PageIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"customer": "Lucía Martín", "search": "haircut"}]})
+
     search: str | None = Field(
         None, max_length=200, description="Text to look for in the entries."
     )

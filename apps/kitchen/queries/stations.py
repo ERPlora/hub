@@ -83,6 +83,8 @@ def station_row(station: Station, in_progress: int, category_names: list[str], p
     },
 )
 def list_stations(ctx: OperationContext, params: StationListIn) -> dict:
+    """Lists the kitchen stations (grill, bar…) with their destination, printer, dishes in progress and what is routed
+    to them, searching by name."""
     stations = (
         Station.objects.filter(is_deleted=False)
         .annotate(
@@ -132,8 +134,8 @@ def list_stations(ctx: OperationContext, params: StationListIn) -> dict:
     ai=INTERNAL,
 )
 def get_station(ctx: OperationContext, params: StationRefIn) -> dict:
-    """One station by its id or its name, for the assistant's card (``schemas.A_STATION``) and for a link to a station's
-    window, which reads it by its id; the model reads the stations from their list, so it is no tool of the assistant."""
+    """Returns one kitchen station by its id or its name, with its destination, printer, dishes in progress and what is
+    routed to it."""
     station = find_station(params.station_id, params.station)
     return station_row(station, in_progress_by_station(current_settings()).get(station.id, 0), *received(station))
 
@@ -193,6 +195,8 @@ ROUTE_ORDER = {
     },
 )
 def list_routing(ctx: OperationContext, params: RoutingListIn) -> dict:
+    """Lists which products and categories go to which station, for every station or one, searching by the product's or
+    the category's name."""
     scope = find_scope(params.station)
     live = {"station__is_deleted": False}
     rows = [
@@ -255,8 +259,8 @@ def _entries(rows, stations: dict) -> list[dict]:
     ai=INTERNAL,
 )
 def routing_catalog(ctx: OperationContext, params: NoIn) -> dict:
-    """What a station's window offers in its two selections: every live category and product of Inventory, each with
-    the station it goes to today. The model reads the routing from its list, so it is no tool of the assistant."""
+    """Returns every live category and product of Inventory, A to Z, each with the station it goes to today: what a
+    station's routing can choose from."""
     live = {"station__is_deleted": False}
     categories = {route.category_id: route.station for route in category_routes(**live).select_related("station")}
     products = {route.product_id: route.station for route in product_routes(**live).select_related("station")}

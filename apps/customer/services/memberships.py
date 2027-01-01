@@ -79,6 +79,8 @@ def _set_members(
     },
 )
 def set_groups(ctx: OperationContext, data: SetGroupsIn) -> dict:
+    """Sets the groups a customer is in, by id or by name. They replace the ones the customer had; with none, the
+    customer leaves them all."""
     customer = find_customer(ctx, data.id, data.customer, lock=True)
     ids = _named_ids(
         CustomerGroup,
@@ -109,6 +111,8 @@ def set_groups(ctx: OperationContext, data: SetGroupsIn) -> dict:
     },
 )
 def set_tags(ctx: OperationContext, data: SetTagsIn) -> dict:
+    """Sets the tags of a customer, by id or by name. They replace the ones the customer had; with none, all are
+    taken off."""
     customer = find_customer(ctx, data.id, data.customer, lock=True)
     ids = _named_ids(
         CustomerTag,

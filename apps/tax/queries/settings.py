@@ -47,4 +47,10 @@ def settings_row(settings: TaxSettings | None) -> dict:
     },
 )
 def get_settings(ctx: OperationContext, params: SettingsGetIn) -> dict:
+    """Read the business's tax country and region: the jurisdiction every sale and invoice is charged in, with the tax it
+    declares and the regions it may keep.
+
+    ES-CN is the Canary Islands (IGIC), ES-CE Ceuta and ES-ML Melilla (IPSI); an empty region is the whole country
+    (VAT).
+    """
     return settings_row(TaxSettings.objects.first())

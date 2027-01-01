@@ -57,6 +57,10 @@ def _locked_settings(ctx: OperationContext) -> Settings:
     },
 )
 def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
+    """Changes the printing settings field by field; a field not sent keeps its value. It switches the receipt and the
+    cash drawer at checkout and the logo on or off, sets the receipt copies (1 to 3), lets any device print the bill
+    and the receipt or only one with its own receipt printer, and chooses the printer of each function by its id or
+    name (null: the first active one of that function)."""
     settings = _locked_settings(ctx)
     sent = data.model_dump(exclude_unset=True)
     values: dict = {}

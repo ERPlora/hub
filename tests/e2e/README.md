@@ -883,8 +883,8 @@ hacer. En `s24` el mensaje queda en la bandeja y sale hacia el SaaS de la pila, 
 **Los dos modos del asistente** (`QA_ASSISTANT_MODE`, `assistant-mode.ts`). Sin la variable, o con `browser`, el examen
 pregunta al asistente que trabaja desde el navegador, el único chat del Hub; con `server`, al que ejecuta sus herramientas
 en el servidor, mientras exista su código. Los dos modos llevan los mismos escenarios, el mismo dueño, el mismo modelo y
-las mismas comprobaciones. El del navegador pide dos cosas al Hub de la pila, antes de su `runserver`: los tipos de las
-operaciones generados (`uv run pnpm build:definitions`; sin ellos la ejecución se niega) y, en el entorno del
+las mismas comprobaciones. El del navegador pide dos cosas al Hub de la pila, antes de su `runserver`: el catálogo de las
+operaciones escrito (`uv run python manage.py collect_operations`; sin él la ejecución se niega) y, en el entorno del
 `runserver`, la configuración de producción: `ASSISTANT_BROWSER_HUBS='*'` y `ASSISTANT_SERVER_CHAT_ENABLED=false` (sin la
 primera, la barra no trae el botón del asistente y el primer escenario cae diciéndolo). El examen abre el panel con el
 botón del asistente (`assistant-button`, o `assistant-button-browser` cuando el del servidor también está) y sigue cada
@@ -943,7 +943,7 @@ QA_SCENARIOS_GOLDEN=1 CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts --g
 export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt>
 with_keys QA_OPENROUTER_API_KEY=… CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts --grep 's02|s05'
 # Un modelo de Anthropic, sin reserva, con el dueño en el mismo modelo, todo directo con Anthropic, en el modo del
-# navegador (`uv run pnpm build:definitions` y el runserver con ASSISTANT_BROWSER_HUBS=a); el otro modo, QA_ASSISTANT_MODE=server:
+# navegador (`uv run python manage.py collect_operations` y el runserver con ASSISTANT_BROWSER_HUBS=a); el otro modo, QA_ASSISTANT_MODE=server:
 with_keys QA_ANSWER_KIND=anthropic QA_ANSWER_MODEL=claude-haiku-5-5 QA_ANSWER_KEY_ENV=ANTHROPIC_API_KEY \
   QA_ANSWER_PRICE_IN=0.10 QA_ANSWER_PRICE_OUT=0.50 QA_ANSWER_VISION=1 QA_OWNER_PROVIDER=anthropic \
   QA_OWNER_MODEL=claude-haiku-5-5 QA_ASSISTANT_MODE=browser CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts

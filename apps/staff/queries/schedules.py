@@ -42,7 +42,8 @@ SCHEDULE_NOT_FOUND = _("That schedule does not exist in this business.")
     },
 )
 def list_schedules(ctx: OperationContext, params: ScheduleListIn) -> dict:
-    """A member's schedules, the default first, each with its week (STAFF-F13–F15)."""
+    """Lists the work schedules of one staff member, named by id or by name, the usual (default) one first, each
+    with its working hours and break for every weekday."""
     member = resolve_member(params.member_id, params.member)
     schedules = (
         live_schedules().filter(member=member).order_by("-is_default", "name", "id")
@@ -73,6 +74,10 @@ def list_schedules(ctx: OperationContext, params: ScheduleListIn) -> dict:
     },
 )
 def schedule_detail(ctx: OperationContext, data: ByIdIn) -> Schedule:
+    """Returns one work schedule by its id: whose it is, its validity, whether it is active and the usual one, and
+    its working hours and break for every weekday.
+
+    A person's schedules are listed by staff.schedule.list."""
     schedule = load_schedule(data.id)
     if schedule is None:
         raise NotFound(str(SCHEDULE_NOT_FOUND))

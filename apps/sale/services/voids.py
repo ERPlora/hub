@@ -59,6 +59,11 @@ def _charged_for(sale: Sale) -> list:
     },
 )
 def void_sale(ctx: OperationContext, data: VoidIn) -> dict:
+    """Voids a charged sale (by its id or number) with a mandatory reason, before any money went back.
+
+    It is kept, marked voided with who, when and why; the voucher sessions it spent go back, and stock and the
+    customer's history are corrected. A sale with refunds is refunded instead; one charged as a full invoice is
+    corrected with a credit note."""
     sale = visible_sale(ctx, data.sale_id, data.sale, lock=True)
     if sale.status == Sale.Status.REFUNDED:
         raise Conflict(str(ALREADY_REFUNDED), code="sale.sale_already_refunded")

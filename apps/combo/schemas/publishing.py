@@ -21,10 +21,10 @@ class ComboPublishedOut(Schema):
     """How the menu is left: whether it shows (published, on sale and on the till) and where. Its courses are the
     builder's to read."""
 
-    id: UUID
-    name: str
+    id: UUID = Field(description="The menu's id.")
+    name: str = Field(description="The menu's name.")
     is_active: bool = Field(description="On sale.")
-    is_published: bool
+    is_published: bool = Field(description="Published: shown on the menus' public page while the till offers it.")
     sellable: bool = Field(description="Whether the till offers it now: a published menu shows on the page only then.")
     page_url: str = Field(description="The address of the menus' public page.")
 

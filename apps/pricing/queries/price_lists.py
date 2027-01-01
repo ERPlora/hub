@@ -38,6 +38,10 @@ from base.text_search import contains_text
     },
 )
 def list_price_lists(ctx: OperationContext, params: PriceListListIn) -> dict:
+    """Lists the price lists, the active ones by default: code, name, currency, tax basis, customer group, dates, general
+    or not and how many prices it has.
+
+    Searches by code or name; filters by currency, customer group, tax basis and status."""
     rows = _status(_lists(), params.status)
     if params.search:
         rows = rows.filter(contains_text(params.search, "code", "name"))
@@ -79,4 +83,6 @@ def list_price_lists(ctx: OperationContext, params: PriceListListIn) -> dict:
     },
 )
 def get_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
+    """One price list, active or not, by its id, code or name: currency, tax basis, customer group, dates, whether it is
+    the general list and how many prices it has."""
     return list_row(find_list(data.id, data.price_list, rows=_lists()))

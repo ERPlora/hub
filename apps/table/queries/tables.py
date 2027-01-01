@@ -103,6 +103,10 @@ def seat_refusal(table: Table):
     },
 )
 def list_tables(ctx: OperationContext, params: TableListIn) -> dict:  # noqa: C901
+    """Lists the tables of the room in natural order (2 before 10), each with its status right now, guests, waiter,
+    customer, amount run up and next reservation. Filters by zone, status, number, name, shape, seats and whether it is
+    active or in service; of its two statuses, shown_status is the one the screens show (inactive: out of the service
+    view with no check open)."""
     now = timezone.now()
     rows = (
         tables_now(now, ctx.scope)
@@ -166,6 +170,9 @@ def list_tables(ctx: OperationContext, params: TableListIn) -> dict:  # noqa: C9
     },
 )
 def get_table(ctx: OperationContext, params: TableRefIn) -> dict:
+    """Returns one table by its id or its number (and zone, when the number repeats), with its status right now, open
+    checks, guests, waiter and next reservation. After a split it has two open checks; of its two statuses, shown_status
+    is the one the screens show (inactive: out of the service view with no check open)."""
     now = timezone.now()
     shown = tables_now(now, ctx.scope).select_related("zone")
     return table_rows([find_table(params.id, params.table, params.zone, rows=shown)], now)[0]

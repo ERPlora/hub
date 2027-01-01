@@ -45,6 +45,7 @@ from .writes import _save
     },
 )
 def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """Marks a WhatsApp conversation as read: its unread counter goes back to zero."""
     conversation = find_conversation(ctx, data.id, data.conversation, lock=True)
     if conversation.unread_count:
         conversation.unread_count = 0
@@ -82,6 +83,8 @@ def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
     },
 )
 def assign(ctx: OperationContext, data: AssignIn) -> dict:
+    """Assigns a WhatsApp conversation to a person of the team, to the caller (assignee me) or to nobody. Only
+    managers assign somebody else or take it from somebody; with only_if_unassigned it is never taken from anybody."""
     conversation = find_conversation(ctx, data.id, data.conversation, lock=True)
     person = assignee(ctx, assignee_id=data.assignee_id, reference=data.assignee, unassign=data.unassign)
     target = person.pk if person is not None else None
@@ -132,6 +135,9 @@ def assign(ctx: OperationContext, data: AssignIn) -> dict:
     },
 )
 def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
+    """Marks a WhatsApp conversation open, pending (waiting for the customer) or closed (done). A new message from
+    the customer opens it again. Any change takes off the mark of needing a person, and closing it ends the pause of
+    the automatic reply."""
     conversation = find_conversation(ctx, data.id, data.conversation, lock=True)
     if conversation.status != data.status:
         conversation.status = data.status
@@ -175,6 +181,9 @@ def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
     },
 )
 def flag(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """Marks an open WhatsApp conversation as needing a person, when an automatic answer could not answer the
+    customer. The mark goes when somebody of the business answers or changes its status. A pending or closed
+    conversation is left as it is."""
     conversation = find_conversation(ctx, data.id, data.conversation, lock=True)
     if conversation.status != Conversation.Status.OPEN:
         return {"id": conversation.id, "flagged": False}
@@ -213,6 +222,8 @@ def flag(ctx: OperationContext, data: ConversationRefIn) -> dict:
     },
 )
 def link_customer(ctx: OperationContext, data: LinkCustomerIn) -> dict:
+    """Joins a WhatsApp conversation to a customer card, creates the card from its WhatsApp name and number, or
+    takes the card off. An existing card goes by its id or by its name, phone or email."""
     # The card chosen before the conversation (``_locked_cards_of``): one the Hub admin deletes is waited for and gone.
     chosen = None
     if not (data.unlink or data.create):

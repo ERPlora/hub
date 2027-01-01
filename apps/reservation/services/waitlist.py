@@ -62,6 +62,9 @@ def _entry_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -
     },
 )
 def create_entry(ctx: OperationContext, data: WaitlistIn) -> dict:
+    """Writes somebody on the waitlist for a day, around a time and for a number of guests. It keeps no table nor
+    place: that is a reservation. The guest is a customer card, or a name; with a phone, the card with that phone or
+    a new one."""
     # No contact is required (market, duda 7): the phone is only for calling back.
     typed = typed_phone(ctx, data.guest_phone)
     if (already := entry_before(data)) is not None:
@@ -116,6 +119,8 @@ def create_entry(ctx: OperationContext, data: WaitlistIn) -> dict:
     },
 )
 def update_entry(ctx: OperationContext, data: WaitlistPatchIn) -> dict:
+    """Marks a waitlist entry as contacted (or not) and changes its notes. It goes by its id, or by its guest's name
+    or phone."""
     entry = find_entry(ctx, data.id, data.guest, data.day, lock=True)
     if data.is_contacted is not None and data.is_contacted != entry.is_contacted:
         entry.is_contacted = data.is_contacted
@@ -155,6 +160,10 @@ def update_entry(ctx: OperationContext, data: WaitlistPatchIn) -> dict:
     },
 )
 def convert_entry(ctx: OperationContext, data: WaitlistConvertIn) -> dict:
+    """Turns a waitlist entry into a reservation with its own data: guest, day, preferred time, guests and notes,
+    with the default duration. It only checks the blocked days, the opening hours and a slot with room; the entry is
+    marked converted. The reservation is born confirmed when the book confirms by itself (auto_confirm), otherwise
+    pending. It goes by its id, or by its guest's name or phone."""
     settings = lock_book()
     entry = find_entry(ctx, data.id, data.guest, data.day, lock=True)
     judge_conversion(ctx, settings, entry, overbook=data.overbook)
@@ -214,6 +223,7 @@ def convert_entry(ctx: OperationContext, data: WaitlistConvertIn) -> dict:
     },
 )
 def delete_entry(ctx: OperationContext, data: WaitlistRefIn) -> dict:
+    """Takes somebody off the waitlist, by the entry's id or by their name or phone."""
     entry = find_entry(ctx, data.id, data.guest, data.day, lock=True)
     entry.is_deleted, entry.deleted_at = True, timezone.now()
     _stamp(entry, ctx)

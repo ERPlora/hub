@@ -261,6 +261,9 @@ ORDER_ASKS = {
     },
 )
 def create_order(ctx: OperationContext, data: OrderIn) -> dict:
+    """Saves a new sales order of a customer, pending delivery: each line a product and its boxes, priced with the
+    price list of today, without VAT. A line without a discount takes the one of the Price lists rule for its boxes.
+    Without delivery_date it is delivered the next weekday. It issues no invoice: sales_order.order.deliver does."""
     order, _now = made_once(lambda: _saved_before(data), lambda: new_order(ctx, data, **attempt_of(data)))
     return load_order(ctx, order)
 
@@ -282,6 +285,9 @@ def create_order(ctx: OperationContext, data: OrderIn) -> dict:
     },
 )
 def update_order(ctx: OperationContext, data: OrderPatchIn) -> dict:
+    """Changes a sales order still pending delivery: its lines, its delivery day or its note. The lines sent replace
+    all the ones it has, so every line that stays is sent too (sales_order.order.get gives them), with a discount
+    only where it was typed (discount_typed). They are priced again as today."""
     order = find_order(data.id, data.number, lock=True)
     changed_order(ctx, order, data)
     return load_order(ctx, order)
@@ -307,6 +313,8 @@ def update_order(ctx: OperationContext, data: OrderPatchIn) -> dict:
     },
 )
 def cancel_order(ctx: OperationContext, data: OrderRefIn) -> dict:
+    """Cancels a sales order still pending delivery. It cannot be undone: it stays in the list as cancelled. An
+    invoiced one cannot be cancelled: its invoice is corrected in Invoicing."""
     order = find_order(data.id, data.number, lock=True)
     must_be_pending(order)
     order.status = SalesOrder.Status.CANCELLED

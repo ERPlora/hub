@@ -72,6 +72,9 @@ def _save_issuer(ctx: OperationContext, data: IssuerIn, **extra) -> Issuer:
     },
 )
 def update_issuer(ctx: OperationContext, data: IssuerIn) -> dict:
+    """Set the issuer of the invoices: the business's legal name, tax ID, address and whether it is registered for
+    intra-EU operations (ROI). A Spanish NIF or CIF is checked. Every document issued from now on carries it; the ones
+    issued keep theirs."""
     return issuer_row(_save_issuer(ctx, data, source=Issuer.Source.MANUAL))
 
 

@@ -31,4 +31,6 @@ from apps.kitchen.schemas.settings import SettingsOut
     },
 )
 def get_settings(ctx: OperationContext, params: NoIn) -> dict:
+    """Returns the kitchen display settings: the clock and its amber and red minutes, the sound, the pass on paper,
+    working from the screen and the default type."""
     return settings_out(current_settings())

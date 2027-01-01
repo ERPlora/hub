@@ -78,6 +78,7 @@ BLOCKED_SORTS = {
     },
 )
 def list_blocked(ctx: OperationContext, params: BlockedDateListIn) -> dict:
+    """Lists the days, or the hours of a day, when the book takes no reservations, with their reason, by date."""
     rows = BlockedDate.objects.filter(is_deleted=False)
     if params.date_from:
         rows = rows.filter(date__gte=params.date_from)
@@ -115,5 +116,8 @@ def list_blocked(ctx: OperationContext, params: BlockedDateListIn) -> dict:
     },
 )
 def get_blocked(ctx: OperationContext, params: BlockedDateRefIn) -> dict:
+    """One blocked date, a day or some hours of it when the book takes no reservations, with its reason. It goes by
+    its id, or by its day when it is blocked once; one known by its reason is found in
+    reservation.blocked_date.list."""
     block = find_block(params.id, params.date)
     return {**blocked_out(block), "label": blocked_label(block, ctx.language)}

@@ -14,6 +14,7 @@ import { useBaseI18n } from '../lib/i18n';
 import { roleName } from '../lib/people';
 import type { RolePermission } from '../operations/people';
 import '../settings.css';
+import { readFailed } from '../lib/live-read';
 
 const TONES: Record<RolePermission['state'], StatusPillTone> = { on: 'success', approval: 'warning', off: 'neutral' };
 
@@ -25,7 +26,7 @@ const roleId = computed(() => String(route.params.role ?? ''));
 const { data, status, error, refresh } = useLive('base.role.detail', computed(() => ({ role: roleId.value })));
 
 const role = computed(() => data.value);
-const failed = computed(() => status.value === 'error' && data.value === undefined);
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && data.value === undefined);
 const notFound = computed(() => failed.value && error.value?.code === 'base.role_not_found');
 const manages = computed(() => role.value?.origin === 'own' && session.can('base.manage_roles'));
 const adjustable = computed(() => manages.value && !role.value?.mine);

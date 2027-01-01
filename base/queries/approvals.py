@@ -79,7 +79,11 @@ def approval_action(operation: str, figures: dict | None = None, currency: str |
     ),
 )
 def approval_list(ctx: OperationContext, data: ApprovalListIn) -> dict:
-    """Employees › Approvals: a page of the record, read only, with the export's search and filters."""
+    """A page of the record of approvals, newest first by default. It holds the actions approved with a manager's PIN or
+    badge and those done by someone who needed no approval, in words, with who, how and whether they were done.
+
+    Read only. It searches and filters as base.approval.export does, which gives every action they keep as a CSV file.
+    """
     currency = _currency_of_figures(ctx)
     kept = _approvals_kept(data, currency)
     order = list_order(*APPROVAL_ORDER[data.sort], descending=data.dir == "desc")
@@ -171,8 +175,10 @@ def _approval_cell(text: str) -> str:
     ),
 )
 def approval_export(ctx: OperationContext, data: ApprovalExportIn) -> dict:
-    """Employees › Approvals › «Export CSV» (BASE-F85): every action the list's search and filters keep, not only the
-    page it shows, in words and in the person's language."""
+    """The record of approvals as a CSV file in the person's language: every action the search and filters keep, not
+    only one page, newest first.
+
+    Same search and filters as base.approval.list. It names people of the business."""
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\r\n")
     writer.writerow(
@@ -215,8 +221,10 @@ def approval_export(ctx: OperationContext, data: ApprovalExportIn) -> dict:
     },
 )
 def approval_approvers(ctx: OperationContext, data: ApproversIn) -> dict:
-    """«Who approves it?»: the people of the business with a PIN who may do the action themselves, by name;
-    nobody for an action no app names."""
+    """Who of the business can approve a refused action with their PIN: the people who hold its permission and have a
+    PIN. Each by name and initials, with their PIN's length.
+
+    Nobody for an action no app offers to approve."""
     found = approval_rules.approvable(data.operation)
     if found is None:
         return {"people": []}

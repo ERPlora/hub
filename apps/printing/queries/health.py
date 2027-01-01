@@ -37,6 +37,9 @@ from . import device_reads, waiting
     },
 )
 def device_health(ctx: OperationContext, params: CoverageIn) -> dict:
+    """Whether the station of a function (receipt, kitchen, bar or label) answers right now. ok: a device set up to
+    print it on receipt paper gave news in the last 90 seconds; no_signal: one is set up but quiet (the ERPlora app
+    is closed or the device is off); not_configured: none is set up."""
     usage = params.usage
     configured, _waiting = waiting.coverage([usage])[usage]
     if not configured:

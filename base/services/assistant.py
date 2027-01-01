@@ -37,7 +37,7 @@ LAST_ROUND = (
 OUT_OF_STEPS = f"Nothing was done. {LAST_ROUND}"
 
 
-def _assistant_screens(ctx: OperationContext, apps: dict) -> dict[str, str]:
+def linkable_screens(ctx: OperationContext, apps: dict) -> dict[str, str]:
     """The screens the assistant may link: the platform's, each of its tabs the person may open as its help names it
     (``platform_screens.SCREENS``) with the menu's «›», and the menus of the apps on (``apps``), by name. A tab of its
     own keeps a screen of the platform apart from an app's of the same name: Employees › Roles, not Staff › Roles."""
@@ -252,16 +252,13 @@ def _assistant_approved(ctx: OperationContext, op, arguments: str) -> OperationC
     ai={"description": "Not an assistant tool (the assistant's own turn: the person writes it in its panel)."},
 )
 def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
-    """A turn of the Hub's assistant made ready: the reads the model asked for run as the
-    person; a write shows its card and runs only with the person's yes (``decision``; «Cancel all» = ``stop``), and
-    only on what that card showed (hub#1208: the call it waits on goes back with its ``shown``); a tool this person
-    was not offered never runs. Then what goes to the gateway: the tools of what was asked, by relevance, then the ones
-    the open page offers (``assistant.page_tools``: the page does their calls, never the Hub), and the instructions (with
-    the person's role and the writes a manager must approve, hub#585; with the checklist, read again, in ``setup``), and
-    the manual of the app it is about to use in the conversation (``_assistant_manual``). The round that reaches
-    ``shared.MAX_ROUNDS`` offers no tool, so the model answers with what was done and what is left; a tool it asks for
-    anyway runs nothing (``_assistant_late``), and if it still asks for one after hearing so, the turn
-    goes no further (``stop``)."""
+    """One turn of the server's assistant: it runs the reads the model asked for and shows the card of a write that
+    needs a yes. Then it makes the next round ready for the model.
+
+    A write runs only with the person's yes, and only on what its card showed; a tool the person was not offered never
+    runs. The round goes out with the tools of what was asked, then the ones the open page offers, and the instructions
+    with the person's role and the writes a manager must approve. The last round allowed offers no tool, so the model
+    answers with what was done and what is left; a model that still asks for one stops the turn."""
     assistant.server_chat.require()
     if ctx.actor is None:
         raise Unauthorized(gettext("Sign in to talk to the assistant."))
@@ -413,12 +410,13 @@ def _assistant_instructions(
     everything it writes (``prompt.language_rule``)."""
     apps = assistant.tools.active_apps(ctx.scope)
     held = queries.roles.signed_in_role_held(ctx)
+    screens = linkable_screens(ctx, apps)
     text = assistant.prompt.instructions(
         language=ctx.language,
         currency=business.get("currency") or "EUR",
         decimals=business.get("currency_decimals", 2),
         business=business.get("name") or "",
-        screens=_assistant_screens(ctx, apps),
+        screens=screens,
         # The role of their invitation, unless one the business made rules over it (hub#585).
         role=held.invitation if held and held.own is None else "",
         approvable=_needs_approval(ctx, offered),
@@ -427,6 +425,8 @@ def _assistant_instructions(
         text += "\n" + assistant.prompt.own_role(held.own.name, held.invitation, ctx.language)
     if any(op.name == assistant.relevance.FIND_TOOLS for op in offered):
         text += "\n" + assistant.prompt.SEARCH_FIRST
+    if never := assistant.not_from_chat.said(ctx, screens):
+        text += "\n\n" + never
     text += "\n\n" + assistant.business_facts.block(ctx, business, apps, now=timezone.now())
     for block in said:
         text += "\n\n" + block
@@ -451,7 +451,8 @@ def _gateway_failure(code: str, message: str) -> OperationError:
     database=False,
 )
 def assistant_report(ctx: OperationContext, data: AssistantReportIn) -> dict:
-    """Send erplora.com's team an answer the person reports, with the question that led to it."""
+    """Sends erplora.com's team an assistant's answer the person reports, with the question that led to it and their
+    comment. The reason is incorrect, harmful, not following instructions or other."""
     try:
         return assistant.gateway.report(ctx.scope, **data.model_dump())
     except assistant.gateway.GatewayError:

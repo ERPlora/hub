@@ -35,6 +35,9 @@ from . import contact
     ),
 )
 def consent_state(ctx: OperationContext, data: ConsentStateIn) -> dict:
+    """Whether a customer agreed to be sent marketing (offers, news) by email, SMS, WhatsApp, phone or post, as it
+    stands now. One row per purpose and channel, granted or withdrawn; the last decision wins. It is read before
+    writing to anybody."""
     customer = find_customer(ctx, data.customer_id, data.customer)
     return {"customer_id": customer.id, "rows": consent_states(customer)}
 
@@ -55,6 +58,8 @@ def consent_state(ctx: OperationContext, data: ConsentStateIn) -> dict:
     ),
 )
 def consent_history(ctx: OperationContext, params: ConsentHistoryIn) -> dict:
+    """Every consent decision of a customer, newest first: what was decided, for which purpose and channel, where it
+    was said, after which words and who wrote it down."""
     customer = find_customer(ctx, params.customer_id, params.customer)
     facts = Consent.objects.filter(customer=customer)
     if params.search:

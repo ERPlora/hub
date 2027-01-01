@@ -7,10 +7,11 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import ValidationInfo, field_validator, model_validator
+from pydantic import ConfigDict, ValidationInfo, field_validator, model_validator
 
 from apps.reservation.models import MAX_GUESTS
-from apps.reservation.schemas.fields import A_SLOT, D_LABEL, In, Page, PageIn, Weekday
+from apps.reservation.schemas.fields import A_SLOT, D_LABEL, In, Page, PageIn
+from base.weekdays import Weekday
 
 SAY_WHICH_SLOT = _("Say which slot: its id, or its day of the week and start time.")
 SLOT_ENDS_BEFORE = _("A slot has to end after it starts.")
@@ -28,6 +29,8 @@ SlotSort = Literal[
 
 
 class TimeSlotListIn(PageIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"day_of_week": 4}]})
+
     day_of_week: Weekday | None = Field(
         None, description="Only the slots of this weekday (0 = Monday … 6 = Sunday)."
     )
@@ -37,9 +40,23 @@ class TimeSlotListIn(PageIn):
 
 
 class TimeSlotIn(In):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "day_of_week": 4,
+                    "start_time": "20:30",
+                    "end_time": "22:30",
+                    "max_reservations": 10,
+                    "max_covers": 40,
+                },
+            ],
+        }
+    )
+
     day_of_week: Weekday = Field(description="The weekday: 0 = Monday … 6 = Sunday.")
-    start_time: dt.time = Field(description="From, HH:MM.")
-    end_time: dt.time = Field(description="To, HH:MM (excluded), the same day.")
+    start_time: dt.time = Field(description="From, HH:MM on the business's clock.")
+    end_time: dt.time = Field(description="To, HH:MM on the business's clock (excluded), the same day.")
     max_reservations: int = Field(
         10, ge=1, le=MAX_GUESTS, description="How many reservations fit in it."
     )
@@ -60,6 +77,8 @@ class TimeSlotIn(In):
 
 
 class TimeSlotRefIn(In):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"day_of_week": 4, "start_time": "20:30"}]})
+
     id: UUID | None = Field(
         None,
         title=gettext_noop("Time slot"),
@@ -83,8 +102,8 @@ class TimeSlotRefIn(In):
 class TimeSlotOut(Schema):
     id: UUID = Field(description="The slot's id.")
     day_of_week: Weekday = Field(description="0 = Monday … 6 = Sunday.")
-    start_time: dt.time = Field(description="From.")
-    end_time: dt.time = Field(description="To (excluded).")
+    start_time: dt.time = Field(description="From, on the business's clock.")
+    end_time: dt.time = Field(description="To, on the business's clock (excluded).")
     max_reservations: int = Field(description="How many reservations fit.")
     max_covers: int | None = Field(
         description="How many guests fit; empty = not limited."

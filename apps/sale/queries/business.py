@@ -70,6 +70,7 @@ def authoriser(ctx: OperationContext) -> str:
     ),
 )
 def business_day(ctx: OperationContext, params: EmptyIn) -> dict:
+    """Today's date in the business's time zone: the business day sales are numbered and counted in."""
     return {"today": business_today()}
 
 

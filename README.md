@@ -11,6 +11,7 @@ uv run python manage.py runserver    # Django en a.localhost:8000 y Vite (`pnpm 
 uv run pytest -q                     # Postgres de compose.yaml (`docker compose up -d`)
 uv run python manage.py collect_operations   # catálogo de operaciones en `operations/` (la imagen lo lleva hecho)
 uv run pnpm gen:operation-types         # tipos de las operaciones para las pantallas, tras cambiar un esquema o una ruta (se commitean)
+uv run python manage.py export_operation_routes   # `frontend/generated/operations.json` desde el OpenAPI
 uv run lint-imports                  # cada app importa solo lo que requiere; contratos en pyproject.toml (la suite lo corre)
 uv run complexipy                    # complejidad cognitiva ≤ 15; lo de antes, congelado en complexipy-snapshot.json (la suite lo corre)
 ```
@@ -607,9 +608,10 @@ token que nadie emitió, 30 por dirección en 5 min (`base/api_keys.py`).
    que lee el frontend, y los tests de Python que elige `scripts/light_tests.py`: los guardarraíles, las apps tocadas, los
    módulos de prueba tocados, los que llevan el nombre de cada módulo tocado y, con la misma función que
    `scripts/checks.sh fast` (`swept`, en `scripts/checks.py`), los que recorren todas las apps y los que guardan una lista
-   cerrada o una regla común de lo que la rama cambia (`CONTRACTS`): el del mapa de rutas de `base/`
-   (`base/tests/test_api.py`) si cambia el mapa generado `frontend/generated/operations.json`, el de las migraciones que
-   aguanta el código de antes (`base/tests/test_migration_safety.py`) si trae o cambia una migración, el de las lecturas
+   cerrada o una regla común de lo que la rama cambia (`CONTRACTS`): el que exige que el mapa de rutas
+   `frontend/generated/operations.json` sea el que escribe `export_operation_routes` desde el OpenAPI
+   (`base/tests/test_export_operation_routes.py`) si cambia ese mapa o las operaciones de una app o de la plataforma,
+   el de las migraciones que aguanta el código de antes (`base/tests/test_migration_safety.py`) si trae o cambia una migración, el de las lecturas
    que hace la ficha de cada escritura del asistente (`base/tests/test_card_reads.py`) si cambia las operaciones de una
    app o de la plataforma (sus `services`, `queries` o `schemas`), y los de los textos de todos los catálogos
    (`base/tests/test_locale_*.py` y `base/tests/test_po.py`) si cambia un `.po`. Los que recorren todas las apps son los de

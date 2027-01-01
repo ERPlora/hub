@@ -14,45 +14,7 @@ from base.operation_description import description_of
 from base.operations_told import _purpose
 
 #: The apps with an operation that is not told whole. The list only shrinks: none ever comes in.
-PENDING = frozenset(
-    """
-    agent
-    appointment
-    attendance
-    base
-    cash_register
-    chat
-    combo
-    customer
-    demo
-    email_inbox
-    expense
-    flow
-    inventory
-    invoice
-    kitchen
-    modifier
-    online_booking
-    online_order
-    pricing
-    printing
-    redsys
-    reports
-    reservation
-    sale
-    sales_order
-    schedule
-    service
-    staff
-    table
-    task
-    tax
-    tip
-    verifactu
-    website
-    whatsapp_inbox
-    """.split()
-)
+PENDING: frozenset[str] = frozenset()
 
 NO_DESCRIPTION = "no description"
 LONG_PURPOSE = "its first sentence does not fit where an operation is chosen"

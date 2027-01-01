@@ -70,6 +70,8 @@ def _delete(ctx: OperationContext, appointment: Appointment) -> None:
     },
 )
 def delete_appointment(ctx: OperationContext, data: AppointmentRefIn) -> dict:
+    """Deletes an appointment from the agenda: it is archived, not destroyed. It must be pending, confirmed,
+    cancelled or no-show, and not charged. Cancelling keeps the record in sight and is usually what is wanted."""
     appointment = find_appointment(ctx, data.id, data.number, lock=True)
     _delete(ctx, appointment)
     return {"id": appointment.id}
@@ -99,6 +101,8 @@ def delete_appointment(ctx: OperationContext, data: AppointmentRefIn) -> dict:
     },
 )
 def bulk_delete(ctx: OperationContext, data: BulkDeleteIn) -> dict:
+    """Deletes several appointments at once, all or none, under the same rules as appointment.appointment.delete. To
+    free the time and keep the record, cancel them instead."""
     ids = list(dict.fromkeys(data.ids))
     lock_appointments(ids)
     deleted = []

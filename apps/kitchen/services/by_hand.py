@@ -73,6 +73,11 @@ def _station_fields(station: Station) -> dict:
     },
 )
 def create_ticket(ctx: OperationContext, data: TicketCreateIn) -> dict:
+    """Makes a kitchen ticket by hand, with no check behind it (a staff meal, a dish to remake), and sends each dish to
+    its station.
+
+    Its dishes are products of the catalogue, by id or by name, or free text; without a type it takes the settings'
+    default."""
     settings = begin(ctx)
     if (already := ticket_before(data)) is not None:
         return out(already)

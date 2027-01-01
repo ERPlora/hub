@@ -20,19 +20,12 @@ from .roles import approvable_of, signed_in_role_held
 # Not an assistant tool: the SPA's own session, read at start.
 @operation("base.session.me", kind="query", permission=None, input=SessionMeIn, output=SessionMeOut, ai=INTERNAL)
 def session_me(ctx: OperationContext, data: SessionMeIn) -> dict[str, Any]:
-    """The user, its permissions, and the menu and apps it may see on this scope, already translated.
+    """The session of whoever asks: the person, their permissions and role, and the apps and menu entries they may open
+    on this business, already translated.
 
-    The menu lists the entries of each module the person may open (``Nav.permission``), and only the modules with one;
-    ``apps`` lists every module the person holds a permission of, since other screens read from it whether a module
-    is on (the till sells the modifiers and menus a cashier never opens), and every module that is not on, by its id
-    alone, whatever the role: the shell's gate says it to anyone before it looks at their role. ``locked`` names, per
-    module, the entries the person may not open: the shell's gate answers them with «No access». Menu and apps list
-    modules only (``home.shown_modules.shown_modules``: the reference app only in development, the tests or a demo's
-    hub): a platform app such as ``base`` is always on and never shows. A module its business has no right to
-    (``base.entitlement``) or turned off (``base.activation``) is ``off`` and has no menu: the shell's gate tells why
-    its screens do not open. ``demo`` says when the demo ends, on a demo's hub only. No permission: an anonymous
-    visitor gets ``user: None`` and nothing else, which tells the SPA to send it to the login.
-    """
+    The menu lists only the apps in use with an entry the person may open; the apps list also names every app that is
+    not on, so a screen can tell why one does not open, and the locked paths name the entries the person may not open.
+    The demo's end comes only on a demo's hub. An anonymous visitor gets no user, which sends them to sign in."""
     # Labels are lazy translations; a live re-run happens outside the request that activated the
     # language, so it is set here.
     demo = _demo_hub(ctx)

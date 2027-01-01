@@ -5,7 +5,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import operation
+from live.operations import Hidden, operation
 from live.outbox import record_event
 
 from apps.flow import events, vault
@@ -38,6 +38,8 @@ SECRET_NOT_FOUND = _("There is no secret called “%(name)s”.")
     },
 )
 def set_secret(ctx: OperationContext, data: SecretSetIn) -> dict:
+    """Saves a secret (an API key, a token) by name for the automations' calls to other systems; saving a name again
+    replaces its value. Its value is never shown again, and a server without the key to keep secrets refuses it."""
     try:
         sealed = vault.seal(data.value.get_secret_value())
     except vault.Unavailable:
@@ -60,23 +62,11 @@ def set_secret(ctx: OperationContext, data: SecretSetIn) -> dict:
     permission=MANAGE,
     input=SecretRefIn,
     output=DeletedOut,
-    ai={
-        "asks": {
-            "en": (
-                "delete the secret called SHOP_TOKEN",
-                "remove the old API key secret",
-            ),
-            "es": (
-                "borra el secreto SHOP_TOKEN",
-                "elimina el secreto de la clave antigua",
-            ),
-        },
-        "description": "Delete a secret by its name: the automations whose calls use it will fail with "
-        "`flow.secret_not_found` until it is saved again.",
-        "risk": "high",
-    },
+    ai=Hidden(reason="secret", risk="high"),
 )
 def delete_secret(ctx: OperationContext, data: SecretRefIn) -> dict:
+    """Deletes a secret by its name. The automations whose calls use it fail with flow.secret_not_found until it is
+    saved again."""
     secret = Secret.objects.select_for_update().filter(name=data.name).first()
     if secret is None:
         with translation.override(ctx.language):

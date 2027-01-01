@@ -69,5 +69,10 @@ RECORD_NAMES = {
     ai=Hidden(reason="system"),
 )
 def get_record(ctx: OperationContext, data: RecordRefIn) -> dict:
+    """The name of one record of Sales or Appointments that a voucher or one of its sessions refers to, given by exactly
+    one id.
+
+    A sale is named by its number, a line of a sale or of an open check by what it charges, an appointment as
+    Appointments names it, and a refund or a voided sale by its sale. It answers 409 when that app is off."""
     field = next(name for name in RECORD_NAMES if getattr(data, name) is not None)
     return {"name": RECORD_NAMES[field](ctx, getattr(data, field))}

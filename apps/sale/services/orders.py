@@ -231,6 +231,11 @@ def _guard_covered(line: OrderLine) -> None:
     },
 )
 def open_order(ctx: OperationContext, data: OrderOpenIn) -> dict:
+    """Opens a check (an open ticket), empty or with lines: catalog products, services, menus and, with the
+    open-price permission, open-price lines.
+
+    Each line's price is frozen on it. An appointment has one open check at a time: opening it again answers that
+    check and adds nothing."""
     # An appointment has one open check at a time: a second «Charge» answers it as it is (``already``).
     if data.appointment_id is not None and (existing := open_check_of(data.appointment_id)):
         return {**order_detail(existing), "already": True}

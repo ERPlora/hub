@@ -157,11 +157,13 @@ def _issue_waiting_document(ctx: OperationContext, sale: Sale, *, strict: bool =
     },
 )
 def issue_documents(ctx: OperationContext, data: SaleRefIn) -> dict:
-    """«Issue now» (the relay gives up after its last attempt): every document of the sale that waits, in
-    order — its own, then its void's or its refunds' rectifying invoices, which need it —, each by its
-    operation of Invoicing with the caller's session. Invoicing gives each one it issues to the sale or the
-    refund (``sale.sale.record_invoice``, in this transaction, INVOICE-F06): only an answer with no document
-    (nothing left to declare) is written here. Any refusal reaches the caller and nothing is kept."""
+    """Issues now the fiscal documents of a sale (by its id or number) that wait because Invoicing could not issue
+    them at the charge, the void or a refund.
+
+    In order: its ticket or invoice, then the rectifying invoices of its void or its refunds, each with the caller's
+    session. A refusal says why and keeps nothing; with nothing waiting, nothing happens."""
+    # Invoicing hands each document it issues to the sale or the refund (sale.sale.record_invoice, in this
+    # transaction): only an answer with no document (nothing left to declare) is written here.
     sale = visible_sale(ctx, data.sale_id, data.sale, lock=True)
     _issue_waiting_document(ctx, sale, strict=True)
     if sale.void_invoice_status == FiscalStatus.PENDING:

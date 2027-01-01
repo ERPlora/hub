@@ -40,6 +40,8 @@ NO_WORK = _("The agent has no work in this app.")
     },
 )
 def assign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
+    """Assigns the business's agent to an app it has work in, WhatsApp or Automations, so it works there on its own.
+    The app must be turned on; one with no work for the agent is refused, and one already assigned stays as it is."""
     config = _with_work(ctx, data.app)
     if config.label not in active_apps(ctx.scope):
         raise AppInactive(turned_off(config.label, ctx.language))
@@ -67,6 +69,8 @@ def assign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
     },
 )
 def unassign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
+    """Takes the business's agent off an app it has work in, WhatsApp or Automations: from then on it does nothing
+    there. What it already did stays; one with no work for the agent is refused."""
     config = _with_work(ctx, data.app)
     if is_assigned(config.label):
         _choose(config.label, assigned=False)
@@ -92,6 +96,8 @@ def unassign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
     },
 )
 def update_settings(ctx: OperationContext, data: SettingsUpdateIn) -> dict:
+    """Chooses how much the business's agent thinks each reply, everywhere it works: normal or deep. A deep reply
+    counts as two of the replies the business has a month."""
     row = locked_single_row(Settings)
     if row.level != data.level:
         row.level, row.updated_by = data.level, str(ctx.actor or "")

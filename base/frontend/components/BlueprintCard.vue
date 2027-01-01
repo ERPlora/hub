@@ -21,6 +21,7 @@ import { useBaseI18n } from '../lib/i18n';
 import type { ImportRow, Template } from '../operations/blueprints';
 import BlueprintCardPending from './BlueprintCardPending.vue';
 import '../home.css';
+import { readFailed } from '../lib/live-read';
 
 /** «Not now» on this device, kept across reloads. */
 const DISMISSED_KEY = 'hub-blueprint-card-dismissed';
@@ -44,7 +45,7 @@ const busy = ref<Template | null>(null);
 const outcome = ref<Outcome | null>(null);
 
 const offered = computed(() => cardTemplates(list?.data.value?.templates ?? []));
-const failed = computed(() => list?.data.value === undefined && list?.status.value === 'error');
+const failed = computed(() => !!list && readFailed(list.status.value, list.error.value, list.data.value !== undefined));
 const empty = computed(() => Boolean(list?.data.value?.empty) && offered.value.length > 0);
 // Its own load makes the business non-empty: the card stays to say how it went.
 const shown = computed(

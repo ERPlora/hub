@@ -176,6 +176,12 @@ def filter_tasks(tasks: QuerySet[Task], params: TaskListIn) -> QuerySet[Task]:  
     },
 )
 def list_tasks(ctx: OperationContext, params: TaskListIn) -> dict:
+    """Lists the team's tasks a page at a time, with their status, priority, due date, assignee and project; an employee
+    gets only their own.
+
+    An employee's own are the ones assigned to them or created by them. Filters by text, status, priority, open or
+    overdue, project, assignee or nobody, tag, parent and due, completed or created days, and sorts by any column. For
+    the caller's own open to-do list, ``task.task.mine``."""
     caller = Caller(ctx)
     tasks = filter_tasks(annotated(caller.visible(Task.objects.all()), caller), params)
     ordered = tasks.order_by(*list_order_for(params.sort, columns=TASK_ORDER, nulls_last=True))
@@ -205,6 +211,11 @@ def list_tasks(ctx: OperationContext, params: TaskListIn) -> dict:
     },
 )
 def my_tasks(ctx: OperationContext, params: TaskMineIn) -> dict:
+    """Lists the caller's own open tasks (assigned to their staff record), the soonest due first and the undated ones
+    last.
+
+    Unlike ``task.task.list`` it leaves out closed tasks and the ones the caller only created; ``due_within_days`` keeps
+    only the ones due within that many days of the business's today."""
     caller = Caller(ctx)
     if caller.member is None:
         tasks = Task.objects.none()
@@ -241,6 +252,11 @@ def my_tasks(ctx: OperationContext, params: TaskMineIn) -> dict:
     },
 )
 def task_detail(ctx: OperationContext, data: TaskRefIn) -> dict:
+    """Returns one task the caller sees, named by its id, its number (TSK-20270104-0003) or its title, with its project,
+    parent, assignee and counts.
+
+    A title matches exactly before partly, and an open task before a closed one; when several fit, it answers 409
+    ``task.ambiguous_task`` naming them."""
     caller = Caller(ctx)
     rows = annotated(Task.objects.all(), caller)
     return task_row(resolve_task(caller, data.id, data.task, rows=rows), caller)
@@ -268,6 +284,8 @@ def task_detail(ctx: OperationContext, data: TaskRefIn) -> dict:
     },
 )
 def list_subtasks(ctx: OperationContext, params: SubtaskListIn) -> dict:
+    """Lists the subtasks of one task (named by its id, number or title) that the caller sees, in the order they were
+    added."""
     caller = Caller(ctx)
     parent = resolve_task(caller, params.id, params.task)
     tasks = annotated(caller.visible(Task.objects.filter(parent=parent)), caller).order_by("created_at", "id")

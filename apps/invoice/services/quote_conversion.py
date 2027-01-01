@@ -176,6 +176,10 @@ def give_back(ctx: OperationContext, rectified: Invoice, quotes: list[Quote]) ->
     },
 )
 def convert_quote(ctx: OperationContext, data: QuoteConvertIn) -> dict:
+    """Issue a manual invoice of an accepted or partially invoiced quote, by its id or number, with what is left to
+    invoice of it. It takes the quote's customer, contact person, notes and free blocks. Give lines to invoice only
+    part: the quote stays partially_invoiced while something is left, else invoiced. Send only what the invoice needs
+    and the quote lacks, as invoice.invoice.create takes it."""
     quote = find_quote(data.quote_id, data.number, lock=True)
     if issued_before(data) is not None:
         return quote_detail(ctx, quote)

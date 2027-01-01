@@ -50,6 +50,10 @@ def listed_people() -> QuerySet:
     },
 )
 def list_people(ctx: OperationContext, params: PersonListIn) -> dict:
+    """Lists the people whose working days can be listed, with their staff record's status: every one not terminated,
+    and the terminated ones that still have days.
+
+    Searched by a piece of the name, in alphabetical order; only for whoever sees the team."""
     people = listed_people().order_by("first_name", "last_name", "id")
     if params.search:
         people = people.filter(contains_text(params.search, "name"))
@@ -83,6 +87,10 @@ def list_people(ctx: OperationContext, params: PersonListIn) -> dict:
     },
 )
 def person_detail(ctx: OperationContext, params: PersonRefIn) -> dict:
+    """One person of the time clock by their staff record's id: their name and the status of that record.
+
+    Whoever clocks reads only their own; whoever sees the team, clocks others or corrects days reads anyone's. Unlike
+    attendance.person.list, it needs no permission to see the team."""
     people = listed_people().filter(pk=params.id)
     if not _reads_any(ctx, READS_ANY_PERSON):
         only_theirs()

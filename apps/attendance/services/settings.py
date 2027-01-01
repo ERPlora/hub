@@ -43,6 +43,11 @@ REQUIRED_SETTINGS = ("require_location", "geofence_radius_m", "auto_close_after_
     },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
+    """Changes the time clock settings, only the fields sent: the location rule for personal devices, the radius, the
+    workplace and the review hours.
+
+    A `null` leaves the location rule, the radius and the review hours as they are; a coordinate sent empty clears the
+    workplace, whose two coordinates go together. Answers the settings as they are saved."""
     row, created = AttendanceSettings.objects.get_or_create(slot=1)
     row = AttendanceSettings.objects.select_for_update().get(pk=row.pk)
     changed = created

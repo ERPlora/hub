@@ -20,4 +20,4 @@ from . import relevance as relevance, tools as tools, checks as checks, prompt a
 from . import gateway as gateway, business_facts as business_facts, failure_reason as failure_reason, arguments as arguments
 from . import edits as edits, handed_files as handed_files, apps_not_on as apps_not_on
 from . import not_theirs as not_theirs, page_tools as page_tools, app_manual as app_manual, screen_words as screen_words
-from . import server_chat as server_chat
+from . import server_chat as server_chat, not_from_chat as not_from_chat

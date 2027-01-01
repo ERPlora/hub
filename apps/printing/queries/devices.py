@@ -54,6 +54,8 @@ _ACTIVE_BY_NAME = Prefetch("printers", queryset=Printer.objects.filter(is_active
     },
 )
 def list_devices(ctx: OperationContext, params: DeviceListIn) -> dict:
+    """Lists the devices set up to print, by name, with the printers each one reaches, who set it up and when it last
+    gave news. Retired devices are left out, and a device's own id is never shown."""
     devices = active_devices()
     total = devices.count()
     page = devices.prefetch_related(_BY_NAME).order_by(Lower("name"), "id")[params.offset : params.offset + params.limit]
@@ -85,6 +87,8 @@ def list_devices(ctx: OperationContext, params: DeviceListIn) -> dict:
     },
 )
 def get_device_detail(ctx: OperationContext, params: DeviceRefIn) -> dict:
+    """One device set up to print, by its registration id: its name, the printers it reaches, who set it up and when it
+    last gave news. The registration id is the one printing.device.list gives; a retired device is not found."""
     return device_row(find_device(params.device_id), this_device_key(ctx))
 
 
@@ -132,8 +136,10 @@ def get_device(ctx: OperationContext, params: DeviceGetIn) -> dict:
     },
 )
 def device_coverage(ctx: OperationContext, params: CoverageIn) -> dict:
-    """The Home's «Set up your printer» (``configured`` of the receipts) and the bell's «Nothing is printing» (``count``):
-    a device off and a printer that does not answer leave the same paper unprinted, and ring the same row."""
+    """Whether a function (receipt, kitchen, bar or label) has a device set up to print it, and how many jobs are stuck.
+    A job is stuck once it has waited a minute or more with no device on, or only through printers that do not answer;
+    body says why when only the printer is silent. The set-up device counts whether it is on now or not;
+    printing.device.health gives instead whether the station answers right now."""
     usage = params.usage
     configured, _unattended = coverage([usage])[usage]
     stuck = stalled_by_cause([usage])[usage]

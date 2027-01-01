@@ -155,6 +155,8 @@ TEMPLATE_ORDER = {
     },
 )
 def list_templates(ctx: OperationContext, params: TemplateListIn) -> dict:
+    """Lists the business's WhatsApp message templates with their state at Meta, their text and how many variables
+    they take, by part of their name. Only the APPROVED ones can be sent."""
     rows = listed_templates(ctx.scope).select_related("header_sample")
     if params.search:
         rows = rows.filter(contains_text(params.search.strip(), "name"))
@@ -180,6 +182,7 @@ def list_templates(ctx: OperationContext, params: TemplateListIn) -> dict:
     ai=INTERNAL,
 )
 def template_detail(ctx: OperationContext, data: TemplateRefIn) -> dict:
+    """One WhatsApp template by its id, with its text, header, footer, buttons, variables and what Meta said of it."""
     row = listed_templates(ctx.scope).select_related("header_sample").filter(pk=data.id).first()
     if row is None:
         raise NotFound(str(TEMPLATE_GONE), code="whatsapp_inbox.template_not_found")

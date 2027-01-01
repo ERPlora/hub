@@ -147,6 +147,9 @@ def find_job(job_id: uuid.UUID | None, reference: str | None, *, lock: bool = Fa
     },
 )
 def list_jobs(ctx: OperationContext, params: JobListIn) -> dict:
+    """Lists the print queue, newest first by default: each job's document and number, function, printer, state,
+    attempts, last error and who retried or cancelled it. Filter by state, function or printer, and search by the
+    document's number (T-000123)."""
     jobs = PrintJob.objects.select_related("printer")
     if params.search:
         jobs = jobs.filter(contains_text(params.search, "reference"))
@@ -195,6 +198,8 @@ def job_label(job: PrintJob) -> str:
     },
 )
 def get_job(ctx: OperationContext, params: JobRefIn) -> dict:
+    """One print job, named by its id or by its document's number (T-000123: its newest job), titled as the queue titles
+    it. It comes with its state, printer, attempts, last error and who retried or cancelled it."""
     with translation.override(ctx.language):
         return job_row(find_job(params.job_id, params.reference))
 

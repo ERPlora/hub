@@ -83,6 +83,8 @@ APPOINTMENT_CHECK_OPEN = _(
     ),
 )
 def fire(ctx: OperationContext, data: OrderFireIn) -> dict:
+    """Sends the pending lines of an open check to the kitchen as a new round; sending twice sends nothing twice. The
+    label is what the kitchen reads as the check's name."""
     order = _still_open(data.order_id)
     pending = list(
         order.lines.live()
@@ -178,6 +180,8 @@ def fire(ctx: OperationContext, data: OrderFireIn) -> dict:
     ),
 )
 def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
+    """Splits an open check in two: the lines named move whole (amount, VAT and kitchen round) to a new check, or
+    none for a blank one; both add up to the original."""
     # Her card before the check, the order a charge and a write of Customers take them in.
     lock_customers(filter(None, [linked_customer_id(data.order_id)]))
     order = _open_order(data.order_id)
@@ -241,6 +245,8 @@ def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
     ),
 )
 def merge(ctx: OperationContext, data: OrderMergeIn) -> dict:
+    """Joins two open checks: every unpaid line of the first moves to the second (what was sent to the kitchen keeps
+    its round) and the first ends voided."""
     if data.from_order_id == data.to_order_id:
         raise Conflict(str(ORDER_CHANGED), code="sale.order_changed")
     # Both rows locked in id order, as the Hub admin's «Delete selected» locks them: never in a circle.
@@ -401,6 +407,7 @@ def _void_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     ),
 )
 def set_label(ctx: OperationContext, data: OrderSetLabelIn) -> dict:
+    """Sets the title of an open check (Table 4, Ana — terrace): how it is recognised among the open checks."""
     order = _still_open(data.order_id)
     order.label = data.label
     order.save(update_fields=["label", "updated_at"])
@@ -435,6 +442,8 @@ def set_label(ctx: OperationContext, data: OrderSetLabelIn) -> dict:
     ),
 )
 def set_staff(ctx: OperationContext, data: OrderSetStaffIn) -> dict:
+    """Sets who serves an open check (a member of Staff), or empty for whoever holds the session. The lines added
+    from then on, its kitchen ticket and its sale are theirs."""
     order = _still_open(data.order_id)
     order.staff_name = member_name(ctx, data.staff_id)
     order.staff_id = data.staff_id
@@ -468,6 +477,7 @@ def set_staff(ctx: OperationContext, data: OrderSetStaffIn) -> dict:
     ),
 )
 def set_appointment(ctx: OperationContext, data: OrderSetAppointmentIn) -> dict:
+    """Links an open check to the appointment it charges, or unlinks it: charging the check then tells the diary."""
     order = _still_open(data.order_id)
     # What it already charged was of the appointment it had then.
     order.lines.filter(sale__isnull=False, appointment_id=None).update(appointment_id=order.appointment_id)

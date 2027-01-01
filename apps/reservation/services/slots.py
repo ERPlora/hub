@@ -44,6 +44,8 @@ SLOT_OVERLAPS = _("That slot overlaps another one of the same day (%(start)s–%
     },
 )
 def create_slot(ctx: OperationContext, data: TimeSlotIn) -> dict:
+    """Creates a slot the book takes reservations in: a weekday, from and to, how many reservations fit and,
+    optionally, how many guests. Slots of a day never overlap."""
     lock_book()
     clash = (
         TimeSlot.objects.filter(
@@ -95,6 +97,8 @@ def create_slot(ctx: OperationContext, data: TimeSlotIn) -> dict:
     },
 )
 def delete_slot(ctx: OperationContext, data: TimeSlotRefIn) -> dict:
+    """Removes a slot of the book, by its id or by its weekday and start: no more reservations are taken in it, and
+    the ones it had stay."""
     slot = find_slot(data.id, data.day_of_week, data.start_time, lock=True)
     slot.is_deleted, slot.deleted_at = True, timezone.now()
     _stamp(slot, ctx)

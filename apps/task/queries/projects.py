@@ -81,6 +81,10 @@ def load_project(project_id: UUID, caller: Caller) -> dict:
     },
 )
 def list_projects(ctx: OperationContext, params: ProjectListIn) -> dict:
+    """Lists the task projects with their code, colour, owner, whether they are active and how many of their tasks (and
+    open ones) the caller sees.
+
+    Filters by text, code, name, colour, active or owner, and sorts by any column."""
     projects = annotated_projects(Project.objects.all(), Caller(ctx))
     if params.search:
         projects = projects.filter(contains_text(params.search, "code", "name"))
@@ -120,5 +124,7 @@ def list_projects(ctx: OperationContext, params: ProjectListIn) -> dict:
     },
 )
 def project_detail(ctx: OperationContext, data: ProjectRefIn) -> dict:
+    """Returns one task project, named by its id, its code or its name, with its owner and how many of its tasks (and
+    open ones) the caller sees."""
     rows = annotated_projects(Project.objects.all(), Caller(ctx))
     return project_row(resolve_project(data.id, data.project, rows=rows))

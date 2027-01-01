@@ -29,18 +29,26 @@ class NoIn(In):
 
 class SettingsIn(In):
     merchant_code: MerchantCode | None = Field(
-        None, description="The merchant code (FUC) the business's bank gave it, up to 9 characters."
+        None,
+        description="The merchant code (FUC) the business's bank gave it, up to 9 characters.",
+        examples=["999008881"],
     )
     terminal: Terminal | None = Field(
-        None, title=gettext_noop("Terminal"), description="The terminal number the bank gave with the merchant code, up to 3 characters."
+        None,
+        title=gettext_noop("Terminal"),
+        description="The terminal number the bank gave with the merchant code, up to 3 characters.",
+        examples=["001"],
     )
     environment: EnvironmentCode | None = Field(
-        None, description="`test`: Redsys's test environment; `live`: the real one, only on the production Hub."
+        None,
+        description="`test`: Redsys's test environment; `live`: the real one, only on the production Hub.",
+        examples=["test"],
     )
     table_payments: bool | None = Field(
         None,
         description="Customers see their check on their table's page and pay it by card; it needs the merchant code, "
         "the terminal and the key saved.",
+        examples=[True],
     )
 
 
@@ -49,6 +57,8 @@ class KeyIn(In):
         max_length=KEY_MAX_LENGTH,
         title=gettext_noop("Secret key"),
         description="The signing key shown in Redsys's portal, typed by the person on the screen; it is never shown again.",
+        # Redsys's published key of its test merchant 999008881: it signs nothing real.
+        examples=["sq7HjrUOBfKmC576ILgskD5srU870gJ7"],
     )
 
     @field_validator("key")
@@ -61,14 +71,27 @@ class KeyIn(In):
 
 
 class SettingsOut(Schema):
-    merchant_code: str = Field(description="The merchant code (FUC); empty until it is saved.")
-    terminal: str = Field(description="The terminal number; empty until it is saved.")
-    key_saved: bool = Field(description="Whether a secret key this Hub can sign with is saved. The key itself is never given.")
-    environment: EnvironmentCode = Field(description="`test` or `live`, the one the next payments use.")
-    live_allowed: bool = Field(description="Whether the live environment can be chosen on this Hub: on production only.")
-    test_payments_charge: bool = Field(
-        description="Whether a payment with the test environment charges the check on this Hub: never on production."
+    merchant_code: str = Field(description="The merchant code (FUC); empty until it is saved.", examples=["999008881"])
+    terminal: str = Field(description="The terminal number; empty until it is saved.", examples=["001"])
+    key_saved: bool = Field(
+        description="Whether a secret key this Hub can sign with is saved. The key itself is never given.",
+        examples=[True],
     )
-    table_payments: bool = Field(description="Customers pay their check by card from their table's page.")
-    ready: bool = Field(description="Whether the merchant code, the terminal and the key are all there to charge with.")
-    key_storage_available: bool = Field(description="Whether this server can keep secret keys.")
+    environment: EnvironmentCode = Field(
+        description="`test` or `live`, the one the next payments use.", examples=["test"]
+    )
+    live_allowed: bool = Field(
+        description="Whether the live environment can be chosen on this Hub: on production only.", examples=[True]
+    )
+    test_payments_charge: bool = Field(
+        description="Whether a payment with the test environment charges the check on this Hub: never on production.",
+        examples=[False],
+    )
+    table_payments: bool = Field(
+        description="Customers pay their check by card from their table's page.", examples=[True]
+    )
+    ready: bool = Field(
+        description="Whether the merchant code, the terminal and the key are all there to charge with.",
+        examples=[True],
+    )
+    key_storage_available: bool = Field(description="Whether this server can keep secret keys.", examples=[True])

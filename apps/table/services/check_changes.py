@@ -74,6 +74,8 @@ SESSION_STILL_OPEN = _("That check is still open: close it before deleting it.")
     },
 )
 def set_guests(ctx: OperationContext, data: SessionGuestsIn) -> dict:
+    """Corrects how many guests sit at a table's open check, e.g. when one more joins the party. The check goes by its
+    id or by its table's number; at a table with two checks, by its id."""
     session = _open_session(data)
     session.guests_count = data.guests_count
     _stamp(session, ctx)
@@ -113,6 +115,8 @@ def set_guests(ctx: OperationContext, data: SessionGuestsIn) -> dict:
     },
 )
 def park_session(ctx: OperationContext, data: SessionRefIn) -> dict:
+    """Parks a table's open check: the table frees and the check stays open in Sales with its guests, waiter and opening
+    time. table.session.restore seats it again later."""
     session = _open_session(data)
     table_id = session.table_id
     untitle(ctx, session)
@@ -158,6 +162,9 @@ def park_session(ctx: OperationContext, data: SessionRefIn) -> dict:
     },
 )
 def restore_session(ctx: OperationContext, data: SessionRestoreIn) -> dict:
+    """Seats a parked check at a free or reserved table again, with its guests, waiter and opening time; its check of
+    Sales takes the table's title. The parked check goes by its id (table.session.list with status parked); at a table
+    its reservations show as Reserved, reservation_id says whose party it is and walk_in that it has none."""
     # A parked check whose check of Sales already ended is closed, not parked any more.
     session = _settled(find_session(data.id, None, lock=True))
     if session.status != S.PARKED:
@@ -195,6 +202,9 @@ def restore_session(ctx: OperationContext, data: SessionRestoreIn) -> dict:
     },
 )
 def link_order(ctx: OperationContext, data: SessionLinkOrderIn) -> dict:
+    """Links an open check of Sales, opened apart at the till or the bar, to a table's open check that has none yet; the
+    check of Sales takes the table's title. A party at a free table with a check of the till is seated with
+    table.session.open and its order_id instead."""
     session = _open_session(data)
     if session.order_id == data.order_id:
         return session_out(session)
@@ -234,6 +244,8 @@ def link_order(ctx: OperationContext, data: SessionLinkOrderIn) -> dict:
     },
 )
 def delete_session(ctx: OperationContext, data: ByIdIn) -> dict:
+    """Deletes a finished table check from the history, by its id; an open or parked check is refused. It is kept as
+    deleted, with its trail through the tables."""
     session = _settled(find_session(data.id, None, lock=True))
     if session.status in (S.OPEN, S.PARKED):
         raise Conflict(str(SESSION_STILL_OPEN), code="table.session_still_open")

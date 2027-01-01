@@ -166,6 +166,8 @@ def find_tax_category(reference: str, field: str = "tax_category_key") -> TaxCat
     ),
 )
 def list_departments(ctx: OperationContext, params: DepartmentListIn) -> dict:
+    """Lists the sections of the till's open-price sheet in the order they are shown, with the tax category each one
+    charges at and its rate today."""
     with translation.override(ctx.language):
         departments = Department.objects.filter(is_deleted=False).select_related(
             "tax_category"
@@ -227,6 +229,7 @@ def quick_note_row(note: QuickNote) -> dict:
     ),
 )
 def list_quick_notes(ctx: OperationContext, params: QuickNoteListIn) -> dict:
+    """Lists the quick notes the till's line-note sheet offers, in the order they are shown."""
     notes = QuickNote.objects.filter(is_deleted=False)
     if params.search:
         notes = notes.filter(contains_text(params.search.strip(), "text"))

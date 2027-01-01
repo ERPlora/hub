@@ -111,8 +111,11 @@ def _pin_pad_line(name: str, label, value) -> dict:
     },
 )
 def access_settings_update(ctx: OperationContext, data: AccessSettingsUpdateIn) -> dict:
-    """The «PIN pad» card: only the fields sent change. The PINs of the other length keep working
-    until their owners change them; the sessions already open keep their end."""
+    """Changes how the business asks who is at the till: when the PIN pad asks, after how many idle minutes it asks
+    again, and the length of new PINs.
+
+    Only the fields sent change. PINs of the other length keep working until their owners change them, and the sessions
+    already open keep the end they had."""
     changes = data.dict(exclude_none=True)
     if not changes:
         raise InvalidPayload(gettext("Nothing to change."), code="base.nothing_to_change")
@@ -154,7 +157,8 @@ def _profile(user) -> Profile:
     ),
 )
 def profile_update(ctx: OperationContext, data: ProfileUpdateIn) -> dict:
-    """«Save my data»: how the person appears in this hub. The contact email gives and takes no access."""
+    """Changes how the person who asks appears in this business: first name, last name and contact email. The contact
+    email gives and takes no access."""
     user = queries.profile.signed_in(ctx)
     email = data.contact_email.strip()
     if email:
@@ -205,8 +209,10 @@ def _preferences_summary(ctx: OperationContext, arguments: dict, fields: list[di
     },
 )
 def preferences_set(ctx: OperationContext, data: PreferencesIn) -> dict:
-    """«Preferences»: what is sent is saved as chosen and applied at once; empty = the business's. They follow the
-    person on any device of the hub (the language from their next entry on another one)."""
+    """Changes the language, theme or colours of the person who asks, applied at once and on any device of the business;
+    an empty value returns to the business's.
+
+    Only the fields sent change. A new language reaches another device at their next entry."""
     user = queries.profile.signed_in(ctx)
     profile = _profile(user)
     changes = data.model_dump(exclude_none=True)
@@ -238,8 +244,8 @@ _AVATAR_FORMATS = {"image/jpeg": ("JPEG", "jpg"), "image/png": ("PNG", "png"), "
     },
 )
 def avatar_set(ctx: OperationContext, data: AvatarIn) -> dict:
-    """«Change photo»: a JPG, PNG or WebP of 2 MB at most, kept in the hub's files under ``avatars/`` by
-    its content's hash (served to the people of this hub only, ``base.media``)."""
+    """Sets the photo of the person who asks from a JPG, PNG or WebP image of 2 MB at most, shown only to the people of
+    this business."""
     user = queries.profile.signed_in(ctx)
     refused = gettext("The photo could not be saved. Use a JPG, PNG or WebP of up to 2 MB.")
     try:
@@ -288,7 +294,7 @@ def _is_image(raw: bytes, pillow_format: str) -> bool:
     ),
 )
 def avatar_remove(ctx: OperationContext, data: AvatarRemoveIn) -> dict:
-    """«Remove»: the profile forgets its photo (the file, named by its content, may be someone else's)."""
+    """Removes the photo of the person who asks from their profile."""
     user = queries.profile.signed_in(ctx)
     profile = _profile(user)
     profile.avatar = ""

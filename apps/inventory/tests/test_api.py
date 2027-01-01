@@ -14,7 +14,6 @@ from apps.flow.tests.test_api import get, post
 from apps.inventory.api import router
 from apps.inventory.tests.test_product_image import IMAGE_ROUTES
 from apps.tax.models import TaxCategory
-from base.tests.routes import spa_routes
 from config.api import api
 
 from .conftest import A, B, HUB_DB
@@ -109,10 +108,6 @@ def test_recovering_a_product_no_longer_held_has_no_route():
 
 def test_the_api_keeps_parity():
     assert ensure_api_parity(api) == []
-
-
-def test_the_spas_route_map_names_every_inventory_route():
-    assert spa_routes("inventory.") == ROUTES
 
 
 # Authentication and permissions

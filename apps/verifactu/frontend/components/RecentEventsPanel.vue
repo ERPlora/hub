@@ -9,6 +9,7 @@ import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 /** As many as the Home's other timeline (Sales' «Recent activity»). */
 const SHOWN = 8;
@@ -16,9 +17,9 @@ const SHOWN = 8;
 const t = useT();
 const locale = useLocale();
 const zone = useBusinessZone();
-const { data, status } = useLive('verifactu.stats.events_recent', { limit: SHOWN });
+const { data, status, error } = useLive('verifactu.stats.events_recent', { limit: SHOWN });
 
-const failed = computed(() => status.value === 'error');
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined));
 const loading = computed(() => !failed.value && data.value === undefined);
 const entries = computed(() =>
   (data.value?.rows ?? []).map((event) => ({

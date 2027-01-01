@@ -18,6 +18,7 @@ import { computed } from 'vue';
 
 import { useT } from '../composables/useT';
 import type { ConfigOut } from '../../../../frontend/generated/operation-types/inventory';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 interface Fields {
   allow_sell_without_stock: boolean;
@@ -59,7 +60,7 @@ function toForm(now: ConfigOut): Fields {
       {{ $t('inventory.settings.loading') }}
     </p>
     <InlineFeedback
-      v-if="status === 'error' && !form"
+      v-if="readFailed(status, error, config !== undefined) && !form"
       tone="danger"
       data-testid="inventory-settings-load-error"
       :heading="error?.code === 'app_inactive' ? $t('inventory.live.appInactive') : $t('inventory.settings.loadError')"

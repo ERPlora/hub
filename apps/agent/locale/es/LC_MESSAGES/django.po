@@ -11,8 +11,8 @@ msgstr ""
 msgid "Agent"
 msgstr "Agente"
 
-msgid "It works for your business when nobody is there: it answers, books and does what you automated."
-msgstr "Trabaja para tu negocio cuando no hay nadie: contesta, reserva y hace lo que automatizaste."
+msgid "It works on its own, apart from the assistant, in the apps you assign it to, such as WhatsApp and Automations."
+msgstr "Trabaja solo, aparte del asistente, en las apps que le asignas, como WhatsApp y Automatizaciones."
 
 msgid "The agent works for your business when nobody is at the till. You choose the apps it works in: in WhatsApp it answers your customers and books their appointments and tables, and in Automations it does the steps that need to think. What it does is recorded in its name. It never charges, refunds, voids sales or invoices nor sends anything to the tax agency."
 msgstr "El agente trabaja para tu negocio cuando no hay nadie en la caja. Tú eliges las apps en las que trabaja: en WhatsApp contesta a tus clientes y reserva sus citas y sus mesas, y en Automatizaciones hace los pasos en los que hay que pensar. Lo que hace queda apuntado a su nombre. Nunca cobra, devuelve, anula ventas ni facturas ni envía nada a Hacienda."
@@ -89,20 +89,20 @@ msgstr "Autoriza a ERPlora ante Hacienda: lo firma y lo presenta su titular."
 msgid "Keys and permissions"
 msgstr "Claves y permisos"
 
-msgid "Create or renew an API key"
-msgstr "Crear o renovar una clave de API"
+msgid "Create, renew or revoke an API key"
+msgstr "Crear, renovar o revocar una clave de API"
 
 msgid "A key lets another system into your business: a person decides who gets it."
 msgstr "Una clave deja entrar a otro sistema en tu negocio: una persona decide a quién se la da."
 
-msgid "Set a PIN"
-msgstr "Poner un PIN"
+msgid "Set or remove a PIN"
+msgstr "Poner o quitar un PIN"
 
 msgid "A PIN is personal: each person chooses their own."
 msgstr "El PIN es personal: cada uno elige el suyo."
 
-msgid "Give a person a badge"
-msgstr "Dar una placa a una persona"
+msgid "Give or take away a badge"
+msgstr "Dar o quitar una placa"
 
 msgid "A badge lets whoever carries it in at the shared tills: a person hands it over."
 msgstr "Con una placa entra en las cajas compartidas quien la lleva: la entrega una persona."
@@ -125,8 +125,8 @@ msgstr "Aprobar lo que espera el sí de alguien"
 msgid "A permission is asked so that a person decides: the agent cannot answer for them."
 msgstr "Un permiso se pide para que decida una persona: el agente no puede contestar por ella."
 
-msgid "Save secrets, payment keys or certificates"
-msgstr "Guardar secretos, claves de pago o certificados"
+msgid "Save, change or delete secrets, payment keys or certificates"
+msgstr "Guardar, cambiar o borrar secretos, claves de pago o certificados"
 
 msgid "They are typed or uploaded by whoever keeps them, and never go through the agent."
 msgstr "Los escribe o los sube quien los guarda, y nunca pasan por el agente."
@@ -136,6 +136,12 @@ msgstr "Conectar o cambiar una cuenta de correo"
 
 msgid "Whoever controls the mailbox reads the business's mail: a person connects it."
 msgstr "Quien controla el buzón lee el correo del negocio: lo conecta una persona."
+
+msgid "Connect or disconnect the WhatsApp number"
+msgstr "Conectar o desconectar el número de WhatsApp"
+
+msgid "Whoever controls the number writes to your customers: a person connects it."
+msgstr "Quien controla el número escribe a tus clientes: lo conecta una persona."
 
 msgid "Decide where the agent works"
 msgstr "Decidir dónde trabaja el agente"

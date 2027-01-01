@@ -39,7 +39,12 @@ from apps.inventory.services.writes import _actor
     },
 )
 def update_config(ctx: OperationContext, data: ConfigPatchIn) -> dict:
-    """One row per business; changing the threshold does not touch the products that exist."""
+    """Changes the inventory settings: selling without stock, the default low-stock threshold and whether stock is
+    tracked; only the fields sent change.
+
+    A product's own stock-control choice wins over the setting, and a new threshold does not touch the products that
+    exist.
+    """
     settings = _locked_settings(ctx)
     sent = data.model_dump(exclude_unset=True, exclude_none=True)
     changes = {field: value for field, value in sent.items() if getattr(settings, field) != value}

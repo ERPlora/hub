@@ -47,6 +47,10 @@ export interface DatumWords {
   input_of: string | null;
 }
 
+/** The numbers of an answer that say another thing, by their path through its objects and lists (`rows.price`): an amount
+ *  in the minor unit of its currency, or a day of the week, from Monday 0 or (ISO 8601) from Monday 1. */
+export type AnswerMarks = Record<string, 'money' | 'weekday' | 'iso_weekday'>;
+
 /** `base.OperationRefusal`. */
 export interface OperationRefusal {
   /** `refused` when the person may not do it, `error` otherwise. */
@@ -73,7 +77,7 @@ declare module '@erplora/ui/sdk' {
     /** The same words in the two languages of the manuals, English and Spanish. */
     'base.operation.find': { input: { english: string; spanish: string }; output: OperationsFound };
     /** `money`, the business's currency, which the card's amounts are said in unless a datum names another. */
-    'base.operation.words': { input: { operation: string }; output: { risk: 'normal' | 'high'; fields: Record<string, DatumWords>; money: Money } };
+    'base.operation.words': { input: { operation: string }; output: { risk: 'normal' | 'high'; fields: Record<string, DatumWords>; answer: AnswerMarks; money: Money } };
     /** The name of the record a datum of `operation` names (`datum`, by its path), as the person reads it; `beside`, the
      *  data of its own object as JSON. */
     'base.operation.name': { input: { operation: string; datum: string; value: string; beside?: string }; output: { name: string | null } };

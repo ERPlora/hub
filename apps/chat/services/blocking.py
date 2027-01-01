@@ -33,6 +33,11 @@ from apps.chat.schemas.conversations import ConversationOut
     },
 )
 def block(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """Blocks a chat conversation's customer by their email: neither they nor whoever gives that email can write on the
+    chat page until it is unblocked.
+
+    The conversation is named by its id or by the customer's name or email. It and its messages stay, and the team still
+    reads and answers it; chat.conversation.unblock undoes it."""
     row = find_conversation(ctx, data, lock=True)
     email = row.email.strip()
     # Another conversation of the same email may block it at the same moment: the email is kept once.
@@ -64,6 +69,10 @@ def block(ctx: OperationContext, data: ConversationRefIn) -> dict:
     },
 )
 def unblock(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """Unblocks the email of a chat conversation's customer, named by the conversation's id or by their name or email,
+    so that they can write on the chat page again.
+
+    It undoes chat.conversation.block; an email that is not blocked stays as it is."""
     row = find_conversation(ctx, data, lock=True)
     removed, _by_model = blocks_of(row.email).delete()
     if removed:

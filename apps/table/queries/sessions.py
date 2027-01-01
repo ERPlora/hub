@@ -199,6 +199,9 @@ def session_out(session: TableSession) -> dict:
     },
 )
 def list_sessions(ctx: OperationContext, params: SessionListIn) -> dict:
+    """Lists the table checks of the room, newest first, with their table, zone, waiter, guests, times and what their
+    check of Sales charged. Filters by status (open, closed, transferred, merged, parked), zone, table, waiter and the
+    business day they opened."""
     rows = sessions_now()
     for text in (params.search, params.table_number):
         if text and text.strip():
@@ -250,6 +253,9 @@ def list_sessions(ctx: OperationContext, params: SessionListIn) -> dict:
     },
 )
 def get_session(ctx: OperationContext, params: SessionRefIn) -> dict:
+    """Returns one table check by its id, or the open check of a table by the table's number (and zone, when the number
+    repeats). It carries its check of Sales, guests, waiter, customer, times and what it charged; a table with two open
+    checks is refused by number and needs the check's id."""
     return session_rows(
         [find_session(params.id, params.table, params.zone, rows=sessions_now())]
     )[0]
@@ -277,6 +283,8 @@ def get_session(ctx: OperationContext, params: SessionRefIn) -> dict:
     },
 )
 def sessions_by_order(ctx: OperationContext, params: ByOrderIn) -> dict:
+    """Finds the table checks that hold a check of Sales, newest first: the table a sale was served at. The list is
+    empty when no table check holds it."""
     rows = (
         sessions_now()
         .filter(order_id=params.order_id)
@@ -327,6 +335,8 @@ def sessions_by_orders(ctx: OperationContext, params: ByOrdersIn) -> dict:
     },
 )
 def get_line(ctx: OperationContext, params: LineRefIn) -> dict:
+    """Returns one line of the check of Sales of a table check, by the line's id: its name, quantity and unit, as
+    splitting the check lists it."""
     held = TableSession.objects.filter(is_deleted=False, order_id__isnull=False).values("order_id")
     line = OrderLine.objects.live().filter(pk=params.id, order_id__in=held).first()
     if line is None:

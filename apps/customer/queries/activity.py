@@ -29,6 +29,8 @@ from base.text_search import contains_text
     ),
 )
 def list_activity(ctx: OperationContext, params: ActivityListIn) -> dict:
+    """Lists a customer's activity history, newest first: notes, purchases, voids, consent decisions, merges and
+    other apps' entries."""
     customer = find_customer(ctx, params.customer_id, params.customer)
     entries = Activity.objects.filter(customer=customer)
     if params.search:

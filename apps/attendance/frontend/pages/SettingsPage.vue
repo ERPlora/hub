@@ -20,6 +20,7 @@ import { useLocale, useT } from '../composables/useT';
 import { GeoError, type GeoErrorCode, getPosition } from '../lib/geo';
 import type { SettingsOut } from '../../../../frontend/generated/operation-types/attendance';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('attendance');
 
@@ -146,7 +147,7 @@ async function useMyLocation(): Promise<void> {
     />
     <template v-if="!blocked">
       <InlineFeedback
-        v-if="status === 'error' && !form"
+        v-if="readFailed(status, error, data !== undefined) && !form"
         tone="danger"
         data-testid="attendance-settings-load-error"
         :heading="$t('attendance.settings.loadError')"

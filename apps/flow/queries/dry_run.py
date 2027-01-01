@@ -93,6 +93,8 @@ def sample_of(ctx: OperationContext, name: str) -> dict[str, Any]:
     },
 )
 def event_sample(ctx: OperationContext, data: SampleIn) -> dict:
+    """The last time an event really happened in this business, with what it brought, its amounts as they are read and
+    what each datum is. found is false when it has not happened here yet."""
     return sample_of(ctx, data.event)
 
 
@@ -259,6 +261,9 @@ def _tried_document(document_json: str) -> TestDocumentIn:
     },
 )
 def try_flow(ctx: OperationContext, data: TestIn) -> dict:
+    """Tries an automation, saved or not, without effects: walks its steps against the last time its event happened
+    here and reports what each step would do. Nothing runs; it shows what would come out empty, what an action would
+    refuse, where a condition would stop it and what is not allowed yet."""
     grants = resolve_flow(data.id, None).grants if data.id is not None else []
     tried = _tried_document(data.document)
     trigger = tried.trigger

@@ -80,6 +80,8 @@ def list_entities(ctx: OperationContext, data: CustomFieldEntitiesIn) -> dict:
     ),
 )
 def list_fields(ctx: OperationContext, params: CustomFieldListIn) -> dict:
+    """Lists the fields the business added to its records, with their type, options and whether they are required.
+    Filtered by record, name, type, required or active, in pages of up to 100."""
     fields = _fields(ctx)
     if params.search:
         fields = fields.filter(contains_text(params.search, "name"))
@@ -109,6 +111,8 @@ def list_fields(ctx: OperationContext, params: CustomFieldListIn) -> dict:
     ),
 )
 def field_detail(ctx: OperationContext, data: CustomFieldRefIn) -> CustomField:
+    """One field of the business's own, by its id or name: the records it is on, its type, its options, its place and
+    whether it is required or active."""
     return find_field(ctx, data)
 
 

@@ -150,6 +150,8 @@ def find_quote(quote_id, number: str | None, *, lock: bool = False) -> Quote:
     },
 )
 def list_quotes(ctx: OperationContext, params: QuoteListIn) -> dict:
+    """List the quotes, newest first: number, customer, date, validity, total and status. Search by number or customer's
+    name and filter by status, customer card and dates; the pending filter brings the expired ones too."""
     quotes = Quote.objects.select_related("customer__merged_into")
     if params.search:
         quotes = quotes.filter(contains_text(params.search.strip(), "number", "customer_name"))
@@ -186,4 +188,6 @@ def list_quotes(ctx: OperationContext, params: QuoteListIn) -> dict:
     },
 )
 def get_quote(ctx: OperationContext, params: QuoteRefIn) -> dict:
+    """Read one quote by its number or id: customer, date, validity, lines with their amounts, base, tax, total and
+    notes. It also gives its status (and whether it expired) and who made it."""
     return quote_detail(ctx, find_quote(params.quote_id, params.number))

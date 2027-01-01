@@ -318,6 +318,9 @@ class Night:
             say("whatsapp-graph.ts failed: the SaaS starts without Meta's proxy and the e2e's start stops the run before"
                 " its first spec, naming what is missing")
         proxy = assignments(graph.stdout) if graph.returncode == 0 else {}
+        # What the assistant reads the operations from, which the image brings written.
+        if not ok(["uv", "run", "python", "manage.py", "collect_operations"], self.hub_wt, {**self.hub_env}):
+            return False
         if not (self.start_fake_mail()
                 and self.start_server(self.saas_wt, f"{self.folder}/saas.log", {**self.saas_env, **proxy})
                 and self.start_server(self.hub_wt, f"{self.folder}/hub.log", {**self.hub_env, **self.mail_env})):

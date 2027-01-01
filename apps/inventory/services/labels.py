@@ -48,8 +48,13 @@ SKU_NOT_BARCODE = _(
     },
 )
 def print_label(ctx: OperationContext, data: ProductRefIn) -> dict:
-    """INVENTORY-F25: Printing's queue takes the label (PRINTING-F12); a person who cannot reach it gets
-    ``inventory.label_queue_unavailable`` and nothing queued, so the screen prints from the browser."""
+    """Prints one barcode label of a product, named by its id, SKU or name, on the printer of the «Label» function: its
+    name, its SKU as the barcode and its price.
+
+    The label goes to the print queue, and waits_for_device says whether it waits there for a device to print it. A SKU
+    with characters a barcode cannot carry is refused, and whoever cannot reach the print queue gets
+    inventory.label_queue_unavailable with nothing queued.
+    """
     product = find_product(data.id, data.product)
     currency = platform.business_currency(ctx.scope)
     # Code 128, the code the label printer draws, carries the printable ASCII only.

@@ -15,7 +15,7 @@ class BoardIn(In):
 
 
 class StationChipOut(Schema):
-    id: UUID | None = Field(description="The station; none = «No station».")
+    id: UUID | None = Field(description="The station's id; none = «No station».")
     name: str = Field(description="Its name.")
     color: str = Field(description="Its colour (#RRGGBB); empty with no station.")
 
@@ -43,10 +43,10 @@ class AllDayIn(In):
 
 
 class AllDayRowOut(Schema):
-    product_id: UUID | None = Field(description="Inventory's product, if it is one.")
+    product_id: UUID | None = Field(description="The id of its product in Inventory, if it is one.")
     name: str = Field(description="The dish.")
     unit: str = Field(description="Its unit.")
-    station_id: UUID | None = Field(description="Its station; none = «No station».")
+    station_id: UUID | None = Field(description="Its station's id; none = «No station».")
     station_name: str = Field(description="The station's name.")
     quantity: Decimal = Field(description="How many are left to cook.")
 

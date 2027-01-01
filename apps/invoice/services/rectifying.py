@@ -132,6 +132,9 @@ def _rectify(  # noqa: PLR0913
     },
 )
 def rectify(ctx: OperationContext, data: RectifyIn) -> dict:
+    """Rectify an invoice, by its id or number, with a mandatory reason, and cancel the original. A rectifying invoice
+    dated today in this year's RECT series negates what is left of it: type R1 by default (R2–R4 to choose; a ticket is
+    always R5). Money is given back in Sales, not here; invoice.invoice.rectification_preview shows it before."""
     original = find_invoice(ctx, data.invoice_id, data.number, lock=True)
     left_over = rectifiable(original, _today(), data.issue_date)
     quotes = lock_quotes_of(original)
@@ -225,6 +228,9 @@ def _returned_by_key(refund) -> dict[fiscal.FiscalKey, tuple[int, str]] | None:
     },
 )
 def rectify_from_refund(ctx: OperationContext, data: FromRefundIn) -> dict:
+    """Issue the rectifying invoice of a refund of the Sales app, by the refund's id: what it gave back, prorated over
+    what is left of the sale's invoice. The refund that closes the sale takes exactly what is left and cancels the
+    invoice; it runs by itself after every refund, and asking again issues nothing."""
     refund = _refund_source(ctx, data.refund_id)
     existing = Invoice.objects.filter(source_refund_id=refund.id).first()
     if existing is not None:
@@ -276,6 +282,9 @@ def rectify_from_refund(ctx: OperationContext, data: FromRefundIn) -> dict:
     },
 )
 def rectify_from_void(ctx: OperationContext, data: FromVoidIn) -> dict:
+    """Issue the rectifying invoice of a voided sale, by the sale's id: what is left of its ticket, negated whole. It is
+    an R5, or an R1 if a full invoice replaced the ticket, with the void's reason; it runs by itself after every void,
+    and asking again issues nothing."""
     sale = _ask_sales(ctx, SALE_INVOICE_SOURCE, {"sale_id": data.sale_id})
     if sale.status != VOIDED:
         raise Conflict(Interpolated(SALE_NOT_VOIDED, number=sale.number), code="invoice.sale_not_voided")

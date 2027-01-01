@@ -80,6 +80,10 @@ TIME_OFF_DETAILS = Owned(
     },
 )
 def list_time_off(ctx: OperationContext, params: TimeOffListIn) -> dict:  # noqa: C901
+    """Lists the staff's time-off requests, without their reason, filtered by person, status, type or dates. Sorted
+    and in pages of up to 100; the latest start first by default.
+
+    Who is away today is staff.time_off.today; the signed-in user's own requests, staff.time_off.mine."""
     time_off = live_time_off()
     if params.search:
         time_off = time_off.filter(contains_text(params.search, "member_name"))
@@ -133,7 +137,9 @@ def list_time_off(ctx: OperationContext, params: TimeOffListIn) -> dict:  # noqa
     },
 )
 def time_off_detail(ctx: OperationContext, data: ByIdIn) -> TimeOff:
-    """Someone else's, to whoever reads only their own, is the same 404 as one that does not exist."""
+    """Returns one time-off request by its id, with its reason, notes and who approved it.
+
+    Whoever may see only their own time off gets not found for someone else's, as for one that does not exist."""
     time_off = load_time_off(data.id)
     if time_off is None or not TIME_OFF_DETAILS.visible(ctx).filter(pk=time_off.pk).exists():
         raise NotFound(str(TIME_OFF_NOT_FOUND))
@@ -235,7 +241,8 @@ def _days_of(time_off: TimeOff, language: str) -> str:
     },
 )
 def away_today(ctx: OperationContext, params: TodayIn) -> dict:
-    """Approved time off covering today: whole days first, then by name (STAFF-F20)."""
+    """Lists the approved time off covering today in the business's calendar, that is who is away today: whole days
+    first, then by name."""
     time_off = _away_on(business_today()).order_by(
         "-is_full_day", "member__first_name", "member__last_name", "start_time", "id"
     )
@@ -266,7 +273,8 @@ def away_today(ctx: OperationContext, params: TodayIn) -> dict:
     },
 )
 def my_time_off(ctx: OperationContext, params: MyTimeOffIn) -> dict:
-    """The caller's own time off; empty without a linked record (STAFF-F08)."""
+    """Lists the signed-in user's own time-off requests, the latest start first, with the reason, notes and approver
+    of each; empty when the user has no staff record."""
     member = own_member(ctx)
     if member is None:
         return {"rows": [], "total": 0, "limit": params.limit, "offset": params.offset}

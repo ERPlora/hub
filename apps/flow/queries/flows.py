@@ -178,6 +178,9 @@ _FLOW_SORTS = {"name": (Lower("name"),)}
     },
 )
 def list_flows(ctx: OperationContext, data: FlowListIn) -> dict:
+    """Lists the automations of this business, the last changed first, each with what starts it, whether it is on, the
+    permissions it still lacks and its last run. Filters by words of its name, of its event or of its actions, by on
+    or paused and by how it starts."""
     flows = live_flows()
     if data.enabled is not None:
         flows = flows.filter(enabled=data.enabled)
@@ -219,6 +222,8 @@ def list_flows(ctx: OperationContext, data: FlowListIn) -> dict:
     },
 )
 def flow_detail(ctx: OperationContext, data: FlowRefIn) -> dict:
+    """One automation by its id or its name: its trigger, its steps, the permissions it needs and the ones it lacks,
+    and its last run. flow.flow.list finds several at once."""
     return flow_row(resolve_flow(data.id, data.flow, rows=with_last_run(live_flows())))
 
 
@@ -245,6 +250,8 @@ def flow_detail(ctx: OperationContext, data: FlowRefIn) -> dict:
     },
 )
 def flow_status(ctx: OperationContext, data: StatusIn) -> dict:
+    """Counts the automations that start with one event and may run one action, how many of those are on, and how many
+    listen to the event with no permission yet. Three numbers and no names: flow.flow.list names them."""
     listening = live_flows().filter(
         trigger_kind=Flow.Trigger.EVENT, trigger_event=data.event
     )

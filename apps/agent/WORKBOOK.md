@@ -12,8 +12,8 @@ que hace queda apuntado a su nombre.
 
 ### En detalle
 
-- **No es el asistente.** El asistente ayuda a la persona que tiene la app abierta; el agente trabaja solo. Cada uno
-  tiene su propio cupo en el plan y ninguno gasta el del otro.
+- **No es el asistente.** El asistente ayuda a la persona que tiene la app abierta; el agente trabaja solo, y así
+  lo dice su resumen en Apps. Cada uno tiene su propio cupo en el plan y ninguno gasta el del otro.
 - **Hay un agente por negocio.** Con un plan que lo incluye, trabaja desde el primer día en todas las apps que le dan
   trabajo: solo se quita de una o se vuelve a poner. Donde trabaja puede hacerlo todo menos lo que la plataforma le
   prohíbe.
@@ -246,8 +246,10 @@ Implicados: AGENT-F03, AGENT-F06
   app y los de datos) y, además, las lecturas de las apps que la suya requiere: un pedido lee el cliente, sus productos y su
   IVA.
 - **Lo prohibido se escribe a mano** en `prohibited.py`, por el nombre de la operación, sin mirar el riesgo que declara.
-  Una prueba falla si un nombre deja de existir, y otras si aparece una operación nueva sobre datos de salud o que cambia
-  facturas y no está en la lista. Al añadir una operación que cobra, factura o toca secretos, se añade ahí.
+  Lo que crea, cambia, enseña o borra un secreto lo lee de la lista de la plataforma, `base/secret_operations.py`, la
+  misma que aparta esas operaciones del chat del asistente. Una prueba falla si un nombre deja de existir, y otras si
+  aparece una operación nueva sobre datos de salud, que cambia facturas o que toca un secreto y no está en la lista. Al
+  añadir una operación que cobra o factura, se añade ahí; una que toca un secreto, en `base/secret_operations.py`.
 - **La asignación es lo normal**: `Assignment` guarda lo que eligió el negocio para una app, y sin fila el agente está
   asignado (`is_assigned`). Una app nueva con `agent_work` le da trabajo desde el despliegue.
 - **La firma** es `base.actors.AGENT`: ni una persona ni «la plataforma». Los historiales la dicen en el idioma de quien

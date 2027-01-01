@@ -86,6 +86,8 @@ def _handed(ctx: OperationContext, document, email: InvoiceEmail | None) -> dict
     },
 )
 def email_copy(ctx: OperationContext, params: EmailCopyIn) -> dict:
+    """Write the PDF file one email of an invoice carried, exactly as its customer got it, for the person to keep, even
+    if the invoice's look changed since. invoice.invoice.pdf writes the invoice as it prints today."""
     invoice = find_invoice(ctx, params.invoice_id, params.number)
     return _handed(ctx, invoice, invoice.emails.filter(pk=params.email_id).first())
 
@@ -115,5 +117,7 @@ def email_copy(ctx: OperationContext, params: EmailCopyIn) -> dict:
     },
 )
 def quote_email_copy(ctx: OperationContext, params: QuoteEmailCopyIn) -> dict:
+    """Write the PDF file one email of a quote carried, exactly as its customer got it, for the person to keep, even if
+    the quote changed since. invoice.quote.pdf writes the quote as it prints today."""
     quote = find_quote(params.quote_id, params.number)
     return _handed(ctx, quote, quote.emails.filter(pk=params.email_id).first())

@@ -10,7 +10,10 @@ from base.schemas.qr_cards import MAX_CARDS
 
 
 class TableQrCardsIn(Schema):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={"examples": [{"table_ids": ["0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c01"]}]},
+    )
 
     table_ids: list[UUID] | None = Field(
         None,

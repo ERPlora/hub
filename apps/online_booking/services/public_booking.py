@@ -231,6 +231,13 @@ def _answer(ctx: OperationContext, own: Settings, appointment: Appointment, toke
     },
 )
 def public_book(ctx: OperationContext, data: PublicBookIn) -> dict:
+    """Books an appointment from the public booking page as the customer: services, a professional or anybody free, one
+    of the free times, her name and her mobile.
+
+    It answers the appointment number, its status (confirmed, or pending when the business confirms by hand) and her
+    personal link token, shown only once. The same attempt_key again answers the same booking; too many bookings from
+    one device or for the business in an hour answer 429.
+    """
     # First: the hub's public bookings wait for each other here (the limits and a new mobile's card).
     own = page_settings(lock=True)
     if (already := _booked_before(data)) is not None:

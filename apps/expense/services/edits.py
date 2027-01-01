@@ -44,6 +44,9 @@ WRITTEN = (*TEXTS, *AMOUNTS, *NULLABLE, *REQUIRED)
     },
 )
 def update(ctx: OperationContext, data: ExpensePatchIn) -> dict:
+    """Changes a received invoice or receipt by its id, only in the data sent; a date or a rate sent empty is cleared. With
+    a VAT breakdown (per rate, its base, rate and VAT in cents) the total is worked out from it. One still being read is
+    refused, and a confirmed one keeps its place in the register."""
     expense = find_expense(data.id, lock=True)
     refuse_while_reading(ctx, expense)
     if not write(expense, data.model_dump(exclude_unset=True, exclude={"id"})):
@@ -77,6 +80,8 @@ def update(ctx: OperationContext, data: ExpensePatchIn) -> dict:
     },
 )
 def mark_paid(ctx: OperationContext, data: ExpenseRefIn) -> dict:
+    """Marks a received invoice or receipt as paid, by its id: it no longer counts as owed to the supplier. One already
+    paid stays as it is, and one still being read is refused."""
     expense = find_expense(data.id, lock=True)
     refuse_while_reading(ctx, expense)
     if not expense.paid:

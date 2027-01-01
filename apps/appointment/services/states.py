@@ -93,6 +93,7 @@ def _transition(  # noqa: PLR0913
     },
 )
 def confirm(ctx: OperationContext, data: AppointmentRefIn) -> dict:
+    """Confirms a pending appointment, such as a booking the customer made herself that waits for review."""
     return _transition(
         ctx,
         data,
@@ -129,6 +130,7 @@ def confirm(ctx: OperationContext, data: AppointmentRefIn) -> dict:
     },
 )
 def start(ctx: OperationContext, data: AppointmentRefIn) -> dict:
+    """Starts a pending or confirmed appointment: the customer arrived and the service begins."""
     return _transition(
         ctx,
         data,
@@ -166,6 +168,8 @@ def start(ctx: OperationContext, data: AppointmentRefIn) -> dict:
     },
 )
 def complete(ctx: OperationContext, data: AppointmentRefIn) -> dict:
+    """Marks an appointment in progress (or confirmed) as completed: the service is done. It charges nothing;
+    charging an appointment also completes it."""
     return _transition(
         ctx,
         data,
@@ -204,6 +208,8 @@ def complete(ctx: OperationContext, data: AppointmentRefIn) -> dict:
     },
 )
 def mark_no_show(ctx: OperationContext, data: AppointmentRefIn) -> dict:
+    """Records that the customer did not show up, once the appointment's time has passed. It must be pending or
+    confirmed, and not charged."""
     appointment = find_appointment(ctx, data.id, data.number)
     _refuse_with_open_check(appointment)
     if (
@@ -271,6 +277,10 @@ def _refuse_outside_the_policy(appointment) -> None:
     },
 )
 def cancel(ctx: OperationContext, data: CancelIn) -> dict:
+    """Cancels an appointment and frees its time; the record stays, with an optional reason in its history. A
+    pending, confirmed or no-show one can be cancelled, never a charged one. When the customer herself cancels,
+    on_behalf_of_customer goes true with the customer: it must be hers and the business's cancellation policy
+    applies."""
     appointment = find_appointment(ctx, data.id, data.number, lock=True)
     by_customer = _acting_for_customer(ctx, appointment, data)
     if (

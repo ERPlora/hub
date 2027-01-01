@@ -37,6 +37,8 @@ def _changed(ctx: OperationContext, charge: BankCharge) -> dict:
     },
 )
 def mark_not_needed(ctx: OperationContext, data: ChargeRefIn) -> dict:
+    """Marks a bank debit, by its id, as needing no invoice: a bank fee, a tax, a payroll or a transfer. If it was tied to
+    an expense it lets go of it, and an expense only the debit had marked as paid is to pay again."""
     charge = find_charge(data.id, lock=True)
     matching.unpay(ctx, charge)
     charge.no_invoice_needed, charge.expense, charge.matched_by_hand = True, None, False
@@ -58,6 +60,8 @@ def mark_not_needed(ctx: OperationContext, data: ChargeRefIn) -> dict:
     },
 )
 def mark_needed(ctx: OperationContext, data: ChargeRefIn) -> dict:
+    """Takes back that a bank debit, by its id, needs no invoice: it is matched with the expenses again and, with none that
+    fits, its invoice is missing."""
     charge = find_charge(data.id, lock=True)
     charge.no_invoice_needed = False
     return _changed(ctx, charge)
@@ -78,6 +82,9 @@ def mark_needed(ctx: OperationContext, data: ChargeRefIn) -> dict:
     },
 )
 def unmatch(ctx: OperationContext, data: ChargeRefIn) -> dict:
+    """Lets go of the expense tied to a bank debit, by the debit's id, because it is not its own: that expense is never
+    offered for the debit again. The expense stays, to pay again if only the debit had marked it as paid, and the debit
+    is matched with the other expenses."""
     charge = find_charge(data.id, lock=True)
     if charge.expense_id is not None:
         BankChargeRejection.objects.get_or_create(charge=charge, expense_id=charge.expense_id)
@@ -101,6 +108,8 @@ def unmatch(ctx: OperationContext, data: ChargeRefIn) -> dict:
     },
 )
 def upload_invoice(ctx: OperationContext, data: ChargeUploadIn) -> dict:
+    """Adds the invoice of a bank debit from its PDF or its photo, by the debit's id: it becomes an expense, already paid
+    and tied to that debit, read to be reviewed. The same file again ties the expense it already is."""
     charge = find_charge(data.id, lock=True)
     expense, existing = uploads.receive(ctx, data)
     return {"charge": _tie(ctx, charge, expense), "existing": existing}
@@ -121,6 +130,8 @@ def upload_invoice(ctx: OperationContext, data: ChargeUploadIn) -> dict:
     },
 )
 def link(ctx: OperationContext, data: ChargeLinkIn) -> dict:
+    """Ties a bank debit to an expense already kept, by both ids, when they were not paired on their own; the expense
+    counts as paid. expense.charge.candidates lists the expenses that fit, and one tied to another debit is refused."""
     charge = find_charge(data.id, lock=True)
     return _tie(ctx, charge, find_expense(data.expense_id, lock=True))
 

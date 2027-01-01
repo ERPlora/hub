@@ -169,9 +169,9 @@ def _announce_created(ctx: OperationContext, service: Service) -> None:
 def create_service(ctx: OperationContext, data: ServiceCreateIn) -> dict:
     """Create a service of the catalog at its price. What it does not say takes the settings (service.settings.get): its
     duration, buffer after, online booking and tax category. Every service needs a tax category: when neither the
-    request nor the settings (default_tax_category_key) give one, it is refused. Then, before offering it, give it
-    the tax category the business's other services share (tax_category_key of service.service.list), or ask which
-    one when they have none or differ."""
+    request nor the settings (default_tax_category_key) give one, it is refused, so it is settled first: the one the
+    business's other services share (tax_category_key of service.service.list) or, when they have none or differ,
+    the one the business chooses."""
     already = created_before(data)
     if already is not None:
         return load_detail(ctx, already.id)
@@ -212,6 +212,10 @@ def create_service(ctx: OperationContext, data: ServiceCreateIn) -> dict:
     },
 )
 def bulk_create_services(ctx: OperationContext, data: ServiceBulkIn) -> dict:
+    """Creates up to 500 services at once, all of them or none: a line that cannot be created says why under its own
+    field, and then nothing is created.
+
+    Each line takes the same data and the same defaults from the settings as creating one service."""
     settings = current_settings()
     built, named, problems = [], [], {}
     for index, line in enumerate(data.services):
@@ -257,6 +261,10 @@ def bulk_create_services(ctx: OperationContext, data: ServiceBulkIn) -> dict:
     },
 )
 def update_service(ctx: OperationContext, data: ServicePatchIn) -> dict:
+    """Changes a service, named by its id or its name: only the fields sent change, and null empties its category or its
+    minimum and maximum prices.
+
+    Its tax category can be changed, never emptied. Archiving and restoring are their own operations."""
     service_id = find_service(data.id, data.service).pk
     hold_sent(Service, data.field_values)
     sent = data.model_fields_set
@@ -314,6 +322,10 @@ def update_service(ctx: OperationContext, data: ServicePatchIn) -> dict:
     },
 )
 def archive_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
+    """Archives a service: it is no longer offered nor bookable, while its history, the appointments already booked and
+    the vouchers that include it are kept.
+
+    Archiving an archived service changes nothing; service.service.restore brings it back."""
     service = find_service(data.id, data.service, lock=True)
     if service.is_active:
         _apply(service, {"is_active": False, "archived_at": timezone.now()}, ctx)
@@ -344,6 +356,10 @@ def archive_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
     },
 )
 def restore_service(ctx: OperationContext, data: ArchivedServiceRefIn) -> dict:
+    """Restores an archived service, named by its id or by its name among the archived ones: it is offered and bookable
+    again.
+
+    Restoring a service that is not archived changes nothing."""
     service = find_service(data.id, data.service, lock=True, archived=True)
     if not service.is_active:
         _apply(service, {"is_active": True, "archived_at": None}, ctx)

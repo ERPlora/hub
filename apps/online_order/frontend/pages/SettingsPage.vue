@@ -16,6 +16,7 @@ import PickupShare from '../components/PickupShare.vue';
 import type { SettingsOut } from '../../../../frontend/generated/operation-types/online_order';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import '../../../../base/frontend/settings.css';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('online_order');
 
@@ -43,7 +44,7 @@ const session = useSession();
 const router = useRouter();
 const canManage = computed(() => session.can('online_order.manage_settings'));
 
-const { data, status } = useLive('online_order.settings.get', {});
+const { data, status, error } = useLive('online_order.settings.get', {});
 const settingsForm = useSettingsForm(data, useCommand('online_order.settings.update'), { toForm });
 const { form, set } = settingsForm;
 const factoryHours = computed(() => {
@@ -72,7 +73,7 @@ function toForm(settings: SettingsOut): Form {
       :heading="$t('online_order.settings.forbidden')"
     />
     <InlineFeedback
-      v-else-if="status === 'error' && !form"
+      v-else-if="readFailed(status, error, data !== undefined) && !form"
       tone="danger"
       data-testid="online-order-settings-load-error"
       :heading="$t('online_order.settings.loadError')"

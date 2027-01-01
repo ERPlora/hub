@@ -68,6 +68,8 @@ def take_quote_number(series: QuoteSeries) -> tuple[int, str]:
     },
 )
 def update_quote_numbering(ctx: OperationContext, data: QuoteNumberingIn) -> dict:
+    """Change the numbering of the quotes (never an invoice series), only in what is sent: its prefix and its format,
+    with {year} and {seq}. It numbers the quotes made from now on, and each new year starts at 1."""
     series = QuoteSeries.objects.select_for_update().get(pk=quote_series_of_year(_today().year, ctx).pk)
     wanted = {"prefix": data.prefix, "format": data.format}
     changes = {field: value for field, value in wanted.items() if value is not None and getattr(series, field) != value}

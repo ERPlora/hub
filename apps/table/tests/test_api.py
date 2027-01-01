@@ -14,7 +14,6 @@ from live.ninja import ensure_api_parity
 
 from apps.flow.tests.test_api import get, post
 from apps.table.api import router
-from base.tests.routes import spa_routes
 from config.api import api
 
 from .conftest import HOST, HUB_DB, A, B, make_hold, make_session, make_table, make_zone
@@ -305,7 +304,3 @@ def test_a_hold_is_named_over_http_as_the_card_of_its_release_names_it(employee_
     assert named.json()["label"].startswith("12 (Sala) · Pedro · ")
     missing = get(employee_client, "/table/holds/find", source="reservation", source_ref="pedro-viernes")
     assert (missing.status_code, missing.json()["error"]["code"]) == (404, "table.hold_not_found")
-
-
-def test_the_spas_route_map_names_every_table_route():
-    assert spa_routes("table.") == ROUTES

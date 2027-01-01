@@ -97,6 +97,10 @@ def _check_addresses(ctx: OperationContext, settings: Settings) -> None:
     },
 )
 def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
+    """Changes the settings of Expenses, only in the fields sent: the listing emailed each month or quarter to the
+    accountant and the reminder of the bills to pay. Turning the listing on needs at least one email; from ERPlora's
+    address it goes only to people of the business, from the business's own address to anyone. It answers the settings
+    as expense.settings.get gives them."""
     settings, created = _locked_settings()
     sent = data.model_dump(exclude_unset=True, exclude_none=True)
     if "send_to" in sent:

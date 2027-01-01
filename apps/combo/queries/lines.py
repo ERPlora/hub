@@ -277,6 +277,12 @@ def resolve_line(combo: Combo, data: ResolveIn, targets: frozenset[str]) -> dict
     },
 )
 def resolve(ctx: OperationContext, data: ResolveIn) -> dict:
+    """Prices one menu line with what the customer picked: checks the picks of each course, adds the supplements and the
+    dishes' options.
+
+    The answer says how its VAT is billed: one line at the menu's tax category, or one line per dish with the amount
+    split among them. It saves nothing; the till charges the line it answers. A menu that no longer exists answers 409
+    combo.combo_missing."""
     try:
         combo = find_combo(data.id, data.combo, rows=with_tree(Combo.objects.all()))
     except NotFound as missing:

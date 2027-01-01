@@ -95,6 +95,11 @@ def message_out(ctx: OperationContext, row: Message, answered: dict[str, UUID]) 
     },
 )
 def list_messages(ctx: OperationContext, params: MessageListIn) -> dict:
+    """Lists the emails of an email conversation, named by its id, contact or subject, newest first.
+
+    Each one brings who sent it, to whom and when, its text, its files and, for one sent from the Hub, whether it went
+    out.
+    """
     conversation = find_conversation(ctx, params.id, params.conversation)
     rows = Message.objects.filter(conversation=conversation).order_by("-sent_at", "-id")
     found = page(rows, params, lambda row: row)

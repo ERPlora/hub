@@ -47,7 +47,8 @@ FAILED_EVENT_ERROR_LENGTH = 300
     ),
 )
 def system_status(ctx: OperationContext, data: SystemStatusIn) -> dict:
-    """The release (``base.system``: the commit, short) and its date, never made up."""
+    """The release the business's Hub runs (its commit, short) and when it was published; never made up when not known.
+    """
     return {"version": system.version(settings.APP_VERSION), "released_at": system.released_at(settings.APP_RELEASED_AT)}
 
 
@@ -71,7 +72,10 @@ def system_status(ctx: OperationContext, data: SystemStatusIn) -> dict:
     ),
 )
 def event_list(ctx: OperationContext, data: EventListIn) -> dict:
-    """The old hub's System › Logs: the hub's last outbox events with how their deliveries went (``base.relay``)."""
+    """The business's last 50 events between apps, newest first, with how their deliveries went; never their content.
+
+    Filtered by a text and by level (info, warning or error). The deliveries given up on are listed by
+    base.failed_event.list, where they can be resent or discarded."""
     with translation.override(ctx.language):
         recent = list(
             OutboxEvent.objects.filter(scope_kind=ctx.scope.kind).order_by("-created_at", "-id")[:EVENT_LOG_SIZE]
@@ -156,8 +160,10 @@ def _delivery_detail(delivery: EventDelivery) -> str:
     ),
 )
 def failed_event_list(ctx: OperationContext, data: FailedEventListIn) -> dict:
-    """The deliveries the relay gave up on (``dead``) of the hub; a resent one is ``pending`` again and a discarded one
-    is closed: neither is here."""
+    """A page of the deliveries of events between apps that were given up on after every attempt, newest first, with the
+    last error and whether they can be resent.
+
+    A resent one is pending again and a discarded one is closed: neither is listed."""
     with translation.override(ctx.language):
         failed = EventDelivery.objects.filter(status=EventDelivery.Status.DEAD, event__scope_kind=ctx.scope.kind)
         page = failed.select_related("event").order_by("-event__created_at", "-id")[
@@ -185,7 +191,7 @@ def failed_event_list(ctx: OperationContext, data: FailedEventListIn) -> dict:
     ),
 )
 def failed_event_detail(ctx: OperationContext, data: FailedEventIn) -> dict:
-    """One failed event of System (a delivery the relay gave up on), of the hub of ``ctx`` only."""
+    """One delivery of an event between apps that was given up on, by its id, as the list of failed events shows it."""
     delivery = (
         EventDelivery.objects.select_related("event")
         .filter(pk=data.id, status=EventDelivery.Status.DEAD, event__scope_kind=ctx.scope.kind)

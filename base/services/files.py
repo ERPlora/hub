@@ -62,7 +62,8 @@ DELETE_FILES = "base.delete_files"
     },
 )
 def file_upload(ctx: OperationContext, data: FileUploadIn) -> dict:
-    """Keep the file, numbered when its name is taken, within the plan's space."""
+    """Uploads a file in base64 into a folder of the business's files, within the plan's space. A name already taken
+    gets a number in brackets, and programs are refused."""
     with translation.override(ctx.language):
         content = files.create.decoded(data.content_base64)
         saved = files.create.upload(
@@ -97,7 +98,7 @@ def file_upload(ctx: OperationContext, data: FileUploadIn) -> dict:
     },
 )
 def file_create_folder(ctx: OperationContext, data: FileFolderCreateIn) -> dict:
-    """A new folder, never over a file or folder of that name."""
+    """Makes a folder in the business's files, never over a file or folder of the same name."""
     with translation.override(ctx.language):
         made = files.create.create_folder(storages["hub_files"], hub_id(ctx.scope), data.parent, data.name)
     record_event(ctx, events.FILE_FOLDER_CREATED, {"path": made["path"]})
@@ -124,7 +125,7 @@ def file_create_folder(ctx: OperationContext, data: FileFolderCreateIn) -> dict:
     },
 )
 def file_rename(ctx: OperationContext, data: FileRenameIn) -> dict:
-    """A new name in the same folder; a folder takes everything in it along."""
+    """Renames a file or a folder within its folder; a folder takes everything in it along."""
     with translation.override(ctx.language):
         renamed = files.relocate.rename(storages["hub_files"], hub_id(ctx.scope), data.path, data.name)
     if renamed["path"] != data.path:
@@ -164,7 +165,8 @@ def _moved_to(ctx: OperationContext, arguments: dict, fields: list[dict]) -> lis
     },
 )
 def file_move(ctx: OperationContext, data: FileMoveIn) -> dict:
-    """To another folder; deleting where it was and uploading where it goes."""
+    """Moves a file or a folder to another folder of the business's files; it takes the permissions to upload and to
+    delete."""
     with translation.override(ctx.language):
         if not ctx.has(UPLOAD_FILES):
             raise PermissionDenied(gettext("Only who runs the business can change the files."))
@@ -194,7 +196,7 @@ def file_move(ctx: OperationContext, data: FileMoveIn) -> dict:
     },
 )
 def file_delete(ctx: OperationContext, data: FileDeleteIn) -> dict:
-    """The file, or the folder and everything in it; no bin."""
+    """Deletes a file, or a folder with everything in it, for good: there is no bin."""
     with translation.override(ctx.language):
         deleted = files.delete.delete(storages["hub_files"], hub_id(ctx.scope), data.path)
     record_event(ctx, events.FILE_DELETED, {"path": deleted["path"], "folder": deleted["folder"]})

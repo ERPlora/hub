@@ -47,6 +47,11 @@ from .writes import TRANSMIT, _event
     },
 )
 def process_queue(ctx: OperationContext, data: NoInput) -> TransmitOut:
+    """Processes the VeriFactu queue now: every chain whose turn has come goes to the AEAT in order, declared as late
+    when it failed before.
+
+    It is what the scheduled task does, at most every minute, while the queue has something to send. The answer
+    counts what was sent, accepted, rejected and left waiting, or says why nothing could go."""
     if ctx.actor == "system":
         # The scheduled task: each chain is sent after this COMMIT, off the worker's loop, which waits for no gateway.
         for issuer_nif, environment in chains_waiting():
@@ -83,6 +88,10 @@ def process_queue(ctx: OperationContext, data: NoInput) -> TransmitOut:
     },
 )
 def retry_record(ctx: OperationContext, data: ContingencyRetryIn) -> RecordSummaryOut:
+    """Puts a record of the VeriFactu queue, by its id or its invoice's number, out with the next pass, with the earlier
+    ones of its chain; its attempts are kept.
+
+    It sends nothing now: verifactu.record.transmit sends at once."""
     record = find_record(data.record_id, data.invoice_number, lock=True)
     if record.status not in Record.UNSENT:
         raise Conflict(str(NOT_IN_QUEUE), code="verifactu.not_in_queue")

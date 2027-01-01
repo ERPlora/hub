@@ -117,6 +117,9 @@ def _copy_of(job: PrintJob) -> dict | None:
     },
 )
 def claim_job(ctx: OperationContext, data: JobClaimIn) -> dict:
+    """For the device that prints, not for a person: takes the oldest queued job of the printers the device reaches. It
+    may also take a job with no printer yet that one of them can print. The job is marked sent for 90 seconds;
+    without an answer by then nobody knows whether it printed, and it is left unknown for a person to decide."""
     now = timezone.now()
     printers = {p.id: p for p in Printer.objects.filter(pk__in=data.printers, is_active=True)}
     # First who asks, before anything moves: a refusal leaves the queue as it was.
@@ -193,6 +196,10 @@ def claim_job(ctx: OperationContext, data: JobClaimIn) -> dict:
     },
 )
 def complete_job(ctx: OperationContext, data: JobCompleteIn) -> dict:
+    """For the device that prints, not for a person: confirms that a job came out on paper, with the device and the
+    hand-out (attempt) it answers. Confirming twice is one confirmation; a late confirmation from the device that
+    took the job is taken even if the job was left unknown or went back to the queue, since the paper did come out.
+    Another device is refused."""
     job = find_job(data.job_id, None, lock=True)
     if not _holds(job, data.device) or data.attempt > job.attempts:
         raise Conflict(str(NOT_YOURS), code="printing.job_not_yours")
@@ -239,6 +246,10 @@ def complete_job(ctx: OperationContext, data: JobCompleteIn) -> dict:
     },
 )
 def fail_job(ctx: OperationContext, data: JobFailIn) -> dict:
+    """For the device that prints, not for a person: reports that a job did not come out, with the device's error. With
+    nothing sent to the printer (delivery not_sent) the job goes back to the queue, and fails after its fifth
+    hand-out; with part of it sent (delivery unknown) nobody knows whether it printed, and it is left unknown for a
+    person. Another device or another hand-out is refused."""
     job = find_job(data.job_id, None, lock=True)
     if not _holds(job, data.device) or job.attempts != data.attempt:
         raise Conflict(str(NOT_YOURS), code="printing.job_not_yours")

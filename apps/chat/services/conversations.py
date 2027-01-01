@@ -30,6 +30,11 @@ from apps.chat.schemas.conversations import ConversationOut, SetStatusIn
     },
 )
 def read(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """Marks a chat conversation as read for the whole team: the bell stops counting it and the waiting email to the
+    team is called off.
+
+    It is named by its id or by the customer's name or email. The customer is told nothing; their next message makes it
+    unread again."""
     row = find_conversation(ctx, data, lock=True)
     if row.unread_since is not None or row.team_alerted_at is not None:
         # The next unread message alerts the team again.
@@ -60,6 +65,11 @@ def read(ctx: OperationContext, data: ConversationRefIn) -> dict:
     },
 )
 def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
+    """Closes a chat conversation when it is done, or opens it again, named by its id or by the customer's name or
+    email.
+
+    The customer is told nothing, and their next message opens it by itself; an answer of the team leaves it as it
+    is."""
     row = find_conversation(ctx, data, lock=True)
     if row.status != data.status:
         row.status = data.status

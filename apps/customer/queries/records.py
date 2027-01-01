@@ -54,6 +54,7 @@ def _tag(data: TagRefIn) -> CustomerTag:
     ai=INTERNAL,
 )
 def group_detail(ctx: OperationContext, data: GroupRefIn) -> CustomerGroup:
+    """One customer group, by its id or its name: its description, its color, its order and whether it is active."""
     return _group(data)
 
 
@@ -66,6 +67,7 @@ def group_detail(ctx: OperationContext, data: GroupRefIn) -> CustomerGroup:
     ai=INTERNAL,
 )
 def tag_detail(ctx: OperationContext, data: TagRefIn) -> CustomerTag:
+    """One customer tag, by its id or its name: its color and whether it is active."""
     return _tag(data)
 
 

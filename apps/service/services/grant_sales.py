@@ -98,6 +98,11 @@ def _refuse_saying_its_sale(grant: Grant) -> None:
     },
 )
 def link_sale(ctx: OperationContext, data: GrantSaleIn) -> dict:
+    """Links a voucher sold without its sale to the sale that charged it, and to its line when the sale charged several.
+
+    From now on its sessions count for whoever does them, the ones already done stay at 0, and that much of the line
+    stops counting for the seller, on the day of that sale. The voucher's id comes from service.grant.list (by its
+    owner's name or phone, or its package)."""
     lock_grant(data.id)
     grant = find_grant(data.id)
     _refuse_saying_its_sale(grant)

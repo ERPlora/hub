@@ -11,7 +11,7 @@ from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, OperationError
-from live.operations import atomic, operation
+from live.operations import Hidden, atomic, operation
 from live.outbox import record_event
 
 from apps.whatsapp_inbox import clock, events, gateway
@@ -235,7 +235,7 @@ def _return_page(value) -> str:
     },
 )
 def prepare_connect(ctx: OperationContext, data: ChannelPrepareIn) -> dict:
-    """What Settings opens Meta's window with (erplora.com's door 10), and why it cannot be opened yet."""
+    """What the connection window of Meta opens with, and the reason when the number cannot be connected yet."""
     answer = _ask_saas(ctx, gateway.config)
     if not isinstance(answer.get("configured"), bool):
         raise _not_understood("config")
@@ -260,28 +260,11 @@ def prepare_connect(ctx: OperationContext, data: ChannelPrepareIn) -> dict:
     permission=CONFIGURE,
     input=ChannelConnectIn,
     output=ChannelConnectOut,
-    ai={
-        "asks": {
-            "en": (
-                "connect our WhatsApp number with the code from Meta",
-                "finish connecting WhatsApp, here is the code",
-                "link the business's WhatsApp with this one-time code",
-            ),
-            "es": (
-                "quiero conectar el WhatsApp del negocio: aquí tienes el código",
-                "termina de conectar el número con este código de Meta",
-                "enlaza nuestro WhatsApp con el código de un solo uso",
-            ),
-        },
-        "description": "Connect the business's WhatsApp number chosen in Meta's window, with the one-time code that "
-        "window returned (it lasts 30 seconds). Only Meta's window in Settings gives that code: to connect a "
-        "number, ask the person to connect WhatsApp from Settings.",
-        "risk": "high",
-    },
+    ai=Hidden(reason="secret", risk="high"),
 )
 def connect_number(ctx: OperationContext, data: ChannelConnectIn) -> dict:
-    """Connect the number Meta's window chose (erplora.com's door 11), with the window's one-time code; the business's
-    row says it at once."""
+    """Connects the business's WhatsApp number with the one-time code that Meta's connection window returned. Only
+    that window, opened from Settings, gives the code, and it lasts 30 seconds."""
     answer = _ask_saas(
         ctx, gateway.connect, unknown=("whatsapp_inbox.connect_unknown", CONNECT_UNKNOWN), **data.model_dump()
     )
@@ -314,27 +297,11 @@ def _connected(answer: dict) -> ChannelConnectOut | None:
     permission=CONFIGURE,
     input=ChannelDisconnectIn,
     output=ChannelDisconnectOut,
-    ai={
-        "asks": {
-            "en": (
-                "disconnect our WhatsApp number",
-                "stop using WhatsApp in the Hub for now",
-                "unlink the business's WhatsApp but keep the chats",
-            ),
-            "es": (
-                "desconecta el WhatsApp del negocio",
-                "deja de usar nuestro número de WhatsApp por ahora",
-                "quita la conexión de WhatsApp sin perder los chats",
-            ),
-        },
-        "description": "Disconnect the business's WhatsApp number (erplora.com stops using it): the inbox no longer "
-        "receives nor sends until it is connected again from Settings; the saved conversations are kept.",
-        "risk": "high",
-    },
+    ai=Hidden(reason="secret", risk="high"),
 )
 def disconnect_number(ctx: OperationContext, data: ChannelDisconnectIn) -> dict:
-    """Disconnect the business's number (erplora.com's door 12). Its answer, whether there was a number or not,
-    leaves the business without one at once; the month's figures and the conversations stay."""
+    """Disconnects the business's WhatsApp number: the inbox neither receives nor sends until one is connected
+    again. The month's figures and the conversations stay."""
     answer = _ask_saas(ctx, gateway.disconnect, unknown=("whatsapp_inbox.disconnect_unknown", DISCONNECT_UNKNOWN))
     if not isinstance(answer.get("disconnected"), bool):
         logger.error("whatsapp_inbox.door.not_understood door=disconnect")

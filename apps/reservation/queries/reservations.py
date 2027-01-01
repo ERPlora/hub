@@ -203,6 +203,9 @@ RESERVATION_SORTS = {
     },
 )
 def list_reservations(ctx: OperationContext, params: ReservationListIn) -> dict:
+    """Lists the reservations of some days or, with search (a guest's name, phone or email), of the whole book, in
+    calendar order. It filters by status, table, customer, party size and time, or only the ones still to come
+    (upcoming)."""
     asked = {lookup: getattr(params, field) for field, lookup in RESERVATION_FILTERS.items() if getattr(params, field)}
     rows = reservations().filter(**asked)
     if params.upcoming:
@@ -248,5 +251,8 @@ def list_reservations(ctx: OperationContext, params: ReservationListIn) -> dict:
     },
 )
 def get_reservation(ctx: OperationContext, params: ReservationRefIn) -> dict:
+    """One reservation with all its detail, by its id or by its guest's name or phone and its day. Without a day, it
+    looks among the guest's reservations from today on; when several fit, it is refused with the list of them, and
+    the day tells them apart."""
     found = find_reservation(ctx, params)
     return {**reservation_out(ctx, found), "label": reservation_label(ctx, found)}

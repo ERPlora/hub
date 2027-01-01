@@ -61,6 +61,7 @@ def _set_active(ctx: OperationContext, series_id: UUID, active: bool) -> dict:
     },
 )
 def deactivate_series(ctx: OperationContext, data: RecurringRefIn) -> dict:
+    """Pauses a repeating appointment: it stops booking dates, and the appointments already booked stay."""
     return _set_active(ctx, data.id, False)
 
 
@@ -88,6 +89,8 @@ def deactivate_series(ctx: OperationContext, data: RecurringRefIn) -> dict:
     },
 )
 def activate_series(ctx: OperationContext, data: RecurringRefIn) -> dict:
+    """Turns a paused repeating appointment on again. It books nothing by itself: appointment.recurring.materialize
+    books its dates."""
     return _set_active(ctx, data.id, True)
 
 
@@ -115,6 +118,8 @@ def activate_series(ctx: OperationContext, data: RecurringRefIn) -> dict:
     },
 )
 def delete_series(ctx: OperationContext, data: RecurringRefIn) -> dict:
+    """Deletes a repeating appointment; the appointments it already booked stay in the agenda. To stop it for a
+    while, use appointment.recurring.deactivate."""
     series = find_series(ctx, data.id, lock=True)
     if not may_change(ctx, series.staff_id):
         raise PermissionDenied(str(CHANGE_OWN_ONLY))

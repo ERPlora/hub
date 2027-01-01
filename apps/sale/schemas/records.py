@@ -7,7 +7,7 @@ from uuid import UUID
 from ninja import Field, Schema
 from pydantic import model_validator
 
-from apps.sale.schemas.fields import ONE_RECORD, Closed
+from apps.sale.schemas.fields import EXAMPLE_CHECK_ID, ONE_RECORD, Closed
 from base.schemas.assistant import exactly_one
 
 
@@ -18,7 +18,7 @@ class RecordRefIn(Closed):
     department_id: UUID | None = Field(None, description="A section of the open price.")
     quick_note_id: UUID | None = Field(None, description="A quick note.")
     method_id: UUID | None = Field(None, description="A payment method.")
-    order_id: UUID | None = Field(None, description="An open check.")
+    order_id: UUID | None = Field(None, description="An open check.", examples=[EXAMPLE_CHECK_ID])
     line_id: UUID | None = Field(None, description="A line of an open check.")
     sale_line_id: UUID | None = Field(None, description="A line of a sale.")
     payment_id: UUID | None = Field(None, description="A tender of a sale.")

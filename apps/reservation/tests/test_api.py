@@ -11,7 +11,6 @@ from live.ninja import ensure_api_parity
 
 from apps.flow.tests.test_api import get, post
 from apps.reservation.api import router
-from base.tests.routes import spa_routes
 from config.api import api
 
 from .conftest import HOST, HUB_DB, A, B, make_reservation, make_table, open_week
@@ -85,10 +84,6 @@ def test_the_platforms_writes_have_no_route():
 
 def test_the_api_keeps_parity():
     assert ensure_api_parity(api) == []
-
-
-def test_the_spas_route_map_names_every_reservation_route():
-    assert spa_routes("reservation.") == ROUTES
 
 
 # ── Authentication and permissions ───────────────────────────────────────────────────────────────

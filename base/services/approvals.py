@@ -74,8 +74,11 @@ def _approver(ctx: OperationContext, data: ApprovalIn):
     },
 )
 def approval_approve(ctx: OperationContext, data: ApprovalIn) -> dict:
-    """«An approval is needed»: somebody of the business who may do the action approves it with their PIN
-    or badge; a pass of one use for two minutes, bound to who asked, that action and that very request."""
+    """A manager approves a refused action with their PIN or badge, and gets a pass of one use for two minutes, bound to
+    who asked, that action and that very request.
+
+    The refused request answered requires_elevation with its fingerprint; the pass goes back as the X-Elevation-Token
+    header of the same request. Refused for an action that is not approved with a PIN."""
     found = approval_rules.approvable(data.operation)
     if found is None:
         raise Conflict(gettext("This is not approved with a PIN."), code="base.approval_not_offered")

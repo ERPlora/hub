@@ -41,6 +41,10 @@ AMBER_FIRST = _("The amber warning has to come before the red one.")
     },
 )
 def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
+    """Changes the kitchen display settings, only the fields sent: the clock and its amber and red minutes, the sound,
+    the pass on paper and the default type.
+
+    It also sets whether the kitchen works from the screen or from paper."""
     row = locked_settings()
     # What the settings in force already decide (a round served by paper) is saved before they change:
     # switching the screen back on never brings a charged round back «To prepare».

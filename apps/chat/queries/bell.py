@@ -33,6 +33,10 @@ NOTICES_WINDOW = dt.timedelta(hours=24)
     ),
 )
 def count_unread(ctx: OperationContext, data: NoIn) -> dict:
+    """Counts the chat conversations with a message of the customer nobody of the team has read yet: the number on the
+    bell.
+
+    Which ones they are: chat.conversation.notices, or chat.conversation.list with unread."""
     return {"count": Conversation.objects.filter(UNREAD).count()}
 
 
@@ -58,8 +62,12 @@ def count_unread(ctx: OperationContext, data: NoIn) -> dict:
     ),
 )
 def notices(ctx: OperationContext, data: NoticesIn) -> dict:
-    """Each unread conversation whose customer wrote since ``data.since``, by their last message: the device tells each
-    (conversation, message instant) once, so a customer writing again is told again, and an answer of the team is not."""
+    """The chat conversations whose customer wrote something still unread, newest first, with when and how their last
+    message starts.
+
+    Those of the last 24 hours, unless since says another start. The device's notices and the ring of every open Hub
+    read it: each (conversation, message instant) is told once, so a customer writing again is told again, and an answer
+    of the team is not."""
     since = data.since or timezone.now() - NOTICES_WINDOW
     last = Message.objects.filter(conversation=OuterRef("pk"), author=Message.Author.CUSTOMER).order_by("-created_at", "-id")
     rows = list(

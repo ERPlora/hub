@@ -63,6 +63,10 @@ SALE_UNAVAILABLE = _(
     },
 )
 def charge(ctx: OperationContext, data: AppointmentRefIn) -> dict:
+    """Opens a check in Sales to charge an appointment at the till, in the customer's name, with a line per service
+    at the price booked. It takes no payment: the check is charged in Sales, which marks the appointment charged and
+    completed. While that check is open, charging again goes back to it; if one part of it is voided, charging again
+    opens a check with that part only."""
     appointment = find_appointment(ctx, data.id, data.number, lock=True)
     if not may_change(ctx, appointment.staff_id):
         raise PermissionDenied(str(CHANGE_OWN_ONLY))

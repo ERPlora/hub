@@ -13,6 +13,12 @@ from pydantic import ConfigDict, model_validator
 from apps.verifactu import card_names
 from apps.verifactu.schemas.events import EventOut
 from apps.verifactu.schemas.fields import (
+    CENTS,
+    D_SEALED_AT,
+    D_STATUS,
+    EXAMPLE_INVOICE_ID,
+    EXAMPLE_INVOICE_NUMBER,
+    EXAMPLE_RECORD_ID,
     SEARCH,
     CorrectionStatusCode,
     Direction,
@@ -45,21 +51,20 @@ class RecordRowOut(Schema):
     )
     invoice_id: UUID = Field(description="Id of its invoice.")
     invoice_number: str = Field(description="Number of its invoice.")
-    issue_date: dt.date = Field(description="Issue date of its invoice.")
+    issue_date: dt.date = Field(description="Issue date of its invoice (YYYY-MM-DD).")
     invoice_type: str = Field(
-        description="F1, F2, F3 or R1–R5; empty in a cancellation."
+        description="F1 (invoice), F2 (simplified invoice or ticket), F3 (invoice replacing tickets) or R1–R5 "
+        "(rectifying); empty in a cancellation."
     )
     issuer_name: str = Field(description="Issuer's legal name.")
     issuer_nif: str = Field(description="Issuer's tax ID.")
     total_amount: int | None = Field(
-        description="Total in cents (none in a cancellation).", json_schema_extra={"money": True}
+        description=f"Total {CENTS}, taxes included (none in a cancellation).", json_schema_extra={"money": True}
     )
     environment: EnvironmentCode = Field(
         description="testing or production: the AEAT it goes to."
     )
-    status: StatusCode = Field(
-        description="pending, sent, accepted, accepted_with_errors or rejected."
-    )
+    status: StatusCode = Field(description=D_STATUS)
     correction: bool = Field(description="Whether it is a correction (subsanación).")
     correction_status: CorrectionStatusCode = Field(
         description="A registration the AEAT rejected or accepted with errors: pending (not corrected yet) or corrected "
@@ -69,12 +74,12 @@ class RecordRowOut(Schema):
         description="The record that corrects this one (its subsanación); none while it is not corrected."
     )
     qr_url: str = Field(description="The AEAT's verification link (its QR).")
-    created_at: dt.datetime = Field(description="When it was sealed.")
+    created_at: dt.datetime = Field(description=D_SEALED_AT)
 
 
 class RecordOut(RecordRowOut):
     operation_date: dt.date | None = Field(
-        description="Operation date when it is not the issue date."
+        description="Operation date (YYYY-MM-DD) when it is not the issue date."
     )
     rectification_kind: str = Field(
         description="I (by differences) or S in a rectifying invoice."
@@ -89,8 +94,10 @@ class RecordOut(RecordRowOut):
     recipient_name: str = Field(description="Customer's name.")
     recipient_tax_id: str = Field(description="Customer's tax ID.")
     recipient_country: str = Field(description="Customer's country (ISO 3166-1).")
-    base_amount: int | None = Field(description="Taxable base in cents.", json_schema_extra={"money": True})
-    tax_amount: int | None = Field(description="Tax in cents.", json_schema_extra={"money": True})
+    base_amount: int | None = Field(
+        description=f"Taxable base {CENTS}, before taxes.", json_schema_extra={"money": True}
+    )
+    tax_amount: int | None = Field(description=f"Tax {CENTS}.", json_schema_extra={"money": True})
     previous_rejection: str = Field(
         description="RechazoPrevio: X when the AEAT holds no registration of the invoice, S when it holds one and "
         "a later correction was rejected (or an earlier cancellation), N for the usual correction; empty otherwise."
@@ -113,9 +120,9 @@ class RecordOut(RecordRowOut):
     )
     attempts: int = Field(description="Failed sends so far.")
     next_attempt_at: dt.datetime | None = Field(
-        description="Next send attempt, while it is in the queue."
+        description="Next send attempt, while it is in the queue: ISO 8601, in UTC."
     )
-    transmitted_at: dt.datetime | None = Field(description="When it was last sent.")
+    transmitted_at: dt.datetime | None = Field(description="When it was last sent: ISO 8601, in UTC.")
     transmission_id: UUID | None = Field(
         description="Id of the submission that carried it."
     )
@@ -136,24 +143,26 @@ class RecordOut(RecordRowOut):
 
 
 class RecordSummaryOut(Schema):
-    id: UUID = Field(description="Id of the record.")
-    invoice_id: UUID = Field(description="Id of its invoice.")
-    invoice_number: str = Field(description="Number of its invoice.")
-    record_type: TypeCode = Field(description="alta or anulacion.")
-    invoice_type: str = Field(description="F1…R5.")
-    sequence: int = Field(description="Its number in its chain.")
-    environment: EnvironmentCode = Field(description="testing or production.")
-    status: StatusCode = Field(description="Its status.")
+    id: UUID = Field(description="Id of the record.", examples=[EXAMPLE_RECORD_ID])
+    invoice_id: UUID = Field(description="Id of its invoice.", examples=[EXAMPLE_INVOICE_ID])
+    invoice_number: str = Field(description="Number of its invoice.", examples=[EXAMPLE_INVOICE_NUMBER])
+    record_type: TypeCode = Field(
+        description="alta (registration) or anulacion (cancellation).", examples=["alta"]
+    )
+    invoice_type: str = Field(description="F1…R5; empty in a cancellation.", examples=["F2"])
+    sequence: int = Field(description="Its number in its chain.", examples=[12])
+    environment: EnvironmentCode = Field(description="testing or production.", examples=["testing"])
+    status: StatusCode = Field(description=D_STATUS, examples=["pending"])
     fingerprint: str = Field(description="Its fingerprint.")
     qr_url: str = Field(description="The AEAT's verification link.")
     qr_svg: str = Field(description="The QR as an SVG data URI.")
-    csv: str = Field(description="The AEAT's CSV, once accepted.")
+    csv: str = Field(description="The AEAT's CSV, once accepted; empty before.")
 
 
 class RecordCreateOut(Schema):
     record: RecordSummaryOut = Field(description="The record.")
     already: bool = Field(
-        description="True when it existed already (nothing new was sealed)."
+        description="True when it existed already (nothing new was sealed).", examples=[False]
     )
 
 
@@ -167,34 +176,41 @@ class RecordListIn(PageIn):
     """The records, the last sealed first unless sorted otherwise."""
 
     search: OptionalText(120) = Field(
-        None, description=SEARCH + " Invoice number, sequence, issuer's name or tax ID."
+        None, description=SEARCH + " Invoice number, sequence, issuer's name or tax ID.", examples=["TICKET-2026"]
     )
-    status: StatusCode | None = Field(None, description="Only this status.")
+    status: StatusCode | None = Field(None, description="Only this status. " + D_STATUS, examples=["rejected"])
     record_type: TypeCode | None = Field(
-        None, description="Only alta or only anulacion."
+        None, description="Only alta or only anulacion.", examples=["alta"]
     )
     invoice_type: InvoiceTypeCode | None = Field(
-        None, description="Only this invoice type."
+        None, description="Only this invoice type.", examples=["F2"]
     )
     environment: EnvironmentCode | None = Field(
-        None, description="Only testing or only production."
+        None, description="Only testing or only production.", examples=["production"]
     )
     issue_date_from: dt.date | None = Field(
-        None, description="Invoices issued on this day or later."
+        None, description="Invoices issued on this day (YYYY-MM-DD) or later.", examples=["2026-12-01"]
     )
     issue_date_to: dt.date | None = Field(
-        None, description="Invoices issued on this day or earlier."
+        None, description="Invoices issued on this day (YYYY-MM-DD) or earlier.", examples=["2026-12-31"]
     )
     total_amount_from: int | None = Field(
-        None, description="Total of at least this many cents.", json_schema_extra={"money": True}
+        None,
+        description=f"Total of at least this much, {CENTS}, taxes included.",
+        json_schema_extra={"money": True},
+        examples=[2000],
     )
     total_amount_to: int | None = Field(
-        None, description="Total of at most this many cents.", json_schema_extra={"money": True}
+        None,
+        description=f"Total of at most this much, {CENTS}, taxes included.",
+        json_schema_extra={"money": True},
+        examples=[15000],
     )
     correction_status: Literal["pending", "corrected"] | None = Field(
         None,
         description="Only the registrations the AEAT rejected or accepted with errors that are not corrected yet "
         "(pending) or that a newer record already corrects (corrected).",
+        examples=["pending"],
     )
     sort: (
         Literal[
@@ -209,8 +225,8 @@ class RecordListIn(PageIn):
             "status",
         ]
         | None
-    ) = Field(None, description="Column to sort by (the last sealed first by default).")
-    dir: Direction = Field("desc", description="asc or desc.")
+    ) = Field(None, description="Column to sort by (the last sealed first by default).", examples=["issue_date"])
+    dir: Direction = Field("desc", description="asc or desc.", examples=["desc"])
 
 
 class RecordGetIn(RecordRefIn):
@@ -218,7 +234,7 @@ class RecordGetIn(RecordRefIn):
 
 
 class ByInvoiceIn(Schema):
-    invoice_id: UUID = Field(description="Id of the invoice.")
+    invoice_id: UUID = Field(description="Id of the invoice, in Invoicing.", examples=[EXAMPLE_INVOICE_ID])
 
 
 class RecordCreateIn(Schema):
@@ -226,12 +242,18 @@ class RecordCreateIn(Schema):
 
     model_config = ConfigDict(extra="ignore")
 
-    invoice_id: UUID | None = Field(None, description="Id of the issued invoice.", json_schema_extra=card_names.AN_INVOICE)
+    invoice_id: UUID | None = Field(
+        None,
+        description="Id of the issued invoice, in Invoicing.",
+        json_schema_extra=card_names.AN_INVOICE,
+        examples=[EXAMPLE_INVOICE_ID],
+    )
     number: OptionalText(60) = Field(
         None,
         title=gettext_noop("Invoice number"),
         description="Number of the issued invoice, instead of its id.",
         json_schema_extra=card_names.AN_INVOICE_SAID,
+        examples=[EXAMPLE_INVOICE_NUMBER],
     )
 
     @model_validator(mode="after")
@@ -247,7 +269,8 @@ class RecordCorrectIn(RecordRefIn):
 
 class RecordCancelIn(RecordRefIn):
     reason: _text(500, min_length=1) = Field(
-        description="Why the invoice was issued by error."
+        description="Why the invoice was issued by error.",
+        examples=["The ticket of table 4 was issued twice by mistake."],
     )
 
 
@@ -271,6 +294,7 @@ class InvoiceFoundOut(Schema):
 
 class ReconcileOut(Schema):
     held: bool = Field(
-        description="True when the AEAT already held this very record (same fingerprint): it left the queue."
+        description="True when the AEAT already held this very record (same fingerprint): it left the queue.",
+        examples=[True],
     )
     record: RecordSummaryOut = Field(description="The record, with its status now.")

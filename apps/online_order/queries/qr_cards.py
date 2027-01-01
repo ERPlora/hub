@@ -81,4 +81,7 @@ def tables_qr_cards(ctx: OperationContext, params: TableQrCardsIn) -> QrCardsOut
     },
 )
 def tables_qr_pdf(ctx: OperationContext, params: TableQrCardsIn) -> dict:
+    """One A4 PDF file with the QR card of each table, to print and cut out. A card says what scanning does and
+    carries the table's QR, its number and its zone, in the floor plan's order. It takes the tables given by id or
+    every table; one without a QR yet has no card."""
     return cards_file(ctx, tables_cards(ctx, params.table_ids))

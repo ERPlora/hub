@@ -79,6 +79,11 @@ def _release_vouchers(ctx: OperationContext, lines) -> None:
     ),
 )
 def apply_voucher(ctx: OperationContext, data: OrderApplyVoucherIn) -> dict:
+    """Pays a line of a service of an open check with one session of a customer's voucher: the session is held for
+    the line and the line is charged at 0.
+
+    One unit per line (sale.order.split_line first); the voucher comes from service.grant.tender_options, and the
+    sale must then be charged to the voucher's owner. sale.order.remove_voucher undoes it."""
     order = _open_order(data.order_id)
     line = _pending_line(order, data.line_id, unfired=False)
     if line.service_id is None or line.is_gift:
@@ -148,6 +153,10 @@ def apply_voucher(ctx: OperationContext, data: OrderApplyVoucherIn) -> dict:
     ),
 )
 def remove_voucher(ctx: OperationContext, data: OrderLineRefIn) -> dict:
+    """Undoes the voucher of a line of an open check: its session goes back to the voucher and the line is charged at
+    its price again.
+
+    Only before the sale is charged."""
     order = _open_order(data.order_id)
     line = _pending_line(order, data.line_id, unfired=False)
     if line.voucher_session_id is None:

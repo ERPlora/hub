@@ -244,6 +244,9 @@ _SORTS = {
     },
 )
 def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dict:
+    """Lists the business's WhatsApp conversations, latest activity first, by the customer's name or the number
+    written any way. It filters by status, by who has it (me, none or a person), by unread and by the customers who
+    wait for an answer."""
     rows = with_shown_names(live_conversations().select_related("customer", "assigned_to"), "assigned_to")
     rows = _searched(ctx, rows, (params.search or "").strip())
     if params.status:
@@ -303,6 +306,10 @@ def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dic
     },
 )
 def conversation_get(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """One WhatsApp conversation, by its id, its number or the customer's name: its customer card, who has it and
+    its status. It also says whether a free text can be sent now (within 24 hours of the customer's last message) or
+    only an approved template, and whether the business's number can send at all. What was written is in
+    whatsapp_inbox.message.list."""
     return conversation_detail(ctx, find_conversation(ctx, data.id, data.conversation))
 
 
@@ -331,6 +338,9 @@ def conversation_get(ctx: OperationContext, data: ConversationRefIn) -> dict:
     },
 )
 def conversation_by_phone(ctx: OperationContext, data: ByPhoneIn) -> dict:
+    """The live WhatsApp conversation of an exact international number (+34600111222), or none. A number not in
+    international format matches nobody. By a name or a number written any way, use
+    whatsapp_inbox.conversation.detail."""
     text = data.phone.strip()
     if not re.fullmatch(r"\+[1-9]\d{6,14}", text):
         return {"phone_is_international": False, "phone": "", "conversation_id": None}
@@ -369,6 +379,8 @@ def conversation_by_phone(ctx: OperationContext, data: ByPhoneIn) -> dict:
     },
 )
 def conversation_summary(ctx: OperationContext, data: SummaryIn) -> dict:
+    """How the WhatsApp inbox stands, in figures: the open ones, those with unread messages and those that wait for
+    an answer from the business."""
     return live_conversations().aggregate(
         open=Count("id", filter=Q(status=Conversation.Status.OPEN)),
         unread_conversations=Count("id", filter=Q(unread_count__gt=0)),

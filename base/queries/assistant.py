@@ -45,8 +45,10 @@ from base.schemas.assistant import (
     database=False,
 )
 def assistant_usage(ctx: OperationContext, data: AssistantUsageIn) -> dict:
-    """This month's messages of the assistant as erplora.com counts them: used, of how many, and when
-    they come back. What cannot be read is an error, never a number made up."""
+    """This month's assistant messages of the business as erplora.com counts them: how many were used, of how many, and
+    when they come back.
+
+    What cannot be read is an error, never a number made up."""
     try:
         usage = assistant.gateway.month_usage(ctx.scope)
     except assistant.gateway.GatewayError:

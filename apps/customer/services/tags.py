@@ -31,6 +31,7 @@ TAG_NAME_TAKEN = _("There is already a tag with that name. Choose another name."
     ),
 )
 def create_tag(ctx: OperationContext, data: TagIn) -> dict:
+    """Creates a customer tag, with a name unique among the active tags and a color."""
     tag = CustomerTag(**data.model_dump())
     _save_named(tag, TAG_NAME_TAKEN, "customer.tag_name_taken")
     record_event(ctx, events.TAG_CREATED, {"id": str(tag.id)})
@@ -54,6 +55,8 @@ def create_tag(ctx: OperationContext, data: TagIn) -> dict:
     },
 )
 def update_tag(ctx: OperationContext, data: TagPatchIn) -> dict:
+    """Changes a customer tag, by its id or current name: its name, its color and whether it is active. Who has it
+    is changed on each card, with customer.customer.set_tags."""
     tag = find_tag(data.id, data.tag, lock=True)
     if _patched(tag, data, {"id", "tag"}):
         _save_named(tag, TAG_NAME_TAKEN, "customer.tag_name_taken")
@@ -79,6 +82,7 @@ def update_tag(ctx: OperationContext, data: TagPatchIn) -> dict:
     },
 )
 def delete_tag(ctx: OperationContext, data: TagRefIn) -> dict:
+    """Deletes a customer tag, by its id or name; the customers that had it lose it and their cards stay."""
     tag = find_tag(data.id, data.tag, lock=True)
     tag_id = tag.id
     tag.delete()

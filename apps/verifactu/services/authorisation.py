@@ -150,6 +150,12 @@ def _representation_payload(  # noqa: C901, PLR0912
 def submit_representation(
     ctx: OperationContext, data: RepresentationSubmitIn
 ) -> ConfigOut:
+    """Sends the signed representation authorisation (Anexo I of the AEAT's Convenio 17) for ERPlora to file the
+    business's VeriFactu records on its behalf.
+
+    It takes the signed model and a copy of the signer's identity document, plus a signature sample with a NIE and
+    the proof of representation for a company, each a PDF of 5 MB at most. A person at ERPlora reviews it; until then
+    it is under review. This Hub keeps none of the documents."""
     hub_id, payload = outbound.apart(_to_send, ctx, data)
     try:
         result = representation.submit(

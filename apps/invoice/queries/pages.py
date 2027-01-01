@@ -24,6 +24,9 @@ from apps.invoice.schemas.quotes import QuoteRefIn
     ai=INTERNAL,
 )
 def page_of_invoice(ctx: OperationContext, params: DocumentIn) -> dict:
+    """The A4 page of an invoice, by its id or number, as HTML for its screen to frame: the very page its PDF is printed
+    from. duplicate marks it as a copy; invoice.invoice.document gives it as a whole HTML page in the reader's
+    language."""
     invoice = find_invoice(ctx, params.invoice_id, params.number)
     return {"html": invoice_page(ctx, invoice, duplicate=params.duplicate)}
 
@@ -38,4 +41,6 @@ def page_of_invoice(ctx: OperationContext, params: DocumentIn) -> dict:
     ai=INTERNAL,
 )
 def page_of_quote(ctx: OperationContext, params: QuoteRefIn) -> dict:
+    """The A4 page of a quote, by its id or number, as HTML for its screen to frame: the very page its PDF is printed
+    from."""
     return {"html": quote_page(ctx, find_quote(params.quote_id, params.number))}

@@ -56,6 +56,9 @@ def _note_before(data: NoteIn) -> Activity | None:
     },
 )
 def add_note(ctx: OperationContext, data: NoteIn) -> Activity:
+    """Adds a note to a customer's card, shown at the top of its activity with who wrote it and when. Never for
+    allergies, sensitivity tests or other health data: those go only in the health block of the card
+    (customer.health.update), with the customer's explicit permission."""
     customer = find_customer(ctx, data.customer_id, data.customer, lock=True)
     already = _note_before(data)
     if already is not None:
@@ -100,6 +103,8 @@ def add_note(ctx: OperationContext, data: NoteIn) -> Activity:
     },
 )
 def add_activity(ctx: OperationContext, data: ActivityIn) -> Activity:
+    """Records an entry of another app in a customer's activity history (a visit, a booking), with that app's own
+    key, title and data. What the team writes about the customer is a note: customer.note.add."""
     customer = find_customer(ctx, data.customer_id, data.customer, lock=True)
     entry = Activity.objects.create(
         customer=customer,

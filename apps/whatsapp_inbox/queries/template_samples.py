@@ -51,7 +51,7 @@ def sample_out(sample: TemplateSample | None) -> dict | None:
     },
 )
 def template_sample_detail(ctx: OperationContext, data: TemplateSampleRefIn) -> dict:
-    """F29, F33: a header's file as its upload answered it."""
+    """The file of a template's header, by the id its upload answered: its name, its type and its size."""
     sample = TemplateSample.objects.filter(pk=data.id).first()
     if sample is None:
         raise NotFound(str(SAMPLE_NOT_FOUND), code="whatsapp_inbox.sample_not_found")

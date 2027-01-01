@@ -43,6 +43,10 @@ from .waiting import UNKNOWN, coverage, queue_counts, signed_out_usages, silent_
     },
 )
 def job_summary(ctx: OperationContext, data: EmptyIn) -> dict:
+    """How printing is going by function (receipts, kitchen, bar, labels): its printers and its jobs waiting, sent,
+    failed and unknown. The totals of every function come too. Each function also gives the printer chosen in the
+    settings, where its next job goes, how many jobs have waited a minute or more with no device on to print them,
+    and whether its device lost its session to the plan's limit of devices at a time."""
     counts = {
         row["usage"]: row
         for row in PrintJob.objects.values("usage").annotate(**queue_counts())

@@ -24,6 +24,7 @@ import { refusal } from '../../lib/refusal';
 import ReconnectingNotice from '../ReconnectingNotice.vue';
 import SettingsField from './SettingsField.vue';
 import { SETTINGS_FIELDS, type SettingsField as Field, type SettingsKey } from './settingsFields';
+import { readFailed } from '../../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{
   /** The person may change the settings (`sale.manage_settings`). */
@@ -113,7 +114,7 @@ async function save(): Promise<void> {
 /** Nothing to show: still loading, refused, or failed. */
 const loading = computed(() => !server.value && pending.value);
 const forbidden = computed(() => !server.value && error.value?.code === 'permission_denied');
-const failed = computed(() => !server.value && status.value === 'error' && !forbidden.value);
+const failed = computed(() => !server.value && readFailed(status.value, error.value, live.data.value !== undefined) && !forbidden.value);
 </script>
 
 <template>

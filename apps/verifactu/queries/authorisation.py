@@ -118,6 +118,12 @@ def saas_unreachable() -> OperationError:
     database=False,
 )
 def representation_model(ctx: OperationContext, data: NoInput) -> RepresentationModelOut:
+    """Gives the official model of the representation authorisation (Anexo I of the AEAT's Convenio 17) as a PDF, with
+    Invoicing's issuer already written in.
+
+    The business signs it, by hand or with AutoFirma, and sends it with verifactu.representation.submit. It is
+    refused on a server where ERPlora does not file on behalf of businesses (verifactu.config.get says so in
+    erplora_route_available)."""
     taxpayer = outbound.apart(_taxpayer, ctx)
     try:
         content = representation.model_pdf(taxpayer)

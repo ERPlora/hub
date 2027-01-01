@@ -14,7 +14,7 @@ from live.operations import get as get_operation
 
 from apps.sale.api import router
 from apps.sale.tests.conftest import DECLARED_STEP, HOST, HUB_DB, A, B, run
-from base.tests.routes import bound_routes, spa_route_map
+from base.tests.routes import bound_routes
 from config.api import api
 
 ROUTES = {
@@ -123,10 +123,6 @@ def employee_client(client, make_user):
 
 def test_every_route_is_bound_to_its_operation():
     assert bound_routes(router) == ROUTES
-
-
-def test_the_spas_route_map_names_every_sale_route():
-    assert spa_route_map("sale.") == {(method, f"/api{path}", op) for method, path, op in ROUTES}
 
 
 def test_no_sale_operation_republishes_the_tax_of_the_territory():

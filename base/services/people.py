@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, OperationError, PermissionDenied
-from live.operations import atomic, operation
+from live.operations import Hidden, atomic, operation
 from live.outbox import record_event
 
 from base import access, events, queries
@@ -50,24 +50,11 @@ def _person_answer(ctx: OperationContext, person_id: str) -> dict:
     permission=ADMINISTER_HUB,
     input=PersonIn,
     output=PersonDetailOut,
-    ai={
-        "description": (
-            "Takes a person's PIN away (a forgotten or shared one): they stop entering with it at the shared tills and "
-            "keep entering with their erplora.com account. The owner's, only the owner."
-        ),
-        "risk": "high",
-        # The person is named by the datum it sends; their address tells two people of the same name apart.
-        "preview": {"operation": "base.person.detail", "fields": ["email"]},
-        # The person said in words, found as the write finds them: several or none draw no card.
-        "check": "base.person.detail",
-        "asks": {
-            "en": ("Ana forgot her PIN, remove it", "take away Luis's PIN, he shared it"),
-            "es": ("quítale el PIN a Luis, lo ha compartido", "Ana ha olvidado su PIN, bórraselo"),
-        },
-    },
+    ai=Hidden(reason="secret", risk="high"),
 )
 def person_pin_remove(ctx: OperationContext, data: PersonIn) -> dict:
-    """«Remove the PIN»: the PIN goes at once, the badge and the account stay."""
+    """Removes a person's PIN at once: they can no longer enter at the shared tills with it; their account and badge
+    stay."""
     person = _changeable_person(ctx, data.person, badge=False)["id"]
     credential = Credential.objects.select_for_update().filter(username=person).exclude(pin_hash="").first()
     if credential is None:
@@ -91,8 +78,9 @@ def person_pin_remove(ctx: OperationContext, data: PersonIn) -> dict:
     },
 )
 def person_badge_set(ctx: OperationContext, data: BadgeSetIn) -> dict:
-    """«Badge»: the card, kept as its digest; never one's own, never one somebody else carries. Every try
-    counts against who gives it (``people.BADGE_CHANGE_LIMIT``): «already taken» tells something."""
+    """Gives a person of the business a badge for the shared tills: the card's number, kept only as its digest.
+
+    Never one's own badge, nor a card somebody else carries. Every try counts against a limit for who gives it."""
     person = _changeable_person(ctx, data.person, badge=True)["id"]
     editor = queries.people.signed_in_username(ctx)
     wait = people_rules.BADGE_CHANGE_LIMIT.wait(ctx.scope.key, editor)
@@ -130,30 +118,10 @@ def person_badge_set(ctx: OperationContext, data: BadgeSetIn) -> dict:
     permission=ADMINISTER_HUB,
     input=PersonIn,
     output=PersonDetailOut,
-    ai={
-        "description": (
-            "Takes a person's badge away (a lost card): it stops opening the till; their PIN and account stay. For a "
-            "person named in the chat, find their person id with person.list and then use this; do not ask for an id."
-        ),
-        "risk": "normal",
-        # The person said in words, found as the write finds them: several or none draw no card.
-        "check": "base.person.detail",
-        "asks": {
-            "en": (
-                "Luis lost his card, take his badge away",
-                "remove Marta's badge",
-                "cancel Pedro's card, he lost it",
-            ),
-            "es": (
-                "Luis ha perdido la tarjeta, quítale la placa",
-                "quita la placa de Marta",
-                "anula la tarjeta de Pedro, que se le ha perdido",
-            ),
-        },
-    },
+    ai=Hidden(reason="secret"),
 )
 def person_badge_remove(ctx: OperationContext, data: PersonIn) -> dict:
-    """«Remove the badge»: the card stops opening anything; a lost one never leaves anybody out."""
+    """Removes a person's badge: the card stops opening anything at once; their account and PIN stay."""
     person = _changeable_person(ctx, data.person, badge=False)["id"]
     credential = Credential.objects.select_for_update().filter(username=person).exclude(badge_digest="").first()
     if credential is None:

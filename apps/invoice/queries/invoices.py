@@ -125,6 +125,9 @@ def narrowed(invoices, params: InvoiceFiltersIn):
     },
 )
 def list_invoices(ctx: OperationContext, params: InvoiceListIn) -> dict:
+    """List the invoices, the last issued first, in pages of up to 100. Search by number, customer's name or tax ID, and
+    filter by status, type, series, source, customer card, issue dates and total; invoice.invoice.export writes the same
+    list to an Excel file."""
     invoices = filter_invoices(ctx, params)
     return _page(ordered(with_links(invoices), params), params, invoice_row)
 
@@ -152,6 +155,8 @@ def list_invoices(ctx: OperationContext, params: InvoiceListIn) -> dict:
     },
 )
 def get_invoice(ctx: OperationContext, params: InvoiceGetIn) -> dict:
+    """Read one invoice by its number or id: issuer, recipient, lines, tax breakdown, totals and status. It also names
+    the documents it rectifies or replaces, and those that rectify or replace it."""
     return invoice_detail(ctx, find_invoice(ctx, params.invoice_id, params.number))
 
 
@@ -178,6 +183,8 @@ def get_invoice(ctx: OperationContext, params: InvoiceGetIn) -> dict:
     },
 )
 def by_source(ctx: OperationContext, params: BySourceIn) -> dict:
+    """Find the invoice in force of a sale, by the sale's number of the day or its id: its ticket or invoice, or the
+    full invoice that replaced its ticket. found is false while the sale has none."""
     reader = replace(ctx, permissions=ctx.permissions | {NAMES_A_SALE})
     sale = call(reader, SALE_GET, {"sale_id": params.sale_id, "sale": params.sale})
     document = document_of_sale(sale.id)
@@ -211,6 +218,9 @@ def by_source(ctx: OperationContext, params: BySourceIn) -> dict:
     },
 )
 def document(ctx: OperationContext, params: DocumentIn) -> dict:
+    """The printable A4 document of an invoice, by its id or number, as a whole HTML page in the reader's language. It
+    shows issuer, recipient, lines, tax breakdown, totals and what it rectifies; duplicate marks it as a copy, and
+    invoice.invoice.pdf gives the same page as a PDF file."""
     invoice = find_invoice(ctx, params.invoice_id, params.number)
     with translation.override(ctx.language):
         html = render_document(invoice, duplicate=params.duplicate)
@@ -245,9 +255,10 @@ GENERAL_CATEGORIES = ("product.generic", "service.generic")
     },
 )
 def line_defaults(ctx: OperationContext, params: LineDefaultsIn) -> dict:
-    """A typed rate is declared subject, with the territory's tax (TAX-F11): a rule of another tax (a regional one
-    kept with another tax; the national VAT never applies in a territory with its own) or an exempt one is never
-    proposed."""
+    """The rate a line of a manual invoice starts with when its rate is typed by hand: its territory's general rate, or
+    none. It comes from the territory's own rule in Taxes, and is none when the territory has no rule of its own tax. A
+    typed rate is declared subject, with the territory's tax: a rule of another tax (a regional one kept with another
+    tax; the national VAT never applies in a territory with its own) or an exempt one is never proposed."""
     tax = business_tax_kind()
     for key in GENERAL_CATEGORIES:
         resolution = resolve_tax(category_key=key)

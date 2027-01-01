@@ -29,6 +29,8 @@ from apps.inventory.schemas.units import UnitListIn, UnitPage
     },
 )
 def list_units(ctx: OperationContext, params: UnitListIn) -> dict:
+    """Lists the units of measure: code, name, kind (count, mass, volume or time), exact conversion factor and the step
+    every quantity in it must fit."""
     units = [
         {
             "code": code,

@@ -14,7 +14,7 @@ from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound, OperationError
-from live.operations import atomic, operation
+from live.operations import Hidden, atomic, operation
 from live.outbox import record_event
 
 from apps.email_inbox import credentials, discovery, events, mailserver, microsoft
@@ -152,6 +152,12 @@ def _fields(incoming: Endpoint, outgoing: Endpoint) -> dict:
     database=False,
 )
 def discover(ctx: OperationContext, data: EmailAccountDiscoverIn) -> dict:
+    """Finds the incoming (IMAP) and outgoing (SMTP) servers of an email address before connecting it, as mail programs
+    do; it keeps nothing.
+
+    It also says whether the address is at Google (it needs an app password) or at Microsoft (it is connected by signing
+    in with Microsoft, never with a password). Servers not found are written by hand.
+    """
     if not microsoft.configured():
         lookup = _looked_up(data.address)
     elif discovery.is_microsoft(data.address):
@@ -204,6 +210,11 @@ def keep_account(ctx: OperationContext, address: str, **fields) -> Account:
     ai={"description": NOT_A_TOOL, "risk": "high"},
 )
 def connect(ctx: OperationContext, data: EmailAccountConnectIn) -> dict:
+    """Connects a mailbox to the inbox with its password, once its servers take it: its last 30 days are read first.
+
+    Servers left out are found as email_inbox.account.discover finds them, and whoever connects it sees it. An address
+    already connected is refused, and so is a Microsoft mailbox, which is connected by signing in with Microsoft.
+    """
     password = data.password.get_secret_value()
     sealed = credentials.seal(password)
     if is_demo_hub(ctx.scope):
@@ -243,6 +254,11 @@ def _locked(account_id) -> Account:
     ai={"description": NOT_A_TOOL, "risk": "high"},
 )
 def update(ctx: OperationContext, data: EmailAccountUpdateIn) -> dict:
+    """Corrects the password or the servers of a connected mailbox: they are tried first, and it is read again within
+    the minute.
+
+    A Microsoft mailbox is refused: it is signed in to again with Microsoft instead.
+    """
     password = data.password.get_secret_value()
     sealed = credentials.seal(password)
     servers = (
@@ -285,26 +301,13 @@ def _checked_people(ctx: OperationContext, account: Account, wanted: set) -> Non
     input=EmailAccountAccessIn,
     output=EmailAccountAccessOut,
     repeatable=True,
-    ai={
-        "description": "Choose who of the team sees an email account: everyone listed sees it and its conversations, "
-        "whoever is left out stops seeing it at once. Whoever connected it always sees it.",
-        "risk": "normal",
-        "does": ("remove",),
-        "asks": {
-            "en": (
-                "let Luis see the bookings@ email account",
-                "only Marta and Ana should see info@",
-                "take Jorge off the orders@ email account",
-            ),
-            "es": (
-                "deja que Luis vea la cuenta de correo de reservas",
-                "que solo Marta y Ana vean info@",
-                "quita a Jorge de la cuenta de correo de pedidos",
-            ),
-        },
-    },
+    ai=Hidden(reason="secret"),
 )
 def set_access(ctx: OperationContext, data: EmailAccountAccessIn) -> dict:
+    """Chooses who of the team sees an email account: everyone listed sees it and its conversations.
+
+    Whoever is left out stops seeing it at once; whoever connected it always sees it.
+    """
     account = _locked(data.account_id)
     wanted = set(data.people)
     _checked_people(ctx, account, wanted)
@@ -328,25 +331,13 @@ def set_access(ctx: OperationContext, data: EmailAccountAccessIn) -> dict:
     input=EmailAccountRefIn,
     output=EmailAccountRefOut,
     repeatable=True,
-    ai={
-        "description": "Disconnect an email account: its conversations, notes and pending emails are deleted from the "
-        "Hub (irreversible); its mail stays in its mailbox, untouched.",
-        "risk": "high",
-        "asks": {
-            "en": (
-                "disconnect the bookings@ email account",
-                "remove info@ from the email inbox",
-                "stop reading the orders@ mailbox in the Hub",
-            ),
-            "es": (
-                "desconecta la cuenta de correo de reservas",
-                "quita info@ de la bandeja de correo",
-                "deja de leer el buzón de pedidos en el Hub",
-            ),
-        },
-    },
+    ai=Hidden(reason="secret", risk="high"),
 )
 def disconnect(ctx: OperationContext, data: EmailAccountRefIn) -> dict:
+    """Disconnects an email account: its conversations, notes and pending emails are deleted from the Hub for good.
+
+    Its mail stays in its mailbox, untouched.
+    """
     account = _locked(data.account_id)
     account_id = account.pk
     record_event(ctx, events.ACCOUNT_DISCONNECTED, {"id": str(account_id)})

@@ -61,6 +61,10 @@ APPOINTMENT_ORDER = {
     },
 )
 def list_appointments(ctx: OperationContext, params: AppointmentListIn) -> dict:
+    """Lists the appointments of one business day or a range of days: customer, services, professional, status and
+    whether they are charged. It filters by professional, status, customer or a search text. Contact details and
+    notes are in appointment.appointment.get; all the appointments of one customer, in
+    appointment.appointment.list_for_customer."""
     start, end = day_bounds(params.date_from, params.date_to)
     rows = appointments(ctx).filter(start__gte=start, start__lt=end)
     if params.staff_id or params.staff:
@@ -106,6 +110,8 @@ def list_appointments(ctx: OperationContext, params: AppointmentListIn) -> dict:
     },
 )
 def get_appointment(ctx: OperationContext, data: AppointmentRefIn) -> dict:
+    """One appointment, by its id or its number (APT-…), with the customer's contact, its services, its notes and
+    its charge."""
     return detail(ctx, find_appointment(ctx, data.id, data.number))
 
 
@@ -132,6 +138,8 @@ def get_appointment(ctx: OperationContext, data: AppointmentRefIn) -> dict:
     },
 )
 def appointment_history(ctx: OperationContext, data: HistoryIn) -> dict:
+    """The history of one appointment: every change, when, who did it (or that the customer asked) and what changed
+    (time, professional, service, status, charge)."""
     appointment = find_appointment(ctx, data.id, data.number)
     rows = History.objects.filter(appointment=appointment).order_by("at", "id")
 
@@ -174,6 +182,9 @@ def appointment_history(ctx: OperationContext, data: HistoryIn) -> dict:
     },
 )
 def list_for_customer(ctx: OperationContext, params: ForCustomerIn) -> dict:
+    """A customer's appointments, the newest first, or only the ones still to come (upcoming), the next one first.
+    Each has its services, professional, status and the visit's notes (the internal one may hold a colour formula).
+    It needs no dates."""
     customer = find_customer(
         ctx,
         params.customer_id, params.customer, live=params.customer_id is None
@@ -215,6 +226,8 @@ def list_for_customer(ctx: OperationContext, params: ForCustomerIn) -> dict:
     },
 )
 def count_active_for_service(ctx: OperationContext, data: CountForServiceIn) -> dict:
+    """How many upcoming appointments (pending or confirmed) carry a service, and when the first one is. It is what
+    to warn about before archiving the service."""
     service = catalog.find_service(data.service_id, data.service)
     rows = Appointment.objects.filter(
         deleted_at__isnull=True, status__in=MOVABLE, start__gte=now(), lines__service=service
@@ -248,6 +261,7 @@ def count_active_for_service(ctx: OperationContext, data: CountForServiceIn) -> 
     },
 )
 def count_to_confirm(ctx: OperationContext, data: NoIn) -> dict:
+    """How many upcoming appointments are still pending, waiting for the business to confirm them."""
     rows = _to_confirm(ctx)
     first = rows.first()
     return {

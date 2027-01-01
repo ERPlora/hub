@@ -60,6 +60,9 @@ def _made_before(data: CustomerCreateIn) -> Customer | None:
     ),
 )
 def create_customer(ctx: OperationContext, data: CustomerCreateIn) -> dict:
+    """Creates a new customer's card; only the name is required. The phone is saved in international format
+    (+34600111222), a number without prefix read in the business's country; one that is not a phone of its country
+    is refused."""
     already = _made_before(data)
     if already is not None:
         return load_detail(ctx, already)
@@ -102,6 +105,9 @@ def create_customer(ctx: OperationContext, data: CustomerCreateIn) -> dict:
     },
 )
 def update_customer(ctx: OperationContext, data: CustomerPatchIn) -> dict:
+    """Changes a customer's card, by its id or its name, phone or email. Only the fields sent change. With
+    field_values it changes the custom fields too, in the same write: the required ones must end up filled and each
+    value must match its type, or nothing is saved."""
     hold_sent(Customer, data.field_values)
     customer = find_customer(ctx, data.id, data.customer, lock=True)
     sent = {

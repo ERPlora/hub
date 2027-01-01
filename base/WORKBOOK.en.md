@@ -2808,9 +2808,9 @@ yet.".
 Involved: BASE-F81, BASE-F83
 
 ### BASE-F78 Remove a person's PIN
-<!-- from WORKBOOK.md sha256:223b30431f9d -->
+<!-- from WORKBOOK.md sha256:7dea527b2c36 -->
 Status: done
-Actor: owner, administrator, assistant
+Actor: owner, administrator
 Screen: A person's page
 Steps:
   1. In **Employees › Staff**, they tap the person: their page opens.
@@ -2819,17 +2819,13 @@ Steps:
      account they still get in.". They confirm with "Remove the PIN".
   4. "PIN removed." shows and the page says "No PIN: the person chooses it in “My profile” or the first time they
      enter a till.".
-  5. Through the assistant ("take Ana's PIN away, she forgot it"): the card says what is removed, in the button's
-     words, and names the person only once, the one it finds by what was said and by their full name, with their email
-     under "What will happen" ("Remove the PIN in Employees. Check each detail before you continue." · "Email:
-     ana@…" · "Person: Ana García"). It is confirmed by typing CONFIRM.
+  5. The assistant does not remove a PIN: if asked ("take Ana's PIN away, she forgot it"), it says it is done on the
+     person's page and gives the link to **Employees**.
 In: the person.
 Out: the person without a PIN: they leave the faces of the tills at once. Event `base.person.pin_removed`.
 If it fails: "The PIN could not be removed."; only the owner changes the owner's way in: "Only the owner changes
-the owner's way in.". To the assistant, if what was said fits several people ("Ana" matches several people: Ana
-García, Ana Pérez. Say which one.) or none ("That person is not in this business."), no card shows and it asks which
-one.
-Involved: BASE-F81, BASE-F55
+the owner's way in.".
+Involved: BASE-F81, BASE-F55, BASE-F98
 
 ### BASE-F79 Give a person a badge
 <!-- from WORKBOOK.md sha256:58aa53658f4d -->
@@ -2855,20 +2851,19 @@ owner's way in ("Only the owner changes the owner's way in.").
 Involved: BASE-F56, BASE-F81, BASE-F137
 
 ### BASE-F137 Take a person's badge away
-<!-- from WORKBOOK.md sha256:00233284951b -->
+<!-- from WORKBOOK.md sha256:e1fa39effa79 -->
 Status: done
-Actor: owner, administrator, assistant
-Screen: A person's page; assistant
+Actor: owner, administrator
+Screen: A person's page
 Steps:
   1. On the page of a person with a badge, "Remove the badge": "Badge removed." and "No badge.". That card no longer
      opens the till; their PIN and their account stay as they were.
-  2. With the assistant: "Luis lost his card, take his badge away". The card names the person it finds by what was
-     said, by their full name ("Person: Luis Gómez").
+  2. The assistant does not remove a badge: if asked ("Luis lost his card, take his badge away"), it says it is done on
+     the person's page and gives the link to **Employees**.
 In: the person.
 Out: the person without a badge. Event `base.person.badge_removed`.
-If it fails: "The badge could not be removed."; for somebody without a badge, "This person has no badge to remove.". To
-the assistant, if what was said fits several people or none, no card shows and it asks which one.
-Involved: BASE-F79, BASE-F81
+If it fails: "The badge could not be removed."; for somebody without a badge, "This person has no badge to remove.".
+Involved: BASE-F79, BASE-F81, BASE-F98
 
 ### BASE-F80 Bring back a person who left the business
 <!-- from WORKBOOK.md sha256:1e303da5c6da -->
@@ -3690,7 +3685,7 @@ the card open nothing is done, and the answer ends in "The answer was cut off." 
 Involved: BASE-F98, BASE-F99, BASE-F101
 
 ### BASE-F98 Dangerous actions: type to confirm, or not from the chat
-<!-- from WORKBOOK.md sha256:93c276a305e1 -->
+<!-- from WORKBOOK.md sha256:d4e7748de98b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3699,9 +3694,8 @@ Steps:
      Services. Check each detail before you continue.", puts each datum on its own line with its name in the person's
      language and asks "To confirm, type CONFIRM:".
   2. If its app declares it, the card first says, under "What will happen", what the action is going to do, as its
-     app works it out for the person who asks and with their permissions. For example, when taking someone's PIN
-     away it says whose it is ("Name: …" and "Email: …"), not just the person's code. What the app does not show
-     that person does not appear on the card either.
+     app works it out for the person who asks and with their permissions. What the app does not show that person
+     does not appear on the card either.
   3. If the action names the records one by one, it says how many ("It acts on 3 records.") and asks to type that
      number instead of the word.
   4. If it does not name them (all of them, or those matching a filter), it is not done from the chat: no card shows, the answer reads "I
@@ -3710,7 +3704,11 @@ Steps:
   5. "Run it" can only be tapped when what was typed matches (regardless of capitals and of the spaces at the ends),
      and the business checks it again before doing it.
   6. Resetting the business and exporting a copy are never done from the chat: they are done in Settings › Data and
-     backups.
+     backups. Nor is what makes, changes, shows or deletes a secret: setting or removing a PIN or a badge, creating,
+     renewing or revoking an API key, uploading or removing the certificate, the keys of payments and of other
+     services, and connecting or disconnecting an email account or the WhatsApp number. Asked of the assistant, by the
+     owner too, it says in one sentence that it is done on its screen and gives the link ("Employees › API keys", "My
+     profile"). The assistant that works from the browser does the same (BASE-F144).
 In: the risk the app declares in each action, and its data; if it declares one, its preview, read with the action's
 permission, like the rest of the card (BASE-F97): whoever may email an invoice without being able to see the invoices
 sees which address it goes to.
@@ -3968,10 +3966,11 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:bfbf6c87a887 -->
+<!-- from WORKBOOK.md sha256:ef815866e3df -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
+Operations: `base.operation.find`
 Steps:
   1. In a business where ERPlora has turned it on, they tap the "Assistant (API)" robot in the top bar, next to the
      sparkles. On a narrow screen, both go in "⋮". The same panel opens; if there was a conversation with the other
@@ -3985,7 +3984,8 @@ Steps:
      Agent app, not the assistant itself. If what they ask belongs to an app the business has turned off, it tells
      them so and that it is turned on in Apps › "Add apps", without doing it with another app. It tells when something
      happened in the time of the business, as the
-     screens do. Before proposing a change it asks one short question, and proposes nothing, if the person tells
+     screens do; an amount, in its currency ("€25.00"), and a date or a series that repeats, with its day of the week.
+     Before proposing a change it asks one short question, and proposes nothing, if the person tells
      something without asking for anything ("3 bottles got broken"), if what they name fits more than one record or
      none for sure, if a required datum is missing that no read gives, or if it can be once or always ("we're closed
      on Friday"). What a read tells, it reads, and it does not ask for what is optional or has a default.
@@ -4031,10 +4031,13 @@ Steps:
      to and which actions of the apps that are on that role does not let them do, and who can (BASE-F100): if they ask
      for one, no card shows and nothing is done, and it says in one sentence that their role does not let them and who
      can, as the screen does when the button is pressed. One a manager can approve does show with its card, which asks
-     for the approval. What the Hub refuses for another reason, the assistant tries and says why it was not done.
+     for the approval. What the Hub refuses for another reason, the assistant tries and says why it was not done. What
+     is never done from the chat (BASE-F98) this one does not do either: it gives the link to its screen.
      If their role lets them see only their own in an app (their sales, their appointments), the assistant knows it: of
      another person's it says it can only see theirs, never that the other has none, and of the business's figures, that
      their role does not let them see them, never giving theirs as the business's.
+     Emptying the business and downloading a copy of its data it never does, not for the owner either: the person does
+     them, in Settings › Data and backups.
   7. If they ask for a file («Sácame la carta entera en un CSV», an invoice's PDF, a list in Excel), «Download» with the
      file's name shows under the answer: the same file its screen's button gives, saved as any download (BASE-F112).
      The assistant says it is there, without pasting its content into the chat.

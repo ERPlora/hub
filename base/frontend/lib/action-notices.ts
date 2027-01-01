@@ -20,6 +20,7 @@ import { useBellCounters } from './bell-counters';
 import { blockingItems } from './home';
 import { useBaseI18n } from './i18n';
 import { usePlayUpdateNotice } from './play-update-notice';
+import { readFailed } from './live-read';
 
 type Translate = ReturnType<typeof useBaseI18n>['t'];
 
@@ -92,19 +93,20 @@ export function useHubActionNotices(): ActionNoticeSource {
 
   /** A route the router has (its hash aside): one that falls on the 404 leads nowhere. */
   const reachable = (route: string) => route !== '' && router.resolve(route).name !== 'not-found';
-  const answered = (data: unknown, status: string) => data !== undefined || status === 'error';
+  const bellFailed = () => readFailed(bell.status.value, bell.error.value, bell.counters.value !== undefined);
+  const setupFailed = () => readFailed(setup.status.value, setup.error.value, setup.data.value !== undefined);
   const destination: Destination = (route) => {
     if (OUTSIDE.test(route)) return isWeb.value ? { href: route } : undefined;
     return reachable(route) ? { to: route } : undefined;
   };
 
   const notices = computed<readonly ActionNotice[] | undefined>(() => {
-    if (!answered(bell.counters.value, bell.status.value) || !answered(setup.data.value, setup.status.value)) return undefined;
+    if ((bell.counters.value === undefined && !bellFailed()) || (setup.data.value === undefined && !setupFailed())) return undefined;
     const counters = (bell.counters.value?.counters ?? []).map((counter) => counterNotice(counter, destination));
     const blocking = blockingNotice(setup.data.value, { t, locale: locale.value }, reachable);
     return [...counters, blocking, appUpdate.value].filter((notice) => notice !== undefined);
   });
-  const failed = computed(() => bell.status.value === 'error' || setup.status.value === 'error');
+  const failed = computed(() => bellFailed() || setupFailed());
 
   return { notices, failed, retry: setup.refresh };
 }

@@ -15,6 +15,7 @@ import { computed } from 'vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import type { SettingsOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('staff');
 
@@ -35,7 +36,7 @@ const settingsForm = useSettingsForm(
 );
 const { form, fieldErrors, set } = settingsForm;
 /** The read failed before any value came (not a block): there is nothing to show or save, only «Retry». */
-const loadFailed = computed(() => !form.value && status.value === 'error' && !!error.value && !blockingError(error.value));
+const loadFailed = computed(() => !form.value && readFailed(status.value, error.value, data.value !== undefined) && !!error.value && !blockingError(error.value));
 
 function toForm(settings: SettingsOut): Form {
   return {
@@ -66,7 +67,7 @@ function toForm(settings: SettingsOut): Form {
         :error="error"
       />
       <InlineFeedback
-        v-if="status === 'error' && error && !blockingError(error)"
+        v-if="readFailed(status, error, data !== undefined) && error && !blockingError(error)"
         tone="danger"
         data-testid="staff-settings-load-error"
         :heading="$t('staff.settings.loadError')"

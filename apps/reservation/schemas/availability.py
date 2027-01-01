@@ -4,12 +4,15 @@ import datetime as dt
 from uuid import UUID
 
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from apps.reservation.schemas.blocked_dates import BlockedDateOut
 from apps.reservation.schemas.fields import Guests, In, Minutes
 
 
 class DayIn(In):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"date": "2026-10-23"}]})
+
     date: dt.date | None = Field(
         None, description="The day, YYYY-MM-DD; empty = the business's today."
     )
@@ -23,8 +26,8 @@ class SpanOut(Schema):
 
 class SlotLoadOut(Schema):
     id: UUID = Field(description="The slot's id.")
-    start_time: dt.time = Field(description="The slot starts.")
-    end_time: dt.time = Field(description="The slot ends (excluded).")
+    start_time: dt.time = Field(description="The slot starts, on the business's clock.")
+    end_time: dt.time = Field(description="The slot ends, on the business's clock (excluded).")
     max_reservations: int = Field(description="How many reservations fit.")
     max_covers: int | None = Field(
         description="How many guests fit; empty = not limited."
@@ -43,7 +46,9 @@ class SlotLoadOut(Schema):
 class DayOut(Schema):
     date: dt.date = Field(description="The day.")
     today: dt.date = Field(description="The business's today.")
-    timezone: str = Field(description="The business's time zone.")
+    timezone: str = Field(
+        description="The business's time zone, by its IANA name (Europe/Madrid): every time here is on its clock."
+    )
     closed: bool = Field(description="True when the whole day is blocked.")
     blocks: list[BlockedDateOut] = Field(description="The day's blocks.")
     hours_restricted: bool = Field(description="True when Schedules governs the day.")
@@ -60,8 +65,12 @@ class DayOut(Schema):
 
 
 class TablesIn(In):
-    date: dt.date = Field(description="The day, YYYY-MM-DD.")
-    time: dt.time = Field(description="The time, HH:MM.")
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"date": "2026-10-23", "time": "21:00", "party_size": 4}]}
+    )
+
+    date: dt.date = Field(description="The day, YYYY-MM-DD on the business's calendar.")
+    time: dt.time = Field(description="The time the party comes, HH:MM on the business's clock.")
     duration_minutes: Minutes | None = Field(
         None, description="How long, in minutes; empty = the book's default."
     )
@@ -85,12 +94,12 @@ class FreeTableOut(Schema):
     capacity: int = Field(description="Its seats.")
     fits: bool = Field(description="True when the party fits its seats.")
     free: bool = Field(
-        description="True when no live reservation holds it at that time."
+        description="True when no pending, confirmed or seated reservation holds it at that time."
     )
     taken_from: dt.time | None = Field(
-        description="When the reservation that holds it starts."
+        description="When the reservation that holds it starts, on the business's clock; empty when it is free."
     )
-    taken_until: dt.time | None = Field(description="When it ends.")
+    taken_until: dt.time | None = Field(description="When it ends, on the business's clock; empty when it is free.")
 
 
 class FreeTablesOut(Schema):

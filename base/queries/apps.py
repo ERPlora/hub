@@ -82,17 +82,13 @@ def refuse_off(
 # Not an assistant tool: the Apps screen's own read; the assistant knows the apps by its catalogue.
 @operation("base.app.list", kind="query", permission=VIEW_HOME, input=AppListIn, output=AppListOut, ai=INTERNAL)
 def app_list(ctx: OperationContext, data: AppListIn) -> dict:
-    """The Apps screen: every module the scope shows, from its own config in this process (never the
-    SaaS's catalog), with where its right comes from and its state (``base.entitlement``: ``blocked`` without it;
-    else ``on`` or ``off`` as the business turned it, ``base.activation``), whether the business chose it, the first
-    screen this person may open, what it needs (it comes along with it) and the apps on that need it (they go off
-    first), and why turning it on or off would be refused (the screen never offers what is always
-    refused); and the plan's limit of chosen apps against the chosen ones on, erplora.com's Store and its
-    plans of this business.
+    """Every app of the business, on or not, as the apps page shows it. Each with its state, where its right comes from,
+    what it needs and what needs it, and why flipping its switch would be refused.
 
-    Read again when an app's state changes (its live notice, in every process with the list open: AppsFollower on every
-    screen). It reads the rows and leaves the cache as it is: every change of the apps forgets it at its COMMIT, in a
-    cache every process shares (``base.cache``)."""
+    Also the plan's limit of chosen apps against the chosen ones on, and the addresses of erplora.com's store and plans
+    for this business. For one app by the name a person says, base.app.get."""
+    # Read again whenever an app's state changes (its live notice). It reads the rows and leaves the cache alone:
+    # every change of the apps forgets it at its COMMIT, in the cache every process shares.
     hub = Hub.objects.filter(slug=ctx.scope.key).first()
     demo = bool(hub and hub.is_demo)
     configs = home.shown_modules.shown_modules(demo_hub=demo)
@@ -228,9 +224,10 @@ def find_app(said: str, *, demo: bool, language: str) -> Any:
     ),
 )
 def app_get(ctx: OperationContext, data: AppRefIn) -> dict:
-    """Which app ``data.app`` names (``find_app``), with its state and whether the business's country requires it as the
-    Apps screen says them: what the assistant's card of ``base.app.enable`` and ``base.app.disable`` names it by
-    (``refers``), never by its id."""
+    """Which of the business's apps a name names, as a person says it, or an id. Its id, its name, what it is for, its
+    state and whether the business's country requires it.
+
+    A name that fits several apps is refused naming them."""
     hub = Hub.objects.filter(slug=ctx.scope.key).first()
     config = find_app(data.app, demo=bool(hub and hub.is_demo), language=ctx.language)
     row = activation.states_of(ctx.scope)[config.label]

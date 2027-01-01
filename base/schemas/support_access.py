@@ -11,20 +11,26 @@ class SupportAccessIn(Schema):
 
 
 class SupportVisitOut(Schema):
-    person: str = Field(description="Who of ERPlora's support entered: their name, else their email.")
-    entered_at: dt.datetime
+    person: str = Field(
+        description="Who of ERPlora's support entered: their name, else their email.", examples=["Ana de ERPlora"]
+    )
+    entered_at: dt.datetime = Field(description="When they entered, ISO 8601 with its UTC offset.")
 
 
 class SupportAccessOut(Schema):
-    enabled: bool = Field(description="Whether ERPlora's support may enter the business; off by default.")
+    enabled: bool = Field(
+        description="Whether ERPlora's support may enter the business; off by default.", examples=[False]
+    )
     can_change: bool = Field(description="Whether who asks may change it (who runs the business).")
-    updated_by: PersonName = Field(description="Who changed it last; empty if nobody has.")
-    updated_at: dt.datetime | None
+    updated_by: PersonName = Field(description="Who changed it last; empty if nobody has.", examples=["Manolo García"])
+    updated_at: dt.datetime | None = Field(description="When it was changed last, ISO 8601; null if never.")
     visits: list[SupportVisitOut] = Field(description="The last times support entered, the most recent first.")
 
 
 class SupportAccessUpdateIn(Schema):
-    enabled: bool
+    enabled: bool = Field(
+        description="true lets ERPlora's support enter the business; false takes them out at once.", examples=[True]
+    )
 
 
 class SupportEnterIn(Schema):

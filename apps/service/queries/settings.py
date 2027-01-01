@@ -51,4 +51,6 @@ def settings_row(settings: ServiceSettings) -> dict:
     },
 )
 def get_settings(ctx: OperationContext, data: NoIn) -> dict:
+    """The service settings: the duration, buffer, tax category and online booking a new service takes, and whether the
+    public booking page shows prices and durations."""
     return settings_row(current_settings())

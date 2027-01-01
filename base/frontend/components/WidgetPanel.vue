@@ -24,6 +24,7 @@ import { widgetView } from '../lib/home-panels';
 import { figureCard, figureTone, isFigure } from '../lib/home-figures';
 import { useBaseI18n } from '../lib/i18n';
 import { useBusinessMoney } from '../lib/money';
+import { readFailed } from '../lib/live-read';
 
 const props = withDefaults(defineProps<{ widget: WidgetDef; variant?: StatCardVariant }>(), { variant: 'soft' });
 
@@ -41,8 +42,8 @@ function followed(op: OpName): Source {
   const live = useLive(op, (() => props.widget.params) as never);
   return {
     data: live.data,
-    failed: computed(() => live.status.value === 'error'),
-    loading: computed(() => live.data.value === undefined && live.status.value !== 'error'),
+    failed: computed(() => readFailed(live.status.value, live.error.value, live.data.value !== undefined)),
+    loading: computed(() => live.data.value === undefined && !readFailed(live.status.value, live.error.value, live.data.value !== undefined)),
     retry: live.refresh,
   };
 }

@@ -51,6 +51,8 @@ def draft_row(draft: Draft) -> dict[str, Any]:
     },
 )
 def list_drafts(ctx: OperationContext, data: DraftListIn) -> dict:
+    """Lists the draft automations still waiting for review, the newest first. Drafts already used or discarded are
+    left out."""
     drafts = Draft.objects.filter(status=Draft.Status.PENDING)
     total = drafts.count()
     page = drafts.order_by("-created_at", "-id")[data.offset : data.offset + data.limit]
@@ -84,6 +86,8 @@ def list_drafts(ctx: OperationContext, data: DraftListIn) -> dict:
     },
 )
 def get_draft(ctx: OperationContext, data: DraftRefIn) -> dict:
+    """One draft automation by its id: its name, trigger and steps, the doubts noted in it and whether it still waits,
+    was used or was discarded. Unlike flow.draft.list, it also finds the drafts already used or discarded."""
     found = Draft.objects.filter(pk=data.id).first()
     if found is None:
         with translation.override(ctx.language):

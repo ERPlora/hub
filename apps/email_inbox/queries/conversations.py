@@ -253,6 +253,11 @@ def unread_figures(ctx: OperationContext) -> list[dict]:
     },
 )
 def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dict:
+    """Lists the email conversations of the accounts one has access to, latest activity first, by account and view.
+
+    Searchable by contact, subject or text, and filtered by status, assignment, unread, customer card, awaiting a reply
+    or received since a day. Each page also brings the unread conversations of every account, per view.
+    """
     rows = access.conversations_of(ctx).filter(view=params.view)
     if params.account_id:
         rows = rows.filter(account=access.account(ctx, params.account_id))
@@ -291,4 +296,6 @@ def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dic
     },
 )
 def conversation_detail(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """One email conversation, named by its id, its contact, its customer card or its subject: its account, its
+    customer card, who has it, its status and its view."""
     return conversation_out(ctx, find_conversation(ctx, data.id, data.conversation))

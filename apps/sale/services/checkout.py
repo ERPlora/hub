@@ -384,6 +384,12 @@ def _complete(ctx: OperationContext, data: CompleteIn, *, over_limit: bool) -> d
     },
 )
 def complete(ctx: OperationContext, data: CompleteIn) -> dict:
+    """Charges a sale: an open check (all its lines, or some for a partial charge) or loose lines (a counter sale).
+
+    What an open check has not sent to the kitchen yet goes to it first; the sessions of the lines paid with a
+    voucher are spent with it. Payments: cash with what was handed over, others for the exact amount, or split. The
+    server prices, taxes and numbers it: a ticket up to 3,000 €; above, or on request, an invoice, which needs the
+    customer's name, tax ID and address. The same idempotency_key on a retry never charges twice."""
     return _complete(ctx, charge_kitchen.send_pending(ctx, data), over_limit=False)
 
 
@@ -415,4 +421,6 @@ def complete(ctx: OperationContext, data: CompleteIn) -> dict:
     },
 )
 def complete_over_limit(ctx: OperationContext, data: CompleteIn) -> dict:
+    """The same charge as sale.sale.complete, for a sale with a discount bigger than the business's cap: it needs a
+    manager's permission."""
     return _complete(ctx, charge_kitchen.send_pending(ctx, data), over_limit=True)

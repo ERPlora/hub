@@ -42,6 +42,7 @@ def linked_customer_id(order_id: UUID) -> UUID | None:
     ),
 )
 def order_customer(ctx: OperationContext, data: OrderIn) -> dict:
+    """The customer linked to an open order of Sales, if any."""
     return {"order_id": data.order_id, "customer_id": linked_customer_id(data.order_id)}
 
 
@@ -62,6 +63,8 @@ def order_customer(ctx: OperationContext, data: OrderIn) -> dict:
     ),
 )
 def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
+    """Lists the orders linked to a customer, newest first, each as Sales names it: its table or title while open,
+    the number of its sale once charged. It has no amounts: those are in customer.purchase.list."""
     customer = find_customer(ctx, params.customer_id, params.customer)
     links = OrderLink.objects.filter(customer=customer)
     if params.search:

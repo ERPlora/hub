@@ -120,7 +120,11 @@ def grantable(ctx: OperationContext) -> dict[str, list[str]]:
     ),
 )
 def api_key_list(ctx: OperationContext, data: ApiKeyListIn) -> dict:
-    """Employees › API keys: every key, the newest first, the apps a key may reach and the most who asks may give one."""
+    """Lists the business's API keys for other systems, newest first, with what each may do. Also the apps a key can
+    reach and the most the person who asks may give a key.
+
+    Never a whole token: only its first characters. Revoked keys stay listed. For one key by its id,
+    base.api_key.detail."""
     keys = [api_key_out(key) for key in ApiKey.objects.all()]
     return {"keys": keys, "apps": api_apps(ctx), "grantable": grantable(ctx)}
 
@@ -143,7 +147,8 @@ def api_key_list(ctx: OperationContext, data: ApiKeyListIn) -> dict:
     ),
 )
 def api_key_detail(ctx: OperationContext, data: ApiKeyIdIn) -> dict:
-    """One key of Employees › API keys."""
+    """One API key of the business by its id, as the list of keys shows it. Its name, the start of its token, what it
+    may do, its requests a minute and whether it was revoked."""
     key = ApiKey.objects.filter(pk=data.id).first()
     if key is None:
         raise NotFound(gettext("That key no longer exists. Refresh the list and try again."))
@@ -175,7 +180,9 @@ def api_docs_enabled() -> bool:
     ),
 )
 def api_doc_settings(ctx: OperationContext, data: ApiDocSettingsIn) -> dict:
-    """«Show the API documentation» in Settings › General; off without a row."""
+    """Whether the business shows its API's documentation, and whether the person who asks may change that.
+
+    Off until someone who runs the business turns it on with base.api_doc.settings_update."""
     return {"docs_enabled": api_docs_enabled(), "can_change": ctx.has(ADMINISTER_HUB)}
 
 
@@ -191,7 +198,9 @@ def api_doc_settings(ctx: OperationContext, data: ApiDocSettingsIn) -> dict:
     },
 )
 def api_doc_get(ctx: OperationContext, data: ApiDocIn) -> dict:
-    """The API's documentation: what the apps this business has publish; not given while hidden."""
+    """The OpenAPI document of what the apps this business has publish for other systems, with those apps by name.
+
+    Refused while the business hides its API's documentation (base.api_doc.settings says whether it shows it)."""
     if not api_docs_enabled():
         raise Conflict(gettext("The API documentation is hidden in this business."), code="base.api_docs_hidden")
     apps = api_apps(ctx)

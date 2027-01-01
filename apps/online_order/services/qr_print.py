@@ -50,6 +50,10 @@ NO_QR_CODE = _("This table has no QR yet: generate it first.")
     },
 )
 def print_qr_code(ctx: OperationContext, data: QrTableRefIn) -> dict:
+    """Prints a table's QR card on the business's receipt printer, as a ticket: what scanning does, the QR, the
+    table and its zone. Without a QR yet, or with nowhere to send it (Printing turned off, no receipt printer), it
+    fails with the reason and nothing comes out. waits_for_device tells whether it waits in the queue for a device
+    to print it."""
     table = call(ctx, "table.table.get", data.model_dump(exclude_none=True))
     row = code_row(ctx, table, TableCode.objects.filter(table_id=table.id).first())
     with translation.override(ctx.language):

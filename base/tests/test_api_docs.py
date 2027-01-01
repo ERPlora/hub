@@ -13,7 +13,9 @@ from live.models import OutboxEvent
 from live.operations import registry as operation_registry
 
 from base import entitlement
+from base.operation_description import description_of
 from base.models import Membership
+from base.operation_description import description_of
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
 
 __all__ = ["in_business_a"]
@@ -107,7 +109,13 @@ class TestTheDocument:
         assert set(answer) == {"document", "apps"}
         assert {app["id"] for app in answer["apps"]} == {tag for op in operations for tag in op["tags"]}
         tasks = document["paths"]["/api/task/tasks"]["get"]
-        assert tasks["description"] == operation_registry["task.task.list"].ai["description"]
+        assert tasks["description"] == description_of(operation_registry["task.task.list"])
+
+    def test_a_call_says_only_what_its_operation_says_of_itself(self, client, olga):
+        paths = self.document(client)["document"]["paths"]
+        said = {call["operationId"]: call.get("description", "") for path in paths.values() for call in path.values()}
+        assert said["task.task.update"] == description_of(operation_registry["task.task.update"])
+        assert [name for name, text in said.items() if "client.api.call" in text] == []
 
     def test_only_the_schemas_its_routes_use(self, client, olga):
         document = self.document(client)["document"]

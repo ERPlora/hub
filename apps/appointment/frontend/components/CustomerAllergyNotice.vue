@@ -5,6 +5,7 @@
 import { InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { computed } from 'vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ customerId: string }>();
 
@@ -18,7 +19,7 @@ const allergies = computed(() => data.value?.allergies ?? '');
 const blocked = computed(
   () => error.value?.code === 'permission_denied' || error.value?.code === 'customer.customer_unavailable',
 );
-const failed = computed(() => status.value === 'error' && !blocked.value && !allergies.value);
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && !blocked.value && !allergies.value);
 </script>
 
 <template>

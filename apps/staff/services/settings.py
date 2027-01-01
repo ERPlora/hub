@@ -37,9 +37,11 @@ from apps.staff.schemas.settings import SettingsIn, SettingsOut
     },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
-    """STAFF-F22: the first save creates the row; hours are stored without seconds. The resulting day
-    must be a schedule's day: a problem goes under the field that caused it (a start sent alone that
-    falls after the saved end, under the start)."""
+    """Changes the default working day that a new schedule proposes (start, end and break); only the fields sent
+    change.
+
+    The resulting day must still hold: the start before the end and the break shorter than the day. A problem is
+    reported under the field that caused it, also when it clashes with a saved value."""
     row = StaffSettings.objects.select_for_update().first()
     created = False
     if row is None:

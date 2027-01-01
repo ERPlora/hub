@@ -114,4 +114,4 @@ class NoIn(In):
 
 
 class DeletedOut(Schema):
-    id: UUID
+    id: UUID = Field(description="The id of what was deleted.")

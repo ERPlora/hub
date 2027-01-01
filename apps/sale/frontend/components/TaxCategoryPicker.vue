@@ -30,6 +30,7 @@ import { useTaxName } from '../../../tax/frontend/composables/useTaxName';
 import { useSearchbarName } from '../composables/useSearchbarName';
 import { useLocale, useT } from '../composables/useT';
 import { taxLabel } from '../lib/taxLabel';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 /** How many choices one answer brings: the rest are reached by typing. */
 const PAGE = 50;
@@ -95,7 +96,7 @@ const shown = computed(() => {
 /** The business has no category at all (an answer to no search with nothing in it). */
 const none = computed(() => status.value === 'live' && !search.value && data.value?.total === 0);
 const more = computed(() => (data.value && data.value.total > data.value.rows.length ? { shown: data.value.rows.length, total: data.value.total } : null));
-const failed = computed(() => status.value === 'error' && !!error.value);
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && !!error.value);
 // Only an answer to no search says whether the business has any category at all.
 watch(
   data,

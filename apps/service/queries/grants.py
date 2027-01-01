@@ -255,6 +255,10 @@ def load_grant(ctx: OperationContext, grant_id: UUID) -> dict:
     },
 )
 def list_grants(ctx: OperationContext, params: GrantListIn) -> dict:
+    """Lists the vouchers sold, most recent first, with the sessions used and left, the expiry and whether each one was
+    voided.
+
+    Filters by package, by customer (id, name, phone or email) or by status."""
     sold = grants()
     if params.package_id or params.package:
         sold = sold.filter(
@@ -296,6 +300,10 @@ def list_grants(ctx: OperationContext, params: GrantListIn) -> dict:
     },
 )
 def get_grant(ctx: OperationContext, data: ByIdIn) -> dict:
+    """One voucher sold, by its id: its package, its owner, the day it was sold, its balance of sessions, its expiry and
+    whether it was voided.
+
+    The voucher's id comes from service.grant.list, by its owner's name or phone, or by its package."""
     grant = find_grant(data.id)
     sold_on = format_date(timezone.localdate(grant.granted_at, business_zone()), "medium", locale=babel_locale(ctx.language))
     return {**grant_row(ctx, grant), "label": _named(grant.package.name, _customer_name(ctx, grant), sold_on)}
@@ -322,6 +330,10 @@ def get_grant(ctx: OperationContext, data: ByIdIn) -> dict:
     },
 )
 def get_session(ctx: OperationContext, data: SessionRefIn) -> dict:
+    """One session of a voucher sold, by its id: its voucher, its owner, the service it pays and its status (held,
+    consumed, released, expired or returned).
+
+    The session a line of an open check holds is that line's voucher_session_id, as sale.order.get gives it."""
     session = Redemption.objects.select_related("service", "grant__package", "grant__customer").filter(pk=data.id).first()
     if session is None:
         raise NotFound(str(SESSION_NOT_FOUND), code="service.session_not_found")
@@ -347,6 +359,8 @@ def get_session(ctx: OperationContext, data: SessionRefIn) -> dict:
     },
 )
 def list_orphans(ctx: OperationContext, params: PageIn) -> dict:
+    """Lists the live vouchers whose customer card was deleted or erased, most recent first, with what is left and the
+    customer's reference, without personal data."""
     orphans = grants().filter(
         voided_at__isnull=True,
         customer__deleted_at__isnull=False,

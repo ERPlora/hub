@@ -53,6 +53,7 @@ def _told(ctx: OperationContext, name: str, note_id, conversation: Conversation)
     },
 )
 def add_note(ctx: OperationContext, data: NoteAddIn) -> dict:
+    """Leaves an internal note on an email conversation for the team; the other side never sees it."""
     conversation = find_conversation(ctx, data.id, data.conversation)
     author = acting_hub_user(ctx)
     note, added = add_internal_note(Note, conversation, data, author, timezone.now())
@@ -87,6 +88,7 @@ def add_note(ctx: OperationContext, data: NoteAddIn) -> dict:
     },
 )
 def delete_note(ctx: OperationContext, data: NoteRefIn) -> dict:
+    """Deletes an internal note of an email conversation: the caller's own, or anybody's for whoever may assign."""
     note = reachable_note(ctx, data.id, lock=True)
     if not may_delete_note(ctx, note, actor_id(ctx)):
         raise PermissionDenied(str(NOTE_NOT_YOURS))

@@ -7,7 +7,7 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import ValidationInfo, field_validator
+from pydantic import ConfigDict, ValidationInfo, field_validator
 
 from apps.customer.schemas.contact import PHONE
 from apps.whatsapp_inbox.schemas.fields import (
@@ -41,13 +41,17 @@ def _is_uuid(value: str) -> bool:
 
 
 class ConversationListIn(PageIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"awaiting_reply": True, "assigned": "none"}]})
+
     search: _text(120) | None = Field(
         None,
         description="Part of the contact's or customer's name or, for whoever sees the customers' contact details, of "
         "the number written in any format (600 111, +34 600 111 222, 0034600111222).",
     )
     status: ConversationStatus | None = Field(
-        None, description="Only open, pending or closed conversations."
+        None,
+        description="Only the conversations in this status: open (still to be dealt with), pending (waiting for the customer) "
+        "or closed (done)."
     )
     assigned: _text(40) | None = Field(
         None,
@@ -90,18 +94,23 @@ class ConversationOut(Schema):
         description="What the inbox calls it: the card's name, the profile's or the number (to whoever does not see "
         "the customers' contact details, masked: its first three and last four digits)."
     )
-    customer_id: UUID | None = Field(description="The customer card it is joined to.")
-    customer_name: str = Field(description="That card's name.")
-    assigned_to_id: UUID | None = Field(description="The person it is assigned to.")
+    customer_id: UUID | None = Field(
+        description="The customer card it is joined to (an id of Customers); empty without one."
+    )
+    customer_name: str = Field(description="That card's name; empty without one.")
+    assigned_to_id: UUID | None = Field(
+        description="The id of the person of the team it is assigned to; empty when nobody has it."
+    )
     assigned_to_name: str = Field(description="That person's name.")
     status: ConversationStatus = Field(
-        description="open, pending (waiting for the customer) or closed."
+        description="open (still to be dealt with), pending (waiting for the customer) or closed (done); a new message from the "
+        "customer opens it again."
     )
     unread_count: int = Field(
         description="Messages from the customer nobody has read yet."
     )
     last_message_at: datetime | None = Field(
-        description="When the last message was said."
+        description="The instant (with its UTC offset) of the last message, of either side."
     )
     last_message_preview: str = Field(description="The start of the last message.")
     last_message_direction: Literal["", "inbound", "outbound"] = Field(
@@ -109,14 +118,15 @@ class ConversationOut(Schema):
     )
     last_message_kind: str = Field(description="Meta's type of the last message (text, image, location…).")
     last_inbound_at: datetime | None = Field(
-        description="The customer's last message: the 24-hour window runs from it."
+        description="The instant (with its UTC offset) of the customer's last message: free text can be sent for 24 hours from "
+        "it. Empty when they never wrote."
     )
     flagged: bool = Field(
         False,
         description="«Needs attention»: an automatic answer could not answer the customer, so she waits for a person "
         "until somebody answers or its status changes.",
     )
-    created_at: datetime = Field(description="When the customer first wrote.")
+    created_at: datetime = Field(description="The instant (with its UTC offset) the conversation started.")
 
 
 class ConversationPage(Page[ConversationOut]):
@@ -128,13 +138,16 @@ class ConversationDetailOut(ConversationOut):
         description="Whether free text may be sent now (24 hours from the customer's last message)."
     )
     window_expires_at: datetime | None = Field(
-        description="When the 24-hour window closes."
+        description="The instant (with its UTC offset) the 24-hour window closes; empty when the customer never wrote."
     )
     can_send: bool = Field(
         description="Whether the business can send now (its number connected through erplora.com)."
     )
     send_blocked: Literal["not_connected", "unconfigured"] | None = (
-        Field(description="Why nothing can be sent now, if so.")
+        Field(
+            description="Why nothing can be sent now: not_connected (the business has no connected number) or "
+            "unconfigured (this server cannot reach erplora.com); empty when it can."
+        )
     )
     auto_reply_paused_until: datetime | None = Field(
         None,
@@ -144,6 +157,8 @@ class ConversationDetailOut(ConversationOut):
 
 
 class ByPhoneIn(Schema):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"phone": "+34600111222"}]})
+
     phone: _text(32, 1) = Field(
         description="The exact number, international format (+34600111222).",
         json_schema_extra=CUSTOMER_CONTACT,
@@ -158,7 +173,7 @@ class ByPhoneOut(Schema):
         None, description="The number as compared (E.164), empty when it was not one.", json_schema_extra=CUSTOMER_CONTACT
     )
     conversation_id: UUID | None = Field(
-        description="Its live conversation in this business, if any."
+        description="The id of its live conversation in this business; empty when there is none."
     )
 
 
@@ -170,7 +185,7 @@ class SummaryOut(Schema):
     open: int = Field(description="Open conversations.")
     unread_conversations: int = Field(description="Conversations with unread messages.")
     awaiting_reply: int = Field(
-        description="Open conversations whose last message is the customer's."
+        description="Open conversations whose last message is the customer's, or that are marked as needing a person."
     )
 
 
@@ -180,20 +195,27 @@ class AwaitingCountIn(Schema):
 
 class AwaitingCountOut(Schema):
     count: int = Field(
-        description="Open conversations whose last message is the customer's: customers waiting for an answer."
+        description="Open conversations whose last message is the customer's, or that are marked as needing a person: customers "
+        "waiting for an answer."
     )
 
 
 class NoticesIn(Schema):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"since": "2026-10-19T09:00:00+02:00", "limit": 20}]})
+
     since: datetime | None = Field(
-        None, description="Only the customers who wrote from this instant on; empty = the last 24 hours."
+        None,
+        description="Only the customers who wrote from this instant on, ISO 8601 with its UTC offset; empty = the last 24 "
+        "hours."
     )
     limit: int = Field(20, ge=1, le=100, description="How many, the newest first (1 to 100).")
 
 
 class NoticeOut(Schema):
     id: UUID = Field(description="The conversation's id.")
-    at: datetime = Field(description="When the customer wrote her last message, still unanswered.")
+    at: datetime = Field(
+        description="The instant (with its UTC offset) the customer wrote the last message, still unanswered."
+    )
     display_name: str = Field(
         description="Who: the customer card's name, else her WhatsApp name, else her number (masked to whoever does not "
         "see the customers' contact details)."
@@ -208,6 +230,15 @@ class NoticesOut(Schema):
 
 
 class AssignIn(ConversationRefIn):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"conversation": "Ana Ruiz", "assignee": "Luis"},
+                {"conversation": "Ana Ruiz", "assignee": "me", "only_if_unassigned": True},
+            ],
+        }
+    )
+
     assignee_id: UUID | None = Field(
         None,
         title=gettext_noop("Assigned to"),
@@ -244,12 +275,23 @@ class AssignIn(ConversationRefIn):
 
 
 class SetStatusIn(ConversationRefIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"conversation": "Ana Ruiz", "status": "closed"}]})
+
     status: ConversationStatus = Field(
-        description="open, pending (waiting for the customer) or closed (done)."
+        description="open (still to be dealt with), pending (waiting for the customer) or closed (done)."
     )
 
 
 class LinkCustomerIn(ConversationRefIn):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"conversation": "600 111 222", "customer": "Ana Ruiz"},
+                {"id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c01", "create": True},
+            ],
+        }
+    )
+
     customer_id: UUID | None = Field(
         None, description="The id of the customer card to join it to.", json_schema_extra=A_CUSTOMER
     )

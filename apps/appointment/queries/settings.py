@@ -56,4 +56,7 @@ def settings_out(settings: Settings) -> dict:
     },
 )
 def get_settings(ctx: OperationContext, data: NoIn) -> dict:
+    """The booking rules of Appointments, and the business's time zone: default length, minimum notice, maximum
+    advance and overlaps. Also the customer's cancellation policy, the hours the calendar shows, the minutes between
+    free times and whether the customer's own bookings are confirmed by themselves."""
     return settings_out(current_settings())

@@ -43,7 +43,10 @@ def language_of(username: str, slug: str) -> str:
     ),
 )
 def profile_get(ctx: OperationContext, data: ProfileIn) -> dict[str, Any]:
-    """«My profile»: always the profile of whoever asks; without a row, the account's name."""
+    """The profile of the person who asks in this business: their name, contact email, photo, language, theme and
+    colours. Also their role, and whether they have a PIN and how many digits a new one needs.
+
+    Always the person's own; without a profile yet, their account's name."""
     user = signed_in(ctx)
     profile = Profile.objects.filter(username=user.get_username()).first()
     held = role_held(user, ctx.scope)

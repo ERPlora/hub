@@ -11,12 +11,13 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { dayOf, formatDay, formatTime, timeOf } from '../lib/clock';
 import { STATUS_TONE } from '../lib/states';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ customerId: string }>();
 
 const t = useT();
 const locale = useLocale();
-const { data, status, pending } = useLive(
+const { data, status, pending, error } = useLive(
   'appointment.appointment.list_for_customer',
   computed(() => ({ customer_id: props.customerId, limit: 10 })),
 );
@@ -38,7 +39,7 @@ const visits = computed(() => data.value?.rows ?? []);
       <ion-spinner name="dots" />{{ $t('appointment.loading') }}
     </div>
     <InlineFeedback
-      v-else-if="status === 'error'"
+      v-else-if="readFailed(status, error, data !== undefined)"
       tone="danger"
       data-testid="appointment-visits-error"
     >

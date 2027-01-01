@@ -118,12 +118,12 @@ def _enters_by_pin(mode: str, slug: str) -> bool:
     },
 )
 def access_door(ctx: OperationContext, data: AccessDoorIn) -> dict[str, Any]:
-    """The way in of the browser that asks: on a shared device of the hub of a business that asks, the
-    people of this hub with a PIN, by name and initials (never their email nor account) and how many digits each PIN
-    has: the length the business had when it was chosen, which this screen already told before that one changed.
+    """The people who can enter by PIN on the shared device that asks, by name and initials, with each PIN's length;
+    empty where no PIN pad is offered.
 
-    The grid reaches only whom the PIN would let in: anyone else, and an address that tried
-    too many wrong PINs (with how long it still waits), hears the same answer with nobody in it."""
+    What the PIN screen of a till shows before anyone is in, so it needs no session. Someone the PIN would not let in,
+    and an address that tried too many wrong PINs (with the seconds it still waits), get the same answer with nobody in
+    it. Each PIN's length is the one it was chosen with, even after the business changes the length for new PINs."""
     return _door(ctx)
 
 
@@ -199,7 +199,10 @@ def has_pin(user) -> bool:
     ),
 )
 def access_settings_get(ctx: OperationContext, data: AccessSettingsIn) -> dict[str, Any]:
-    """The «PIN pad» card of Settings › General: what the Hub confirmed, for everyone of the hub."""
+    """How the business asks who is at the till: when the PIN pad asks, after how many minutes without use it asks again
+    and how many digits a PIN has.
+
+    Readable by anyone of the business; only who runs it may change them, with base.access.settings_update."""
     row = access_settings()
     return {
         "pin_policy": row.pin_policy,

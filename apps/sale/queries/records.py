@@ -102,7 +102,8 @@ RECORD_NAMES = {
     ai=Hidden(reason="system"),
 )
 def get_record(ctx: OperationContext, data: RecordRefIn) -> dict:
-    """The name of one record a write of Sales names, by its id, for the assistant's card (``schemas.fields.A_*``): the
-    screen says it by that name, and the model never needs this read, it names them from its own reads."""
+    """The name of one record a write of Sales takes by its id (a check, a line, a section, a member of Staff…):
+    exactly one id per call, named as the screens name it."""
+    # The confirmation cards of the writes name their records through this read (the A_* marks of schemas.fields).
     field = next(name for name in RECORD_NAMES if getattr(data, name) is not None)
     return {"name": RECORD_NAMES[field](ctx, getattr(data, field))}

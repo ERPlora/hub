@@ -141,6 +141,8 @@ RECURRING_ORDER = {
     },
 )
 def list_series(ctx: OperationContext, params: RecurringListIn) -> dict:
+    """Lists the repeating appointments with their customer, services, professional, rule and whether they are
+    active. It filters by a name, by active or paused, by repetition and by professional."""
     rows = series_rows(ctx)
     if params.search:
         text = params.search
@@ -225,6 +227,9 @@ def series_reach(series: Recurring, from_date: dt.date) -> dict[str, int]:
     },
 )
 def get_series(ctx: OperationContext, data: RecurringGetIn) -> dict:
+    """One repeating appointment, by its id, with its rule and its next date. With from_date it also says how many
+    booked appointments an edit from that date would change, and how many it would leave alone: charged, with their
+    check open at the till, or already started."""
     series = find_series(ctx, data.id, lines=True)
     dates, upcoming_date = engine.dates(pattern_of(series), until=today())
     remaining = [day for day in dates if day >= today()]

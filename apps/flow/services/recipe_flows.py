@@ -80,6 +80,8 @@ def _apply_recipe(ctx: OperationContext, flow: Flow, recipe: recipes.Recipe, now
     },
 )
 def enable_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:
+    """Turns on a ready-made automation an app brings. The first time it is built and left on with exactly the
+    permissions the recipe asks for; afterwards the one already built is switched on as the owner left it."""
     recipe = recipes.find(ctx.scope, data.recipe)
     wanted = _recipe_grants(ctx, recipe)
     now = timezone.now()
@@ -132,6 +134,8 @@ def enable_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:
     },
 )
 def disable_recipe(ctx: OperationContext, data: BuiltRecipeIn) -> dict:
+    """Turns off a ready-made automation built here from an app's recipe: it is paused, never deleted, and keeps its
+    permissions and history. flow.recipe.enable turns it on again as it was."""
     flow = built_flow(data.recipe, lock=True)
     _switch(ctx, flow, False)
     return flow_row(flow)
@@ -163,6 +167,9 @@ def disable_recipe(ctx: OperationContext, data: BuiltRecipeIn) -> dict:
     },
 )
 def restore_recipe(ctx: OperationContext, data: BuiltRecipeIn) -> dict:
+    """Gives a ready-made automation back the version its app brings today: its name, trigger, steps and exactly the
+    recipe's permissions replace the owner's changes. It stays on or paused and keeps its history; what the owner
+    changed is lost."""
     recipe = recipes.find(ctx.scope, data.recipe)
     wanted = _recipe_grants(ctx, recipe)
     flow = built_flow(recipe.ref, lock=True)
@@ -203,6 +210,9 @@ def restore_recipe(ctx: OperationContext, data: BuiltRecipeIn) -> dict:
     },
 )
 def repair_recipe(ctx: OperationContext, data: BuiltRecipeIn) -> dict:
+    """Repairs a ready-made automation built from an older version of its recipe with what its app added since. Only
+    the conditions on when it starts and the data its app fixes in its AI steps are added; its name, permissions and
+    switch stay, and with nothing to repair nothing changes."""
     recipe = recipes.find(ctx.scope, data.recipe)
     flow = built_flow(recipe.ref, lock=True)
     missing = recipes.missing_clauses(recipe, flow)

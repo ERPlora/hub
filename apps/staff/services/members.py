@@ -86,7 +86,13 @@ USER_UNIQUE = "staff_member_hub_user_unique"
     },
 )
 def create_member(ctx: OperationContext, data: MemberCreateIn) -> Member:
-    """STAFF-F01: born active unless told otherwise; the role and the user are checked first."""
+    """Adds one staff member, a person who works in the business, active unless another status is sent, with the
+    values of its custom fields. Their role is one of the business's active roles, from staff.role.list.
+
+    A role the business does not have, or an account without access to the business or already linked to another
+    record, is refused and nothing is created. The hourly rate, the commission and the HR notes need permission to
+    see the team's pay. The same attempt_key sent again returns the record it created. Several people at once is
+    staff.member.bulk_create."""
     _require_pay_permission(ctx, data.model_fields_set)
     already = member_before(data)
     if already is not None:
@@ -134,7 +140,12 @@ def create_member(ctx: OperationContext, data: MemberCreateIn) -> Member:
     },
 )
 def bulk_create_members(ctx: OperationContext, data: BulkCreateIn) -> dict:
-    """STAFF-F07: tolerant per row, never silent; one «record created» per record that went in."""
+    """Adds several staff members at once (1 to 100 rows), each one active; a row with a problem is skipped with its
+    reason and the rest go in.
+
+    A row is skipped for a blank name, an invalid email or hire date, a negative hourly rate or a role the business
+    does not have. An hourly rate above 0 in any row needs permission to see the team's pay. One person with every
+    detail is staff.member.create."""
     if any(row.hourly_rate > 0 for row in data.members):
         _require_pay_permission(ctx, {"hourly_rate"})
     created, skipped = [], []
@@ -208,7 +219,12 @@ def _bulk_row(row: Any) -> tuple[str | None, dict]:
     },
 )
 def update_member(ctx: OperationContext, data: MemberPatchIn) -> Member:
-    """STAFF-F02: only what was sent; ``null`` clears the role, the user and the hire date."""
+    """Changes the details of one staff member, or the values of its custom fields, named by id or by name; only the
+    fields sent change.
+
+    null clears the role, the linked user and the hire date. A role the business does not have, or an account
+    without access or already linked to another record, is refused; the pay needs permission to see the team's pay,
+    and the status inactive is refused while they have time off that has not ended."""
     hold_sent(Member, data.field_values)
     member = resolve_member(data.id, data.member, lock=True)
     sent = data.model_dump(exclude_unset=True, exclude={"id", "member", "role", "field_values"})
@@ -265,7 +281,11 @@ def update_member(ctx: OperationContext, data: MemberPatchIn) -> Member:
     },
 )
 def deactivate_member(ctx: OperationContext, data: MemberRefIn) -> Member:
-    """STAFF-F05: refused when already inactive or with time off that has not ended yet."""
+    """Deactivates one staff member, named by id or by name, without deleting anything: their status becomes
+    inactive and they stop taking appointments.
+
+    Refused when they are already inactive or have pending or approved time off that has not ended. It is for a
+    stretch away from the business; leaving it for good is staff.member.terminate."""
     member = resolve_member(data.id, data.member, lock=True)
     if member.status == Member.Status.INACTIVE:
         raise Conflict(str(ALREADY_INACTIVE), code="staff.already_inactive")
@@ -304,7 +324,11 @@ def deactivate_member(ctx: OperationContext, data: MemberRefIn) -> Member:
     },
 )
 def terminate_member(ctx: OperationContext, data: TerminateIn) -> dict:
-    """STAFF-F06: the only road to ``terminated``; irreversible, and it frees the linked user."""
+    """Ends a staff member's job for good, named by id or by name, and frees their linked user. It stamps their last
+    day (today by default, never a later day) and the reason.
+
+    It cannot be undone: the record leaves the team and stops taking appointments. A stretch away from the business
+    is staff.member.deactivate."""
     member = resolve_member(data.id, data.member, lock=True)
     termination_date = last_day(data.termination_date)
     member.status, member.is_bookable = Member.Status.TERMINATED, False

@@ -68,6 +68,12 @@ CORRECT = "verifactu.correct_record"
     },
 )
 def create_record(ctx: OperationContext, data: RecordCreateIn) -> RecordCreateOut:
+    """Seals the VeriFactu registration record of an issued invoice, by its id or its number: chained by its fingerprint
+    and with its QR.
+
+    It then waits in the queue to go to the AEAT. It also happens by itself when an invoice is issued; asking again
+    answers the same record. In production it is refused while the business has no way to the AEAT, so the sale or
+    invoice is not issued."""
     refuse_outside_spain(ctx)
     invoice = find_invoice(data.invoice_id, data.number)
     config = _config(lock=False)
@@ -109,6 +115,11 @@ def create_record(ctx: OperationContext, data: RecordCreateIn) -> RecordCreateOu
     },
 )
 def correct_record(ctx: OperationContext, data: RecordCorrectIn) -> RecordCreateOut:
+    """Corrects (subsanación) a registration the AEAT rejected or accepted with errors, by its id or its invoice's
+    number, with a new record of the same invoice.
+
+    The invoice is read again, the new record is marked as a correction and enters the queue; the old one is kept as
+    it is. A wrong invoice is not corrected here: it is rectified in Invoicing."""
     refuse_outside_spain(ctx)
     target = find_record(data.record_id, data.invoice_number, lock=True)
     if not can_correct(target):
@@ -147,6 +158,11 @@ def correct_record(ctx: OperationContext, data: RecordCorrectIn) -> RecordCreate
     },
 )
 def cancel_record(ctx: OperationContext, data: RecordCancelIn) -> RecordCreateOut:
+    """Cancels the registration of an invoice issued by error, by the record's id or the invoice's number: a chained
+    cancellation record is sealed and sent.
+
+    It is a RegistroAnulacion, and its reason is required. A refund or a correction is never this but a rectifying
+    invoice in Invoicing; the invoice itself stays in Invoicing."""
     refuse_outside_spain(ctx)
     target = find_record(data.record_id, data.invoice_number, lock=True)
     if target.record_type != Record.Type.ALTA:
@@ -198,6 +214,11 @@ def cancel_record(ctx: OperationContext, data: RecordCancelIn) -> RecordCreateOu
     },
 )
 def transmit_record(ctx: OperationContext, data: RecordTransmitIn) -> TransmitOut:
+    """Sends a VeriFactu record to the AEAT now, by its id or its invoice's number, with the earlier pending ones of its
+    chain, through ERPlora's gateway.
+
+    It respects the AEAT's waiting time and never takes a record as accepted without the AEAT's answer; without the
+    gateway it stays in the queue."""
     refuse_outside_spain(ctx)
     record = find_record(data.record_id, data.invoice_number)
     if record.status not in Record.UNSENT:
@@ -232,6 +253,12 @@ def transmit_record(ctx: OperationContext, data: RecordTransmitIn) -> TransmitOu
     },
 )
 def reconcile_record(ctx: OperationContext, data: RecordReconcileIn) -> ReconcileOut:
+    """Asks the AEAT, through ERPlora's gateway, whether it already holds a record of the queue, by its id or its
+    invoice's number.
+
+    Typically one sent without an answer. Only when the AEAT holds that very record (same fingerprint) does the
+    record leave the queue as registered; otherwise nothing changes and it is sent again. Nothing the AEAT does not
+    hold ever leaves the queue."""
     refuse_outside_spain(ctx)
     found = find_record(data.record_id, data.invoice_number)
     if found.status not in Record.UNSENT:

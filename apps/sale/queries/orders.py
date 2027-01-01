@@ -153,6 +153,9 @@ def order_detail(order: Order) -> dict:
     ),
 )
 def get_order(ctx: OperationContext, params: OrderRefIn) -> dict:
+    """One check by its id, with the lines left to charge, its ticket discount and its provisional total.
+
+    Each line comes with its frozen price, quantity, discount, comp, note, professional and kitchen round."""
     return order_detail(find_order(params.order_id))
 
 
@@ -181,6 +184,8 @@ def get_order(ctx: OperationContext, params: OrderRefIn) -> dict:
     ),
 )
 def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
+    """Lists the open checks (a table's, a tab, a parked ticket: what is still to charge), or those of another
+    status, newest first, with their title and total."""
     orders = Order.objects.annotate(
         pending=Count(
             "lines", filter=Q(lines__removed_at__isnull=True, lines__sale__isnull=True)

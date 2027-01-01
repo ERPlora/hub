@@ -14,15 +14,16 @@ import { useBaseI18n } from '../../lib/i18n';
 import { managementOffered } from '../../lib/management';
 import BusinessLogoField from './BusinessLogoField.vue';
 import SettingsRow from './SettingsRow.vue';
+import { readFailed } from '../../lib/live-read';
 
 /** How often the time of the business's zone moves on while the screen is open. */
 const CLOCK_TICK_MS = 30_000;
 
 const { t, locale } = useBaseI18n();
 const session = useSession();
-const { data, status, refresh } = useLive('base.business.get', {});
+const { data, status, refresh, error } = useLive('base.business.get', {});
 
-const failed = computed(() => data.value === undefined && status.value === 'error');
+const failed = computed(() => data.value === undefined && readFailed(status.value, error.value, data.value !== undefined));
 const loading = computed(() => data.value === undefined && !failed.value);
 const admin = computed(() => session.can('base.administer_hub'));
 

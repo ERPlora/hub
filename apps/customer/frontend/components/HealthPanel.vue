@@ -18,6 +18,7 @@ import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { HealthTestResult } from '../operations/health';
 import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{
   customerId: string;
@@ -158,7 +159,7 @@ const testLine = computed(() => {
   >
     <h3>{{ $t('customer.health.heading') }}</h3>
     <p
-      v-if="status === 'error' && !data"
+      v-if="readFailed(status, error, data !== undefined) && !data"
       class="customer-health__error"
       data-testid="customer-health-error"
       role="alert"

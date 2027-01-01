@@ -60,6 +60,11 @@ NOTHING_TO_RECOVER = _(
     },
 )
 def validate_chain(ctx: OperationContext, data: ChainValidateIn) -> ChainValidationOut:
+    """Verifies the VeriFactu chain of an issuer in the current environment: each record's SHA-256 fingerprint is
+    recomputed and must carry the previous one's.
+
+    Invoicing's issuer by default. The verdict is kept on the chain; it repairs nothing and does not re-audit
+    amounts."""
     nif = data.issuer_nif or issuer_identity()[0]
     environment = config_row().environment
     records = list(
@@ -173,6 +178,12 @@ def _anchor(  # noqa: PLR0913
     },
 )
 def recover_manual(ctx: OperationContext, data: RecoverManualIn) -> RecoveryOut:
+    """Continues the VeriFactu chain of another application after a migration: the next record chains to that
+    application's last invoice.
+
+    That invoice is given by its fingerprint, number and issue date. It works on the chain of the current
+    environment, testing or production, and leaves the other alone; the records already sealed here stay as they are.
+    It is refused while records of the chain wait to go out."""
     nif = data.issuer_nif or issuer_identity()[0]
     environment = config_row().environment
     head = _anchor(
@@ -236,6 +247,10 @@ def recover_manual(ctx: OperationContext, data: RecoverManualIn) -> RecoveryOut:
     },
 )
 def recover_from_aeat(ctx: OperationContext, data: RecoverFromAeatIn) -> RecoveryOut:
+    """After restoring a backup, anchors the VeriFactu chain of an issuer on the last record the AEAT holds this month,
+    asked through ERPlora's gateway.
+
+    Invoicing's issuer by default; only with no records pending."""
     refuse_outside_spain(ctx)
     config = config_row()
     nif = data.issuer_nif or issuer_identity()[0]

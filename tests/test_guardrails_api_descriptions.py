@@ -8,6 +8,8 @@ moves to another module.
 
 Nor does it cite the code of one of the Hub's own documented flows (``BASE-F62``) or an issue of its tracker
 (``hub#1208``): whoever integrates cannot look either up, so a description says what they stand for in plain words.
+What the document adds after what a call says (how it is called and the tasks of the manual it takes part in, with
+their codes: ``base.operation_call``) is generated, and is not read here.
 
 And it says what the call does, never how the assistant is to use it («never ask the person for its id», «Not an
 assistant tool»): a call says the docstring of its operation, and ``base.api_docs`` falls back to its ``ai=`` only while
@@ -23,6 +25,7 @@ from live.meta import all_live_app_configs
 from live.operations import registry
 
 from base.api_docs import public_document
+from base.operation_call import written
 from base.operation_description import description_of
 from config.api import api
 from told_whole import PENDING
@@ -76,7 +79,7 @@ def documented() -> list[tuple[str, str]]:
     The whole document, not only its schemas: a query's fields reach it as the parameters of its operation, under
     ``paths``, and never as a schema of their own.
     """
-    found = descriptions(api.get_openapi_schema(), "")
+    found = [(where, written(text)) for where, text in descriptions(api.get_openapi_schema(), "")]
     return [(where, text) for where, text in found if text not in UNREAD or not where.endswith(("/get", "/post"))]
 
 
@@ -105,7 +108,8 @@ def test_no_call_is_described_with_instructions_for_the_assistant():
 
 
 def test_a_call_whose_operation_instructs_the_assistant_says_what_it_does():
-    described = dict(calls_described())
+    # The docstring of the operation, the lines it wraps into joined: in the document they are one paragraph.
+    described = {name: " ".join(text.split()) for name, text in calls_described()}
     assert described["email_inbox.conversation.detail"] == (
         "One email conversation, named by its id, its contact, its customer card or its subject: its account, its "
         "customer card, who has it, its status and its view."

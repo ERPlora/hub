@@ -135,4 +135,10 @@ def config_out(config: Config, ctx: OperationContext) -> ConfigOut:
     },
 )
 def get_config(ctx: OperationContext, data: NoInput) -> ConfigOut:
+    """Reads VeriFactu's configuration: the environment (testing or production), the route the records go by, the own
+    certificate and the signed authorisation's state.
+
+    Also the software producer's details and the responsible declaration, what keeps records from leaving now, why
+    new sales and invoices would be refused, and what keeps the business from going live. The certificate's material
+    is never given."""
     return config_out(config_row(), ctx)

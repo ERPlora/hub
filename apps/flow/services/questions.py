@@ -90,6 +90,9 @@ def _may_say_yes(ctx: OperationContext, run: FlowRun) -> None:
     },
 )
 def answer_question(ctx: OperationContext, data: AnswerIn) -> dict:
+    """Answers yes or no, with an optional note, to a question an automation is waiting on: a yes carries its run on, a
+    no does what its step says. Only the role it was asked of or whoever runs the business; an expired or already
+    decided one is refused."""
     now = timezone.now()
     found = Question.objects.filter(pk=data.id).values_list("flow_id", "run_id").first()
     with translation.override(ctx.language):

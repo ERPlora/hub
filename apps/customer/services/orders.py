@@ -52,6 +52,8 @@ def _tell_sales(ctx: OperationContext, order_id: UUID) -> None:
     },
 )
 def link_order(ctx: OperationContext, data: OrderLinkIn) -> dict:
+    """Puts an open order, such as a table's check, in a customer's name. An order has one customer at most: a new
+    one replaces the one it had, and with none given the customer is taken off."""
     unlinking = data.customer_id is None and not (data.customer or "").strip()
     # The card before the link, the order a merge takes them in (cards, then what hangs from them).
     customer = (

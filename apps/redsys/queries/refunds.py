@@ -42,6 +42,10 @@ def unsettled(refunds: QuerySet[Refund] | None = None) -> QuerySet[Refund]:
     ai=INTERNAL,
 )
 def count_pending(ctx: OperationContext, data: NoIn) -> dict:
+    """Counts the refunds of online payments left to a person: those Redsys refused or did not answer, and those on
+    their way for longer than two minutes.
+
+    None is asked again by itself; each is settled with redsys.refund.retry or redsys.refund.mark_done."""
     return {"count": unsettled().count()}
 
 
@@ -60,6 +64,10 @@ def not_found() -> NotFound:
     ai=INTERNAL,
 )
 def get_refund(ctx: OperationContext, data: SettleIn) -> dict:
+    """Reads one refund of an online payment by its id: its amount, why and how it is, what Redsys answered, and its
+    payment's check and order number.
+
+    A payment may have several refunds; redsys.payment.get lists them with their payment."""
     refund = Refund.objects.select_related("payment").filter(pk=data.id).first()
     if refund is None:
         raise not_found()

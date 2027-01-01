@@ -39,6 +39,12 @@ from base.text_search import contains_text
     },
 )
 def list_movements(ctx: OperationContext, params: MovementListIn) -> dict:
+    """Lists the stock ledger, newest first: receptions, sales, voids, refunds, counts, write-offs and initial stock,
+    filtered by product, type, reference or date.
+
+    The ledger is never edited. Each movement carries the quantity with its sign, the balance it left, what a unit cost
+    then, the reason, the reference (sale or delivery note) and who made it.
+    """
     movements = StockMovement.objects.select_related("product").annotate(reference_label=_REFERENCE_LABEL)
     if params.search:
         movements = movements.filter(

@@ -208,6 +208,11 @@ def loose_lines(  # noqa: PLR0913
     ),
 )
 def preview(ctx: OperationContext, params: PreviewIn) -> dict:
+    """How much a charge would come to, without charging or writing anything: an open check (all of it or some lines)
+    or loose lines.
+
+    The same arithmetic as sale.sale.complete: total, taxable base, tax by rate, discounts and comps in cents, and
+    each line."""
     settings = current_settings()
     order = None
     closes = True

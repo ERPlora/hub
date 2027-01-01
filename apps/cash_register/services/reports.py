@@ -110,6 +110,13 @@ def _report(ctx: OperationContext, session: Session, report: str) -> dict:
     },
 )
 def print_session(ctx: OperationContext, data: SessionGetIn) -> dict:
+    """Prints the report of a cash session (by its id or number) on the receipt printer: the partial report (X) while
+    it is open, the closing (Z) once closed.
+
+    The report carries its float, sales by payment method, refunds, cash in and out, tips, comps, expected, counted
+    and difference. Without an active receipt printer it fails with the reason and nothing is printed. A blind count
+    keeps an open session's report from whoever may not see the expected cash. waits_for_device is true when it waits
+    in the queue for a device to print it."""
     session = find_session(ctx, data.session_id, data.session)
     if hides_expected(ctx, session, current_settings()):
         raise Conflict(str(REPORT_HIDDEN), code="cash_register.report_hidden")

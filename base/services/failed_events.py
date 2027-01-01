@@ -46,7 +46,10 @@ from base.schemas.failed_events import (
     ),
 )
 def failed_event_retry(ctx: OperationContext, data: FailedEventIn) -> dict:
-    """``pending`` again, due now, attempts at zero; the relay takes it on its next tick."""
+    """Resends one failed delivery of an event between apps: it is pending again, due now, with its attempts back at
+    zero.
+
+    Refused when the app it was for is no longer on in the business, where it would fail again."""
     delivery = _failed_event(ctx, data.id)
     if delivery.app_label not in active_apps(ctx.scope):
         raise Conflict(
@@ -78,7 +81,7 @@ def failed_event_retry(ctx: OperationContext, data: FailedEventIn) -> dict:
     ),
 )
 def failed_event_retry_all(ctx: OperationContext, data: FailedEventRetryAllIn) -> dict:
-    """Every ``dead`` delivery of the hub whose app is on; another worker's rows wait (``SKIP LOCKED``)."""
+    """Resends every failed delivery of the business whose app is still on, and says how many went back to the queue."""
     ids = list(
         EventDelivery.objects.select_for_update(skip_locked=True, of=("self",))
         .filter(
@@ -116,7 +119,8 @@ def failed_event_retry_all(ctx: OperationContext, data: FailedEventRetryAllIn) -
     ),
 )
 def failed_event_discard(ctx: OperationContext, data: FailedEventDiscardIn) -> dict:
-    """Closed as ``discarded`` with who, when and why; the row and its last error stay for the audit."""
+    """Discards one failed delivery of an event between apps, with who, when and why; it stays, with its last error, for
+    the record."""
     delivery = _failed_event(ctx, data.id)
     delivery.status = EventDelivery.Status.DISCARDED
     delivery.closed_at = timezone.now()

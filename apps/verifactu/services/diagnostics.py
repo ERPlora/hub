@@ -88,6 +88,11 @@ def _test_invoice_summary(ctx: OperationContext, arguments: dict, fields: list[d
     },
 )
 def run_diagnostic(ctx: OperationContext, data: NoInput) -> DiagnosticOut:
+    """Tests whether this business can send VeriFactu records now, presenting nothing to the AEAT: the issuer, the
+    producer's details, the route and the gateway.
+
+    With ERPlora's gateway, its own answer too. The result is kept as an audit event, which verifactu.diagnostic.last
+    reads."""
     refuse_outside_spain(ctx)
     config = config_row()
     nif = issuer_identity()[0]
@@ -183,6 +188,10 @@ def run_diagnostic(ctx: OperationContext, data: NoInput) -> DiagnosticOut:
     },
 )
 def create_test_invoice(ctx: OperationContext, data: NoInput) -> TestInvoiceOut:
+    """Creates the VeriFactu test invoice, only in the test environment: a real ticket (F2) of one line «Prueba
+    VeriFactu», 1.00 € plus 21 % VAT, and its record.
+
+    Invoicing issues it in its TICKET series, and its record goes to the AEAT's test environment as any other."""
     refuse_outside_spain(ctx)
     config = _config(lock=False)
     environment = effective_environment(ctx, config)

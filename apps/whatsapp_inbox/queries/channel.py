@@ -46,6 +46,8 @@ def send_blocked(row: Channel | None) -> str | None:
     },
 )
 def channel_get(ctx: OperationContext, data: ChannelGetIn) -> dict:
+    """The business's WhatsApp number: whether it is connected, not connected or has to be reconnected, the number
+    and the name WhatsApp shows for it."""
     row = channel(ctx.scope) or Channel()
     return {
         "status": row.status,

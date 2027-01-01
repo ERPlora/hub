@@ -11,6 +11,7 @@ import { assistantPage } from '../__tests__/assistant-page';
 import { datumWords } from '../__tests__/datum-words';
 import { embedHubHome, forgetHubHome } from '../__tests__/hub-home';
 import { OWNER } from '../__tests__/mount-base';
+import { OPERATIONS_INDEX } from '../__tests__/operations-index';
 import { pageCall } from '../__tests__/page-call';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
@@ -39,14 +40,19 @@ const subscribe: LiveClient['stream']['subscribe'] = (op, _params, listener) => 
   if (op === 'base.business.get') listener({ type: 'result', data: { timezone: 'Asia/Tokyo' }, rev: 1 });
   return Object.assign(() => undefined, { id: 's1' });
 };
-/** What the card is written with, and what the role of the person reaches, apart from what the assistant calls. */
+/** The most the server's index takes with every app on (`test_the_index_of_every_app_leaves_room_for_the_rest`). */
+const MOST_OF_THE_INDEX = 13_000;
+/** What the card is written with, apart from what the assistant calls. */
 const words = vi.fn();
+const index = vi.fn();
+/** What the role of the person reaches. */
 const reach = vi.fn();
 const preview = vi.fn();
 /** What the server knows against a write before its card. */
 const checked = vi.fn();
 const apart: Record<string, typeof call> = {
   'base.operation.words': words,
+  'base.operation.index': index,
   'base.operation.reach': reach,
   'base.operation.preview': preview,
   'base.operation.check': checked,
@@ -78,7 +84,8 @@ beforeEach(() => {
   attached = [];
   ask = async () => null;
   call.mockReset();
-  words.mockReset().mockResolvedValue({ risk: 'normal', fields: {} });
+  index.mockReset().mockResolvedValue({ index: OPERATIONS_INDEX });
+  words.mockReset().mockResolvedValue({ risk: 'normal', fields: {}, answer: {} });
   checked.mockReset().mockResolvedValue({ refused: null });
   reach.mockReset().mockResolvedValue({ told: '', denied: [] });
   preview.mockReset().mockResolvedValue({ preview: null });
@@ -143,18 +150,20 @@ describe('what the model is told', () => {
     const every = [...new Set(Object.keys(OPERATION_ROUTES).map((name) => name.split('.')[0]))].filter((app) => app !== 'base');
     const me: SessionMe = { ...ME, menu: every.flatMap((app) => openMenu(app, ['*'])), apps: every.map((label) => ({ label, state: 'on' })) };
     call.mockResolvedValue({ apps: every.map((id) => ({ id, name: 'N'.repeat(30), summary: 'S'.repeat(120), state: 'on' })) });
-    const { index } = await assistantBrowser(assistantPage(() => me)).context(client);
-    expect(index).toContain('\n/reservation/reservations — ');
-    expect(index).toContain(`\nreservation — ${'N'.repeat(30)}: ${'S'.repeat(120)}\n`);
-    expect(index.length).toBeLessThanOrEqual(30_000);
+    index.mockResolvedValue({ index: 'x'.repeat(MOST_OF_THE_INDEX) });
+    const { index: told } = await assistantBrowser(assistantPage(() => me)).context(client);
+    expect(told).toContain('\n/reservation/reservations — ');
+    expect(told).toContain(`\nreservation — ${'N'.repeat(30)}: ${'S'.repeat(120)}\n`);
+    expect(told.length).toBeLessThanOrEqual(30_000);
   });
 
-  it('has five tools: what there is, a read and a write of the API, and the two of the screen', () => {
+  it('has six tools: what there is, a read and a write of the API, the search of operations and the two of the screen', () => {
     expect(browser().turnUrl).toBe('/api/assistant/browser/turn');
     expect(browser().tools(client).map(({ name, parameters }) => [name, parameters.required])).toEqual([
       ['hub_describe', ['app']],
       ['hub_read', ['operation']],
       ['hub_write', ['operation', 'input', 'summary']],
+      ['hub_find', ['english', 'spanish']],
       ['screen_read', undefined],
       ['screen_fill', ['fields']],
     ]);
@@ -200,7 +209,7 @@ describe('hub_read', () => {
   it('tells the moments on the clock of the business', async () => {
     call.mockResolvedValue({ rows: [{ cancelled_at: '2026-12-31T20:00:00Z' }] });
     const { answer } = await run('hub_read', { operation: 'demo.item.list' });
-    expect(answer).toEqual({ operation: 'demo.item.list', result: { rows: [{ cancelled_at: '2027-01-01T05:00:00+09:00' }] } });
+    expect(answer).toEqual({ operation: 'demo.item.list', result: { rows: [{ cancelled_at: '2027-01-01T05:00:00+09:00 (Fri)' }] } });
   });
 
   it('refuses a write, which has its own tool, and what is not an operation', async () => {
@@ -246,14 +255,14 @@ describe('hub_write', () => {
   });
 
   it('says its data in the words of its operation', async () => {
-    words.mockResolvedValue({ risk: 'normal', fields: { name: datumWords('Nombre') } });
+    words.mockResolvedValue({ risk: 'normal', fields: { name: datumWords('Nombre') }, answer: {} });
     await run('hub_write', { ...create, input: { name: 'Mesa 4' } }, false);
     expect(words).toHaveBeenCalledExactlyOnceWith('base.operation.words', { operation: 'demo.item.create' });
     expect(cards[0].fields[0].value).toBe('La mesa 4, por 12,50 €\n\nNombre: Mesa 4');
   });
 
   it('that its app declares dangerous asks to type the word before it runs', async () => {
-    words.mockResolvedValue({ risk: 'high', fields: { id: datumWords('Producto') } });
+    words.mockResolvedValue({ risk: 'high', fields: { id: datumWords('Producto') }, answer: {} });
     await run('hub_write', { operation: 'demo.item.delete', input: { id: 'p1' }, summary: 'Borrar la mesa 4' }, false);
     expect(cards[0]).toMatchObject({ risk: 'high', confirm_word: 'base.assistant.card.confirmWord' });
     expect(call).not.toHaveBeenCalled();
@@ -418,13 +427,8 @@ describe('a write their role does not let them run', () => {
 });
 
 describe('an operation named with the «!» of the index', () => {
-  it('is the same operation to the three tools of the API', async () => {
+  it('is the same operation to read and to write', async () => {
     call.mockResolvedValue({});
-    const files = { 'demo.d.ts': async () => "export interface Operations {\n  'demo.item.create': X;\n}\n" };
-    const [describeTool] = assistantBrowser(PAGE, undefined, files).tools(client);
-    const told = await describeTool.run({ app: 'demo', operations: ['demo.item.create!'] }, new AbortController().signal, pageCall());
-    expect(told).toContain("'demo.item.create': X");
-    expect(told).not.toContain('Not an operation');
     await run('hub_read', { operation: 'demo.item.list!' });
     await run('hub_write', { operation: 'demo.item.create!', input: {}, summary: 'Un artículo' });
     expect(call.mock.calls.map(([operation]) => operation)).toEqual(['demo.item.list', 'demo.item.create']);
@@ -433,40 +437,16 @@ describe('an operation named with the «!» of the index', () => {
 });
 
 describe('an operation named without its app', () => {
-  it('is the one of the index it can only be, to the three tools of the API', async () => {
+  it('is the one of the index it can only be', async () => {
     call.mockResolvedValue({});
-    const files = { 'demo.d.ts': async () => "export interface Operations {\n  'demo.item.create': X;\n}\n" };
-    const [describeTool] = assistantBrowser(PAGE, undefined, files).tools(client);
-    expect(await describeTool.run({ app: 'demo', operations: ['item.create'] }, new AbortController().signal, pageCall())).toContain("'demo.item.create': X");
     await run('hub_read', { operation: 'item.list' });
     await run('hub_write', { operation: 'item.create', input: {}, summary: 'Un artículo' });
     expect(call.mock.calls.map(([operation]) => operation)).toEqual(['demo.item.list', 'demo.item.create']);
     expect(cards.map(({ operation }) => operation)).toEqual(['demo.item.create']);
   });
 
-  it('is not one of an app that is off', async () => {
-    await expect(run('hub_write', { operation: 'sale.create', input: {} })).rejects.toThrow('"sale.create" is not an operation of the index');
+  it.each(['sale.create', 'sale.sale.create'])('is not one of an app that is off (%s)', async (operation) => {
+    await expect(run('hub_write', { operation, input: {} })).rejects.toThrow(`"${operation}" is not an operation of the index`);
     expect(call).not.toHaveBeenCalled();
-  });
-});
-
-describe('hub_describe', () => {
-  it('answers the types of an app or, with none here, says why', async () => {
-    const files = { 'demo.d.ts': async () => "export interface Operations {\n  'demo.item.list': X;\n}\n" };
-    const [describeTool] = assistantBrowser(PAGE, undefined, files).tools(client);
-    const signal = new AbortController().signal;
-    expect(await describeTool.run({ app: 'demo' }, signal, pageCall())).toContain("'demo.item.list'");
-    await expect(describeTool.run({ app: 'other' }, signal, pageCall())).rejects.toThrow('no definitions of the app "other"');
-    expect(call).not.toHaveBeenCalled();
-  });
-
-  it('reads a short name in the app asked though another app has it too, and tells the ones it cannot read', async () => {
-    const page = assistantPage(() => ({ ...ME, apps: [{ label: 'inventory', state: 'on' }, { label: 'verifactu', state: 'on' }] }));
-    const line = "  'inventory.config.get': { input: NoInput; output: ConfigOut; };";
-    const files = { 'inventory.d.ts': async () => `export interface Operations {\n${line}\n}\n` };
-    const [describeTool] = assistantBrowser(page, undefined, files).tools(client);
-    const told = await describeTool.run({ app: 'inventory', operations: ['config.get', 'product.erase'] }, new AbortController().signal, pageCall());
-    expect(told).toContain(line);
-    expect(told).toContain('// Not an operation of this app: product.erase\n');
   });
 });

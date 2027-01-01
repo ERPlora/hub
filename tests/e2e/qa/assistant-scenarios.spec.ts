@@ -66,7 +66,7 @@ const RUN = (process.env.QA_SCENARIOS_RUN || process.env.PW_RUN_ID || 'run').rep
 const QA_DIR = join(ARTIFACTS, 'qa', RUN);
 const BENCH = join(QA_DIR, 'bench.json');
 const CORPUS = join(HUB_DIR, 'tests', 'e2e', 'qa', 'scenarios');
-const DEFINITIONS = join(HUB_DIR, 'frontend', 'definitions');
+const CATALOG = join(HUB_DIR, 'operations', 'index.json');
 const GIVEN = (process.env.QA_SCENARIOS ?? '').split(',').map((path) => path.trim()).filter(Boolean);
 const FILES = GIVEN.length ? GIVEN : readdirSync(CORPUS).filter((name) => name.endsWith('.json')).sort().map((name) => join(CORPUS, name));
 const SCENARIOS = loadedScenarios(FILES.map((path) => ({ source: relative(HUB_DIR, path), text: readFileSync(path, 'utf8') })));
@@ -263,8 +263,7 @@ test.beforeAll(async ({ browser }) => {
   const configured = run('uv', ['run', 'python', 'manage.py', 'shell', '--hub', HUB, '-c', 'from apps.verifactu import gateway; print(gateway.configured())'], HUB_DIR, process.env);
   expect(configured.trim().split('\n').at(-1), 'the Hub of the stack has a VeriFactu gateway: unset VERIFACTU_GATEWAY_URL').toBe('False');
   if (MODE === 'browser') {
-    const built = existsSync(DEFINITIONS) && readdirSync(DEFINITIONS).some((name) => name.endsWith('.d.ts'));
-    expect(built, 'the browser\'s assistant reads the types of the operations: run `uv run pnpm build:definitions` before the Hub').toBe(true);
+    expect(existsSync(CATALOG), 'the browser\'s assistant reads the catalogue of the operations: run `uv run python manage.py collect_operations` before the Hub').toBe(true);
   }
   if (REAL) seedRealProviders();
   // The owner signs in once, so its membership exists before the copy every scenario starts from.

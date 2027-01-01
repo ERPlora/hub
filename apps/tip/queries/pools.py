@@ -76,4 +76,6 @@ def read_pool(day: dt.date) -> dict:
     },
 )
 def get_pool(ctx: OperationContext, params: PoolDayIn) -> dict:
+    """Reads one business day of the tip split: whether it is approved and, if so, each person's fixed share in cents
+    and who approved it. An unapproved day's split is read with tip.policy.preview."""
     return read_pool(params.day)

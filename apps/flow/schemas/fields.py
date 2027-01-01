@@ -114,6 +114,29 @@ D_STEPS = (
     "A value in `params` is a literal, a path that keeps its type (`input.customer_id`) or text with "
     "`{{input.name}}` inside. Money is in cents."
 )
+#: How an output says a moment: an ISO 8601 date and time in UTC.
+D_MOMENT = "ISO 8601 date and time, in UTC."
+D_RUN_STATUS = (
+    "`running`; `waiting` (on a wait); `calling` (another system); `asking` (waits for an answer); `succeeded`; "
+    "`stopped` (by a condition); `failed` (stopped by an error); `cancelled`."
+)
+D_ACTED_BY = "a person's or an API key's name; empty or the platform's own mark when no person did it."
+
+# Realistic values of a bar, a restaurant or a hair salon for the examples of the API's documentation.
+EG_FLOW_ID = "01a2cf4b-be41-7577-aa49-e2bf09a3f869"
+EG_DRAFT_ID = "01a2cf4b-be41-7577-aa49-e2c04758173c"
+EG_RUN_ID = "01a2cf4b-be41-7577-aa49-e2c1ea2ef063"
+EG_QUESTION_ID = "01a2cf4b-be41-7577-aa49-e2c278c5bcf5"
+EG_CUSTOMER_ID = "01a2cf4b-be41-7577-aa49-e2c3ce39691d"
+EG_EVENT_TRIGGER = {"kind": "event", "event": "sale.sale.completed", "filter": {"input.total": {"gt": 10000}}}
+EG_SCHEDULE_TRIGGER = {"kind": "schedule", "every": "week", "weekday": 0, "time": "09:00"}
+EG_TASK_STEP = {
+    "id": "s1",
+    "kind": "command",
+    "operation": "task.task.create",
+    "params": {"title": "Thank the customer of sale {{input.sale_number}}", "priority": "high"},
+}
+
 D_CONDITION = (
     "Comparisons, all at once: `{path: {operator: value}}` with eq, neq, in, exists, contains, gt, gte, "
     "lt or lte; a field that is not there never matches, except with `exists: false`."
@@ -162,18 +185,18 @@ class In(Schema):
 
 class PageIn(In):
     limit: int = Field(
-        50, ge=1, le=100, description="How many rows to return (1 to 100)."
+        50, ge=1, le=100, description="How many rows to return (1 to 100).", examples=[20]
     )
     offset: int = Field(
-        0, ge=0, description="How many rows to skip, for the next pages."
+        0, ge=0, description="How many rows to skip, for the next pages.", examples=[0]
     )
 
 
 class Page(Schema, Generic[T]):
-    rows: list[T]
+    rows: list[T] = Field(description="The rows of this page.")
     total: int = Field(description="Rows that match, over all pages.")
-    limit: int
-    offset: int
+    limit: int = Field(description="How many rows were asked for.")
+    offset: int = Field(description="How many rows were skipped before this page.")
 
 
 class DueIn(In):
@@ -185,4 +208,4 @@ class DueOut(Schema):
 
 
 class DeletedOut(Schema):
-    id: UUID
+    id: UUID = Field(description="The id of what was deleted.")

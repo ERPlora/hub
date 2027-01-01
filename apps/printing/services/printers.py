@@ -138,6 +138,11 @@ def _refuse_taken_name() -> Conflict:
     },
 )
 def create_printer(ctx: OperationContext, data: PrinterIn) -> dict:
+    """Adds a printer of the business with its name, connection, paper width and function; two printers never share a
+    name. The connection is network (IP, port 9100 by default), bluetooth (MAC), usb (the computer's print queue) or
+    system (the computer's A4 printer). Its print profile, how the ERPlora app prints on it, defaults to graphic mode
+    with the raster command, the cp858 character set with code table 19 and cutting at the end; a character set sent
+    without its code table takes the generic table of that set."""
     address, port = _connection(data.kind, data.address, data.port, data.usage)
     said = "code_table" in data.model_fields_set
     code_table = _code_table(data.code_table if said else GENERIC_CODE_TABLES[data.encoding])
@@ -201,6 +206,11 @@ def create_printer(ctx: OperationContext, data: PrinterIn) -> dict:
     },
 )
 def update_printer(ctx: OperationContext, data: PrinterUpdateIn) -> dict:
+    """Changes a printer, named by its id or name: its name, connection, paper, function or print profile; or
+    deactivates it and activates it again. What is not sent stays as it was, the code table too when the character
+    set changes: send both to change both. A printer is never deleted: a deactivated one takes no new jobs. One that
+    changes function stops being the chosen printer of its old function, and the waiting jobs it can no longer print
+    go to the printer of their function."""
     printer = find_printer(data.printer_id, data.printer, lock=True)
     sent = data.model_dump(exclude_unset=True, exclude={"printer_id", "printer"})
     kind = sent.get("kind") or printer.kind
@@ -254,8 +264,9 @@ def update_printer(ctx: OperationContext, data: PrinterUpdateIn) -> dict:
     database=False,
 )
 def read_sheet(ctx: OperationContext, data: PrinterSheetIn) -> dict:
-    """The network, key and address a WiFi printer's sheet says, read from its photo while the person waits: with no
-    database open, and nothing of it kept."""
+    """Reads the photo of a WiFi printer's configuration sheet and answers the network the printer gives out, its key
+    and its address. Used while setting up a network printer, to check those data before saving it; nothing of the
+    photo is kept, and failure gives why the sheet was not read."""
     return sheet.read(ctx.scope.key, decoded(data.content_base64))
 
 def _release_queue(ctx: OperationContext, printer: Printer, *, usage_changed: bool) -> None:

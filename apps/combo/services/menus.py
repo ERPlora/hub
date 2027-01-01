@@ -85,6 +85,12 @@ def _combo_event(ctx: OperationContext, name: str, combo: Combo) -> None:
     },
 )
 def create_combo(ctx: OperationContext, data: ComboCreateIn) -> dict:
+    """Creates a menu or combo at a closed price, on sale by default; its courses and their choices are added
+    afterwards.
+
+    Eaten in (service) it needs the tax category its single line is billed at; to take away (goods) each dish is billed
+    at its own. Sent again with the same attempt_key, it answers the menu the first try made and creates nothing
+    else."""
     if (already := combo_before(data)) is not None:
         return load_detail(already.id, ctx.scope)
     category = _tax_category(data.tax_category_key) if data.tax_category_key else None
@@ -130,6 +136,12 @@ def create_combo(ctx: OperationContext, data: ComboCreateIn) -> dict:
     },
 )
 def update_combo(ctx: OperationContext, data: ComboPatchIn) -> dict:
+    """Changes a menu's name, kitchen name, closed price, way of selling, tax category, position, sale or publication;
+    only the fields sent change.
+
+    Changing how it is sold or its tax category changes how it is billed. To only put it on sale or take it off the
+    till, combo.combo.set_active; to only show it on the public page or take it off, combo.combo.publish and
+    combo.combo.unpublish."""
     combo = find_combo(data.id, data.combo, lock=True)
     sent = data.model_fields_set - {"id", "combo"}
     changed: list[str] = []
@@ -187,7 +199,10 @@ def update_combo(ctx: OperationContext, data: ComboPatchIn) -> dict:
     },
 )
 def delete_combo(ctx: OperationContext, data: ComboRefIn) -> dict:
-    """COMBO-F04: its photo of its own goes with it (COMBO-F14), once this is saved."""
+    """Deletes a menu for good, with its courses and choices; tickets already issued keep their copy of it.
+
+    A photo of its own is deleted with it once this is saved. To stop selling it for a while instead,
+    combo.combo.set_active."""
     combo = find_combo(data.id, data.combo, lock=True)
     # A choice being added to one of its courses commits first: the cascade then sees it.
     list(combo.groups.select_for_update().values_list("pk", flat=True))
@@ -253,8 +268,12 @@ PHOTOS = "combo/combos/"
     },
 )
 def set_image(ctx: OperationContext, data: ComboImageIn) -> dict:
-    """COMBO-F14: an image of the library or none; anything else (a photo of its own too, which only its upload
-    writes) is refused before anything changes. The photo of its own it let go is deleted once this is saved."""
+    """Sets the image a menu shows on the till: an image of the shared library by its reference
+    (catalog:<folder>/<name>), or empty for none.
+
+    Anything else is refused before anything changes: a photo of its own only comes in with combo.combo.upload_image. A
+    photo of its own the menu had is deleted once this is saved. Library images are proposed by
+    combo.combo.suggest_image."""
     combo = find_combo(data.id, data.combo, lock=True)
     images.check(ctx, data.image)
     _change_image(ctx, combo, data.image)
@@ -275,8 +294,10 @@ def set_image(ctx: OperationContext, data: ComboImageIn) -> dict:
     },
 )
 def upload_image(ctx: OperationContext, data: ComboImageUploadIn) -> dict:
-    """COMBO-F14: the photo becomes a 512 × 512 WebP of its own (``base.images``), within the plan's space, and takes
-    the place of the one the menu had, which is deleted once this is saved."""
+    """Keeps a photo of the menu, a JPG, PNG or WebP of 2 MB at most, as its image.
+
+    It is stored as a 512 × 512 WebP within the plan's storage and replaces the menu's image; a photo of its own it had
+    is deleted once this is saved."""
     webp = images.to_webp(images.decode(data.data_base64, language=ctx.language), language=ctx.language)
     combo = find_combo(data.id, data.combo, lock=True)
     _change_image(ctx, combo, images.keep_photo(ctx, PHOTOS, webp))

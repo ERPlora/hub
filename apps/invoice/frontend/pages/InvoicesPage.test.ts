@@ -5,7 +5,7 @@
 // whoever may rectify; «+» opens «New manual invoice». Every state of the screen and the tabbar.
 import { EmptyState } from '@erplora/ui/components';
 import { AppPage, toastError } from '@erplora/ui/shell';
-import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
+import { columnHeaders, offeredRowActions, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -28,7 +28,7 @@ import source from './InvoicesPage.vue?raw';
 import { row } from '../__tests__/invoice-row';
 import { EMPTY, OP, PAGE, setup } from '../__tests__/invoices-page';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
-import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
+import { layOutPhone, layOutTables, measureWords } from '../../../../frontend/testing/table-box';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
@@ -375,6 +375,22 @@ describe('InvoicesPage: a narrower list', () => {
     await s.show(PAGE);
     expect(columnHeaders(s.wrapper)).toEqual(['Number', 'Total']);
     expect(Object.keys(await openRow(s.wrapper, PAGE.rows[0].id))).toEqual(['Customer', 'Status', 'Date', 'Type']);
+  });
+
+  it.each([320, 375, 390])('on a %i px phone the number keeps the room of its whole code: «View», which touching the row does too, goes into «⋮»', async (windowPx) => {
+    measureWords();
+    // The content of each cell as wide as its text, as the browser lays it out.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return { left: 0, width: (this.textContent ?? '').trim().length * 8 } as DOMRect;
+    });
+    layOutPhone(windowPx);
+    const s = await setup();
+    await s.show(PAGE);
+    await flush();
+    const others = s.wrapper.findAll<HTMLTableColElement>('.data-table__table col').map((col) => parseFloat(col.element.style.width) || 0);
+    const numberPx = windowPx - 34 - others.reduce((sum, px) => sum + px, 0);
+    expect(numberPx).toBeGreaterThanOrEqual('TICKET-2026-000001'.length * 8);
+    expect(offeredRowActions(s.wrapper, PAGE.rows[0].id)).toEqual(['view', 'paid', 'rectify']);
   });
 
   it('on a tablet, only the type waits under the row', async () => {

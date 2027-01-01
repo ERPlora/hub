@@ -20,6 +20,17 @@ RECORD_ID = "Id of the record."
 INVOICE_NUMBER = "Number of the invoice (e.g. TICKET-2026-000012): its latest record."
 ISSUER_NIF = "Tax ID of the issuer (Invoicing's issuer when left out)."
 SEARCH = "Words to look for."
+D_STATUS = (
+    "`pending`: sealed, waiting in the queue to go to the AEAT; `sent`: sent, the AEAT's answer has not come; "
+    "`accepted`: the AEAT registered it; `accepted_with_errors`: registered, with errors to correct; `rejected`: the "
+    "AEAT refused it, to correct with a new record."
+)
+CENTS = "in euro cents"
+D_SEALED_AT = "When it was sealed: ISO 8601, in UTC."
+EXAMPLE_RECORD_ID = "0193f4c2-8a1d-7f36-b5e0-3c7d9a2e4f18"
+EXAMPLE_INVOICE_ID = "0193f4c2-7b90-7c21-a4d8-1e6f8b3c5a07"
+EXAMPLE_INVOICE_NUMBER = "TICKET-2026-000012"
+EXAMPLE_NIF = "B12345674"
 
 Direction = Literal["asc", "desc"]
 StatusCode = Literal[*Record.Status.values]
@@ -72,8 +83,15 @@ class NoInput(Schema):
 class RecordRefIn(Schema):
     """A record, by its id or by the number of its invoice (its latest record)."""
 
-    record_id: UUID | None = Field(None, description=RECORD_ID, json_schema_extra=card_names.A_RECORD)
-    invoice_number: OptionalText(60) = Field(None, description=INVOICE_NUMBER, json_schema_extra=card_names.A_RECORD_SAID)
+    record_id: UUID | None = Field(
+        None, description=RECORD_ID, json_schema_extra=card_names.A_RECORD, examples=[EXAMPLE_RECORD_ID]
+    )
+    invoice_number: OptionalText(60) = Field(
+        None,
+        description=INVOICE_NUMBER,
+        json_schema_extra=card_names.A_RECORD_SAID,
+        examples=[EXAMPLE_INVOICE_NUMBER],
+    )
 
     @model_validator(mode="after")
     def _one_of_them(self):
@@ -83,9 +101,9 @@ class RecordRefIn(Schema):
 
 
 class IssuerIn(Schema):
-    issuer_nif: OptionalText(32) = Field(None, description=ISSUER_NIF)
+    issuer_nif: OptionalText(32) = Field(None, description=ISSUER_NIF, examples=[EXAMPLE_NIF])
 
 
 class WaitOut(Schema):
-    code: str = Field(description="Why it waits, as a code.")
+    code: str = Field(description="Why it waits, as a code.", examples=["gateway_unavailable"])
     message: str = Field(description="Why it waits, in the reader's language.")

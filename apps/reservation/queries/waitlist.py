@@ -114,6 +114,8 @@ WAITLIST_SORTS = {
     },
 )
 def list_waitlist(ctx: OperationContext, params: WaitlistListIn) -> dict:
+    """Lists the waitlist in the order people were written down: who, for how many, whether they were contacted and
+    whether they got a reservation."""
     rows = waiting_entries()
     if params.search:
         rows = rows.filter(_guest_matches(ctx, params.search))
@@ -157,5 +159,7 @@ def list_waitlist(ctx: OperationContext, params: WaitlistListIn) -> dict:
     },
 )
 def get_entry(ctx: OperationContext, params: WaitlistRefIn) -> dict:
+    """One waitlist entry, by its id or by its guest's name or phone (and its day, when they wait for several).
+    Among several, the ones still waiting go first."""
     entry = find_entry(ctx, params.id, params.guest, params.day)
     return {**entry_out(entry), "label": entry_label(ctx, entry)}

@@ -179,6 +179,9 @@ _PRINTER_SORT = {"name": Lower("name"), "usage": "usage", "kind": "kind", "creat
     },
 )
 def list_printers(ctx: OperationContext, params: PrinterListIn) -> dict:
+    """Lists the business's printers by name, with their connection, address, paper, function, whether they are active
+    and their state. Search by name or address; filter by function, connection or active. For one printer with its
+    queue counts, see printing.printer.status."""
     printers = Printer.objects.all()
     if params.search:
         printers = printers.filter(contains_text(params.search, "name", "address"))
@@ -218,6 +221,8 @@ def list_printers(ctx: OperationContext, params: PrinterListIn) -> dict:
     },
 )
 def get_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
+    """One printer, named by its id or its name, with its connection, print profile and state. printing.printer.status
+    adds its queue counts and whether it is the chosen printer of its function."""
     return printer_row(find_printer(params.printer_id, params.printer, rows=_with_queue(Printer.objects.all())))
 
 
@@ -283,6 +288,9 @@ def find_named_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
     },
 )
 def printer_status(ctx: OperationContext, params: PrinterRefIn) -> dict:
+    """How a printer is doing, named by its id or name: its state and its jobs waiting, sent, failed and unknown. It
+    also gives when its oldest waiting job was queued, when it last printed, its last error and whether it is the
+    chosen printer of its function. An unknown job is one nobody knows whether it printed."""
     printer = find_printer(params.printer_id, params.printer, rows=_with_queue(Printer.objects.all()))
     jobs = PrintJob.objects.filter(printer=printer).aggregate(**queue_counts())
     settings = current_settings()

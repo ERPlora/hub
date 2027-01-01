@@ -29,15 +29,15 @@ straight to its account and ERPlora charges nothing per payment.
   code.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:c88541cf49a1 -->
+<!-- from WORKBOOK.md sha256:d447480c016e -->
 
 - The **owner** and the **administrator** enter the terminal's details and turn on paying from the table.
 - The **manager** decides what is done with an unconfirmed payment and with a refund Redsys has not made; the owner and
   the administrator do too.
 - The **employee** sees the online payments and prints the receipt of the customer who stops by the till.
-- The **assistant** (by voice or text, with the session of whoever speaks) does the same, except saving the secret key:
-  "which table payments are unconfirmed?", "print the receipt of what table 4 paid on the phone", "let tables pay by card
-  from their QR".
+- The **assistant** (by voice or text, with the session of whoever speaks) does the same, except changing the settings
+  (the terminal's details, its key and paying from the table), for which it gives the link to **Settings**: "which table
+  payments are unconfirmed?", "print the receipt of what table 4 paid on the phone".
 - On the other side, the **customer** only uses their phone, with no account and no installed app.
 
 ## Reference adopted
@@ -172,10 +172,10 @@ not on the check. Back from the bank, at the top, **Your payment** with the amou
 | REDSYS-F11 | Settle a refund Redsys has not made | done | restaurant |
 
 ### REDSYS-F01 Enter the details of the bank's online terminal
-<!-- from WORKBOOK.md sha256:87b7665aa907 -->
+<!-- from WORKBOOK.md sha256:50bdb8670a21 -->
 Status: done
 Vertical: restaurant
-Actor: owner, administrator; the assistant, with the session of whoever speaks, everything but the secret key
+Actor: owner, administrator
 Screen: Settings
 Steps:
 1. Open **Redsys → Settings** and type the **Merchant code (FUC)**, the **Terminal** and the **Secret key** your bank gave
@@ -191,21 +191,23 @@ Out: the settings saved, with the key encrypted, who and when; notice `redsys.se
 changed and never the key. Nothing returns the key: not the screen, the API, a log or the assistant.
 If it fails: nothing is saved and the notice says the reason. If this Hub cannot store keys safely, "The secret key cannot
 be saved right now.". The **Live** environment can only be chosen in the production Hub. The Hub does not check the
-details on its own: Redsys says a wrong one on the first payment. If the assistant is asked to save the key, it answers
-that it is typed in **Settings**.
+details on its own: Redsys says a wrong one on the first payment. If the assistant is asked to save the key or change
+these details, it answers that it is done in **Settings** and gives the link.
 Involved: REDSYS-F02, REDSYS-F05, REDSYS-F10
 
 ### REDSYS-F02 Turn on paying the check from the table
-<!-- from WORKBOOK.md sha256:fc357b0627aa -->
+<!-- from WORKBOOK.md sha256:5142f8e7536c -->
 Status: done
 Vertical: restaurant
-Actor: owner, administrator; the assistant, with the session of whoever speaks
+Actor: owner, administrator
 Screen: Settings
 Steps:
 1. In **Redsys → Settings**, with the terminal's details saved, turn on **Pay the check from the table** and press
    **Save**.
 2. From then on, the page of every table with an open check shows the check and lets it be paid by card.
 3. To stop offering it, turn it off and save. A payment that was already on the bank's page is confirmed all the same.
+4. Asked of the assistant ("let tables pay by card from their QR"), it answers that it is done in **Settings** and gives
+   the link.
 In: the settings and, if it is on, Online orders.
 Out: the setting saved, with who and when; notice `redsys.settings.updated`.
 If it fails: nothing is saved and the notice says the reason. Without the merchant code, the terminal or the key, "Enter
@@ -425,11 +427,11 @@ than what was charged be returned. If another person settled it at the same time
 Involved: REDSYS-F06, REDSYS-F10
 
 ## Services: what comes in and what goes out
-<!-- from WORKBOOK.md sha256:060d7c37a783 -->
+<!-- from WORKBOOK.md sha256:9f8b3dd5ed2b -->
 
 Everything can be asked for on the screen, the API and the assistant (by voice or text, with the session of whoever
-speaks), with the same rules and permissions, except the secret key, which is only typed in **Settings** or sent through
-the API, and what the customer's phone and Redsys use, which comes in through the Hub's public door.
+speaks), with the same rules and permissions, except the settings, which the assistant does not change (the secret key
+is only typed in **Settings** or sent through the API), and what the customer's phone and Redsys use, which comes in through the Hub's public door.
 
 ### What it offers: queries
 <!-- from WORKBOOK.md sha256:6b204b388734 -->
@@ -447,11 +449,11 @@ the API, and what the customer's phone and Redsys use, which comes in through th
 | How a payment a phone started is, by its id | Online orders, for the table's page | F04 | `redsys.payment.status` |
 
 ### What it offers: actions
-<!-- from WORKBOOK.md sha256:e93dd00ff0c0 -->
+<!-- from WORKBOOK.md sha256:67460dc76cd4 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
-| Changes the settings but the key; only what is sent changes | change the settings | F01, F02 | `redsys.settings.update` |
+| Changes the settings but the key; only what is sent changes | change the settings (never the assistant) | F01, F02 | `redsys.settings.update` |
 | Saves the secret key, encrypted | change the settings (never the assistant) | F01 | `redsys.settings.set_key` |
 | Starts a payment: the attempt with its order number and the three signed fields the browser sends to Redsys | Online orders, for the table's page | F03 | `redsys.payment.start` |
 | Takes Redsys's signed notice: charges, marks as not paid or leaves to return | Redsys, with the business's signature | F05, F06 | `redsys.payment.notify` |

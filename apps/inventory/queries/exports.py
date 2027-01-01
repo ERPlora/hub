@@ -81,6 +81,11 @@ FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
     },
 )
 def export_products(ctx: OperationContext, params: ProductFiltersIn) -> dict:
+    """Exports to CSV every product that matches the search and the filters, with the headers the import reads.
+
+    The cost column is left out for whoever does not see the costs. A CSV takes no photos: a template or a backup of the
+    business, made on Settings › Data and backups › Export, takes the products with theirs.
+    """
     products = filter_products(ctx, _products(current_settings()), params)
     currency = platform.business_currency(ctx.scope)
     columns = visible_columns(ctx, ProductRow)
@@ -138,6 +143,8 @@ def _product_cells(product, currency: str) -> dict[str, str]:
     },
 )
 def export_categories(ctx: OperationContext, params: CategoryFiltersIn) -> dict:
+    """Exports to CSV the product categories that match the search and the filters: their name, slug and number of
+    active products."""
     categories = _filter_categories(_categories(), params)
     rows = [
         [_text_cell(category.name), _text_cell(category.slug), str(category.product_count)]

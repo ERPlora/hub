@@ -106,6 +106,8 @@ def _event(ctx: OperationContext, name: str, rule: dict) -> None:
     },
 )
 def create_rule(ctx: OperationContext, data: RuleIn) -> dict:
+    """Creates a tip split rule: a pool of Staff roles with points, shared by clocked hours or equally, and tip-outs
+    between roles. It needs one of the two; a tip-out hands a percentage of sales or tips to another role."""
     rule = Rule(name=data.name, split_by=data.split_by, created_by=actor(ctx), updated_by=actor(ctx))
     _save(rule)
     _write_lines(rule, data.roles, data.tip_outs)
@@ -135,6 +137,8 @@ def create_rule(ctx: OperationContext, data: RuleIn) -> dict:
     },
 )
 def update_rule(ctx: OperationContext, data: RulePatchIn) -> dict:
+    """Changes a tip split rule, by its id or its name: its name, how its pool is shared, or its roles or tip-outs, each
+    list sent whole and replacing the old one."""
     rule = find_rule(data, lock=True)
     if data.name is not None:
         rule.name = data.name
@@ -168,6 +172,8 @@ def update_rule(ctx: OperationContext, data: RulePatchIn) -> dict:
     },
 )
 def delete_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
+    """Deletes a tip split rule, by its id or its name, with its pool and its tip-outs; from then on its roles keep
+    their own tips."""
     rule = find_rule(data, lock=True)
     row = read_rule(rule.pk)
     rule.delete()

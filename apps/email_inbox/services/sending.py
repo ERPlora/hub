@@ -215,6 +215,11 @@ NOT_A_TOOL = {
     ai=NOT_A_TOOL,
 )
 def send_message(ctx: OperationContext, data: SendIn) -> dict:
+    """Sends an email from one of the business's accounts: a reply in a conversation or a new email, with its files.
+
+    A reply gives conversation_id; a new email gives account_id, its recipients and its subject, and starts a
+    conversation of its own. It really goes out, once per send_key: the same key on a retry never sends twice.
+    """
     already = _already(ctx, data.send_key)
     if already is not None:
         return sent_out(already)
@@ -237,6 +242,8 @@ def send_message(ctx: OperationContext, data: SendIn) -> dict:
     ai=NOT_A_TOOL,
 )
 def retry_message(ctx: OperationContext, data: RetryIn) -> dict:
+    """Sends again an email sent from the Hub that did not leave: it goes back to the queue. One that left, or that did
+    not start in the Hub, is refused."""
     rows = Message.objects.filter(account__in=access.accounts_of(ctx)).select_related("account")
     message = rows.select_for_update(of=("self",)).filter(pk=data.id).first()
     if message is None:

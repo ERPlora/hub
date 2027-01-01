@@ -47,8 +47,13 @@ PHOTOS = "inventory/products/"
     },
 )
 def set_image(ctx: OperationContext, data: ProductImageIn) -> dict:
-    """INVENTORY-F30: an image of the library or none; anything else (a photo of its own too, which only its upload
-    writes) is refused before anything changes. The photo of its own it let go is deleted once this is saved."""
+    """Sets the image a product shows on the till and in its lists, named by its id, SKU or name: an image of the shared
+    library by its reference, or empty for none.
+
+    The references come from inventory.product.suggest_image or base.catalog_image.search; anything else is refused
+    before anything changes. A photo of its own is only set by uploading it, and the one it had is deleted once this is
+    saved.
+    """
     product = find_product(data.id, data.product, lock=True)
     images.check(ctx, data.image)
     _change_image(ctx, product, data.image)
@@ -69,8 +74,12 @@ def set_image(ctx: OperationContext, data: ProductImageIn) -> dict:
     },
 )
 def upload_image(ctx: OperationContext, data: ProductImageUploadIn) -> dict:
-    """INVENTORY-F31: the photo becomes a 512 × 512 WebP of its own (``base.images``), within the plan's space, and
-    takes the place of the one the product had, which is deleted once this is saved."""
+    """Keeps a photo of a product as its image, named by its id, SKU or name: a JPG, PNG or WebP of 2 MB at most, in
+    base64.
+
+    It is kept as a 512 × 512 WebP within the plan's storage space and replaces the image the product had, which is
+    deleted once this is saved.
+    """
     webp = images.to_webp(images.decode(data.data_base64, language=ctx.language), language=ctx.language)
     product = find_product(data.id, data.product, lock=True)
     _change_image(ctx, product, images.keep_photo(ctx, PHOTOS, webp))

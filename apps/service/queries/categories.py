@@ -102,6 +102,8 @@ def load_category(category_id: UUID) -> dict:
     },
 )
 def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
+    """Lists the service categories in their order, with their parent and how many offered services each one has,
+    filtered by name or by parent."""
     categories = _categories()
     if params.search:
         categories = categories.filter(contains_text(params.search, "name"))
@@ -132,4 +134,5 @@ def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
     },
 )
 def get_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
+    """One service category, named by its id or its name, with its parent and how many offered services it has."""
     return _category_row(find_category(data.id, data.category, rows=_categories()))

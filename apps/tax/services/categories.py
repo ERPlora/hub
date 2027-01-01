@@ -48,6 +48,10 @@ CATEGORY_ALREADY_INACTIVE = _("That tax category is already deactivated.")
     },
 )
 def create_category(ctx: OperationContext, data: CategoryIn) -> dict:
+    """Create a tax category with its key (the one products and services link to, such as food.takeaway) and its name.
+
+    It brings no rate: its rule is created next with tax.rule.create. The key is unique and never changes.
+    """
     try:
         with atomic():
             category = TaxCategory.objects.create(**data.model_dump())
@@ -100,6 +104,11 @@ def _own_category(reference: str) -> TaxCategory:
     },
 )
 def rename_category(ctx: OperationContext, data: CategoryRenameIn) -> dict:
+    """Correct the name or the description of a tax category of the business's own, found by its key, its name or an alias.
+
+    Its key never changes, a factory category is never changed and what was sold does not change; a field left out is
+    kept.
+    """
     category = _own_category(data.tax_category_key)
     said = {field: value for field, value in (("name", data.name), ("description", data.description)) if value is not None}
     changed = [field for field, value in said.items() if getattr(category, field) != value]
@@ -157,6 +166,12 @@ def _switch(ctx: OperationContext, category: TaxCategory, active: bool) -> dict:
     },
 )
 def deactivate_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
+    """Deactivate a tax category of the business's own, named by its key, its name or an alias: it is no longer offered for
+    a product, a service or a menu.
+
+    Whatever still has it cannot be sold until another category is chosen or it is brought back with
+    tax.category.activate. What was sold does not change; a factory category is never deactivated.
+    """
     return _switch(ctx, _own_category(data.tax_category_key), active=False)
 
 
@@ -186,6 +201,11 @@ def deactivate_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
     },
 )
 def activate_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
+    """Bring back a deactivated tax category of the business's own, named by its key or its name: it is offered to choose
+    again.
+
+    What still has it can be sold again with its rules; the opposite of tax.category.deactivate.
+    """
     return _switch(ctx, _own_category(data.tax_category_key), active=True)
 
 
