@@ -115,9 +115,24 @@ GROUPS = (
                 ("base.pin.set",),
             ),
             Prohibition(
+                _("Give a person a badge"),
+                _("A badge lets whoever carries it in at the shared tills: a person hands it over."),
+                ("base.person.badge_set",),
+            ),
+            Prohibition(
+                _("Open erplora.com with somebody's account"),
+                _("That pass signs a person in without a password: only that person uses it."),
+                ("base.saas_pass.create",),
+            ),
+            Prohibition(
+                _("Read the settings sheet of a network printer"),
+                _("The sheet carries the key of your WiFi network, which never goes through the agent."),
+                ("printing.printer.read_sheet",),
+            ),
+            Prohibition(
                 _("Approve what needs somebody's yes"),
                 _("A permission is asked so that a person decides: the agent cannot answer for them."),
-                ("base.approval.approve", "flow.question.answer"),
+                ("base.approval.approve", "flow.question.answer", "whatsapp_inbox.proposal.answer"),
             ),
             Prohibition(
                 _("Save secrets, payment keys or certificates"),
@@ -141,6 +156,31 @@ GROUPS = (
                 _("Decide where the agent works"),
                 _("Only the owner or an administrator assigns the agent to an app or removes it."),
                 ("agent.assignment.assign", "agent.assignment.unassign"),
+            ),
+            Prohibition(
+                _("Change how much it thinks"),
+                _("Thinking more spends more of the month's replies: a person decides it."),
+                ("agent.settings.update",),
+            ),
+        ),
+    ),
+    ProhibitionGroup(
+        "email",
+        _("Emails"),
+        (
+            Prohibition(
+                _("Send an email"),
+                _("What is sent cannot be called back, and the agent does not answer by email yet: a person sends it."),
+                (
+                    "email_inbox.message.send",
+                    "email_inbox.message.retry",
+                    "email_inbox.draft.send",
+                    "email_inbox.draft.send_now",
+                    "email_inbox.draft.schedule",
+                    "sale.email.send",
+                    "invoice.email.send",
+                    "invoice.quote_email.send",
+                ),
             ),
         ),
     ),
