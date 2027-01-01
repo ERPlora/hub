@@ -600,7 +600,7 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   o abre (`base.operations.call`): su permiso y sus datos ocultos según el rol se aplican solos, y las columnas que la
   persona no ve no salen (`base.exports.visible_columns`). Sin `requires`: una fuente de una app apagada no se ofrece
   ni se lee. **El asistente ofrece toda lista de las apps encendidas que la persona puede leer**, sin que Informes
-  nombre ninguna app: las que lee el asistente de una app (`kind = "app"`, no las de la
+  nombre ninguna app: las que lee el asistente (su `ai=` dice lo que guardan) de una app (`kind = "app"`, no las de la
   plataforma) de 100 en 100 (`limit`, `offset` y `total`), que descubre `sources.listed()` en el registro de
   operaciones. Una app nueva trae sus listas sin tocar Informes. Las seis fuentes propias son las de Ventas (las ventas
   y sus líneas, `sale.sale_line.list`), Productos, Clientes, Facturas y Caja (sus sesiones): van primero, se leen en
