@@ -20,6 +20,7 @@ from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
 from apps.whatsapp_inbox.schemas.notes import NoteAddIn
 from apps.whatsapp_inbox.schemas.received import ReceiveIn, StatusIn
 from apps.whatsapp_inbox.schemas.sending import SendIn
+from config.openapi import OwnerNamedJsonSchema
 
 ID = UUID("0199e000-0000-7000-8000-000000000001")
 
@@ -243,5 +244,5 @@ def test_a_code_the_window_did_not_give_is_never_sent_to_erplora(code):
 
 
 def test_a_conversation_says_who_said_its_last_message_and_nothing_before_the_first():
-    field = ConversationOut.model_json_schema()["properties"]["last_message_direction"]
+    field = ConversationOut.model_json_schema(schema_generator=OwnerNamedJsonSchema)["properties"]["last_message_direction"]
     assert field["enum"] == ["", "inbound", "outbound"]

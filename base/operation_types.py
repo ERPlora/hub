@@ -151,11 +151,13 @@ class AppTypes:
         return f"Record<string, {self.type_of({'anyOf': values}, sent=sent) if values else 'unknown'}>"
 
     def fields(self, schema: dict, *, sent: bool) -> Iterator[tuple[str, str]]:
-        """The description and the line of each field. An answer carries them all: only what is sent leaves some out."""
+        """The description and the line of each field. What is sent may leave some out; an answer carries them all, but for
+        the empty ones of a document kept without them (``nulls_left_out``)."""
         required = schema.get("required", [])
         for name, field in schema["properties"].items():
             key = name if IDENTIFIER.fullmatch(name) else literal(name)
-            optional = "?" if sent and name not in required else ""
+            left_out = sent or (schema.get("nulls_left_out") and {"type": "null"} in field.get("anyOf", []))
+            optional = "?" if left_out and name not in required else ""
             yield field.get("description", ""), f"{key}{optional}: {self.type_of(field, sent=sent)};"
 
     def declaration(self, component: str, *, sent: bool) -> str:

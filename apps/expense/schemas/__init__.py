@@ -18,6 +18,7 @@ from base.schemas.assistant import A_HANDED_FILE, AN_ATTACHED_FILE, names
 from base.schemas.custom_fields import CustomFieldFiltersIn, CustomFieldsOnRow, CustomFieldValueOut, FormFieldValues
 from base.schemas.files import FILE_UPLOAD_BASE64_MAX, FilePreview
 from base.sensitive import BUSINESS_TOTALS
+from base.written_as import WrittenAs
 
 T = TypeVar("T")
 
@@ -110,16 +111,15 @@ class ExpenseListIn(ExpenseFiltersIn, PageIn):
 
 
 class TaxLineIn(Schema):
-    base: int | None = Field(
-        description="The taxable base, in cents; left empty (null), the answer asks to fill it in.",
+    base: Annotated[int, WrittenAs(int | None)] = Field(
+        description="The taxable base, in cents.",
         examples=[10000], json_schema_extra=MONEY,
     )
     rate: Decimal = Field(
         ge=0, le=100, max_digits=5, decimal_places=2, description="The VAT rate, in percent.", examples=["21.00"]
     )
-    tax: int | None = Field(
-        description="The VAT of the base, in cents, as the document says it; left empty (null), the answer asks to "
-        "fill it in.",
+    tax: Annotated[int, WrittenAs(int | None)] = Field(
+        description="The VAT of the base, in cents, as the document says it.",
         examples=[2100], json_schema_extra=MONEY,
     )
 

@@ -1,7 +1,7 @@
 """Schemas of the conversations: list, detail, counters and notices; assign, close, flag, join a customer card."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
@@ -23,6 +23,7 @@ from apps.whatsapp_inbox.schemas.fields import (
 )
 from base.schemas.assistant import names
 from base.sensitive import CUSTOMER_CONTACT
+from base.written_as import WrittenAs
 
 ONE_ASSIGNEE = _("Choose one person, yourself (“me”) or nobody.")
 ONE_CUSTOMER = _("Choose a customer card, create one or unlink it.")
@@ -113,7 +114,7 @@ class ConversationOut(Schema):
         description="The instant (with its UTC offset) of the last message, of either side."
     )
     last_message_preview: str = Field(description="The start of the last message.")
-    last_message_direction: Literal["", "inbound", "outbound"] = Field(
+    last_message_direction: Annotated[str, WrittenAs(Literal["", "inbound", "outbound"])] = Field(
         description="inbound (customer) or outbound (business)."
     )
     last_message_kind: str = Field(description="Meta's type of the last message (text, image, location…).")

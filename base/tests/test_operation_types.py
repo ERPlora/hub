@@ -93,6 +93,14 @@ def test_an_answer_carries_every_field_also_those_with_a_default():
     assert "export interface Out {\n  id: string;\n  note: string;\n}\n" in written
 
 
+def test_an_answer_kept_without_its_nulls_may_come_without_them():
+    nullable = {"anyOf": [{"type": "string"}, {"type": "null"}], "default": None}
+    step = {"type": "object", "properties": {"id": {"type": "string"}, "note": nullable, "hours": {"type": "integer", "default": 72}}}
+    step |= {"required": ["id"], "nulls_left_out": True}
+    written = render("shop", {"shop.Out": step}, {"shop.a.b": Call(ref("shop.Out"))})
+    assert "export interface Out {\n  id: string;\n  note?: string | null;\n  hours: number;\n}\n" in written
+
+
 def test_a_schema_both_sent_and_answered_is_written_once_for_each_when_they_differ():
     theme = {"type": "object", "properties": {"mode": {"type": "string", "default": "light"}}}
     fixed = {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]}

@@ -908,11 +908,11 @@ export interface SupplierRefOut {
 }
 
 export interface TaxLineIn {
-  /** The taxable base, in cents; left empty (null), the answer asks to fill it in. */
+  /** The taxable base, in cents. */
   base: number | null;
   /** The VAT rate, in percent. */
   rate: number | string;
-  /** The VAT of the base, in cents, as the document says it; left empty (null), the answer asks to fill it in. */
+  /** The VAT of the base, in cents, as the document says it. */
   tax: number | null;
 }
 

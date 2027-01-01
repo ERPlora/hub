@@ -3,7 +3,7 @@ sending it to the kitchen."""
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from django.utils.translation import gettext_noop
@@ -50,6 +50,7 @@ from apps.sale.schemas.lines import (
 from apps.tax.schemas.references import ITS_TAX_CATEGORY
 from base.allergens import AllergyInDishOut, AllergyOut
 from base.attempt_key import AttemptIn
+from base.written_as import WrittenAs
 
 SERVED_BY = (
     "Who serves the check (a member of Staff): the kitchen ticket names them and its sales are theirs; empty = whoever "
@@ -300,7 +301,9 @@ class ComboDishOut(AllergyInDishOut):
 class ComboLineOut(Schema):
     combo_id: UUID = Field(description="The menu of Menus.")
     kitchen_name: str = Field(description="What the kitchen reads as the menu's name.")
-    supply_kind: Literal["service", "goods"] = Field(description="service (eaten in) or goods (to take away).")
+    supply_kind: Annotated[str, WrittenAs(Literal["service", "goods"])] = Field(
+        description="service (eaten in) or goods (to take away)."
+    )
     split: bool = Field(
         description="True: charged as one line per dish, each at its own tax category and part of the amount."
     )
