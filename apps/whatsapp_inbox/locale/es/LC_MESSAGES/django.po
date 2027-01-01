@@ -430,6 +430,13 @@ msgstr "erplora.com no ha confirmado el mensaje. Vuelve a intentarlo: nunca se e
 msgid "This message cannot be sent again: write a new one."
 msgstr "Este mensaje no se puede volver a enviar: escribe uno nuevo."
 
+msgid ""
+"Another message was already sent with this message's key. Send this one with "
+"a key of its own."
+msgstr ""
+"Con la clave de este mensaje ya se envió otro distinto. Envía este con una "
+"clave propia."
+
 msgid "That message no longer exists."
 msgstr "Ese mensaje ya no existe."
 

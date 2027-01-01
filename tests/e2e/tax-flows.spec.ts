@@ -182,7 +182,7 @@ test('TAX-F05: an exempt rule pins its rate to 0 % and keeps its cause', async (
   const rate = dialog.locator('[data-testid=tax-rule-form-rate_pct]');
   await expect(rate.locator('input')).toHaveValue('0');
   await expect(rate.locator('input')).toBeDisabled();
-  await expect(rate).toContainText('This operation carries no tax, so its rate is 0 %.');
+  await expect(rate).toContainText('This operation carries no tax, so its rate is 0%.');
   await dialog.locator('[data-testid=tax-rule-form-exempt_reason] input').fill('e1');
   await dialog.locator('[data-testid=tax-rule-form-submit]').click();
   await expect(dialog).toBeHidden();

@@ -11,7 +11,7 @@
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { onScopeDispose, shallowRef, watch } from 'vue';
 
-import { keyFor, type MessageKey, startAnother } from '../lib/message-key';
+import { keyFor, type MessageKey, startAnother } from '../../../../base/frontend/lib/message-key';
 import {
   type SupportChatDraft,
   type SupportChatMessage,
