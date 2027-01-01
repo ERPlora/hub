@@ -6,7 +6,7 @@ import { useLiveList } from '@erplora/ui/components';
 import { computed, ref, watch } from 'vue';
 
 import { useReadWhileOpen } from '../../../../base/frontend/lib/read-while-open';
-import type { AssignIn, LinkCustomerIn, MoveIn, SetStatusIn } from '../operations/conversations';
+import type { AssignIn, LinkCustomerIn, MoveIn, SetStatusIn } from '../../../../frontend/generated/operation-types/email_inbox';
 
 const PAGE = 50;
 

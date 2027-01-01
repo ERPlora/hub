@@ -11,8 +11,7 @@ import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 
 import { useScheduledSend } from '../composables/useScheduledSend';
 import { useT } from '../../../../base/frontend/lib/translate';
-import type { AccountOut } from '../operations/accounts';
-import type { DraftOut, DraftSentOut } from '../operations/drafts';
+import type { DraftOut, DraftSentOut, EmailAccountOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import EmailComposer from './EmailComposer.vue';
 import PaneTop from './PaneTop.vue';
 import ScheduledMessage from './ScheduledMessage.vue';
@@ -20,7 +19,7 @@ import ScheduledMessage from './ScheduledMessage.vue';
 const TESTID = 'email-inbox-compose';
 
 const props = defineProps<{
-  accounts: readonly AccountOut[];
+  accounts: readonly EmailAccountOut[];
   accountId: string;
   /** The draft it goes on with; `null` for a new one. */
   draftId: string | null;

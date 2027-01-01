@@ -10,7 +10,7 @@ import { onBeforeUnmount, ref, shallowRef, useId } from 'vue';
 import { mailboxes, separated } from '../../../../base/frontend/lib/addresses';
 import { withoutRow } from '../../../../base/frontend/lib/form-rows';
 import { useT } from '../../../../base/frontend/lib/translate';
-import type { Recipient } from '../operations/drafts';
+import type { RecipientOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 const props = withDefaults(
   defineProps<{
@@ -18,12 +18,12 @@ const props = withDefaults(
     testid: string;
     disabled?: boolean;
     /** The customers that match what is typed. */
-    suggest?: (text: string) => Promise<Recipient[]>;
+    suggest?: (text: string) => Promise<RecipientOut[]>;
     refused?: readonly string[];
   }>(),
   { disabled: false, suggest: undefined, refused: () => [] },
 );
-const recipients = defineModel<Recipient[]>({ required: true });
+const recipients = defineModel<RecipientOut[]>({ required: true });
 
 /** How long after the last key the customers are asked. */
 const ASK_AFTER = 200;
@@ -31,11 +31,11 @@ const ASK_AFTER = 200;
 const t = useT();
 const id = useId();
 const typed = ref('');
-const suggestions = shallowRef<Recipient[]>([]);
+const suggestions = shallowRef<RecipientOut[]>([]);
 let asking: ReturnType<typeof setTimeout> | undefined;
 onBeforeUnmount(() => clearTimeout(asking));
 
-const shown = (one: Recipient) => one.name || one.address;
+const shown = (one: RecipientOut) => one.name || one.address;
 
 function add(text: string): void {
   const suggested = (address: string) => suggestions.value.find((one) => one.address === address)?.name ?? '';

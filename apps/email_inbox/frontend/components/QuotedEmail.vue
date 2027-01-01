@@ -7,7 +7,7 @@ import { computed } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { threadTime } from '../lib/time';
-import type { MessageAddressOut, MessageOut } from '../operations/messages';
+import type { MessageAddressOut, MessageOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 const props = withDefaults(defineProps<{ message: MessageOut; zone: string | undefined; testid: string; forward?: boolean }>(), {
   forward: false,

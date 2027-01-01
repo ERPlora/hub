@@ -10,9 +10,7 @@ import customerEn from '../../../customer/frontend/locale/en.json';
 import customerEs from '../../../customer/frontend/locale/es.json';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { AccountOut } from '../operations/accounts';
-import type { ConversationOut, ConversationPage } from '../operations/conversations';
-import type { MessageOut } from '../operations/messages';
+import type { ConversationOut, ConversationPage, EmailAccountOut, MessageOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import InboxPage from '../pages/InboxPage.vue';
 
 // A test never leaves the page for Microsoft's: `leaveTo` hands the address to `leaving`, which the test reads.
@@ -81,7 +79,7 @@ export async function mountInboxPage(options: MountOptions = {}) {
   return m;
 }
 
-export const account = (over: Partial<AccountOut> = {}): AccountOut => ({
+export const account = (over: Partial<EmailAccountOut> = {}): EmailAccountOut => ({
   id: 'a1',
   address: 'citas@salon.example',
   status: 'connected',
@@ -91,6 +89,17 @@ export const account = (over: Partial<AccountOut> = {}): AccountOut => ({
   connected_at: '2026-11-01T09:00:00Z',
   synced_at: '2026-12-03T09:55:00Z',
   unreachable_since: null,
+  people: null,
+  connected_by: null,
+  signed_in_as: null,
+  imap_host: null,
+  imap_port: null,
+  imap_security: null,
+  imap_username: null,
+  smtp_host: null,
+  smtp_port: null,
+  smtp_security: null,
+  smtp_username: null,
   ...over,
 });
 
@@ -117,6 +126,9 @@ export const conversation = (over: Partial<ConversationOut> = {}): ConversationO
   last_inbound_at: '2026-12-03T09:42:00Z',
   awaiting_reply: true,
   created_at: '2026-12-03T09:42:00Z',
+  draft_author_id: null,
+  draft_author_name: '',
+  scheduled_state: '',
   ...over,
 });
 

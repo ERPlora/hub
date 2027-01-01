@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The facts of a conversation, one line each, as the inboxes' shared pieces lay out theirs: its customer card, then who
 // it is assigned to and its status (those two, the shared pieces the conversation gives, with their own names).
-import type { ConversationOut, LinkCustomerIn } from '../operations/conversations';
+import type { ConversationOut, LinkCustomerIn } from '../../../../frontend/generated/operation-types/email_inbox';
 import CustomerLink from './CustomerLink.vue';
 
 defineProps<{ conversation: ConversationOut; busy?: boolean }>();
