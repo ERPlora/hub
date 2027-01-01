@@ -3886,3 +3886,9 @@ msgstr "El plan del negocio"
 msgctxt "erplora.com page"
 msgid "The business"
 msgstr "El negocio"
+
+msgid "Last entry"
+msgstr "Última entrada"
+
+msgid "last activity"
+msgstr "última actividad"
