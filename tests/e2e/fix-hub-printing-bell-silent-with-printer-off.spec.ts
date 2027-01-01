@@ -14,9 +14,18 @@ import { bellSays, bellTotal, featureNotice, noticeButton, serverCounter } from 
 import { api } from './hub-api';
 import { streamsQuiet as settled } from './home-helpers';
 import { isLiveStream } from './live-subscriptions';
-import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
-import { claim, fail, FLOW_VIEWPORTS, forgetDevices, forgetTagged, setUpFromItself } from './printing-helpers';
+import {
+  claim,
+  fail,
+  FLOW_VIEWPORTS,
+  forgetDevices,
+  forgetTagged,
+  printerOfTheRun,
+  setUpFromItself,
+  spanishHome,
+  spanishOwner,
+} from './printing-helpers';
 import { psql } from './psql';
 import { stamp } from './sale-helpers';
 import { capturedFitting } from './screen';
@@ -40,20 +49,7 @@ let printer = '';
 
 test.beforeAll(async ({ browser }) => {
   cleanUp();
-  const context = await browser.newContext({ baseURL: A });
-  try {
-    await login(await context.newPage(), A, '/printing/printers');
-    const created = await api<{ id: string }>(context, A, 'POST', '/printing/printers', {
-      name: `${TAG} Kitchen ${RUN}`,
-      kind: 'network',
-      address: '10.0.0.79',
-      usage: 'kitchen',
-    });
-    expect(created.status, JSON.stringify(created.data)).toBe(201);
-    printer = created.data.id;
-  } finally {
-    await context.close();
-  }
+  printer = await printerOfTheRun(browser, { name: `${TAG} Kitchen ${RUN}`, address: '10.0.0.79', usage: 'kitchen' });
 });
 
 test.afterAll(() => cleanUp());
@@ -83,31 +79,27 @@ function aMinuteLater(device: string): void {
 }
 
 /** The owner on `a` in Spanish, on the Home; every `/api/live` and every page load is noted. */
-async function spanishOwner(browser: Browser, viewport: { width: number; height: number }) {
-  const context = await browser.newContext({ baseURL: A, viewport, locale: 'es-ES' });
-  const page = await context.newPage();
-  await login(page, A, '/');
-  await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
-  await saveSessionForTheSweep(context);
+async function watchedOwner(browser: Browser, viewport: { width: number; height: number }) {
+  const { context, page } = await spanishOwner(browser, viewport);
   const streams: number[] = [];
   const loads: number[] = [];
   page.on('load', () => loads.push(Date.now()));
   page.on('request', (request) => {
     if (isLiveStream(request.url())) streams.push(Date.now());
   });
-  await page.goto(`${A}/`);
-  await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
-  await expect(shown(page).locator('[data-testid="home-my-apps"]')).toBeVisible();
+  await spanishHome(page);
   return { context, page, streams, loads };
 }
 
 FLOW_VIEWPORTS.forEach(({ label, width, height }) => {
   test(`PRINTING-F01: «Nadie está imprimiendo «Cocina»» with the kitchen printer off — ${label}`, async ({ browser }) => {
     const device = `${TAG} device ${RUN} ${label}`;
-    const { context, page, streams, loads } = await spanishOwner(browser, { width, height });
+    const { context, page, streams, loads } = await watchedOwner(browser, { width, height });
     try {
       await setUpFromItself(context, device, `${TAG} Kitchen tablet ${RUN} ${label}`, printer);
-      const total = await bellTotal(context);
+      const [total, before] = await Promise.all([bellTotal(context), serverCounter(context, ROW)]);
+      const waiting = (before?.count ?? 0) + 2;
+      const title = `Nadie está imprimiendo «Cocina»: ${waiting} trabajos esperando`;
       await bellSays(page, total);
 
       // The device takes the first order and the printer does not answer; a second order waits behind it.
@@ -124,14 +116,10 @@ FLOW_VIEWPORTS.forEach(({ label, width, height }) => {
       await bellSays(page, total + 2, BY_THE_CLOCK);
       expect(loads.length, 'without a reload').toBe(onTheHome);
       const row = await serverCounter(context, ROW);
-      expect({ count: row?.count, severity: row?.severity, title: row?.title }).toEqual({
-        count: 2,
-        severity: 'danger',
-        title: 'Nadie está imprimiendo «Cocina»: 2 trabajos esperando',
-      });
+      expect({ count: row?.count, severity: row?.severity, title: row?.title }).toEqual({ count: waiting, severity: 'danger', title });
 
       const featured = await featureNotice(page, STALLED);
-      await expect(featured.locator('h3')).toHaveText('Nadie está imprimiendo «Cocina»: 2 trabajos esperando');
+      await expect(featured.locator('h3')).toHaveText(title);
       const printers = noticeButton(featured, 'Ver las impresoras');
       await expect(printers).toBeVisible();
       await capturedFitting(page, `${KEY}-${label}`, label);
@@ -159,7 +147,7 @@ FLOW_VIEWPORTS.forEach(({ label, width, height }) => {
       await expect(card).toContainText('Listo', BY_THE_CLOCK);
       await expect(shown(page).locator('[data-testid=printing-summary-printer-silent-kitchen]')).toHaveCount(0);
       await bellSays(page, total, BY_THE_CLOCK);
-      expect(await serverCounter(context, ROW)).toBeUndefined();
+      expect((await serverCounter(context, ROW))?.count).toBe(before?.count);
       expect(loads.length, 'without a reload').toBe(onThePrinters);
     } finally {
       await context.close();
