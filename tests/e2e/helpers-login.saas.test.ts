@@ -9,6 +9,7 @@
 // no answer), a code asked for with no mail written, its document answering an error, or the page going elsewhere.
 import { describe, expect, it, vi } from 'vitest';
 
+import { keepRealClock } from '../../vitest.clock';
 // Before ./login: the fake page points saas-sign-in.ts at a mail folder of its own as saas-sign-in.ts loads.
 import {
   type Answer,
@@ -26,6 +27,9 @@ import {
 import { login } from './login';
 import { OWNER } from './saas-sign-in';
 import { SAAS } from './stack';
+
+// The code is read from the mails written on disk since the sign-in began: by the files' own clock.
+keepRealClock();
 
 const launch = `${SAAS}/launch?next=%2Fhub-login%2F`;
 const verifyEmail = `${SAAS}/verify-email?next=%2Fhub-login%2F`;
