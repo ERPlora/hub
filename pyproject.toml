@@ -34,6 +34,7 @@ dependencies = [
     "dnspython>=2.8",
     "publicsuffixlist>=1.0",
     "msal>=1.40",
+    "snowballstemmer>=3.1",
 ]
 
 [dependency-groups]
