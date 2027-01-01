@@ -79,6 +79,10 @@
     "method": "get",
     "path": "/api/operations/describe"
   },
+  "base.operation.find": {
+    "method": "get",
+    "path": "/api/operations/find"
+  },
   "base.operation.words": {
     "method": "get",
     "path": "/api/operations/words"
