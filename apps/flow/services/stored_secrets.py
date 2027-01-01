@@ -38,6 +38,8 @@ SECRET_NOT_FOUND = _("There is no secret called “%(name)s”.")
     },
 )
 def set_secret(ctx: OperationContext, data: SecretSetIn) -> dict:
+    """Saves a secret (an API key, a token) by name for the automations' calls to other systems; saving a name again
+    replaces its value. Its value is never shown again, and a server without the key to keep secrets refuses it."""
     try:
         sealed = vault.seal(data.value.get_secret_value())
     except vault.Unavailable:
@@ -77,6 +79,8 @@ def set_secret(ctx: OperationContext, data: SecretSetIn) -> dict:
     },
 )
 def delete_secret(ctx: OperationContext, data: SecretRefIn) -> dict:
+    """Deletes a secret by its name. The automations whose calls use it fail with flow.secret_not_found until it is
+    saved again."""
     secret = Secret.objects.select_for_update().filter(name=data.name).first()
     if secret is None:
         with translation.override(ctx.language):

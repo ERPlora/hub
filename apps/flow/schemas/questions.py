@@ -8,7 +8,17 @@ from uuid import UUID
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
-from apps.flow.schemas.fields import A_QUESTION, ASK_THEN, In, RunStatus, _text
+from apps.flow.schemas.fields import (
+    A_QUESTION,
+    ASK_THEN,
+    D_MOMENT,
+    EG_FLOW_ID,
+    EG_QUESTION_ID,
+    EG_RUN_ID,
+    In,
+    RunStatus,
+    _text,
+)
 from base.schemas.assistant import AssistantFieldOut
 
 
@@ -21,6 +31,7 @@ class QuestionRefIn(In):
         title=gettext_noop("Question"),
         description="The question's id, from `flow.question.list`.",
         json_schema_extra=A_QUESTION,
+        examples=[EG_QUESTION_ID],
     )
 
 
@@ -28,25 +39,34 @@ class AnswerIn(QuestionRefIn):
     approve: bool = Field(
         title=gettext_noop("Answer"),
         description="true: yes, the automation goes on; false: no, it does what its step says.",
+        examples=[False],
     )
-    note: _text(500) = Field("", description="A note for the history, optional.")
+    note: _text(500) = Field(
+        "", description="A note for the history, optional.", examples=["The customer already paid in cash."]
+    )
 
 
 class QuestionOut(Schema):
-    id: UUID
-    flow_id: UUID
-    flow_name: str
-    run_id: UUID
-    title: str
-    details: str
+    id: UUID = Field(description="The question's id.", examples=[EG_QUESTION_ID])
+    flow_id: UUID = Field(description="The id of the automation that asks.", examples=[EG_FLOW_ID])
+    flow_name: str = Field(description="The name of the automation that asks.", examples=["Unpaid invoices"])
+    run_id: UUID = Field(description="The id of the run that waits on the answer.", examples=[EG_RUN_ID])
+    title: str = Field(description="What it asks.", examples=["Send the payment reminder to Ana López?"])
+    details: str = Field(description="What else it says, under the question; may be empty.")
     role: Literal["", "manager", "employee"] = Field(
         description="Who it was asked of: '' whoever runs the business, `manager` or `employee`.",
         json_schema_extra={"choices_of": "asked_of"},
     )
-    on_no: Literal["stop", "continue"] = Field(json_schema_extra=ASK_THEN)
-    on_timeout: Literal["no", "stop", "continue"] = Field(json_schema_extra=ASK_THEN)
-    expires_at: dt.datetime
-    created_at: dt.datetime
+    on_no: Literal["stop", "continue"] = Field(
+        description="What a no does: `stop` ends the run; `continue` carries it on.", json_schema_extra=ASK_THEN
+    )
+    on_timeout: Literal["no", "stop", "continue"] = Field(
+        description="What happens when nobody answers in time: `no` does what a no does; `stop` ends the run; "
+        "`continue` carries it on.",
+        json_schema_extra=ASK_THEN,
+    )
+    expires_at: dt.datetime = Field(description="Until when it can be answered. " + D_MOMENT)
+    created_at: dt.datetime = Field(description="When it was asked. " + D_MOMENT)
     action: str = Field(
         "",
         description="What the change the assistant wants in this step does, as the History names it, in the language "
@@ -61,12 +81,12 @@ class QuestionOut(Schema):
 
 
 class QuestionPageOut(Schema):
-    rows: list[QuestionOut]
+    rows: list[QuestionOut] = Field(description="The questions waiting, the soonest to expire first, up to 100.")
 
 
 class AnsweredOut(Schema):
     id: UUID = Field(description="The question's id.")
-    run_id: UUID
+    run_id: UUID = Field(description="The id of the run that waited on it.")
     status: RunStatus = Field(description="How its run is after the answer.")
 
 

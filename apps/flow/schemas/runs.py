@@ -9,7 +9,20 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
 from apps.flow.models import EVENT_MAX_LENGTH
-from apps.flow.schemas.fields import A_RUN, In, Page, PageIn, RunStatus, TriggerKind
+from apps.flow.schemas.fields import (
+    A_RUN,
+    D_ACTOR,
+    D_MOMENT,
+    D_RUN_STATUS,
+    EG_CUSTOMER_ID,
+    EG_FLOW_ID,
+    EG_RUN_ID,
+    In,
+    Page,
+    PageIn,
+    RunStatus,
+    TriggerKind,
+)
 from apps.flow.schemas.flows import FlowRefIn
 from base.attempt_key import AttemptIn
 from base.who_acted import says_platform
@@ -19,6 +32,7 @@ class RunIn(AttemptIn, FlowRefIn):
     input: dict[str, Any] = Field(
         default_factory=dict,
         description="What its steps read as `input.…` (empty: nothing).",
+        examples=[{"customer_id": EG_CUSTOMER_ID, "reason": "Birthday this week"}],
     )
 
 
@@ -27,17 +41,19 @@ class RunRefIn(In):
         title=gettext_noop("Automation run"),
         description="The run's id (its reference in the history).",
         json_schema_extra=A_RUN,
+        examples=[EG_RUN_ID],
     )
 
 
 class RunListIn(PageIn):
     limit: int = Field(
-        20, ge=1, le=100, description="How many runs to return (1 to 100)."
+        20, ge=1, le=100, description="How many runs to return (1 to 100).", examples=[20]
     )
-    flow_id: UUID = Field(description="The automation whose runs to read.")
+    flow_id: UUID = Field(description="The automation whose runs to read.", examples=[EG_FLOW_ID])
     status: RunStatus | None = Field(
         None,
         description="Keep the runs in this status: running, waiting, succeeded, stopped, failed or cancelled.",
+        examples=["failed"],
     )
 
 
@@ -64,22 +80,30 @@ class ReactIn(In):
 
 
 class RunOut(Schema):
-    id: UUID
-    flow_id: UUID
-    flow_version: int
-    status: RunStatus
-    trigger_kind: TriggerKind
-    event_name: str
-    input: dict[str, Any]
-    step_index: int
-    steps_total: int
-    log: list[dict[str, Any]]
-    error_code: str
-    error_message: str
-    resume_at: dt.datetime | None
-    started_at: dt.datetime
-    finished_at: dt.datetime | None
-    started_by: str
+    id: UUID = Field(description="The run's id (its reference in the history).")
+    flow_id: UUID = Field(description="The id of the automation that ran.")
+    flow_version: int = Field(description="The version of the automation it runs: the one it had when the run started.")
+    status: RunStatus = Field(description="How it is: " + D_RUN_STATUS)
+    trigger_kind: TriggerKind = Field(description="How it started: event, schedule, at (once, on a date) or manual.")
+    event_name: str = Field(description="The event that started it (`sale.sale.completed`); empty for the other kinds.")
+    input: dict[str, Any] = Field(
+        description="What its steps read as `input.…`: what the event brought, or what was sent to run it by hand."
+    )
+    step_index: int = Field(description="The position of the step it is at, or stopped at, counting from 0.")
+    steps_total: int = Field(description="How many steps it has.")
+    log: list[dict[str, Any]] = Field(
+        description="What each step did, in order: its step id, `kind`, action (`operation`), `outcome` and when "
+        "(`at`), with the reason of a failure in `error`."
+    )
+    error_code: str = Field(description="The code of the error that stopped it (`flow.not_allowed`); empty when none did.")
+    error_message: str = Field(description="The reason of that error, in the caller's language; empty when none.")
+    resume_at: dt.datetime | None = Field(
+        description="When a waiting run carries on: the end of its wait or of the time to answer its question; empty "
+        "when it waits on nothing. " + D_MOMENT
+    )
+    started_at: dt.datetime = Field(description="When it started. " + D_MOMENT)
+    finished_at: dt.datetime | None = Field(description="When it ended; empty while it goes on. " + D_MOMENT)
+    started_by: str = Field(description="Who started it: " + D_ACTOR)
     by_platform: bool = says_platform("started_by")
     resumable: bool = Field(
         description="Whether it stopped by an error at a step and can still be resumed there (`flow.run.retry`)."

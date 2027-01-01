@@ -66,6 +66,9 @@ def _decide_draft(
     },
 )
 def propose_draft(ctx: OperationContext, data: DraftProposeIn) -> dict:
+    """Proposes a draft automation («when X happens, do Y») that waits in Automations for someone to review it: it runs
+    nothing and holds no permissions. It has one to eight steps, each an action, a condition or a wait;
+    flow.flow.create with its draft_id makes it an automation."""
     definition = data.definition.model_dump(mode="json", exclude_none=True)
     said = phrasing.Phrasing(ctx.language, tuple(definition["steps"]))
     draft = Draft.objects.create(
@@ -101,6 +104,8 @@ def propose_draft(ctx: OperationContext, data: DraftProposeIn) -> dict:
     },
 )
 def dismiss_draft(ctx: OperationContext, data: DraftRefIn) -> dict:
+    """Discards a draft automation still waiting for review; it is kept as a record. A draft already used or discarded
+    cannot be decided again."""
     draft = _decide_draft(ctx, data.id, Draft.Status.DISMISSED)
     record_event(ctx, events.DRAFT_DISMISSED, {"id": str(draft.id)})
     return draft_row(draft)

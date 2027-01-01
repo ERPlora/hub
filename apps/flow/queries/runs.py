@@ -156,6 +156,8 @@ def run_row(run: FlowRun) -> dict[str, Any]:
     },
 )
 def list_runs(ctx: OperationContext, data: RunListIn) -> dict:
+    """Lists the runs of one automation, the newest first, each with its status, its steps and the reason of a failure,
+    and how many of its runs failed in all. Filters by status."""
     runs = FlowRun.objects.filter(flow_id=data.flow_id)
     failed = runs.aggregate(failed=Count("id", filter=Q(status=FlowRun.Status.FAILED)))[
         "failed"
@@ -203,6 +205,8 @@ def run_label(run: FlowRun, language: str) -> str:
     },
 )
 def get_run(ctx: OperationContext, data: RunRefIn) -> dict:
+    """One run by its id (its reference in the history): how it ended or where it waits, each step, the reason of a
+    failure and whether it can be resumed. It comes named by its automation and when it started."""
     found = FlowRun.objects.select_related("flow").filter(pk=data.id).first()
     with translation.override(ctx.language):
         if found is None:
