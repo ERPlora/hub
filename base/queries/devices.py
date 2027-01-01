@@ -142,8 +142,8 @@ def device_current(ctx: OperationContext, data: DeviceCurrentIn) -> dict[str, An
     ),
 )
 def device_list(ctx: OperationContext, data: DeviceListIn) -> dict[str, Any]:
-    """«Devices» of Settings › General: never a device's token, which is its proof."""
-    rows = _device_rows(ctx, list(TrustedDevice.objects.order_by("-last_entry_at")))
+    """«Devices» of Settings › General, the last used first: never a device's token, which is its proof."""
+    rows = sorted(_device_rows(ctx, list(TrustedDevice.objects.all())), key=lambda row: row["last_used_at"], reverse=True)
     return {"devices": rows, "unused": sum(row["unused"] for row in rows)}
 
 

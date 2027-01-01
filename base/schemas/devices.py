@@ -70,7 +70,7 @@ class DeviceOut(Schema):
 
 
 class DeviceListOut(Schema):
-    devices: list[DeviceOut] = Field(description="The last entered first.")
+    devices: list[DeviceOut] = Field(description="The last used first.")
     unused: int = Field(description="How many of them «Remove the unused» would remove.")
 
 

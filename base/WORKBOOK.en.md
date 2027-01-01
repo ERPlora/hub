@@ -2486,7 +2486,7 @@ inactivity" without its minutes does not reach the card: it goes back to the ass
 Involved: BASE-F55, BASE-F59, BASE-F97, BASE-F98
 
 ### BASE-F68 See the devices someone has entered on
-<!-- from WORKBOOK.md sha256:1d840597391b -->
+<!-- from WORKBOOK.md sha256:a9ed5da88555 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2501,7 +2501,8 @@ Steps:
      themselves after entering. Never its identifier.
      "In use right now" means someone used it in the last 5 minutes, the way System counts the people "Active now",
      and always the one you are using. The rest say when they were last used even if their session is still open: a
-     phone closed in the afternoon does not show as in use, so you can tell which one to remove.
+     phone closed in the afternoon does not show as in use, so you can tell which one to remove. That moment is its
+     last activity or, if someone entered on it later, that entry; with no session open, its last entry.
   3. It updates by itself when someone changes, names or removes a device.
 In: the business's devices.
 Out: nothing saved.

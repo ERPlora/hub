@@ -124,6 +124,17 @@ class TestInUseRightNow:
         assert (row["current"], row["in_use"]) == (True, True)
 
 
+class TestTheOrder:
+    def test_the_last_used_comes_first_though_another_was_entered_on_later(self, client, owner, hub_a):
+        with use_hub(hub_a):
+            idle = another_device(last_entry_at=ago(dt.timedelta(hours=2)))
+            busy = another_device(last_entry_at=ago(dt.timedelta(hours=5)))
+        open_session(idle)
+        open_session(busy, last_seen_at=ago(dt.timedelta(minutes=1)))
+        order = [row["id"] for row in get(client, "/devices").json()["devices"]]
+        assert order.index(str(busy.pk)) < order.index(str(idle.pk))
+
+
 class TestTheRemovalCard:
     """Two devices without a name read the same: «Remove this device» tells them apart by the same last use."""
 

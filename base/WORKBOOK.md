@@ -2403,7 +2403,8 @@ Pasos:
      se puso el nombre después de entrar. Nunca su identificador.
      «En uso ahora mismo» es que alguien lo ha usado en los últimos 5 minutos, como cuenta Sistema las personas
      «Activas ahora», y siempre el que estás usando. Los demás dicen cuándo se usaron por última vez aunque su sesión
-     siga abierta: un móvil que se cerró por la tarde no sale en uso, y así se sabe cuál quitar.
+     siga abierta (su última actividad o, si alguien entró después, esa entrada; sin sesión abierta, su última
+     entrada): un móvil que se cerró por la tarde no sale en uso, y así se sabe cuál quitar.
   3. Se pone al día sola cuando alguien cambia, nombra o quita un dispositivo.
 Entra: los dispositivos del negocio.
 Sale: nada guardado.
