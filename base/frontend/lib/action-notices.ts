@@ -14,8 +14,7 @@ import {
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
-import type { SetupItem, SetupStatus } from '../operations/home';
-import type { BellCounter } from '../operations-bell';
+import type { BellCounterOut, SetupItemOut, SetupStatusOut } from '../../../frontend/generated/operation-types/base';
 import { useBellCounters } from './bell-counters';
 import { blockingItems } from './home';
 import { useBaseI18n } from './i18n';
@@ -37,7 +36,7 @@ const OUTSIDE = /^https?:\/\//;
 /** Where a counter's button goes: a screen of this hub it has, or an address outside it on the web; none otherwise. */
 type Destination = (route: string) => NoticeDestination | undefined;
 
-function counterNotice(counter: BellCounter, destination: Destination): ActionNotice {
+function counterNotice(counter: BellCounterOut, destination: Destination): ActionNotice {
   const goes = destination(counter.route);
   return {
     id: counter.key,
@@ -52,7 +51,7 @@ function counterNotice(counter: BellCounter, destination: Destination): ActionNo
   };
 }
 
-function stepAction(item: SetupItem, t: Translate): NoticeAction {
+function stepAction(item: SetupItemOut, t: Translate): NoticeAction {
   const known = STEP_ACTIONS[item.key];
   return { label: known ? t(known) : t('base.blocking.configureStep', { step: item.title }), to: item.route };
 }
@@ -60,7 +59,7 @@ function stepAction(item: SetupItem, t: Translate): NoticeAction {
 /** «You cannot issue invoices yet» while a ⛔ step is pending: a button to each of the first two that this person can
  *  set up from a screen of this hub, or, when none, who has to. */
 function blockingNotice(
-  status: SetupStatus | undefined,
+  status: SetupStatusOut | undefined,
   words: { t: Translate; locale: string },
   reachable: (route: string) => boolean,
 ): ActionNotice | undefined {

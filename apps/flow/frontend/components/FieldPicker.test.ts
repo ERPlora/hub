@@ -9,7 +9,7 @@ import { computed } from 'vue';
 import { catalogNames, internalCodesIn, screenText } from '../__tests__/internal-codes';
 import { click, mountFlow, saleCharged, settle, TASK_CATALOG, TASK_STEPS, whatsappReceived } from '../__tests__/mount-flow';
 import { TRIGGER_EVENT } from '../composables/useTriggerEvent';
-import type { CatalogOut } from '../operations/catalog';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
 import FieldPicker from './FieldPicker.vue';
 
 async function setup(choices: unknown[], more: Record<string, unknown> = {}) {

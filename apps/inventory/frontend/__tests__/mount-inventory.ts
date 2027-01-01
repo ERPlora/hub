@@ -10,7 +10,7 @@ import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import type { ApiCall, StreamCall } from '../../../../packages/ui/src/sdk/__tests__/live-harness';
 import { BYE, flush, mountInShell, overBase, page, resultFrame } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { business } from '../../../../base/frontend/__tests__/business';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -57,7 +57,7 @@ export { business, POLISH } from '../../../../base/frontend/__tests__/business';
 export interface MountOptions {
   props?: Record<string, unknown>;
   /** What `base.business.get` answers when the stream opens; `null`: it never answers (the currency unknown). */
-  business?: Business | null;
+  business?: BusinessOut | null;
   path?: string;
   locale?: 'en' | 'es';
   session?: SessionMe;
@@ -174,6 +174,7 @@ export function product(overrides: Record<string, unknown> = {}) {
     unit: 'ud',
     price_quantity: '1.000',
     pricing_unit: 'ud',
+    box_weight: null,
     tax_category_id: 't1',
     tax_category_key: 'product.generic',
     needs_tax_setup: false,
@@ -185,6 +186,8 @@ export function product(overrides: Record<string, unknown> = {}) {
     show_on_website: true,
     category_ids: [],
     allergens: [],
+    image: '',
+    image_url: '',
     created_at: '2026-10-13T10:00:00Z',
     updated_at: '2026-10-13T10:00:00Z',
     ...overrides,

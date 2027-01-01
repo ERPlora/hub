@@ -4,7 +4,7 @@ import { type ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { toast, toastError } from '@erplora/ui/shell';
 
 import { useT } from '../../../../base/frontend/lib/translate';
-import type { MovedOut } from '../operations/messages';
+import type { MovedOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 /** How long «Undo» is offered: as long as a sent email's. */
 const UNDO_MS = 10_000;

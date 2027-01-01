@@ -25,7 +25,7 @@ import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { uploadContent } from '../lib/uploadContent';
-import type { BankCharge, ChargeSort, ChargeStatus } from '../operations/bank';
+import type { ChargeListIn, ChargeOut } from '../../../../frontend/generated/operation-types/expense';
 import BankChargeLinkModal from './BankChargeLinkModal.vue';
 import { readFailure } from '../../../../base/frontend/lib/live-read';
 
@@ -40,8 +40,8 @@ const props = withDefaults(
 );
 const emit = defineEmits<{ files: [files: File[]] }>();
 
-const STATUSES: ChargeStatus[] = ['missing', 'matched', 'not_needed'];
-const PILL: Record<ChargeStatus, { label: string; tone: StatusPillTone; icon: string }> = {
+const STATUSES: ChargeOut['status'][] = ['missing', 'matched', 'not_needed'];
+const PILL: Record<ChargeOut['status'], { label: string; tone: StatusPillTone; icon: string }> = {
   missing: { label: 'missing', tone: 'warning', icon: 'ion:alert-circle-outline' },
   matched: { label: 'matched', tone: 'success', icon: 'ion:checkmark-circle-outline' },
   not_needed: { label: 'notNeeded', tone: 'neutral', icon: 'ion:ban-outline' },
@@ -57,7 +57,7 @@ const filters = ref<DataTableFilters>({ status: 'missing' });
 function setFilters({ status, ...rest }: DataTableFilters): void {
   filters.value = status && status !== 'all' ? { ...rest, status } : rest;
 }
-const table = useServerTable<ChargeSort, 'split'>({
+const table = useServerTable<NonNullable<ChargeListIn['sort']>, 'split'>({
   operation: 'expense.charge.list',
   sort: '-date',
   sortForm: 'split',
@@ -73,10 +73,10 @@ const commands = {
 const uploadCommand = useCommand('expense.charge.upload_invoice');
 const picker = useTemplateRef<{ open: () => void }>('picker');
 const uploadingFor = ref<string>();
-const linking = ref<BankCharge | null>(null);
+const linking = ref<ChargeOut | null>(null);
 const { open: linkOpen, mounted: linkMounted, dismissed: linkDismissed } = useWindowMount();
 
-const columns = computed<DataTableColumn<BankCharge>[]>(() => [
+const columns = computed<DataTableColumn<ChargeOut>[]>(() => [
   {
     key: 'description', label: t('expense.bank.description'), sortable: true, format: (value) => String(value || '—'),
     identity: { icon: () => 'ion:card-outline', subtitle: (row) => row.details || undefined },
@@ -100,7 +100,7 @@ const columns = computed<DataTableColumn<BankCharge>[]>(() => [
 const filterFields = computed<DataTableFilterField[]>(() =>
   props.noStatements ? [] : [{ key: 'statement_id', label: t('expense.bank.statement'), type: 'select', options: props.statements }],
 );
-const actions = computed<DataTableAction<BankCharge>[]>(() => (canManage.value ? [
+const actions = computed<DataTableAction<ChargeOut>[]>(() => (canManage.value ? [
   {
     id: 'upload_invoice', label: t('expense.bank.uploadInvoice'), icon: 'ion:cloud-upload-outline',
     hidden: (row) => row.status !== 'missing', loading: (row) => uploadingFor.value === row.id,
@@ -119,12 +119,12 @@ const emptyHeading = computed(() => {
 });
 
 const amount = (value: number) => formatMoney(value, locale.value, money.value);
-const expenseName = (row: BankCharge) => {
+const expenseName = (row: ChargeOut) => {
   const name = [row.expense?.title, row.expense?.number].filter(Boolean).join(' ');
   return row.expense?.issue_date ? `${name} · ${formatDate(row.expense.issue_date, locale.value)}` : name;
 };
 
-async function act(event: DataTableActionEvent<BankCharge>): Promise<void> {
+async function act(event: DataTableActionEvent<ChargeOut>): Promise<void> {
   if (event.actionId === 'upload_invoice') {
     uploadingFor.value = event.row.id;
     picker.value?.open();
@@ -209,9 +209,9 @@ async function picked([file]: File[]): Promise<void> {
       </template>
       <template #status="{ row }">
         <StatusPill
-          :label="$t(`expense.bank.${PILL[row.status as ChargeStatus].label}`)"
-          :tone="PILL[row.status as ChargeStatus].tone"
-          :icon="PILL[row.status as ChargeStatus].icon"
+          :label="$t(`expense.bank.${PILL[row.status as ChargeOut['status']].label}`)"
+          :tone="PILL[row.status as ChargeOut['status']].tone"
+          :icon="PILL[row.status as ChargeOut['status']].icon"
         />
       </template>
       <template #expense="{ row }">

@@ -14,7 +14,7 @@ import { computed, ref, shallowRef, watch } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
-import type { SettingsFields, SettingsOut, SettingsPatchIn } from '../operations/settings';
+import type { SettingsOut, SettingsPatchIn } from '../../../../frontend/generated/operation-types/cash_register';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{
@@ -22,7 +22,7 @@ const props = defineProps<{
   editable: boolean;
 }>();
 
-type SwitchKey = Exclude<keyof SettingsFields, 'auto_close_time'>;
+type SwitchKey = Exclude<keyof SettingsPatchIn, 'auto_close_time'>;
 
 const SWITCHES: readonly { key: SwitchKey; described: boolean }[] = [
   { key: 'enable_cash_register', described: true },
@@ -53,11 +53,11 @@ watch(
 /** What the person changed, field by field. */
 const edits = ref<SettingsPatchIn>({});
 
-function valueOf<K extends keyof SettingsFields>(key: K): SettingsFields[K] | undefined {
-  return (edits.value[key] as SettingsFields[K] | undefined) ?? server.value?.[key];
+function valueOf<K extends keyof SettingsPatchIn>(key: K): SettingsOut[K] | undefined {
+  return (edits.value[key] as SettingsOut[K] | undefined) ?? server.value?.[key];
 }
 
-function set<K extends keyof SettingsFields>(key: K, value: SettingsFields[K]): void {
+function set<K extends keyof SettingsPatchIn>(key: K, value: SettingsOut[K]): void {
   edits.value = { ...edits.value, [key]: value };
   changed(key);
 }
@@ -67,7 +67,7 @@ const changes = computed<SettingsPatchIn>(() => {
   const current = server.value;
   if (!current) return {};
   return Object.fromEntries(
-    Object.entries(edits.value).filter(([key, value]) => value !== current[key as keyof SettingsFields]),
+    Object.entries(edits.value).filter(([key, value]) => value !== current[key as keyof SettingsPatchIn]),
   ) as SettingsPatchIn;
 });
 useUnsavedScreen(() => Object.keys(changes.value).length > 0);
@@ -91,7 +91,7 @@ async function save(): Promise<void> {
   server.value = saved;
   // What was saved is the server's now; what was written while the save was on its way stays.
   edits.value = Object.fromEntries(
-    Object.entries(edits.value).filter(([key, value]) => sent[key as keyof SettingsFields] !== value),
+    Object.entries(edits.value).filter(([key, value]) => sent[key as keyof SettingsPatchIn] !== value),
   ) as SettingsPatchIn;
   toastSuccess(t('cash_register.settings.saved'));
 }

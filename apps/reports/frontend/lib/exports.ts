@@ -1,6 +1,6 @@
 import { base64ToBlob } from '../../../../base/frontend/lib/data';
 import { saveFile } from '../../../../base/frontend/lib/download';
-import type { ExportFileOut } from '../operations';
+import type { ExportFileOut } from '../../../../frontend/generated/operation-types/reports';
 
 export type ReportExportKind = 'pdf' | 'excel';
 

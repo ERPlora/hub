@@ -18,7 +18,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonSkeletonText } from '@ionic/vue';
 import { computed, onMounted, onUnmounted, ref, type Ref, shallowRef } from 'vue';
 
-import type { WidgetDef } from '../operations/home';
+import type { WidgetOut } from '../../../frontend/generated/operation-types/base';
 import { appComponent, loadedComponent } from '../lib/app-components';
 import { widgetView } from '../lib/home-panels';
 import { figureCard, figureTone, isFigure } from '../lib/home-figures';
@@ -26,7 +26,7 @@ import { useBaseI18n } from '../lib/i18n';
 import { useBusinessMoney } from '../lib/money';
 import { readFailed } from '../lib/live-read';
 
-const props = withDefaults(defineProps<{ widget: WidgetDef; variant?: StatCardVariant }>(), { variant: 'soft' });
+const props = withDefaults(defineProps<{ widget: WidgetOut; variant?: StatCardVariant }>(), { variant: 'soft' });
 
 const { locale } = useBaseI18n();
 const client = useLiveClient();

@@ -18,7 +18,7 @@ import SettingsSendingRoute from '../components/SettingsSendingRoute.vue';
 import { useLocale, useT } from '../composables/useT';
 import { environmentTone } from '../lib/record';
 import { refusal } from '../lib/refusal';
-import type { DiagnosticOut } from '../operations/diagnostics';
+import type { DiagnosticOut } from '../../../../frontend/generated/operation-types/verifactu';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 

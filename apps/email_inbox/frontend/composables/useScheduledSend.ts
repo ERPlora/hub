@@ -8,7 +8,7 @@ import { reactive } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { scheduledFor } from '../lib/time';
-import type { DraftOut } from '../operations/drafts';
+import type { DraftOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 /** What names a scheduled email in a request: its id and the version the person sees. */
 type Scheduled = Pick<DraftOut, 'id' | 'version'>;

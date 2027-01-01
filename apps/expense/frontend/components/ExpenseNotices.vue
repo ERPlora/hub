@@ -7,17 +7,16 @@ import { computed } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import UpgradePlanLink from '../../../../base/frontend/components/UpgradePlanLink.vue';
-import type { ReadingFailure } from '../operations/expense';
-import type { ExpenseDetail } from '../operations/expense';
+import type { ExpenseOut } from '../../../../frontend/generated/operation-types/expense';
 
-const props = defineProps<{ expense: ExpenseDetail; /** The person only looks: a notice says what happened, not what to do. */ readonly?: boolean }>();
+const props = defineProps<{ expense: ExpenseOut; /** The person only looks: a notice says what happened, not what to do. */ readonly?: boolean }>();
 const emit = defineEmits<{ readAgain: [] }>();
 const { locale } = useBaseI18n();
 const money = useBusinessMoney();
 // Why the reading failed only matters while the expense waits to be filled in and confirmed.
 const failure = computed(() => props.expense.status === 'to_review' ? props.expense.reading_failure : '');
 const canRetry = computed(() => failure.value === 'quota' || failure.value === 'unavailable');
-const headings: Record<Exclude<ReadingFailure, ''>, string> = {
+const headings: Record<Exclude<ExpenseOut['reading_failure'], ''>, string> = {
   quota: 'expense.notices.quota',
   unsupported: 'expense.notices.unsupported',
   too_large: 'expense.notices.tooLarge',

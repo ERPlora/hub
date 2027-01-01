@@ -11,7 +11,7 @@
 // without the queue, the device's print dialog (the browser's; inside the installed app, its print screen, hub#455),
 // and a print refused says why.
 import { formatAllergens, FormModal, InlineFeedback } from '@erplora/ui/components';
-import { ApiError, type OutputOf, useCommand } from '@erplora/ui/sdk';
+import { ApiError, useCommand } from '@erplora/ui/sdk';
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonNote } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -20,14 +20,15 @@ import CustomFieldFacts from '../../../../base/frontend/components/CustomFieldFa
 import ItemImage from '../../../../base/frontend/components/ItemImage.vue';
 import { useT } from '../composables/useT';
 import { formatMoney, formatQuantity, perUnitPrice, useBusinessMoney } from '../lib/format';
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import { printRefusal } from '../../../../base/frontend/lib/print-paper';
 import { type QueuedNotice, type QueuedPaper, queuedNotice } from '../../../../base/frontend/lib/print-queued';
 import { printLabel as printLabelSheet } from '../lib/print-label';
 import BarcodePlate from './BarcodePlate.vue';
 import type { StockAction } from './StockModal.vue';
+import type { ProductDetailOut, ProductListRow, ProductOut } from '../../../../frontend/generated/operation-types/inventory';
 
-type Product = OutputOf<'inventory.product.list'>['rows'][number];
+type Product = ProductOut & Partial<Pick<ProductListRow, 'field_values'> & Pick<ProductDetailOut, 'custom_fields'>>;
 
 const props = withDefaults(defineProps<{ product: Product | null; customFields?: readonly CustomFieldValueOut[] }>(), { customFields: () => [] });
 const open = defineModel<boolean>('open', { default: false });

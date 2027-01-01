@@ -7,7 +7,7 @@ import { AppPage, unsavedOn } from '@erplora/ui/shell';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import RecipientFields from '../components/RecipientFields.vue';
 import SheetLinesEditor from '../components/SheetLinesEditor.vue';
 import WithholdingSelect from '../components/WithholdingSelect.vue';
@@ -22,7 +22,7 @@ import { QUOTE } from './quote';
 
 export interface SheetOptions {
   locale?: 'en' | 'es';
-  company?: Partial<Business> | null;
+  company?: Partial<BusinessOut> | null;
   session?: SessionMe;
 }
 

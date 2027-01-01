@@ -9,7 +9,7 @@ import { widget } from '../../../../base/frontend/__tests__/home-fixtures';
 import { memoryStorage } from '../../../../base/frontend/__tests__/mount-base';
 import { type Answers, flush, ionValue, mountReports } from '../__tests__/mount-reports';
 import { block, report, SOURCES } from '../__tests__/fixtures';
-import type { BlockRunOut } from '../operations';
+import type { BlockRunOut } from '../../../../frontend/generated/operation-types/reports';
 import NotebookComposer from '../components/NotebookComposer.vue';
 import PeriodPicker from '../components/PeriodPicker.vue';
 import ReportBlock from '../components/ReportBlock.vue';

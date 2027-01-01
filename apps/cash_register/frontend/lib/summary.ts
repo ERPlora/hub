@@ -2,8 +2,7 @@
 // X/Z report, so the screen and the paper never say different things. Every amount is the server's; a
 // figure the server withholds (a blind count) is left out or «—», never computed here. What another app records
 // (Tips, CASH_REGISTER-F18) goes in its own lines, named by the server, just before the expected.
-import type { SessionOut } from '../operations/sessions';
-import type { AppLine } from '../operations/app-lines';
+import type { AppLine, SessionOut } from '../../../../frontend/generated/operation-types/cash_register';
 import { formatMoney, formatSignedMoney, type Money } from './money';
 import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 

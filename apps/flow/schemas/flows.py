@@ -2,7 +2,7 @@
 changing, switching on and granting one, and how an automation reads."""
 
 import datetime as dt
-from typing import Annotated, Any, Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from django.utils.translation import gettext_noop
@@ -41,6 +41,7 @@ from apps.flow.schemas.fields import (
 )
 from apps.flow.schemas.steps import Steps
 from apps.flow.schemas.triggers import ManualTrigger, Trigger
+from apps.flow.schemas.written import WrittenSteps, WrittenTrigger
 from base.attempt_key import AttemptIn
 from base.who_acted import says_platform
 
@@ -191,12 +192,12 @@ class FlowOut(Schema):
     id: UUID = Field(description="The automation's id.")
     name: str = Field(description="Its name, as the list shows it.")
     enabled: bool = Field(description="true: it is on; false: it is paused.")
-    trigger: dict[str, Any] = Field(description="When it starts, by its `kind`: event, schedule, at or manual.")
+    trigger: WrittenTrigger = Field(description="When it starts, by its `kind`: event, schedule, at or manual.")
     trigger_label: str = Field(
         description="When it starts, in the reader's words, as its row says it under its name: «When a sale is charged», "
         "«Every Friday at 6:00 PM», «Once, on Nov 2, 2026, 10:00 AM»."
     )
-    steps: list[dict[str, Any]] = Field(description="What it does, in order, each step by its `kind`.")
+    steps: WrittenSteps = Field(description="What it does, in order, each step by its `kind`.")
     grants: list[ActionName] = Field(description="The actions and reads it may run, by name.")
     required_grants: list[ActionName] = Field(description="The actions and reads its steps run, by name.")
     missing_grants: list[ActionName] = Field(

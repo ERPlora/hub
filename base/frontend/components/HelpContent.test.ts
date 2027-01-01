@@ -2,20 +2,20 @@ import { describe, expect, it } from 'vitest';
 
 import { YouTubeEmbed } from '@erplora/ui/components';
 
-import type { AppHelp } from '../operations-help';
+import type { AppHelpOut } from '../../../frontend/generated/operation-types/base';
 import { mountBase } from '../__tests__/mount-base';
 import HelpContent from './HelpContent.vue';
 
-const help: AppHelp = {
+const help: AppHelpOut = {
   app: 'table', name: 'Tables', language: 'es', video: null, purpose: 'Para gestionar el comedor.',
   screens: [
     { id: 'floor', title: 'Plano de sala', path: '/table/floor-plan', text: 'Disponible verde; ocupada rojo.' },
     { id: 'settings', title: 'Ajustes', path: '/table/settings', text: 'Configura el comedor.' },
   ],
-  flows: [{ id: 'seat', title: 'Sentar un grupo', screens: ['floor'], steps: '1. Toca una mesa.', failure: '', videos: [] }],
+  flows: [{ id: 'seat', title: 'Sentar un grupo', screens: ['floor'], steps: '1. Toca una mesa.', failure: '', videos: [], tools: [] }],
 };
 
-async function setup(answer: AppHelp = help) {
+async function setup(answer: AppHelpOut = help) {
   return mountBase(HelpContent, {
     path: '/table/floor-plan', routes: ['/table/floor-plan', '/table/settings'],
     props: { help: answer, current: answer.screens[0], icon: 'ion:grid-outline' },

@@ -4,13 +4,13 @@ import { afterEach } from 'vitest';
 
 import { flush, mountBase } from './mount-base';
 import SystemUsage from '../components/SystemUsage.vue';
-import type { AssistantUsage, PlanUsage } from '../operations/usage';
+import type { AssistantUsageOut, PlanUsageOut } from '../../../frontend/generated/operation-types/base';
 
 export const OP = 'base.plan.usage';
 export const GB = 1024 ** 3;
 export const PLAN_URL = 'http://localhost:8001/store/plans?business=0199a1b2-0000-7000-8000-000000000001';
 
-export const FIGURES: PlanUsage = {
+export const FIGURES: PlanUsageOut = {
   known: true,
   demo: false, platform: false,
   plan_slug: 'starter',
@@ -23,9 +23,9 @@ export const FIGURES: PlanUsage = {
   requests: { this_month: 18420, since: null },
   activity: { active_now: 2, last_30_days: 6, day: '2026-10-30' },
 };
-export const MESSAGES: AssistantUsage = { used: 120, limit: 300, resets_at: null, demo: false };
+export const MESSAGES: AssistantUsageOut = { used: 120, limit: 300, resets_at: null, demo: false };
 
-export const figures = (parts: Partial<PlanUsage> = {}): PlanUsage => ({ ...FIGURES, ...parts });
+export const figures = (parts: Partial<PlanUsageOut> = {}): PlanUsageOut => ({ ...FIGURES, ...parts });
 export const NEAR_FILES = { ...FIGURES.files, bytes: 4.2 * GB, percent: 84, status: 'near' } as const;
 export const FULL_FILES = { ...FIGURES.files, bytes: 5 * GB, percent: 100, status: 'full' } as const;
 export const FELL_SHORT = { ...FIGURES.connections, busy_last_7_days: 4 };
@@ -39,8 +39,8 @@ export function embed(block: object | null) {
 
 
 export async function open(
-  usage?: PlanUsage,
-  options: Parameters<typeof mountBase>[1] & { assistant?: AssistantUsage | 'failed' | 'waiting' | Promise<Response> } = {},
+  usage?: PlanUsageOut,
+  options: Parameters<typeof mountBase>[1] & { assistant?: AssistantUsageOut | 'failed' | 'waiting' | Promise<Response> } = {},
 ) {
   const { assistant = MESSAGES, ...rest } = options;
   const asked: string[] = [];

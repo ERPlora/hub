@@ -28,7 +28,7 @@ import CountModal from '../components/CountModal.vue';
 import MovementModal from '../components/MovementModal.vue';
 import OpenSessionModal from '../components/OpenSessionModal.vue';
 import UnassignedModal from '../components/UnassignedModal.vue';
-import type { SessionRow } from '../operations/sessions';
+import type { SessionRow } from '../../../../frontend/generated/operation-types/cash_register';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 

@@ -6,7 +6,7 @@ import { DateField } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { PageOut, PublicServiceOut, PublicSlotsOut } from '../operations';
+import type { PageOut, PublicServiceOut, PublicSlotsOut } from '../../../../frontend/generated/operation-types/online_booking';
 import { business, click, ionChecked, ionValue, type MountOptions, mountOnlineBooking, page, POLISH, settle } from '../__tests__/mount-online-booking';
 import { BOOKED, SEEN } from '../__tests__/public-booking';
 import PreviewPage from './PreviewPage.vue';

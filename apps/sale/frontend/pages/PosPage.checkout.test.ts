@@ -15,9 +15,7 @@ import CartLines from '../components/pos/CartLines.vue';
 import PosCatalog from '../components/pos/PosCatalog.vue';
 import { line, memoryStorage, order, preview, product, settings } from '../components/pos/__tests__/fixtures';
 import { CURRENT_CHECK_KEY } from '../composables/pos/useCurrentCheck';
-import type { CompleteIn } from '../operations/checkout';
-import type { SaleOut } from '../operations/sales';
-import type { PaymentMethodOut } from '../operations/settings';
+import type { CompleteIn, PaymentMethodOut, SaleOut } from '../../../../frontend/generated/operation-types/sale';
 import DocumentModal from '../components/document/DocumentModal.vue';
 import PosPage from './PosPage.vue';
 

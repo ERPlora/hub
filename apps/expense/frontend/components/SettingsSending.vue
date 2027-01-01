@@ -7,9 +7,9 @@ import { computed } from 'vue';
 import MailAddressFields from '../../../../base/frontend/components/MailAddressFields.vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { dayLabel, emailsOf, periodLabel, type SettingsState } from '../lib/expenseSettings';
-import type { ExpenseSettings, SendEvery } from '../operations/settings';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/expense';
 
-const props = defineProps<{ settings: SettingsState; data: ExpenseSettings }>();
+const props = defineProps<{ settings: SettingsState; data: SettingsOut }>();
 
 const { t, locale } = useBaseI18n();
 const form = computed(() => props.settings.form.value);
@@ -87,7 +87,7 @@ const last = computed(() => {
             interface="popover"
             :label="$t('expense.settings.sending.every')"
             :value="form.send_every"
-            @ion-change="settings.set('send_every', $event.detail.value as SendEvery)"
+            @ion-change="settings.set('send_every', $event.detail.value as SettingsOut['send_every'])"
           >
             <ion-select-option value="month">
               {{ $t('expense.settings.sending.month') }}

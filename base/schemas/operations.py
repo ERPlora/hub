@@ -1,13 +1,14 @@
 """The catalogue of operations as the assistant of the browser reads it (``base.operation.index``,
 ``describe``, ``words``, ``name``, ``check``, ``reach`` and ``preview``)."""
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from django.utils.translation import gettext_noop
 from ninja import Schema
 from pydantic import ConfigDict, Field, Json
 
-from base.schemas.assistant import input_of
+from base.schemas.assistant import AssistantFieldOut, input_of
+from base.written_as import WrittenAs
 
 
 class OperationIndexIn(Schema):
@@ -193,7 +194,7 @@ class OperationPreviewIn(Schema):
 
 
 class OperationPreviewOut(Schema):
-    preview: list[dict[str, Any]] | None = Field(
+    preview: list[Annotated[dict[str, Any], WrittenAs(AssistantFieldOut)]] | None = Field(
         description=(
             "What the write will do, datum by datum as its card says it (name, label, kind and value), read for the "
             "person by the read its app declares; none when its app declares no preview."

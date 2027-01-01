@@ -3,7 +3,7 @@
 // shows the panel added without reloading.
 import { type Ref, shallowRef } from 'vue';
 
-import type { WidgetDef } from '../operations/home';
+import type { WidgetOut } from '../../../frontend/generated/operation-types/base';
 import { activeWidgetKeys, BOARD_STORAGE_KEY } from './home';
 
 const choice = shallowRef<string[] | null>(null);
@@ -34,7 +34,7 @@ export function keepBoard(keys: string[]): void {
 }
 
 /** Puts `key` at the end of this browser's board; one not chosen yet starts from the catalogue's defaults. */
-export async function addToBoard(key: string, catalogue: () => Promise<readonly WidgetDef[]>): Promise<void> {
+export async function addToBoard(key: string, catalogue: () => Promise<readonly WidgetOut[]>): Promise<void> {
   const current = loadBoard().value ?? activeWidgetKeys(null, await catalogue());
   if (!current.includes(key)) keepBoard([...current, key]);
 }

@@ -3,7 +3,7 @@ import { HubIcon, vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonPopover } from '@ionic/vue';
 import { shallowRef } from 'vue';
 
-import type { BlockOut, ChartKind, ChartView } from '../operations';
+import type { BlockOut, ChartOut } from '../../../../frontend/generated/operation-types/reports';
 import { CHART_ICONS } from '../lib/outputs';
 import './report-block.css';
 
@@ -11,15 +11,15 @@ withDefaults(defineProps<{
   block: BlockOut;
   first: boolean;
   last: boolean;
-  views?: ChartKind[];
-  chartView?: ChartView;
+  views?: ChartOut['kind'][];
+  chartView?: BlockOut['chart'];
   folded?: boolean;
   canExportCsv?: boolean;
   pinnable?: boolean;
 }>(), { views: () => [], chartView: '', folded: false, canExportCsv: false, pinnable: false });
 const emit = defineEmits<{
   edit: [];
-  chart: [block: BlockOut, chart: ChartView];
+  chart: [block: BlockOut, chart: BlockOut['chart']];
   data: [];
   csv: [];
   duplicate: [block: BlockOut];

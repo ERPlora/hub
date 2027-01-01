@@ -8,9 +8,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { click, errorFrame, flush, ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
 import type { Added, StepPart } from '../../../sale/frontend/lib/checkout/steps';
 import { plain } from '../../../sale/frontend/lib/format';
-import type { SaleOut } from '../../../sale/frontend/operations/sales';
+import type { SaleOut } from '../../../../frontend/generated/operation-types/sale';
 import { mountTip } from '../__tests__/mount-tip';
-import type { SuggestionOut } from '../operations';
+import type { SuggestionOut } from '../../../../frontend/generated/operation-types/tip';
 import TipStep from './TipStep.vue';
 
 const OP = 'tip.suggestion.get';

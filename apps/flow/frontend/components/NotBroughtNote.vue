@@ -7,8 +7,8 @@ import { computed } from 'vue';
 import { usePhrasing } from '../composables/usePhrasing';
 import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { eventLabel, pathLabel, quoted } from '../lib/phrasing';
-import type { CatalogOut } from '../operations/catalog';
-import type { Step } from '../operations/document';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
+import type { Step } from '../lib/document';
 
 const props = defineProps<{ paths: readonly string[]; steps: readonly Step[]; catalog: CatalogOut | null }>();
 const phrasing = usePhrasing();

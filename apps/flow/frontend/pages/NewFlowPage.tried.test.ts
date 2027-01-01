@@ -2,8 +2,7 @@
 // goes on in its own page (`/flow/automations/<id>`), and «Try it» opened before that first «Save» still counts there.
 import { describe, expect, it } from 'vitest';
 
-import type { DraftOut } from '../operations/drafts';
-import type { FlowOut } from '../operations/flows';
+import type { DraftOut, FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { click, ionChecked, ionValue, mountFlow, page, settle } from '../__tests__/mount-flow';
 import { SAVED_FLOW } from '../__tests__/saved-flow';
 import FlowEditorPage from './FlowEditorPage.vue';

@@ -11,7 +11,7 @@ import { MoneyInput, type Money, parseMoney } from '@erplora/ui/components';
 import { expect, it } from 'vitest';
 
 import { expectAmountLeftWaitsForMoney } from '../../../../base/frontend/__tests__/save-waits-for-money';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import { business, ionValue, mountCash, POLISH, settle } from './mount-cash-register';
 
 type Mounted = Pick<Awaited<ReturnType<typeof mountCash>>, 'inDoc' | 'answer' | 'sent' | 'result'>;
@@ -19,7 +19,7 @@ type Mounted = Pick<Awaited<ReturnType<typeof mountCash>>, 'inDoc' | 'answer' | 
 export interface MoneyWindow {
   /** The window, mounted in a business in euros (or in `business`; `null`: it never answers) and ready to take an
    *  amount. */
-  open: (business?: Business | null) => Promise<Mounted>;
+  open: (business?: BusinessOut | null) => Promise<Mounted>;
   /** The `data-testid` of its money field and of its button. */
   field: string;
   submit: string;

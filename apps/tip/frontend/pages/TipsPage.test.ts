@@ -14,7 +14,7 @@ import { EMPLOYEE, MANAGER, mountTip, onTheTwentyFifth } from '../__tests__/moun
 import TipAdjustModal from '../components/TipAdjustModal.vue';
 import TipFormModal from '../components/TipFormModal.vue';
 import TipVoidModal from '../components/TipVoidModal.vue';
-import type { TipOut } from '../operations';
+import type { TipOut } from '../../../../frontend/generated/operation-types/tip';
 import TipsPage from './TipsPage.vue';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 

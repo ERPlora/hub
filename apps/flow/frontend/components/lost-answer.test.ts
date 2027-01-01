@@ -8,8 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { lastOfIsAnotherAttempt } from '../../../../base/frontend/__tests__/attempts';
-import type { CatalogOut } from '../operations/catalog';
-import type { FlowOut } from '../operations/flows';
+import type { CatalogOut, FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { click, ionValue, mountFlow, page, settle } from '../__tests__/mount-flow';
 import { SAVED_FLOW } from '../__tests__/saved-flow';
 import { emptyDocument, fromFlow } from '../lib/document';

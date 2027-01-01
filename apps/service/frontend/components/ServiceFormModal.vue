@@ -28,7 +28,7 @@ import CustomFieldsForm from '../../../../base/frontend/components/CustomFieldsF
 import ImageField from '../../../../base/frontend/components/ImageField.vue';
 import ImageNotSaved from '../../../../base/frontend/components/ImageNotSaved.vue';
 import { draftOf, type ImageDraft, useImageSave } from '../../../../base/frontend/lib/item-image';
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { searchServiceCategories, searchTaxCategories } from '../lib/pickers';

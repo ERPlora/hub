@@ -1873,13 +1873,13 @@ declare module '@erplora/ui/sdk' {
     'invoice.invoice.by_source': { input: BySourceIn; output: BySourceOut };
     /** The rate and the equivalence surcharge that tax categories, by their keys, give an item of an invoice on its date. Without a date, today's; none where no tax rule applies that day. */
     'invoice.invoice.category_rates': { input: CategoryRatesIn; output: CategoryRatesOut };
-    /** Issue an invoice by hand, numbered in its series. A full invoice (F1) needs the customer's name, tax ID and address; a ticket series issues a simplified one (F2). Its rows are items (unit price without VAT, in cents), sections and notes, and the server computes the VAT, closed once per rate. It is dated today unless issue_date says an earlier day; once issued it is never edited, only corrected with a rectifying invoice. */
+    /** Issue an invoice by hand, numbered in its series. A full invoice (F1) needs the customer's name, tax ID and address; a ticket series issues a simplified one (F2). Its rows are items (unit price without VAT, in cents), sections and notes, and the server computes the VAT, closed once per rate. It is dated today unless issue_date says an earlier day; once issued it is never edited, only corrected with a rectifying invoice. Sections and notes carry no amount and are not sent to the tax agency. */
     'invoice.invoice.create': { input: InvoiceCreateIn; output: InvoiceOut };
     /** Issue the fiscal document of a charged sale (by its id or its number): its ticket (F2) or, when it was charged as an invoice, its full invoice (F1). It is issued by itself when the sale is charged, so a charged sale already has it unless it was left pending: asking again issues nothing and answers that one (issued false, already true). A customer who asks for a full invoice of a sale charged with a ticket gets it with invoice.invoice.substitute on that ticket (the sale's invoice_id). */
     'invoice.invoice.create_from_sale': { input: FromSaleIn; output: IssueOut };
     /** The printable A4 document of an invoice, by its id or number, as a whole HTML page in the reader's language. It shows issuer, recipient, lines, tax breakdown, totals and what it rectifies; duplicate marks it as a copy, and invoice.invoice.pdf gives the same page as a PDF file. */
     'invoice.invoice.document': { input: DocumentIn; output: DocumentOut };
-    /** Write an Excel file of the issued invoices for the accountant, with the invoice list's search and filters, cancelled and rectifying ones included. One row per invoice and tax rate: number, date, customer, tax ID, taxable base, rate, tax and any equivalence surcharge and IRPF withholding. */
+    /** Write an Excel file of the issued invoices for the accountant, with the invoice list's search and filters, cancelled and rectifying ones included. One row per invoice and tax rate: number, date, customer, tax ID, taxable base, rate, tax and any equivalence surcharge and IRPF withholding. A full invoice that replaced a ticket names it and, with the ticket in the file, carries no amounts, so the sale adds up once. */
     'invoice.invoice.export': { input: InvoiceExportIn; output: InvoiceExportOut };
     /** Read one invoice by its number or id: issuer, recipient, lines, tax breakdown, totals and status. It also names the documents it rectifies or replaces, and those that rectify or replace it. */
     'invoice.invoice.get': { input: InvoiceGetIn; output: InvoiceOut };
@@ -1907,7 +1907,7 @@ declare module '@erplora/ui/sdk' {
     'invoice.invoice.revenue': { input: RevenueIn; output: RevenueOut };
     /** How the business's income of a period is split, before tax, rectifying invoices taken off. It gives the last twelve months up to it, the taxable base by tax rate and the five customers with the most income; amounts in cents. invoice.invoice.revenue gives the period's totals. */
     'invoice.invoice.revenue_breakdown': { input: RevenueIn; output: RevenueBreakdownOut };
-    /** Give a customer the full invoice of their ticket (by its id or number): a full invoice (F3) that replaces it, with the ticket's very figures. The ticket is not touched. It needs the customer's name, tax ID and address: what is left out comes from their customer card, and one that neither gives refuses it, so ask the customer for it before. A ticket has one full invoice: asking again answers it without issuing another. */
+    /** Give a customer the full invoice of their ticket (by its id or number): a full invoice (F3) that replaces it, with the ticket's very figures. The ticket is not touched. It needs the customer's name, tax ID and address: what is left out comes from their customer card, and one that neither gives refuses it, so it is asked of the customer. A ticket has one full invoice: asking again answers it without issuing another. */
     'invoice.invoice.substitute': { input: SubstituteIn; output: IssueOut };
     /** What the documents of the list add up to with its same search and filters, tax included: how much was issued, how much of it is still to be collected and how much of that is overdue, each with its count. */
     'invoice.invoice.totals': { input: InvoiceFiltersIn; output: InvoiceTotalsOut };
@@ -1919,11 +1919,11 @@ declare module '@erplora/ui/sdk' {
     'invoice.numbering.allocations': { input: AllocationsIn; output: Page_AllocationOut_ };
     /** List the gaps of the invoice numbering: one row per missing stretch inside a series and year. Each says the number it follows, the first missing, the next recorded and how many are missing; an empty list means the numbering is correlative. */
     'invoice.numbering.gaps': { input: GapsIn; output: Page_GapOut_ };
-    /** Whether this year's invoice numbering is set up: how many ordinary (F1–F3), rectifying (R1–R5) and default series the year has. Nothing has to be done for the numbering to work: the series are created on their own with the first sale. */
+    /** Whether this year's invoice numbering is set up: how many ordinary (F1–F3), rectifying (R1–R5) and default series the year has. Nothing has to be done for the numbering to work: the series are created on their own with the first sale, so configured false does not mean something is left to do. A series is created by hand only to change the prefix or the format, or to continue another system's numbering, on /invoice/series before the first sale. */
     'invoice.numbering.status': { input: Record<string, never>; output: NumberingStatusOut };
-    /** Set the business's payment details, only in what is sent: how a manual invoice is paid, as its customer reads it, and the IBAN it is paid to. Every manual invoice issued from now on carries them, the ones issued keep theirs, and nothing of it goes to VeriFactu. */
+    /** Set the business's payment details, only in what is sent: how a manual invoice is paid, as its customer reads it, and the IBAN it is paid to. Every manual invoice issued from now on carries them, the ones issued keep theirs, and nothing of it goes to VeriFactu. An invoice may also say its own. */
     'invoice.payment_details.update': { input: PaymentDetailsIn; output: IssuerOut };
-    /** The ticket's code and the recipient of its full invoice (name, tax ID and address are required). */
+    /** The customer's own request from their ticket's public page: issues, as the system, the full invoice that replaces the ticket the code opens. */
     'invoice.public.substitute': { input: PublicSubstituteIn; output: PublicIssueOut };
     'invoice.public.ticket': { input: PublicCodeIn; output: PublicTicketOut };
     /** Mark a draft or pending quote, by its id or number, as accepted by the customer, also once it has expired. Nothing else of it changes; invoice.quote.convert then invoices it. */
@@ -1942,7 +1942,7 @@ declare module '@erplora/ui/sdk' {
     'invoice.quote.issuer': { input: Record<string, never>; output: IssuerOut };
     /** The rate a line of a quote starts with when its rate is typed by hand: the territory's general one, or none when it has no rule of its own. */
     'invoice.quote.line_defaults': { input: Record<string, never>; output: LineDefaultsOut };
-    /** List the quotes, newest first: number, customer, date, validity, total and status. Search by number or customer's name and filter by status, customer card and dates; the pending filter brings the expired ones too. */
+    /** List the quotes, newest first: number, customer, date, validity, total and status. Search by number or customer's name and filter by status, customer card and dates; the pending filter brings the expired ones too. A pending quote was sent and waits for the customer's answer, an expired one is pending past its validity, and a partially_invoiced one has some of it left to invoice. */
     'invoice.quote.list': { input: QuoteListIn; output: Page_QuoteRowOut_ };
     /** Mark a draft quote as sent: the customer already has it, handed over in person or by other means, and it waits for their answer as pending. Only a draft can be; emailing it with invoice.quote_email.send marks it sent on its own. */
     'invoice.quote.mark_sent': { input: QuoteDecisionIn; output: QuoteOut };

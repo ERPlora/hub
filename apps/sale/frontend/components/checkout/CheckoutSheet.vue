@@ -19,7 +19,7 @@ import { computed, shallowRef, watch } from 'vue';
 
 import { useSheetWaysOut, useUnsavedChanges } from '../../../../../base/frontend/lib/unsaved-changes';
 import type { CustomerSnapshot } from '../../../../customer/frontend/components/CustomerSearch.vue';
-import type { SaleOut } from '../../operations/sales';
+import type { SaleOut } from '../../../../../frontend/generated/operation-types/sale';
 import { useT } from '../../composables/useT';
 import CheckoutPanel from './CheckoutPanel.vue';
 

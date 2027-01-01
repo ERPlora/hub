@@ -10,14 +10,14 @@ import { withColourScheme } from '../__tests__/colour-scheme';
 import { openFollower } from '../__tests__/followers';
 import { OWNER } from '../__tests__/mount-base';
 import { sessionChanged } from '../lib/access';
-import type { Profile, ProfileLanguage } from '../operations/profile';
+import type { ProfileOut } from '../../../frontend/generated/operation-types/base';
 import PreferencesFollower from './PreferencesFollower.vue';
 
 vi.mock('../lib/access', async (importOriginal) => (await import('../__tests__/apps-page-spies')).accessWithSessionSpy(importOriginal));
 
 const me = ref<SessionMe>(OWNER);
 
-function profile(language: ProfileLanguage, change: Partial<Profile> = {}): Profile {
+function profile(language: ProfileOut['language'], change: Partial<ProfileOut> = {}): ProfileOut {
   return {
     first_name: 'Ana',
     last_name: '',

@@ -24,7 +24,7 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import { ACTIONS, askedScopes, EVERY_APP, modeOf } from '../lib/api-key-scopes';
 import { useBaseI18n } from '../lib/i18n';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
-import type { ApiAction, ApiKeyRow, ApiKeyScopes } from '../operations/api_keys';
+import type { ApiAppOut, ApiKeyOut } from '../../../frontend/generated/operation-types/base';
 import FieldGroup from './FieldGroup.vue';
 import ReconnectingNotice from './ReconnectingNotice.vue';
 import { useBusinessZone } from '../lib/zone';
@@ -33,7 +33,7 @@ import { readFailed } from '../lib/live-read';
 interface KeyForm {
   name: string;
   where: 'all' | 'apps';
-  ticked: ApiKeyScopes;
+  ticked: ApiKeyOut['scopes'];
 }
 
 const COPIED_MS = 2000;
@@ -45,15 +45,15 @@ const create = useCommand('base.api_key.create');
 const rotate = useCommand('base.api_key.rotate');
 const revoke = useCommand('base.api_key.revoke');
 
-const rows = computed<ApiKeyRow[]>(() => data.value?.keys ?? []);
+const rows = computed<ApiKeyOut[]>(() => data.value?.keys ?? []);
 const apps = computed(() => data.value?.apps ?? []);
-const grantable = computed<ApiKeyScopes>(() => data.value?.grantable ?? {});
+const grantable = computed<ApiKeyOut['scopes']>(() => data.value?.grantable ?? {});
 const failed = computed(() => readFailed(status.value, readError.value, data.value !== undefined) && data.value === undefined);
 const when = (value: string | null) => (value ? formatDateTime(value, locale.value, { timeZone: zone.value }) : t('base.apiKeys.never'));
 const appName = (id: string) => apps.value.find((app) => app.id === id)?.name ?? id;
 
 /** «Full access», or «All apps R/C · Taxes U»: what a key may do on every app and app by app. */
-function scopesText(row: ApiKeyRow): string {
+function scopesText(row: ApiKeyOut): string {
   const mode = modeOf(row.scopes);
   if (mode) return t(`base.apiKeys.modes.${mode}`);
   return Object.entries(row.scopes)
@@ -64,7 +64,7 @@ function scopesText(row: ApiKeyRow): string {
     .join(' · ');
 }
 
-const columns = computed<DataTableColumn<ApiKeyRow>[]>(() => [
+const columns = computed<DataTableColumn<ApiKeyOut>[]>(() => [
   { key: 'name', label: t('base.apiKeys.columns.name') },
   { key: 'prefix', label: t('base.apiKeys.columns.token'), format: (value) => `${value as string}…`, priority: 7, minWidth: '13rem', sortable: false },
   { key: 'scopes', label: t('base.apiKeys.columns.permissions'), cell: 'scopes', sortValue: scopesText, priority: 3, minWidth: '10rem' },
@@ -75,7 +75,7 @@ const columns = computed<DataTableColumn<ApiKeyRow>[]>(() => [
   { key: 'rate_per_minute', label: t('base.apiKeys.columns.limit'), format: (value) => `${value as number}/min`, align: 'right', priority: 4, minWidth: '7rem' },
 ]);
 
-const actions = computed<DataTableAction<ApiKeyRow>[]>(() => [
+const actions = computed<DataTableAction<ApiKeyOut>[]>(() => [
   { id: 'rotate', label: t('base.apiKeys.rotate'), icon: 'ion:refresh-outline', hidden: (row) => row.revoked_at !== null },
   { id: 'revoke', label: t('base.apiKeys.revoke'), icon: 'ion:ban-outline', color: 'danger', hidden: (row) => row.revoked_at !== null },
 ]);
@@ -126,11 +126,11 @@ function choose(where: unknown): void {
   form.value = { ...form.value, where: where === 'all' ? 'all' : 'apps' };
 }
 
-function ticked(app: string, action: ApiAction): boolean {
+function ticked(app: string, action: ApiAppOut['actions'][number]): boolean {
   return form.value.ticked[app]?.includes(action) ?? false;
 }
 
-function tick(app: string, action: ApiAction, on: boolean): void {
+function tick(app: string, action: ApiAppOut['actions'][number], on: boolean): void {
   const given = ACTIONS.filter((each) => (each === action ? on : ticked(app, each)));
   form.value = { ...form.value, ticked: { ...form.value.ticked, [app]: given } };
 }
@@ -194,12 +194,12 @@ function closeToken(): void {
 onBeforeUnmount(() => clearTimeout(copiedTimer));
 
 // ── «Rotate» and «Revoke», asked first ──
-const rotating = ref<ApiKeyRow | null>(null);
-const revoking = ref<ApiKeyRow | null>(null);
+const rotating = ref<ApiKeyOut | null>(null);
+const revoking = ref<ApiKeyOut | null>(null);
 const rotateError = ref<FormModalError | null>(null);
 const revokeError = ref<FormModalError | null>(null);
 
-function onAction(event: DataTableActionEvent<ApiKeyRow>): void {
+function onAction(event: DataTableActionEvent<ApiKeyOut>): void {
   if (event.actionId === 'rotate') {
     rotateError.value = null;
     rotating.value = event.row;
@@ -264,13 +264,13 @@ async function confirmRevoke(): Promise<void> {
       @retry="refresh()"
     >
       <template #scopes="{ row }">
-        <span data-testid="api-keys-scopes">{{ scopesText(row as ApiKeyRow) }}</span>
+        <span data-testid="api-keys-scopes">{{ scopesText(row as ApiKeyOut) }}</span>
       </template>
       <template #state="{ row }">
         <StatusPill
           size="sm"
-          :tone="(row as ApiKeyRow).revoked_at ? 'neutral' : 'success'"
-          :label="t((row as ApiKeyRow).revoked_at ? 'base.apiKeys.states.revoked' : 'base.apiKeys.states.active')"
+          :tone="(row as ApiKeyOut).revoked_at ? 'neutral' : 'success'"
+          :label="t((row as ApiKeyOut).revoked_at ? 'base.apiKeys.states.revoked' : 'base.apiKeys.states.active')"
         />
       </template>
     </DataTable>

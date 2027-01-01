@@ -5,15 +5,15 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { account, conversation, conversationPage, flush, mountInbox } from '../__tests__/mount-inbox';
-import type { AccountOut } from '../operations/accounts';
+import type { EmailAccountOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import { useInboxList } from './useInboxList';
 
 const OP = 'email_inbox.conversation.list';
 
-const TWO: AccountOut[] = [account(), account({ id: 'a2' })];
+const TWO: EmailAccountOut[] = [account(), account({ id: 'a2' })];
 
 let captured: ReturnType<typeof useInboxList> | undefined;
-let known: AccountOut[] | undefined;
+let known: EmailAccountOut[] | undefined;
 
 const Host = defineComponent({
   setup() {

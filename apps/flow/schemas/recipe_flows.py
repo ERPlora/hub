@@ -10,6 +10,7 @@ from pydantic import StringConstraints
 
 from apps.flow.schemas.fields import ActionName, In
 from apps.flow.schemas.flows import FlowOut
+from apps.flow.schemas.written import WrittenSteps, WrittenTrigger
 from base.schemas.assistant import IN_OWN_WORDS, ReadOn, names
 
 RecipeRef = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,46}/[a-z][a-z0-9_]{0,47}$")]
@@ -80,8 +81,8 @@ class RecipeOut(Schema):
     name: str = Field(description="Its name, in the reader's language.", examples=["Fill the gap when a customer cancels"])
     summary: str = Field(description="What it does, in one sentence.")
     description: str = Field(description="More on when it starts and what it does.")
-    trigger: dict[str, Any] = Field(description="When it starts, by its `kind`, as an automation writes it.")
-    steps: list[dict[str, Any]] = Field(description="What it does, in order, as an automation writes its steps.")
+    trigger: WrittenTrigger = Field(description="When it starts, by its `kind`, as an automation writes it.")
+    steps: WrittenSteps = Field(description="What it does, in order, as an automation writes its steps.")
     grants: list[RecipeGrantOut] = Field(description="The permissions it asks for, each with why.")
     installed: RecipeInstalledOut | None = Field(description="The automation this business built from it, if any.")
 

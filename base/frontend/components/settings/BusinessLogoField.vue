@@ -8,10 +8,10 @@ import { computed, ref, watch } from 'vue';
 
 import { useBaseI18n } from '../../lib/i18n';
 import { readAsBase64 } from '../../lib/upload';
-import type { Business, BusinessLogo, LogoUploadIn } from '../../operations/business';
+import type { BusinessLogoOut, BusinessOut, ImageUploadIn } from '../../../../frontend/generated/operation-types/base';
 import '../../settings.css';
 
-const props = defineProps<{ business: Business }>();
+const props = defineProps<{ business: BusinessOut }>();
 
 const { t } = useBaseI18n();
 const session = useSession();
@@ -20,7 +20,7 @@ const setLogo = useCommand('base.business.logo_set');
 const removeLogo = useCommand('base.business.logo_remove');
 
 /** What the last command answered, until the business is read again with it. */
-const answered = ref<BusinessLogo | null>(null);
+const answered = ref<BusinessLogoOut | null>(null);
 watch(
   () => [props.business.logo_url, props.business.logo_print_url],
   () => {
@@ -34,7 +34,7 @@ const removeFailed = ref(false);
 async function upload(file: File): Promise<ImageUploadValue> {
   const kept = await setLogo.run({
     filename: file.name,
-    content_type: file.type as LogoUploadIn['content_type'],
+    content_type: file.type as ImageUploadIn['content_type'],
     data_base64: await readAsBase64(file),
   });
   answered.value = kept;

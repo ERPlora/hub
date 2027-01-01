@@ -18,7 +18,7 @@ import { useRouter } from 'vue-router';
 import { sessionChanged } from '../lib/access';
 import { cardOutcome, cardTemplates } from '../lib/data';
 import { useBaseI18n } from '../lib/i18n';
-import type { ImportRow, Template } from '../operations/blueprints';
+import type { ImportOut, TemplateOut } from '../../../frontend/generated/operation-types/base';
 import BlueprintCardPending from './BlueprintCardPending.vue';
 import '../home.css';
 import { readFailed } from '../lib/live-read';
@@ -29,8 +29,8 @@ const DATA_PAGE = '/settings#data';
 
 type Outcome =
   | { kind: 'ready' | 'partial' | 'failed'; missing: string[] }
-  | { kind: 'pending'; load: ImportRow }
-  | { kind: 'not-started'; reason: string; template: Template }
+  | { kind: 'pending'; load: ImportOut }
+  | { kind: 'not-started'; reason: string; template: TemplateOut }
   | { kind: 'cut' };
 
 const { t } = useBaseI18n();
@@ -41,7 +41,7 @@ const client = useLiveClient();
 const list = admin ? useLive('base.blueprint.list', {}) : undefined;
 
 const dismissed = ref(localStorage.getItem(DISMISSED_KEY) === '1');
-const busy = ref<Template | null>(null);
+const busy = ref<TemplateOut | null>(null);
 const outcome = ref<Outcome | null>(null);
 
 const offered = computed(() => cardTemplates(list?.data.value?.templates ?? []));
@@ -57,7 +57,7 @@ function close(): void {
   dismissed.value = true;
 }
 
-async function use(template: Template): Promise<void> {
+async function use(template: TemplateOut): Promise<void> {
   busy.value = template;
   outcome.value = null;
   try {

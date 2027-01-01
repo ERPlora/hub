@@ -3,20 +3,20 @@
 import { formatMoney, type Money } from '@erplora/ui/components';
 import type { LiveClient } from '@erplora/ui/sdk';
 
-import type { AnswerMarks } from '../operations/catalog';
+import type { OperationWordsOut } from '../../../frontend/generated/operation-types/base';
 import { currencyOf } from './assistant-card-words';
 import { weekdayTold, withDay } from './assistant-days';
 import { momentOf } from './assistant-moments';
 
 /** What an answer is told with: which of its numbers are amounts or days, and the currency of the business. */
 export interface AnswerWords {
-  answer: AnswerMarks;
+  answer: OperationWordsOut['answer'];
   money: Money;
 }
 
 /** Where a value is told: the marks of the answer, and the clock and the currency it is in. */
 interface Place {
-  marks: AnswerMarks;
+  marks: OperationWordsOut['answer'];
   zone: string | undefined;
   money: Money | undefined;
 }
@@ -30,7 +30,7 @@ function moneyIn(object: Record<string, unknown>, outer: Money | undefined): Mon
   return (typeof currency === 'string' && currency && currencyOf(currency.toUpperCase())) || outer;
 }
 
-function numberTold(value: number, mark: AnswerMarks[string] | undefined, money: Money | undefined): string | number {
+function numberTold(value: number, mark: OperationWordsOut['answer'][string] | undefined, money: Money | undefined): string | number {
   if (!mark) return value;
   if (mark !== 'money') return weekdayTold(value, mark);
   return money ? formatMoney(value, document.documentElement.lang || 'en', money) : value;

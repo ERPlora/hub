@@ -24,7 +24,7 @@ import {
 } from '../__tests__/apps-page';
 import { confirmSpy } from '../__tests__/apps-page-spies';
 import { ADMIN, EMPLOYEE, flush, followPass, passRefused, placedUpgrade, SIGNED } from '../__tests__/mount-base';
-import type { AppList } from '../operations/apps';
+import type { AppListOut } from '../../../frontend/generated/operation-types/base';
 
 vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/apps-page-spies')).componentsWithConfirmSpy(importOriginal));
 vi.mock('../lib/access', async (importOriginal) => (await import('../__tests__/apps-page-spies')).accessWithSessionSpy(importOriginal));
@@ -45,7 +45,7 @@ const BOOKING = app('booking', {
   requires: ['schedule'],
   along_said: 'Bookings needs Schedules: it turns on with it.',
 });
-const APPS: AppList = {
+const APPS: AppListOut = {
   apps: [SALE, CUSTOMER, TASK, FLOW, SCHEDULE, BOOKING, STOCK],
   country_name: 'Spain',
   store_url: STORE,

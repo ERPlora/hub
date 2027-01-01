@@ -4,7 +4,7 @@
 import { ApiError } from '@erplora/ui/sdk';
 
 import { blank, type DraftForm, formOf, saveFields } from '../lib/draftForm';
-import type { DraftOut } from '../operations/drafts';
+import type { DraftOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import { accountOf, type Draft, type DraftTarget, keptIds, keptNow, type SaveAsk } from './draftState';
 import { MAX_ATTACHMENTS } from './useDraftFiles';
 

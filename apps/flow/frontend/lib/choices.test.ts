@@ -2,12 +2,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { phrasingIn } from '../__tests__/phrasing';
-import type { FieldOut } from '../operations/catalog';
+import type { FieldOut } from '../../../../frontend/generated/operation-types/flow';
 import { choiceLabel, choiceOptions, fieldOptions } from './choices';
+import { fieldOf } from '../__tests__/catalog';
 
 const en = phrasingIn('en');
 const es = phrasingIn('es');
-const field = (name: string, choices: string[]): FieldOut => ({ name, type: 'choice', required: false, description: '', choices });
+const field = (name: string, choices: string[]): FieldOut => fieldOf({ name, type: 'choice', choices });
 
 describe('a value of a closed list', () => {
   it('is named by its words in the language of the screen (hub#2729)', () => {
@@ -61,7 +62,7 @@ describe('the options of a closed list', () => {
 });
 
 describe('the options of a datum', () => {
-  const typed = (name: string, type: string, choices: string[] = []): FieldOut => ({ name, type, required: false, description: '', choices });
+  const typed = (name: string, type: string, choices: string[] = []): FieldOut => fieldOf({ name, type, choices });
 
   it('of yes or no are Yes and No, kept as a yes and a no', () => {
     expect(fieldOptions('appointment.appointment.reschedule', typed('on_behalf_of_customer', 'boolean'), es)).toEqual([

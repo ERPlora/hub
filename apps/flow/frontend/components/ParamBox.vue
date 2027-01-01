@@ -7,8 +7,8 @@ import { usePhrasing } from '../composables/usePhrasing';
 import { fieldOptions } from '../lib/choices';
 import { isList, onlyData } from '../lib/lists';
 import { momentOf } from '../lib/moments';
-import type { CatalogOut, FieldOut, ItemOut } from '../operations/catalog';
-import type { Step } from '../operations/document';
+import type { CatalogOut, FieldOut, ItemOut } from '../../../../frontend/generated/operation-types/flow';
+import type { Step } from '../lib/document';
 import ListBox from './ListBox.vue';
 import ValueBox from './ValueBox.vue';
 

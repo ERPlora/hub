@@ -8,7 +8,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import { business, POLISH, rule } from '../__tests__/fixtures';
 import { click, EMPLOYEE, flush, mountPricing, type MountOptions, page, settle } from '../__tests__/mount-pricing';
 import { itActivatesOnce, itKeepsDeleteInTheRowMenu, itRetriesAFailedLoad, itStartsOnTheActiveOnes, tableOf } from '../__tests__/table-checks';
@@ -23,7 +23,7 @@ const OFF = rule({ id: 'r3', code: 'OFF', name: 'Old', rule_type: 'buy_x_get_y',
 
 
 /** The table live, with the hub's business answered. */
-async function setup(options: MountOptions = {}, owner: Business = business()) {
+async function setup(options: MountOptions = {}, owner: BusinessOut = business()) {
   const m = await mountPricing(RulesTable, { business: owner, ...options });
   await m.live();
   return tableOf(m, 'pricing-rules', OP);

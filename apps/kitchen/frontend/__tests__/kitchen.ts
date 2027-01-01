@@ -1,5 +1,5 @@
 // Fixtures of the kitchen app's frontend tests: what the server answers, as schemas/ shapes it.
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import type {
   BoardOut,
   ItemOut,
@@ -28,7 +28,7 @@ export const SETTINGS: SettingsOut = {
  *  (the money the kitchen paints is the business's). */
 export { business } from '../../../../base/frontend/__tests__/business';
 
-export const POLISH: Partial<Business> = { country: 'PL', country_name: 'Poland', currency: 'PLN', currency_label: 'PLN · Polish Zloty' };
+export const POLISH: Partial<BusinessOut> = { country: 'PL', country_name: 'Poland', currency: 'PLN', currency_label: 'PLN · Polish Zloty' };
 
 /** 13:00 in Madrid (11:00 UTC) on 2026-10-14: the tests' «now». */
 export const NOW = new Date('2026-10-14T11:00:00Z');

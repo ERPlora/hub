@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { Answers } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { expenseDetail, expenseRow } from '../__tests__/fixtures';
 import { flush, mountExpense } from '../__tests__/mount-expense';
-import type { ExpenseRow, ExpenseStatus } from '../operations/expense';
+import type { ExpenseOut, ExpenseRowOut } from '../../../../frontend/generated/operation-types/expense';
 import { useExpenseUploads } from './useExpenseUploads';
 
 const UPLOAD = '/api/expense/expenses/upload';
@@ -18,7 +18,7 @@ function keptInTurn(): Answers {
 }
 
 async function setup(names: string[], answers: Answers = keptInTurn()) {
-  const source = ref<ExpenseRow[]>([]);
+  const source = ref<ExpenseRowOut[]>([]);
   const Host = defineComponent({
     setup() {
       const uploads = useExpenseUploads(source, { open: () => undefined, review: () => undefined });
@@ -39,11 +39,11 @@ async function setup(names: string[], answers: Answers = keptInTurn()) {
     return mounted.client.stream.subscriptions(STATUSES).map((sub) => (sub.params as { ids: string[] }).ids);
   }
   /** What the server says now of the expenses the list follows. */
-  async function serverSays(statuses: Record<string, ExpenseStatus | null>): Promise<void> {
+  async function serverSays(statuses: Record<string, ExpenseOut['status'] | null>): Promise<void> {
     await mounted.result(STATUSES, { rows: Object.entries(statuses).map(([id, status]) => ({ id, status })) });
     await mounted.reopen();
   }
-  async function listShows(rows: ExpenseRow[]): Promise<void> {
+  async function listShows(rows: ExpenseRowOut[]): Promise<void> {
     source.value = rows;
     await nextTick();
     await flush();

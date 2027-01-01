@@ -7,11 +7,11 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { formatMoney } from '../../../sale/frontend/lib/format';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
-import type { TipFiguresOut } from '../operations';
+import type { FiguresOut } from '../../../../frontend/generated/operation-types/tip';
 
 const props = defineProps<{
   /** None while they load. */
-  figures: TipFiguresOut | null | undefined;
+  figures: FiguresOut | null | undefined;
   /** The row's hook; each card's is `<testid>-<figure>`. */
   testid: string;
 }>();

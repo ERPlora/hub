@@ -10,9 +10,8 @@ import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
-import { asCallText, callOrigin } from '../lib/document';
-import type { CatalogOut } from '../operations/catalog';
-import type { HttpStep, Step } from '../operations/document';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
+import { asCallText, callOrigin, type HttpStep, type Step } from '../lib/document';
 import SecretsBox from './SecretsBox.vue';
 import ValueBox from './ValueBox.vue';
 

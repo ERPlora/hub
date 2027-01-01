@@ -19,9 +19,9 @@ import { productCells } from '../lib/import-figures';
 import { guessMapping, PRODUCT_IMPORT_ALIASES, PRODUCT_IMPORT_REQUIRED, type ProductColumn, type ProductImportField } from '../lib/import-mapping';
 import { guessOwnFields, ownFieldValues } from '../lib/import-own-fields';
 import { addReport, chunk, emptyReport, type FailedRow, failRows, type ImportReport } from '../lib/import-report';
-import type { ProductImportRowIn } from '../operations/imports';
+import type { ProductImportRowIn } from '../../../../frontend/generated/operation-types/inventory';
 import { useT } from './useT';
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import { type FileTable, readTableFile } from '../../../../base/frontend/lib/table-file';
 
 export type ImportPhase = 'idle' | 'preview' | 'tax' | 'running' | 'done';

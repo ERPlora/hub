@@ -1,5 +1,5 @@
 // The drafts the email inbox's tests share: Luis's reply to Lucía, as the Hub keeps it, changed where a test says.
-import type { DraftOut } from '../operations/drafts';
+import type { DraftOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 /** Lucía, whom the drafts of the tests answer. */
 export const LUCIA = { address: 'lucia@cliente.example', name: 'Lucía Ferrer' };

@@ -7,7 +7,7 @@ import { clearLayout, columnHeaders, layOutBox, openRow, rowCells } from '@erplo
 import { describe, expect, it, onTestFinished } from 'vitest';
 import type { Component } from 'vue';
 
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 import type { OrphanOut } from '../../../../frontend/generated/operation-types/service';
 import { business, errorFrame, flush, JAPANESE, mountService, page, settle } from '../__tests__/mount-service';
@@ -30,7 +30,7 @@ const ROWS = [orphan('o1'), orphan('o2', { remaining: null, customer_id: 'cust-2
 /** The box the sheet gives its table on a tablet or a desk: Ionic's 600 px sheet, its padding and the table's border. */
 const SHEET_BOX_PX = 566;
 
-async function setup(locale: 'en' | 'es' = 'en', answer: Business | null = business()) {
+async function setup(locale: 'en' | 'es' = 'en', answer: BusinessOut | null = business()) {
   const m = await mountService(OrphansSheet, { props: { open: true }, locale, business: answer });
   await settle();
   await m.live();

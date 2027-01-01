@@ -2,7 +2,7 @@
 of the refusals, the descriptions the assistant reads, the marks of the ids a write names and the inputs and
 outputs of the scheduled passes."""
 
-from typing import Annotated, Any, Generic, Literal, TypeVar
+from typing import Annotated, Any, ClassVar, Generic, Literal, TypeVar
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
@@ -54,6 +54,7 @@ TriggerKind = Literal["event", "schedule", "at", "manual"]
 RunStatus = Literal[*FlowRun.Status.values]
 DraftStatus = Literal[*Draft.Status.values]
 QuestionRole = Literal[*QUESTION_ROLES]
+Operator = Literal[*document.OPERATORS]
 #: What a no or a silence does to the run, as the step's editor says it.
 ASK_THEN = {"choices_of": "ask_then"}
 
@@ -181,6 +182,12 @@ class In(Schema):
     """Every input refuses a field it does not declare (a filter or a field that does not exist)."""
 
     model_config = ConfigDict(extra="forbid")
+
+
+class Document(In):
+    """A part of an automation's document, which is kept without the data it leaves empty."""
+
+    nulls_left_out: ClassVar[bool] = True
 
 
 class PageIn(In):

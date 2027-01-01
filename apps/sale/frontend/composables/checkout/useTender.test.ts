@@ -7,7 +7,7 @@ import { effectScope, ref } from 'vue';
 
 import type { Added } from '../../lib/checkout/steps';
 import type { Money } from '../../lib/format';
-import type { PaymentMethodOut } from '../../operations/settings';
+import type { PaymentMethodOut } from '../../../../../frontend/generated/operation-types/sale';
 import { useTender } from './useTender';
 
 vi.mock('@erplora/ui/shell', async (importOriginal) => (await import('../../../../../base/frontend/__tests__/toast-spies')).shellWithTapSpy(importOriginal));

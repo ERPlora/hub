@@ -69,7 +69,7 @@ TESTS = "tests"
 OPERATIONS = re.compile(r"(?:base|apps/\w+)/(?:services|queries|schemas|api\w*|live)(?:/\w+)*\.py")
 #: The test that the committed op → route map is the one the API serves (manage.py export_operation_routes).
 ROUTE_MAP = "base/tests/test_export_operation_routes.py"
-#: The test that the committed types of the operations are the ones the command writes, for the apps with none by hand.
+#: The test that the committed types of the operations are the ones the command writes.
 OPERATION_TYPES = "base/tests/test_operation_types.py"
 #: The changes no test is named after that a test holding a closed list of them catches, with its path or a pattern of
 #: it: the map of every route, which has to be what the API serves; a migration, which the code of before has to
@@ -91,7 +91,6 @@ CONTRACTS = (
     (OPERATIONS, "base/tests/test_assistant_reads_whole.py"),
     (OPERATIONS, OPERATION_TYPES),
     (re.compile(r"frontend/(?:generated/operation-types/\w+|sdk-types)\.ts|apps/\w+/apps\.py"), OPERATION_TYPES),
-    (re.compile(r"(?:base|apps/\w+)/frontend/operations(?:-[\w-]+|/[\w-]+)?\.ts"), OPERATION_TYPES),
     (re.compile(r"(?:\w+/)+locale/.+\.po"), "base/tests/test_locale_*.py"),
     (re.compile(r"(?:\w+/)+locale/.+\.po"), "base/tests/test_po.py"),
 )

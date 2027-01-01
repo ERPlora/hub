@@ -7,10 +7,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ref } from 'vue';
 
 import { EMPLOYEE, flush, mountBase, OWNER } from '../__tests__/mount-base';
-import type { HomeHealthItem } from '../operations/home';
+import type { HealthItemOut } from '../../../frontend/generated/operation-types/base';
 import HomeHealthRow from './HomeHealthRow.vue';
 
-const PRINTER_OFF: HomeHealthItem = {
+const PRINTER_OFF: HealthItemOut = {
   key: 'printing',
   app: 'printing',
   state: 'no_signal',
@@ -18,8 +18,8 @@ const PRINTER_OFF: HomeHealthItem = {
   action: 'Set up printing',
   route: '/printing/printers',
 };
-const PRINTER_READY: HomeHealthItem = { ...PRINTER_OFF, state: 'ok', title: 'Printer ready', action: null, route: null };
-const WHATSAPP_OK: HomeHealthItem = {
+const PRINTER_READY: HealthItemOut = { ...PRINTER_OFF, state: 'ok', title: 'Printer ready', action: null, route: null };
+const WHATSAPP_OK: HealthItemOut = {
   key: 'whatsapp_inbox',
   app: 'whatsapp_inbox',
   state: 'ok',
@@ -27,11 +27,11 @@ const WHATSAPP_OK: HomeHealthItem = {
   action: null,
   route: null,
 };
-const WHATSAPP_UNKNOWN: HomeHealthItem = { ...WHATSAPP_OK, state: 'unknown', title: "We couldn't check WhatsApp" };
+const WHATSAPP_UNKNOWN: HealthItemOut = { ...WHATSAPP_OK, state: 'unknown', title: "We couldn't check WhatsApp" };
 
 type Answer = () => Response | Promise<Response>;
 
-const told = (...items: HomeHealthItem[]): Answer => () => Response.json({ items });
+const told = (...items: HealthItemOut[]): Answer => () => Response.json({ items });
 const failing: Answer = () => Response.json({ error: { code: 'internal', message: 'No' } }, { status: 500 });
 
 afterEach(() => {

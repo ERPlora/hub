@@ -9,7 +9,7 @@ import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests
 import { click, expectWaitsForTheYen, ionValue, mountCash, settle } from '../__tests__/mount-cash-register';
 import { itReadsAmountsAsTheHub, itReadsWhatWasLeftOnceTheMoneyArrives } from '../__tests__/money-field';
 import { expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import OpenSessionModal from './OpenSessionModal.vue';
 
 const prop = (el: Element | null, name: string): unknown => (el as unknown as Record<string, unknown>)[name];
@@ -207,7 +207,7 @@ describe('OpenSessionModal: unsaved changes ask before closing (hub#1031, hub#12
 
 describe('OpenSessionModal: the float, read as every amount of the Hub', () => {
   const window = {
-    open: async (business?: Business | null) => {
+    open: async (business?: BusinessOut | null) => {
       const m = await mountCash(OpenSessionModal, { props: { open: true }, business });
       await m.live();
       await m.result(REGISTERS, page([]));

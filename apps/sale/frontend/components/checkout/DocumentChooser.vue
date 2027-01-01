@@ -2,11 +2,11 @@
 // «Receipt» or «Invoice» (the old `.pay-docformat`): the same two-up buttons as the payment
 // methods, the other question the counter asks out loud («do you need an invoice?»). It only chooses:
 // what the sheet starts on, and hiding it above the ticket limit, are the sheet's.
-import type { DocumentType } from '../../operations/fields';
+import type { SaleOut } from '../../../../../frontend/generated/operation-types/sale';
 
-const model = defineModel<DocumentType>({ required: true });
+const model = defineModel<SaleOut['document_type']>({ required: true });
 
-const DOCUMENTS: { value: DocumentType; key: string }[] = [
+const DOCUMENTS: { value: SaleOut['document_type']; key: string }[] = [
   { value: 'ticket', key: 'sale.checkout.docTicket' },
   { value: 'invoice', key: 'sale.checkout.docInvoice' },
 ];

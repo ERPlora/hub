@@ -4,9 +4,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { phrasingIn } from '../__tests__/phrasing';
-import type { CatalogOut } from '../operations/catalog';
-import type { Step } from '../operations/document';
-import { dataChoices, NOTIFY_OPERATION } from './document';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
+import { dataChoices, NOTIFY_OPERATION, type Step } from './document';
 import { fieldLabel, pathLabel } from './phrasing';
 
 const MESSAGE = { name: NOTIFY_OPERATION, kind: 'command', app: 'whatsapp_inbox', app_name: 'WhatsApp inbox', description: '', fields: [], outputs: ['id', 'origin', 'source', 'status', 'error_code'] };

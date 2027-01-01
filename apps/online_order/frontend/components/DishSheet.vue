@@ -27,11 +27,11 @@ import {
 } from '../../../sale/frontend/lib/comboChoice';
 import { addedCents, type Choice, choose, missingGroup, unchoose } from '../../../sale/frontend/lib/modifierChoice';
 import { amountOf, type BasketPick, MAX_MEASURE, MAX_QUANTITY, PORTION_UNIT } from '../lib/basket';
-import type { MeasureOut } from '../operations/measures';
+import type { MenuItemOut } from '../../../../frontend/generated/operation-types/online_order';
 import ChoicePicker, { type PickGroup } from './ChoicePicker.vue';
 import MenuDishOptions from './MenuDishOptions.vue';
 
-export interface OpenedDish extends MeasureOut {
+export interface OpenedDish extends Pick<MenuItemOut, 'unit' | 'step' | 'price_quantity' | 'pricing_unit' | 'price_ratio'> {
   name: string;
   description: string;
   price: number;

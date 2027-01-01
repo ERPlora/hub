@@ -20,7 +20,7 @@ import {
   withNewest,
   withSent,
 } from '../lib/ui-parts';
-import type { PublicMessagesOut } from '../operations';
+import type { PublicMessagesOut } from '../../../../frontend/generated/operation-types/chat';
 import type { ConversationKey } from './useConversationKey';
 
 export const REREAD_MS = 10_000;

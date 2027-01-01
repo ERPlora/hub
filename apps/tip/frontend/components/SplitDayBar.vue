@@ -13,8 +13,7 @@ import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { refusal } from '../../../sale/frontend/lib/refusal';
 import { byWhom } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-import type { PoolOut } from '../operations/pools';
-import type { PreviewOut } from '../operations/split';
+import type { PoolOut, PreviewOut } from '../../../../frontend/generated/operation-types/tip';
 
 type Action = 'approve' | 'reopen';
 interface DayState {

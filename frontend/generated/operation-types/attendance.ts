@@ -441,7 +441,7 @@ declare module '@erplora/ui/sdk' {
     'attendance.correction.list': { input: CorrectionListIn; output: Page_CorrectionOut_ };
     /** One person of the time clock by their staff record's id: their name and the status of that record. Whoever clocks reads only their own; whoever sees the team, clocks others or corrects days reads anyone's. Unlike attendance.person.list, it needs no permission to see the team. */
     'attendance.person.detail': { input: PersonRefIn; output: PersonOut };
-    /** Lists the people whose working days can be listed, with their staff record's status: every one not terminated, and the terminated ones that still have days. Searched by a piece of the name, in alphabetical order; only for whoever sees the team. */
+    /** Lists the people whose working days can be listed, with their staff record's status: every one not terminated, and the terminated ones that still have days. Searched by a piece of the name, in alphabetical order; only for whoever sees the team. Working days are kept four years. */
     'attendance.person.list': { input: PersonListIn; output: Page_PersonOut_ };
     /** Counts how many people are clocked in right now, those on a break included. A day left open past the review hours does not count, nor does a terminated person. For who they are, attendance.presence.list. */
     'attendance.presence.count': { input: Record<string, never>; output: PresenceCountOut };

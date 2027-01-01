@@ -4,7 +4,7 @@
 import { moneyFieldText, parseMoney } from '@erplora/ui/components';
 
 import type { Money } from '../../../../base/frontend/lib/money';
-import type { MethodSuggestionsOut, Suggestion } from '../operations';
+import type { MethodSuggestionsOut, SuggestionGiven } from '../../../../frontend/generated/operation-types/tip';
 
 export type SuggestionKind = 'percent' | 'amount';
 
@@ -34,7 +34,7 @@ export function toFields(methods: readonly MethodSuggestionsOut[], locale: strin
 }
 
 /** The suggestion `field` is, or `null` when it is no percentage from 1 to 100 and no amount above zero. */
-function read(field: SuggestionField, money: Money | undefined): Suggestion | null {
+function read(field: SuggestionField, money: Money | undefined): SuggestionGiven | null {
   const text = field.text.trim();
   if (field.kind === 'percent') {
     const percent = WHOLE.test(text) ? Number(text) : 0;
@@ -48,7 +48,7 @@ function read(field: SuggestionField, money: Money | undefined): Suggestion | nu
 export function toServer(methods: readonly MethodFields[], money: Money | undefined) {
   return methods.map((method) => ({
     method_id: method.method_id,
-    suggestions: method.suggestions.map((field) => read(field, money) as Suggestion),
+    suggestions: method.suggestions.map((field) => read(field, money) as SuggestionGiven),
   }));
 }
 

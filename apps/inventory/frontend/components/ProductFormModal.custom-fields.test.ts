@@ -2,7 +2,7 @@
 // sent with it when it is created or edited; a refusal goes under its field.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import { type ApiCall, ok, product, refusal } from '../__tests__/mount-inventory';
 import { CATEGORIES, searches, setup } from '../__tests__/product-form';
 

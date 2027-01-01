@@ -2,8 +2,7 @@
 
 ``manage.py generate_operation_types`` writes them in ``frontend/generated/operation-types/``: what each operation takes
 and answers, in the map the SDK reads (``Operations`` of ``@erplora/ui/sdk``). They are committed, because the image
-builds the SPA before it has Django. An app whose types are still written by hand has no module there: the SDK admits
-one declaration of each operation.
+builds the SPA before it has Django.
 """
 
 import json
@@ -25,10 +24,8 @@ from config.openapi import OwnerNamedJsonSchema, schema_owner
 ROOT = Path(__file__).resolve().parent.parent
 FOLDER = ROOT / "frontend/generated/operation-types"
 HEADER = "// Written by `uv run pnpm gen:operation-types` from the API's OpenAPI document: do not edit it.\n"
-HAND_WRITTEN = (
-    "apps/*/frontend/operations.ts", "apps/*/frontend/operations/*.ts", "base/frontend/operations-*.ts",
-    "base/frontend/operations/*.ts", "frontend/sdk-types.ts",
-)
+#: Typed with the shell's own session (``frontend/sdk-types.ts``), which its screens share with erplora.com.
+SESSION = "base.session.me"
 REF = "#/components/schemas/"
 SCALARS = {"string": "string", "integer": "number", "number": "number", "boolean": "boolean", "null": "null"}
 IDENTIFIER = re.compile(r"[A-Za-z_$][\w$]*")
@@ -151,11 +148,13 @@ class AppTypes:
         return f"Record<string, {self.type_of({'anyOf': values}, sent=sent) if values else 'unknown'}>"
 
     def fields(self, schema: dict, *, sent: bool) -> Iterator[tuple[str, str]]:
-        """The description and the line of each field. An answer carries them all: only what is sent leaves some out."""
+        """The description and the line of each field. What is sent may leave some out; an answer carries them all, but for
+        the empty ones of a document kept without them (``nulls_left_out``)."""
         required = schema.get("required", [])
         for name, field in schema["properties"].items():
             key = name if IDENTIFIER.fullmatch(name) else literal(name)
-            optional = "?" if sent and name not in required else ""
+            left_out = sent or (schema.get("nulls_left_out") and {"type": "null"} in field.get("anyOf", []))
+            optional = "?" if left_out and name not in required else ""
             yield field.get("description", ""), f"{key}{optional}: {self.type_of(field, sent=sent)};"
 
     def declaration(self, component: str, *, sent: bool) -> str:
@@ -185,11 +184,6 @@ class AppTypes:
 def render(app: str, components: dict[str, dict], calls: dict[str, Call]) -> str:
     """The module of an app, from the schemas of the API and its operations by name."""
     return AppTypes(app, components, calls).text()
-
-
-def is_hand_written(app: str, root: Path) -> bool:
-    operation = re.compile(rf"^\s+['\"]{app}\.[\w.]+['\"]:", re.M)
-    return any(operation.search(path.read_text()) for pattern in HAND_WRITTEN for path in root.glob(pattern))
 
 
 def component_of(model: type[Schema]) -> str:
@@ -235,8 +229,8 @@ def without_route(op: Operation, components: dict[str, dict]) -> Call:
     return Call({"$ref": REF + answer}, given_by(given, components), description_of(op))
 
 
-def api_types(root: Path, *, every: bool = False) -> dict[str, str]:
-    """The module of each app a page calls: of those no type is written by hand for or, with ``every``, of all."""
+def api_types() -> dict[str, str]:
+    """The module of each app a page calls."""
     from config.api import api
 
     document = api.get_openapi_schema(path_prefix="")
@@ -246,5 +240,6 @@ def api_types(root: Path, *, every: bool = False) -> dict[str, str]:
     for name, op in registry.items():
         if name not in calls and (on_screen(name) or entry_of(op, doors)):
             calls[name] = without_route(op, components)
+    calls.pop(SESSION)
     apps = sorted({name.split(".")[0] for name in calls})
-    return {app: render(app, components, calls) for app in apps if every or not is_hand_written(app, root)}
+    return {app: render(app, components, calls) for app in apps}

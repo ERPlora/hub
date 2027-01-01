@@ -6,7 +6,7 @@
 import { toastError } from '@erplora/ui/shell';
 import { shallowRef } from 'vue';
 
-import type { OrderOut } from '../../operations/orders';
+import type { OrderOut } from '../../../../../frontend/generated/operation-types/sale';
 import { useT } from '../useT';
 import { useCurrentCheck } from './useCurrentCheck';
 import type { WriteResult } from './useTill';

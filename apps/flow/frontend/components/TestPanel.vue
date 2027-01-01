@@ -17,8 +17,7 @@ import { cleanTrigger, type FlowDocument } from '../lib/document';
 import { actionLabel, describeClause, describeDuration, describeStep, eventLabel, fieldLabel, type FlowWords, formatDate, quoted } from '../lib/phrasing';
 import { sentText } from '../lib/sent';
 import { isRecordId } from '../lib/recordId';
-import type { CatalogOut } from '../operations/catalog';
-import type { PinnedOut, TestOut, TestStepOut } from '../operations/dry_run';
+import type { CatalogOut, PinnedOut, TestOut, TestStepOut } from '../../../../frontend/generated/operation-types/flow';
 import TemplateSaid from './TemplateSaid.vue';
 
 const props = defineProps<{ document: FlowDocument; flowId: string | null; catalog: CatalogOut | null }>();

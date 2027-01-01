@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { effectScope, nextTick, shallowRef } from 'vue';
 
 import type { SupportChatAttachment, SupportChatMessage } from '../lib/ui-parts';
-import type { AttachmentOut } from '../operations';
+import type { AttachmentOut } from '../../../../frontend/generated/operation-types/chat';
 import { type AttachmentDeps, useAttachments } from './useAttachments';
 
 const PHOTO = { id: 'a1', name: 'color.jpg', content_type: 'image/jpeg', size: 1200 };

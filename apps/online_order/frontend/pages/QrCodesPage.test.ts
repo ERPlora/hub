@@ -8,7 +8,7 @@ import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, offeredRowActions, openRow, pressRowAction } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { TableCodeOut } from '../operations';
+import type { TableCodeOut } from '../../../../frontend/generated/operation-types/online_order';
 import { codeRow, flush, itFollowsTheListLive, type MountOptions, mountListPage, page, VIEWER } from '../__tests__/mount-online-order';
 import QrCodesPage from './QrCodesPage.vue';
 import QrCardsWindow from '../../../../base/frontend/components/QrCardsWindow.vue';

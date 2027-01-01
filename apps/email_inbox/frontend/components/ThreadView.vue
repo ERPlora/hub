@@ -8,8 +8,7 @@ import { InlineFeedback } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
 import { computed, nextTick, reactive, ref } from 'vue';
 
-import type { MessageOut } from '../operations/messages';
-import type { NoteOut } from '../operations/notes';
+import type { MessageOut, NoteOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import ThreadMessage from './ThreadMessage.vue';
 
 const props = defineProps<{

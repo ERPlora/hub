@@ -14,7 +14,7 @@ import { type HubHome, readJsonBlock } from '../lib/embedded';
 import { useBaseI18n } from '../lib/i18n';
 import { managementOffered } from '../lib/management';
 import { roleName } from '../lib/people';
-import type { HubRoleRow } from '../operations/people';
+import type { RoleRowOut } from '../../../frontend/generated/operation-types/base';
 import NewRoleModal from './NewRoleModal.vue';
 import ReconnectingNotice from './ReconnectingNotice.vue';
 import { readFailed } from '../lib/live-read';
@@ -31,12 +31,12 @@ const { data, status, error: readError, refresh } = useLive('base.role.list', {}
 /** What the table's «Download» and «Analyze» read: the roles with the search on screen. */
 const list = browserListQuery('base.role.list');
 
-const rows = computed<HubRoleRow[]>(() => data.value?.roles ?? []);
+const rows = computed<RoleRowOut[]>(() => data.value?.roles ?? []);
 const failed = computed(() => readFailed(status.value, readError.value, data.value !== undefined) && data.value === undefined);
 const number = (n: number) => new Intl.NumberFormat(locale.value).format(n);
 const openRole = (key: string) => void router.push(`/employees/roles/${key}`);
 
-const columns = computed<DataTableColumn<HubRoleRow>[]>(() => [
+const columns = computed<DataTableColumn<RoleRowOut>[]>(() => [
   { key: 'key', label: t('base.roles.columns.role'), format: (_, row) => roleName(row, t), exportKey: 'label' },
   {
     key: 'origin',
@@ -52,8 +52,8 @@ const columns = computed<DataTableColumn<HubRoleRow>[]>(() => [
   { key: 'permissions', label: t('base.roles.columns.permissions'), cell: 'permissions', align: 'right', priority: 3, minWidth: '7rem' },
 ]);
 
-const basic = (row: HubRoleRow) => row.origin === 'basic';
-const actions = computed<DataTableAction<HubRoleRow>[]>(() =>
+const basic = (row: RoleRowOut) => row.origin === 'basic';
+const actions = computed<DataTableAction<RoleRowOut>[]>(() =>
   manages.value
     ? [
         { id: 'duplicate', label: t('base.roles.duplicate'), icon: 'ion:copy-outline', pinned: true },
@@ -63,7 +63,7 @@ const actions = computed<DataTableAction<HubRoleRow>[]>(() =>
     : [],
 );
 
-function onAction({ actionId, row }: { actionId: string; row: HubRoleRow }): void {
+function onAction({ actionId, row }: { actionId: string; row: RoleRowOut }): void {
   if (actionId === 'duplicate') startFrom(row.key);
   if (actionId === 'edit') openRole(row.key);
   if (actionId === 'delete') ask(row);
@@ -81,9 +81,9 @@ function startFrom(key: string): void {
 // ── Deleting one of the business's own ──
 const remove = useCommand('base.role.delete');
 const asking = ref(false);
-const deleting = ref<HubRoleRow>();
+const deleting = ref<RoleRowOut>();
 
-function ask(row: HubRoleRow): void {
+function ask(row: RoleRowOut): void {
   remove.error.value = null;
   deleting.value = row;
   asking.value = true;
@@ -138,7 +138,7 @@ async function confirmDelete(): Promise<void> {
       row-clickable
       route-query="roles"
       @update:search="list.searched"
-      @row-click="(row: HubRoleRow) => openRole(row.key)"
+      @row-click="(row: RoleRowOut) => openRole(row.key)"
       @add="startFrom('hub_employee')"
       @action="onAction"
       @retry="refresh()"
@@ -147,10 +147,10 @@ async function confirmDelete(): Promise<void> {
         <StatusPill
           size="sm"
           tone="neutral"
-          :label="t(`base.roles.${(row as HubRoleRow).origin}`)"
+          :label="t(`base.roles.${(row as RoleRowOut).origin}`)"
         />
         <StatusPill
-          v-if="(row as HubRoleRow).to_review"
+          v-if="(row as RoleRowOut).to_review"
           size="sm"
           tone="warning"
           data-testid="roles-to-review"
@@ -158,10 +158,10 @@ async function confirmDelete(): Promise<void> {
         />
       </template>
       <template #members="{ row }">
-        <span data-testid="roles-members">{{ number((row as HubRoleRow).members) }}</span>
+        <span data-testid="roles-members">{{ number((row as RoleRowOut).members) }}</span>
       </template>
       <template #permissions="{ row }">
-        <span data-testid="roles-permissions">{{ number((row as HubRoleRow).permissions) }}</span>
+        <span data-testid="roles-permissions">{{ number((row as RoleRowOut).permissions) }}</span>
       </template>
     </DataTable>
     <NewRoleModal

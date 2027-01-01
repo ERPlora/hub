@@ -17,13 +17,13 @@
 //   day has no files measured.
 //
 // The bell's row tells the same from the server, without what waits on erplora.com (`base.queries._plan_motives`).
-import type { AssistantUsage, PlanUsage } from '../operations/usage';
+import type { AssistantUsageOut, PlanUsageOut } from '../../../frontend/generated/operation-types/base';
 
 /** From here on what a plan includes is close to its limit: the server's `base.queries.NEAR_PERCENT`. */
 export const NEAR_PERCENT = 80;
 
 /** The assistant's messages, which the screen asks apart because they wait on erplora.com: null until they answer. */
-export type AssistantRead = AssistantUsage | null | 'failed';
+export type AssistantRead = AssistantUsageOut | null | 'failed';
 
 export type VerdictTone = 'danger' | 'warning' | 'success' | 'neutral';
 type MotiveTone = 'danger' | 'warning';
@@ -74,12 +74,12 @@ function messagesTone(used: number, limit: number): RowTone | null {
   return percent >= NEAR_PERCENT ? 'warning' : 'success';
 }
 
-const shortOfRoom = (usage: PlanUsage): boolean => (usage.connections.busy_last_7_days ?? 0) > 0;
-const fellShort = (usage: PlanUsage): boolean => usage.connections.bigger_plan_gives_more && shortOfRoom(usage);
+const shortOfRoom = (usage: PlanUsageOut): boolean => (usage.connections.busy_last_7_days ?? 0) > 0;
+const fellShort = (usage: PlanUsageOut): boolean => usage.connections.bigger_plan_gives_more && shortOfRoom(usage);
 
 const GRAVITY: Record<MotiveTone, number> = { danger: 1, warning: 0 };
 
-export function verdictOf(usage: PlanUsage, assistant: AssistantRead): UsageVerdict {
+export function verdictOf(usage: PlanUsageOut, assistant: AssistantRead): UsageVerdict {
   const motives: Motive[] = [];
   const { status, percent } = usage.files;
   if (status === 'full' || status === 'near') {
@@ -107,7 +107,7 @@ function messagesMotive(assistant: AssistantRead): Motive | null {
 }
 
 /** Why there is no green with no motive; first what may still turn out to be one: «no need to upgrade» needs it all read. */
-function neutralReason(usage: PlanUsage, assistant: AssistantRead): UsageVerdict['neutral'] {
+function neutralReason(usage: PlanUsageOut, assistant: AssistantRead): UsageVerdict['neutral'] {
   if (assistant === null) return 'checking';
   if (assistant === 'failed') return 'incomplete';
   return shortOfRoom(usage) ? 'capacity' : null;
@@ -117,14 +117,14 @@ function row(id: string, kind: UsageRow['kind'], fields: Partial<UsageRow>): Usa
   return { id, kind, used: null, limit: null, percent: null, tone: 'success', pill: null, state: 'measured', ...fields };
 }
 
-function seats(kind: FullThing, usage: PlanUsage): UsageRow {
+function seats(kind: FullThing, usage: PlanUsageOut): UsageRow {
   const { used, limit } = usage[kind];
   if (limit === null) return row(kind, kind, { used, state: 'noLimit' });
   const percent = ((used ?? 0) / limit) * 100;
   return row(kind, kind, { used, limit, percent, pill: percent >= 100 ? 'full' : null });
 }
 
-function files(usage: PlanUsage): UsageRow {
+function files(usage: PlanUsageOut): UsageRow {
   const { bytes, limit, percent, status } = usage.files;
   if (bytes === null) return row('files', 'files', { limit, state: 'notMeasured' });
   if (limit === null || status === null) return row('files', 'files', { used: bytes, state: 'noLimit' });
@@ -142,7 +142,7 @@ function assistantRow(read: AssistantRead): UsageRow {
   return row('assistant', 'assistant', { used, limit, percent: (used / limit) * 100, tone, pill });
 }
 
-function capacity(usage: PlanUsage): UsageRow {
+function capacity(usage: PlanUsageOut): UsageRow {
   const { peak_today: peak, limit } = usage.connections;
   if (peak === null) return row('capacity', 'capacity', { limit, state: 'notMeasured' });
   if (limit === null) return row('capacity', 'capacity', { used: peak, state: 'noLimit' });
@@ -155,18 +155,18 @@ function capacity(usage: PlanUsage): UsageRow {
 }
 
 /** Where a row goes: the fullest first, then what has no bar; capacity goes by the times it fell short, never by how full. */
-function fullness(item: UsageRow, usage: PlanUsage): number {
+function fullness(item: UsageRow, usage: PlanUsageOut): number {
   if (item.kind === 'capacity') return fellShort(usage) ? 100 : -2;
   return item.percent ?? -1;
 }
 
 /** What is in use, with no limit, bar or pill, while the Hub does not know the plan. */
-function withoutThePlan(usage: PlanUsage): UsageRow[] {
+function withoutThePlan(usage: PlanUsageOut): UsageRow[] {
   const plain = (item: UsageRow): UsageRow => (item.used === null ? item : { ...item, limit: null, percent: null, pill: null, tone: 'success', state: 'plain' });
   return [files(usage), seats('apps', usage), seats('people', usage), seats('devices', usage), capacity(usage)].map(plain);
 }
 
-export function usageRows(usage: PlanUsage, assistant: AssistantRead): UsageRow[] {
+export function usageRows(usage: PlanUsageOut, assistant: AssistantRead): UsageRow[] {
   if (!usage.known) return withoutThePlan(usage);
   const rows = [
     files(usage),

@@ -6,7 +6,7 @@ import { app } from '../__tests__/app-row';
 import { appActionLabel, flip, freshEachTest, LIST, type Mounted, noteOf, open, PLANS, pressAppAction, rowOf, STORE, switchState, TAX } from '../__tests__/apps-page';
 import { confirmSpy } from '../__tests__/apps-page-spies';
 import { EMPLOYEE } from '../__tests__/mount-base';
-import type { AppList, AppRow } from '../operations/apps';
+import type { AppListOut, AppOut } from '../../../frontend/generated/operation-types/base';
 
 vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/apps-page-spies')).componentsWithConfirmSpy(importOriginal));
 vi.mock('../lib/access', async (importOriginal) => (await import('../__tests__/apps-page-spies')).accessWithSessionSpy(importOriginal));
@@ -63,7 +63,7 @@ describe('what the business’s country requires on (hub#997)', () => {
   const SALE = app('sale', { name: 'Sales', requires: ['customer', 'tax'] });
   const CUSTOMER = app('customer', { name: 'Customers', chosen: false, required_by: ['sale'] });
   const VERIFACTU_OFF = app('verifactu', { name: 'VeriFactu', state: 'off', chosen: false, path: null, mandatory: true });
-  const MINE: AppList = { ...LIST, max_apps: 20, apps: [SALE, TAX_ON, CUSTOMER, VERIFACTU_OFF] };
+  const MINE: AppListOut = { ...LIST, max_apps: 20, apps: [SALE, TAX_ON, CUSTOMER, VERIFACTU_OFF] };
 
   it('«My apps» says it is mandatory in the business’s country, keeps its switch on and still, and says why', async () => {
     const m = await open('/apps');
@@ -112,7 +112,7 @@ describe('an app whose tables the business’s database is still getting', () =>
   const FLOW_CREATING = { ...FLOW, state: 'creating' as const, chosen: true };
   const FLOW_FAILED = { ...FLOW, state: 'failed' as const, chosen: true };
   const TASK = app('task', { name: 'Tasks' });
-  const listOf = (...apps: AppRow[]): AppList => ({ apps, country_name: 'Spain', store_url: STORE, plan_url: PLANS, max_apps: 20, enabled: 1 });
+  const listOf = (...apps: AppOut[]): AppListOut => ({ apps, country_name: 'Spain', store_url: STORE, plan_url: PLANS, max_apps: 20, enabled: 1 });
   const creating = () => Response.json({ app: 'flow', state: 'creating', chosen: true, along: [] }, { status: 202 });
 
   it('switched on and answered «creating», it says it is being set up; its switch waits, on, until it is', async () => {

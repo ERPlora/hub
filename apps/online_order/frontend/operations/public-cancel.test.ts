@@ -3,7 +3,7 @@
 import type { InputOf, OutputOf } from '@erplora/ui/sdk';
 import { describe, expectTypeOf, it } from 'vitest';
 
-import './public-cancel';
+import type {} from '../../../../frontend/generated/operation-types/online_order';
 
 describe('cancelling an order from the table’s page', () => {
   it('names the order with the table’s code, and answers it cancelled', () => {

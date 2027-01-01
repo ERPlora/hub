@@ -36,8 +36,7 @@ import UnassignedModal from '../components/UnassignedModal.vue';
 import { useLocale, useT } from '../composables/useT';
 import { amountFilterErrors, formatMoney, formatSignedMoney, useBusinessMoney } from '../lib/money';
 import { AMOUNT_FILTERS, AMOUNT_RANGES, filterParams, filtersInUse, SESSION_STATUSES, SIGNED } from '../lib/sessionFilters';
-import type { CountType } from '../operations/fields';
-import type { SessionListIn, SessionRow } from '../operations/sessions';
+import type { CountOut, SessionListIn, SessionRow } from '../../../../frontend/generated/operation-types/cash_register';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
@@ -187,7 +186,7 @@ function onAction({ actionId, row }: { actionId: string; row: SessionRow }): voi
 }
 
 /** A closing count leads to the close, with its count (Square, Toast, Lightspeed): it closes nothing itself. */
-function onCounted(count: { type: CountType; total: number }): void {
+function onCounted(count: { type: CountOut['type']; total: number }): void {
   if (count.type === 'closing' && canClose.value) closing.value = true;
 }
 </script>

@@ -2,17 +2,16 @@
 // the server knows (apps/verifactu/models.py) and the tone of a status, an environment and a severity.
 import type { StatusPillTone } from '@erplora/ui/components';
 
-import type { AeatState } from '../operations/aeat_records';
-import type { Environment, EventKind, InvoiceType, RecordStatus, RecordType, Severity } from '../operations/fields';
+import type { AeatRecordListIn, ChainStatusOut, EventOut, RecordListIn, RecordRowOut } from '../../../../frontend/generated/operation-types/verifactu';
 
-export const STATUSES: readonly RecordStatus[] = ['pending', 'sent', 'accepted', 'accepted_with_errors', 'rejected'];
-export const RECORD_TYPES: readonly RecordType[] = ['alta', 'anulacion'];
-export const ENVIRONMENTS: readonly Environment[] = ['testing', 'production'];
-export const INVOICE_TYPES: readonly InvoiceType[] = ['F1', 'F2', 'F3', 'R1', 'R2', 'R3', 'R4', 'R5'];
+export const STATUSES: readonly RecordRowOut['status'][] = ['pending', 'sent', 'accepted', 'accepted_with_errors', 'rejected'];
+export const RECORD_TYPES: readonly RecordRowOut['record_type'][] = ['alta', 'anulacion'];
+export const ENVIRONMENTS: readonly ChainStatusOut['environment'][] = ['testing', 'production'];
+export const INVOICE_TYPES: readonly NonNullable<RecordListIn['invoice_type']>[] = ['F1', 'F2', 'F3', 'R1', 'R2', 'R3', 'R4', 'R5'];
 /** The states the AEAT's query gives a record it holds, as it names them. */
-export const AEAT_STATES: readonly AeatState[] = ['Correcto', 'AceptadoConErrores', 'Anulado'];
-export const SEVERITIES: readonly Severity[] = ['debug', 'info', 'warning', 'error', 'critical'];
-export const EVENT_KINDS: readonly EventKind[] = [
+export const AEAT_STATES: readonly NonNullable<AeatRecordListIn['state']>[] = ['Correcto', 'AceptadoConErrores', 'Anulado'];
+export const SEVERITIES: readonly EventOut['severity'][] = ['debug', 'info', 'warning', 'error', 'critical'];
+export const EVENT_KINDS: readonly EventOut['kind'][] = [
   'record_created',
   'deferred',
   'accepted',
@@ -28,14 +27,14 @@ export const EVENT_KINDS: readonly EventKind[] = [
   'config_changed',
 ];
 
-const STATUS_TONES: Record<RecordStatus, StatusPillTone> = {
+const STATUS_TONES: Record<RecordRowOut['status'], StatusPillTone> = {
   pending: 'warning',
   sent: 'info',
   accepted: 'success',
   accepted_with_errors: 'warning',
   rejected: 'danger',
 };
-const SEVERITY_TONES: Record<Severity, StatusPillTone> = {
+const SEVERITY_TONES: Record<EventOut['severity'], StatusPillTone> = {
   debug: 'neutral',
   info: 'info',
   warning: 'warning',
@@ -44,16 +43,16 @@ const SEVERITY_TONES: Record<Severity, StatusPillTone> = {
 };
 
 /** Green in the AEAT, amber waiting (or with errors), red rejected. */
-export function statusTone(status: RecordStatus): StatusPillTone {
+export function statusTone(status: RecordRowOut['status']): StatusPillTone {
   return STATUS_TONES[status] ?? 'neutral';
 }
 
 /** Production is what counts before the tax agency: it stands out. */
-export function environmentTone(environment: Environment): StatusPillTone {
+export function environmentTone(environment: ChainStatusOut['environment']): StatusPillTone {
   return environment === 'production' ? 'success' : 'neutral';
 }
 
-export function severityTone(severity: Severity): StatusPillTone {
+export function severityTone(severity: EventOut['severity']): StatusPillTone {
   return SEVERITY_TONES[severity] ?? 'neutral';
 }
 

@@ -11,8 +11,7 @@ import { defineComponent, h } from 'vue';
 
 import { approvalDialog, asksApproval, CANCELLED } from '../../__tests__/approval-dialog';
 import { BYE, EMPLOYEE, flush, HELLO, MANAGER, mountSale } from '../../__tests__/mount-sale';
-import type { CompleteIn } from '../../operations/checkout';
-import type { SaleOut } from '../../operations/sales';
+import type { CompleteIn, SaleOut } from '../../../../../frontend/generated/operation-types/sale';
 import { RECOVERY_DELAY_MS, useCheckout } from './useCheckout';
 
 vi.mock('@ionic/vue', async (importOriginal) => (await import('../../__tests__/approval-dialog')).ionicWithApprovalDialog(importOriginal));

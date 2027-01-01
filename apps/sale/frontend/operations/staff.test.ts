@@ -3,7 +3,7 @@
 import type { InputOf, OutputOf } from '@erplora/ui/sdk';
 import { describe, expectTypeOf, it } from 'vitest';
 
-import type { OrderOpenIn, OrderOut } from '../operations/orders';
+import type { OrderOpenIn, OrderOut } from '../../../../frontend/generated/operation-types/sale';
 
 describe('who serves a check', () => {
   it('comes back with the check, and a check opens with them', () => {

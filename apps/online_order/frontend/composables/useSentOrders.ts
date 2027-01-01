@@ -8,7 +8,7 @@ import { computed, ref } from 'vue';
 
 import type { BasketLine } from '../lib/basket';
 import { sentBaskets } from '../lib/sent-baskets';
-import type { PublicOrderOut, PublicSentOut } from '../operations';
+import type { PublicOrderOut, PublicSentOut } from '../../../../frontend/generated/operation-types/online_order';
 import { rereadWhile } from './rereadWhile';
 
 /** The most ids one read takes (`MAX_SENT` of schemas/): the newest the phone sent. */

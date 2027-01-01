@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { EXPORT_APPS } from '../__tests__/data-fixtures';
 import en from '../locale/en.json';
-import type { ImportRow, LoadReport, Template } from '../operations/blueprints';
+import type { ImportOut, LoadReportOut, TemplateOut } from '../../../frontend/generated/operation-types/base';
 import {
   downloadFrom,
   base64ToBlob,
@@ -35,7 +35,7 @@ function lookup(key: string): unknown {
 
 const APPS = EXPORT_APPS;
 
-function template(key: string, fields: Partial<Template> = {}): Template {
+function template(key: string, fields: Partial<TemplateOut> = {}): TemplateOut {
   return {
     key,
     name: `Name ${key}`,
@@ -50,7 +50,7 @@ function template(key: string, fields: Partial<Template> = {}): Template {
   };
 }
 
-function load(fields: Partial<ImportRow> = {}): ImportRow {
+function load(fields: Partial<ImportOut> = {}): ImportOut {
   return {
     id: 'l1',
     name: 'Restaurant',
@@ -194,26 +194,26 @@ describe('the import', () => {
   });
 
   it('lists the apps of a report that did not go in, by name', () => {
-    const report: LoadReport = {
+    const report: LoadReportOut = {
       status: 'partial',
       dropped: [],
       apps: [
-        { id: 'inventory', label: 'Inventory', status: 'applied', datasets: [] },
-        { id: 'table', label: 'Tables', status: 'partial', datasets: [] },
-        { id: 'service', label: 'Services', status: 'failed', datasets: [] },
-        { id: 'customer', label: 'Customers', status: 'discarded', datasets: [] },
-        { id: 'kitchen', label: 'Kitchen', status: 'already', datasets: [] },
+        { id: 'inventory', label: 'Inventory', status: 'applied', reason: '', datasets: [] },
+        { id: 'table', label: 'Tables', status: 'partial', reason: '', datasets: [] },
+        { id: 'service', label: 'Services', status: 'failed', reason: '', datasets: [] },
+        { id: 'customer', label: 'Customers', status: 'discarded', reason: '', datasets: [] },
+        { id: 'kitchen', label: 'Kitchen', status: 'already', reason: '', datasets: [] },
         // Off and not turned on by the load, with why (the plan's limit): it did not go in either.
         { id: 'pricing', label: 'Pricing', status: 'inactive', reason: 'The plan’s limit.', datasets: [] },
         // Off and named only by the file's data: nothing to load was asked of it.
-        { id: 'combo', label: 'Combos', status: 'inactive', datasets: [] },
+        { id: 'combo', label: 'Combos', status: 'inactive', reason: '', datasets: [] },
       ],
     };
     expect(unloaded(report)).toEqual(['Tables', 'Services', 'Pricing']);
   });
 
   it('counts an app that could not be set up among what did not go in; one being set up is still coming', () => {
-    const report: LoadReport = {
+    const report: LoadReportOut = {
       status: 'partial',
       dropped: [],
       apps: [
@@ -246,17 +246,17 @@ describe('the templates card of the Home (BASE-F02)', () => {
     expect(cardOutcome(load())).toEqual({ kind: 'ready', missing: [] });
     const waiting = load({
       status: 'partial',
-      report: { status: 'partial', dropped: [], apps: [{ id: 'service', label: 'Services', status: 'waiting', datasets: [] }] },
+      report: { status: 'partial', dropped: [], apps: [{ id: 'service', label: 'Services', status: 'waiting', reason: '', datasets: [] }] },
     });
     expect(cardOutcome(waiting)).toEqual({ kind: 'pending', load: waiting });
     const failing = load({
       status: 'partial',
-      report: { status: 'partial', dropped: [], apps: [{ id: 'service', label: 'Services', status: 'setup_failed', datasets: [] }] },
+      report: { status: 'partial', dropped: [], apps: [{ id: 'service', label: 'Services', status: 'setup_failed', reason: '', datasets: [] }] },
     });
     expect(cardOutcome(failing)).toEqual({ kind: 'pending', load: failing });
     const partial = load({
       status: 'partial',
-      report: { status: 'partial', dropped: [], apps: [{ id: 'table', label: 'Tables', status: 'failed', datasets: [] }] },
+      report: { status: 'partial', dropped: [], apps: [{ id: 'table', label: 'Tables', status: 'failed', reason: '', datasets: [] }] },
     });
     expect(cardOutcome(partial)).toEqual({ kind: 'partial', missing: ['Tables'] });
     expect(cardOutcome(load({ status: 'failed', report: { status: 'failed', dropped: [], apps: [] } }))).toEqual({
