@@ -101,7 +101,7 @@ but not the quantity left on the till, which does not exist here. Also:
 - **Sales** does not depend on Inventory. With both on, the till sells from this catalog and the sale
   lowers the stock (INVENTORY-F21). **Kitchen** does need Inventory: it decides what goes to each
   station by product and by category.
-- **Printing**, only for the barcode label: a printer with the "Label" function (INVENTORY-F25).
+- **Printing**, only for the barcode label: a printer with the "Label" role (INVENTORY-F25).
 - When Inventory is turned on, the business receives the units of measure (unit, kilo, gram, tonne,
   litre, millilitre, minute and hour), and the "Finish setting up your business" list asks for the first
   product (INVENTORY-F28).
@@ -929,11 +929,11 @@ Screen: Settings
 Steps:
 1. Open Inventory's **Settings** tab. The administrator and the manager see and save it, the same from the
    tab as through the assistant.
-2. "Track stock" (out of the box, on): it is what the items that have not decided for themselves on
-   their card do.
+2. "Track stock" (out of the box, on): the items that do not set it on their own card follow
+   it.
 3. "Allow selling without stock" (out of the box, off): on, a sale lowers the stock even if it goes
-   negative; off, if a sale asks for more than what is left, that item lowers nothing (the sale is
-   charged all the same) and a write-off without a sale is refused.
+   negative; off, if a sale asks for more than is left, that item's stock is not lowered (the sale is
+   still charged) and a write-off of more than is left is refused.
 4. "Low stock threshold" (out of the box, 10, in whole units): the threshold a product created without
    its own starts with (it only happens through the assistant or the API: the form and the CSV always
    send one). Changing it does not touch the products that already exist.
@@ -991,8 +991,8 @@ Steps:
 In: the paid sale, from Sales: each line with its item, its quantity (exact, already checked against the
 step when charging), whether it is a service and, if it is a menu, its components (INVENTORY-F22).
 Out: the stock goes down and the "Sale" movement stays with the sale as the reference, in the same step.
-With "Allow selling without stock" on, the balance can go negative; off, an item that does not reach
-lowers nothing. Inventory tells that the stock changed and, if it crosses the minimum, of the crossing
+With "Allow selling without stock" on, the balance can go negative; off, an item without enough stock
+is not lowered. Inventory tells that the stock changed and, if it crosses the minimum, of the crossing
 (INVENTORY-F18). If no line moves stock, it notes down that this sale moved nothing, so that its void
 puts nothing back.
 If it fails: the sale is already paid. If Inventory cannot apply it at that moment, it retries on its
@@ -1074,15 +1074,15 @@ Steps:
    goes to someone else, who opens it as it is, and Back closes it.
 2. Tap "Print barcode".
 3. The label (name, barcode and price) goes to Printing's queue, to the printer with the "Label"
-   function, and the card says which one it went to ("Sent to Counter."), with the notice in view even when scrolled
+   role, and the card says which one it went to ("Sent to Counter."), with the notice in view even when scrolled
    down to the code. The device that collects that printer's jobs
    prints it; if no device prints it now, the card says the label waits in its queue until the one next to it is on
    and set up in Printing → Devices ("In Counter's queue, but no device is printing now: …"), never "Sent to …". Each
    tap prints one label.
-4. If no printer has the "Label" function, the label waits in the queue and the card says so: "The
-   label is waiting in the print queue: no printer has the «Label» function. Give it to one in
+4. If no printer has the "Label" role, the label waits in the queue and the card says so: "The
+   label is waiting in the print queue: no printer has the “Label” role. Give it to one in
    Printing.".
-In: the product's SKU, name and price; the printer with the "Label" function, from Printing. It can also
+In: the product's SKU, name and price; the printer with the "Label" role, from Printing. It can also
 be asked for through the assistant ("print the shampoo's label") or through the API. If no device that is on prints
 that queue, the assistant says the label waits in the queue and will come out when a device set up to print it does,
 never that it has printed it.
@@ -1505,7 +1505,7 @@ Steps:
 In: the delivered order, from Sales orders: its number, its invoice's and each line with its product and the quantity
 delivered.
 Out: the stock goes down and the "Sale" movement stays, as with a sale of the till (INVENTORY-F21): without stock
-control nothing moves, nor with a service, and with "Allow selling without stock" off an item that does not reach is not
+control nothing moves, nor with a service, and with "Allow selling without stock" off an item without enough stock is not
 lowered. Inventory tells that the stock changed and, if it crosses the threshold, of the crossing (INVENTORY-F18).
 If it fails: the order is already invoiced. If Inventory cannot apply it at that moment, it is retried alone; the same
 order delivered twice lowers once.
@@ -1662,7 +1662,7 @@ data of whoever caused it.
 | Taxes | Recognise the text of a CSV's tax column: the key, the name in any language or a learnt text | F09, F10 | `tax.alias.resolve` |
 | Taxes | Create a tax category or learn a text from the import | F09 | `tax.category.create`, `tax.alias.create` |
 | Sales | The number of a sale's ticket or invoice, for a movement's Reference | F16 | `sale.sale.get` |
-| Printing | Send the label to the printer with the "Label" function | F25 | `printing.job.create` |
+| Printing | Send the label to the printer with the "Label" role | F25 | `printing.job.create` |
 | Platform | The business's currency (its country's; in ERPlora's own hub, that of its issuer's country), to write the CSV's prices and costs, read them when importing and put it on the label | F09, F11, F25 | `base.business.get` |
 | Platform | The title of the library image set on an item, so the assistant's card names it by its title and not by its reference | F30 | `base.catalog_image.get` |
 

@@ -65,7 +65,7 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.entries(now).some(([key, value]) => value && !(key === 'status' && value === DEFAULT_STATUS)) });
 }
 
-const { data: result, status, error, refresh } = useLiveList('pricing.rule.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('pricing.rule.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<RuleOut>[]>(() => [
@@ -187,7 +187,7 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('pricing.rules.entity.one'), many: $t('pricing.rules.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('pricing.rules.loadError') : undefined"
       :addable="canManage"
       :row-clickable="canManage"

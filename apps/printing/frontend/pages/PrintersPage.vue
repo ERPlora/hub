@@ -224,7 +224,7 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
           :page-size="100"
           :page-size-options="[]"
           :column-picker="false"
-          :loading="list.status.value === 'loading'"
+          :loading="list.pending.value"
           :error="tableError"
           :addable="canManage"
           :primary-action="search"

@@ -10,7 +10,7 @@ from live.errors import Conflict, NotFound
 from live.meta import module_configs
 from live.operations import AI, operation, registry as operation_registry
 
-from base import activation, api_actions, api_docs, entitlement
+from base import activation, api_actions, api_docs, entitlement, listing
 from base.models.api_keys import ApiKey, ApiSettings
 from base.permissions import ADMINISTER_HUB, VIEW_HOME
 from base.schemas.api_keys import (
@@ -72,7 +72,7 @@ def api_apps(ctx: OperationContext) -> list[dict[str, Any]]:
             for config in module_configs()
             if reachable.get(config.label)
         ]
-    return sorted(apps, key=lambda app: app["name"].casefold())
+    return listing.ordered(apps, key=lambda app: app["name"])
 
 
 def grantable(ctx: OperationContext) -> dict[str, list[str]]:

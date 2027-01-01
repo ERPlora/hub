@@ -32,7 +32,7 @@ describe('IntervalsEditor', () => {
     // An open line needs both times (a half-filled one is not sent): no «Clear», a line goes with «Remove interval».
     expect(s.wrapper.findAllComponents(TimeField).map((field) => field.props('required'))).toEqual([true, true, true, true]);
     expect(s.find('day-hint').text()).toBe(
-      'Split shifts: one line per interval (10:00–14:00 and 17:00–20:00). A closing time earlier than the opening one runs past midnight (22:00–02:00).',
+      'Split shifts: one line per interval (10:00\u202fAM–2:00\u202fPM and 5:00\u202fPM–8:00\u202fPM). A closing time earlier than the opening one runs past midnight (10:00\u202fPM–2:00\u202fAM).',
     );
   });
 

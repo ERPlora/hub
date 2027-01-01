@@ -49,7 +49,7 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList('task.project.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('task.project.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<ProjectOut>[]>(() => [
@@ -125,7 +125,7 @@ const swatch = (row: unknown) => (row as ProjectOut).color;
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('task.projects.entity.one'), many: $t('task.projects.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('task.projects.loadError') : undefined"
       :addable="canManage"
       row-clickable

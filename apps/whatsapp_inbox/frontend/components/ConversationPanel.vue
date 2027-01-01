@@ -29,6 +29,7 @@ import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useReadWhileOpen } from '../../../../base/frontend/lib/read-while-open';
 import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useT } from '../../../../base/frontend/lib/translate';
+import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
 import type { UnsentWriting } from '../lib/writing';
 import type { ChannelOut } from '../operations/channel';
 import type { NoteOut } from '../operations/notes';
@@ -71,7 +72,7 @@ watch(
   () => (pages.value = 1),
 );
 const windows = computed(() => Array.from({ length: pages.value }, (_, i) => ({ limit: PAGE, offset: i * PAGE })));
-const { data: messages, status: messagesStatus, error: messagesError } = useLiveList(
+const { data: messages, pending: messagesPending, error: messagesError } = useLiveList(
   'whatsapp_inbox.message.list',
   () => ({ id: props.conversationId }),
   () => windows.value,
@@ -126,6 +127,9 @@ async function searchTeam(query: string): Promise<ComboOption[]> {
   return page.rows.map((person) => ({ id: String(person.id), label: person.name }));
 }
 
+
+// The card picked in Customers' search takes the search out of the panel: it stays until Ionic has closed its window.
+const { open: choosingCard, mounted: cardSearchShown, dismissed: cardSearchDismissed } = useWindowMount();
 
 function linkCard(card: CustomerSnapshot | null): void {
   if (card) void act(() => link.run({ id: props.conversationId, customer_id: card.customer_id }));
@@ -204,7 +208,7 @@ async function removeNote(note: NoteOut): Promise<void> {
     <template v-if="conversation">
       <div class="wa-detail__row">
         <span class="wa-detail__label">{{ $t('whatsapp_inbox.conversation.customer') }}</span>
-        <template v-if="conversation.customer_id">
+        <template v-if="conversation.customer_id && !cardSearchShown">
           <strong data-testid="whatsapp-inbox-detail-customer">{{ conversation.customer_name }}</strong>
           <RouterLink
             class="wa-detail__link"
@@ -229,9 +233,11 @@ async function removeNote(note: NoteOut): Promise<void> {
             data-testid="whatsapp-inbox-detail-no-customer"
           >{{ $t('whatsapp_inbox.conversation.noCustomer') }}</span>
           <CustomerSearch
+            v-model:open="choosingCard"
             :model-value="null"
             :assign-label="t('whatsapp_inbox.conversation.linkCard')"
             @update:model-value="linkCard"
+            @did-dismiss="cardSearchDismissed"
           />
           <ion-button
             size="small"
@@ -285,7 +291,7 @@ async function removeNote(note: NoteOut): Promise<void> {
         ref="thread"
         :messages="messages?.rows ?? []"
         :notes="notes?.rows ?? []"
-        :loading="messagesStatus === 'loading'"
+        :loading="messagesPending"
         :error="messagesError && !detailError ? messagesError.message : undefined"
         :has-more="hasMore"
         :reconnect-needed="props.channel?.status === 'reconnect_needed'"

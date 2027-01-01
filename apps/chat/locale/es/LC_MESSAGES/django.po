@@ -478,6 +478,14 @@ msgstr[2] ""
 msgid "This chat is not available."
 msgstr "Este chat no está disponible."
 
+#: services/attempts.py:16
+msgid ""
+"Another message was already sent with this message's key. Send this one with "
+"a key of its own."
+msgstr ""
+"Con la clave de este mensaje ya se envió otro distinto. Envía este con una "
+"clave propia."
+
 #: services/sending.py:60
 msgid "Enter your email."
 msgstr "Escribe tu correo."

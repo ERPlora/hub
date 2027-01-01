@@ -17,7 +17,7 @@ import zipfile
 import pytest
 from live.errors import InvalidPayload, NotFound, PermissionDenied
 
-from base import blueprint
+from base import blueprint, listing
 from base.models.activation import AppActivation
 from base.models import Hub, Membership
 from base.models.blueprints import ImportBatch
@@ -373,7 +373,15 @@ def test_every_app_on_is_listed_with_what_of_it_travels_and_how_many_rows(owner)
     ]
     assert apps["printing"].datasets == []  # on, registered by an export, with nothing of its own that travels
     assert "base" not in apps
-    assert list(apps) == sorted(apps, key=lambda app: apps[app].label)
+
+
+def test_the_apps_go_in_the_alphabetical_order_of_who_reads_them_an_accent_keeps_its_letters_place(owner):
+    call(owner, "base.blueprint.import", template="restaurant.es")
+
+    labels = [app.label for app in call(owner, "base.dataset.list").apps]
+
+    assert labels.index("Mesas") < labels.index("Página web") < labels.index("Personal") < labels.index("Propinas")
+    assert labels == listing.ordered(labels)
 
 
 def test_an_app_says_whether_it_keeps_data_of_its_own_that_does_not_travel(owner):

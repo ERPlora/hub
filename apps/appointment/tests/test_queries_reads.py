@@ -58,15 +58,15 @@ def test_an_employee_cannot_read_a_colleagues_appointment(salon, make_user):
 
 # A flow's template prints a value as it comes, with no clock nor formatter: an
 # automation confirming a booking says «el martes a las 10:30» because the appointment gives its day and its
-# hour ready to read, in the language of whoever asks, on the business's clock (24 hours, as the old
-# product's messages; the year kept: a booking can be months away).
+# hour ready to read, in the language of whoever asks, on the business's clock (as the screens write it: 12 hours in
+# English, 24 in Spanish; the year kept: a booking can be months away).
 def test_an_appointment_gives_its_day_and_hour_ready_to_read_in_the_callers_language(salon):
     tuesday = dt.date(2030, 3, 5)
     late = make_appointment(salon.lucia, salon.ana, [salon.cut], at(tuesday, "00:30"))
     spanish = run("appointment.appointment.get", {"id": str(late.id)}, language="es")
-    assert (spanish.start_date_label, spanish.start_time_label) == ("martes, 5 de marzo de 2030", "00:30")
+    assert (spanish.start_date_label, spanish.start_time_label) == ("martes, 5 de marzo de 2030", "0:30")
     english = run("appointment.appointment.get", {"id": str(late.id)}, language="en")
-    assert (english.start_date_label, english.start_time_label) == ("Tuesday, March 5, 2030", "00:30")
+    assert (english.start_date_label, english.start_time_label) == ("Tuesday, March 5, 2030", "12:30\u202fAM")
     booked = run(
         "appointment.appointment.create",
         {
@@ -91,7 +91,7 @@ def test_the_words_of_an_appointment_leave_out_what_it_no_longer_has(salon):
     # Her data erased (the name goes) and its professional gone: no empty piece between the separators.
     late = make_appointment(salon.lucia, salon.ana, [salon.cut], at(dt.date(2030, 3, 5), "10:30"))
     Appointment.objects.filter(pk=late.id).update(customer_name="", staff_name="", staff=None)
-    assert run("appointment.appointment.get", {"id": str(late.id)}).label == "Tuesday, March 5, 2030 · 10:30"
+    assert run("appointment.appointment.get", {"id": str(late.id)}).label == "Tuesday, March 5, 2030 · 10:30\u202fAM"
 
 
 def test_a_listed_appointment_names_its_status_in_the_language_of_the_request(salon):

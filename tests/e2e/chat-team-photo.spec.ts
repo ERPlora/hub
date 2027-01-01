@@ -2,8 +2,9 @@
 // A photo a customer sent, pressed by the team in its conversation inside the installed app (its bridge simulated,
 // system-back-helpers.ts), in a hidden Chrome: it opens whole in a viewer over the conversation, the page's address
 // does not change and no tab opens; Android's Back closes the viewer alone, and again the conversation, back to the
-// list. In a browser it opens the same way and the viewer's button saves it under its name. Captured at the three
-// sizes, in Spanish.
+// list. In a browser it opens the same way and the viewer's button saves it under its name. A PDF the customer sent opens
+// in the same viewer, under its name and saved under it, and in no tab (a tab could only name it with a code). Captured
+// at the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
 import {
@@ -19,6 +20,7 @@ import {
   startChat,
   teamAt,
 } from './chat-helpers';
+import { onePagePdf } from './pdf-file';
 import { A } from './stack';
 import { insideTheApp, pressBack } from './system-back-helpers';
 
@@ -84,4 +86,28 @@ test('CHAT-F03: in a browser the photo opens the same way, and the viewer saves 
   await viewer(page).getByTestId('file-preview-close').click();
   await expect(viewer(page)).toBeHidden();
   await expect(conversationWindow(page).getByTestId('support-chat-image')).toBeVisible();
+});
+
+test('CHAT-F03: a PDF the customer sent opens in the same viewer under its name, which saves it under that name', async ({ browser }) => {
+  const { page: customer } = run.customer;
+  const pdf = { name: 'justificante-cita.pdf', mimeType: 'application/pdf', buffer: onePagePdf('Justificante de la cita') };
+  await chatPage(customer).getByTestId('support-chat-attach-input').setInputFiles(pdf);
+  await sendButton(customer).click();
+  await expect(chatPage(customer).getByTestId('support-chat-file').filter({ hasText: pdf.name })).toBeVisible({ timeout: 30_000 });
+
+  const { context, page } = await teamAt(browser, '/chat/conversations');
+  const { id } = (await conversationOf(context, email))!;
+  await conversationRow(page, id).click();
+  await conversationWindow(page).getByTestId('support-chat-file').filter({ hasText: pdf.name }).click();
+  const drawn = viewer(page).getByTestId('file-preview-pdf').locator('canvas');
+  await expect(viewer(page).getByTestId('file-preview-title')).toHaveText(pdf.name);
+  await expect(drawn).toHaveCount(1);
+  expect(context.pages(), 'no tab of its own').toHaveLength(1);
+  await atEachSize(page, 'team-pdf', () => expect(drawn).toBeVisible());
+  const saved = page.waitForEvent('download');
+  await viewer(page).getByTestId('file-preview-download').click();
+  expect((await saved).suggestedFilename()).toBe(pdf.name);
+  await viewer(page).getByTestId('file-preview-close').click();
+  await expect(viewer(page)).toBeHidden();
+  await expect(conversationWindow(page).getByTestId('support-chat-file').filter({ hasText: pdf.name })).toBeVisible();
 });

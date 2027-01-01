@@ -32,7 +32,7 @@ const locale = useLocale();
 const zone = useBusinessZone();
 const { confirm } = useConfirm();
 
-const { data: config, status, error } = useLive('verifactu.config.get', () => ({}));
+const { data: config, status, pending, error } = useLive('verifactu.config.get', () => ({}));
 const { data: last } = useLive('verifactu.diagnostic.last', () => ({}));
 const goLive = useCommand('verifactu.config.go_live');
 const back = useCommand('verifactu.config.back_to_testing');
@@ -162,7 +162,7 @@ const gatewayState = computed(() => {
       :error="error"
     />
     <ion-spinner
-      v-if="!config && status === 'loading'"
+      v-if="!config && pending"
       class="ion-padding verifactu-settings__loading"
     />
     <InlineFeedback
@@ -379,6 +379,10 @@ const gatewayState = computed(() => {
   padding: 1rem;
   border: 1px solid var(--ion-color-light-shade, #e4e1d8);
   border-radius: 12px;
+}
+.verifactu-settings__sending > * + *,
+.verifactu-settings__test > * + * {
+  margin-top: 0.75rem;
 }
 .verifactu-settings__card h3 {
   margin: 0 0 0.5rem;

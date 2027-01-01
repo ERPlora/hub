@@ -3,12 +3,13 @@
 // they follow them to any device, and are applied at once; the interface size is this device's, for whoever uses it.
 // The profile comes live (`base.profile.get`): a change saved elsewhere repaints what the person has not touched. A
 // profile that cannot be read offers nothing to save, only «Retry».
-import { ChoiceButton, ChoiceGroup, ImageUpload, type ImageUploadValue, InlineFeedback, SettingsFormFooter, UserAvatar, useSettingsForm } from '@erplora/ui/components';
+import { ChoiceButton, ChoiceGroup, formatPercent, ImageUpload, type ImageUploadValue, InlineFeedback, SettingsFormFooter, UserAvatar, useSettingsForm } from '@erplora/ui/components';
 import { ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, setThemeScale, THEME_PALETTES, THEME_SCALES, type ThemePalette, themeScale, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonRange, IonSelect, IonSelectOption, IonSpinner, type RangeCustomEvent } from '@ionic/vue';
 import { computed, getCurrentInstance, ref, shallowRef, watch } from 'vue';
 
+import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { sessionChanged } from '../lib/access';
 import { paintAppearance } from '../lib/appearance';
 import { useBaseI18n } from '../lib/i18n';
@@ -19,7 +20,7 @@ import type { Preferences, Profile, ProfileLanguage, ProfileThemeMode } from '..
 
 type DataForm = { first_name: string; last_name: string; contact_email: string };
 
-const { t } = useBaseI18n();
+const { t, locale } = useBaseI18n();
 const i18n = getCurrentInstance()?.appContext.config.globalProperties as unknown as { $i18n: { locale: string } };
 const { data: profile, status, error: loadError, refresh } = useLive('base.profile.get', {});
 const update = useCommand('base.profile.update');
@@ -135,6 +136,8 @@ async function applyPrefs(change: Partial<Preferences>): Promise<boolean> {
 
 const savePrefs = (change: Partial<Preferences>): Promise<void> => backIfRefused(applyPrefs(change));
 
+const scaleText = computed(() => formatPercent(themeScale.value, locale.value));
+
 function chooseScale(event: RangeCustomEvent): void {
   keepTapOn(event.target);
   prefsCommand.error.value = null;
@@ -193,6 +196,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
     back-href="/"
     content-layout="detail"
   >
+    <ReconnectingNotice :status="status" />
     <p
       v-if="!profile && status !== 'error'"
       class="profile__loading"
@@ -422,7 +426,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
             class="profile__note"
             data-testid="profile-scale-value"
           >
-            {{ themeScale }}%
+            {{ scaleText }}
           </p>
           <ion-button
             fill="clear"

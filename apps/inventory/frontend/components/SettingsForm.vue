@@ -29,7 +29,7 @@ const { t } = useT();
 const session = useSession();
 const locked = computed(() => !session.can('inventory.manage_settings'));
 
-const { data: config, status, error, refresh } = useLive('inventory.config.get', {});
+const { data: config, status, pending, error, refresh } = useLive('inventory.config.get', {});
 const settings = useSettingsForm(config, useCommand('inventory.config.update'), {
   toForm,
   numbers: ['low_stock_threshold'],
@@ -48,7 +48,7 @@ function toForm(now: ConfigOut): Fields {
 <template>
   <div class="inventory-settings">
     <p
-      v-if="!form && status === 'loading'"
+      v-if="!form && pending"
       class="inventory-settings__state"
       data-testid="inventory-settings-loading"
     >

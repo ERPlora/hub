@@ -37,7 +37,7 @@ const table = useServerTable({
 });
 watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
 
-const { data: result, status, error, refresh } = useLiveList('tax.alias.list', () => table.query.value as AliasListIn, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('tax.alias.list', () => table.query.value as AliasListIn, () => table.windows.value);
 
 /** The Category filter searches the server: all the business's categories, not a first page. */
 const byCategory = useCategoryFilter(client, () => filters.value.tax_category_key);
@@ -107,7 +107,7 @@ const columns = computed<DataTableColumn<AliasOut>[]>(() => [
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('tax.aliases.entity.one'), many: $t('tax.aliases.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :addable="canManage"
       :search-placeholder="$t('tax.aliases.search')"

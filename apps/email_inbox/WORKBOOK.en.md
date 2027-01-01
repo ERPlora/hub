@@ -595,20 +595,21 @@ and, once closed, "You have no access to any email account." is left.
 Involved: Customers (the record's name), BASE-F119
 
 ### EMAIL_INBOX-F10 Open an attachment
-<!-- from WORKBOOK.md sha256:4433a97c607d -->
+<!-- from WORKBOOK.md sha256:26e02ee749e8 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
 1. Under each email come its attachments, with their name and size.
-2. Tap one: the Hub asks the mailbox for it at that moment and opens it in a new tab (in the installed app, in the
-   device's browser) or downloads it if the browser cannot show it.
+2. Tap one: the Hub asks the mailbox for it at that moment. A PDF, a text or a photo opens over the conversation, in the
+   viewer of Files, with its name on top and **Download**, which saves it under that name; any other attachment is
+   downloaded under its name (in the installed app, to the device's downloads).
 In: the chosen email and attachment.
 Out: nothing changes, neither in the Hub nor in the mailbox.
 If it fails: if the email is no longer in the mailbox, "This email is no longer in the mailbox."; if the server does
 not answer, "The attachment could not be brought from the mailbox. Try again in a few minutes.".
-Involved: no other app
+Involved: BASE-F74
 
 ### EMAIL_INBOX-F11 Search, filter and sort the conversations
 <!-- from WORKBOOK.md sha256:2d3dba1ad7cc -->

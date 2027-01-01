@@ -124,7 +124,7 @@ its arrow.
 When a message arrives, its conversation goes up to the top on its own, with the unread mark, on every open screen.
 
 #### Conversation (window)
-<!-- from WORKBOOK.md sha256:9dcfd51ae5e3 -->
+<!-- from WORKBOOK.md sha256:7262c9854700 -->
 It opens over the list, which stays underneath; the screen's address carries the open conversation. At the top, the
 customer (the name of their record, with the link to it, or their email) and their email, the status buttons **Open /
 Closed** and the "⋮" menu, with **Block** or, if they are blocked, **Unblock**. If the customer has unsubscribed from the
@@ -132,7 +132,7 @@ emails, under their email: "Gets no emails from this conversation"; if you block
 Below, the thread: the
 customer's messages on the left and the team's on the right, with the name of whoever answered on the first of each run,
 the time on each one and a separator per day ("Today", "Yesterday" or the date). Photos are seen in place and, when one
-is tapped, it opens whole in a viewer over the conversation; other files are a link with their name and size. **See earlier ones** if there are more. At the bottom, "Write a message…" with
+is tapped, it opens whole in a viewer over the conversation; other files are a link with their name and size, and a PDF or a text opens in the same viewer. **See earlier ones** if there are more. At the bottom, "Write a message…" with
 **Attach** and **Send**, only with their icon; up to 5 files and 20 MB per message. Above the box, how many messages the
 team can still send until the customer answers; with none left, **Send** cannot be pressed. It is the same conversation
 window the customer sees, from the team's side.
@@ -345,7 +345,7 @@ If it fails: the reason with **Retry**.
 Involved: BASE-F119
 
 ### CHAT-F03 Open a conversation, which is then read for the whole team
-<!-- from WORKBOOK.md sha256:754fd9bd37e8 -->
+<!-- from WORKBOOK.md sha256:31b240adcea3 -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
@@ -356,10 +356,10 @@ Steps:
    thread, from the oldest message to the newest.
 2. The customer's messages go on the left and the team's on the right, with the name of whoever answered and the time
    of each one, split by days ("Today", "Yesterday" or the date), on the business's clock as in the list; photos are
-   seen in place and other files are a link with their name and size, which opens or downloads when tapped. **See
-   earlier ones** brings the older ones. When a photo is tapped, it opens whole in the viewer of Files, over the
-   conversation, with **Download** and **Close**; in the installed app, the device's Back button closes the photo and
-   leaves the conversation.
+   seen in place and other files are a link with their name and size. **See earlier ones** brings the older ones. When
+   a photo, a PDF or a text is tapped, it opens in the viewer of Files, over the conversation, with its name on top,
+   **Download**, which saves it under that name, and **Close**; any other file is downloaded under its name. In the
+   installed app, the device's Back button closes the viewer and leaves the conversation.
 3. On opening it, the unread mark goes away for the whole team, the bell goes down on every screen and the email to the
    team no longer goes out for that conversation.
 4. **Close** the window to go back to the list.
@@ -421,7 +421,7 @@ published.
 Involved: CHAT-F20, WEBSITE-F10
 
 ### CHAT-F06 Start chatting with the email, without confirming it
-<!-- from WORKBOOK.md sha256:f0d6198c6523 -->
+<!-- from WORKBOOK.md sha256:58d2201fe476 -->
 Status: done
 Vertical: common
 Actor: customer (without an account)
@@ -447,10 +447,10 @@ app's notice (CHAT-F14). With an email that already had a conversation, the mess
 browser that started it no longer opens it.
 If it fails: an empty email says "Enter your email." and one that is not an address, "Enter a valid email address.",
 under its field, with what was written kept. If the message does not go out, above the box "The message could not be
-sent. What you wrote is still here: try again.", with the text and the files kept; repeating does not duplicate it. If
-the invisible reCAPTCHA check does not see a person, above the box "We could not check that you are a person. Try
-again.", with what was written kept; if Google does not answer, the message goes out anyway. Too many messages in a row
-or the chat closed say so above the box.
+sent. What you wrote is still here: try again.", with the text and the files kept; repeating does not duplicate it, and
+if you change the text or the files first, it goes out as a new message. If the invisible reCAPTCHA check does not
+see a person, above the box "We could not check that you are a person. Try again.", with what was written kept; if
+Google does not answer, the message goes out anyway. Too many messages in a row or the chat closed say so above the box.
 Involved: CHAT-F11, CHAT-F12, CHAT-F13, CHAT-F14, CHAT-F16
 
 ### CHAT-F07 Write and send photos or files
@@ -475,7 +475,7 @@ kept. If the message does not go out, as when starting to chat.
 Involved: CHAT-F06, CHAT-F09, CHAT-F14, CHAT-F19
 
 ### CHAT-F08 Answer from the Hub
-<!-- from WORKBOOK.md sha256:c837c2bfdbca -->
+<!-- from WORKBOOK.md sha256:7e12277c6b85 -->
 Status: done
 Vertical: common
 Actor: owner, administrator, manager, employee
@@ -500,7 +500,8 @@ In: the answer's text and files.
 Out: the answer in the conversation, signed with the name of whoever answers, and its files in the business's file
 space; notice `chat.message.sent`. The email to the customer (CHAT-F10).
 If it fails: if it does not go out, the reason above the box, with what was written and its files kept; repeating does
-not duplicate it, not even after closing the window and opening it again. Without space in the plan for its files, "There is no space left for that file: your plan includes
+not duplicate it, not even after closing the window and opening it again, and if you change the text or the files first,
+it goes out as a new answer. Without space in the plan for its files, "There is no space left for that file: your plan includes
 …". With 3 messages in a row from the team without the customer having answered, it does not go out until the customer
 writes again, and the assistant tells you so without showing the card.
 Involved: CHAT-F10, CHAT-F19, CHAT-F24
@@ -897,17 +898,17 @@ names. The assistant hears the same as whoever asks sees on screen, and its card
 | `chat.public.attachment` | A file of a key's conversation | F07, F08 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:c67a583faa31 -->
+<!-- from WORKBOOK.md sha256:716793a1d091 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
 | `chat.settings.update` | Opens or closes the chat to customers and decides whether the website shows the button | F01, F05, F13 |
-| `chat.message.send` | Stores an answer of the team with its text and its files, signed with the name of whoever answers, and once stored sends its email to the customer if they want it; refuses the fourth in a row without the customer having answered; asks for one key per message, and repeating does not duplicate it | F08, F10, F19, F21 |
+| `chat.message.send` | Stores an answer of the team with its text and its files, signed with the name of whoever answers, and once stored sends its email to the customer if they want it; refuses the fourth in a row without the customer having answered; asks for one key per message, and repeating does not duplicate it; refuses the same key with another text or other files | F08, F10, F19, F21 |
 | `chat.conversation.read` | Marks the conversation as read for the whole team and keeps the waiting email to the team from going out | F03, F21 |
 | `chat.conversation.set_status` | Open or closed | F09, F21 |
 | `chat.conversation.block` | Blocks the conversation's email, with who and when: neither its conversations nor anyone who gives it writes again; repeating changes nothing | F22 |
 | `chat.conversation.unblock` | Unblocks the conversation's email; repeating changes nothing | F22 |
-| `chat.public.send` | Stores a customer's message with its files; the first one of an email starts its conversation, links it to that email's record and gives the key the page keeps; one without a key with an email that already has a conversation goes in it without giving anything of it and sends that email its link, at most one an hour; a new one reopens the closed conversation and gives the team 3 messages again; asks for one key per message, and repeating does not duplicate it; refuses the one of a blocked conversation and the one that gives a blocked email | F06, F07, F11, F12, F16, F19, F20, F22 |
+| `chat.public.send` | Stores a customer's message with its files; the first one of an email starts its conversation, links it to that email's record and gives the key the page keeps; one without a key with an email that already has a conversation goes in it without giving anything of it and sends that email its link, at most one an hour; a new one reopens the closed conversation and gives the team 3 messages again; asks for one key per message, and repeating does not duplicate it; refuses the same key with another text or other files; refuses the one of a blocked conversation and the one that gives a blocked email | F06, F07, F11, F12, F16, F19, F20, F22 |
 | `chat.public.confirm` | With the key of an email's link, confirms that email: the provisional key of the browser that started the conversation no longer opens it and the emails of the answers carry their text; repeating it changes nothing; with the provisional key it changes nothing | F10, F11 |
 | `chat.public.set_emails` | With the key of the emails' link, never with the provisional key, stores whether the customer wants its answers' emails or not, also with the chat closed | F13, F18 |
 

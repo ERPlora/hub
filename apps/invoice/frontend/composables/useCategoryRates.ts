@@ -17,7 +17,7 @@ export function useCategoryRates(read: SheetReads['categoryRates'], lines: Ref<D
   const live = useLive(read, () => ({ categories: categories.value, ...(date() ? { date: date() as string } : {}) }));
   const rates = computed<CategoryRates>(() => (categories.value.length ? ratesBy(live.data.value) : new Map()));
   /** The rates of what is on the sheet are on their way: its total is not known yet. */
-  const pending = computed(() => categories.value.length > 0 && live.status.value === 'loading');
+  const pending = computed(() => categories.value.length > 0 && live.pending.value);
 
   watch([rates, lines], () => (lines.value = atCategoryRates(lines.value, rates.value, locale.value)));
 

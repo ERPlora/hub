@@ -1426,6 +1426,9 @@ El componente `CustomerSearch` de Clientes (Venta lo importa por su ruta, de los
   `customer_id`, `customer_name`, `customer_tax_id`, `customer_address` («calle, CP ciudad, país», en el
   idioma de la página) y `customer_country` (código ISO de dos letras, o vacío). `null` = sin cliente.
 - `v-model:open` (opcional): abre y cierra el buscador; Venta lo pone a `true` cuando exige cliente y no hay.
+- `@did-dismiss` (opcional): Ionic ya ha cerrado la ventana del buscador. Una pantalla que quita el buscador con lo
+  que se eligió (la Bandeja de WhatsApp, cuando la conversación ya tiene ficha) lo deja en la página hasta entonces
+  (`useWindowMount`): quitado mientras Ionic aún cierra la ventana, la página lanza un error.
 - El botón dice «Asignar cliente» o el nombre del cliente. El buscador (un `ion-modal`) busca por nombre,
   teléfono o email entre las 20 primeras fichas, en vivo, y distingue «buscando», «sin resultados»,
   «caído» (con «Reintentar») y «sin permiso». Al elegir lee la ficha entera (`customer.customer.detail`);

@@ -8,6 +8,7 @@ import json
 
 import pytest
 from live import assistant as shared
+from live.errors import OperationError
 from live.operations import get
 
 from apps.invoice.models import Invoice, InvoiceSeries
@@ -176,15 +177,16 @@ def test_another_invoice_issued_after_the_card_takes_its_number_and_the_yes_show
     assert Invoice.objects.exclude(pk=first.id).get().number == shown_now
 
 
-@pytest.mark.parametrize(
-    ("arguments", "code"),
-    [
-        ({"lines": HOUR, "series_code": "TICKET", "withholding_rate": 15}, "invoice.withholding_on_ticket"),
-        ({"lines": HOUR, "issue_date": "2999-01-01", **RECIPIENT}, "invoice.issue_date_in_future"),
-        ({"lines": HOUR, "series_code": "RECT", **RECIPIENT}, "invoice.series_not_issuable"),
-        ({"lines": OVER_THE_TICKET_LIMIT, "series_code": "TICKET"}, "invoice.ticket_over_limit"),
-    ],
-)
+#: What issuing refuses, and the card refuses before it: nothing is confirmed blind.
+REFUSED = [
+    ({"lines": HOUR, "series_code": "TICKET", "withholding_rate": 15}, "invoice.withholding_on_ticket"),
+    ({"lines": HOUR, "issue_date": "2999-01-01", **RECIPIENT}, "invoice.issue_date_in_future"),
+    ({"lines": HOUR, "series_code": "RECT", **RECIPIENT}, "invoice.series_not_issuable"),
+    ({"lines": OVER_THE_TICKET_LIMIT, "series_code": "TICKET"}, "invoice.ticket_over_limit"),
+]
+
+
+@pytest.mark.parametrize(("arguments", "code"), REFUSED)
 def test_what_issuing_would_refuse_shows_no_card_and_the_model_hears_why(issuer, arguments, code):
     plan = turn(call(arguments))
 
@@ -202,3 +204,31 @@ def test_a_date_before_the_last_invoice_of_its_series_shows_no_card(issuer, at):
     assert (plan["confirm"], plan["pending"]) == (None, [])
     assert json.loads(plan["append"][0]["content"])["error"]["code"] == "invoice.issue_date_before_last"
     assert Invoice.objects.count() == 1
+
+
+# ── As the assistant of the browser reads it, before its card ────────────────────────────────────────────────────────
+
+
+def browser_preview(arguments: dict) -> list[dict]:
+    """«What will happen» on the card of the assistant that works from the browser, which asks the Hub for it."""
+    op = get("base.operation.preview")
+    data = op.input(operation=CREATE, input=json.dumps(arguments))
+    return op(ctx_for(language="es"), data).model_dump(mode="json")["preview"]
+
+
+def test_the_browser_s_card_says_the_invoice_the_server_s_card_says(issuer, today):
+    previewed = browser_preview({"lines": BIRTHDAY, **RECIPIENT})
+
+    assert previewed == preview_of({"lines": BIRTHDAY, **RECIPIENT})
+    assert shown(previewed)[0] == ("next_number", "text", f"FACT-{today.year}-000001")
+    assert not InvoiceSeries.objects.exists()
+    assert not Invoice.objects.exists()
+
+
+@pytest.mark.parametrize(("arguments", "code"), REFUSED)
+def test_what_issuing_would_refuse_draws_no_card_in_the_browser_either(issuer, arguments, code):
+    with pytest.raises(OperationError) as refused:
+        browser_preview(arguments)
+
+    assert (refused.value.status, refused.value.code) == (409, code)
+    assert not Invoice.objects.exists()

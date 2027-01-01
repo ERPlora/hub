@@ -30,7 +30,7 @@ def test_the_agenda_the_card_the_question_and_the_whatsapp_say_the_same_hour(sal
     card = assistant.cards.card(get("appointment.appointment.create"), {"start": SENT}, "es", ctx=None)
     words = words_for([], "es", A)("input.start", SENT)
     said = {field["name"]: field["value"] for field in card["fields"]}["start"]
-    assert (agenda.start_time_label, agenda.start.isoformat()[:16]) == ("09:00", "2026-11-02T09:00")
+    assert (agenda.start_time_label, agenda.start.isoformat()[:16]) == ("9:00", "2026-11-02T09:00")
     assert said == words == "2 nov 2026, 9:00"
 
 
