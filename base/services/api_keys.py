@@ -73,7 +73,11 @@ def _new_token_for(key: ApiKey) -> str:
     },
 )
 def api_key_create(ctx: OperationContext, data: ApiKeyCreateIn) -> dict:
-    """«New API key»: its token once; the hub keeps its digest and its first characters."""
+    """Makes an API key for another system, with a name, its requests a minute and what it may do on each app or on
+    every app. The answer carries its whole token, the only time it is shown.
+
+    A key never gets more than the person who makes it may do. The Hub keeps only the token's digest and its first
+    characters."""
     name = " ".join(data.name.split())
     if not name:
         message = gettext("Give the key a name.")
@@ -114,7 +118,9 @@ def _live_key(key_id: UUID) -> ApiKey:
     },
 )
 def api_key_rotate(ctx: OperationContext, data: ApiKeyIdIn) -> dict:
-    """«Rotate»: a new token, shown once; the old one stops at once (its digest is gone)."""
+    """Gives an API key a new token, shown once in the answer; the old token stops working at once.
+
+    A revoked key cannot be rotated. To stop a key for good, base.api_key.revoke."""
     key = _live_key(data.id)
     token = _new_token_for(key)
     key.rotated_at = timezone.now()
@@ -150,7 +156,8 @@ def api_key_rotate(ctx: OperationContext, data: ApiKeyIdIn) -> dict:
     ),
 )
 def api_key_revoke(ctx: OperationContext, data: ApiKeyIdIn) -> dict:
-    """«Revoke»: at once and for good; the key is kept, for the record."""
+    """Revokes an API key at once and for good: any system using it loses access. The key stays listed as revoked, for
+    the record."""
     key = _live_key(data.id)
     key.revoked_at, key.revoked_by = timezone.now(), _actor_label(ctx)
     key.save(update_fields=["revoked_at", "revoked_by"])
@@ -242,7 +249,7 @@ def _held_by_its_maker(key: ApiKey, hub) -> frozenset[str] | None:
     ),
 )
 def api_doc_settings_update(ctx: OperationContext, data: ApiDocSettingsUpdateIn) -> dict:
-    """«Show the API documentation»: saved at once."""
+    """Shows or hides the documentation of this business's API for whoever connects another system; saved at once."""
     row = ApiSettings.objects.select_for_update().first()
     if row is None:
         try:

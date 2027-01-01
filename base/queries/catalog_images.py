@@ -89,9 +89,12 @@ def business_language(ctx: OperationContext) -> str:
     ),
 )
 def catalog_image_search(ctx: OperationContext, data: CatalogImageSearchIn) -> dict:
-    """The library is everyone's: who may see the hub's Home may look an image up (the screens that set one need their
-    own app's permission). Any language matches; titled in the person's (INVENTORY-F30: in English when it is not
-    Spanish)."""
+    """Finds images in ERPlora's shared library for a product, a service or a set menu by what it is called, in Spanish
+    or English. The best match first, a page at a time.
+
+    Each image comes with its title in the person's language (English when it is not Spanish) and the reference that
+    sets it as the image of a product, a service or a set menu. Anyone who may see the Home may search; setting an image
+    needs the app's own permission."""
     found = titled_search(ctx, data.query, folder=data.folder)
     return {
         "rows": found[data.offset : data.offset + data.limit],
@@ -120,8 +123,8 @@ def catalog_image_search(ctx: OperationContext, data: CatalogImageSearchIn) -> d
     ),
 )
 def catalog_image_get(ctx: OperationContext, data: CatalogImageRefIn) -> dict:
-    """What the assistant's card says of an image a write sets (``refers``): its title in the person's language (the
-    card's), never the raw reference."""
+    """Which image of the shared library a reference (catalog:<folder>/<name>) names: its title in the person's language
+    and where it is served."""
     from base.images import IMAGE_UNKNOWN
 
     parsed = image_catalog.parse_reference(data.reference)

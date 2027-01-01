@@ -131,9 +131,10 @@ def hub_user_of(ctx: OperationContext) -> HubUser | None:
 # Not an assistant tool: what the cards of the writes that link a person read to name them (``REFERS``).
 @operation("base.hub_user.get", kind="query", permission=VIEW_HOME, input=HubUserGetIn, output=HubUserOut, ai=INTERNAL)
 def hub_user_get(ctx: OperationContext, data: HubUserGetIn) -> dict[str, Any]:
-    """A person of this business by their id in its database (``base.HubUser``), with access to it (a ``Membership``
-    on the scope's host, control's): how a staff record's user or a conversation's assignee is named on the
-    assistant's card. Anyone else, here or in another business, is ``NotFound``."""
+    """A person of this business by their id in its database: their name, as a record that names them shows it.
+
+    For naming the user of a staff record or whoever a conversation is assigned to. Someone without access to this
+    business, here or elsewhere, is not found."""
     person = HubUser.objects.filter(pk=data.id).first()
     if person is None or not Membership.objects.filter(host=ctx.scope.key, user__username=person.username).exists():
         raise NotFound(gettext("That person is not in this business."), code="base.person_not_found")
@@ -214,7 +215,11 @@ def person_detail_out(ctx: OperationContext, person: dict[str, Any]) -> dict[str
     ),
 )
 def person_list(ctx: OperationContext, data: PersonListIn) -> dict:
-    """Employees › Personal: every person once, owner first, with the plan's places."""
+    """The business's people, each once and the owner first, with the plan's places used. Each with their role, how they
+    get in (account, PIN, badge) and whether they have entered yet.
+
+    Filtered by a text. Their email only for who may see the team's contact details. For one person, base.person.detail.
+    """
     shown = matching((person_out(ctx, person) for person in people_of(ctx.scope.key)), data.search, SEARCHED)
     return {"people": shown, "seats": seats_of(ctx.scope.key)}
 
@@ -237,7 +242,8 @@ def person_list(ctx: OperationContext, data: PersonListIn) -> dict:
     ),
 )
 def person_detail(ctx: OperationContext, data: PersonIn) -> dict:
-    """A person's page, for who runs the business."""
+    """One person of the business, as their page shows it: their role and how they get in, and since when. Also what the
+    person who asks may change of their way in and of their role."""
     return person_detail_out(ctx, person_of(ctx, data.person))
 
 

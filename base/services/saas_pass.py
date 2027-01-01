@@ -40,9 +40,10 @@ SAAS_PASS_SALT = "erplora.hub-pass.v1"
     database=False,
 )
 def saas_pass_create(ctx: OperationContext, data: SaasPassIn) -> dict:
-    """The address of erplora.com with a pass of this person to this business's plan or panel: a minute, one use. The
-    SaaS decides again whether the account is a member; ``business`` here only for who may see that button, ``plan``
-    never on ERPlora's own hub, which has none."""
+    """An address of erplora.com with a one-use pass of the person, valid for a minute, to this business's plan or its
+    panel.
+
+    erplora.com checks again that the account is a member. There is no plan on ERPlora's own business."""
     account = session_account(ctx)
     if account is None:
         raise PermissionDenied(

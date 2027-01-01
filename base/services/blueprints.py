@@ -76,11 +76,10 @@ def _import_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) 
     ),
 )
 def blueprint_inspect(ctx: OperationContext, data: BlueprintSourceIn) -> dict:
-    """What a template or an uploaded file brings and what of it would load here.
+    """What a template of the catalogue or an uploaded file brings and what of it would load in this business, app by
+    app; it writes nothing.
 
-    It writes nothing: a command only because its input is a file, which no query string carries (a query is served
-    by GET), like the rehearsal (``dry_run``) of the apps' imports.
-    """
+    A command only because a file does not fit in a query string. Load it with base.blueprint.import."""
     with translation.override(ctx.language):
         bundle, seed = blueprint.preview.open_source(data.template, data.file_base64)
         return blueprint.preview.summary(ctx, bundle, seed=seed)
@@ -125,13 +124,12 @@ def blueprint_inspect(ctx: OperationContext, data: BlueprintSourceIn) -> dict:
     },
 )
 def blueprint_import(ctx: OperationContext, data: BlueprintImportIn) -> dict:
-    """Load a template, a file or what a load left out and keep its report and the rows it created.
+    """Loads a template of the catalogue, an uploaded .blueprint.zip, or what an earlier load left out. It keeps its
+    report and the rows it created, so it can be undone.
 
-    First it turns on the apps the blueprint lists that are off (a hub is born with every app off),
-    each through ``base.app.enable`` and in this transaction; one refused (the plan's limit, no right to it) stays
-    off, loads nothing and its report says why. A backup turns on the apps it lists too. One whose tables its hub's
-    database is still making (``creating``) is waited for: a template's part of it loads when the worker turns it on
-    (``_load_what_waited``); a file is not kept, so its report says to upload it again."""
+    It first turns on the apps the blueprint lists that are off; one refused (the plan's limit, no right to it) stays
+    off, loads nothing and its report says why. An app still being set up is waited for: a template's part of it loads
+    once the app is on, while a file is not kept, so its report says to upload it again."""
     with translation.override(ctx.language):
         retried = None
         if data.retry_of is not None:
@@ -195,7 +193,8 @@ def blueprint_import(ctx: OperationContext, data: BlueprintImportIn) -> dict:
     ),
 )
 def import_undo(ctx: OperationContext, data: ImportUndoIn) -> dict:
-    """Remove exactly the rows one load created, once."""
+    """Undoes a load: removes exactly the rows it created, once, through each app's own delete. Rows already gone count
+    as removed; rows an app refuses to remove are reported with the reason."""
     with translation.override(ctx.language):
         load = ImportBatch.objects.select_for_update().filter(pk=data.id).first()
         if load is None:

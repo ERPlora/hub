@@ -67,7 +67,8 @@ def _person_answer(ctx: OperationContext, person_id: str) -> dict:
     },
 )
 def person_pin_remove(ctx: OperationContext, data: PersonIn) -> dict:
-    """«Remove the PIN»: the PIN goes at once, the badge and the account stay."""
+    """Removes a person's PIN at once: they can no longer enter at the shared tills with it; their account and badge
+    stay."""
     person = _changeable_person(ctx, data.person, badge=False)["id"]
     credential = Credential.objects.select_for_update().filter(username=person).exclude(pin_hash="").first()
     if credential is None:
@@ -91,8 +92,9 @@ def person_pin_remove(ctx: OperationContext, data: PersonIn) -> dict:
     },
 )
 def person_badge_set(ctx: OperationContext, data: BadgeSetIn) -> dict:
-    """«Badge»: the card, kept as its digest; never one's own, never one somebody else carries. Every try
-    counts against who gives it (``people.BADGE_CHANGE_LIMIT``): «already taken» tells something."""
+    """Gives a person of the business a badge for the shared tills: the card's number, kept only as its digest.
+
+    Never one's own badge, nor a card somebody else carries. Every try counts against a limit for who gives it."""
     person = _changeable_person(ctx, data.person, badge=True)["id"]
     editor = queries.people.signed_in_username(ctx)
     wait = people_rules.BADGE_CHANGE_LIMIT.wait(ctx.scope.key, editor)
@@ -153,7 +155,7 @@ def person_badge_set(ctx: OperationContext, data: BadgeSetIn) -> dict:
     },
 )
 def person_badge_remove(ctx: OperationContext, data: PersonIn) -> dict:
-    """«Remove the badge»: the card stops opening anything; a lost one never leaves anybody out."""
+    """Removes a person's badge: the card stops opening anything at once; their account and PIN stay."""
     person = _changeable_person(ctx, data.person, badge=False)["id"]
     credential = Credential.objects.select_for_update().filter(username=person).exclude(badge_digest="").first()
     if credential is None:

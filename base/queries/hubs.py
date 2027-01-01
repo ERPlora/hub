@@ -88,14 +88,13 @@ def registry_rows() -> list[Hub]:
     ),
 )
 def business_get(ctx: OperationContext, data: BusinessIn) -> dict:
-    """Settings › Business and what the old ``/api/hub/context`` gave: the business as the
-    SaaS registered it, from the registry of this scope, never another's. The currency is its country's
-    (``base.business``); a demo has no business on erplora.com, hence no address to change it, and the deployment's
-    zone and language until the SaaS says otherwise. ERPlora's own hub is ERPlora itself, the issuer of
-    its invoices: its legal name and country from ``PLATFORM_ISSUER_*`` and its language from
-    ``PLATFORM_HUB_LANGUAGE``, row or not (``create_platform_hub`` makes it), so its currency is the one its invoices
-    and its apps charge in; nothing of it is changed on erplora.com. Every app asks for that currency through
-    ``base.operations.business_currency``."""
+    """The business as erplora.com registered it: its name, country, time zone, language and currency. Each is named in
+    the person's language, with its logo and where its settings are changed.
+
+    Its name, time zone and language are changed on erplora.com, never here. A demo has no business there, so it has no
+    name and takes the deployment's zone and language."""
+    # ERPlora's own hub is ERPlora itself, the issuer of its invoices: its legal name, country and language come from
+    # the settings, row or not, so its currency is the one its invoices and its apps charge in.
     if is_platform_hub(ctx.scope):
         return _business(
             ctx,
@@ -162,7 +161,7 @@ def _business(  # noqa: PLR0913
     ),
 )
 def location_list(ctx: OperationContext, data: LocationListIn) -> dict:
-    """The business's locations, for everyone of the hub: the default first, then by name, those no longer in use
+    """The business's locations, for anyone of the business: the default first, then by name, the ones no longer in use
     too."""
     rows = Location.objects.order_by("-is_default", "name", "id")
     return {

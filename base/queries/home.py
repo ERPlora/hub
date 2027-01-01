@@ -59,8 +59,10 @@ from .usage import _plan_motives
     ),
 )
 def setup_status(ctx: OperationContext, data: SetupStatusIn) -> dict:
-    """The old hub's ``hub.setup.status``: the platform's steps (``base.apps``, ``base.mandatory.<app>``, ``base.team``)
-    and the modules'."""
+    """The Home's checklist for setting up the business: each step of the platform and of the apps on, and whether it is
+    done. Also how many are still pending or block invoicing.
+
+    Each step names the screen that completes it. A step that is not the person's task comes as unavailable."""
     with translation.override(ctx.language):
         hub = Hub.objects.filter(slug=ctx.scope.key).first()
         on = active_apps(ctx.scope)
@@ -125,7 +127,8 @@ def _platform_steps(ctx: OperationContext, on: frozenset[str], country: str, dem
     ai=INTERNAL,
 )
 def widget_list(ctx: OperationContext, data: WidgetListIn) -> dict:
-    """The panels of the apps on that this person may see, of the hub's vertical; the SPA follows each one's data."""
+    """The panels this person may put on the Home's board, of the apps on and the business's kind of shop, with the
+    query that feeds each one."""
     with translation.override(ctx.language):
         hub = Hub.objects.filter(slug=ctx.scope.key).first()
         configs = home.shown_modules.home_modules(active_apps(ctx.scope), demo_hub=bool(hub and hub.is_demo))
@@ -142,8 +145,8 @@ def widget_list(ctx: OperationContext, data: WidgetListIn) -> dict:
     ai=INTERNAL,
 )
 def system_cards(ctx: OperationContext, data: SystemCardsIn) -> dict:
-    """The cards the apps on put in System › «Usage and plan» that this person may see (hub#683): Printing's «Your
-    printer» while Printing is on, none while it is off."""
+    """The cards the apps on add to the usage and plan page of System that this person may see, each with the component
+    that paints it."""
     hub = Hub.objects.filter(slug=ctx.scope.key).first()
     configs = home.shown_modules.home_modules(active_apps(ctx.scope), demo_hub=bool(hub and hub.is_demo))
     return {"cards": home.system_cards.system_cards(ctx, configs)}
@@ -159,9 +162,12 @@ def system_cards(ctx: OperationContext, data: SystemCardsIn) -> dict:
     ai=INTERNAL,
 )
 def bell_counters(ctx: OperationContext, data: BellCountersIn) -> dict:
-    """The bell: the counters above zero of the apps on, what support answered the person (BASE-F135), for who manages
-    roles those to review (BASE-F131), and for who runs the hub the events the relay gave up on, the reasons to upgrade
-    its plan (BASE-F40) and its plan's unpaid invoice (BASE-F117)."""
+    """The Home's bell: the counters above zero this person may see, gravest first, each with what it means and the
+    screen that deals with it.
+
+    The apps' own counters, support's answers to the person, for who manages roles those to review, and for who runs the
+    business the events that could not be delivered, the reasons to upgrade its plan and an unpaid invoice of the plan.
+    """
     with translation.override(ctx.language):
         hub = Hub.objects.filter(slug=ctx.scope.key).first()
         modules = home.shown_modules.home_modules(active_apps(ctx.scope), demo_hub=bool(hub and hub.is_demo))
@@ -196,8 +202,8 @@ def bell_counters(ctx: OperationContext, data: BellCountersIn) -> dict:
     ai=INTERNAL,
 )
 def notice_list(ctx: OperationContext, data: NoticeListIn) -> dict:
-    """The device's notices: the rows the modules on tell, with their texts filled in, and what support answered the
-    person (BASE-F135)."""
+    """The notices of the person's device: what the apps on tell, with their texts filled in, and support's answers to
+    the person, newest first."""
     with translation.override(ctx.language):
         hub = Hub.objects.filter(slug=ctx.scope.key).first()
         modules = home.shown_modules.home_modules(active_apps(ctx.scope), demo_hub=bool(hub and hub.is_demo))

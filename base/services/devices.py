@@ -71,9 +71,11 @@ def saas_user_id_of(user) -> str:
     },
 )
 def pin_set(ctx: OperationContext, data: PinSetIn) -> dict:
-    """Choose or change one's own PIN: the business's length, digits only, not guessable, with the
-    current one when there is one, and not the PIN of another active person of this hub. Every try counts against
-    the person's budget (``access.PIN_CHANGE_LIMIT``), the accepted ones too: «already taken» tells something."""
+    """Chooses or changes the PIN of the person who asks: the business's length, digits only and not easy to guess.
+    Never the PIN of another active person of the business.
+
+    The current PIN is needed when the person has one. Every try counts against a limit of changes, the accepted ones
+    too."""
     if ctx.actor is None or not hasattr(ctx.actor, "get_username"):
         raise Unauthorized(gettext("Sign in to choose your PIN."), code="base.sign_in_required")
     username = ctx.actor.get_username()
@@ -193,8 +195,8 @@ def _actor_label(ctx: OperationContext) -> str:
     ),
 )
 def device_mode_set(ctx: OperationContext, data: DeviceModeIn) -> dict:
-    """«This device»: the mode of the browser that asks, never another's. The sessions opened from now on
-    follow it; the open one keeps its end, fixed when it opened."""
+    """Sets the mode of the browser that asks, shared or personal, never another device's. The sessions opened from now
+    on follow it; the open one keeps the end it had."""
     device = queries.devices.device_of(ctx.request, for_update=True)
     if device is None:
         raise NotFound(
@@ -238,7 +240,7 @@ def _device(device_id) -> TrustedDevice:
     ),
 )
 def device_rename(ctx: OperationContext, data: DeviceRenameIn) -> dict:
-    """«Name it»: the one thing of a device the business decides."""
+    """Names one of the business's devices, the one thing of a device the business decides; 60 characters at most."""
     name = data.name.strip()
     if len(name) > access.DEVICE_NAME_MAX_LENGTH:
         raise InvalidPayload(
@@ -285,8 +287,8 @@ def device_rename(ctx: OperationContext, data: DeviceRenameIn) -> dict:
     ),
 )
 def device_remove(ctx: OperationContext, data: DeviceByIdIn) -> dict:
-    """«Remove this device»: the device is cut off, not its people; whoever has an account can enter on it
-    again, and then it is a new device."""
+    """Removes one of the business's devices: its session ends, not its people's access; whoever has an account can
+    enter on it again, and then it is a new device."""
     device = _device(data.id)
     here = queries.devices.device_of(ctx.request)
     yours = here is not None and here.pk == device.pk
@@ -320,7 +322,7 @@ def device_remove(ctx: OperationContext, data: DeviceByIdIn) -> dict:
     ),
 )
 def device_prune(ctx: OperationContext, data: DevicePruneIn) -> dict:
-    """«Remove the unused»: those nobody entered on in 30 days, as «Remove this device» removes one."""
+    """Removes every device nobody entered on in 30 days, never the one in hand, as base.device.remove removes one."""
     ids = list(queries.devices.unused_devices(queries.devices.device_of(ctx.request)).select_for_update().values_list("pk", flat=True))
     _remove_devices(ids)
     record_event(ctx, events.DEVICES_PRUNED, {"removed": len(ids)})
