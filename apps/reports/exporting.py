@@ -15,7 +15,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.reports.models import Report
 from apps.reports.schemas import RunnerErrorOut
-from base.assistant.cards import moment
+from base.cards import moment
 from base.business import babel_locale, business_zone, currency_decimals, money_text, percent_text
 
 UNTITLED = _("Untitled report")

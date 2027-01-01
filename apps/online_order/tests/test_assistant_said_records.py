@@ -10,7 +10,7 @@ import pytest
 from live.operations import get
 
 from apps.online_order.models import TableCode
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import (
     no_card_but_the_model_hears,
     said,
@@ -31,7 +31,7 @@ def person(role: str = "hub_admin", *, permissions: set[str] | None = None, lang
 
 
 def shown(arguments: dict, language: str) -> dict:
-    card = assistant.cards.card(get(REGENERATE), arguments, language, person(language=language))
+    card = cards.card(get(REGENERATE), arguments, language, person(language=language))
     return {field["name"]: field["value"] for field in card["fields"]}
 
 
@@ -129,4 +129,4 @@ def test_the_table_and_its_zone_are_read_by_the_check_and_left_unread_beside_the
         "table": ("online_order.qr_code.table", "table", {"id"}),
         "zone": ("online_order.qr_code.table", "zone", {"id"}),
     }
-    assert assistant.cards.check_of(get(REGENERATE)) == "online_order.qr_code.table"
+    assert cards.check_of(get(REGENERATE)) == "online_order.qr_code.table"

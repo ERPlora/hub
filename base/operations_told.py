@@ -85,18 +85,21 @@ class Catalog:
     def _marked(self, app: str) -> list[str]:
         return [f"{name}!" if writes else name for name, writes in self._apps[app].items()]
 
-    def describe(self, app: str, said: Iterable[str]) -> dict:
-        """The contracts of the operations of ``app`` that ``said`` names, all of them when it names none, and its other
+    def describe(self, app: str, named: Iterable[str]) -> dict:
+        """The contracts of the operations of ``app`` that ``named`` names, all of them when it names none, and its other
         operations to choose from, each with what it is for: the model reads it before doing in several writes what one
-        of them does at once. When the contracts are too long to tell at once, or no name is one, only the others. With
-        them, the tasks they are used in (``_tasks_told``)."""
+        of them does at once. Contracts too long to tell at once go without their examples; when they still are, or no
+        name is one, only the others. With them, the tasks they are used in (``_tasks_told``)."""
         if app not in self._apps:
             raise NotFound(f'There is no app "{app}" in the index.', code="base.operations_app_missing")
         contracts = self._contracts(app)
-        names, notes = _meant(app, said, list(contracts))
-        if len(names) > 1 and sum(len(contracts[name]) for name in names) > MAX_CHARS:
-            names, notes = [], [*notes, TOO_LONG]
-        told = {name: json.loads(contracts[name]) for name in names}
+        names, notes = _meant(app, named, list(contracts))
+        said = {name: contracts[name] for name in names}
+        if _length(said) > MAX_CHARS:
+            said = {name: _text(_without_examples(json.loads(contract))) for name, contract in said.items()}
+            if len(said) > 1 and _length(said) > MAX_CHARS:
+                said, notes = {}, [*notes, TOO_LONG]
+        told = {name: json.loads(contract) for name, contract in said.items()}
         others = [name for name in self._apps[app] if name not in told]
         return {
             "operations": told,
@@ -139,7 +142,7 @@ class Catalog:
         if app not in self._read:
             written = self._file(f"{app}.json")
             self._read[app] = {
-                name: json.dumps(_told(written[name]), ensure_ascii=False, separators=(",", ":"))
+                name: _text(_told(written[name]))
                 for name in self._apps[app]
             }
         return self._read[app]
@@ -187,6 +190,28 @@ def _plain(schema: object, named: str | None = None) -> object:
         elif key in _BY_NAME:
             kept[key] = {name: _plain(one, name if key == "properties" else None) for name, one in value.items()}
     return kept
+
+
+def _text(contract: object) -> str:
+    return json.dumps(contract, ensure_ascii=False, separators=(",", ":"))
+
+
+def _length(contracts: dict[str, str]) -> int:
+    return sum(map(len, contracts.values()))
+
+
+def _without_examples(schema: object, *, by_name: bool = False) -> object:
+    """``schema`` without the examples of any of its data; ``by_name`` when its keys are names of data, one of which may
+    be called so."""
+    if isinstance(schema, list):
+        return [_without_examples(one) for one in schema]
+    if not isinstance(schema, dict):
+        return schema
+    return {
+        key: _without_examples(value, by_name=not by_name and key in _BY_NAME)
+        for key, value in schema.items()
+        if by_name or key != "examples"
+    }
 
 
 def _automatic_title(name: str) -> str:

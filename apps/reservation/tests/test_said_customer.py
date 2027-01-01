@@ -8,7 +8,7 @@ from live.errors import Conflict, NotFound, PermissionDenied
 from live.operations import get
 
 from apps.reservation.apps import ReservationConfig
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as
 from base.tests.test_services_assistant import call
 
@@ -78,7 +78,7 @@ def test_only_whoever_may_run_its_write_hears_whom_the_words_name(ana, read, tak
 @pytest.mark.parametrize("write", WRITES)
 def test_the_card_names_the_customer_found_by_the_words(ana, write):
     for language in ("es", "en"):
-        card = assistant.cards.card(get(write), {**WRITES[write], "customer": "Ana"}, language, ctx_for(language=language))
+        card = cards.card(get(write), {**WRITES[write], "customer": "Ana"}, language, ctx_for(language=language))
         assert {field["name"]: field["value"] for field in card["fields"]}["customer"] == "Ana García", language
 
 

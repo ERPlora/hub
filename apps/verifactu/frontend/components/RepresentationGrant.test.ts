@@ -375,6 +375,14 @@ describe('what the law asks before an identity document', () => {
   });
 });
 
+describe('the review time', () => {
+  it.each(['en', 'es'] as const)('in %s, «24-72» goes whole to the next line instead of breaking after its hyphen', async (locale) => {
+    const s = await setup({}, { locale });
+    const hint = s.wrapper.findAll('.representation-grant__hint').find((p) => p.text().includes('24-72'));
+    expect(hint?.findAll('.ep-text-whole').map((part) => part.text())).toEqual(['24-72']);
+  });
+});
+
 describe('what was sent', () => {
   it('names the submission number, its date and the documents sent', async () => {
     const s = await setup({ status: 'submitted', updated_at: '2026-10-15T10:00:00Z', submission: SUBMISSION });

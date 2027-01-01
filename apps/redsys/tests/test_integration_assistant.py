@@ -11,6 +11,7 @@ from live.operations import get
 from apps.flow.queries import catalog as automations
 from apps.redsys.models import Settings
 from base import assistant
+from base import cards
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.assistant_context import asked, offered, owner_of_a, turn
 
@@ -85,7 +86,7 @@ def test_the_model_is_told_not_to_ask_for_the_key_and_where_it_is_typed(name):
 
 
 def test_the_card_of_a_change_names_each_datum_as_the_screen_does():
-    card = assistant.cards.card(
+    card = cards.card(
         get("redsys.settings.update"),
         {"merchant_code": "999008881", "terminal": "001", "environment": "live", "table_payments": True},
         "es",

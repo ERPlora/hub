@@ -10,7 +10,7 @@ from live.errors import InvalidPayload
 from live.operations import Operation, operation, registry
 
 from apps.flow import document, vault
-from base import assistant as hub_assistant
+from base import cards
 from base.business import currency_decimals
 from base.validation_messages import refused_fields
 from apps.flow.schemas.dry_run import SampleIn, SampleOut, TestDocumentIn, TestIn, TestOut
@@ -44,7 +44,7 @@ def _tried_pinned(ctx: OperationContext, step: Any, values: dict, unknown_steps:
         op = registry.get(tool)
         if op is None or not filled:
             continue
-        said = {field["name"]: field for field in hub_assistant.cards.card(op, filled, ctx.language, ctx)["fields"]}
+        said = {field["name"]: field for field in cards.card(op, filled, ctx.language, ctx)["fields"]}
         for field in said.values():
             if field["kind"] == "money" and currency and "money" not in field:
                 field["money"] = {"currency": currency, "decimals": currency_decimals(currency)}

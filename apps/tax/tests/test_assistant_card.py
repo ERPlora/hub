@@ -8,7 +8,7 @@ import dataclasses
 import pytest
 from live.operations import get
 
-from base import assistant
+from base import cards
 
 from .conftest import HUB_DB, ctx_for
 
@@ -46,7 +46,7 @@ SAID = {
 
 def rules_field(rules: list[dict], language: str) -> dict:
     ctx = dataclasses.replace(ctx_for("hub_owner"), language=language)
-    fields = assistant.cards.card(get(BULK), {"rules": rules}, language, ctx)["fields"]
+    fields = cards.card(get(BULK), {"rules": rules}, language, ctx)["fields"]
     (said,) = [field for field in fields if field["name"] == "rules"]
     return said
 

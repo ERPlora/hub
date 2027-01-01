@@ -357,6 +357,9 @@ Pasos:
 6. Por voz, sin teléfono («apúntame una mesa para seis mañana a las nueve a nombre de Carmen Ruiz»): si el
    negocio pide un teléfono en cada reserva (de fábrica, sí) y ni la frase ni la ficha elegida lo traen, el
    asistente lo pregunta antes de sacar la tarjeta; lo mismo con el correo cuando el negocio lo pide.
+7. Por voz, a una hora a la que no se puede reservar (cerrado, sin franja, día bloqueado, franja llena o la mesa ya
+   reservada: los motivos de «Si falla»): el asistente lo dice antes de sacar la tarjeta y propone otra hora. Con la
+   franja llena pregunta si se reserva igualmente.
 Entra: cliente (o nombre y teléfono), fecha, hora, comensales, mesa, duración, origen, notas. El
 teléfono se guarda en formato internacional, como en Clientes (`+34` y las cifras seguidas, sin
 espacios), también el que se teclea con la ficha ya elegida; uno escrito con el prefijo de otro país
@@ -424,7 +427,8 @@ Pasos:
 3. Una reserva sentada, completada, cancelada o no presentada solo cambia sus notas.
 4. Por voz: «pasa la reserva de Ana a la 7 de la terraza». Antes de cambiarla, la tarjeta del asistente
    dice la reserva por su cliente, su día y su hora y la mesa nueva con su zona, como la nombra Mesas
-   («Cambiar en Reservas: Ana García · 15 oct 2026 · 21:00 · Mesa: 7 (Terraza)»), nunca por un código.
+   («Cambiar en Reservas: Ana García · 15 oct 2026 · 21:00 · Mesa: 7 (Terraza)»), nunca por un código. Un cambio que
+   no pasa la puerta («pásala a las 23:30», con el negocio cerrado) no saca tarjeta: el asistente dice el motivo.
 Entra: los campos cambiados. El teléfono nuevo se guarda en formato internacional, como en el alta; el
 mismo número escrito de otra forma (con espacios o sin el prefijo) no es un cambio. Quien no ve el contacto de los
 clientes (BASE-F119) no ve el teléfono ni el correo y no los cambia: guardar los conserva.
@@ -584,7 +588,7 @@ Pasos:
 2. La conversión comprueba que la hora no haya pasado, el día bloqueado, el horario del negocio y la
    franja con sitio: es el personal quien la hace, a menudo para ahora mismo (sin antelación, días
    máximos ni límites de comensales). Con la franja llena, avisa «¿Reservar igualmente?» y ofrece
-   «Convertir igualmente».
+   «Convertir igualmente». Por voz, el asistente dice el motivo antes de sacar la tarjeta.
 3. Lo dice un aviso que flota y se va solo, sin mover la tabla: «Ana García ya tiene reserva el jueves,
    15 de octubre · 21:00.».
 Entra: la entrada.
@@ -783,7 +787,9 @@ la tarjeta nueva. En nombre del propio cliente (F18), la reserva dicha se busca 
 | La lista de espera, en orden de llegada, con búsqueda, filtros y páginas | ver lista de espera | F14–F16 | `reservation.waitlist.list` |
 | Una entrada de la lista de espera, por su id o por su cliente, con las palabras con que se nombra | ver lista de espera | F14–F16 | `reservation.waitlist.get` |
 | Las reglas (con la zona horaria del negocio) | ver ajustes | F03, F04 | `reservation.settings.get` |
-| Para quién es una reserva antes de enseñar su tarjeta: la ficha elegida o la del teléfono que se dio solo; la rechaza si no hay ninguna | apuntar reservas | F06 | `reservation.reservation.check` |
+| Para quién es una reserva antes de enseñar su tarjeta (la ficha elegida o la del teléfono que se dio solo; la rechaza si no hay ninguna) y si el libro la acepta: horario, días bloqueados, franja con sitio y mesa | apuntar reservas | F06 | `reservation.reservation.check` |
+| Si el libro acepta el cambio de una reserva, antes de enseñar su tarjeta | cambiar reservas | F08 | `reservation.reservation.check_change` |
+| Si una entrada de la lista de espera se puede convertir, antes de enseñar su tarjeta | cambiar la lista de espera | F16 | `reservation.waitlist.check_convert` |
 | La reserva que se confirma, se sienta, se completa, se marca no presentada o se borra, dicha con palabras: lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla | cambiar reservas o borrarlas | F07, F10–F12, F20 | `reservation.reservation.named` |
 | La reserva que se cambia o se anula, igual; en nombre del cliente, solo entre las suyas | cambiar reservas | F08, F09, F18 | `reservation.reservation.find` |
 | La entrada de la lista de espera que se marca, se cambia, se convierte o se quita, igual | cambiar la lista de espera | F15, F16 | `reservation.waitlist.find` |

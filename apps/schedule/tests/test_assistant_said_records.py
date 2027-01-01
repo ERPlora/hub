@@ -13,7 +13,7 @@ from live.operations import get
 
 from apps.schedule.models import Override, SpecialDay
 from apps.schedule.tests.conftest import HUB_DB, ctx_for, make_override, make_special_day
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
 from base.tests.test_services_assistant import call
 
@@ -38,7 +38,7 @@ def all_but_seeing_the_hours() -> set[str]:
 
 
 def shown(write: str, arguments: dict, language: str) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, person(language))
+    card = cards.card(get(write), arguments, language, person(language))
     return {field["name"]: field["value"] for field in card["fields"]}
 
 

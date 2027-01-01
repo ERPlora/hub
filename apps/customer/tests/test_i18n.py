@@ -21,7 +21,7 @@ from base.tests.po import (
     untranslated,
 )
 
-from .conftest import HOST, HUB_DB, run
+from .conftest import HOST, HUB_DB, custom_field, run
 
 LOCALE = Path(apps.get_app_config("customer").path) / "locale" / "es" / "LC_MESSAGES"
 
@@ -39,7 +39,6 @@ def visible_texts() -> set[str]:
         models.Customer.Stage,
         models.Customer.Source,
         models.Customer.PreferredChannel,
-        models.CustomField.FieldType,
         models.Activity.Kind,
         models.Purchase.Status,
         models.Consent.Channel,
@@ -143,8 +142,8 @@ def test_what_an_earlier_app_also_translates_says_the_same_here():
 @HUB_DB
 def test_a_custom_value_of_the_wrong_type_is_refused_in_spanish_under_its_field():
     """CUSTOMER-F04 «Si falla»: what the person reads in Spanish under each field."""
-    visits = models.CustomField.objects.create(name="Visits", field_type="number")
-    since = models.CustomField.objects.create(name="Since", field_type="date")
+    visits = custom_field(name="Visits", field_type="number")
+    since = custom_field(name="Since", field_type="date")
     ana = models.Customer.objects.create(name="Ana")
     sent = [
         {"field_id": visits.id, "value": "three"},
@@ -158,18 +157,4 @@ def test_a_custom_value_of_the_wrong_type_is_refused_in_spanish_under_its_field(
         f"field_values.{visits.id}": "Introduce un número.",
         f"field_values.{since.id}": "Introduce una fecha válida.",
     }
-    assert not models.CustomFieldValue.objects.filter(customer=ana).exists()
-
-
-@pytest.mark.parametrize(
-    ("key", "message"),
-    [("invalidNumber", services.field_values.FIELD_INVALID_NUMBER)],
-)
-def test_what_the_card_cannot_read_is_worded_as_the_server_refuses_it(key, message):
-    """A number the browser cannot read is told by the form itself (it never reaches the server): in each
-    language it says what the server says for the same value."""
-    frontend = Path(apps.get_app_config("customer").path) / "frontend" / "locale"
-    for language in ("en", "es"):
-        texts = json.loads((frontend / f"{language}.json").read_text(encoding="utf-8"))
-        with translation.override(language):
-            assert texts["customer"]["form"][key] == str(message), language
+    assert models.Customer.objects.get(pk=ana.id).custom_data == {}

@@ -3,14 +3,14 @@ reservation and taking them off.
 """
 
 from django.utils import timezone
-from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict
 from live.operations import operation
 from live.outbox import record_event
 
-from apps.reservation import engine, events
+from apps.reservation import events
 from apps.reservation.models import Reservation, WaitlistEntry
+from apps.reservation.queries.guests import typed_phone
+from apps.reservation.queries.judging import judge_conversion
 from apps.reservation.queries.waitlist import entry_out, find_entry
 from apps.reservation.schemas.fields import DeletedOut
 from apps.reservation.schemas.waitlist import (
@@ -22,14 +22,12 @@ from apps.reservation.schemas.waitlist import (
     WaitlistRefIn,
 )
 from apps.reservation.services.attempts import entry_before
-from apps.reservation.services.gate import judge, lock_book
-from apps.reservation.services.guests import _guest_contact, card_for_phone, typed_phone
+from apps.reservation.services.gate import lock_book
+from apps.reservation.services.guests import _guest_contact, card_for_phone
 from apps.reservation.services.other_apps import status_changed
 from apps.reservation.services.reservations import _loaded, created_event, said_whom, whom_first
 from apps.reservation.services.writes import S, _stamp
 from base.attempts import attempt_of, saved_once
-
-ENTRY_CONVERTED = _("This entry was already converted into a reservation.")
 
 
 def _entry_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
@@ -153,23 +151,13 @@ def update_entry(ctx: OperationContext, data: WaitlistPatchIn) -> dict:
         "data (guest, day, preferred time, guests, notes) and the default duration. It only checks the blocked days, "
         "the opening hours and a slot with room; the entry is marked converted.",
         "risk": "normal",
-        "check": "reservation.waitlist.find",
+        "check": ("reservation.waitlist.find", "reservation.waitlist.check_convert"),
     },
 )
 def convert_entry(ctx: OperationContext, data: WaitlistConvertIn) -> dict:
     settings = lock_book()
     entry = find_entry(ctx, data.id, data.guest, data.day, lock=True)
-    if entry.reservation_id is not None:
-        raise Conflict(str(ENTRY_CONVERTED), code="reservation.waitlist_converted")
-    request = engine.Request(
-        date=entry.date,
-        time=entry.preferred_time,
-        party_size=entry.party_size,
-        duration_minutes=settings.default_duration_minutes,
-        kind="waitlist",
-        overbook=data.overbook,
-    )
-    judge(ctx, settings, request, None)
+    judge_conversion(ctx, settings, entry, overbook=data.overbook)
     confirmed = settings.auto_confirm
     reservation = Reservation(
         customer_id=entry.customer_id,

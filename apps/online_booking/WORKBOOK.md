@@ -366,6 +366,9 @@ Pasos:
 2. Ve de qué negocio es, con su nombre y su logo si lo tiene, como en la página de reservas; y el número, el estado,
    el día y la hora, los servicios con el precio al que se reservaron, con su IVA (si el negocio enseña los precios), el profesional, la política de cancelación y si todavía puede cancelar y hasta
    cuándo. Nunca el nombre de la ficha: quien tenga el enlace no averigua a quién pertenece un móvil.
+3. Tras reservar, con **Ver mi reserva** en la propia página, el mensaje de confirmación se queda solo mientras la
+   reserva sigue como nació: si el negocio ya la ha confirmado, ya no dice «El negocio la confirmará en breve» y
+   basta su estado, **Confirmada**; si ya está cancelada, dice «Esta reserva está cancelada.».
 Entra: el enlace que recibió al reservar; las reglas de cancelación de Citas.
 Sale: nada se escribe. El enlace sigue valiendo, y diciendo de qué negocio es, aunque el negocio apague la página.
 Si falla: un enlace que no existe, revocado, de una reserva borrada o de otro negocio: «Esa reserva no existe o su
