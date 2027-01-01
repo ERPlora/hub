@@ -63,7 +63,7 @@ DELETE_FILES = "base.delete_files"
 )
 def file_upload(ctx: OperationContext, data: FileUploadIn) -> dict:
     """Uploads a file in base64 into a folder of the business's files, within the plan's space. A name already taken
-    gets a number in brackets."""
+    gets a number in brackets, and programs are refused."""
     with translation.override(ctx.language):
         content = files.create.decoded(data.content_base64)
         saved = files.create.upload(

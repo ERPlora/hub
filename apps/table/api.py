@@ -122,12 +122,7 @@ async def session_line(request, params: Query[LineRefIn]):
     return await run_operation(request, queries.sessions.get_line, params)
 
 
-@bind(
-    router, "table.session.open", "/table/sessions/open", status=201,
-    description="Seats a party at a free or reserved table: its check opens in Sales with the table's title. Without "
-    "guests, the reservation's or the table's seats. order_id brings an open or parked check of Sales to the table. At a "
-    "table reservations hold, reservation_id says whose party it is and walk_in that it has no reservation.",
-)
+@bind(router, "table.session.open", "/table/sessions/open", status=201)
 async def session_open(request, data: SessionOpenIn):
     return await run_operation(request, services.seating.open_session, data)
 
@@ -137,12 +132,7 @@ async def session_close(request, data: SessionCloseIn):
     return await run_operation(request, services.seating.close_session, data)
 
 
-@bind(
-    router, "table.session.transfer", "/table/sessions/transfer",
-    description="Moves a table's check to a free or reserved table: the same check of Sales with that table's title, its guests, "
-    "waiter and notes; the old table frees if nothing else sits there. At a table "
-    "reservations hold, reservation_id says whose party it is and walk_in that it has no reservation.",
-)
+@bind(router, "table.session.transfer", "/table/sessions/transfer")
 async def session_transfer(request, data: SessionTransferIn):
     return await run_operation(request, services.seating.transfer_session, data)
 
@@ -167,32 +157,17 @@ async def session_park(request, data: SessionRefIn):
     return await run_operation(request, services.check_changes.park_session, data)
 
 
-@bind(
-    router, "table.session.restore", "/table/sessions/restore",
-    description="Seats a parked check at a free table again, with its guests, waiter and opening time; its check of "
-    "Sales takes the table's title. The parked check goes by its id, from table.session.list (status=parked). At a table "
-    "reservations hold, reservation_id says whose party it is and walk_in that it has no reservation.",
-)
+@bind(router, "table.session.restore", "/table/sessions/restore")
 async def session_restore(request, data: SessionRestoreIn):
     return await run_operation(request, services.check_changes.restore_session, data)
 
 
-@bind(
-    router, "table.session.link_order", "/table/sessions/link_order",
-    description="Links an open check of Sales (opened apart, at the till or the bar) to a table's open check that has "
-    "none yet; it takes the table's title. The check of Sales goes by its id, from sale.order.list; at a table with "
-    "two checks, the table's check goes by its own, from table.table.get. A party at a free table with a check of the "
-    "till is seated with table.session.open.",
-)
+@bind(router, "table.session.link_order", "/table/sessions/link_order")
 async def session_link_order(request, data: SessionLinkOrderIn):
     return await run_operation(request, services.check_changes.link_order, data)
 
 
-@bind(
-    router, "table.session.delete", "/table/sessions/delete",
-    description="Deletes a finished table check from the history (an open or parked one is refused). It is kept as "
-    "deleted, with its trail through the tables. It goes by its id, from table.session.list (status=closed).",
-)
+@bind(router, "table.session.delete", "/table/sessions/delete")
 async def session_delete(request, data: ByIdIn):
     return await run_operation(request, services.check_changes.delete_session, data)
 
@@ -243,10 +218,6 @@ async def hold_place(request, data: HoldPlaceIn):
     return await run_operation(request, services.holds.place_hold, data)
 
 
-@bind(
-    router, "table.hold.release", "/table/holds/release",
-    description="Releases a table set aside, by the hold's reference (table.hold.list gives those set aside by hand): "
-    "its name is forgotten.",
-)
+@bind(router, "table.hold.release", "/table/holds/release")
 async def hold_release(request, data: HoldReleaseIn):
     return await run_operation(request, services.holds.release_hold, data)

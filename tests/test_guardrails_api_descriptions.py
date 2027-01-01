@@ -105,7 +105,8 @@ def test_no_call_is_described_with_instructions_for_the_assistant():
 
 
 def test_a_call_whose_operation_instructs_the_assistant_says_what_it_does():
-    described = dict(calls_described())
+    # The docstring of the operation, the lines it wraps into joined: in the document they are one paragraph.
+    described = {name: " ".join(text.split()) for name, text in calls_described()}
     assert described["email_inbox.conversation.detail"] == (
         "One email conversation, named by its id, its contact, its customer card or its subject: its account, its "
         "customer card, who has it, its status and its view."
