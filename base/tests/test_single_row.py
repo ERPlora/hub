@@ -6,6 +6,7 @@ from live.operations import atomic
 
 from base.models.single_row import SingleRow
 from base.models.support_access import SupportAccess
+from base.queries.single_row import single_row
 from base.services.single_row import locked_single_row
 from base.tenancy.tests.business import HUB_DB, in_business_a
 
@@ -27,6 +28,22 @@ def test_the_row_the_business_already_has_is_the_one_returned():
         row = locked_single_row(SupportAccess)
     assert row == kept and row.enabled is True
     assert SupportAccess.objects.count() == 1
+
+
+def test_read_without_a_row_it_is_the_defaults_and_makes_none():
+    read = single_row(SupportAccess.objects)
+    assert isinstance(read, SupportAccess) and read.enabled is False
+    assert not SupportAccess.objects.exists()
+
+
+def test_read_with_a_row_it_is_that_one():
+    kept = SupportAccess.objects.create(enabled=True)
+    assert single_row(SupportAccess.objects) == kept
+
+
+def test_it_is_read_as_the_query_says():
+    SupportAccess.objects.create(enabled=True)
+    assert single_row(SupportAccess.objects.filter(enabled=False)).enabled is False
 
 
 @isolate_apps("base")

@@ -35,6 +35,7 @@ from . import (
     relay_runs as relay_runs,
     reset as reset,
     roles as roles,
+    row_writes as row_writes,
     saas_pass as saas_pass,
     sessions as sessions,
     single_row as single_row,
