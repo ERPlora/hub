@@ -63,7 +63,7 @@ const table = useServerTable<ChargeSort, 'split'>({
   filters: () => filters.value,
 });
 const paging = tablePaging(table);
-const { data, status, error, refresh } = useLiveList('expense.charge.list', () => table.query.value, () => table.windows.value);
+const { data, status, pending, error, refresh } = useLiveList('expense.charge.list', () => table.query.value, () => table.windows.value);
 const commands = {
   not_needed: useCommand('expense.charge.mark_not_needed'),
   needed: useCommand('expense.charge.mark_needed'),
@@ -187,7 +187,7 @@ async function picked([file]: File[]): Promise<void> {
       :filters="filters"
       :filter-fields="filterFields"
       :file-drop="canManage"
-      :loading="!data && status === 'loading'"
+      :loading="!data && pending"
       :error="status === 'error' ? error?.message : undefined"
       :search-placeholder="$t('expense.bank.search')"
       :labels="{ loadError: $t('expense.bank.chargesError'), retry: $t('expense.live.retry'), fileDrop: $t('expense.bank.drop'), fileDropHint: $t('expense.bank.formats') }"

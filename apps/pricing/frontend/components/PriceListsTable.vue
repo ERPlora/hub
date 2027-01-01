@@ -67,7 +67,7 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.entries(now).some(([key, value]) => value && !(key === 'status' && value === DEFAULT_STATUS)) });
 }
 
-const { data: result, status, error, refresh } = useLiveList('pricing.price_list.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('pricing.price_list.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 
 // The group filter offers the business's active groups (a handful).
@@ -196,7 +196,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceListOut }): v
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('pricing.lists.entity.one'), many: $t('pricing.lists.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('pricing.lists.loadError') : undefined"
       :addable="canManage"
       row-clickable

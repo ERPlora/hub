@@ -32,7 +32,7 @@ const props = defineProps<{ id: string }>();
 const t = useT();
 const summaryHeading = useId();
 const detail = useLive('cash_register.session.get', () => ({ session_id: props.id }));
-const { data: session, status, error, refresh } = detail;
+const { data: session, status, pending, error, refresh } = detail;
 
 const notFound = computed(() => !session.value && error.value?.code === 'cash_register.session_not_found');
 const failed = computed(() => !session.value && status.value === 'error' && !notFound.value);
@@ -94,7 +94,7 @@ async function printReport(): Promise<void> {
       {{ $t('cash_register.live.reconnecting') }}
     </InlineFeedback>
     <p
-      v-if="!session && status === 'loading'"
+      v-if="!session && pending"
       class="cash-detail__state"
       data-testid="cash-register-detail-loading"
     >

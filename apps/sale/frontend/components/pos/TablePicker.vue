@@ -102,7 +102,7 @@ const unset = computed(() => floor.data.value?.usable_tables === 0);
 const loadError = computed(() => list.error.value ?? zoneList?.error.value ?? null);
 // The tables wait for the zones, so the tables of every zone never show mixed before the first tab is known.
 const loading = computed(
-  () => !list.data.value || (!!zoneList && !zoneList.data.value) || (list.status.value === 'loading' && !rows.value.length),
+  () => !list.data.value || (!!zoneList && !zoneList.data.value) || (list.pending.value && !rows.value.length),
 );
 const empty = computed(() => (term.value ? t('sale.pos.table.noResults') : t('sale.pos.table.none')));
 const canRemove = computed(() => !!props.seat && session.can('table.change_session'));

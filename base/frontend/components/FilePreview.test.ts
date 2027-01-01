@@ -89,6 +89,38 @@ describe('FilePreview', () => {
     expect(fetchFile).not.toHaveBeenCalled();
   });
 
+  describe('a file the page already holds (a message’s file)', () => {
+    const held = (name: string, preview: 'pdf' | 'image', content_type: string) =>
+      ({ path: '', name, size: 86016, content_type, preview }) as const;
+
+    it('draws a PDF from its bytes, never fetching it, under its name', async () => {
+      mocks.renderPdf.mockResolvedValue({ pages: [document.createElement('canvas')], total: 1 });
+      const file = held('justificante-cita.pdf', 'pdf', 'application/pdf');
+      await mountBase(FilePreview, { props: { file, blob: new Blob([new Uint8Array([37, 80, 68, 70])]), open: true } });
+      await settled();
+      expect(fetchFile).not.toHaveBeenCalled();
+      expect(Array.from(mocks.renderPdf.mock.calls[0][0] as Uint8Array)).toEqual([37, 80, 68, 70]);
+      expect(inDoc('file-preview-title')?.textContent?.trim()).toBe('justificante-cita.pdf');
+      expect(inDoc('file-preview-pdf')?.querySelectorAll('canvas')).toHaveLength(1);
+    });
+
+    it('shows a picture at an address of its own, let go once the page holds another', async () => {
+      const made = vi.spyOn(URL, 'createObjectURL').mockReturnValueOnce('blob:hub/7').mockReturnValueOnce('blob:hub/8');
+      const revoked = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+      const file = held('color.jpg', 'image', 'image/jpeg');
+      const m = await mountBase(FilePreview, { props: { file, blob: new Blob(['a']), open: true } });
+      await flush();
+      expect(inDoc('file-preview-image')?.getAttribute('src')).toBe('blob:hub/7');
+      await m.wrapper.setProps({ blob: new Blob(['b']) });
+      await flush();
+      expect(inDoc('file-preview-image')?.getAttribute('src')).toBe('blob:hub/8');
+      expect(revoked).toHaveBeenCalledWith('blob:hub/7');
+      expect(fetchFile).not.toHaveBeenCalled();
+      made.mockRestore();
+      revoked.mockRestore();
+    });
+  });
+
   it('reads the document of an app where that app gives it, a PDF as a photo', async () => {
     const read = { operation: 'expense.expense.file', params: { id: 'e1' } };
     mocks.renderPdf.mockResolvedValue({ pages: [document.createElement('canvas')], total: 1 });

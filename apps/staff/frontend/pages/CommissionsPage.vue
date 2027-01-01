@@ -51,6 +51,7 @@ const params = computed<CommissionReportIn>(() =>
 const report = canReadTeam.value ? useLive('staff.commission.report', params) : null;
 const data = computed(() => report?.data.value);
 const status = computed<LiveStatus>(() => report?.status.value ?? 'live');
+const pending = computed(() => report?.pending.value ?? false);
 const error = computed(() => report?.error.value ?? null);
 const refresh = (): void => report?.refresh();
 
@@ -256,7 +257,7 @@ const refusedBeforeShown = computed(() => !data.value && Object.keys(fieldErrors
           :page-size="100"
           :page-size-chooser="false"
           :entity-label="{ one: $t('staff.commissions.entity.one'), many: $t('staff.commissions.entity.many') }"
-          :loading="status === 'loading'"
+          :loading="pending"
           :error="listError"
           :labels="{ loadError: $t('staff.commissions.loadError'), retry: $t('staff.live.retry') }"
           :columns="columns"

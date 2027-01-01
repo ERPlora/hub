@@ -36,7 +36,7 @@ const table = useServerTable<NonNullable<InputOf<'inventory.movement.list'>['sor
 const paging = tablePaging(table);
 watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
 
-const { data: result, status, error, refresh } = useLiveList('inventory.movement.list', () => table.query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('inventory.movement.list', () => table.query.value, () => table.windows.value);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
@@ -137,7 +137,7 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
       :total="result?.total ?? 0"
       v-bind="paging"
       :columns="columns"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' ? error?.message : undefined"
       :search-placeholder="$t('inventory.movements.search')"
       :empty-message="table.filtered.value ? $t('inventory.movements.noMatches') : $t('inventory.movements.empty')"

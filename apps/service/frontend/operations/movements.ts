@@ -30,6 +30,9 @@ export interface MovementOut {
   member_name: string | null;
   sale_id: string | null;
   appointment_id: string | null;
+  /** Held for a line of a check and spent when the sale was charged; false = spent outside the till, whose actor is
+   *  who spent it and whose note says why. */
+  at_till: boolean;
   note: string;
   actor: string;
   /** The platform did it, not a person. */

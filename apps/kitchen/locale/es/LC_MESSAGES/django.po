@@ -773,7 +773,7 @@ msgstr "Todas las estaciones"
 #, python-format
 msgid ""
 "Printing has no active printer called “%(name)s”. Choose one of these: "
-"%(printers)s; or leave it empty to print on the printer of its function."
+"%(printers)s; or leave it empty to print on the printer of its role."
 msgstr ""
 "Impresión no tiene ninguna impresora activa llamada «%(name)s». Elige una de "
 "estas: %(printers)s; o déjalo vacío para imprimir en la impresora de su "

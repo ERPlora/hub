@@ -17,6 +17,7 @@ from live.errors import Conflict, NotFound
 from live.meta import LiveAppConfig, all_live_app_configs
 from live.operations import AI, INTERNAL, operation
 
+from base import listing
 from base import people as people_rules
 from base.apps_on import active_apps
 from base.list_search import matching
@@ -277,7 +278,7 @@ def _panels(on: list[LiveAppConfig], states: dict[str, str], review: Collection[
         ]
 
     base = next(config for config in on if config.label == "base")
-    modules = sorted((config for config in on if config.label != "base"), key=lambda c: str(c.verbose_name).casefold())
+    modules = listing.ordered((config for config in on if config.label != "base"), key=lambda c: str(c.verbose_name))
     return [
         {"app": "base", "name": str(BUSINESS), "permissions": lines(_own(base, sensitive=False))},
         *({"app": c.label, "name": str(c.verbose_name), "permissions": lines(c.permissions.items())} for c in modules),

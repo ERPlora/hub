@@ -3,8 +3,9 @@
 // topbar's, keyed by the conversation): above, what the window puts first (the topbar's «Back»), the customer's email,
 // their card for whoever opens the customers, whether they get the answers by email, whether they are blocked, Open /
 // Closed and the «⋮» that blocks or unblocks them; below, the thread and the box from the team's side, and above the
-// box how many answers the team may still send until the customer writes again. A photo of the thread opens over it, in
-// the viewer of Files. What is written in the box is the screen's (`unsent`), so it outlives the window.
+// box how many answers the team may still send until the customer writes again. A photo, a PDF or a text of the thread
+// opens over it, in the viewer of Files. What is written in the box is the screen's (`unsent`), so it outlives the
+// window.
 import { InlineFeedback, StatusPill, SupportChat, type SupportChatAttachment } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { toastError, useSession } from '@erplora/ui/shell';
@@ -13,7 +14,8 @@ import { computed, ref, shallowRef, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import FilePreview from '../../../../base/frontend/components/FilePreview.vue';
-import { openAttachment, saveAttachment } from '../../../../base/frontend/lib/attachments';
+import { openAttachment, saveAttachment, type ViewedFile } from '../../../../base/frontend/lib/attachments';
+import { saveFile } from '../../../../base/frontend/lib/download';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useAttachments } from '../composables/useAttachments';
@@ -47,29 +49,37 @@ const zone = useBusinessZone();
 const { pending: blockPending, error: blockError } = blocking;
 const bring = (attachment: SupportChatAttachment) =>
   api.call('chat.attachment.get', { conversation_id: props.conversationId, attachment_id: attachment.id });
-/** The photo or video in the viewer, which keeps it while it closes. */
-const viewed = shallowRef<{ attachment: SupportChatAttachment; url: string } | null>(null);
+/** The file in the viewer, which keeps it while it closes: a photo or a video at the address it came to, or a file
+ *  brought when it was opened, with its bytes. */
+const viewed = shallowRef<{ attachment: SupportChatAttachment; file: ViewedFile['file']; url?: string; blob?: Blob } | null>(null);
 const viewing = ref(false);
+
+function view(seen: NonNullable<typeof viewed.value>): void {
+  viewed.value = seen;
+  viewing.value = true;
+}
+
 const { shown, attachmentUrl, open } = useAttachments(
   { fetch: bring, messages: () => thread.value.messages },
   {
-    openFile: (attachment, fetchIt) => openAttachment(attachment, fetchIt, { t: base.t }),
+    openFile: (attachment, fetchIt) =>
+      openAttachment(attachment, fetchIt, { t: base.t, show: ({ file, blob }) => view({ attachment, file, blob }) }),
     failed: toastError,
-    show: (attachment, url) => {
-      viewed.value = { attachment, url };
-      viewing.value = true;
-    },
+    show: (attachment, url) => view({ attachment, file: inPlace(attachment), url }),
   },
 );
-const viewedFile = computed(() => {
-  if (!viewed.value) return null;
-  const { name, size, content_type } = viewed.value.attachment;
-  return { path: '', name, size, content_type, preview: attachmentKind(content_type) === 'video' ? ('video' as const) : ('image' as const) };
-});
+
+function inPlace({ name, size, content_type }: SupportChatAttachment): ViewedFile['file'] {
+  return { path: '', name, size, content_type, preview: attachmentKind(content_type) === 'video' ? 'video' : 'image' };
+}
 
 function saveViewed(): void {
   if (!viewed.value) return;
-  const { attachment } = viewed.value;
+  const { attachment, file, blob } = viewed.value;
+  if (blob) {
+    void saveFile(file.name, blob, base.t);
+    return;
+  }
   saveAttachment(attachment, () => bring(attachment), { t: base.t }).catch((error: Error) => toastError(error.message));
 }
 
@@ -228,8 +238,9 @@ function onStatus(event: CustomEvent<{ value?: unknown }>): void {
         </template>
       </SupportChat>
       <FilePreview
-        :file="viewedFile"
+        :file="viewed?.file ?? null"
         :url="viewed?.url"
+        :blob="viewed?.blob"
         :open="viewing"
         @close="viewing = false"
         @download="saveViewed"

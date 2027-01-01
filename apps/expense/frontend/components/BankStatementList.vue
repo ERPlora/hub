@@ -34,7 +34,7 @@ const { confirm } = useConfirm();
 const canManage = computed(() => session.can('expense.manage_bank'));
 const table = useServerTable<StatementSort, 'split'>({ operation: 'expense.statement.list', sort: '-created_at', sortForm: 'split' });
 const paging = tablePaging(table);
-const { data, status, error, refresh } = useLiveList('expense.statement.list', () => table.query.value, () => table.windows.value);
+const { data, status, pending, error, refresh } = useLiveList('expense.statement.list', () => table.query.value, () => table.windows.value);
 const remove = useCommand('expense.statement.delete');
 
 const columns = computed<DataTableColumn<BankStatement>[]>(() => [
@@ -88,7 +88,7 @@ async function act(event: DataTableActionEvent<BankStatement>): Promise<void> {
       :actions="actions"
       row-clickable
       :file-drop="canManage"
-      :loading="!data && status === 'loading'"
+      :loading="!data && pending"
       :error="status === 'error' ? error?.message : undefined"
       :labels="{ loadError: $t('expense.bank.statementsError'), retry: $t('expense.live.retry'), fileDrop: $t('expense.bank.drop'), fileDropHint: $t('expense.bank.formats') }"
       route-query="statements"

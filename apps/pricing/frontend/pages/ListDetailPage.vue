@@ -51,7 +51,7 @@ const locale = useLocale();
 const canManage = computed(() => session.can('pricing.manage'));
 
 // The list
-const { data: list, status: listStatus, error: listError } = useLive('pricing.price_list.get', () => ({ id: props.id }));
+const { data: list, status: listStatus, pending: listPending, error: listError } = useLive('pricing.price_list.get', () => ({ id: props.id }));
 /** The list is gone: its own read and the read of its prices both say so. */
 const listGone = (failure: ApiError | null): boolean => failure?.code === 'pricing.price_list_not_found' || failure?.code === 'not_found';
 const money = computed(() => listMoney(list.value?.currency));
@@ -70,7 +70,7 @@ function onFilters(now: DataTableFilters): void {
   table.restart({ narrowed: Object.keys(now).length > 0 });
 }
 
-const { data: result, status, error, refresh } = useLiveList(
+const { data: result, status, pending, error, refresh } = useLiveList(
   'pricing.price_item.list',
   () => ({ ...query.value, ...table.query.value }) as PriceItemListIn,
   () => table.windows.value,
@@ -246,7 +246,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
         :heading="$t('pricing.detail.notFound')"
       />
       <div
-        v-if="!list && listStatus === 'loading'"
+        v-if="!list && listPending"
         class="ion-text-center ion-padding"
       >
         <ion-spinner data-testid="pricing-detail-loading" />
@@ -320,7 +320,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
           :sort="table.sort.value"
           :sort-dir="table.dir.value"
           :entity-label="{ one: $t('pricing.items.entity.one'), many: $t('pricing.items.entity.many') }"
-          :loading="status === 'loading'"
+          :loading="pending"
           :error="status === 'error' && !blocked && !listGone(error) ? $t('pricing.items.loadError') : undefined"
           :addable="canChangePrices"
           :row-clickable="canChangePrices"

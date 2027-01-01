@@ -62,7 +62,7 @@ const table = useServerTable({
   // Only the filters that really apply narrow the list (an amount it cannot read does not).
   narrowed: () => filtersInUse(filters.value, money.value) > 0,
 });
-const { data: result, status, error, refresh } = useLiveList('invoice.invoice.list', () => table.query.value as InvoiceListIn, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('invoice.invoice.list', () => table.query.value as InvoiceListIn, () => table.windows.value);
 const paging = tablePaging(table);
 /** What the list keeps whatever its order or its page: its filters and its search, added up over the table. */
 const filterParams = computed(() => ({ ...pageFilters.value, search: table.query.value.search }));
@@ -205,7 +205,7 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
       server-side
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
-      :loading="status === 'loading'"
+      :loading="pending"
       testid="invoice-list"
       fill
       :table="table"

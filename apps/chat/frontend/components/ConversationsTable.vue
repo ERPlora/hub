@@ -56,7 +56,7 @@ const query = computed((): Omit<ConversationListIn, 'limit' | 'offset'> => {
   return { ...chosen.value, ...(search ? { search } : {}) };
 });
 const tableLink = listLink('chat.conversation.list', () => query.value);
-const { data: result, status, error, refresh } = useLiveList('chat.conversation.list', () => query.value, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('chat.conversation.list', () => query.value, () => table.windows.value);
 const blocked = computed(() => BLOCKING[error.value?.code ?? ''] ?? null);
 watch(blocked, (now) => emit('blocked', !!now));
 
@@ -128,7 +128,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
     :page="table.page.value"
     :page-size="table.pageSize.value"
     :entity-label="{ one: $t('chat.conversations.entity.one'), many: $t('chat.conversations.entity.many') }"
-    :loading="status === 'loading'"
+    :loading="pending"
     :error="status === 'error' ? $t('chat.conversations.loadError') : undefined"
     :search-placeholder="$t(seesContact ? 'chat.conversations.search' : 'chat.conversations.searchWithoutContact')"
     :labels="{ loadError: $t('chat.conversations.loadError'), retry: $t('chat.conversations.retry') }"

@@ -19,7 +19,7 @@ PAGE = 100
 
 NOT_A_PRINTER = _(
     "Printing has no active printer called “%(name)s”. Choose one of these: %(printers)s; or leave it empty to "
-    "print on the printer of its function."
+    "print on the printer of its role."
 )
 NO_PRINTER = _("Printing has no active printer to choose. Leave it empty, or add the printer in Printing first.")
 
@@ -35,7 +35,7 @@ def station_printers(ctx: OperationContext) -> list[str] | None:
 
 
 def station_printer(ctx: OperationContext, name: str) -> str:
-    """The printer ``name`` names, as Printing writes it (``""``: the printer of its function). With Printing on, one
+    """The printer ``name`` names, as Printing writes it (``""``: the printer of its role). With Printing on, one
     it has no such printer to offer is refused under the field, with the ones it has; without it, kept as given."""
     name = name.strip()
     printers = station_printers(ctx) if name else None

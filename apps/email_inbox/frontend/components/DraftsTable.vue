@@ -163,7 +163,7 @@ function moveTo(at: string): void {
     :page="windows.page.value"
     :page-size="windows.pageSize.value"
     :entity-label="words.entity"
-    :loading="live.status.value === 'loading'"
+    :loading="live.pending.value"
     :error="error"
     :search-placeholder="words.search"
     :labels="{ loadError: words.loadError, retry: t('email_inbox.retry') }"

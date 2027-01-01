@@ -148,7 +148,7 @@ async function submitCreate(): Promise<void> {
   try {
     const answer = await create.run({ name: form.value.name.trim(), rate_per_minute: rate.value as number, scopes: asked.value });
     creating.value = false;
-    showToken(answer.token);
+    showToken(answer.token, t('base.apiKeys.token.title'));
   } catch (reason) {
     createError.value = failure(reason, 'base.apiKeys.errors.create');
   }
@@ -156,13 +156,16 @@ async function submitCreate(): Promise<void> {
 
 // ── The token, once ──
 const token = ref('');
+/** What just happened to the key: created, or rotated. */
+const tokenTitle = ref('');
 const tokenOpen = ref(false);
 const copied = ref(false);
 const copyError = ref('');
 let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
-function showToken(value: string): void {
+function showToken(value: string, title: string): void {
   token.value = value;
+  tokenTitle.value = title;
   copied.value = false;
   copyError.value = '';
   tokenOpen.value = true;
@@ -209,7 +212,7 @@ async function confirmRotate(): Promise<void> {
   try {
     const answer = await rotate.run({ id: rotating.value.id });
     rotating.value = null;
-    showToken(answer.token);
+    showToken(answer.token, t('base.apiKeys.token.titleRotated'));
   } catch (reason) {
     rotateError.value = failure(reason, 'base.apiKeys.errors.rotate');
   }
@@ -393,7 +396,7 @@ async function confirmRevoke(): Promise<void> {
       v-model:open="tokenOpen"
       testid="api-key-token"
       size="md"
-      :title="t('base.apiKeys.token.title')"
+      :title="tokenTitle"
       :dismiss-on-backdrop="false"
       @cancel="closeToken()"
     >
