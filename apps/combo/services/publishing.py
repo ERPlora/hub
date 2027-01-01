@@ -45,6 +45,11 @@ def _published(ctx: OperationContext, data: ComboRefIn, on: bool) -> dict:
     },
 )
 def publish(ctx: OperationContext, data: ComboRefIn) -> dict:
+    """Shows a menu on the business's public page of menus, named by its id or its name; nothing else of the menu
+    changes.
+
+    Anyone opens that page without signing in and sees the published menus the till offers, as they are now. The answer
+    says whether the menu shows there and the page's address. To take it off, combo.combo.unpublish."""
     return _published(ctx, data, True)
 
 
@@ -75,4 +80,9 @@ def publish(ctx: OperationContext, data: ComboRefIn) -> dict:
     },
 )
 def unpublish(ctx: OperationContext, data: ComboRefIn) -> dict:
+    """Takes a menu off the business's public page of menus, named by its id or its name; it stays on the list of menus
+    and on sale.
+
+    With no menu published, the page does not exist. The answer says how the menu is left and the page's address. To
+    show it again, combo.combo.publish."""
     return _published(ctx, data, False)

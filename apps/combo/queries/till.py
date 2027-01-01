@@ -35,6 +35,11 @@ from .rows import _page, with_tree
     },
 )
 def list_for_sale(ctx: OperationContext, params: ForSaleIn) -> dict:
+    """Lists the menus the till can sell now, in the till's order, with their courses and only the choices on offer in
+    each.
+
+    A menu off sale, or one that cannot be completed (a compulsory course without enough choices on offer, no active tax
+    category to bill it at), is left out. Every menu, whatever its state, is read with combo.combo.list."""
     combos = with_tree(
         Combo.objects.filter(is_active=True).order_by("sort_order", "name", "id")
     )

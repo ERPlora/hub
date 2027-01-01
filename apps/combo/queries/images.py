@@ -32,7 +32,11 @@ from .reads import find_combo
     },
 )
 def suggest_image(ctx: OperationContext, data: ComboImageSuggestIn) -> dict:
-    """COMBO-F14: the library searched by the menu's name in either of its languages, titled in the person's."""
+    """Proposes images of ERPlora's shared image library for a menu's photo, the best matches for its name first, each
+    with its title and its reference.
+
+    The menu is named by its id or its name, and the library is searched by that name in either of its languages. It
+    sets none: combo.combo.set_image does, with the reference chosen (catalog:<folder>/<name>)."""
     combo = find_combo(data.id, data.combo)
     return {
         "combo_id": combo.id,

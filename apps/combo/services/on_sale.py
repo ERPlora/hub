@@ -39,5 +39,9 @@ from apps.combo.schemas.on_sale import ComboOnSaleIn
     },
 )
 def set_active(ctx: OperationContext, data: ComboOnSaleIn) -> ComboDetailOut:
+    """Puts a menu on sale or takes it off the till, named by its id or its name; it stays on the list of menus and
+    nothing else of it changes.
+
+    Together with other changes of the menu, combo.combo.update."""
     change = get("combo.combo.update")
     return change(ctx, change.input.model_validate(data.model_dump(exclude_unset=True)))

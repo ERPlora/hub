@@ -16,6 +16,9 @@ from .page import page_url
 # Neither is an assistant tool: what the menu's builder shows, prints and downloads.
 @operation("combo.qr.get", kind="query", permission="combo.view", input=QrFileIn, output=QrOut, ai=INTERNAL)
 def get_qr(ctx: OperationContext, data: QrFileIn) -> dict:
+    """Downloads the QR code of the business's public page of menus, as a PNG to print or an SVG to scale.
+
+    The file comes in base64, with its name, its type and the address the QR opens."""
     return qr_file(page_url(ctx), data.format, f"{pgettext('file name', 'menu-qr')}-{ctx.scope.key}")
 
 
