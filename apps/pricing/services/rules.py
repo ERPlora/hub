@@ -4,6 +4,7 @@ from typing import Any
 
 from django.db import IntegrityError
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
 from live.operations import atomic, operation
@@ -99,37 +100,20 @@ def _save_rule(rule: DiscountRule) -> None:
     permission="pricing.manage",
     input=RuleIn,
     output=RuleOut,
-    ai={
-        "asks": {
-            "en": (
-                "create a 3-for-2 promotion on toasts",
-                "I want an automatic 10 % discount on toasts for partners",
-                "new reduction: toasts 50 cents cheaper from three on",
-            ),
-            "es": (
-                "crea una promoción 3x2 en las tostadas",
-                "quiero un descuento automático del 10 % en tostadas para socios",
-                "nueva rebaja: 50 céntimos menos en las tostadas a partir de tres",
-            ),
-        },
-        "description": "Create an automatic discount rule for a line: its code and name, its type with its value "
-        "(percent: a percent; fixed: cents off each unit; buy_x_get_y: buy and free units; tiered: percents by "
-        "quantity), what it applies to (all, products, services, a category, a product or a service, by name), and if "
-        "wanted a customer group, a minimum quantity, first and last day and a priority. A line gets only the rule that "
-        "takes the most off, so a lower discount for what a rule already covers is a change of that rule.",
-        "risk": "normal",
-        "check": (
+    confirm=Confirm(
+        check=(
             "pricing.catalog.category", "pricing.catalog.product", "pricing.catalog.service", "pricing.catalog.group",
         ),
-        "items": {"tiers": assistant_card.tiers},
-    },
+        items={"tiers": assistant_card.tiers},
+    ),
 )
 def create_rule(ctx: OperationContext, data: RuleIn) -> dict:
     """Creates an automatic discount rule for sale lines: its type and value (percent, amount per unit, buy X get Y or
     tiers by quantity), scope and conditions.
 
     The conditions are optional: a customer group, a minimum quantity, a first and last day and a priority. A line
-    gets only the rule that takes the most off it."""
+    gets only the rule that takes the most off it, so a lower discount for what a rule already covers is a change of
+    that rule (pricing.rule.update)."""
     values = data.model_dump()
     _refuse(rule_problems(values))
     actor = _actor(ctx)
@@ -178,32 +162,16 @@ _COMPARED = (
     permission="pricing.manage",
     input=RulePatchIn,
     output=RuleOut,
-    ai={
-        "asks": {
-            "en": (
-                "change the summer promotion to 20 %",
-                "the summer promotion now needs a minimum of two",
-                "raise the reduction of the summer promotion",
-            ),
-            "es": (
-                "cambia la promoción de verano al 20 %",
-                "la promoción de verano ahora exige un mínimo de dos",
-                "sube la rebaja de la promoción de verano",
-            ),
-        },
-        "description": "Change a discount rule, the discount a product or a category gets by itself on every sale (the "
-        "coffee discount), named by its id, code or name: only the fields sent. A new type asks for its value; a new "
-        "target, for what it applies to. null takes the group, the minimum quantity or a day off.",
-        "risk": "normal",
-        "check": (
+    confirm=Confirm(
+        check=(
             "pricing.rule.get",
             "pricing.catalog.category",
             "pricing.catalog.product",
             "pricing.catalog.service",
             "pricing.catalog.group",
         ),
-        "items": {"tiers": assistant_card.tiers},
-    },
+        items={"tiers": assistant_card.tiers},
+    ),
 )
 def update_rule(ctx: OperationContext, data: RulePatchIn) -> dict:  # noqa: C901
     """Changes a discount rule named by its id, code or name: only the fields sent; a new type needs its value and a new
@@ -265,24 +233,7 @@ def _switch_rule(ctx: OperationContext, data: RuleRefIn, active: bool) -> dict:
     permission="pricing.manage",
     input=RuleRefIn,
     output=RuleOut,
-    ai={
-        "asks": {
-            "en": (
-                "switch off the juice deal for the rest of the year",
-                "suspend the 2-for-1 juice deal for the moment",
-                "stop the juice deal but keep its settings",
-            ),
-            "es": (
-                "apaga el 2x1 de zumos hasta el año que viene",
-                "suspende el 2x1 de los zumos de momento",
-                "para el 2x1 de zumos, que ya lo retomaremos",
-            ),
-        },
-        "description": "Deactivate a discount rule (by its id, code or name) so it no longer takes anything off new "
-        "sales; pricing.rule.activate brings it back. Sales already made do not change.",
-        "risk": "high",
-        "check": "pricing.rule.get",
-    },
+    confirm=Confirm(risk="high", check="pricing.rule.get"),
 )
 def deactivate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
     """Deactivates a discount rule, named by its id, code or name, so it takes nothing off new sales; it can be activated
@@ -297,23 +248,7 @@ def deactivate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
     permission="pricing.manage",
     input=RuleRefIn,
     output=RuleOut,
-    ai={
-        "asks": {
-            "en": (
-                "reactivate the summer promotion",
-                "the summer discount has to come back for new sales",
-                "bring the summer promotion back for this year",
-            ),
-            "es": (
-                "reactiva la promoción de verano",
-                "vuelve a aplicar el descuento de verano en las ventas nuevas",
-                "recupera la promoción de verano para este año",
-            ),
-        },
-        "description": "Bring a deactivated discount rule (by its id, code or name) back, so it applies to new sales.",
-        "risk": "normal",
-        "check": "pricing.rule.get",
-    },
+    confirm=Confirm(check="pricing.rule.get"),
 )
 def activate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
     """Brings a deactivated discount rule back, named by its id, code or name, so it applies to new sales again."""
@@ -327,25 +262,7 @@ def activate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
     permission="pricing.manage",
     input=RuleRefIn,
     output=RuleDeletedOut,
-    ai={
-        "asks": {
-            "en": (
-                "delete the juice 2-for-1",
-                "remove the summer promotion, we no longer want it",
-                "get rid of the happy hour discount for good",
-            ),
-            "es": (
-                "borra el 2x1 de zumos",
-                "elimina la promoción de verano, ya no la queremos",
-                "quita para siempre el descuento de happy hour",
-            ),
-        },
-        "description": "Delete a discount rule (by its id, code or name) for good: it no longer takes anything off new "
-        "sales and its code is free again for a new one; sales already made do not change. To stop it for a while "
-        "and keep it, deactivate it instead (pricing.rule.deactivate).",
-        "risk": "high",
-        "check": "pricing.rule.get",
-    },
+    confirm=Confirm(risk="high", check="pricing.rule.get"),
 )
 def delete_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
     """Deletes a discount rule for good, named by its id, code or name; its code is free again and sales already made do

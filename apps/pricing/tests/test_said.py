@@ -10,7 +10,7 @@ import pytest
 from live.context import Scope
 from pydantic import ValidationError
 from live.errors import AppInactive, Conflict, NotFound, PermissionDenied
-from live.operations import INTERNAL, get, registry
+from live.operations import get, registry
 
 from base.tenancy.context import use_hub
 
@@ -58,7 +58,7 @@ def refused(read: str, data: dict) -> str:
 @pytest.mark.parametrize("read", READS)
 def test_each_read_is_no_tool_of_the_assistant_nor_a_route_and_asks_to_see_prices(read):
     op = registry[read]
-    assert (op.kind, op.ai, op.expose_api, op.permission) == ("query", INTERNAL, False, "pricing.view")
+    assert (op.kind, op.expose_api, op.permission) == ("query", False, "pricing.view")
 
 
 @pytest.mark.parametrize("read", READS)
