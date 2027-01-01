@@ -4,13 +4,13 @@ import { h } from 'vue';
 
 import { BANK_OWNER, errorFrame, flush, mountExpense, subId } from '../__tests__/mount-expense';
 import { readExpensePeriod } from '../lib/expensePeriod';
-import type { ChargeSummary } from '../operations/bank';
+import type { ChargeSummaryOut } from '../../../../frontend/generated/operation-types/expense';
 import BankChargesCard from './BankChargesCard.vue';
 
 const OCTOBER = readExpensePeriod('2026-12-24', { period: '2026-10' });
 const DATES = { date_from: '2026-10-01', date_to: '2026-10-31' };
 
-function figures(fields: Partial<ChargeSummary> = {}): ChargeSummary {
+function figures(fields: Partial<ChargeSummaryOut> = {}): ChargeSummaryOut {
   return { statements: 1, missing: 3, missing_amount: 17689, difference: 0, ...fields };
 }
 

@@ -9,11 +9,11 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { ALL_DATES, type ExpensePeriodSelection } from '../lib/expensePeriod';
 import { EXPENSES_TONE, NO_DATA, REVIEW_QUEUE } from '../lib/report';
-import type { Balance } from '../operations/expense';
+import type { BalanceOut } from '../../../../frontend/generated/operation-types/expense';
 import BankChargesCard from './BankChargesCard.vue';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
-const props = defineProps<{ period: ExpensePeriodSelection; balance?: Balance; loading: boolean; failed: boolean; restricted?: boolean }>();
+const props = defineProps<{ period: ExpensePeriodSelection; balance?: BalanceOut; loading: boolean; failed: boolean; restricted?: boolean }>();
 const emit = defineEmits<{ retry: [] }>();
 
 interface Card {

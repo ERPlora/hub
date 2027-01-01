@@ -4,13 +4,13 @@ import { h } from 'vue';
 
 import { balance, expensePage, payable } from '../__tests__/fixtures';
 import { BANK_OWNER, errorFrame, flush, mountExpense, OWNER } from '../__tests__/mount-expense';
-import type { Balance } from '../operations/expense';
+import type { BalanceOut } from '../../../../frontend/generated/operation-types/expense';
 import { readExpensePeriod } from '../lib/expensePeriod';
 import ReportFigures from './ReportFigures.vue';
 
 const DECEMBER = readExpensePeriod('2026-12-24', { period: '2026-12' });
 
-type Props = { balance?: Balance; loading?: boolean; failed?: boolean; restricted?: boolean };
+type Props = { balance?: BalanceOut; loading?: boolean; failed?: boolean; restricted?: boolean };
 
 async function mount(props: Props = {}, locale: 'en' | 'es' = 'en', session = OWNER) {
   const mounted = await mountExpense({ render: () => h(ReportFigures, { period: DECEMBER, loading: false, failed: false, ...props }) }, { locale, session });

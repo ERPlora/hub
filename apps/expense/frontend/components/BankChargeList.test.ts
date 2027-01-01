@@ -9,12 +9,12 @@ import { expectClosedBeforeLeaving } from '../../../../base/frontend/__tests__/w
 import { layOutPhone, measureWords } from '../../../../frontend/testing/table-box';
 import { BANK_OWNER, flush, memoryRouter, mountExpense, OWNER } from '../__tests__/mount-expense';
 import { readExpensePeriod } from '../lib/expensePeriod';
-import type { BankCharge } from '../operations/bank';
+import type { ChargeOut } from '../../../../frontend/generated/operation-types/expense';
 import BankChargeLinkModal from './BankChargeLinkModal.vue';
 import BankChargeList from './BankChargeList.vue';
 import BankChargesCard from './BankChargesCard.vue';
 
-function charge(fields: Partial<BankCharge> = {}): BankCharge {
+function charge(fields: Partial<ChargeOut> = {}): ChargeOut {
   return {
     id: 'c1', date: '2026-10-03', description: 'RECIBO IBERDROLA', details: '', amount: 12100, status: 'missing', expense: null,
     difference: null, statement_id: 's1', statement_name: 'october.xlsx', ...fields,
@@ -29,7 +29,7 @@ const MATCHED = charge({
   },
 });
 const NOT_NEEDED = charge({ id: 'c3', status: 'not_needed', description: 'COMISION', amount: 900 });
-const page = (rows: BankCharge[]) => ({ rows, total: rows.length, limit: 50, offset: 0 });
+const page = (rows: ChargeOut[]) => ({ rows, total: rows.length, limit: 50, offset: 0 });
 
 async function setup(path = '/expense/bank', session = BANK_OWNER) {
   const router = memoryRouter();

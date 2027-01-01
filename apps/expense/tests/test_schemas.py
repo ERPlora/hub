@@ -13,6 +13,7 @@ from apps.expense.schemas import (
     Proposal,
     SupplierListIn,
     TaxLineIn,
+    TaxLineOut,
 )
 
 ID = "01938f1e-0000-7000-8000-000000000001"
@@ -71,3 +72,12 @@ def test_the_files_folder_is_read_from_its_top():
 
 def test_a_proposal_may_leave_every_datum_out():
     assert Proposal().model_dump(exclude_none=True) == {}
+
+
+@pytest.mark.parametrize("amount", ["base", "tax"])
+def test_an_amount_of_a_vat_line_left_empty_comes_as_null_and_is_asked_for(amount):
+    sent = TaxLineIn.model_json_schema()["properties"][amount]
+    assert {"type": "null"} in sent["anyOf"]
+    with pytest.raises(ValidationError, match="Fill this in to confirm the expense."):
+        TaxLineIn.model_validate({"base": 100, "rate": "21", "tax": 21, amount: None})
+    assert TaxLineOut.model_json_schema()["properties"][amount]["type"] == "integer"

@@ -1,7 +1,7 @@
 import { decimalFieldText, type Money, moneyFieldText, parseMoney, serverDecimal } from '@erplora/ui/components';
 
 import { rateOf, taxAt } from '../../../invoice/frontend/lib/sheetFigures';
-import type { ExpenseCategory, ExpenseDetail, ExpenseKind, ExpensePatchInput } from '../operations/expense';
+import type { ExpenseListIn, ExpenseOut, ExpensePatchIn } from '../../../../frontend/generated/operation-types/expense';
 
 export interface TaxLineDraft {
   base: string;
@@ -11,7 +11,7 @@ export interface TaxLineDraft {
 
 export interface ExpenseDraft {
   id: string;
-  kind: ExpenseKind;
+  kind: ExpenseOut['kind'];
   supplier_name: string;
   supplier_tax_id: string;
   number: string;
@@ -22,12 +22,12 @@ export interface ExpenseDraft {
   total: string;
   /** The total was typed by hand: it no longer follows the VAT lines, also after they are all taken away. */
   total_typed: boolean;
-  category: ExpenseCategory | '';
+  category: NonNullable<ExpenseListIn['category']> | '';
   paid: boolean;
   due_date: string;
 }
 
-export function draftOf(expense: ExpenseDetail, locale: string, money?: Money): ExpenseDraft {
+export function draftOf(expense: ExpenseOut, locale: string, money?: Money): ExpenseDraft {
   const amount = (cents: number) => moneyFieldText(cents, locale, money);
   const draft: ExpenseDraft = {
     id: expense.id,
@@ -83,7 +83,7 @@ export function withVat(line: TaxLineDraft, change: Partial<TaxLineDraft>, { loc
   return { ...changed, tax: tax === undefined ? '' : moneyFieldText(tax, locale, money) };
 }
 
-export function inputOf(draft: ExpenseDraft, money?: Money): ExpensePatchInput {
+export function inputOf(draft: ExpenseDraft, money?: Money): ExpensePatchIn {
   return {
     id: draft.id,
     kind: draft.kind,

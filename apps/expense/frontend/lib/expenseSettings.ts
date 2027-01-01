@@ -2,13 +2,13 @@
 // takes them, the name of a sending's period and how the emails of the last sending ended.
 import type { Ref } from 'vue';
 
-import type { ExpenseSettings, ExpenseSettingsPatch, LastSend, PeriodEmail, SendEvery } from '../operations/settings';
+import type { LastSendOut, PeriodEmailOut, SettingsOut, SettingsPatchIn } from '../../../../frontend/generated/operation-types/expense';
 
 export interface SettingsForm {
   send_enabled: boolean;
   send_to: string[];
   send_from: string;
-  send_every: SendEvery;
+  send_every: SettingsOut['send_every'];
   remind_enabled: boolean;
   remind_days: string;
 }
@@ -23,7 +23,7 @@ export interface SettingsState {
 /** What «Save» sends: the touched fields, and the days as a number when they are one. */
 export type SettingsChanges = Partial<Omit<SettingsForm, 'remind_days'> & { remind_days: number | string }>;
 
-export function toForm(settings: ExpenseSettings): SettingsForm {
+export function toForm(settings: SettingsOut): SettingsForm {
   return {
     send_enabled: settings.send_enabled,
     send_to: [...settings.send_to],
@@ -34,8 +34,8 @@ export function toForm(settings: ExpenseSettings): SettingsForm {
   };
 }
 
-export function toServer(changes: SettingsChanges): ExpenseSettingsPatch {
-  return { ...changes } as ExpenseSettingsPatch;
+export function toServer(changes: SettingsChanges): SettingsPatchIn {
+  return { ...changes } as SettingsPatchIn;
 }
 
 function day(value: string): Date {
@@ -57,10 +57,10 @@ export function periodLabel(from: string, to: string, locale: string): string {
 export interface SentEmails {
   sent: number;
   going: number;
-  failed: PeriodEmail[];
+  failed: PeriodEmailOut[];
 }
 
-export function emailsOf(last: LastSend): SentEmails {
+export function emailsOf(last: LastSendOut): SentEmails {
   return {
     sent: last.emails.filter((email) => email.status === 'sent').length,
     going: last.emails.filter((email) => email.status === 'queued' || email.status === 'sending').length,

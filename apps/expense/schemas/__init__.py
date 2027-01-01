@@ -93,9 +93,9 @@ class ExpenseListIn(ExpenseFiltersIn, PageIn):
 
 
 class TaxLineIn(Schema):
-    base: int = money("The taxable base, in cents.")
+    base: int | None = money("The taxable base, in cents.")
     rate: Decimal = Field(ge=0, le=100, max_digits=5, decimal_places=2, description="The VAT rate, in percent.")
-    tax: int = money("The VAT of the base, in cents, as the document says it.")
+    tax: int | None = money("The VAT of the base, in cents, as the document says it.")
 
     @field_validator("base", "tax", mode="before")
     @classmethod
@@ -107,7 +107,8 @@ class TaxLineIn(Schema):
 
 
 class TaxLineOut(TaxLineIn):
-    pass
+    base: int = money("The taxable base, in cents.")
+    tax: int = money("The VAT of the base, in cents, as the document says it.")
 
 
 class ExpenseFields(Schema):

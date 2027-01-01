@@ -10,7 +10,9 @@ import { useCustomFieldsForm } from '../../../../base/frontend/lib/custom-fields
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
-import type { Supplier } from '../operations/expense';
+import type { SupplierDetailOut, SupplierListRow } from '../../../../frontend/generated/operation-types/expense';
+
+type Supplier = Omit<SupplierListRow, 'field_values'> & Partial<Pick<SupplierListRow, 'field_values'> & Pick<SupplierDetailOut, 'custom_fields'>>;
 
 const props = withDefaults(
   defineProps<{

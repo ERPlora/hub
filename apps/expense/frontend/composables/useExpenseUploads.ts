@@ -4,7 +4,7 @@ import { computed, effectScope, type EffectScope, onScopeDispose, readonly, ref,
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { uploadContent } from '../lib/uploadContent';
-import type { ExpenseRow, ExpenseStatuses } from '../operations/expense';
+import type { ExpenseRowOut, ExpenseStatusesOut } from '../../../../frontend/generated/operation-types/expense';
 
 /** The most the server is asked to follow at once (its own limit): the rest follow as the first ones end. */
 const FOLLOWED_AT_ONCE = 100;
@@ -24,10 +24,10 @@ export interface UploadLinks {
 interface UploadState {
   command: UseCommand<'expense.expense.upload'>;
   client: LiveClient;
-  source: Ref<readonly ExpenseRow[]>;
+  source: Ref<readonly ExpenseRowOut[]>;
   links: UploadLinks;
   t: (key: string) => string;
-  drafts: Ref<ExpenseRow[]>;
+  drafts: Ref<ExpenseRowOut[]>;
   failures: Ref<UploadFailure[]>;
   actual: Map<string, string>;
   tracked: Ref<string[]>;
@@ -45,7 +45,7 @@ interface UploadJob {
   alone: boolean;
 }
 
-function provisional(file: File): ExpenseRow {
+function provisional(file: File): ExpenseRowOut {
   const now = new Date().toISOString();
   return {
     id: `upload-${crypto.randomUUID()}`, title: file.name, status: 'reading', kind: 'invoice', supplier_name: '', supplier_tax_id: '',
@@ -62,7 +62,7 @@ function removeDraft(state: UploadState, id: string): void {
 
 /** An uploaded expense seen with `status`, or `null` once it no longer exists: past its reading, its provisional row
  *  and its place in the progress go. */
-function settle(state: UploadState, [temporary, id]: [string, string], status: ExpenseRow['status'] | null): void {
+function settle(state: UploadState, [temporary, id]: [string, string], status: ExpenseRowOut['status'] | null): void {
   state.drafts.value = state.drafts.value.filter((candidate) => candidate.id !== temporary);
   if (status === 'reading') return;
   if (!state.finished.value.includes(id)) state.finished.value.push(id);
@@ -77,7 +77,7 @@ function endBatch(state: UploadState): void {
   }
 }
 
-function syncBatch(state: UploadState, rows: readonly ExpenseRow[]): void {
+function syncBatch(state: UploadState, rows: readonly ExpenseRowOut[]): void {
   for (const entry of state.actual) {
     const row = rows.find((candidate) => candidate.id === entry[1]);
     if (row) settle(state, entry, row.status);
@@ -87,7 +87,7 @@ function syncBatch(state: UploadState, rows: readonly ExpenseRow[]): void {
 
 /** What the server says of the files the list follows: each one read or discarded leaves the progress, whether the
  *  list shows it or not (another period, other filters, or a review on top). */
-function heard(state: UploadState, rows: ExpenseStatuses['rows']): void {
+function heard(state: UploadState, rows: ExpenseStatusesOut['rows']): void {
   for (const { id, status } of rows) {
     if (status === 'reading') continue;
     for (const entry of state.actual) if (entry[1] === id) settle(state, entry, status);
@@ -157,7 +157,7 @@ async function addFiles(state: UploadState, files: File[]): Promise<void> {
   await state.queue;
 }
 
-export function useExpenseUploads(source: Ref<readonly ExpenseRow[]>, links: UploadLinks) {
+export function useExpenseUploads(source: Ref<readonly ExpenseRowOut[]>, links: UploadLinks) {
   const { t } = useBaseI18n();
   const state: UploadState = {
     command: useCommand('expense.expense.upload'), client: useLiveClient(), source, links, t, drafts: ref([]),
