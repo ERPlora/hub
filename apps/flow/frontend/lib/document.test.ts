@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { FlowOut } from '../../../../frontend/generated/operation-types/flow';
-import { addStep, asCallText, callChoices, conditionRows, dataChoices, delayParts, emptyDocument, fieldErrors, fromFlow, missingGrants, moveStep, newStepId, partsToValue, removeStep, replaceStep, requiredGrants, rowsToCondition, secondsOf, toPayload, valueToParts, type Step } from './document';
+import { addStep, asCallText, callChoices, conditionRows, dataChoices, emptyDocument, fieldErrors, fromFlow, missingGrants, moveStep, newStepId, partsToValue, removeStep, replaceStep, requiredGrants, rowsToCondition, toPayload, valueToParts, type Step } from './document';
 import { catalogOf } from '../__tests__/catalog';
 
 const CMD: Step = { id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Hi' } };
@@ -108,16 +108,6 @@ describe('permissions', () => {
 
   it('the missing ones are those not granted', () => {
     expect(missingGrants(steps, ['task.task.create'])).toEqual(['customer.customer.detail']);
-  });
-});
-
-describe('waits', () => {
-  it('in the largest unit that divides them', () => {
-    expect(delayParts(86400)).toEqual({ amount: 1, unit: 'days' });
-    expect(delayParts(7200)).toEqual({ amount: 2, unit: 'hours' });
-    expect(delayParts(90 * 60)).toEqual({ amount: 90, unit: 'minutes' });
-    expect(secondsOf(3, 'days')).toBe(259200);
-    expect(secondsOf(1, 'minutes')).toBe(60);
   });
 });
 

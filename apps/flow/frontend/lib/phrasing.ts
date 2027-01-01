@@ -8,7 +8,8 @@ import { formatDateTime, formatTimeOfDay, type StatusPillTone } from '@erplora/u
 
 import type { CatalogOut, ClauseOut, EventChoiceOut, FlowOut, RunOut } from '../../../../frontend/generated/operation-types/flow';
 import type { LogEntry } from './history';
-import { callOrigin, conditionRows, delayParts, type DelayUnit, valueToParts, type Condition, type Step, type Trigger } from './document';
+import { callOrigin, conditionRows, valueToParts, type Condition, type Step, type Trigger } from './document';
+import { delayParts, type DelayUnit } from './waits';
 import { figureText, joined } from './figures';
 import { isPath } from './paths';
 
