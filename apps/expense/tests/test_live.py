@@ -4,6 +4,7 @@ from live.live_registry import live_registry
 
 from apps.expense import events
 from apps.invoice.events import INVOICE_EVENTS
+from base.events import CUSTOM_FIELD_EVENTS
 
 
 def expense_queries():
@@ -35,7 +36,7 @@ def test_each_query_and_its_events():
             events.EXPENSE_DISCARDED,
         },
         "expense.supplier.list": counted,
-        "expense.supplier.get": counted,
+        "expense.supplier.get": counted | set(CUSTOM_FIELD_EVENTS),
         "expense.balance.summary": sums,
         "expense.balance.breakdown": sums,
         "expense.balance.payable": {events.EXPENSE_CONFIRMED, events.EXPENSE_UPDATED, events.EXPENSE_PAID},

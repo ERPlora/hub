@@ -276,9 +276,9 @@ async function confirmRemove(): Promise<void> {
   gap: 0.5rem 0.75rem;
 }
 .combo-builder__name {
+  min-width: 0;
   font-size: 1.05rem;
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 .combo-builder__price {
   font-variant-numeric: tabular-nums;

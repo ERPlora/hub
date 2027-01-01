@@ -386,7 +386,6 @@ const testLine = computed(() => {
 
 .customer-health__line {
   margin: 0.375rem 0;
-  overflow-wrap: anywhere;
 }
 
 /* The allergies, as a warning for whoever does the service (Fresha's and Phorest's client alerts). */

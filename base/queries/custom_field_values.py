@@ -12,9 +12,9 @@ from base.schemas.custom_fields import CustomFieldValuesIn, CustomFieldValuesOut
 
 
 def _existing(model) -> QuerySet:
-    """The records of ``model`` that were not deleted."""
-    kept = model._default_manager.all()
-    return kept.filter(deleted_at=None) if any(field.name == "deleted_at" for field in model._meta.fields) else kept
+    """The records of ``model`` that were neither deleted nor archived: a blueprint carries no other."""
+    left_out = {"deleted_at", "archived_at"} & {field.name for field in model._meta.fields}
+    return model._default_manager.filter(**dict.fromkeys(left_out))
 
 
 @operation(

@@ -142,6 +142,18 @@ export async function offersRowAction(page: Page, table: string, id: string, act
   return offered;
 }
 
+/** The actions `table`'s row `id` offers inside its «⋮» and takes now, which is opened to look and closed again. */
+export async function rowMenuActions(page: Page, table: string, id: string): Promise<string[]> {
+  const { hook: head, menuHook } = rowHooks(table, id, '');
+  await shown(page).locator(`[data-testid="${menuHook}"]:visible`).click();
+  const menu = page.locator('ion-popover.data-table__row-menu').last();
+  await menu.locator('ion-item').first().waitFor({ state: 'visible' });
+  const hooks = await menu.locator(`ion-item[data-testid^="${head}"]:not([aria-disabled=true])`).evaluateAll((items) => items.map((item) => item.getAttribute('data-testid') ?? ''));
+  await page.keyboard.press('Escape');
+  await menu.waitFor({ state: 'hidden' });
+  return hooks.map((hook) => hook.slice(head.length));
+}
+
 /** The hooks `DataTable` gives a row action of `table`: its button (and its entry inside «⋮»), and the row's «⋮»; quoted
  *  where they are used, as a row's id may hold a dot (a tax category's key). */
 function rowHooks(table: string, id: string, action: string): { hook: string; menuHook: string } {

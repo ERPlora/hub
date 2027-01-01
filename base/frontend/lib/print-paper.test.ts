@@ -91,6 +91,23 @@ describe('paperDocument', () => {
     expect(html).not.toMatch(/<link|<script/i);
   });
 
+  it('breaks a text where the page does, which says it on its body, and carries the common classes its texts wear', () => {
+    const paper = page();
+    const style = document.createElement('style');
+    style.textContent =
+      'body { overflow-wrap: break-word; } .ep-text-whole { display: inline-block; } .ep-text-words, ion-footer .tabbar ion-label { word-break: normal; }';
+    document.head.appendChild(style);
+    paper.append(
+      Object.assign(document.createElement('span'), { className: 'ep-text-whole', textContent: 'FACT-2026-000001' }),
+      Object.assign(document.createElement('span'), { className: 'ep-text-words', textContent: 'Total' }),
+    );
+    const css = new DOMParser().parseFromString(paperDocument(paper, { title: 'T' }), 'text/html').head.querySelector('style')?.textContent ?? '';
+    expect(css).toMatch(/body \{[^}]*overflow-wrap: break-word/);
+    expect(css).toContain('.ep-text-whole');
+    expect(css).toContain('.ep-text-words');
+    expect(css).not.toContain('position: fixed');
+  });
+
   it('a style that tries to close its element cannot break out of the document head', () => {
     const paper = page();
     const style = document.createElement('style');

@@ -103,7 +103,7 @@ const label = computed(() => {
           />
         </ion-button>
         <output
-          class="expense-period__current"
+          class="expense-period__current ep-text-words"
           data-testid="expense-period-current"
           aria-live="polite"
         >{{ label }}</output>
@@ -182,7 +182,5 @@ const label = computed(() => {
   font-size: 0.875rem;
   font-weight: 600;
   text-align: center;
-  overflow-wrap: normal;
-  word-break: normal;
 }
 </style>

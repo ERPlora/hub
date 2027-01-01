@@ -266,6 +266,5 @@ function onAction({ actionId, row }: { actionId: string; row: PriceListOut }): v
 }
 .pricing-name > span:first-child {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 </style>

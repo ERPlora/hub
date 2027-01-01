@@ -173,9 +173,11 @@ async function suggest(text: string): Promise<Recipient[]> {
   margin: 0;
   padding: 2px 10px 2px 14px;
 }
+.ei-fields__from > :last-child {
+  min-width: 0;
+}
 .ei-fields__from {
   font-size: 0.875rem;
-  overflow-wrap: anywhere;
 }
 .ei-fields__label {
   flex: none;

@@ -168,6 +168,6 @@ const canDismiss = useUnsavedFormOnOpen('printing-device', () => ({ name: name.v
   font-weight: 600;
 }
 .printing-device__printers ion-checkbox {
-  overflow-wrap: anywhere;
+  min-width: 0;
 }
 </style>

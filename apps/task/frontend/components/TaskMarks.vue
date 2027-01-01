@@ -35,7 +35,7 @@ const t = useT();
         v-for="tag in task.tags"
         :key="tag"
       >
-        <ion-chip>{{ tag }}</ion-chip>
+        <ion-chip><span>{{ tag }}</span></ion-chip>
       </li>
     </ul>
   </div>

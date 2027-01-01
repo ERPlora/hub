@@ -99,10 +99,10 @@ const overdue = computed(() => props.customer.overdue_count ?? 0);
 }
 
 .customer-header__name {
+  min-width: 0;
   margin: 0;
   font-size: 1.0625rem;
   font-weight: 700;
-  overflow-wrap: anywhere;
 }
 
 .customer-header__chips {

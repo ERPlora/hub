@@ -75,7 +75,6 @@ const way = computed(() =>
   margin: 0;
   font-size: 1.25rem;
   font-weight: 700;
-  overflow-wrap: break-word;
 }
 /* It takes the focus only for a screen reader to start there: no ring around a heading. */
 .ei-pane-top__title:focus {
