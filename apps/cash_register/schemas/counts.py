@@ -69,7 +69,7 @@ class CountOut(Schema):
     session_id: UUID = Field(description="Its session.")
     type: CountType = Field(description="opening or closing.")
     total: int = Field(description="Total counted, in cents.", json_schema_extra={"money": True})
-    denominations: dict = Field(description="The notes and coins counted.")
+    denominations: dict[Literal["bills", "coins"], dict[str, int]] = Field(description="The notes and coins counted.")
     notes: str = Field(description="Notes.")
     counted_at: datetime = Field(description="When.")
     counted_by: str = Field(description="Who.")

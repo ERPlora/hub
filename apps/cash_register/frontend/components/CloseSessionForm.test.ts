@@ -14,8 +14,7 @@ import { itReadsAmountsAsTheHub, itReadsWhatWasLeftOnceTheMoneyArrives } from '.
 import { expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { plain } from '../lib/money';
 import type { Business } from '../../../../base/frontend/operations/business';
-import type { AppLine } from '../operations/app-lines';
-import type { ShiftReviewOut } from '../operations/closing';
+import type { AppLine, ShiftReviewOut } from '../../../../frontend/generated/operation-types/cash_register';
 import { TIPS } from './__tests__/session';
 import CloseSessionForm from './CloseSessionForm.vue';
 
