@@ -136,10 +136,10 @@ def get_device(ctx: OperationContext, params: DeviceGetIn) -> dict:
     },
 )
 def device_coverage(ctx: OperationContext, params: CoverageIn) -> dict:
-    """Whether a function (receipt, kitchen, bar or label) has a device set up to print it, and how many of its jobs are
-    stuck unprinted, with no device on or only through printers that do not answer. A job counts once it has waited a
-    minute or more, and body says why when only the printer is silent. The set-up device counts whether it is on now or
-    not; printing.device.health gives instead whether the station answers right now."""
+    """Whether a function (receipt, kitchen, bar or label) has a device set up to print it, and how many jobs are stuck.
+    A job is stuck once it has waited a minute or more with no device on, or only through printers that do not answer;
+    body says why when only the printer is silent. The set-up device counts whether it is on now or not;
+    printing.device.health gives instead whether the station answers right now."""
     usage = params.usage
     configured, _unattended = coverage([usage])[usage]
     stuck = stalled_by_cause([usage])[usage]
