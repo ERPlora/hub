@@ -17,20 +17,6 @@ from .rows import settings_row
     permission="schedule.view",
     input=NoParamsIn,
     output=SettingsOut,
-    ai={
-        "description": "Returns the settings of the opening hours (the day the week starts on) and the business's "
-        "time zone.",
-        "asks": {
-            "en": (
-                "does our week start on Monday or on Sunday?",
-                "which time zone is our calendar in?",
-            ),
-            "es": (
-                "¿la semana del calendario arranca en lunes o en domingo?",
-                "¿en qué zona horaria tenemos el calendario?",
-            ),
-        },
-    },
 )
 def get_settings(ctx: OperationContext, data: NoParamsIn) -> dict:
     """Returns the settings of the opening hours: the day the week starts on, whether the hours are confirmed, and the

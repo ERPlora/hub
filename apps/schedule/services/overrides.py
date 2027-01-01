@@ -3,6 +3,7 @@ day."""
 
 from django.utils import formats
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.operations import operation
@@ -61,22 +62,7 @@ def _override_event(ctx: OperationContext, name: str, row: Override) -> None:
     permission="schedule.add",
     input=OverrideIn,
     output=OverrideOut,
-    ai={
-        "description": "Adds a temporary change of the opening hours for a range of dates (holidays, summer hours, "
-        "works): closed, or the same intervals every day of the range.",
-        "risk": "normal", "summary": assistant_cards.override,
-        "asks": {
-            "en": (
-                "we close from 1 to 15 August for the holidays",
-                "in July and August we keep a summer timetable, 8:00 to 15:00",
-            ),
-            "es": (
-                "añade un cierre del negocio por obras del 3 al 9 de marzo",
-                "en julio y agosto hacemos horario de verano, de 8:00 a 15:00",
-                "cerramos el puente de noviembre por vacaciones, del 1 al 3",
-            ),
-        },
-    },
+    confirm=Confirm(summary=assistant_cards.override),
 )
 def create_override(ctx: OperationContext, data: OverrideIn) -> dict:
     """Adds a temporary change of the opening hours for a range of dates (holidays, summer hours, works): closed, or
@@ -105,23 +91,7 @@ def create_override(ctx: OperationContext, data: OverrideIn) -> dict:
     permission="schedule.change",
     input=OverridePatchIn,
     output=OverrideOut,
-    ai={
-        "description": "Corrects a temporary change (by id, reason or a date it covers): its dates, reason, closed or "
-        "hours; only what is sent changes, and sent intervals replace them all.",
-        "risk": "normal",
-        "check": "schedule.override.find",
-        "asks": {
-            "en": (
-                "the summer holidays end on the 20th, not on the 15th",
-                "make the summer opening last until the end of September",
-            ),
-            "es": (
-                "las vacaciones de verano acaban el 20 y no el 15",
-                "alarga la apertura de verano hasta finales de septiembre",
-                "corrige las fechas de las obras: empiezan el lunes 3",
-            ),
-        },
-    },
+    confirm=Confirm(check="schedule.override.find"),
 )
 def update_override(ctx: OperationContext, data: OverridePatchIn) -> dict:
     """Corrects a temporary change, named by id, by reason or by a date it covers: its dates, reason, closed or hours.
@@ -160,22 +130,7 @@ def update_override(ctx: OperationContext, data: OverridePatchIn) -> dict:
     permission="schedule.delete",
     input=OverrideRefIn,
     output=DeletedOut,
-    ai={
-        "description": "Deletes a temporary change (by id, reason or a date it covers) and its hours; the usual week "
-        "rules those dates again. Cannot be undone.",
-        "risk": "high",
-        "check": "schedule.override.find",
-        "asks": {
-            "en": (
-                "cancel the summer closure, this year we stay open",
-                "drop the summer opening and go back to normal",
-            ),
-            "es": (
-                "quita el cierre de vacaciones, este verano abrimos",
-                "anula la apertura de verano y vuelve a lo de siempre",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="schedule.override.find"),
 )
 def delete_override(ctx: OperationContext, data: OverrideRefIn) -> dict:
     """Deletes a temporary change, named by id, by reason or by a date it covers, with its hours; the usual week rules

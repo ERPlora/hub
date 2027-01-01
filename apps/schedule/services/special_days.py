@@ -3,6 +3,7 @@ in bulk, corrected and deleted."""
 
 from django.db import IntegrityError
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import atomic, operation
@@ -61,21 +62,7 @@ def _special_day_event(ctx: OperationContext, name: str, row: SpecialDay) -> Non
     permission="schedule.add",
     input=SpecialDayIn,
     output=SpecialDayOut,
-    ai={
-        "description": "Adds a special day: a date closed (a holiday) or with other opening hours, once or every year.",
-        "risk": "normal", "summary": assistant_cards.special_day,
-        "asks": {
-            "en": (
-                "the 15th of August is a local holiday, we stay closed",
-                "add New Year's Eve as a special date open until 18:00",
-            ),
-            "es": (
-                "el 15 de agosto es fiesta local y no abrimos",
-                "en Nochevieja abrimos solo hasta las 18:00, apúntalo como fecha especial",
-                "apunta la fiesta del patrón como festivo todos los años",
-            ),
-        },
-    },
+    confirm=Confirm(summary=assistant_cards.special_day),
 )
 def create_special_day(ctx: OperationContext, data: SpecialDayIn) -> dict:
     """Adds a special day: one date closed all day (a holiday) or open with other hours, once or every year on the
@@ -105,22 +92,7 @@ def create_special_day(ctx: OperationContext, data: SpecialDayIn) -> dict:
     permission="schedule.add",
     input=BulkSpecialDayIn,
     output=BulkCreatedOut,
-    ai={
-        "description": "Adds several special days at once (up to 366, such as the year's holidays); a day whose date "
-        "is taken or whose hours are not valid is skipped with its reason and the rest go in.",
-        "risk": "normal", "summary": assistant_cards.special_days,
-        "asks": {
-            "en": (
-                "load all the national holidays of next year at once",
-                "add these three holidays together: 1 May, 15 August and 12 October",
-            ),
-            "es": (
-                "carga de golpe todos los festivos nacionales del año que viene",
-                "apunta de una vez Año Nuevo y Reyes, el 1 y el 6 de enero, los dos cerrados",
-                "mete juntos estos tres festivos: 1 de mayo, 15 de agosto y 12 de octubre",
-            ),
-        },
-    },
+    confirm=Confirm(summary=assistant_cards.special_days),
 )
 def bulk_create_special_days(ctx: OperationContext, data: BulkSpecialDayIn) -> dict:
     """Adds several special days at once (1 to 366, such as the year's holidays); a day whose date is taken or whose
@@ -186,22 +158,7 @@ def bulk_create_special_days(ctx: OperationContext, data: BulkSpecialDayIn) -> d
     permission="schedule.change",
     input=SpecialDayPatchIn,
     output=SpecialDayOut,
-    ai={
-        "description": "Corrects a special day (by id, name or date): its date, name, closed or hours, yearly or "
-        "notes; only what is sent changes, and sent intervals replace them all.",
-        "risk": "normal",
-        "check": "schedule.special_day.find",
-        "asks": {
-            "en": (
-                "on the Epiphany holiday we will open in the morning after all",
-                "move the Christmas special date to the 26th",
-            ),
-            "es": (
-                "el festivo de Reyes al final abrimos de 10 a 14",
-                "corrige la fecha especial de Navidad: es el 26, no el 25",
-            ),
-        },
-    },
+    confirm=Confirm(check="schedule.special_day.find"),
 )
 def update_special_day(ctx: OperationContext, data: SpecialDayPatchIn) -> dict:
     """Corrects a special day, named by id, by name or by date: its date, name, closed or hours, yearly or notes.
@@ -237,22 +194,7 @@ def update_special_day(ctx: OperationContext, data: SpecialDayPatchIn) -> dict:
     permission="schedule.delete",
     input=SpecialDayRefIn,
     output=DeletedOut,
-    ai={
-        "description": "Deletes a special day (by id, name or date) and its hours; its date is free again. Cannot be "
-        "undone.",
-        "risk": "high",
-        "check": "schedule.special_day.find",
-        "asks": {
-            "en": (
-                "remove the local holiday, we open as usual after all",
-                "delete the Christmas Eve special date",
-            ),
-            "es": (
-                "borra el festivo del pueblo, al final abrimos como siempre",
-                "quita la fecha especial de Nochebuena",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="schedule.special_day.find"),
 )
 def delete_special_day(ctx: OperationContext, data: SpecialDayRefIn) -> dict:
     """Deletes a special day, named by id, by name or by date, with its hours; its date is free again and follows the

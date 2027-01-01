@@ -141,7 +141,6 @@ LIVE_ASSISTANT_ASKS_REQUIRED = (
     "reservation",
     "sale",
     "sales_order",
-    "schedule",
     "service",
     "staff",
     "table",
