@@ -25,8 +25,11 @@ const shown = computed(() => (summary.data.value?.period === selection.value.per
 const dashboard = computed(() => ({ path: '/expense/dashboard', query: { period: selection.value.period } }));
 const amount = (value: number | null | undefined) => value === null || value === undefined ? null : formatMoney(value, locale.value, money.value);
 const reading = computed(() => [review, owed].some((read) => !read.data.value && read.pending.value));
-const loading = computed(() => reading.value || (!shown.value && summary.status.value !== 'error'));
-const failed = computed(() => [review, owed].some((read) => readFailed(read.status.value, read.error.value, read.data.value !== undefined)) || (readFailed(summary.status.value, summary.error.value, summary.data.value !== undefined) && !periodError.value));
+const summaryFailed = computed(() => readFailed(summary.status.value, summary.error.value, summary.data.value !== undefined));
+const loading = computed(() => reading.value || (!shown.value && !summaryFailed.value));
+const failed = computed(
+  () => [review, owed].some((read) => readFailed(read.status.value, read.error.value, read.data.value !== undefined)) || (summaryFailed.value && !periodError.value),
+);
 const trend = computed(() => {
   const result = shown.value?.result;
   if (result === null || result === undefined) return undefined;
