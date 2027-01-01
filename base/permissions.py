@@ -141,7 +141,11 @@ def refused_outright(user: Any, scope: Scope, approvable: Collection[str]) -> fr
     """Which of ``approvable``, the permissions of commands a manager may approve (``base.approvals``), the role that
     rules ``user`` on ``scope`` says no to: refused, with no approval to ask for. A basic role says no to none but the
     accountancy firm's, which only reads: to all it does not hold."""
-    held = role_held(user, scope)
+    return refused_by(role_held(user, scope), approvable)
+
+
+def refused_by(held: RoleHeld | None, approvable: Collection[str]) -> frozenset[str]:
+    """Which of ``approvable`` the role ``held`` says no to (``refused_outright``); none for nobody of the business."""
     if held is None:
         return frozenset()
     if held.own is None:
