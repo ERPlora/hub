@@ -12,6 +12,7 @@ from django.core.files.storage import storages
 from django.db import IntegrityError
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, OperationError
 from live.operations import atomic, on_commit, operation
@@ -92,17 +93,7 @@ def keep(ctx: OperationContext, key: str, raw: bytes) -> None:
     input=ExpenseRefIn,
     output=DiscardedOut,
     expose_api=True,
-    ai={
-        "description": "Deletes a received invoice or receipt that is not confirmed yet, by its id, with its document: "
-        "for a duplicate or a document that is not an expense. A confirmed one is corrected instead. It cannot be "
-        "undone.",
-        "risk": "high",
-        "does": ("delete", "remove"),
-        "asks": {
-            "en": ("throw away that duplicate supplier bill", "delete the expense I uploaded by mistake"),
-            "es": ("quita ese gasto repetido", "ese gasto lo subí por error, quítalo"),
-        },
-    },
+    confirm=Confirm(risk="high"),
 )
 def discard(ctx: OperationContext, data: ExpenseRefIn) -> dict:
     """Deletes a received invoice or receipt not yet confirmed, by its id, with its document: for a duplicate or a document

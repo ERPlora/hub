@@ -1069,11 +1069,7 @@ cifras del negocio (Facturación).
   Extractos (`/expense/bank`, con `expense.view_bank`), Panel (`/expense/dashboard`, con el icono del balance del
   Inicio, `ion:wallet-outline`, en el sitio de «Ingresos» de Facturación) y Ajustes (`/expense/settings`, solo con
   `expense.manage_settings`); las pestañas salen de ese menú (`useAppTabs`). El Panel lleva el balance si la
-  persona tiene `expense.view_balance`, y si no, solo lo que queda por revisar. Las palabras del menú también son cómo
-  el asistente nombra la app: las frases de ejemplo de todas las apps siguen llevando cada herramienta entre las diez
-  primeras con estas entradas
-  (`test_assistant_asks.py`). Las descripciones y las frases de ejemplo de las herramientas de Gastos evitan
-  «proveedor», «número», «pagado» o «marcar» cuando no son su asunto.
+  persona tiene `expense.view_balance`, y si no, solo lo que queda por revisar.
 
 - Lo que leen las tarjetas del asistente antes de una escritura no tiene pantalla: `expense.charge.get` (el cargo en
   palabras: concepto o beneficiario, día e importe), `expense.statement.get` (el fichero y cuántos cargos se van con él),
