@@ -65,6 +65,7 @@ PRINT_FAILED = _("The ticket could not be printed: %(reason)s")
     },
 )
 def start_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
+    """Starts cooking a kitchen ticket: it and its pending dishes go to preparing."""
     settings = begin(ctx)
     ticket = locked_ticket(data, settings)
     require(ticket, "start")
@@ -101,6 +102,9 @@ def start_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     },
 )
 def ready_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
+    """Marks a whole kitchen ticket ready, every dish still to do included, so it goes to the pass.
+
+    With the pass on paper in the settings, it prints the pass."""
     settings = begin(ctx)
     ticket = locked_ticket(data, settings)
     require(ticket, "ready")
@@ -138,6 +142,7 @@ def ready_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     },
 )
 def serve_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
+    """Marks a ticket waiting at the pass as served: it and its ready dishes leave the pass."""
     settings = begin(ctx)
     ticket = locked_ticket(data, settings)
     require(ticket, "serve")
@@ -175,6 +180,7 @@ def serve_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     },
 )
 def recall_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
+    """Recalls a ticket marked ready by mistake: it leaves the pass and goes back to preparing with its ready dishes."""
     settings = begin(ctx)
     ticket = locked_ticket(data, settings)
     require(ticket, "recall")
@@ -213,6 +219,10 @@ def recall_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     },
 )
 def cancel_ticket(ctx: OperationContext, data: TicketCancelIn) -> dict:
+    """Cancels a kitchen ticket still on the line, with an optional reason: it leaves the display and, if it went to
+    paper, a void slip prints.
+
+    The check in the till does not change."""
     settings = begin(ctx)
     ticket = locked_ticket(data, settings)
     require(ticket, "cancel")
@@ -268,6 +278,10 @@ def cancel_ticket(ctx: OperationContext, data: TicketCancelIn) -> dict:
     },
 )
 def delete_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
+    """Deletes a kitchen ticket made by hand that is still pending or already cancelled; a ticket from a check is
+    cancelled instead.
+
+    Deleting it again by its id changes nothing."""
     settings = begin(ctx)
     if (
         data.ticket_id is not None
@@ -312,6 +326,10 @@ def delete_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     },
 )
 def set_rush(ctx: OperationContext, data: TicketRushIn) -> dict:
+    """Rushes a ticket being cooked, or takes the rush away: a rush goes to the front of every display and prints a
+    notice for the dishes still to do.
+
+    A VIP ticket keeps its priority: a rush is refused."""
     settings = begin(ctx)
     ticket = locked_ticket(data, settings)
     if ticket.status not in COOKING:
@@ -366,6 +384,10 @@ def set_rush(ctx: OperationContext, data: TicketRushIn) -> dict:
     },
 )
 def reprint_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
+    """Prints a kitchen ticket again, as a copy, on its stations' printers.
+
+    waits_for_device tells whether the copy waits in the queue for a device to print it. A cancelled ticket, or one
+    whose stations are screen only, is refused."""
     settings = begin(ctx)
     ticket = locked_ticket(data, settings)
     if ticket.status == TicketStatus.CANCELLED:

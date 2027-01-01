@@ -57,6 +57,9 @@ def log_row(entry: LogEntry, names: dict[str, str] | None = None) -> dict:
     },
 )
 def list_log(ctx: OperationContext, params: LogListIn) -> dict:
+    """Lists the kitchen's history, newest first: what happened to each ticket and dish, who did it and when.
+
+    It searches the ticket's number or the notes and filters by action, by ticket and by days."""
     entries = LogEntry.objects.select_related("ticket", "item", "station")
     if params.search:
         entries = entries.filter(contains_text(params.search, "ticket__number", "notes"))

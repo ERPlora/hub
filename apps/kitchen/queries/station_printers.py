@@ -58,8 +58,10 @@ def station_printer(ctx: OperationContext, name: str) -> str:
     ai=INTERNAL,
 )
 def list_station_printers(ctx: OperationContext, params: StationPrintersIn) -> dict:
-    """The printers a station's dialog offers. Given a printer's name, the refusal of one the business does not have:
-    the check of a station's writes before the assistant's card."""
+    """Lists the printers a kitchen station can name: the active receipt printers of Printing, A to Z.
+
+    Given a printer's name, it refuses one the business does not have; while Printing is off the list is empty and any
+    name is kept."""
     if params.printer_name:
         station_printer(ctx, params.printer_name)
     return {"names": station_printers(ctx) or []}

@@ -61,6 +61,10 @@ def _targets(ticket: Ticket, data: ItemBumpIn, statuses) -> list[TicketItem]:
     },
 )
 def bump_items(ctx: OperationContext, data: ItemBumpIn) -> dict:
+    """Marks dishes of a kitchen ticket ready: some by their ids, or every dish of the ticket on one station.
+
+    The first one starts the ticket, and with nothing left to do the ticket goes to the pass; a dish already ready stays
+    as it is."""
     settings = begin(ctx)
     ticket = locked_ticket(data, settings)
     if ticket.status not in IN_FLIGHT:
@@ -131,6 +135,9 @@ def bump_items(ctx: OperationContext, data: ItemBumpIn) -> dict:
     },
 )
 def recall_items(ctx: OperationContext, data: ItemRecallIn) -> dict:
+    """Brings back dishes marked ready by mistake: some by their ids, or every dish of the ticket on one station.
+
+    A ticket at the pass goes back to preparing; a dish still to do stays as it is."""
     settings = begin(ctx)
     ticket = locked_ticket(data, settings)
     if ticket.status not in IN_FLIGHT:
