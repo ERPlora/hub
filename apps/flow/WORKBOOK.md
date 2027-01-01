@@ -732,9 +732,10 @@ Pasos:
    error», «Esperando», «Cancelada»), el día y la hora, **Copiar la referencia** y ▾ para ver sus
    pasos en palabras («Hizo: Crear una tarea», «Encontró 3», «No encontró nada, y siguió», «Esperó 1
    hora», «Se paró aquí porque no se cumplió esto: Total mayor que 10000»), cada uno por lo que hace y nunca
-   por su código («Llamar a api.example.com: No ha podido llegar…»). Una llamada a otro sistema o una petición
-   al asistente dice «Llamando a…» mientras sigue y, en cuanto acaba, solo cómo fue. Lo que contestó el asistente se
-   lee con su formato, como en su panel: tablas, listas y citas.
+   por su código («Llamar a api.example.com: No ha podido llegar…»), y tal como era cuando corrió esa ejecución:
+   cambiar, quitar o sustituir después un paso no cambia cómo se nombra en las ejecuciones anteriores. Una llamada a
+   otro sistema o una petición al asistente dice «Llamando a…» mientras sigue y, en cuanto acaba, solo cómo fue. Lo
+   que contestó el asistente se lee con su formato, como en su panel: tablas, listas y citas.
 4. Una parada por error dice qué pasó y, debajo y una sola vez, qué hacer, en tu idioma aunque la
    automatización se guardara en otro («Ha intentado hacer algo que no le has permitido («Crear una
    tarea»).» y «Abre Permisos y concédele lo que necesita.»), con la acción nombrada
