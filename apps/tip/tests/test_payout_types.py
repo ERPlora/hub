@@ -1,5 +1,6 @@
-"""My tips and the Report send and read the declaration and what is pending to pay as their hand-written TypeScript types
-say (``frontend/operations/*.ts``, which vue-tsc checks the pages against): each type has the fields of its schema."""
+"""My tips and the Report send and read the declaration and what is pending to pay as their TypeScript types say
+(``frontend/generated/operation-types/tip.ts``, which vue-tsc checks the pages against): each type has the fields of
+its schema."""
 
 from pathlib import Path
 

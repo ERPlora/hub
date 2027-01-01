@@ -1,5 +1,6 @@
-"""The Tip pooling screen sends and reads the split's operations as its hand-written TypeScript types say
-(``frontend/operations/split.ts``, which vue-tsc checks the pages against): each type has the fields of its schema."""
+"""The Tip pooling screen sends and reads the split's operations as its TypeScript types say
+(``frontend/generated/operation-types/tip.ts``, which vue-tsc checks the pages against): each type has the fields of
+its schema."""
 
 from pathlib import Path
 
