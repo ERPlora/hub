@@ -28,7 +28,7 @@ const when = (value: string | null): string => formatDateTime(value, locale.valu
  *  when it was used; a part the browser did not tell is left out, never a dangling «·». */
 function meta(device: DeviceRow): string {
   const mode = device.mode === 'shared' ? t('base.devices.modeShared') : t('base.devices.modePersonal');
-  const use = device.in_use ? t('base.devices.inUse') : t('base.devices.lastUsed', { when: when(device.last_entry_at) });
+  const use = device.in_use ? t('base.devices.inUse') : t('base.devices.lastUsed', { when: when(device.last_used_at) });
   return [device.name ? '' : device.agent, mode, use].filter(Boolean).join(' · ');
 }
 
