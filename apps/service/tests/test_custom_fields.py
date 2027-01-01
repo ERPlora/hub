@@ -11,7 +11,7 @@ from live.operations import get
 from apps.service import events as service_events
 from apps.service.models.catalog import Service
 from apps.service.tests.conftest import HUB_DB, ctx_for, events, in_business_a, make_category, make_service, names, tax
-from base import assistant
+from base import cards
 from base.events import CUSTOM_FIELD_EVENTS
 from base.models.custom_fields import CustomField
 from base.tenancy.context import current_alias
@@ -97,7 +97,7 @@ def test_the_assistants_card_says_each_value_by_the_name_of_its_field(tax):
     cut = make_service("Cut", tax=tax)
     values = [{"field_id": str(patch.id), "value": "true"}]
     for name, more in (("update", {"id": str(cut.id)}), ("create", {"name": "Colour", "price": 1})):
-        card = assistant.cards.card(get(f"service.service.{name}"), {**more, "field_values": values}, "en", ctx_for())
+        card = cards.card(get(f"service.service.{name}"), {**more, "field_values": values}, "en", ctx_for())
         [said] = [datum["value"] for datum in card["fields"] if datum["name"] == "field_values"]
         assert said == [{"field_id": "Patch test", "value": "Yes"}]
 
