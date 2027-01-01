@@ -70,6 +70,10 @@ REPORT_ORDER = {"title": (Lower("title"),), "updated_at": ("updated_at",)}
     },
 )
 def report_list(ctx: OperationContext, params: ReportListIn) -> dict:
+    """Lists the saved reports of the business, most recently changed first, with how many blocks each has; searches by a
+    piece of the name, a page at a time.
+
+    Unsaved notebooks are not listed. ``reports.report.detail`` opens one report with its blocks."""
     me = hub_user_of(ctx)
     reports = Report.objects.filter(saved_at__isnull=False)
     if params.search:
@@ -95,10 +99,12 @@ def report_list(ctx: OperationContext, params: ReportListIn) -> dict:
     output=ReportOut,
 )
 def report_detail(ctx: OperationContext, data: ReportDetailIn) -> dict:
-    """One report with its blocks in their order: what each one asked, its chart, whether it is on the Home and its last
-    result, the sentence, the figures and the table as they came out for the person who asks. A block with no result
-    was never calculated by them. A result is as old as its `calculated_at`: opening the report on its page of Reports
-    calculates every block with the data of now."""
+    """Opens one report with its blocks in their order and the last result of each for the person who asks.
+
+    Each block says what it asked, its chart and whether it is on the Home; its result, the sentence, the figures and
+    the table as they came out for that person. A block with no result was never calculated by them. A result is as
+    old as its `calculated_at`: opening the report on its page of Reports calculates every block with the data of now.
+    ``reports.report.list`` finds the saved reports."""
     me = hub_user_of(ctx)
     report = report_out(find_report(me, data.id), me)
     return {**report, "blocks": report["blocks"][data.offset :]}
@@ -145,6 +151,11 @@ def block_found(ctx: OperationContext, data: BlockRefIn) -> dict:
     },
 )
 def source_list(ctx: OperationContext, data: SourceListIn) -> dict:
+    """Lists Reports' own sources of data the person may read, with their columns and whether the report's period
+    filters them.
+
+    They are the sales, their lines, the products, the customers, the invoices and the cash register sessions, each
+    while its app is on. A notebook opened without a list takes its suggested questions from them."""
     return {
         "sources": [
             {
@@ -172,6 +183,10 @@ def source_list(ctx: OperationContext, data: SourceListIn) -> dict:
     },
 )
 def tool_list(ctx: OperationContext, data: ToolListIn) -> dict:
+    """Lists the tools the notebook's page of a report offers the assistant: ``run_block`` and ``cannot_answer``.
+
+    ``run_block`` comes with the sources the person may read, only when there is one. Without ``report_id``, those of a
+    notebook opened with no list."""
     report = find_report(hub_user_of(ctx), data.report_id) if data.report_id else None
     return {"tools": assistant.tools(ctx, report)}
 
@@ -184,8 +199,9 @@ def tool_list(ctx: OperationContext, data: ToolListIn) -> dict:
     output=ExportFileOut,
 )
 def report_pdf(ctx: OperationContext, data: ReportRefIn) -> dict:
-    """The PDF of a report, to download: each block with the last result the person who asks calculated. Nothing is
-    calculated for it."""
+    """Exports a report to PDF, to download: each block with the last result the person who asks calculated.
+
+    Nothing is calculated for it. ``reports.report.excel`` gives the same as a spreadsheet."""
     seen = _seen(ctx, data.id)
     return _file(seen, "pdf", pdf.CONTENT_TYPE, pdf.report_pdf(seen))
 
@@ -198,8 +214,10 @@ def report_pdf(ctx: OperationContext, data: ReportRefIn) -> dict:
     output=ExportFileOut,
 )
 def report_excel(ctx: OperationContext, data: ReportRefIn) -> dict:
-    """The Excel spreadsheet of a report, to download: a sheet with the figures and one per table, with the last results
-    the person who asks calculated. Nothing is calculated for it."""
+    """Exports a report to an Excel spreadsheet, to download: a sheet with the figures and one per table, with the last
+    results the person who asks calculated.
+
+    Nothing is calculated for it. ``reports.report.pdf`` gives the same as a PDF."""
     seen = _seen(ctx, data.id)
     return _file(seen, "xlsx", excel.CONTENT_TYPE, excel.report_excel(seen))
 
@@ -212,8 +230,10 @@ def report_excel(ctx: OperationContext, data: ReportRefIn) -> dict:
     output=BlockCsvOut,
 )
 def block_csv(ctx: OperationContext, data: BlockRefIn) -> dict:
-    """The CSV of one block of a report, to download: its table or, without one, the values of its chart, as the person
-    who asks last calculated them."""
+    """Downloads one block of a report as a CSV: its table or, without one, the values of its chart, as the person who
+    asks last calculated them.
+
+    A block with neither is not found. ``reports.report.excel`` exports every table of the report."""
     me = hub_user_of(ctx)
     block = block_out(find_block(me, data.id), me)
     content = csv_file.block_csv(block, ctx.language)
@@ -231,8 +251,8 @@ def block_csv(ctx: OperationContext, data: BlockRefIn) -> dict:
     output=PinnedBlocksOut,
 )
 def pinned_blocks(ctx: OperationContext, data: PinnedBlocksIn) -> dict:
-    """The blocks of the saved reports that are on the Home, by report and in their order: what each asked and the
-    report it is in."""
+    """Lists the blocks of the saved reports that are on the Home as panels, by report and in their order: what each
+    asked and the name of its report."""
     found = Block.objects.filter(pinned=True, report__saved_at__isnull=False).select_related("report")
     return {
         "rows": [
