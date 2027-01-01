@@ -14,6 +14,7 @@ import { horizontalOverflow, shown } from './page-on-view';
 import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { type Credentials, OWNER } from './saas-sign-in';
+import { noHorizontalScroll } from './schedule-helpers';
 import { A } from './stack';
 import { type CatalogShape, catalogNames, internalCodesIn, internalCodesInValues } from '../../apps/flow/frontend/__tests__/internal-codes';
 import { saidTwice } from '../../apps/flow/frontend/__tests__/said-twice';
@@ -325,6 +326,28 @@ export async function openRun(page: Page, status: string): Promise<Locator> {
   await expect(run).toBeVisible();
   await run.locator('[data-testid^=flow-run-toggle-]').click();
   return run;
+}
+
+/** How a run reads in the History in one language: the state it ended in and its steps, one line each. */
+export interface RunRead {
+  language: string;
+  status: string;
+  steps: string[];
+}
+
+/** In each language of `reads`, the History of `flowId` opens the run in that state to those steps, in words and without
+ *  sideways scroll, captured as `<key>-<language>-<label>`. */
+export async function historyReads(stage: { context: BrowserContext; page: Page; key: string; label: string }, flowId: string, reads: readonly RunRead[]): Promise<void> {
+  const { context, page, key, label } = stage;
+  for (const { language, status, steps } of reads) {
+    await context.addCookies([{ name: 'django_language', value: language, domain: new URL(A).hostname, path: '/' }]);
+    await page.goto(`${A}/flow/automations/${flowId}?tab=history`);
+    const ran = await openRun(page, status);
+    await expect(ran.locator('[data-testid^=flow-run-steps-] li')).toHaveText(steps);
+    await expectInWords(page, context);
+    await noHorizontalScroll(page, label);
+    await capture(page, `${key}-${language}-${label}`);
+  }
 }
 
 /** The owner's yes to `question`, a card of «Waiting for your answer»: the automation carries on and the card leaves. */

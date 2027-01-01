@@ -60,6 +60,13 @@ async function setup(rows: RunOut[], failed = 0, total = rows.length) {
   return m;
 }
 
+/** The lines of `row`, a run stopped by an error, opened in the History. */
+async function openedLines(row: RunOut) {
+  const m = await setup([row], 1);
+  await click(m.find(`flow-run-toggle-${row.id}`).element);
+  return { m, lines: m.find(`flow-run-steps-${row.id}`).findAll('li').map((line) => line.text()) };
+}
+
 /** The owner presses «Resume» on the run stopped by an error (`r2`) and says yes; the server answers `answer`. */
 async function resumeAnswered(answer: [number, unknown]) {
   confirm.mockResolvedValue(true);
@@ -209,11 +216,7 @@ describe('HistoryPanel', () => {
         { step: 's4', kind: 'http', outcome: 'failed', at, error: { code: 'flow.http_unreachable', message: why } },
       ],
     });
-    const m = await mountFlow(HistoryPanel, { props: { flowId: 'f1', catalog: CATALOG } });
-    await m.live();
-    await m.result(OP, { rows: [failed], total: 1, limit: 20, offset: 0, failed: 1 });
-    await click(m.find('flow-run-toggle-r4').element);
-    const lines = m.find('flow-run-steps-r4').findAll('li').map((line) => line.text());
+    const { m, lines } = await openedLines(failed);
     expect(lines).toEqual([`Call qa.invalid: ${why}`]);
     expect(internalCodesIn(screenText(m.find('flow-run-r4')), catalogNames(CATALOG))).toEqual([]);
   });
@@ -228,11 +231,7 @@ describe('HistoryPanel', () => {
       steps: [call],
       log: [{ step: 's4', kind: 'http', outcome: 'failed', at: '2026-10-15T10:00:00+02:00', error: { code: 'flow.http_unreachable', message: why } }],
     });
-    const m = await mountFlow(HistoryPanel, { props: { flowId: 'f1', catalog: CATALOG } });
-    await m.live();
-    await m.result(OP, { rows: [failed], total: 1, limit: 20, offset: 0, failed: 1 });
-    await click(m.find('flow-run-toggle-r6').element);
-    expect(m.find('flow-run-steps-r6').findAll('li').map((line) => line.text())).toEqual([`Call example.invalid: ${why}`]);
+    expect((await openedLines(failed)).lines).toEqual([`Call example.invalid: ${why}`]);
   });
 
   it('copies its reference for support', async () => {

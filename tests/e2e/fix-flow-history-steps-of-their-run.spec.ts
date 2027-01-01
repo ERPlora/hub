@@ -6,19 +6,18 @@
 // automations are deleted however the test ends.
 import { expect, test } from '@playwright/test';
 
-import { capture } from './captures';
-import { deleteFlowsNamed, expectInWords, manualFlow, openRun, ownerOnAutomations, workerCalls } from './flow-helpers';
+import { deleteFlowsNamed, historyReads, manualFlow, ownerOnAutomations, type RunRead, workerCalls } from './flow-helpers';
 import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
-import { noHorizontalScroll, VIEWPORTS } from './schedule-helpers';
+import { VIEWPORTS } from './schedule-helpers';
 import { A } from './stack';
 
 const KEY = 'FIX-HUB-FLOW-HISTORY-STEPS-OF-THEIR-RUN';
 const TAG = 'E2E FlowHistoryStepsOfTheirRun';
 const HOST = 'qa-replaced-step.invalid';
-const READ = [
-  { language: 'en', status: 'Stopped by an error', line: `Call ${HOST}: It could not reach “${HOST}”.` },
-  { language: 'es', status: 'Se paró por un error', line: `Llamar a ${HOST}: No ha podido llegar a «${HOST}».` },
+const READ: RunRead[] = [
+  { language: 'en', status: 'Stopped by an error', steps: [`Call ${HOST}: It could not reach “${HOST}”.`] },
+  { language: 'es', status: 'Se paró por un error', steps: [`Llamar a ${HOST}: No ha podido llegar a «${HOST}».`] },
 ];
 
 test.beforeAll(() => deleteFlowsNamed(TAG));
@@ -35,16 +34,7 @@ for (const viewport of VIEWPORTS) {
       workerCalls(flowId);
       const replaced = await api(context, A, 'POST', '/flow/flows/update', { id: flowId, steps: [{ id: 's1', kind: 'delay', seconds: 3600 }] });
       expect(replaced.status, JSON.stringify(replaced.data)).toBe(200);
-
-      for (const { language, status, line } of READ) {
-        await context.addCookies([{ name: 'django_language', value: language, domain: new URL(A).hostname, path: '/' }]);
-        await page.goto(`${A}/flow/automations/${flowId}?tab=history`);
-        const ran = await openRun(page, status);
-        await expect(ran.locator('[data-testid^=flow-run-steps-] li')).toHaveText([line]);
-        await expectInWords(page, context);
-        await noHorizontalScroll(page, viewport.label);
-        await capture(page, `${KEY}-${language}-${viewport.label}`);
-      }
+      await historyReads({ context, page, key: KEY, label: viewport.label }, flowId, READ);
       await saveSessionForTheSweep(context);
     } finally {
       await context.close();
