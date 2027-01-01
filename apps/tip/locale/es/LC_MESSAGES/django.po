@@ -442,3 +442,6 @@ msgstr "En efectivo, de la caja"
 
 msgid "unassigned"
 msgstr "sin asignar"
+
+msgid "Reason"
+msgstr "Motivo"

@@ -3852,7 +3852,8 @@ Pasos:
      app activa y para qué sirve, así que entiende de qué app le habla la persona: «el agente» es la app Agente, no el
      propio asistente. Si lo que pide es de una app que el negocio tiene apagada, se lo dice y le indica que se
      enciende en Apps › «Añadir apps», sin hacerlo con otra app. La hora a la que pasó algo la dice en la hora del
-     negocio, como las pantallas. Antes de proponer un
+     negocio, como las pantallas; un importe, en su moneda («25,00 €»), y una fecha o una serie que se repite, con su día
+     de la semana. Antes de proponer un
      cambio hace una pregunta corta, y no propone nada, si la persona cuenta algo sin pedir nada («se han roto 3
      botellas»), si lo que nombra encaja con más de un registro o con ninguno seguro, si falta un dato obligatorio que
      ninguna consulta da o si puede ser una vez o siempre («cerramos el viernes»). Lo que se sabe consultando lo
@@ -3864,7 +3865,13 @@ Pasos:
      nombre («Origen: Teléfono», «Día de la semana: Lunes») y lo que se toca (el producto, la categoría, la reserva) por
      el suyo, para comprobar que coinciden. Lo nombra como en la pantalla que guarda el cambio, también cuando lo que se
      toca es de otra pantalla o va dentro de una lista (el plato de un menú, la ausencia de un empleado, el medio de un
-     cobro), y lo dice una vez: si va por su identificador y por su nombre, sale solo el registro que se toca. Un
+     cobro), y lo dice una vez: si va por su identificador y por su nombre, sale solo el registro que se toca. Lo que va
+     dentro de una lista o de otro dato lleva también su etiqueta en su idioma («Línea: Caña de cerveza», «Trabaja: No»),
+     y lo que el Hub pone por su cuenta y la persona no lee (la versión de la cuenta que leyó la pantalla, la clave de un
+     paso dentro de su automatización, lo que manda Microsoft al volver de iniciar sesión) no sale. Una automatización
+     sale con las palabras de su editor: cómo arranca («Tipo: Pasa algo»), qué tiene que pasar («Qué pasa: Un
+     artículo cruza su stock mínimo»), cada paso por lo que hace («Paso: Hacer algo · Acción: Crear una tarea») y lo que
+     manda cada paso con las palabras de esa acción («Con: Prioridad: Alta»). Un
      registro cuyo nombre la persona no puede leer sale con su identificador,
      y una contraseña, tapada. La frase va en el idioma de la persona, y un texto suyo que se guarda (un motivo, una nota)
      va con sus palabras. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo
@@ -5997,7 +6004,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   permisos los decide la API; toda escritura por la API pide antes el sí. La tarjeta (`assistant-card.ts`) lleva la frase
   del modelo (`summary`) y, debajo, los datos que se mandan de verdad, con las palabras de su operación
   (`base.operation.words`, `base/operation_words.py`: etiqueta, importe, opciones, secreto y la lectura que nombra un
-  registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara su `ai=`, sin nada escrito por app) y con los nombres que leen esas
+  registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara su `ai=`, sin nada escrito por app;
+  y, en `answer`, qué números de su respuesta son un importe o un día de la semana, con los que `assistant-answer.ts` le
+  da al modelo lo que lee: el importe en su moneda y cada fecha con su día, que no calcula él) y con los nombres que leen esas
   lecturas, como la persona (`assistant-card-words.ts`): las pide todas a `base.operation.name`, que corre en el
   servidor la lectura que marca el dato de esa escritura (tenga ruta o no) con el permiso con el que la tarjeta del
   servidor la lee (`base/cards/card_reads.py`) y devuelve solo el nombre; un dato marcado `unless` no sale si viene
@@ -6026,7 +6035,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `hub-home.assistant_catalog`; misma forma, y solo donde ya está este asistente) no usa `operations.json` ni los tipos:
   el índice y lo que responde `hub_describe` salen del catálogo que escribe `collect_operations`, por
   `base.operation.index` y `base.operation.describe` (`base/operations_told.py`, que quita de los esquemas lo que no es
-  JSON Schema). Junto a los contratos que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app,
+  JSON Schema y dice con palabras la unidad de cada importe). Junto a los contratos que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app,
   cada una con la primera frase de su descripción (su docstring, hasta 160 caracteres), para que el modelo vea la que
   hace de una vez lo que le costaría varias escrituras: sin eso, al cambiar el menú del día con una foto iba elección
   por elección y no usaba `combo.combo.renew` (hub#5370). Por entorno, `deploy/app-env.json`: en `pre` y en producción,

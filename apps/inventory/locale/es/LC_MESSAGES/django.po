@@ -621,5 +621,8 @@ msgctxt "bulk creation row"
 msgid "Failed"
 msgstr "Falló"
 
+msgid "Photo"
+msgstr "Foto"
+
 msgid "Custom fields"
 msgstr "Campos personalizados"
