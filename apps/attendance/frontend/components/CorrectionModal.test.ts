@@ -3,6 +3,7 @@
 // reason. The screen checks first what it can (a clock-out after the clock-in, a reason of 3) and sends
 // `attendance.record.correct`; an untouched time keeps the stored instant, a changed one goes as the
 // business's wall clock. The server's refusal (an overlap, a second open day) stays in the dialog.
+import { DateTimeField } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
@@ -135,7 +136,8 @@ describe('CorrectionModal (ATTENDANCE-F08)', () => {
     expect([s.field('clock_in-date').label, s.field('clock_in-time').label]).toEqual(['Clock-in', 'Time']);
     expect([s.field('clock_in-date').value, s.field('clock_in-time').value]).toEqual(['10/05/2026', expect.stringMatching(/^9:02\sAM$/)]);
     expect([s.field('clock_in-date').readonly, s.field('clock_out-time').readonly]).toEqual([true, true]);
-    expect(s.field('clock_out-date').label).toBe('Clock-out (empty = still open)');
+    expect(s.field('clock_out-date').label).toBe('Clock-out');
+    expect(s.wrapper.findAllComponents(DateTimeField)[1].props('helperText')).toBe('Leave it empty if the working day is still open.');
     expect(s.field('reason').value).toBe('');
     expect(s.save().textContent?.trim()).toBe('Save correction');
   });
@@ -319,7 +321,8 @@ describe('CorrectionModal (ATTENDANCE-F08)', () => {
 
   it('speaks Spanish', async () => {
     const s = await setup(DAY, 'es');
-    expect([s.field('clock_out-date').label, s.field('clock_out-time').label]).toEqual(['Salida (vacía = sigue abierta)', 'Hora']);
+    expect([s.field('clock_out-date').label, s.field('clock_out-time').label]).toEqual(['Salida', 'Hora']);
+    expect(s.wrapper.findAllComponents(DateTimeField)[1].props('helperText')).toBe('Déjala vacía si la jornada sigue abierta.');
     expect(s.save().textContent?.trim()).toBe('Guardar corrección');
   });
 });

@@ -79,7 +79,6 @@ const logo = computed(() => ownImageUrl(props.logoUrl));
 .public-header__name {
   margin: 0 0 4px;
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 /* The website's headings' family on a page that wears its look (PublicSitePage); the page's own otherwise. */
 .public-header__name,

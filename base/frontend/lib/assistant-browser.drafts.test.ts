@@ -15,8 +15,9 @@ const TEXT = 'El aparcamiento está en la plaza de enfrente.';
 const SEND = { operation: 'demo.item.create', input: { name: TEXT }, summary: 'Mandar el mensaje' };
 
 const call = vi.fn();
-/** The card asks the server for the words of the operation; the write itself is `call`. */
-const api = { call: (operation: string, input: unknown) => (operation === 'base.operation.words' ? Promise.resolve({ fields: {} }) : call(operation, input)) };
+/** The card asks the server for the words of the operation and what is known against it; the write itself is `call`. */
+const BEFORE: Record<string, unknown> = { 'base.operation.words': { fields: {}, answer: {} }, 'base.operation.check': { refused: null } };
+const api = { call: (operation: string, input: unknown) => (operation in BEFORE ? Promise.resolve(BEFORE[operation]) : call(operation, input)) };
 const subscribe: LiveClient['stream']['subscribe'] = () => Object.assign(() => undefined, { id: 's1' });
 const client = { api, stream: { subscribe } } as unknown as LiveClient;
 

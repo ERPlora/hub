@@ -4,6 +4,7 @@
 import { type AssistantPageTool, pageReply } from '@erplora/ui/components';
 import type { Router } from 'vue-router';
 
+import { withoutDays } from '../assistant-days';
 import { Drafts } from './drafts';
 import { describeField, type Field, type FieldValue, kindOf, valueOf } from './fields';
 import { fillField } from './fill';
@@ -148,9 +149,10 @@ function untouched(field: number, one: Numbered, where: string): Outcome | null 
 const WRITTEN = new Set(['text', 'long_text']);
 
 /** Fills the field; why it could not, if it could not. */
-async function tried(one: Numbered, value: unknown, drafts: Drafts): Promise<string | undefined> {
+async function tried(one: Numbered, asked: unknown, drafts: Drafts): Promise<string | undefined> {
   const el = one.el as Field;
   try {
+    const value = withoutDays(asked);
     await fillField(el, value);
     if (typeof value === 'string' && WRITTEN.has(kindOf(el))) drafts.wrote(el, value);
     return undefined;

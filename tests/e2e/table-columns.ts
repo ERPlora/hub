@@ -1,7 +1,7 @@
 // How a DataTable list shares its width: what it paints column by column, read from the page as a tablet paints it.
 import { expect, type Locator } from '@playwright/test';
 
-import { inRoboto } from './text-cut';
+import { inRoboto } from './one-font';
 
 /** What the list paints, column by column: its width, how far its cells drift from its header (px), the texts
  *  it cuts (header label included) and the room its cells leave beside their text (px; negative = cut). */

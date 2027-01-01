@@ -67,15 +67,18 @@ TESTS = "tests"
 #: The files that declare the operations of an app or of the platform: its doors, the schemas they answer with, and the
 #: routes and live queries that put them on a screen.
 OPERATIONS = re.compile(r"(?:base|apps/\w+)/(?:services|queries|schemas|api\w*|live)(?:/\w+)*\.py")
+#: The test that the committed op → route map is the one the API serves (manage.py export_operation_routes).
+ROUTE_MAP = "base/tests/test_export_operation_routes.py"
 #: The changes no test is named after that a test holding a closed list of them catches, with its path or a pattern of
-#: it: the map of every route, which the test of base's routes compares with its list; a migration, which the code of
-#: before has to survive; the operations of an app or of the platform, whose cards' reads need a sample of the data they
-#: take, whose answers' closed lists the assistant tells with the names the screens give them, whose descriptions quote
-#: no text of the screens in English, whose use on a screen opens them to the assistant, whose commands open to an API
-#: key by their verb, whose typed fields say their shape, whose long reads the assistant reads whole and
-#: whose types for the pages are written from them; and a catalog, whose texts follow the rules of every other's.
+#: it: the map of every route, which has to be what the API serves; a migration, which the code of before has to
+#: survive; the operations of an app or of the platform, whose routes that map names, whose cards' reads need a sample
+#: of the data they take, whose answers' closed lists the assistant tells with the names the screens give them, whose
+#: descriptions quote no text of the screens in English, whose use on a screen opens them to the assistant, whose
+#: commands open to an API key by their verb, whose typed fields say their shape, whose long reads the assistant
+#: reads whole and whose types the pages use; and a catalog, whose texts follow the rules of every other's.
 CONTRACTS = (
-    (re.compile(r"frontend/generated/operations\.json"), "base/tests/test_api.py"),
+    (re.compile(r"frontend/generated/operations\.json"), ROUTE_MAP),
+    (OPERATIONS, ROUTE_MAP),
     (re.compile(r"(?:\w+/)+migrations/\d{4}_\w+\.py"), "base/tests/test_migration_safety.py"),
     (OPERATIONS, "base/tests/test_card_reads.py"),
     (OPERATIONS, "base/tests/test_assistant_screen_names.py"),

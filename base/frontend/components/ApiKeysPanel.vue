@@ -548,7 +548,6 @@ async function confirmRevoke(): Promise<void> {
   padding: 12px;
   border-radius: var(--ep-radius, 12px);
   background: var(--ion-color-light, #f4f5f8);
-  overflow-wrap: anywhere;
   user-select: all;
 }
 </style>

@@ -67,12 +67,17 @@ def operation_describe(ctx: OperationContext, data: OperationDescribeIn) -> dict
     ai=Hidden(reason="system"),
 )
 def operation_words_get(ctx: OperationContext, data: OperationWordsIn) -> dict:
-    """How the screens say each datum an operation takes, in the person's language, whether it is dangerous and the
-    business's currency its amounts are said in: the tab may not know the business yet when the first card comes."""
+    """How the screens say each datum an operation takes, in the person's language, whether it is dangerous, which numbers
+    of its answer are amounts or days of the week and the business's currency its amounts are said in: the tab may not
+    know the business yet when the first card comes."""
     currency = business_currency(ctx.scope)
-    money = {"currency": currency, "decimals": currency_decimals(currency)}
     with translation.override(ctx.language):
-        return {"risk": operation_words.risk_of(data.operation), "fields": operation_words.words_of(data.operation), "money": money}
+        return {
+            "risk": operation_words.risk_of(data.operation),
+            "fields": operation_words.words_of(data.operation),
+            "answer": operation_words.answered_marks(data.operation),
+            "money": {"currency": currency, "decimals": currency_decimals(currency)},
+        }
 
 
 @operation(

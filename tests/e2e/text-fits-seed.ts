@@ -27,11 +27,15 @@ import { post } from './service-helpers';
 import { clock, untilMidnight, wallTime } from './table-clock';
 import { GUEST, LATER, type RecordScreen } from './text-fits-records';
 import { removeDirectories, seedDirectories } from './text-fits-directories';
+import { removeRows, seedRows } from './text-fits-rows';
 import { removeLongSite, seedLongSite } from './text-fits-website';
 import { recordOf } from './verifactu-records-helpers';
 
 /** The booked day: a Monday six weeks ahead, open from 09:00 to 20:00. */
 export const BOOKED_DAY = aMonday(1);
+
+/** Where the walk opens a screen: the agenda, on the booked day. */
+export const addressOf = (screen: string): string => (screen === '/appointment/agenda' ? `${screen}?date=${BOOKED_DAY}` : screen);
 
 const CUSTOMERS = ['Lucía Gómez Santamaría', 'Marina Sotelo Barrientos', 'Inés Martínez de la Fuente', 'Rosa Díaz Carrasco', 'Carmen Olmedo Villanueva'];
 const SERVICES = [
@@ -132,6 +136,8 @@ const DELIVERY_ZONES = `select id from online_order_deliveryzone where name = '$
 
 /** Takes away what `seedLongTexts` puts, also what a run that fell left behind. */
 export async function removeLongTexts(context: BrowserContext): Promise<void> {
+  // Before the cash session it opened: a tip keeps its session.
+  await removeRows(context);
   forgetSessions(opened);
   opened.clear();
   recordScreens.length = 0;
@@ -355,6 +361,7 @@ export async function seedLongTexts(context: BrowserContext): Promise<void> {
   await seedRestaurant(context);
   await seedAutomation(context);
   await seedSamples(context);
+  recordScreens.push(...(await seedRows(context)));
   seedDirectories();
   await seedLongSite(context);
 }

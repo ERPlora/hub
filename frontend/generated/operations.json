@@ -1,175 +1,431 @@
 {
-  "base.session.me": {
-    "method": "get",
-    "path": "/api/me"
-  },
-  "base.setup.status": {
-    "method": "get",
-    "path": "/api/home/setup"
-  },
-  "base.widget.list": {
-    "method": "get",
-    "path": "/api/home/widgets"
-  },
-  "base.bell.counters": {
-    "method": "get",
-    "path": "/api/home/bell"
-  },
-  "base.notice.list": {
-    "method": "get",
-    "path": "/api/home/notices"
-  },
-  "base.health.list": {
-    "method": "get",
-    "path": "/api/home/health"
-  },
-  "base.app.list": {
-    "method": "get",
-    "path": "/api/apps"
-  },
-  "base.app.enable": {
+  "agent.assignment.assign": {
     "method": "post",
-    "path": "/api/apps/enable"
+    "path": "/api/agent/assignments"
+  },
+  "agent.assignment.list": {
+    "method": "get",
+    "path": "/api/agent/assignments"
+  },
+  "agent.assignment.unassign": {
+    "method": "post",
+    "path": "/api/agent/assignments/unassign"
+  },
+  "agent.plan.get": {
+    "method": "get",
+    "path": "/api/agent/plan"
+  },
+  "agent.prohibition.list": {
+    "method": "get",
+    "path": "/api/agent/prohibitions"
+  },
+  "agent.settings.get": {
+    "method": "get",
+    "path": "/api/agent/settings"
+  },
+  "agent.settings.update": {
+    "method": "post",
+    "path": "/api/agent/settings"
+  },
+  "agent.usage.get": {
+    "method": "get",
+    "path": "/api/agent/usage"
+  },
+  "appointment.agenda.lanes": {
+    "method": "get",
+    "path": "/api/appointment/lanes"
+  },
+  "appointment.appointment.bulk_create": {
+    "method": "post",
+    "path": "/api/appointment/appointments/bulk_create"
+  },
+  "appointment.appointment.bulk_delete": {
+    "method": "post",
+    "path": "/api/appointment/appointments/bulk_delete"
+  },
+  "appointment.appointment.cancel": {
+    "method": "post",
+    "path": "/api/appointment/appointments/cancel"
+  },
+  "appointment.appointment.charge": {
+    "method": "post",
+    "path": "/api/appointment/appointments/charge"
+  },
+  "appointment.appointment.complete": {
+    "method": "post",
+    "path": "/api/appointment/appointments/complete"
+  },
+  "appointment.appointment.confirm": {
+    "method": "post",
+    "path": "/api/appointment/appointments/confirm"
+  },
+  "appointment.appointment.count_active_for_service": {
+    "method": "get",
+    "path": "/api/appointment/appointments/count_for_service"
+  },
+  "appointment.appointment.count_to_confirm": {
+    "method": "get",
+    "path": "/api/appointment/appointments/count_to_confirm"
+  },
+  "appointment.appointment.create": {
+    "method": "post",
+    "path": "/api/appointment/appointments"
+  },
+  "appointment.appointment.delete": {
+    "method": "post",
+    "path": "/api/appointment/appointments/delete"
+  },
+  "appointment.appointment.get": {
+    "method": "get",
+    "path": "/api/appointment/appointments/detail"
+  },
+  "appointment.appointment.history": {
+    "method": "get",
+    "path": "/api/appointment/appointments/history"
+  },
+  "appointment.appointment.list": {
+    "method": "get",
+    "path": "/api/appointment/appointments"
+  },
+  "appointment.appointment.list_for_customer": {
+    "method": "get",
+    "path": "/api/appointment/appointments/for_customer"
+  },
+  "appointment.appointment.mark_no_show": {
+    "method": "post",
+    "path": "/api/appointment/appointments/mark_no_show"
+  },
+  "appointment.appointment.notices": {
+    "method": "get",
+    "path": "/api/appointment/appointments/notices"
+  },
+  "appointment.appointment.reschedule": {
+    "method": "post",
+    "path": "/api/appointment/appointments/reschedule"
+  },
+  "appointment.appointment.start": {
+    "method": "post",
+    "path": "/api/appointment/appointments/start"
+  },
+  "appointment.appointment.update": {
+    "method": "post",
+    "path": "/api/appointment/appointments/update"
+  },
+  "appointment.availability.check": {
+    "method": "get",
+    "path": "/api/appointment/availability/check"
+  },
+  "appointment.availability.slots": {
+    "method": "get",
+    "path": "/api/appointment/availability/slots"
+  },
+  "appointment.blocked_time.create": {
+    "method": "post",
+    "path": "/api/appointment/blocked_times"
+  },
+  "appointment.blocked_time.delete": {
+    "method": "post",
+    "path": "/api/appointment/blocked_times/delete"
+  },
+  "appointment.blocked_time.list": {
+    "method": "get",
+    "path": "/api/appointment/blocked_times"
+  },
+  "appointment.blocked_time.update": {
+    "method": "post",
+    "path": "/api/appointment/blocked_times/update"
+  },
+  "appointment.recurring.activate": {
+    "method": "post",
+    "path": "/api/appointment/recurring/activate"
+  },
+  "appointment.recurring.create": {
+    "method": "post",
+    "path": "/api/appointment/recurring"
+  },
+  "appointment.recurring.deactivate": {
+    "method": "post",
+    "path": "/api/appointment/recurring/deactivate"
+  },
+  "appointment.recurring.delete": {
+    "method": "post",
+    "path": "/api/appointment/recurring/delete"
+  },
+  "appointment.recurring.get": {
+    "method": "get",
+    "path": "/api/appointment/recurring/detail"
+  },
+  "appointment.recurring.list": {
+    "method": "get",
+    "path": "/api/appointment/recurring"
+  },
+  "appointment.recurring.materialize": {
+    "method": "post",
+    "path": "/api/appointment/recurring/materialize"
+  },
+  "appointment.recurring.update": {
+    "method": "post",
+    "path": "/api/appointment/recurring/update"
+  },
+  "appointment.settings.get": {
+    "method": "get",
+    "path": "/api/appointment/settings"
+  },
+  "appointment.settings.update": {
+    "method": "post",
+    "path": "/api/appointment/settings"
+  },
+  "attendance.break.end": {
+    "method": "post",
+    "path": "/api/attendance/breaks/end"
+  },
+  "attendance.break.start": {
+    "method": "post",
+    "path": "/api/attendance/breaks/start"
+  },
+  "attendance.correction.list": {
+    "method": "get",
+    "path": "/api/attendance/corrections"
+  },
+  "attendance.person.detail": {
+    "method": "get",
+    "path": "/api/attendance/people/detail"
+  },
+  "attendance.person.list": {
+    "method": "get",
+    "path": "/api/attendance/people"
+  },
+  "attendance.presence.count": {
+    "method": "get",
+    "path": "/api/attendance/presence/count"
+  },
+  "attendance.presence.list": {
+    "method": "get",
+    "path": "/api/attendance/presence"
+  },
+  "attendance.record.clock_in": {
+    "method": "post",
+    "path": "/api/attendance/clock_in"
+  },
+  "attendance.record.clock_out": {
+    "method": "post",
+    "path": "/api/attendance/clock_out"
+  },
+  "attendance.record.correct": {
+    "method": "post",
+    "path": "/api/attendance/records/correct"
+  },
+  "attendance.record.current": {
+    "method": "get",
+    "path": "/api/attendance/current"
+  },
+  "attendance.record.detail": {
+    "method": "get",
+    "path": "/api/attendance/records/detail"
+  },
+  "attendance.record.export": {
+    "method": "get",
+    "path": "/api/attendance/records/export"
+  },
+  "attendance.record.list": {
+    "method": "get",
+    "path": "/api/attendance/records"
+  },
+  "attendance.settings.get": {
+    "method": "get",
+    "path": "/api/attendance/settings"
+  },
+  "attendance.settings.update": {
+    "method": "post",
+    "path": "/api/attendance/settings"
+  },
+  "base.access.door": {
+    "method": "get",
+    "path": "/api/access/door"
+  },
+  "base.access.grantors": {
+    "method": "get",
+    "path": "/api/access/grantors"
+  },
+  "base.access.settings": {
+    "method": "get",
+    "path": "/api/access/settings"
+  },
+  "base.access.settings_update": {
+    "method": "post",
+    "path": "/api/access/settings/update"
+  },
+  "base.api_doc.get": {
+    "method": "get",
+    "path": "/api/api-docs"
+  },
+  "base.api_doc.settings": {
+    "method": "get",
+    "path": "/api/api-docs/settings"
+  },
+  "base.api_doc.settings_update": {
+    "method": "post",
+    "path": "/api/api-docs/settings/update"
+  },
+  "base.api_key.create": {
+    "method": "post",
+    "path": "/api/keys"
+  },
+  "base.api_key.detail": {
+    "method": "get",
+    "path": "/api/keys/detail"
+  },
+  "base.api_key.list": {
+    "method": "get",
+    "path": "/api/keys"
+  },
+  "base.api_key.revoke": {
+    "method": "post",
+    "path": "/api/keys/revoke"
+  },
+  "base.api_key.rotate": {
+    "method": "post",
+    "path": "/api/keys/rotate"
   },
   "base.app.disable": {
     "method": "post",
     "path": "/api/apps/disable"
   },
+  "base.app.enable": {
+    "method": "post",
+    "path": "/api/apps/enable"
+  },
   "base.app.get": {
     "method": "get",
     "path": "/api/apps/detail"
+  },
+  "base.app.list": {
+    "method": "get",
+    "path": "/api/apps"
   },
   "base.app.retry": {
     "method": "post",
     "path": "/api/apps/retry"
   },
-  "base.plan.usage": {
-    "method": "get",
-    "path": "/api/system/plan"
-  },
-  "base.business.get": {
-    "method": "get",
-    "path": "/api/business"
-  },
-  "base.business.logo_set": {
+  "base.approval.approve": {
     "method": "post",
-    "path": "/api/business/logo"
+    "path": "/api/approvals"
   },
-  "base.business.logo_remove": {
+  "base.approval.approvers": {
+    "method": "get",
+    "path": "/api/approvals/approvers"
+  },
+  "base.approval.export": {
+    "method": "get",
+    "path": "/api/approvals/export"
+  },
+  "base.approval.list": {
+    "method": "get",
+    "path": "/api/approvals"
+  },
+  "base.assistant.browser_turn": {
     "method": "post",
-    "path": "/api/business/logo/remove"
+    "path": "/api/assistant/browser/turn"
   },
-  "base.location.list": {
-    "method": "get",
-    "path": "/api/locations"
-  },
-  "base.catalog_image.search": {
-    "method": "get",
-    "path": "/api/catalog/images"
-  },
-  "base.catalog_image.get": {
-    "method": "get",
-    "path": "/api/catalog/images/detail"
-  },
-  "base.operation.index": {
-    "method": "get",
-    "path": "/api/operations"
-  },
-  "base.operation.describe": {
-    "method": "get",
-    "path": "/api/operations/describe"
-  },
-  "base.operation.find": {
-    "method": "get",
-    "path": "/api/operations/find"
-  },
-  "base.operation.words": {
-    "method": "get",
-    "path": "/api/operations/words"
-  },
-  "base.operation.name": {
-    "method": "get",
-    "path": "/api/operations/name"
-  },
-  "base.operation.reach": {
-    "method": "get",
-    "path": "/api/operations/reach"
-  },
-  "base.operation.preview": {
-    "method": "get",
-    "path": "/api/operations/preview"
-  },
-  "base.help.get": {
-    "method": "get",
-    "path": "/api/help"
-  },
-  "base.blueprint.list": {
-    "method": "get",
-    "path": "/api/settings/data/blueprints"
-  },
-  "base.blueprint.inspect": {
+  "base.assistant.report": {
     "method": "post",
-    "path": "/api/settings/data/blueprints/inspect"
+    "path": "/api/assistant/report"
   },
-  "base.blueprint.import": {
+  "base.assistant.turn": {
     "method": "post",
-    "path": "/api/settings/data/blueprints/import"
+    "path": "/api/assistant/turn"
+  },
+  "base.assistant.usage": {
+    "method": "get",
+    "path": "/api/assistant/usage"
+  },
+  "base.bell.counters": {
+    "method": "get",
+    "path": "/api/home/bell"
   },
   "base.blueprint.export": {
     "method": "get",
     "path": "/api/settings/data/export"
   },
-  "base.import.list": {
-    "method": "get",
-    "path": "/api/settings/data/imports"
-  },
-  "base.import.detail": {
-    "method": "get",
-    "path": "/api/settings/data/imports/detail"
-  },
-  "base.import.undo": {
+  "base.blueprint.import": {
     "method": "post",
-    "path": "/api/settings/data/imports/undo"
+    "path": "/api/settings/data/blueprints/import"
+  },
+  "base.blueprint.inspect": {
+    "method": "post",
+    "path": "/api/settings/data/blueprints/inspect"
+  },
+  "base.blueprint.list": {
+    "method": "get",
+    "path": "/api/settings/data/blueprints"
+  },
+  "base.business.get": {
+    "method": "get",
+    "path": "/api/business"
+  },
+  "base.business.logo_remove": {
+    "method": "post",
+    "path": "/api/business/logo/remove"
+  },
+  "base.business.logo_set": {
+    "method": "post",
+    "path": "/api/business/logo"
+  },
+  "base.catalog_image.get": {
+    "method": "get",
+    "path": "/api/catalog/images/detail"
+  },
+  "base.catalog_image.search": {
+    "method": "get",
+    "path": "/api/catalog/images"
   },
   "base.dataset.list": {
     "method": "get",
     "path": "/api/settings/data/datasets"
   },
-  "base.hub.reset": {
+  "base.device.current": {
+    "method": "get",
+    "path": "/api/device"
+  },
+  "base.device.detail": {
+    "method": "get",
+    "path": "/api/devices/detail"
+  },
+  "base.device.list": {
+    "method": "get",
+    "path": "/api/devices"
+  },
+  "base.device.mode_set": {
     "method": "post",
-    "path": "/api/settings/data/reset"
+    "path": "/api/device/mode"
   },
-  "base.hub.dumps": {
-    "method": "get",
-    "path": "/api/settings/data/dumps"
+  "base.device.prune": {
+    "method": "post",
+    "path": "/api/devices/prune"
   },
-  "base.hub.dump_link": {
-    "method": "get",
-    "path": "/api/settings/data/dumps/link"
+  "base.device.remove": {
+    "method": "post",
+    "path": "/api/devices/remove"
   },
-  "base.system.cards": {
-    "method": "get",
-    "path": "/api/system/cards"
-  },
-  "base.system.status": {
-    "method": "get",
-    "path": "/api/system/status"
+  "base.device.rename": {
+    "method": "post",
+    "path": "/api/devices/rename"
   },
   "base.event.list": {
     "method": "get",
     "path": "/api/system/events"
   },
-  "base.release_note.list": {
+  "base.failed_event.detail": {
     "method": "get",
-    "path": "/api/system/release-notes"
+    "path": "/api/system/failed-events/detail"
+  },
+  "base.failed_event.discard": {
+    "method": "post",
+    "path": "/api/system/failed-events/discard"
   },
   "base.failed_event.list": {
     "method": "get",
     "path": "/api/system/failed-events"
-  },
-  "base.failed_event.detail": {
-    "method": "get",
-    "path": "/api/system/failed-events/detail"
   },
   "base.failed_event.retry": {
     "method": "post",
@@ -179,13 +435,21 @@
     "method": "post",
     "path": "/api/system/failed-events/retry_all"
   },
-  "base.failed_event.discard": {
+  "base.file.create_folder": {
     "method": "post",
-    "path": "/api/system/failed-events/discard"
+    "path": "/api/files/folder"
+  },
+  "base.file.delete": {
+    "method": "post",
+    "path": "/api/files/delete"
   },
   "base.file.list": {
     "method": "get",
     "path": "/api/files"
+  },
+  "base.file.move": {
+    "method": "post",
+    "path": "/api/files/move"
   },
   "base.file.read": {
     "method": "get",
@@ -195,1133 +459,309 @@
     "method": "get",
     "path": "/api/files/recent"
   },
-  "base.file.upload": {
-    "method": "post",
-    "path": "/api/files/upload"
-  },
-  "base.file.create_folder": {
-    "method": "post",
-    "path": "/api/files/folder"
-  },
   "base.file.rename": {
     "method": "post",
     "path": "/api/files/rename"
   },
-  "base.file.move": {
+  "base.file.upload": {
     "method": "post",
-    "path": "/api/files/move"
+    "path": "/api/files/upload"
   },
-  "base.file.delete": {
-    "method": "post",
-    "path": "/api/files/delete"
-  },
-  "demo.item.list": {
-    "method": "get",
-    "path": "/api/demo/items"
-  },
-  "demo.item.detail": {
-    "method": "get",
-    "path": "/api/demo/items/detail"
-  },
-  "demo.item.stats": {
-    "method": "get",
-    "path": "/api/demo/items/stats"
-  },
-  "demo.item.create": {
-    "method": "post",
-    "path": "/api/demo/items"
-  },
-  "demo.item.update": {
-    "method": "post",
-    "path": "/api/demo/items/update"
-  },
-  "demo.item.delete": {
-    "method": "post",
-    "path": "/api/demo/items/delete"
-  },
-  "demo.item.add_line": {
-    "method": "post",
-    "path": "/api/demo/items/add_line"
-  },
-  "customer.customer.list": {
-    "method": "get",
-    "path": "/api/customer/customers"
-  },
-  "customer.customer.detail": {
-    "method": "get",
-    "path": "/api/customer/customers/detail"
-  },
-  "customer.customer.stats": {
-    "method": "get",
-    "path": "/api/customer/customers/stats"
-  },
-  "customer.customer.by_phone": {
-    "method": "get",
-    "path": "/api/customer/customers/by_phone"
-  },
-  "customer.customer.export": {
-    "method": "get",
-    "path": "/api/customer/customers/export"
-  },
-  "customer.customer.create": {
-    "method": "post",
-    "path": "/api/customer/customers"
-  },
-  "customer.customer.update": {
-    "method": "post",
-    "path": "/api/customer/customers/update"
-  },
-  "customer.customer.import": {
-    "method": "post",
-    "path": "/api/customer/customers/import"
-  },
-  "customer.customer.set_groups": {
-    "method": "post",
-    "path": "/api/customer/customers/set_groups"
-  },
-  "customer.customer.set_tags": {
-    "method": "post",
-    "path": "/api/customer/customers/set_tags"
-  },
-  "customer.customer.delete": {
-    "method": "post",
-    "path": "/api/customer/customers/delete"
-  },
-  "customer.customer.merge": {
-    "method": "post",
-    "path": "/api/customer/customers/merge"
-  },
-  "customer.customer.erase": {
-    "method": "post",
-    "path": "/api/customer/customers/erase"
-  },
-  "customer.group.list": {
-    "method": "get",
-    "path": "/api/customer/groups"
-  },
-  "customer.group.detail": {
-    "method": "get",
-    "path": "/api/customer/groups/detail"
-  },
-  "customer.group.create": {
-    "method": "post",
-    "path": "/api/customer/groups"
-  },
-  "customer.group.update": {
-    "method": "post",
-    "path": "/api/customer/groups/update"
-  },
-  "customer.group.delete": {
-    "method": "post",
-    "path": "/api/customer/groups/delete"
-  },
-  "customer.tag.list": {
-    "method": "get",
-    "path": "/api/customer/tags"
-  },
-  "customer.tag.detail": {
-    "method": "get",
-    "path": "/api/customer/tags/detail"
-  },
-  "customer.tag.create": {
-    "method": "post",
-    "path": "/api/customer/tags"
-  },
-  "customer.tag.update": {
-    "method": "post",
-    "path": "/api/customer/tags/update"
-  },
-  "customer.tag.delete": {
-    "method": "post",
-    "path": "/api/customer/tags/delete"
-  },
-  "customer.activity.list": {
-    "method": "get",
-    "path": "/api/customer/activity"
-  },
-  "customer.activity.add": {
-    "method": "post",
-    "path": "/api/customer/activity"
-  },
-  "customer.note.add": {
-    "method": "post",
-    "path": "/api/customer/notes"
-  },
-  "customer.purchase.list": {
-    "method": "get",
-    "path": "/api/customer/purchases"
-  },
-  "customer.purchase.divergences": {
-    "method": "get",
-    "path": "/api/customer/purchases/divergences"
-  },
-  "customer.consent.history": {
-    "method": "get",
-    "path": "/api/customer/consents"
-  },
-  "customer.consent.state": {
-    "method": "get",
-    "path": "/api/customer/consents/state"
-  },
-  "customer.consent.grant": {
-    "method": "post",
-    "path": "/api/customer/consents/grant"
-  },
-  "customer.consent.withdraw": {
-    "method": "post",
-    "path": "/api/customer/consents/withdraw"
-  },
-  "customer.health.detail": {
-    "method": "get",
-    "path": "/api/customer/health"
-  },
-  "customer.health.grant": {
-    "method": "post",
-    "path": "/api/customer/health/grant"
-  },
-  "customer.health.withdraw": {
-    "method": "post",
-    "path": "/api/customer/health/withdraw"
-  },
-  "customer.health.update": {
-    "method": "post",
-    "path": "/api/customer/health/update"
-  },
-  "customer.order.list": {
-    "method": "get",
-    "path": "/api/customer/orders"
-  },
-  "customer.order.customer": {
-    "method": "get",
-    "path": "/api/customer/orders/customer"
-  },
-  "customer.order.link": {
-    "method": "post",
-    "path": "/api/customer/orders/link"
-  },
-  "inventory.product.list": {
-    "method": "get",
-    "path": "/api/inventory/products"
-  },
-  "inventory.product.get": {
-    "method": "get",
-    "path": "/api/inventory/products/detail"
-  },
-  "inventory.product.list_for_sale": {
-    "method": "get",
-    "path": "/api/inventory/products/for_sale"
-  },
-  "inventory.product.list_low_stock": {
-    "method": "get",
-    "path": "/api/inventory/products/low_stock"
-  },
-  "inventory.product.export": {
-    "method": "get",
-    "path": "/api/inventory/products/export"
-  },
-  "inventory.product.create": {
-    "method": "post",
-    "path": "/api/inventory/products"
-  },
-  "inventory.product.bulk_create": {
-    "method": "post",
-    "path": "/api/inventory/products/bulk_create"
-  },
-  "inventory.product.update": {
-    "method": "post",
-    "path": "/api/inventory/products/update"
-  },
-  "inventory.product.delete": {
-    "method": "post",
-    "path": "/api/inventory/products/delete"
-  },
-  "inventory.product.set_sold_out": {
-    "method": "post",
-    "path": "/api/inventory/products/sold_out"
-  },
-  "inventory.product.print_label": {
-    "method": "post",
-    "path": "/api/inventory/products/print_label"
-  },
-  "inventory.product.set_image": {
-    "method": "post",
-    "path": "/api/inventory/products/image"
-  },
-  "inventory.product.upload_image": {
-    "method": "post",
-    "path": "/api/inventory/products/image/upload"
-  },
-  "inventory.product.suggest_image": {
-    "method": "get",
-    "path": "/api/inventory/products/image/suggest"
-  },
-  "inventory.product_category.list": {
-    "method": "get",
-    "path": "/api/inventory/product_categories"
-  },
-  "inventory.product_category.add": {
-    "method": "post",
-    "path": "/api/inventory/product_categories/add"
-  },
-  "inventory.product_category.remove": {
-    "method": "post",
-    "path": "/api/inventory/product_categories/remove"
-  },
-  "inventory.category.list": {
-    "method": "get",
-    "path": "/api/inventory/categories"
-  },
-  "inventory.category.get": {
-    "method": "get",
-    "path": "/api/inventory/categories/detail"
-  },
-  "inventory.category.export": {
-    "method": "get",
-    "path": "/api/inventory/categories/export"
-  },
-  "inventory.category.create": {
-    "method": "post",
-    "path": "/api/inventory/categories"
-  },
-  "inventory.category.bulk_create": {
-    "method": "post",
-    "path": "/api/inventory/categories/bulk_create"
-  },
-  "inventory.category.update": {
-    "method": "post",
-    "path": "/api/inventory/categories/update"
-  },
-  "inventory.category.delete": {
-    "method": "post",
-    "path": "/api/inventory/categories/delete"
-  },
-  "inventory.category.reorder": {
-    "method": "post",
-    "path": "/api/inventory/categories/reorder"
-  },
-  "inventory.movement.list": {
-    "method": "get",
-    "path": "/api/inventory/movements"
-  },
-  "inventory.stock.get_summary": {
-    "method": "get",
-    "path": "/api/inventory/stock/summary"
-  },
-  "inventory.stock.receive": {
-    "method": "post",
-    "path": "/api/inventory/stock/receive"
-  },
-  "inventory.stock.count": {
-    "method": "post",
-    "path": "/api/inventory/stock/count"
-  },
-  "inventory.stock.write_off": {
-    "method": "post",
-    "path": "/api/inventory/stock/write_off"
-  },
-  "inventory.unit.list": {
-    "method": "get",
-    "path": "/api/inventory/units"
-  },
-  "inventory.config.get": {
-    "method": "get",
-    "path": "/api/inventory/config"
-  },
-  "inventory.config.update": {
-    "method": "post",
-    "path": "/api/inventory/config"
-  },
-  "tax.category.list": {
-    "method": "get",
-    "path": "/api/tax/categories"
-  },
-  "tax.category.get": {
-    "method": "get",
-    "path": "/api/tax/categories/detail"
-  },
-  "tax.category.create": {
-    "method": "post",
-    "path": "/api/tax/categories"
-  },
-  "tax.category.rename": {
-    "method": "post",
-    "path": "/api/tax/categories/rename"
-  },
-  "tax.category.deactivate": {
-    "method": "post",
-    "path": "/api/tax/categories/deactivate"
-  },
-  "tax.category.activate": {
-    "method": "post",
-    "path": "/api/tax/categories/activate"
-  },
-  "tax.rule.list": {
-    "method": "get",
-    "path": "/api/tax/rules"
-  },
-  "tax.rule.status": {
-    "method": "get",
-    "path": "/api/tax/rules/status"
-  },
-  "tax.rule.parent_candidates": {
-    "method": "get",
-    "path": "/api/tax/rules/parent_candidates"
-  },
-  "tax.rule.countries": {
-    "method": "get",
-    "path": "/api/tax/rules/countries"
-  },
-  "tax.rule.create": {
-    "method": "post",
-    "path": "/api/tax/rules"
-  },
-  "tax.rule.bulk_create": {
-    "method": "post",
-    "path": "/api/tax/rules/bulk_create"
-  },
-  "tax.rule.end": {
-    "method": "post",
-    "path": "/api/tax/rules/end"
-  },
-  "tax.rule.deactivate": {
-    "method": "post",
-    "path": "/api/tax/rules/deactivate"
-  },
-  "tax.rule.activate": {
-    "method": "post",
-    "path": "/api/tax/rules/activate"
-  },
-  "tax.alias.list": {
-    "method": "get",
-    "path": "/api/tax/aliases"
-  },
-  "tax.alias.resolve": {
-    "method": "get",
-    "path": "/api/tax/aliases/resolve"
-  },
-  "tax.alias.create": {
-    "method": "post",
-    "path": "/api/tax/aliases"
-  },
-  "tax.rate.calculate": {
-    "method": "get",
-    "path": "/api/tax/rates/calculate"
-  },
-  "tax.settings.get": {
-    "method": "get",
-    "path": "/api/tax/settings"
-  },
-  "tax.settings.update": {
-    "method": "post",
-    "path": "/api/tax/settings"
-  },
-  "staff.member.list": {
-    "method": "get",
-    "path": "/api/staff/members"
-  },
-  "staff.member.detail": {
-    "method": "get",
-    "path": "/api/staff/members/detail"
-  },
-  "staff.member.mine": {
+  "base.health.list": {
     "method": "get",
-    "path": "/api/staff/members/mine"
+    "path": "/api/home/health"
   },
-  "staff.member.current": {
+  "base.help.get": {
     "method": "get",
-    "path": "/api/staff/members/current"
+    "path": "/api/help"
   },
-  "staff.member.compensation": {
+  "base.hub.dump_link": {
     "method": "get",
-    "path": "/api/staff/members/compensation"
+    "path": "/api/settings/data/dumps/link"
   },
-  "staff.member.stats": {
+  "base.hub.dumps": {
     "method": "get",
-    "path": "/api/staff/members/stats"
+    "path": "/api/settings/data/dumps"
   },
-  "staff.member.create": {
+  "base.hub.reset": {
     "method": "post",
-    "path": "/api/staff/members"
+    "path": "/api/settings/data/reset"
   },
-  "staff.member.bulk_create": {
-    "method": "post",
-    "path": "/api/staff/members/bulk_create"
-  },
-  "staff.member.update": {
-    "method": "post",
-    "path": "/api/staff/members/update"
-  },
-  "staff.member.deactivate": {
-    "method": "post",
-    "path": "/api/staff/members/deactivate"
-  },
-  "staff.member.terminate": {
-    "method": "post",
-    "path": "/api/staff/members/terminate"
-  },
-  "staff.commission.summary": {
-    "method": "get",
-    "path": "/api/staff/commissions"
-  },
-  "staff.commission.report": {
-    "method": "get",
-    "path": "/api/staff/commissions/report"
-  },
-  "staff.account.list": {
-    "method": "get",
-    "path": "/api/staff/accounts"
-  },
-  "staff.role.list": {
-    "method": "get",
-    "path": "/api/staff/roles"
-  },
-  "staff.role.detail": {
-    "method": "get",
-    "path": "/api/staff/roles/detail"
-  },
-  "staff.role.create": {
-    "method": "post",
-    "path": "/api/staff/roles"
-  },
-  "staff.role.update": {
-    "method": "post",
-    "path": "/api/staff/roles/update"
-  },
-  "staff.schedule.list": {
-    "method": "get",
-    "path": "/api/staff/schedules"
-  },
-  "staff.schedule.detail": {
-    "method": "get",
-    "path": "/api/staff/schedules/detail"
-  },
-  "staff.schedule.create": {
-    "method": "post",
-    "path": "/api/staff/schedules"
-  },
-  "staff.schedule.update": {
-    "method": "post",
-    "path": "/api/staff/schedules/update"
-  },
-  "staff.schedule.set_active": {
-    "method": "post",
-    "path": "/api/staff/schedules/set_active"
-  },
-  "staff.schedule.delete": {
-    "method": "post",
-    "path": "/api/staff/schedules/delete"
-  },
-  "staff.availability.for_member": {
-    "method": "get",
-    "path": "/api/staff/availability"
-  },
-  "staff.time_off.list": {
-    "method": "get",
-    "path": "/api/staff/time_off"
-  },
-  "staff.time_off.detail": {
-    "method": "get",
-    "path": "/api/staff/time_off/detail"
-  },
-  "staff.time_off.today": {
-    "method": "get",
-    "path": "/api/staff/time_off/today"
-  },
-  "staff.time_off.mine": {
-    "method": "get",
-    "path": "/api/staff/time_off/mine"
-  },
-  "staff.time_off.create": {
-    "method": "post",
-    "path": "/api/staff/time_off"
-  },
-  "staff.time_off.request": {
-    "method": "post",
-    "path": "/api/staff/time_off/request"
-  },
-  "staff.time_off.approve": {
-    "method": "post",
-    "path": "/api/staff/time_off/approve"
-  },
-  "staff.time_off.reject": {
-    "method": "post",
-    "path": "/api/staff/time_off/reject"
-  },
-  "staff.time_off.cancel": {
-    "method": "post",
-    "path": "/api/staff/time_off/cancel"
-  },
-  "staff.settings.get": {
-    "method": "get",
-    "path": "/api/staff/settings"
-  },
-  "staff.settings.update": {
-    "method": "post",
-    "path": "/api/staff/settings"
-  },
-  "sale.sale.list": {
-    "method": "get",
-    "path": "/api/sale/sales"
-  },
-  "sale.sale_line.list": {
-    "method": "get",
-    "path": "/api/sale/sale_lines"
-  },
-  "sale.sale.complete": {
-    "method": "post",
-    "path": "/api/sale/sales"
-  },
-  "sale.sale.payment_methods": {
+  "base.hub_user.get": {
     "method": "get",
-    "path": "/api/sale/sales/payment_methods"
-  },
-  "sale.sale.get": {
-    "method": "get",
-    "path": "/api/sale/sales/detail"
-  },
-  "sale.sale.by_idempotency_key": {
-    "method": "get",
-    "path": "/api/sale/sales/by_key"
-  },
-  "sale.sale.stats": {
-    "method": "get",
-    "path": "/api/sale/sales/stats"
-  },
-  "sale.sale.today": {
-    "method": "get",
-    "path": "/api/sale/sales/today"
-  },
-  "sale.sale.last_7_days": {
-    "method": "get",
-    "path": "/api/sale/sales/last_7_days"
-  },
-  "sale.sale.by_staff": {
-    "method": "get",
-    "path": "/api/sale/sales/by_staff"
-  },
-  "sale.sale.complete_over_limit": {
-    "method": "post",
-    "path": "/api/sale/sales/complete_over_limit"
-  },
-  "sale.sale.void": {
-    "method": "post",
-    "path": "/api/sale/sales/void"
+    "path": "/api/people/name"
   },
-  "sale.sale.print": {
-    "method": "post",
-    "path": "/api/sale/sales/print"
-  },
-  "sale.sale.pdf": {
+  "base.import.detail": {
     "method": "get",
-    "path": "/api/sale/sales/pdf"
-  },
-  "sale.email.send": {
-    "method": "post",
-    "path": "/api/sale/sales/email"
+    "path": "/api/settings/data/imports/detail"
   },
-  "sale.email.list": {
+  "base.import.list": {
     "method": "get",
-    "path": "/api/sale/sales/emails"
-  },
-  "sale.sale.refund": {
-    "method": "post",
-    "path": "/api/sale/sales/refund"
+    "path": "/api/settings/data/imports"
   },
-  "sale.sale.issue_documents": {
+  "base.import.undo": {
     "method": "post",
-    "path": "/api/sale/sales/issue_documents"
+    "path": "/api/settings/data/imports/undo"
   },
-  "sale.checkout.preview": {
+  "base.list.export": {
     "method": "get",
-    "path": "/api/sale/checkout/preview"
+    "path": "/api/lists/export"
   },
-  "sale.checkout.steps": {
+  "base.location.list": {
     "method": "get",
-    "path": "/api/sale/checkout/steps"
+    "path": "/api/locations"
   },
-  "sale.order.list": {
+  "base.notice.list": {
     "method": "get",
-    "path": "/api/sale/orders"
+    "path": "/api/home/notices"
   },
-  "sale.order.open": {
+  "base.operation.check": {
     "method": "post",
-    "path": "/api/sale/orders"
+    "path": "/api/operations/check"
   },
-  "sale.order.get": {
+  "base.operation.describe": {
     "method": "get",
-    "path": "/api/sale/orders/detail"
-  },
-  "sale.order.add_line": {
-    "method": "post",
-    "path": "/api/sale/orders/add_line"
-  },
-  "sale.order.add_open_line": {
-    "method": "post",
-    "path": "/api/sale/orders/add_open_line"
-  },
-  "sale.order.add_service_line": {
-    "method": "post",
-    "path": "/api/sale/orders/add_service_line"
-  },
-  "sale.order.add_combo_line": {
-    "method": "post",
-    "path": "/api/sale/orders/add_combo_line"
-  },
-  "sale.order.apply_voucher": {
-    "method": "post",
-    "path": "/api/sale/orders/apply_voucher"
-  },
-  "sale.order.remove_voucher": {
-    "method": "post",
-    "path": "/api/sale/orders/remove_voucher"
-  },
-  "sale.order.update_line": {
-    "method": "post",
-    "path": "/api/sale/orders/update_line"
-  },
-  "sale.order.set_line_staff": {
-    "method": "post",
-    "path": "/api/sale/orders/set_line_staff"
-  },
-  "sale.order.set_line_allergy": {
-    "method": "post",
-    "path": "/api/sale/orders/set_line_allergy"
-  },
-  "sale.order.split_line": {
-    "method": "post",
-    "path": "/api/sale/orders/split_line"
-  },
-  "sale.order.remove_line": {
-    "method": "post",
-    "path": "/api/sale/orders/remove_line"
-  },
-  "sale.order.void_line": {
-    "method": "post",
-    "path": "/api/sale/orders/void_line"
-  },
-  "sale.order.fire": {
-    "method": "post",
-    "path": "/api/sale/orders/fire"
-  },
-  "sale.order.print_bill": {
-    "method": "post",
-    "path": "/api/sale/orders/print_bill"
-  },
-  "sale.order.note_bill": {
-    "method": "post",
-    "path": "/api/sale/orders/note_bill"
-  },
-  "sale.order.split": {
-    "method": "post",
-    "path": "/api/sale/orders/split"
-  },
-  "sale.order.merge": {
-    "method": "post",
-    "path": "/api/sale/orders/merge"
-  },
-  "sale.order.void": {
-    "method": "post",
-    "path": "/api/sale/orders/void"
-  },
-  "sale.order.void_ordered": {
-    "method": "post",
-    "path": "/api/sale/orders/void_ordered"
-  },
-  "sale.order.set_discount": {
-    "method": "post",
-    "path": "/api/sale/orders/set_discount"
-  },
-  "sale.order.set_discount_over_limit": {
-    "method": "post",
-    "path": "/api/sale/orders/set_discount_over_limit"
+    "path": "/api/operations/describe"
   },
-  "sale.order.set_line_discount": {
-    "method": "post",
-    "path": "/api/sale/orders/set_line_discount"
-  },
-  "sale.order.set_line_discount_over_limit": {
-    "method": "post",
-    "path": "/api/sale/orders/set_line_discount_over_limit"
-  },
-  "sale.order.set_label": {
-    "method": "post",
-    "path": "/api/sale/orders/set_label"
-  },
-  "sale.order.set_staff": {
-    "method": "post",
-    "path": "/api/sale/orders/set_staff"
-  },
-  "sale.order.set_appointment": {
-    "method": "post",
-    "path": "/api/sale/orders/set_appointment"
-  },
-  "sale.payment_method.list": {
+  "base.operation.find": {
     "method": "get",
-    "path": "/api/sale/payment_methods"
-  },
-  "sale.payment_method.create": {
-    "method": "post",
-    "path": "/api/sale/payment_methods"
+    "path": "/api/operations/find"
   },
-  "sale.settings.get": {
+  "base.operation.index": {
     "method": "get",
-    "path": "/api/sale/settings"
-  },
-  "sale.settings.update": {
-    "method": "post",
-    "path": "/api/sale/settings"
+    "path": "/api/operations"
   },
-  "sale.pos_settings.get": {
+  "base.operation.name": {
     "method": "get",
-    "path": "/api/sale/pos_settings"
+    "path": "/api/operations/name"
   },
-  "sale.letterhead.get": {
+  "base.operation.preview": {
     "method": "get",
-    "path": "/api/sale/letterhead"
+    "path": "/api/operations/preview"
   },
-  "sale.department.list": {
+  "base.operation.reach": {
     "method": "get",
-    "path": "/api/sale/departments"
+    "path": "/api/operations/reach"
   },
-  "sale.department.get": {
+  "base.operation.words": {
     "method": "get",
-    "path": "/api/sale/departments/detail"
-  },
-  "sale.department.create": {
-    "method": "post",
-    "path": "/api/sale/departments"
+    "path": "/api/operations/words"
   },
-  "sale.department.update": {
+  "base.person.badge_remove": {
     "method": "post",
-    "path": "/api/sale/departments/update"
+    "path": "/api/people/badge/remove"
   },
-  "sale.department.delete": {
+  "base.person.badge_set": {
     "method": "post",
-    "path": "/api/sale/departments/delete"
+    "path": "/api/people/badge"
   },
-  "sale.quick_note.list": {
+  "base.person.detail": {
     "method": "get",
-    "path": "/api/sale/quick_notes"
+    "path": "/api/people/detail"
   },
-  "sale.quick_note.get": {
+  "base.person.list": {
     "method": "get",
-    "path": "/api/sale/quick_notes/detail"
+    "path": "/api/people"
   },
-  "sale.quick_note.create": {
+  "base.person.pin_remove": {
     "method": "post",
-    "path": "/api/sale/quick_notes"
+    "path": "/api/people/pin/remove"
   },
-  "sale.quick_note.update": {
+  "base.pin.set": {
     "method": "post",
-    "path": "/api/sale/quick_notes/update"
-  },
-  "sale.quick_note.delete": {
-    "method": "post",
-    "path": "/api/sale/quick_notes/delete"
-  },
-  "sale.business_day.get": {
-    "method": "get",
-    "path": "/api/sale/business_day"
-  },
-  "sale.refund.list": {
-    "method": "get",
-    "path": "/api/sale/refunds"
-  },
-  "sale.refund.options": {
-    "method": "get",
-    "path": "/api/sale/refunds/options"
-  },
-  "sale.refund.by_idempotency_key": {
-    "method": "get",
-    "path": "/api/sale/refunds/by_key"
+    "path": "/api/me/pin"
   },
-  "sale.record.get": {
+  "base.plan.usage": {
     "method": "get",
-    "path": "/api/sale/records/name"
+    "path": "/api/system/plan"
   },
-  "schedule.week.get": {
-    "method": "get",
-    "path": "/api/schedule/week"
-  },
-  "schedule.week.set_day": {
-    "method": "post",
-    "path": "/api/schedule/week/set_day"
-  },
-  "schedule.week.set_days": {
+  "base.profile.avatar_remove": {
     "method": "post",
-    "path": "/api/schedule/week/set_days"
+    "path": "/api/me/avatar/remove"
   },
-  "schedule.week.confirm": {
+  "base.profile.avatar_set": {
     "method": "post",
-    "path": "/api/schedule/week/confirm"
-  },
-  "schedule.special_day.list": {
-    "method": "get",
-    "path": "/api/schedule/special_days"
+    "path": "/api/me/avatar"
   },
-  "schedule.special_day.get": {
+  "base.profile.get": {
     "method": "get",
-    "path": "/api/schedule/special_days/detail"
+    "path": "/api/me/profile"
   },
-  "schedule.special_day.create": {
+  "base.profile.preferences_set": {
     "method": "post",
-    "path": "/api/schedule/special_days"
+    "path": "/api/me/preferences"
   },
-  "schedule.special_day.bulk_create": {
+  "base.profile.update": {
     "method": "post",
-    "path": "/api/schedule/special_days/bulk_create"
+    "path": "/api/me/profile/update"
   },
-  "schedule.special_day.update": {
-    "method": "post",
-    "path": "/api/schedule/special_days/update"
-  },
-  "schedule.special_day.delete": {
-    "method": "post",
-    "path": "/api/schedule/special_days/delete"
-  },
-  "schedule.override.list": {
+  "base.qr_card.page": {
     "method": "get",
-    "path": "/api/schedule/overrides"
+    "path": "/api/qr_cards/page"
   },
-  "schedule.override.get": {
+  "base.qr_card.pdf": {
     "method": "get",
-    "path": "/api/schedule/overrides/detail"
-  },
-  "schedule.override.create": {
-    "method": "post",
-    "path": "/api/schedule/overrides"
+    "path": "/api/qr_cards/pdf"
   },
-  "schedule.override.update": {
+  "base.qr_card.print": {
     "method": "post",
-    "path": "/api/schedule/overrides/update"
+    "path": "/api/qr_cards/print"
   },
-  "schedule.override.delete": {
+  "base.record_field.create": {
     "method": "post",
-    "path": "/api/schedule/overrides/delete"
-  },
-  "schedule.settings.get": {
-    "method": "get",
-    "path": "/api/schedule/settings"
+    "path": "/api/custom-fields"
   },
-  "schedule.settings.update": {
+  "base.record_field.delete": {
     "method": "post",
-    "path": "/api/schedule/settings"
+    "path": "/api/custom-fields/delete"
   },
-  "schedule.business.is_open": {
+  "base.record_field.detail": {
     "method": "get",
-    "path": "/api/schedule/is_open"
+    "path": "/api/custom-fields/detail"
   },
-  "schedule.hours.for_range": {
+  "base.record_field.entities": {
     "method": "get",
-    "path": "/api/schedule/hours"
+    "path": "/api/custom-fields/entities"
   },
-  "service.service.list": {
+  "base.record_field.list": {
     "method": "get",
-    "path": "/api/service/services"
+    "path": "/api/custom-fields"
   },
-  "service.service.create": {
+  "base.record_field.update": {
     "method": "post",
-    "path": "/api/service/services"
-  },
-  "service.service.get": {
-    "method": "get",
-    "path": "/api/service/services/detail"
+    "path": "/api/custom-fields/update"
   },
-  "service.service.list_for_sale": {
+  "base.release_note.list": {
     "method": "get",
-    "path": "/api/service/services/for_sale"
-  },
-  "service.service.bulk_create": {
-    "method": "post",
-    "path": "/api/service/services/bulk_create"
-  },
-  "service.service.update": {
-    "method": "post",
-    "path": "/api/service/services/update"
-  },
-  "service.service.archive": {
-    "method": "post",
-    "path": "/api/service/services/archive"
+    "path": "/api/system/release-notes"
   },
-  "service.service.restore": {
+  "base.role.assign": {
     "method": "post",
-    "path": "/api/service/services/restore"
+    "path": "/api/roles/assign"
   },
-  "service.service.set_image": {
+  "base.role.create": {
     "method": "post",
-    "path": "/api/service/services/image"
+    "path": "/api/roles"
   },
-  "service.service.upload_image": {
+  "base.role.delete": {
     "method": "post",
-    "path": "/api/service/services/image/upload"
-  },
-  "service.service.suggest_image": {
-    "method": "get",
-    "path": "/api/service/services/image/suggest"
-  },
-  "service.record.get": {
-    "method": "get",
-    "path": "/api/service/records/name"
+    "path": "/api/roles/delete"
   },
-  "service.catalog.status": {
+  "base.role.detail": {
     "method": "get",
-    "path": "/api/service/catalog/status"
+    "path": "/api/roles/detail"
   },
-  "service.category.list": {
+  "base.role.list": {
     "method": "get",
-    "path": "/api/service/categories"
+    "path": "/api/roles"
   },
-  "service.category.create": {
+  "base.role.update": {
     "method": "post",
-    "path": "/api/service/categories"
+    "path": "/api/roles/update"
   },
-  "service.category.get": {
-    "method": "get",
-    "path": "/api/service/categories/detail"
-  },
-  "service.category.update": {
-    "method": "post",
-    "path": "/api/service/categories/update"
-  },
-  "service.category.delete": {
+  "base.saas_pass.create": {
     "method": "post",
-    "path": "/api/service/categories/delete"
+    "path": "/api/saas-pass"
   },
-  "service.settings.get": {
+  "base.session.me": {
     "method": "get",
-    "path": "/api/service/settings"
-  },
-  "service.settings.update": {
-    "method": "post",
-    "path": "/api/service/settings"
+    "path": "/api/me"
   },
-  "service.assignment.list": {
+  "base.setup.status": {
     "method": "get",
-    "path": "/api/service/assignments"
+    "path": "/api/home/setup"
   },
-  "service.assignment.get": {
+  "base.support.attachment": {
     "method": "get",
-    "path": "/api/service/assignments/detail"
+    "path": "/api/support/attachments"
   },
-  "service.assignment.eligible": {
+  "base.support.messages": {
     "method": "get",
-    "path": "/api/service/assignments/eligible"
+    "path": "/api/support/messages"
   },
-  "service.assignment.assign": {
+  "base.support.read": {
     "method": "post",
-    "path": "/api/service/assignments/assign"
+    "path": "/api/support/messages/read"
   },
-  "service.assignment.update": {
+  "base.support.report": {
     "method": "post",
-    "path": "/api/service/assignments/update"
+    "path": "/api/support/report"
   },
-  "service.assignment.remove": {
+  "base.support.send": {
     "method": "post",
-    "path": "/api/service/assignments/remove"
+    "path": "/api/support/messages/send"
   },
-  "service.package.list": {
+  "base.support.unread": {
     "method": "get",
-    "path": "/api/service/packages"
+    "path": "/api/support/unread"
   },
-  "service.package.create": {
-    "method": "post",
-    "path": "/api/service/packages"
-  },
-  "service.package.get": {
+  "base.support_access.get": {
     "method": "get",
-    "path": "/api/service/packages/detail"
-  },
-  "service.package.update": {
-    "method": "post",
-    "path": "/api/service/packages/update"
+    "path": "/api/support-access"
   },
-  "service.package.delete": {
+  "base.support_access.update": {
     "method": "post",
-    "path": "/api/service/packages/delete"
+    "path": "/api/support-access/update"
   },
-  "service.grant.list": {
+  "base.system.cards": {
     "method": "get",
-    "path": "/api/service/grants"
+    "path": "/api/system/cards"
   },
-  "service.grant.get": {
+  "base.system.status": {
     "method": "get",
-    "path": "/api/service/grants/detail"
+    "path": "/api/system/status"
   },
-  "service.session.get": {
+  "base.widget.list": {
     "method": "get",
-    "path": "/api/service/sessions/detail"
+    "path": "/api/home/widgets"
   },
-  "service.grant.create": {
+  "cash_register.count.add": {
     "method": "post",
-    "path": "/api/service/grants"
-  },
-  "service.grant.list_orphans": {
-    "method": "get",
-    "path": "/api/service/grants/orphans"
-  },
-  "service.grant.void_check": {
-    "method": "get",
-    "path": "/api/service/grants/void_check"
-  },
-  "service.grant.adjust_check": {
-    "method": "get",
-    "path": "/api/service/grants/adjust_check"
+    "path": "/api/cash_register/counts"
   },
-  "service.grant.redeem_check": {
+  "cash_register.count.list": {
     "method": "get",
-    "path": "/api/service/grants/redeem_check"
+    "path": "/api/cash_register/counts"
   },
-  "service.grant.tender_options": {
+  "cash_register.currency.get": {
     "method": "get",
-    "path": "/api/service/grants/tender_options"
-  },
-  "service.grant.void": {
-    "method": "post",
-    "path": "/api/service/grants/void"
-  },
-  "service.grant.adjust": {
-    "method": "post",
-    "path": "/api/service/grants/adjust"
-  },
-  "service.grant.link": {
-    "method": "post",
-    "path": "/api/service/grants/link"
+    "path": "/api/cash_register/currency"
   },
-  "service.grant.redeem": {
+  "cash_register.movement.add": {
     "method": "post",
-    "path": "/api/service/grants/redeem"
+    "path": "/api/cash_register/movements"
   },
-  "service.movement.list": {
+  "cash_register.movement.list": {
     "method": "get",
-    "path": "/api/service/movements"
+    "path": "/api/cash_register/movements"
   },
-  "cash_register.settings.get": {
-    "method": "get",
-    "path": "/api/cash_register/settings"
-  },
-  "cash_register.settings.update": {
+  "cash_register.register.create": {
     "method": "post",
-    "path": "/api/cash_register/settings"
-  },
-  "cash_register.register.list": {
-    "method": "get",
     "path": "/api/cash_register/registers"
   },
   "cash_register.register.get": {
     "method": "get",
     "path": "/api/cash_register/registers/detail"
   },
-  "cash_register.register.create": {
-    "method": "post",
+  "cash_register.register.list": {
+    "method": "get",
     "path": "/api/cash_register/registers"
   },
   "cash_register.register.update": {
     "method": "post",
     "path": "/api/cash_register/registers/update"
   },
-  "cash_register.session.list": {
+  "cash_register.session.auto_close": {
+    "method": "post",
+    "path": "/api/cash_register/sessions/auto_close"
+  },
+  "cash_register.session.close": {
+    "method": "post",
+    "path": "/api/cash_register/sessions/close"
+  },
+  "cash_register.session.closing_summary": {
     "method": "get",
-    "path": "/api/cash_register/sessions"
+    "path": "/api/cash_register/sessions/closing_summary"
   },
   "cash_register.session.current": {
     "method": "get",
@@ -1331,109 +771,905 @@
     "method": "get",
     "path": "/api/cash_register/sessions/detail"
   },
-  "cash_register.session.closing_summary": {
+  "cash_register.session.list": {
     "method": "get",
-    "path": "/api/cash_register/sessions/closing_summary"
+    "path": "/api/cash_register/sessions"
   },
   "cash_register.session.open": {
     "method": "post",
     "path": "/api/cash_register/sessions/open"
   },
-  "cash_register.session.close": {
-    "method": "post",
-    "path": "/api/cash_register/sessions/close"
-  },
-  "cash_register.session.auto_close": {
-    "method": "post",
-    "path": "/api/cash_register/sessions/auto_close"
-  },
   "cash_register.session.print": {
     "method": "post",
     "path": "/api/cash_register/sessions/print"
   },
-  "cash_register.movement.list": {
+  "cash_register.settings.get": {
     "method": "get",
-    "path": "/api/cash_register/movements"
+    "path": "/api/cash_register/settings"
   },
-  "cash_register.movement.add": {
+  "cash_register.settings.update": {
     "method": "post",
-    "path": "/api/cash_register/movements"
+    "path": "/api/cash_register/settings"
   },
-  "cash_register.count.list": {
+  "chat.attachment.get": {
     "method": "get",
-    "path": "/api/cash_register/counts"
+    "path": "/api/chat/attachments"
   },
-  "cash_register.count.add": {
+  "chat.conversation.block": {
     "method": "post",
-    "path": "/api/cash_register/counts"
+    "path": "/api/chat/conversations/block"
   },
-  "cash_register.currency.get": {
+  "chat.conversation.count_unread": {
     "method": "get",
-    "path": "/api/cash_register/currency"
+    "path": "/api/chat/conversations/count_unread"
   },
-  "invoice.invoice.list": {
+  "chat.conversation.get": {
     "method": "get",
-    "path": "/api/invoice/invoices"
+    "path": "/api/chat/conversations/detail"
   },
-  "invoice.invoice.export": {
+  "chat.conversation.list": {
     "method": "get",
-    "path": "/api/invoice/invoices/export"
+    "path": "/api/chat/conversations"
   },
-  "invoice.invoice.revenue": {
+  "chat.conversation.notices": {
     "method": "get",
-    "path": "/api/invoice/revenue"
+    "path": "/api/chat/conversations/notices"
   },
-  "invoice.invoice.revenue_breakdown": {
-    "method": "get",
-    "path": "/api/invoice/revenue/breakdown"
+  "chat.conversation.read": {
+    "method": "post",
+    "path": "/api/chat/conversations/read"
   },
-  "invoice.invoice.get": {
-    "method": "get",
-    "path": "/api/invoice/invoices/detail"
+  "chat.conversation.set_status": {
+    "method": "post",
+    "path": "/api/chat/conversations/set_status"
   },
-  "invoice.invoice.by_source": {
-    "method": "get",
-    "path": "/api/invoice/invoices/by_source"
+  "chat.conversation.unblock": {
+    "method": "post",
+    "path": "/api/chat/conversations/unblock"
   },
-  "invoice.invoice.document": {
+  "chat.message.list": {
     "method": "get",
-    "path": "/api/invoice/invoices/document"
+    "path": "/api/chat/messages"
   },
-  "invoice.invoice.pdf": {
-    "method": "get",
-    "path": "/api/invoice/invoices/pdf"
+  "chat.message.send": {
+    "method": "post",
+    "path": "/api/chat/messages/send"
   },
-  "invoice.invoice.page": {
+  "chat.page.qr": {
     "method": "get",
-    "path": "/api/invoice/invoices/page"
+    "path": "/api/chat/page/qr"
   },
-  "invoice.email.list": {
+  "chat.settings.get": {
     "method": "get",
-    "path": "/api/invoice/emails"
+    "path": "/api/chat/settings"
+  },
+  "chat.settings.update": {
+    "method": "post",
+    "path": "/api/chat/settings/update"
+  },
+  "combo.combo.create": {
+    "method": "post",
+    "path": "/api/combo/combos"
+  },
+  "combo.combo.delete": {
+    "method": "post",
+    "path": "/api/combo/combos/delete"
+  },
+  "combo.combo.for_sale": {
+    "method": "get",
+    "path": "/api/combo/combos/for_sale"
+  },
+  "combo.combo.get": {
+    "method": "get",
+    "path": "/api/combo/combos/detail"
+  },
+  "combo.combo.list": {
+    "method": "get",
+    "path": "/api/combo/combos"
+  },
+  "combo.combo.publish": {
+    "method": "post",
+    "path": "/api/combo/combos/publish"
+  },
+  "combo.combo.renew": {
+    "method": "post",
+    "path": "/api/combo/combos/renew"
+  },
+  "combo.combo.resolve": {
+    "method": "get",
+    "path": "/api/combo/combos/resolve"
+  },
+  "combo.combo.set_active": {
+    "method": "post",
+    "path": "/api/combo/combos/set_active"
+  },
+  "combo.combo.set_image": {
+    "method": "post",
+    "path": "/api/combo/combos/image"
+  },
+  "combo.combo.suggest_image": {
+    "method": "get",
+    "path": "/api/combo/combos/image/suggest"
+  },
+  "combo.combo.unpublish": {
+    "method": "post",
+    "path": "/api/combo/combos/unpublish"
+  },
+  "combo.combo.update": {
+    "method": "post",
+    "path": "/api/combo/combos/update"
+  },
+  "combo.combo.upload_image": {
+    "method": "post",
+    "path": "/api/combo/combos/image/upload"
+  },
+  "combo.group.create": {
+    "method": "post",
+    "path": "/api/combo/groups"
+  },
+  "combo.group.delete": {
+    "method": "post",
+    "path": "/api/combo/groups/delete"
+  },
+  "combo.group.reorder": {
+    "method": "post",
+    "path": "/api/combo/groups/reorder"
+  },
+  "combo.group.update": {
+    "method": "post",
+    "path": "/api/combo/groups/update"
+  },
+  "combo.option.bulk_create": {
+    "method": "post",
+    "path": "/api/combo/options/bulk_create"
+  },
+  "combo.option.create": {
+    "method": "post",
+    "path": "/api/combo/options"
+  },
+  "combo.option.delete": {
+    "method": "post",
+    "path": "/api/combo/options/delete"
+  },
+  "combo.option.reorder": {
+    "method": "post",
+    "path": "/api/combo/options/reorder"
+  },
+  "combo.option.update": {
+    "method": "post",
+    "path": "/api/combo/options/update"
+  },
+  "combo.qr.get": {
+    "method": "get",
+    "path": "/api/combo/qr"
+  },
+  "customer.activity.add": {
+    "method": "post",
+    "path": "/api/customer/activity"
+  },
+  "customer.activity.list": {
+    "method": "get",
+    "path": "/api/customer/activity"
+  },
+  "customer.consent.grant": {
+    "method": "post",
+    "path": "/api/customer/consents/grant"
+  },
+  "customer.consent.history": {
+    "method": "get",
+    "path": "/api/customer/consents"
+  },
+  "customer.consent.state": {
+    "method": "get",
+    "path": "/api/customer/consents/state"
+  },
+  "customer.consent.withdraw": {
+    "method": "post",
+    "path": "/api/customer/consents/withdraw"
+  },
+  "customer.customer.by_phone": {
+    "method": "get",
+    "path": "/api/customer/customers/by_phone"
+  },
+  "customer.customer.create": {
+    "method": "post",
+    "path": "/api/customer/customers"
+  },
+  "customer.customer.delete": {
+    "method": "post",
+    "path": "/api/customer/customers/delete"
+  },
+  "customer.customer.detail": {
+    "method": "get",
+    "path": "/api/customer/customers/detail"
+  },
+  "customer.customer.erase": {
+    "method": "post",
+    "path": "/api/customer/customers/erase"
+  },
+  "customer.customer.export": {
+    "method": "get",
+    "path": "/api/customer/customers/export"
+  },
+  "customer.customer.import": {
+    "method": "post",
+    "path": "/api/customer/customers/import"
+  },
+  "customer.customer.list": {
+    "method": "get",
+    "path": "/api/customer/customers"
+  },
+  "customer.customer.merge": {
+    "method": "post",
+    "path": "/api/customer/customers/merge"
+  },
+  "customer.customer.set_groups": {
+    "method": "post",
+    "path": "/api/customer/customers/set_groups"
+  },
+  "customer.customer.set_tags": {
+    "method": "post",
+    "path": "/api/customer/customers/set_tags"
+  },
+  "customer.customer.stats": {
+    "method": "get",
+    "path": "/api/customer/customers/stats"
+  },
+  "customer.customer.update": {
+    "method": "post",
+    "path": "/api/customer/customers/update"
+  },
+  "customer.group.create": {
+    "method": "post",
+    "path": "/api/customer/groups"
+  },
+  "customer.group.delete": {
+    "method": "post",
+    "path": "/api/customer/groups/delete"
+  },
+  "customer.group.detail": {
+    "method": "get",
+    "path": "/api/customer/groups/detail"
+  },
+  "customer.group.list": {
+    "method": "get",
+    "path": "/api/customer/groups"
+  },
+  "customer.group.update": {
+    "method": "post",
+    "path": "/api/customer/groups/update"
+  },
+  "customer.health.detail": {
+    "method": "get",
+    "path": "/api/customer/health"
+  },
+  "customer.health.grant": {
+    "method": "post",
+    "path": "/api/customer/health/grant"
+  },
+  "customer.health.update": {
+    "method": "post",
+    "path": "/api/customer/health/update"
+  },
+  "customer.health.withdraw": {
+    "method": "post",
+    "path": "/api/customer/health/withdraw"
+  },
+  "customer.note.add": {
+    "method": "post",
+    "path": "/api/customer/notes"
+  },
+  "customer.order.customer": {
+    "method": "get",
+    "path": "/api/customer/orders/customer"
+  },
+  "customer.order.link": {
+    "method": "post",
+    "path": "/api/customer/orders/link"
+  },
+  "customer.order.list": {
+    "method": "get",
+    "path": "/api/customer/orders"
+  },
+  "customer.purchase.divergences": {
+    "method": "get",
+    "path": "/api/customer/purchases/divergences"
+  },
+  "customer.purchase.list": {
+    "method": "get",
+    "path": "/api/customer/purchases"
+  },
+  "customer.tag.create": {
+    "method": "post",
+    "path": "/api/customer/tags"
+  },
+  "customer.tag.delete": {
+    "method": "post",
+    "path": "/api/customer/tags/delete"
+  },
+  "customer.tag.detail": {
+    "method": "get",
+    "path": "/api/customer/tags/detail"
+  },
+  "customer.tag.list": {
+    "method": "get",
+    "path": "/api/customer/tags"
+  },
+  "customer.tag.update": {
+    "method": "post",
+    "path": "/api/customer/tags/update"
+  },
+  "demo.item.add_line": {
+    "method": "post",
+    "path": "/api/demo/items/add_line"
+  },
+  "demo.item.create": {
+    "method": "post",
+    "path": "/api/demo/items"
+  },
+  "demo.item.delete": {
+    "method": "post",
+    "path": "/api/demo/items/delete"
+  },
+  "demo.item.detail": {
+    "method": "get",
+    "path": "/api/demo/items/detail"
+  },
+  "demo.item.list": {
+    "method": "get",
+    "path": "/api/demo/items"
+  },
+  "demo.item.stats": {
+    "method": "get",
+    "path": "/api/demo/items/stats"
+  },
+  "demo.item.update": {
+    "method": "post",
+    "path": "/api/demo/items/update"
+  },
+  "email_inbox.account.connect": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/connect"
+  },
+  "email_inbox.account.disconnect": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/disconnect"
+  },
+  "email_inbox.account.discover": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/discover"
+  },
+  "email_inbox.account.list": {
+    "method": "get",
+    "path": "/api/email_inbox/accounts"
+  },
+  "email_inbox.account.microsoft_connect": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/microsoft/connect"
+  },
+  "email_inbox.account.microsoft_sign_in": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/microsoft/sign-in"
+  },
+  "email_inbox.account.refresh": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/refresh"
+  },
+  "email_inbox.account.set_access": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/access"
+  },
+  "email_inbox.account.update": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/update"
+  },
+  "email_inbox.agent.list": {
+    "method": "get",
+    "path": "/api/email_inbox/agents"
+  },
+  "email_inbox.attachment.fetch": {
+    "method": "post",
+    "path": "/api/email_inbox/attachments/fetch"
+  },
+  "email_inbox.conversation.assign": {
+    "method": "post",
+    "path": "/api/email_inbox/conversations/assign"
+  },
+  "email_inbox.conversation.detail": {
+    "method": "get",
+    "path": "/api/email_inbox/conversations/detail"
+  },
+  "email_inbox.conversation.link_customer": {
+    "method": "post",
+    "path": "/api/email_inbox/conversations/customer"
+  },
+  "email_inbox.conversation.list": {
+    "method": "get",
+    "path": "/api/email_inbox/conversations"
+  },
+  "email_inbox.conversation.mark_read": {
+    "method": "post",
+    "path": "/api/email_inbox/conversations/read"
+  },
+  "email_inbox.conversation.move": {
+    "method": "post",
+    "path": "/api/email_inbox/conversations/move"
+  },
+  "email_inbox.conversation.set_status": {
+    "method": "post",
+    "path": "/api/email_inbox/conversations/status"
+  },
+  "email_inbox.draft.cancel_send": {
+    "method": "post",
+    "path": "/api/email_inbox/drafts/cancel"
+  },
+  "email_inbox.draft.discard": {
+    "method": "post",
+    "path": "/api/email_inbox/drafts/discard"
+  },
+  "email_inbox.draft.for_conversation": {
+    "method": "get",
+    "path": "/api/email_inbox/drafts/conversation"
+  },
+  "email_inbox.draft.get": {
+    "method": "get",
+    "path": "/api/email_inbox/drafts/detail"
+  },
+  "email_inbox.draft.list": {
+    "method": "get",
+    "path": "/api/email_inbox/drafts"
+  },
+  "email_inbox.draft.save": {
+    "method": "post",
+    "path": "/api/email_inbox/drafts/save"
+  },
+  "email_inbox.draft.schedule": {
+    "method": "post",
+    "path": "/api/email_inbox/drafts/schedule"
+  },
+  "email_inbox.draft.send": {
+    "method": "post",
+    "path": "/api/email_inbox/drafts/send"
+  },
+  "email_inbox.draft.send_now": {
+    "method": "post",
+    "path": "/api/email_inbox/drafts/send-now"
+  },
+  "email_inbox.draft.take": {
+    "method": "post",
+    "path": "/api/email_inbox/drafts/take"
+  },
+  "email_inbox.message.list": {
+    "method": "get",
+    "path": "/api/email_inbox/messages"
+  },
+  "email_inbox.message.move_back": {
+    "method": "post",
+    "path": "/api/email_inbox/messages/move-back"
+  },
+  "email_inbox.message.move_to_new": {
+    "method": "post",
+    "path": "/api/email_inbox/messages/move-to-new"
+  },
+  "email_inbox.message.retry": {
+    "method": "post",
+    "path": "/api/email_inbox/messages/retry"
+  },
+  "email_inbox.message.send": {
+    "method": "post",
+    "path": "/api/email_inbox/messages/send"
+  },
+  "email_inbox.note.add": {
+    "method": "post",
+    "path": "/api/email_inbox/notes"
+  },
+  "email_inbox.note.delete": {
+    "method": "post",
+    "path": "/api/email_inbox/notes/delete"
+  },
+  "email_inbox.note.list": {
+    "method": "get",
+    "path": "/api/email_inbox/notes"
+  },
+  "expense.balance.breakdown": {
+    "method": "get",
+    "path": "/api/expense/balance/breakdown"
+  },
+  "expense.balance.payable": {
+    "method": "get",
+    "path": "/api/expense/balance/payable"
+  },
+  "expense.balance.summary": {
+    "method": "get",
+    "path": "/api/expense/balance"
+  },
+  "expense.charge.candidates": {
+    "method": "get",
+    "path": "/api/expense/bank/charges/candidates"
+  },
+  "expense.charge.link": {
+    "method": "post",
+    "path": "/api/expense/bank/charges/link"
+  },
+  "expense.charge.list": {
+    "method": "get",
+    "path": "/api/expense/bank/charges"
+  },
+  "expense.charge.mark_needed": {
+    "method": "post",
+    "path": "/api/expense/bank/charges/mark_needed"
+  },
+  "expense.charge.mark_not_needed": {
+    "method": "post",
+    "path": "/api/expense/bank/charges/mark_not_needed"
+  },
+  "expense.charge.summary": {
+    "method": "get",
+    "path": "/api/expense/bank/charges/summary"
+  },
+  "expense.charge.unmatch": {
+    "method": "post",
+    "path": "/api/expense/bank/charges/unmatch"
+  },
+  "expense.charge.upload_invoice": {
+    "method": "post",
+    "path": "/api/expense/bank/charges/upload_invoice"
+  },
+  "expense.expense.confirm": {
+    "method": "post",
+    "path": "/api/expense/expenses/confirm"
+  },
+  "expense.expense.discard": {
+    "method": "post",
+    "path": "/api/expense/expenses/discard"
+  },
+  "expense.expense.file": {
+    "method": "get",
+    "path": "/api/expense/expenses/file"
+  },
+  "expense.expense.get": {
+    "method": "get",
+    "path": "/api/expense/expenses/detail"
+  },
+  "expense.expense.list": {
+    "method": "get",
+    "path": "/api/expense/expenses"
+  },
+  "expense.expense.mark_paid": {
+    "method": "post",
+    "path": "/api/expense/expenses/mark_paid"
+  },
+  "expense.expense.update": {
+    "method": "post",
+    "path": "/api/expense/expenses/update"
+  },
+  "expense.expense.upload": {
+    "method": "post",
+    "path": "/api/expense/expenses/upload"
+  },
+  "expense.folder.list": {
+    "method": "get",
+    "path": "/api/expense/folder"
+  },
+  "expense.reading.retry": {
+    "method": "post",
+    "path": "/api/expense/expenses/read_again"
+  },
+  "expense.settings.get": {
+    "method": "get",
+    "path": "/api/expense/settings"
+  },
+  "expense.settings.update": {
+    "method": "post",
+    "path": "/api/expense/settings/update"
+  },
+  "expense.statement.delete": {
+    "method": "post",
+    "path": "/api/expense/bank/statements/delete"
+  },
+  "expense.statement.import": {
+    "method": "post",
+    "path": "/api/expense/bank/statements/import"
+  },
+  "expense.statement.list": {
+    "method": "get",
+    "path": "/api/expense/bank/statements"
+  },
+  "expense.statement.upload": {
+    "method": "post",
+    "path": "/api/expense/bank/statements/upload"
+  },
+  "expense.supplier.get": {
+    "method": "get",
+    "path": "/api/expense/suppliers/detail"
+  },
+  "expense.supplier.list": {
+    "method": "get",
+    "path": "/api/expense/suppliers"
+  },
+  "expense.supplier.update": {
+    "method": "post",
+    "path": "/api/expense/suppliers/update"
+  },
+  "flow.catalog.read": {
+    "method": "get",
+    "path": "/api/flow/catalog"
+  },
+  "flow.draft.dismiss": {
+    "method": "post",
+    "path": "/api/flow/drafts/dismiss"
+  },
+  "flow.draft.get": {
+    "method": "get",
+    "path": "/api/flow/drafts/detail"
+  },
+  "flow.draft.list": {
+    "method": "get",
+    "path": "/api/flow/drafts"
+  },
+  "flow.draft.propose": {
+    "method": "post",
+    "path": "/api/flow/drafts"
+  },
+  "flow.event.sample": {
+    "method": "get",
+    "path": "/api/flow/events/sample"
+  },
+  "flow.flow.create": {
+    "method": "post",
+    "path": "/api/flow/flows"
+  },
+  "flow.flow.delete": {
+    "method": "post",
+    "path": "/api/flow/flows/delete"
+  },
+  "flow.flow.detail": {
+    "method": "get",
+    "path": "/api/flow/flows/detail"
+  },
+  "flow.flow.duplicate": {
+    "method": "post",
+    "path": "/api/flow/flows/duplicate"
+  },
+  "flow.flow.grant": {
+    "method": "post",
+    "path": "/api/flow/flows/grant"
+  },
+  "flow.flow.list": {
+    "method": "get",
+    "path": "/api/flow/flows"
+  },
+  "flow.flow.run": {
+    "method": "post",
+    "path": "/api/flow/flows/run"
+  },
+  "flow.flow.set_enabled": {
+    "method": "post",
+    "path": "/api/flow/flows/set_enabled"
+  },
+  "flow.flow.status": {
+    "method": "get",
+    "path": "/api/flow/flows/status"
+  },
+  "flow.flow.test": {
+    "method": "get",
+    "path": "/api/flow/flows/test"
+  },
+  "flow.flow.update": {
+    "method": "post",
+    "path": "/api/flow/flows/update"
+  },
+  "flow.question.answer": {
+    "method": "post",
+    "path": "/api/flow/questions/answer"
+  },
+  "flow.question.get": {
+    "method": "get",
+    "path": "/api/flow/questions/detail"
+  },
+  "flow.question.list": {
+    "method": "get",
+    "path": "/api/flow/questions"
+  },
+  "flow.recipe.disable": {
+    "method": "post",
+    "path": "/api/flow/recipes/disable"
+  },
+  "flow.recipe.enable": {
+    "method": "post",
+    "path": "/api/flow/recipes/enable"
+  },
+  "flow.recipe.list": {
+    "method": "get",
+    "path": "/api/flow/recipes"
+  },
+  "flow.recipe.repair": {
+    "method": "post",
+    "path": "/api/flow/recipes/repair"
+  },
+  "flow.recipe.restore": {
+    "method": "post",
+    "path": "/api/flow/recipes/restore"
+  },
+  "flow.run.get": {
+    "method": "get",
+    "path": "/api/flow/runs/detail"
+  },
+  "flow.run.list": {
+    "method": "get",
+    "path": "/api/flow/runs"
+  },
+  "flow.run.retry": {
+    "method": "post",
+    "path": "/api/flow/runs/retry"
+  },
+  "flow.secret.delete": {
+    "method": "post",
+    "path": "/api/flow/secrets/delete"
+  },
+  "flow.secret.list": {
+    "method": "get",
+    "path": "/api/flow/secrets"
+  },
+  "flow.secret.set": {
+    "method": "post",
+    "path": "/api/flow/secrets"
+  },
+  "inventory.category.bulk_create": {
+    "method": "post",
+    "path": "/api/inventory/categories/bulk_create"
+  },
+  "inventory.category.create": {
+    "method": "post",
+    "path": "/api/inventory/categories"
+  },
+  "inventory.category.delete": {
+    "method": "post",
+    "path": "/api/inventory/categories/delete"
+  },
+  "inventory.category.export": {
+    "method": "get",
+    "path": "/api/inventory/categories/export"
+  },
+  "inventory.category.get": {
+    "method": "get",
+    "path": "/api/inventory/categories/detail"
+  },
+  "inventory.category.list": {
+    "method": "get",
+    "path": "/api/inventory/categories"
+  },
+  "inventory.category.reorder": {
+    "method": "post",
+    "path": "/api/inventory/categories/reorder"
+  },
+  "inventory.category.update": {
+    "method": "post",
+    "path": "/api/inventory/categories/update"
+  },
+  "inventory.config.get": {
+    "method": "get",
+    "path": "/api/inventory/config"
+  },
+  "inventory.config.update": {
+    "method": "post",
+    "path": "/api/inventory/config"
+  },
+  "inventory.movement.list": {
+    "method": "get",
+    "path": "/api/inventory/movements"
+  },
+  "inventory.product.bulk_create": {
+    "method": "post",
+    "path": "/api/inventory/products/bulk_create"
+  },
+  "inventory.product.create": {
+    "method": "post",
+    "path": "/api/inventory/products"
+  },
+  "inventory.product.delete": {
+    "method": "post",
+    "path": "/api/inventory/products/delete"
+  },
+  "inventory.product.export": {
+    "method": "get",
+    "path": "/api/inventory/products/export"
+  },
+  "inventory.product.get": {
+    "method": "get",
+    "path": "/api/inventory/products/detail"
+  },
+  "inventory.product.list": {
+    "method": "get",
+    "path": "/api/inventory/products"
+  },
+  "inventory.product.list_for_sale": {
+    "method": "get",
+    "path": "/api/inventory/products/for_sale"
+  },
+  "inventory.product.list_low_stock": {
+    "method": "get",
+    "path": "/api/inventory/products/low_stock"
+  },
+  "inventory.product.print_label": {
+    "method": "post",
+    "path": "/api/inventory/products/print_label"
+  },
+  "inventory.product.set_image": {
+    "method": "post",
+    "path": "/api/inventory/products/image"
+  },
+  "inventory.product.set_sold_out": {
+    "method": "post",
+    "path": "/api/inventory/products/sold_out"
+  },
+  "inventory.product.suggest_image": {
+    "method": "get",
+    "path": "/api/inventory/products/image/suggest"
+  },
+  "inventory.product.update": {
+    "method": "post",
+    "path": "/api/inventory/products/update"
+  },
+  "inventory.product.upload_image": {
+    "method": "post",
+    "path": "/api/inventory/products/image/upload"
+  },
+  "inventory.product_category.add": {
+    "method": "post",
+    "path": "/api/inventory/product_categories/add"
+  },
+  "inventory.product_category.list": {
+    "method": "get",
+    "path": "/api/inventory/product_categories"
+  },
+  "inventory.product_category.remove": {
+    "method": "post",
+    "path": "/api/inventory/product_categories/remove"
+  },
+  "inventory.stock.count": {
+    "method": "post",
+    "path": "/api/inventory/stock/count"
+  },
+  "inventory.stock.get_summary": {
+    "method": "get",
+    "path": "/api/inventory/stock/summary"
+  },
+  "inventory.stock.receive": {
+    "method": "post",
+    "path": "/api/inventory/stock/receive"
+  },
+  "inventory.stock.write_off": {
+    "method": "post",
+    "path": "/api/inventory/stock/write_off"
+  },
+  "inventory.unit.list": {
+    "method": "get",
+    "path": "/api/inventory/units"
+  },
+  "invoice.catalog_item.search": {
+    "method": "get",
+    "path": "/api/invoice/catalog_items"
   },
   "invoice.email.copy": {
     "method": "get",
     "path": "/api/invoice/emails/copy"
   },
+  "invoice.email.list": {
+    "method": "get",
+    "path": "/api/invoice/emails"
+  },
   "invoice.email.send": {
     "method": "post",
     "path": "/api/invoice/emails/send"
   },
-  "invoice.invoice.print": {
-    "method": "post",
-    "path": "/api/invoice/invoices/print"
-  },
-  "invoice.invoice.line_defaults": {
+  "invoice.invoice.by_source": {
     "method": "get",
-    "path": "/api/invoice/invoices/line_defaults"
+    "path": "/api/invoice/invoices/by_source"
   },
   "invoice.invoice.category_rates": {
     "method": "get",
     "path": "/api/invoice/invoices/category_rates"
-  },
-  "invoice.catalog_item.search": {
-    "method": "get",
-    "path": "/api/invoice/catalog_items"
   },
   "invoice.invoice.create": {
     "method": "post",
@@ -1443,13 +1679,41 @@
     "method": "post",
     "path": "/api/invoice/invoices/from_sale"
   },
-  "invoice.invoice.substitute": {
-    "method": "post",
-    "path": "/api/invoice/invoices/substitute"
+  "invoice.invoice.document": {
+    "method": "get",
+    "path": "/api/invoice/invoices/document"
+  },
+  "invoice.invoice.export": {
+    "method": "get",
+    "path": "/api/invoice/invoices/export"
+  },
+  "invoice.invoice.get": {
+    "method": "get",
+    "path": "/api/invoice/invoices/detail"
+  },
+  "invoice.invoice.line_defaults": {
+    "method": "get",
+    "path": "/api/invoice/invoices/line_defaults"
+  },
+  "invoice.invoice.list": {
+    "method": "get",
+    "path": "/api/invoice/invoices"
   },
   "invoice.invoice.mark_paid": {
     "method": "post",
     "path": "/api/invoice/invoices/mark_paid"
+  },
+  "invoice.invoice.page": {
+    "method": "get",
+    "path": "/api/invoice/invoices/page"
+  },
+  "invoice.invoice.pdf": {
+    "method": "get",
+    "path": "/api/invoice/invoices/pdf"
+  },
+  "invoice.invoice.print": {
+    "method": "post",
+    "path": "/api/invoice/invoices/print"
   },
   "invoice.invoice.rectification_preview": {
     "method": "get",
@@ -1467,41 +1731,17 @@
     "method": "post",
     "path": "/api/invoice/invoices/rectify_from_void"
   },
-  "invoice.series.list": {
+  "invoice.invoice.revenue": {
     "method": "get",
-    "path": "/api/invoice/series"
+    "path": "/api/invoice/revenue"
   },
-  "invoice.refund.get": {
+  "invoice.invoice.revenue_breakdown": {
     "method": "get",
-    "path": "/api/invoice/refunds/detail"
+    "path": "/api/invoice/revenue/breakdown"
   },
-  "invoice.series.peek_next": {
-    "method": "get",
-    "path": "/api/invoice/series/peek_next"
-  },
-  "invoice.series.get": {
-    "method": "get",
-    "path": "/api/invoice/series/detail"
-  },
-  "invoice.series.create": {
+  "invoice.invoice.substitute": {
     "method": "post",
-    "path": "/api/invoice/series"
-  },
-  "invoice.series.update": {
-    "method": "post",
-    "path": "/api/invoice/series/update"
-  },
-  "invoice.numbering.status": {
-    "method": "get",
-    "path": "/api/invoice/numbering/status"
-  },
-  "invoice.numbering.gaps": {
-    "method": "get",
-    "path": "/api/invoice/numbering/gaps"
-  },
-  "invoice.numbering.allocations": {
-    "method": "get",
-    "path": "/api/invoice/numbering/allocations"
+    "path": "/api/invoice/invoices/substitute"
   },
   "invoice.issuer.get": {
     "method": "get",
@@ -1511,73 +1751,85 @@
     "method": "post",
     "path": "/api/invoice/issuer"
   },
+  "invoice.numbering.allocations": {
+    "method": "get",
+    "path": "/api/invoice/numbering/allocations"
+  },
+  "invoice.numbering.gaps": {
+    "method": "get",
+    "path": "/api/invoice/numbering/gaps"
+  },
+  "invoice.numbering.status": {
+    "method": "get",
+    "path": "/api/invoice/numbering/status"
+  },
   "invoice.payment_details.update": {
     "method": "post",
     "path": "/api/invoice/payment_details"
-  },
-  "invoice.quote.list": {
-    "method": "get",
-    "path": "/api/invoice/quotes"
-  },
-  "invoice.quote.line_defaults": {
-    "method": "get",
-    "path": "/api/invoice/quotes/line_defaults"
-  },
-  "invoice.quote.category_rates": {
-    "method": "get",
-    "path": "/api/invoice/quotes/category_rates"
-  },
-  "invoice.quote.catalog": {
-    "method": "get",
-    "path": "/api/invoice/quotes/catalog"
-  },
-  "invoice.quote.issuer": {
-    "method": "get",
-    "path": "/api/invoice/quotes/issuer"
-  },
-  "invoice.quote.get": {
-    "method": "get",
-    "path": "/api/invoice/quotes/detail"
-  },
-  "invoice.quote.create": {
-    "method": "post",
-    "path": "/api/invoice/quotes"
-  },
-  "invoice.quote.update": {
-    "method": "post",
-    "path": "/api/invoice/quotes/update"
   },
   "invoice.quote.accept": {
     "method": "post",
     "path": "/api/invoice/quotes/accept"
   },
-  "invoice.quote.reject": {
-    "method": "post",
-    "path": "/api/invoice/quotes/reject"
+  "invoice.quote.catalog": {
+    "method": "get",
+    "path": "/api/invoice/quotes/catalog"
   },
-  "invoice.quote.mark_sent": {
-    "method": "post",
-    "path": "/api/invoice/quotes/mark_sent"
+  "invoice.quote.category_rates": {
+    "method": "get",
+    "path": "/api/invoice/quotes/category_rates"
   },
   "invoice.quote.convert": {
     "method": "post",
     "path": "/api/invoice/quotes/convert"
   },
-  "invoice.quote.pdf": {
+  "invoice.quote.create": {
+    "method": "post",
+    "path": "/api/invoice/quotes"
+  },
+  "invoice.quote.get": {
     "method": "get",
-    "path": "/api/invoice/quotes/pdf"
+    "path": "/api/invoice/quotes/detail"
+  },
+  "invoice.quote.issuer": {
+    "method": "get",
+    "path": "/api/invoice/quotes/issuer"
+  },
+  "invoice.quote.line_defaults": {
+    "method": "get",
+    "path": "/api/invoice/quotes/line_defaults"
+  },
+  "invoice.quote.list": {
+    "method": "get",
+    "path": "/api/invoice/quotes"
+  },
+  "invoice.quote.mark_sent": {
+    "method": "post",
+    "path": "/api/invoice/quotes/mark_sent"
   },
   "invoice.quote.page": {
     "method": "get",
     "path": "/api/invoice/quotes/page"
   },
-  "invoice.quote_email.list": {
+  "invoice.quote.pdf": {
     "method": "get",
-    "path": "/api/invoice/quote_emails"
+    "path": "/api/invoice/quotes/pdf"
+  },
+  "invoice.quote.reject": {
+    "method": "post",
+    "path": "/api/invoice/quotes/reject"
+  },
+  "invoice.quote.update": {
+    "method": "post",
+    "path": "/api/invoice/quotes/update"
   },
   "invoice.quote_email.copy": {
     "method": "get",
     "path": "/api/invoice/quote_emails/copy"
+  },
+  "invoice.quote_email.list": {
+    "method": "get",
+    "path": "/api/invoice/quote_emails"
   },
   "invoice.quote_email.send": {
     "method": "post",
@@ -1591,73 +1843,305 @@
     "method": "post",
     "path": "/api/invoice/quote_numbering"
   },
-  "invoice.template.list": {
+  "invoice.record.get": {
     "method": "get",
-    "path": "/api/invoice/templates"
+    "path": "/api/invoice/records/name"
   },
-  "invoice.template.get": {
+  "invoice.refund.get": {
     "method": "get",
-    "path": "/api/invoice/templates/detail"
+    "path": "/api/invoice/refunds/detail"
+  },
+  "invoice.series.create": {
+    "method": "post",
+    "path": "/api/invoice/series"
+  },
+  "invoice.series.get": {
+    "method": "get",
+    "path": "/api/invoice/series/detail"
+  },
+  "invoice.series.list": {
+    "method": "get",
+    "path": "/api/invoice/series"
+  },
+  "invoice.series.peek_next": {
+    "method": "get",
+    "path": "/api/invoice/series/peek_next"
+  },
+  "invoice.series.update": {
+    "method": "post",
+    "path": "/api/invoice/series/update"
   },
   "invoice.template.create": {
     "method": "post",
     "path": "/api/invoice/templates"
   },
-  "invoice.template.update": {
-    "method": "post",
-    "path": "/api/invoice/templates/update"
-  },
   "invoice.template.delete": {
     "method": "post",
     "path": "/api/invoice/templates/delete"
   },
-  "invoice.template.logo_set": {
-    "method": "post",
-    "path": "/api/invoice/templates/logo"
+  "invoice.template.get": {
+    "method": "get",
+    "path": "/api/invoice/templates/detail"
+  },
+  "invoice.template.list": {
+    "method": "get",
+    "path": "/api/invoice/templates"
   },
   "invoice.template.logo_remove": {
     "method": "post",
     "path": "/api/invoice/templates/logo/remove"
   },
-  "invoice.record.get": {
-    "method": "get",
-    "path": "/api/invoice/records/name"
-  },
-  "online_booking.booking.list": {
-    "method": "get",
-    "path": "/api/online_booking/bookings"
-  },
-  "online_booking.booking.get": {
-    "method": "get",
-    "path": "/api/online_booking/bookings/detail"
-  },
-  "online_booking.booking.confirm": {
+  "invoice.template.logo_set": {
     "method": "post",
-    "path": "/api/online_booking/bookings/confirm"
+    "path": "/api/invoice/templates/logo"
   },
-  "online_booking.booking.complete": {
+  "invoice.template.update": {
     "method": "post",
-    "path": "/api/online_booking/bookings/complete"
+    "path": "/api/invoice/templates/update"
   },
-  "online_booking.booking.no_show": {
+  "kitchen.item.bump": {
     "method": "post",
-    "path": "/api/online_booking/bookings/no_show"
+    "path": "/api/kitchen/items/bump"
+  },
+  "kitchen.item.recall": {
+    "method": "post",
+    "path": "/api/kitchen/items/recall"
+  },
+  "kitchen.log.list": {
+    "method": "get",
+    "path": "/api/kitchen/log"
+  },
+  "kitchen.routing.catalog": {
+    "method": "get",
+    "path": "/api/kitchen/routing/catalog"
+  },
+  "kitchen.routing.clear": {
+    "method": "post",
+    "path": "/api/kitchen/routing/clear"
+  },
+  "kitchen.routing.list": {
+    "method": "get",
+    "path": "/api/kitchen/routing"
+  },
+  "kitchen.routing.replace": {
+    "method": "post",
+    "path": "/api/kitchen/routing/replace"
+  },
+  "kitchen.routing.set": {
+    "method": "post",
+    "path": "/api/kitchen/routing"
+  },
+  "kitchen.settings.get": {
+    "method": "get",
+    "path": "/api/kitchen/settings"
+  },
+  "kitchen.settings.update": {
+    "method": "post",
+    "path": "/api/kitchen/settings"
+  },
+  "kitchen.station.create": {
+    "method": "post",
+    "path": "/api/kitchen/stations"
+  },
+  "kitchen.station.delete": {
+    "method": "post",
+    "path": "/api/kitchen/stations/delete"
+  },
+  "kitchen.station.get": {
+    "method": "get",
+    "path": "/api/kitchen/stations/detail"
+  },
+  "kitchen.station.list": {
+    "method": "get",
+    "path": "/api/kitchen/stations"
+  },
+  "kitchen.station.printers": {
+    "method": "get",
+    "path": "/api/kitchen/stations/printers"
+  },
+  "kitchen.station.update": {
+    "method": "post",
+    "path": "/api/kitchen/stations/update"
+  },
+  "kitchen.ticket.all_day": {
+    "method": "get",
+    "path": "/api/kitchen/all_day"
+  },
+  "kitchen.ticket.board": {
+    "method": "get",
+    "path": "/api/kitchen/board"
+  },
+  "kitchen.ticket.by_order": {
+    "method": "get",
+    "path": "/api/kitchen/tickets/by_order"
+  },
+  "kitchen.ticket.cancel": {
+    "method": "post",
+    "path": "/api/kitchen/tickets/cancel"
+  },
+  "kitchen.ticket.create": {
+    "method": "post",
+    "path": "/api/kitchen/tickets"
+  },
+  "kitchen.ticket.delete": {
+    "method": "post",
+    "path": "/api/kitchen/tickets/delete"
+  },
+  "kitchen.ticket.get": {
+    "method": "get",
+    "path": "/api/kitchen/tickets/detail"
+  },
+  "kitchen.ticket.list": {
+    "method": "get",
+    "path": "/api/kitchen/tickets"
+  },
+  "kitchen.ticket.notices": {
+    "method": "get",
+    "path": "/api/kitchen/tickets/notices"
+  },
+  "kitchen.ticket.ready": {
+    "method": "post",
+    "path": "/api/kitchen/tickets/ready"
+  },
+  "kitchen.ticket.recall": {
+    "method": "post",
+    "path": "/api/kitchen/tickets/recall"
+  },
+  "kitchen.ticket.reprint": {
+    "method": "post",
+    "path": "/api/kitchen/tickets/reprint"
+  },
+  "kitchen.ticket.send": {
+    "method": "post",
+    "path": "/api/kitchen/tickets/send"
+  },
+  "kitchen.ticket.serve": {
+    "method": "post",
+    "path": "/api/kitchen/tickets/serve"
+  },
+  "kitchen.ticket.set_rush": {
+    "method": "post",
+    "path": "/api/kitchen/tickets/set_rush"
+  },
+  "kitchen.ticket.start": {
+    "method": "post",
+    "path": "/api/kitchen/tickets/start"
+  },
+  "modifier.category.get": {
+    "method": "get",
+    "path": "/api/modifier/categories/detail"
+  },
+  "modifier.group.create": {
+    "method": "post",
+    "path": "/api/modifier/groups"
+  },
+  "modifier.group.delete": {
+    "method": "post",
+    "path": "/api/modifier/groups/delete"
+  },
+  "modifier.group.for_target": {
+    "method": "get",
+    "path": "/api/modifier/groups/for_target"
+  },
+  "modifier.group.get": {
+    "method": "get",
+    "path": "/api/modifier/groups/detail"
+  },
+  "modifier.group.list": {
+    "method": "get",
+    "path": "/api/modifier/groups"
+  },
+  "modifier.group.update": {
+    "method": "post",
+    "path": "/api/modifier/groups/update"
+  },
+  "modifier.link.attach": {
+    "method": "post",
+    "path": "/api/modifier/links/attach"
+  },
+  "modifier.link.catalog": {
+    "method": "get",
+    "path": "/api/modifier/links/catalog"
+  },
+  "modifier.link.detach": {
+    "method": "post",
+    "path": "/api/modifier/links/detach"
+  },
+  "modifier.link.get": {
+    "method": "get",
+    "path": "/api/modifier/links/detail"
+  },
+  "modifier.link.list": {
+    "method": "get",
+    "path": "/api/modifier/links"
+  },
+  "modifier.link.replace": {
+    "method": "post",
+    "path": "/api/modifier/links/replace"
+  },
+  "modifier.option.create": {
+    "method": "post",
+    "path": "/api/modifier/options"
+  },
+  "modifier.option.delete": {
+    "method": "post",
+    "path": "/api/modifier/options/delete"
+  },
+  "modifier.option.get": {
+    "method": "get",
+    "path": "/api/modifier/options/detail"
+  },
+  "modifier.option.list": {
+    "method": "get",
+    "path": "/api/modifier/options"
+  },
+  "modifier.option.update": {
+    "method": "post",
+    "path": "/api/modifier/options/update"
+  },
+  "modifier.selection.resolve": {
+    "method": "get",
+    "path": "/api/modifier/selections/resolve"
   },
   "online_booking.booking.cancel": {
     "method": "post",
     "path": "/api/online_booking/bookings/cancel"
   },
+  "online_booking.booking.complete": {
+    "method": "post",
+    "path": "/api/online_booking/bookings/complete"
+  },
+  "online_booking.booking.confirm": {
+    "method": "post",
+    "path": "/api/online_booking/bookings/confirm"
+  },
   "online_booking.booking.delete": {
     "method": "post",
     "path": "/api/online_booking/bookings/delete"
   },
-  "online_booking.settings.get": {
+  "online_booking.booking.get": {
     "method": "get",
-    "path": "/api/online_booking/settings"
+    "path": "/api/online_booking/bookings/detail"
   },
-  "online_booking.settings.update": {
+  "online_booking.booking.list": {
+    "method": "get",
+    "path": "/api/online_booking/bookings"
+  },
+  "online_booking.booking.no_show": {
     "method": "post",
-    "path": "/api/online_booking/settings"
+    "path": "/api/online_booking/bookings/no_show"
+  },
+  "online_booking.public.book": {
+    "method": "post",
+    "path": "/api/online_booking/public/book"
+  },
+  "online_booking.public.booking": {
+    "method": "get",
+    "path": "/api/online_booking/public/booking"
+  },
+  "online_booking.public.cancel": {
+    "method": "post",
+    "path": "/api/online_booking/public/cancel"
   },
   "online_booking.public.page": {
     "method": "get",
@@ -1671,17 +2155,13 @@
     "method": "get",
     "path": "/api/online_booking/public/slots"
   },
-  "online_booking.public.booking": {
+  "online_booking.settings.get": {
     "method": "get",
-    "path": "/api/online_booking/public/booking"
+    "path": "/api/online_booking/settings"
   },
-  "online_booking.public.book": {
+  "online_booking.settings.update": {
     "method": "post",
-    "path": "/api/online_booking/public/book"
-  },
-  "online_booking.public.cancel": {
-    "method": "post",
-    "path": "/api/online_booking/public/cancel"
+    "path": "/api/online_booking/settings"
   },
   "online_order.delivery_zone.create": {
     "method": "post",
@@ -1743,49 +2223,341 @@
     "method": "post",
     "path": "/api/online_order/settings"
   },
-  "reservation.reservation.list": {
+  "pricing.catalog.get": {
     "method": "get",
-    "path": "/api/reservation/reservations"
+    "path": "/api/pricing/catalog/detail"
   },
-  "reservation.reservation.get": {
+  "pricing.price.resolve": {
     "method": "get",
-    "path": "/api/reservation/reservations/detail"
+    "path": "/api/pricing/prices/resolve"
   },
-  "reservation.reservation.create": {
+  "pricing.price_item.add": {
     "method": "post",
-    "path": "/api/reservation/reservations"
+    "path": "/api/pricing/price_items"
   },
-  "reservation.reservation.update": {
-    "method": "post",
-    "path": "/api/reservation/reservations/update"
+  "pricing.price_item.get": {
+    "method": "get",
+    "path": "/api/pricing/price_items/detail"
   },
-  "reservation.reservation.confirm": {
-    "method": "post",
-    "path": "/api/reservation/reservations/confirm"
+  "pricing.price_item.list": {
+    "method": "get",
+    "path": "/api/pricing/price_items"
   },
-  "reservation.reservation.seat": {
+  "pricing.price_item.remove": {
     "method": "post",
-    "path": "/api/reservation/reservations/seat"
+    "path": "/api/pricing/price_items/remove"
   },
-  "reservation.reservation.complete": {
+  "pricing.price_item.update": {
     "method": "post",
-    "path": "/api/reservation/reservations/complete"
+    "path": "/api/pricing/price_items/update"
   },
-  "reservation.reservation.cancel": {
+  "pricing.price_list.activate": {
     "method": "post",
-    "path": "/api/reservation/reservations/cancel"
+    "path": "/api/pricing/price_lists/activate"
   },
-  "reservation.reservation.no_show": {
+  "pricing.price_list.create": {
     "method": "post",
-    "path": "/api/reservation/reservations/no_show"
+    "path": "/api/pricing/price_lists"
   },
-  "reservation.reservation.delete": {
+  "pricing.price_list.deactivate": {
     "method": "post",
-    "path": "/api/reservation/reservations/delete"
+    "path": "/api/pricing/price_lists/deactivate"
   },
-  "reservation.reservation.release_unconfirmed": {
+  "pricing.price_list.delete": {
     "method": "post",
-    "path": "/api/reservation/reservations/release_unconfirmed"
+    "path": "/api/pricing/price_lists/delete"
+  },
+  "pricing.price_list.get": {
+    "method": "get",
+    "path": "/api/pricing/price_lists/detail"
+  },
+  "pricing.price_list.list": {
+    "method": "get",
+    "path": "/api/pricing/price_lists"
+  },
+  "pricing.price_list.set_default": {
+    "method": "post",
+    "path": "/api/pricing/price_lists/set_default"
+  },
+  "pricing.price_list.update": {
+    "method": "post",
+    "path": "/api/pricing/price_lists/update"
+  },
+  "pricing.rule.activate": {
+    "method": "post",
+    "path": "/api/pricing/rules/activate"
+  },
+  "pricing.rule.create": {
+    "method": "post",
+    "path": "/api/pricing/rules"
+  },
+  "pricing.rule.deactivate": {
+    "method": "post",
+    "path": "/api/pricing/rules/deactivate"
+  },
+  "pricing.rule.delete": {
+    "method": "post",
+    "path": "/api/pricing/rules/delete"
+  },
+  "pricing.rule.get": {
+    "method": "get",
+    "path": "/api/pricing/rules/detail"
+  },
+  "pricing.rule.list": {
+    "method": "get",
+    "path": "/api/pricing/rules"
+  },
+  "pricing.rule.update": {
+    "method": "post",
+    "path": "/api/pricing/rules/update"
+  },
+  "printing.device.coverage": {
+    "method": "get",
+    "path": "/api/printing/devices/coverage"
+  },
+  "printing.device.detail": {
+    "method": "get",
+    "path": "/api/printing/devices/detail"
+  },
+  "printing.device.health": {
+    "method": "get",
+    "path": "/api/printing/devices/health"
+  },
+  "printing.device.list": {
+    "method": "get",
+    "path": "/api/printing/devices"
+  },
+  "printing.device.register": {
+    "method": "post",
+    "path": "/api/printing/devices"
+  },
+  "printing.device.retire": {
+    "method": "post",
+    "path": "/api/printing/devices/retire"
+  },
+  "printing.device.update": {
+    "method": "post",
+    "path": "/api/printing/devices/update"
+  },
+  "printing.job.cancel": {
+    "method": "post",
+    "path": "/api/printing/jobs/cancel"
+  },
+  "printing.job.claim": {
+    "method": "post",
+    "path": "/api/printing/jobs/claim"
+  },
+  "printing.job.complete": {
+    "method": "post",
+    "path": "/api/printing/jobs/complete"
+  },
+  "printing.job.create": {
+    "method": "post",
+    "path": "/api/printing/jobs"
+  },
+  "printing.job.fail": {
+    "method": "post",
+    "path": "/api/printing/jobs/fail"
+  },
+  "printing.job.get": {
+    "method": "get",
+    "path": "/api/printing/jobs/detail"
+  },
+  "printing.job.list": {
+    "method": "get",
+    "path": "/api/printing/jobs"
+  },
+  "printing.job.retry": {
+    "method": "post",
+    "path": "/api/printing/jobs/retry"
+  },
+  "printing.job.summary": {
+    "method": "get",
+    "path": "/api/printing/jobs/summary"
+  },
+  "printing.printer.create": {
+    "method": "post",
+    "path": "/api/printing/printers"
+  },
+  "printing.printer.get": {
+    "method": "get",
+    "path": "/api/printing/printers/detail"
+  },
+  "printing.printer.list": {
+    "method": "get",
+    "path": "/api/printing/printers"
+  },
+  "printing.printer.read_sheet": {
+    "method": "post",
+    "path": "/api/printing/printers/read_sheet"
+  },
+  "printing.printer.status": {
+    "method": "get",
+    "path": "/api/printing/printers/status"
+  },
+  "printing.printer.test": {
+    "method": "post",
+    "path": "/api/printing/printers/test"
+  },
+  "printing.printer.test_drawer": {
+    "method": "post",
+    "path": "/api/printing/printers/test_drawer"
+  },
+  "printing.printer.update": {
+    "method": "post",
+    "path": "/api/printing/printers/update"
+  },
+  "printing.settings.get": {
+    "method": "get",
+    "path": "/api/printing/settings"
+  },
+  "printing.settings.update": {
+    "method": "post",
+    "path": "/api/printing/settings"
+  },
+  "redsys.payment.count_to_print": {
+    "method": "get",
+    "path": "/api/redsys/payments/count_to_print"
+  },
+  "redsys.payment.get": {
+    "method": "get",
+    "path": "/api/redsys/payments/detail"
+  },
+  "redsys.payment.list": {
+    "method": "get",
+    "path": "/api/redsys/payments"
+  },
+  "redsys.payment.mark_not_paid": {
+    "method": "post",
+    "path": "/api/redsys/payments/mark_not_paid"
+  },
+  "redsys.payment.mark_paid": {
+    "method": "post",
+    "path": "/api/redsys/payments/mark_paid"
+  },
+  "redsys.payment.print_receipt": {
+    "method": "post",
+    "path": "/api/redsys/payments/print_receipt"
+  },
+  "redsys.payment.receipt": {
+    "method": "get",
+    "path": "/api/redsys/payments/receipt"
+  },
+  "redsys.refund.count_pending": {
+    "method": "get",
+    "path": "/api/redsys/refunds/count_pending"
+  },
+  "redsys.refund.get": {
+    "method": "get",
+    "path": "/api/redsys/refunds/detail"
+  },
+  "redsys.refund.mark_done": {
+    "method": "post",
+    "path": "/api/redsys/refunds/mark_done"
+  },
+  "redsys.refund.retry": {
+    "method": "post",
+    "path": "/api/redsys/refunds/retry"
+  },
+  "redsys.settings.get": {
+    "method": "get",
+    "path": "/api/redsys/settings"
+  },
+  "redsys.settings.set_key": {
+    "method": "post",
+    "path": "/api/redsys/settings/key"
+  },
+  "redsys.settings.update": {
+    "method": "post",
+    "path": "/api/redsys/settings"
+  },
+  "reports.block.csv": {
+    "method": "get",
+    "path": "/api/reports/blocks/csv"
+  },
+  "reports.block.delete": {
+    "method": "post",
+    "path": "/api/reports/blocks/delete"
+  },
+  "reports.block.duplicate": {
+    "method": "post",
+    "path": "/api/reports/blocks/duplicate"
+  },
+  "reports.block.move": {
+    "method": "post",
+    "path": "/api/reports/blocks/move"
+  },
+  "reports.block.pin": {
+    "method": "post",
+    "path": "/api/reports/blocks/pin"
+  },
+  "reports.block.pinned": {
+    "method": "get",
+    "path": "/api/reports/blocks/pinned"
+  },
+  "reports.block.recalculate": {
+    "method": "post",
+    "path": "/api/reports/blocks/recalculate"
+  },
+  "reports.block.run": {
+    "method": "post",
+    "path": "/api/reports/blocks/run"
+  },
+  "reports.block.set_chart": {
+    "method": "post",
+    "path": "/api/reports/blocks/chart"
+  },
+  "reports.block.unpin": {
+    "method": "post",
+    "path": "/api/reports/blocks/unpin"
+  },
+  "reports.report.create": {
+    "method": "post",
+    "path": "/api/reports/reports"
+  },
+  "reports.report.delete": {
+    "method": "post",
+    "path": "/api/reports/reports/delete"
+  },
+  "reports.report.detail": {
+    "method": "get",
+    "path": "/api/reports/reports/detail"
+  },
+  "reports.report.duplicate": {
+    "method": "post",
+    "path": "/api/reports/reports/duplicate"
+  },
+  "reports.report.excel": {
+    "method": "get",
+    "path": "/api/reports/reports/excel"
+  },
+  "reports.report.list": {
+    "method": "get",
+    "path": "/api/reports/reports"
+  },
+  "reports.report.pdf": {
+    "method": "get",
+    "path": "/api/reports/reports/pdf"
+  },
+  "reports.report.rename": {
+    "method": "post",
+    "path": "/api/reports/reports/rename"
+  },
+  "reports.report.save": {
+    "method": "post",
+    "path": "/api/reports/reports/save"
+  },
+  "reports.report.set_period": {
+    "method": "post",
+    "path": "/api/reports/reports/period"
+  },
+  "reports.source.list": {
+    "method": "get",
+    "path": "/api/reports/sources"
+  },
+  "reports.tool.list": {
+    "method": "get",
+    "path": "/api/reports/tools"
   },
   "reservation.availability.day": {
     "method": "get",
@@ -1794,26 +2566,6 @@
   "reservation.availability.tables": {
     "method": "get",
     "path": "/api/reservation/availability/tables"
-  },
-  "reservation.time_slot.list": {
-    "method": "get",
-    "path": "/api/reservation/time_slots"
-  },
-  "reservation.time_slot.create": {
-    "method": "post",
-    "path": "/api/reservation/time_slots"
-  },
-  "reservation.time_slot.delete": {
-    "method": "post",
-    "path": "/api/reservation/time_slots/delete"
-  },
-  "reservation.time_slot.get": {
-    "method": "get",
-    "path": "/api/reservation/time_slots/detail"
-  },
-  "reservation.blocked_date.list": {
-    "method": "get",
-    "path": "/api/reservation/blocked_dates"
   },
   "reservation.blocked_date.create": {
     "method": "post",
@@ -1827,29 +2579,53 @@
     "method": "get",
     "path": "/api/reservation/blocked_dates/detail"
   },
-  "reservation.waitlist.list": {
+  "reservation.blocked_date.list": {
     "method": "get",
-    "path": "/api/reservation/waitlist"
+    "path": "/api/reservation/blocked_dates"
   },
-  "reservation.waitlist.get": {
+  "reservation.reservation.cancel": {
+    "method": "post",
+    "path": "/api/reservation/reservations/cancel"
+  },
+  "reservation.reservation.complete": {
+    "method": "post",
+    "path": "/api/reservation/reservations/complete"
+  },
+  "reservation.reservation.confirm": {
+    "method": "post",
+    "path": "/api/reservation/reservations/confirm"
+  },
+  "reservation.reservation.create": {
+    "method": "post",
+    "path": "/api/reservation/reservations"
+  },
+  "reservation.reservation.delete": {
+    "method": "post",
+    "path": "/api/reservation/reservations/delete"
+  },
+  "reservation.reservation.get": {
     "method": "get",
-    "path": "/api/reservation/waitlist/detail"
+    "path": "/api/reservation/reservations/detail"
   },
-  "reservation.waitlist.create": {
-    "method": "post",
-    "path": "/api/reservation/waitlist"
+  "reservation.reservation.list": {
+    "method": "get",
+    "path": "/api/reservation/reservations"
   },
-  "reservation.waitlist.update": {
+  "reservation.reservation.no_show": {
     "method": "post",
-    "path": "/api/reservation/waitlist/update"
+    "path": "/api/reservation/reservations/no_show"
   },
-  "reservation.waitlist.convert": {
+  "reservation.reservation.release_unconfirmed": {
     "method": "post",
-    "path": "/api/reservation/waitlist/convert"
+    "path": "/api/reservation/reservations/release_unconfirmed"
   },
-  "reservation.waitlist.delete": {
+  "reservation.reservation.seat": {
     "method": "post",
-    "path": "/api/reservation/waitlist/delete"
+    "path": "/api/reservation/reservations/seat"
+  },
+  "reservation.reservation.update": {
+    "method": "post",
+    "path": "/api/reservation/reservations/update"
   },
   "reservation.settings.get": {
     "method": "get",
@@ -1859,1137 +2635,769 @@
     "method": "post",
     "path": "/api/reservation/settings"
   },
-  "attendance.record.current": {
-    "method": "get",
-    "path": "/api/attendance/current"
-  },
-  "attendance.record.list": {
-    "method": "get",
-    "path": "/api/attendance/records"
-  },
-  "attendance.record.detail": {
-    "method": "get",
-    "path": "/api/attendance/records/detail"
-  },
-  "attendance.record.export": {
-    "method": "get",
-    "path": "/api/attendance/records/export"
-  },
-  "attendance.record.correct": {
-    "method": "post",
-    "path": "/api/attendance/records/correct"
-  },
-  "attendance.record.clock_in": {
-    "method": "post",
-    "path": "/api/attendance/clock_in"
-  },
-  "attendance.record.clock_out": {
-    "method": "post",
-    "path": "/api/attendance/clock_out"
-  },
-  "attendance.break.start": {
+  "reservation.time_slot.create": {
     "method": "post",
-    "path": "/api/attendance/breaks/start"
-  },
-  "attendance.break.end": {
-    "method": "post",
-    "path": "/api/attendance/breaks/end"
-  },
-  "attendance.correction.list": {
-    "method": "get",
-    "path": "/api/attendance/corrections"
-  },
-  "attendance.presence.list": {
-    "method": "get",
-    "path": "/api/attendance/presence"
-  },
-  "attendance.presence.count": {
-    "method": "get",
-    "path": "/api/attendance/presence/count"
-  },
-  "attendance.person.list": {
-    "method": "get",
-    "path": "/api/attendance/people"
-  },
-  "attendance.person.detail": {
-    "method": "get",
-    "path": "/api/attendance/people/detail"
-  },
-  "attendance.settings.get": {
-    "method": "get",
-    "path": "/api/attendance/settings"
+    "path": "/api/reservation/time_slots"
   },
-  "attendance.settings.update": {
+  "reservation.time_slot.delete": {
     "method": "post",
-    "path": "/api/attendance/settings"
+    "path": "/api/reservation/time_slots/delete"
   },
-  "pricing.price_list.list": {
+  "reservation.time_slot.get": {
     "method": "get",
-    "path": "/api/pricing/price_lists"
+    "path": "/api/reservation/time_slots/detail"
   },
-  "pricing.price_list.get": {
+  "reservation.time_slot.list": {
     "method": "get",
-    "path": "/api/pricing/price_lists/detail"
+    "path": "/api/reservation/time_slots"
   },
-  "pricing.price_list.create": {
+  "reservation.waitlist.convert": {
     "method": "post",
-    "path": "/api/pricing/price_lists"
+    "path": "/api/reservation/waitlist/convert"
   },
-  "pricing.price_list.update": {
+  "reservation.waitlist.create": {
     "method": "post",
-    "path": "/api/pricing/price_lists/update"
+    "path": "/api/reservation/waitlist"
   },
-  "pricing.price_list.set_default": {
+  "reservation.waitlist.delete": {
     "method": "post",
-    "path": "/api/pricing/price_lists/set_default"
+    "path": "/api/reservation/waitlist/delete"
   },
-  "pricing.price_list.deactivate": {
-    "method": "post",
-    "path": "/api/pricing/price_lists/deactivate"
-  },
-  "pricing.price_list.activate": {
-    "method": "post",
-    "path": "/api/pricing/price_lists/activate"
-  },
-  "pricing.price_list.delete": {
-    "method": "post",
-    "path": "/api/pricing/price_lists/delete"
-  },
-  "pricing.price_item.list": {
+  "reservation.waitlist.get": {
     "method": "get",
-    "path": "/api/pricing/price_items"
+    "path": "/api/reservation/waitlist/detail"
   },
-  "pricing.price_item.get": {
+  "reservation.waitlist.list": {
     "method": "get",
-    "path": "/api/pricing/price_items/detail"
-  },
-  "pricing.price_item.add": {
-    "method": "post",
-    "path": "/api/pricing/price_items"
-  },
-  "pricing.price_item.update": {
-    "method": "post",
-    "path": "/api/pricing/price_items/update"
+    "path": "/api/reservation/waitlist"
   },
-  "pricing.price_item.remove": {
+  "reservation.waitlist.update": {
     "method": "post",
-    "path": "/api/pricing/price_items/remove"
+    "path": "/api/reservation/waitlist/update"
   },
-  "pricing.rule.list": {
+  "sale.business_day.get": {
     "method": "get",
-    "path": "/api/pricing/rules"
+    "path": "/api/sale/business_day"
   },
-  "pricing.rule.get": {
+  "sale.checkout.preview": {
     "method": "get",
-    "path": "/api/pricing/rules/detail"
-  },
-  "pricing.rule.create": {
-    "method": "post",
-    "path": "/api/pricing/rules"
-  },
-  "pricing.rule.update": {
-    "method": "post",
-    "path": "/api/pricing/rules/update"
+    "path": "/api/sale/checkout/preview"
   },
-  "pricing.rule.deactivate": {
-    "method": "post",
-    "path": "/api/pricing/rules/deactivate"
+  "sale.checkout.steps": {
+    "method": "get",
+    "path": "/api/sale/checkout/steps"
   },
-  "pricing.rule.activate": {
+  "sale.department.create": {
     "method": "post",
-    "path": "/api/pricing/rules/activate"
+    "path": "/api/sale/departments"
   },
-  "pricing.rule.delete": {
+  "sale.department.delete": {
     "method": "post",
-    "path": "/api/pricing/rules/delete"
+    "path": "/api/sale/departments/delete"
   },
-  "pricing.price.resolve": {
+  "sale.department.get": {
     "method": "get",
-    "path": "/api/pricing/prices/resolve"
+    "path": "/api/sale/departments/detail"
   },
-  "pricing.catalog.get": {
+  "sale.department.list": {
     "method": "get",
-    "path": "/api/pricing/catalog/detail"
+    "path": "/api/sale/departments"
   },
-  "combo.combo.list": {
-    "method": "get",
-    "path": "/api/combo/combos"
+  "sale.department.update": {
+    "method": "post",
+    "path": "/api/sale/departments/update"
   },
-  "combo.combo.get": {
+  "sale.email.list": {
     "method": "get",
-    "path": "/api/combo/combos/detail"
+    "path": "/api/sale/sales/emails"
   },
-  "combo.combo.for_sale": {
-    "method": "get",
-    "path": "/api/combo/combos/for_sale"
+  "sale.email.send": {
+    "method": "post",
+    "path": "/api/sale/sales/email"
   },
-  "combo.combo.resolve": {
+  "sale.letterhead.get": {
     "method": "get",
-    "path": "/api/combo/combos/resolve"
-  },
-  "combo.combo.create": {
-    "method": "post",
-    "path": "/api/combo/combos"
+    "path": "/api/sale/letterhead"
   },
-  "combo.combo.update": {
+  "sale.order.add_combo_line": {
     "method": "post",
-    "path": "/api/combo/combos/update"
+    "path": "/api/sale/orders/add_combo_line"
   },
-  "combo.combo.delete": {
+  "sale.order.add_line": {
     "method": "post",
-    "path": "/api/combo/combos/delete"
+    "path": "/api/sale/orders/add_line"
   },
-  "combo.combo.set_active": {
+  "sale.order.add_open_line": {
     "method": "post",
-    "path": "/api/combo/combos/set_active"
+    "path": "/api/sale/orders/add_open_line"
   },
-  "combo.combo.publish": {
+  "sale.order.add_service_line": {
     "method": "post",
-    "path": "/api/combo/combos/publish"
+    "path": "/api/sale/orders/add_service_line"
   },
-  "combo.combo.unpublish": {
+  "sale.order.apply_voucher": {
     "method": "post",
-    "path": "/api/combo/combos/unpublish"
+    "path": "/api/sale/orders/apply_voucher"
   },
-  "combo.combo.renew": {
+  "sale.order.fire": {
     "method": "post",
-    "path": "/api/combo/combos/renew"
+    "path": "/api/sale/orders/fire"
   },
-  "combo.qr.get": {
+  "sale.order.get": {
     "method": "get",
-    "path": "/api/combo/qr"
+    "path": "/api/sale/orders/detail"
   },
-  "combo.group.create": {
-    "method": "post",
-    "path": "/api/combo/groups"
+  "sale.order.list": {
+    "method": "get",
+    "path": "/api/sale/orders"
   },
-  "combo.group.update": {
+  "sale.order.merge": {
     "method": "post",
-    "path": "/api/combo/groups/update"
+    "path": "/api/sale/orders/merge"
   },
-  "combo.group.delete": {
+  "sale.order.note_bill": {
     "method": "post",
-    "path": "/api/combo/groups/delete"
+    "path": "/api/sale/orders/note_bill"
   },
-  "combo.group.reorder": {
+  "sale.order.open": {
     "method": "post",
-    "path": "/api/combo/groups/reorder"
+    "path": "/api/sale/orders"
   },
-  "combo.option.create": {
+  "sale.order.print_bill": {
     "method": "post",
-    "path": "/api/combo/options"
+    "path": "/api/sale/orders/print_bill"
   },
-  "combo.option.bulk_create": {
+  "sale.order.remove_line": {
     "method": "post",
-    "path": "/api/combo/options/bulk_create"
+    "path": "/api/sale/orders/remove_line"
   },
-  "combo.option.update": {
+  "sale.order.remove_voucher": {
     "method": "post",
-    "path": "/api/combo/options/update"
+    "path": "/api/sale/orders/remove_voucher"
   },
-  "combo.option.delete": {
+  "sale.order.set_appointment": {
     "method": "post",
-    "path": "/api/combo/options/delete"
+    "path": "/api/sale/orders/set_appointment"
   },
-  "combo.option.reorder": {
+  "sale.order.set_discount": {
     "method": "post",
-    "path": "/api/combo/options/reorder"
+    "path": "/api/sale/orders/set_discount"
   },
-  "combo.combo.set_image": {
+  "sale.order.set_discount_over_limit": {
     "method": "post",
-    "path": "/api/combo/combos/image"
+    "path": "/api/sale/orders/set_discount_over_limit"
   },
-  "combo.combo.upload_image": {
+  "sale.order.set_label": {
     "method": "post",
-    "path": "/api/combo/combos/image/upload"
-  },
-  "combo.combo.suggest_image": {
-    "method": "get",
-    "path": "/api/combo/combos/image/suggest"
-  },
-  "appointment.appointment.list": {
-    "method": "get",
-    "path": "/api/appointment/appointments"
-  },
-  "appointment.appointment.get": {
-    "method": "get",
-    "path": "/api/appointment/appointments/detail"
-  },
-  "appointment.appointment.history": {
-    "method": "get",
-    "path": "/api/appointment/appointments/history"
-  },
-  "appointment.appointment.list_for_customer": {
-    "method": "get",
-    "path": "/api/appointment/appointments/for_customer"
-  },
-  "appointment.appointment.count_active_for_service": {
-    "method": "get",
-    "path": "/api/appointment/appointments/count_for_service"
+    "path": "/api/sale/orders/set_label"
   },
-  "appointment.appointment.count_to_confirm": {
-    "method": "get",
-    "path": "/api/appointment/appointments/count_to_confirm"
-  },
-  "appointment.appointment.notices": {
-    "method": "get",
-    "path": "/api/appointment/appointments/notices"
-  },
-  "appointment.appointment.create": {
+  "sale.order.set_line_allergy": {
     "method": "post",
-    "path": "/api/appointment/appointments"
+    "path": "/api/sale/orders/set_line_allergy"
   },
-  "appointment.appointment.bulk_create": {
+  "sale.order.set_line_discount": {
     "method": "post",
-    "path": "/api/appointment/appointments/bulk_create"
+    "path": "/api/sale/orders/set_line_discount"
   },
-  "appointment.appointment.reschedule": {
+  "sale.order.set_line_discount_over_limit": {
     "method": "post",
-    "path": "/api/appointment/appointments/reschedule"
+    "path": "/api/sale/orders/set_line_discount_over_limit"
   },
-  "appointment.appointment.update": {
+  "sale.order.set_line_staff": {
     "method": "post",
-    "path": "/api/appointment/appointments/update"
+    "path": "/api/sale/orders/set_line_staff"
   },
-  "appointment.appointment.confirm": {
+  "sale.order.set_staff": {
     "method": "post",
-    "path": "/api/appointment/appointments/confirm"
+    "path": "/api/sale/orders/set_staff"
   },
-  "appointment.appointment.start": {
+  "sale.order.split": {
     "method": "post",
-    "path": "/api/appointment/appointments/start"
+    "path": "/api/sale/orders/split"
   },
-  "appointment.appointment.complete": {
+  "sale.order.split_line": {
     "method": "post",
-    "path": "/api/appointment/appointments/complete"
+    "path": "/api/sale/orders/split_line"
   },
-  "appointment.appointment.mark_no_show": {
+  "sale.order.update_line": {
     "method": "post",
-    "path": "/api/appointment/appointments/mark_no_show"
+    "path": "/api/sale/orders/update_line"
   },
-  "appointment.appointment.cancel": {
+  "sale.order.void": {
     "method": "post",
-    "path": "/api/appointment/appointments/cancel"
+    "path": "/api/sale/orders/void"
   },
-  "appointment.appointment.delete": {
+  "sale.order.void_line": {
     "method": "post",
-    "path": "/api/appointment/appointments/delete"
+    "path": "/api/sale/orders/void_line"
   },
-  "appointment.appointment.bulk_delete": {
+  "sale.order.void_ordered": {
     "method": "post",
-    "path": "/api/appointment/appointments/bulk_delete"
+    "path": "/api/sale/orders/void_ordered"
   },
-  "appointment.appointment.charge": {
+  "sale.payment_method.create": {
     "method": "post",
-    "path": "/api/appointment/appointments/charge"
-  },
-  "appointment.agenda.lanes": {
-    "method": "get",
-    "path": "/api/appointment/lanes"
-  },
-  "appointment.availability.slots": {
-    "method": "get",
-    "path": "/api/appointment/availability/slots"
+    "path": "/api/sale/payment_methods"
   },
-  "appointment.availability.check": {
+  "sale.payment_method.list": {
     "method": "get",
-    "path": "/api/appointment/availability/check"
+    "path": "/api/sale/payment_methods"
   },
-  "appointment.blocked_time.list": {
+  "sale.pos_settings.get": {
     "method": "get",
-    "path": "/api/appointment/blocked_times"
-  },
-  "appointment.blocked_time.create": {
-    "method": "post",
-    "path": "/api/appointment/blocked_times"
+    "path": "/api/sale/pos_settings"
   },
-  "appointment.blocked_time.delete": {
+  "sale.quick_note.create": {
     "method": "post",
-    "path": "/api/appointment/blocked_times/delete"
+    "path": "/api/sale/quick_notes"
   },
-  "appointment.blocked_time.update": {
+  "sale.quick_note.delete": {
     "method": "post",
-    "path": "/api/appointment/blocked_times/update"
+    "path": "/api/sale/quick_notes/delete"
   },
-  "appointment.recurring.list": {
+  "sale.quick_note.get": {
     "method": "get",
-    "path": "/api/appointment/recurring"
+    "path": "/api/sale/quick_notes/detail"
   },
-  "appointment.recurring.get": {
+  "sale.quick_note.list": {
     "method": "get",
-    "path": "/api/appointment/recurring/detail"
-  },
-  "appointment.recurring.create": {
-    "method": "post",
-    "path": "/api/appointment/recurring"
-  },
-  "appointment.recurring.materialize": {
-    "method": "post",
-    "path": "/api/appointment/recurring/materialize"
+    "path": "/api/sale/quick_notes"
   },
-  "appointment.recurring.update": {
+  "sale.quick_note.update": {
     "method": "post",
-    "path": "/api/appointment/recurring/update"
+    "path": "/api/sale/quick_notes/update"
   },
-  "appointment.recurring.activate": {
-    "method": "post",
-    "path": "/api/appointment/recurring/activate"
-  },
-  "appointment.recurring.deactivate": {
-    "method": "post",
-    "path": "/api/appointment/recurring/deactivate"
-  },
-  "appointment.recurring.delete": {
-    "method": "post",
-    "path": "/api/appointment/recurring/delete"
-  },
-  "appointment.settings.get": {
+  "sale.record.get": {
     "method": "get",
-    "path": "/api/appointment/settings"
-  },
-  "appointment.settings.update": {
-    "method": "post",
-    "path": "/api/appointment/settings"
+    "path": "/api/sale/records/name"
   },
-  "task.task.list": {
+  "sale.refund.by_idempotency_key": {
     "method": "get",
-    "path": "/api/task/tasks"
+    "path": "/api/sale/refunds/by_key"
   },
-  "task.task.mine": {
+  "sale.refund.list": {
     "method": "get",
-    "path": "/api/task/tasks/mine"
+    "path": "/api/sale/refunds"
   },
-  "task.task.detail": {
+  "sale.refund.options": {
     "method": "get",
-    "path": "/api/task/tasks/detail"
+    "path": "/api/sale/refunds/options"
   },
-  "task.task.subtasks": {
+  "sale.sale.by_idempotency_key": {
     "method": "get",
-    "path": "/api/task/tasks/subtasks"
+    "path": "/api/sale/sales/by_key"
   },
-  "task.task.create": {
-    "method": "post",
-    "path": "/api/task/tasks"
-  },
-  "task.task.update": {
-    "method": "post",
-    "path": "/api/task/tasks/update"
+  "sale.sale.by_staff": {
+    "method": "get",
+    "path": "/api/sale/sales/by_staff"
   },
-  "task.task.set_status": {
+  "sale.sale.complete": {
     "method": "post",
-    "path": "/api/task/tasks/set_status"
+    "path": "/api/sale/sales"
   },
-  "task.task.complete": {
+  "sale.sale.complete_over_limit": {
     "method": "post",
-    "path": "/api/task/tasks/complete"
+    "path": "/api/sale/sales/complete_over_limit"
   },
-  "task.task.assign": {
-    "method": "post",
-    "path": "/api/task/tasks/assign"
+  "sale.sale.get": {
+    "method": "get",
+    "path": "/api/sale/sales/detail"
   },
-  "task.task.delete": {
+  "sale.sale.issue_documents": {
     "method": "post",
-    "path": "/api/task/tasks/delete"
+    "path": "/api/sale/sales/issue_documents"
   },
-  "task.comment.list": {
+  "sale.sale.last_7_days": {
     "method": "get",
-    "path": "/api/task/comments"
-  },
-  "task.comment.add": {
-    "method": "post",
-    "path": "/api/task/comments"
+    "path": "/api/sale/sales/last_7_days"
   },
-  "task.project.list": {
+  "sale.sale.list": {
     "method": "get",
-    "path": "/api/task/projects"
+    "path": "/api/sale/sales"
   },
-  "task.project.detail": {
+  "sale.sale.payment_methods": {
     "method": "get",
-    "path": "/api/task/projects/detail"
+    "path": "/api/sale/sales/payment_methods"
   },
-  "task.project.create": {
-    "method": "post",
-    "path": "/api/task/projects"
+  "sale.sale.pdf": {
+    "method": "get",
+    "path": "/api/sale/sales/pdf"
   },
-  "task.project.update": {
+  "sale.sale.print": {
     "method": "post",
-    "path": "/api/task/projects/update"
+    "path": "/api/sale/sales/print"
   },
-  "task.project.delete": {
+  "sale.sale.refund": {
     "method": "post",
-    "path": "/api/task/projects/delete"
+    "path": "/api/sale/sales/refund"
   },
-  "kitchen.ticket.board": {
+  "sale.sale.stats": {
     "method": "get",
-    "path": "/api/kitchen/board"
+    "path": "/api/sale/sales/stats"
   },
-  "kitchen.ticket.all_day": {
+  "sale.sale.today": {
     "method": "get",
-    "path": "/api/kitchen/all_day"
+    "path": "/api/sale/sales/today"
   },
-  "kitchen.ticket.list": {
-    "method": "get",
-    "path": "/api/kitchen/tickets"
-  },
-  "kitchen.ticket.get": {
-    "method": "get",
-    "path": "/api/kitchen/tickets/detail"
+  "sale.sale.void": {
+    "method": "post",
+    "path": "/api/sale/sales/void"
   },
-  "kitchen.ticket.by_order": {
+  "sale.sale_line.list": {
     "method": "get",
-    "path": "/api/kitchen/tickets/by_order"
+    "path": "/api/sale/sale_lines"
   },
-  "kitchen.ticket.notices": {
+  "sale.settings.get": {
     "method": "get",
-    "path": "/api/kitchen/tickets/notices"
-  },
-  "kitchen.ticket.create": {
-    "method": "post",
-    "path": "/api/kitchen/tickets"
-  },
-  "kitchen.ticket.send": {
-    "method": "post",
-    "path": "/api/kitchen/tickets/send"
-  },
-  "kitchen.ticket.start": {
-    "method": "post",
-    "path": "/api/kitchen/tickets/start"
-  },
-  "kitchen.ticket.ready": {
-    "method": "post",
-    "path": "/api/kitchen/tickets/ready"
-  },
-  "kitchen.ticket.serve": {
-    "method": "post",
-    "path": "/api/kitchen/tickets/serve"
-  },
-  "kitchen.ticket.recall": {
-    "method": "post",
-    "path": "/api/kitchen/tickets/recall"
-  },
-  "kitchen.ticket.cancel": {
-    "method": "post",
-    "path": "/api/kitchen/tickets/cancel"
-  },
-  "kitchen.ticket.delete": {
-    "method": "post",
-    "path": "/api/kitchen/tickets/delete"
-  },
-  "kitchen.ticket.set_rush": {
-    "method": "post",
-    "path": "/api/kitchen/tickets/set_rush"
+    "path": "/api/sale/settings"
   },
-  "kitchen.ticket.reprint": {
+  "sale.settings.update": {
     "method": "post",
-    "path": "/api/kitchen/tickets/reprint"
+    "path": "/api/sale/settings"
   },
-  "kitchen.item.bump": {
+  "sales_order.order.cancel": {
     "method": "post",
-    "path": "/api/kitchen/items/bump"
-  },
-  "kitchen.item.recall": {
-    "method": "post",
-    "path": "/api/kitchen/items/recall"
-  },
-  "kitchen.station.list": {
-    "method": "get",
-    "path": "/api/kitchen/stations"
+    "path": "/api/sales_order/orders/cancel"
   },
-  "kitchen.station.get": {
+  "sales_order.order.catalog": {
     "method": "get",
-    "path": "/api/kitchen/stations/detail"
+    "path": "/api/sales_order/catalog"
   },
-  "kitchen.station.printers": {
-    "method": "get",
-    "path": "/api/kitchen/stations/printers"
-  },
-  "kitchen.station.create": {
-    "method": "post",
-    "path": "/api/kitchen/stations"
-  },
-  "kitchen.station.update": {
-    "method": "post",
-    "path": "/api/kitchen/stations/update"
-  },
-  "kitchen.station.delete": {
+  "sales_order.order.create": {
     "method": "post",
-    "path": "/api/kitchen/stations/delete"
+    "path": "/api/sales_order/orders"
   },
-  "kitchen.routing.list": {
+  "sales_order.order.customers": {
     "method": "get",
-    "path": "/api/kitchen/routing"
-  },
-  "kitchen.routing.set": {
-    "method": "post",
-    "path": "/api/kitchen/routing"
+    "path": "/api/sales_order/customers"
   },
-  "kitchen.routing.clear": {
+  "sales_order.order.deliver": {
     "method": "post",
-    "path": "/api/kitchen/routing/clear"
+    "path": "/api/sales_order/orders/deliver"
   },
-  "kitchen.routing.replace": {
-    "method": "post",
-    "path": "/api/kitchen/routing/replace"
+  "sales_order.order.get": {
+    "method": "get",
+    "path": "/api/sales_order/orders/detail"
   },
-  "kitchen.routing.catalog": {
+  "sales_order.order.list": {
     "method": "get",
-    "path": "/api/kitchen/routing/catalog"
+    "path": "/api/sales_order/orders"
   },
-  "kitchen.settings.get": {
+  "sales_order.order.prices": {
     "method": "get",
-    "path": "/api/kitchen/settings"
+    "path": "/api/sales_order/prices"
   },
-  "kitchen.settings.update": {
+  "sales_order.order.update": {
     "method": "post",
-    "path": "/api/kitchen/settings"
+    "path": "/api/sales_order/orders/update"
   },
-  "kitchen.log.list": {
+  "sales_order.order.usual": {
     "method": "get",
-    "path": "/api/kitchen/log"
+    "path": "/api/sales_order/usual"
   },
-  "whatsapp_inbox.conversation.list": {
+  "schedule.business.is_open": {
     "method": "get",
-    "path": "/api/whatsapp_inbox/conversations"
+    "path": "/api/schedule/is_open"
   },
-  "whatsapp_inbox.conversation.detail": {
+  "schedule.hours.for_range": {
     "method": "get",
-    "path": "/api/whatsapp_inbox/conversations/detail"
+    "path": "/api/schedule/hours"
   },
-  "whatsapp_inbox.conversation.by_phone": {
-    "method": "get",
-    "path": "/api/whatsapp_inbox/conversations/by_phone"
+  "schedule.override.create": {
+    "method": "post",
+    "path": "/api/schedule/overrides"
   },
-  "whatsapp_inbox.conversation.summary": {
-    "method": "get",
-    "path": "/api/whatsapp_inbox/conversations/summary"
+  "schedule.override.delete": {
+    "method": "post",
+    "path": "/api/schedule/overrides/delete"
   },
-  "whatsapp_inbox.conversation.count_awaiting_reply": {
+  "schedule.override.get": {
     "method": "get",
-    "path": "/api/whatsapp_inbox/conversations/count_awaiting_reply"
+    "path": "/api/schedule/overrides/detail"
   },
-  "whatsapp_inbox.conversation.notices": {
+  "schedule.override.list": {
     "method": "get",
-    "path": "/api/whatsapp_inbox/conversations/notices"
+    "path": "/api/schedule/overrides"
   },
-  "whatsapp_inbox.conversation.mark_read": {
+  "schedule.override.update": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/conversations/mark_read"
+    "path": "/api/schedule/overrides/update"
   },
-  "whatsapp_inbox.conversation.assign": {
-    "method": "post",
-    "path": "/api/whatsapp_inbox/conversations/assign"
+  "schedule.settings.get": {
+    "method": "get",
+    "path": "/api/schedule/settings"
   },
-  "whatsapp_inbox.conversation.set_status": {
+  "schedule.settings.update": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/conversations/set_status"
+    "path": "/api/schedule/settings"
   },
-  "whatsapp_inbox.conversation.link_customer": {
+  "schedule.special_day.bulk_create": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/conversations/link_customer"
+    "path": "/api/schedule/special_days/bulk_create"
   },
-  "whatsapp_inbox.conversation.resume_auto_reply": {
+  "schedule.special_day.create": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/conversations/resume_auto_reply"
+    "path": "/api/schedule/special_days"
   },
-  "whatsapp_inbox.conversation.erase": {
+  "schedule.special_day.delete": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/conversations/erase"
+    "path": "/api/schedule/special_days/delete"
   },
-  "whatsapp_inbox.conversation.flag": {
-    "method": "post",
-    "path": "/api/whatsapp_inbox/conversations/flag"
+  "schedule.special_day.get": {
+    "method": "get",
+    "path": "/api/schedule/special_days/detail"
   },
-  "whatsapp_inbox.proposal.list": {
+  "schedule.special_day.list": {
     "method": "get",
-    "path": "/api/whatsapp_inbox/proposals"
+    "path": "/api/schedule/special_days"
   },
-  "whatsapp_inbox.proposal.answer": {
+  "schedule.special_day.update": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/proposals/answer"
+    "path": "/api/schedule/special_days/update"
   },
-  "whatsapp_inbox.message.list": {
-    "method": "get",
-    "path": "/api/whatsapp_inbox/messages"
+  "schedule.week.confirm": {
+    "method": "post",
+    "path": "/api/schedule/week/confirm"
   },
-  "whatsapp_inbox.message.get": {
+  "schedule.week.get": {
     "method": "get",
-    "path": "/api/whatsapp_inbox/messages/detail"
+    "path": "/api/schedule/week"
   },
-  "whatsapp_inbox.message.send": {
+  "schedule.week.set_day": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/messages/send"
+    "path": "/api/schedule/week/set_day"
   },
-  "whatsapp_inbox.message.retry": {
+  "schedule.week.set_days": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/messages/retry"
+    "path": "/api/schedule/week/set_days"
   },
-  "whatsapp_inbox.message.notify": {
+  "service.assignment.assign": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/messages/notify"
+    "path": "/api/service/assignments/assign"
   },
-  "whatsapp_inbox.note.list": {
+  "service.assignment.eligible": {
     "method": "get",
-    "path": "/api/whatsapp_inbox/notes"
-  },
-  "whatsapp_inbox.note.add": {
-    "method": "post",
-    "path": "/api/whatsapp_inbox/notes"
-  },
-  "whatsapp_inbox.note.delete": {
-    "method": "post",
-    "path": "/api/whatsapp_inbox/notes/delete"
+    "path": "/api/service/assignments/eligible"
   },
-  "whatsapp_inbox.template.list": {
+  "service.assignment.get": {
     "method": "get",
-    "path": "/api/whatsapp_inbox/templates"
+    "path": "/api/service/assignments/detail"
   },
-  "whatsapp_inbox.template.detail": {
+  "service.assignment.list": {
     "method": "get",
-    "path": "/api/whatsapp_inbox/templates/detail"
+    "path": "/api/service/assignments"
   },
-  "whatsapp_inbox.template.create": {
+  "service.assignment.remove": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/templates"
+    "path": "/api/service/assignments/remove"
   },
-  "whatsapp_inbox.template.update": {
+  "service.assignment.update": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/templates/update"
+    "path": "/api/service/assignments/update"
   },
-  "whatsapp_inbox.template.retry": {
-    "method": "post",
-    "path": "/api/whatsapp_inbox/templates/retry"
+  "service.catalog.status": {
+    "method": "get",
+    "path": "/api/service/catalog/status"
   },
-  "whatsapp_inbox.template.delete": {
+  "service.category.create": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/templates/delete"
+    "path": "/api/service/categories"
   },
-  "whatsapp_inbox.template_sample.upload": {
+  "service.category.delete": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/templates/samples"
+    "path": "/api/service/categories/delete"
   },
-  "whatsapp_inbox.template_sample.detail": {
+  "service.category.get": {
     "method": "get",
-    "path": "/api/whatsapp_inbox/templates/samples/detail"
+    "path": "/api/service/categories/detail"
   },
-  "whatsapp_inbox.channel.get": {
+  "service.category.list": {
     "method": "get",
-    "path": "/api/whatsapp_inbox/channel"
+    "path": "/api/service/categories"
   },
-  "whatsapp_inbox.channel.prepare": {
+  "service.category.update": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/channel/prepare"
+    "path": "/api/service/categories/update"
   },
-  "whatsapp_inbox.channel.connect": {
+  "service.grant.adjust": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/channel/connect"
+    "path": "/api/service/grants/adjust"
+  },
+  "service.grant.adjust_check": {
+    "method": "get",
+    "path": "/api/service/grants/adjust_check"
   },
-  "whatsapp_inbox.channel.disconnect": {
+  "service.grant.create": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/channel/disconnect"
+    "path": "/api/service/grants"
   },
-  "whatsapp_inbox.settings.get": {
+  "service.grant.get": {
     "method": "get",
-    "path": "/api/whatsapp_inbox/settings"
+    "path": "/api/service/grants/detail"
   },
-  "whatsapp_inbox.settings.update": {
+  "service.grant.link": {
     "method": "post",
-    "path": "/api/whatsapp_inbox/settings"
+    "path": "/api/service/grants/link"
   },
-  "whatsapp_inbox.agent.list": {
+  "service.grant.list": {
     "method": "get",
-    "path": "/api/whatsapp_inbox/agents"
+    "path": "/api/service/grants"
   },
-  "email_inbox.account.list": {
+  "service.grant.list_orphans": {
     "method": "get",
-    "path": "/api/email_inbox/accounts"
+    "path": "/api/service/grants/orphans"
   },
-  "email_inbox.account.discover": {
+  "service.grant.redeem": {
     "method": "post",
-    "path": "/api/email_inbox/accounts/discover"
+    "path": "/api/service/grants/redeem"
   },
-  "email_inbox.account.connect": {
-    "method": "post",
-    "path": "/api/email_inbox/accounts/connect"
+  "service.grant.redeem_check": {
+    "method": "get",
+    "path": "/api/service/grants/redeem_check"
   },
-  "email_inbox.account.update": {
-    "method": "post",
-    "path": "/api/email_inbox/accounts/update"
+  "service.grant.tender_options": {
+    "method": "get",
+    "path": "/api/service/grants/tender_options"
   },
-  "email_inbox.account.microsoft_sign_in": {
+  "service.grant.void": {
     "method": "post",
-    "path": "/api/email_inbox/accounts/microsoft/sign-in"
+    "path": "/api/service/grants/void"
   },
-  "email_inbox.account.microsoft_connect": {
-    "method": "post",
-    "path": "/api/email_inbox/accounts/microsoft/connect"
+  "service.grant.void_check": {
+    "method": "get",
+    "path": "/api/service/grants/void_check"
   },
-  "email_inbox.account.set_access": {
-    "method": "post",
-    "path": "/api/email_inbox/accounts/access"
+  "service.movement.list": {
+    "method": "get",
+    "path": "/api/service/movements"
   },
-  "email_inbox.account.disconnect": {
+  "service.package.create": {
     "method": "post",
-    "path": "/api/email_inbox/accounts/disconnect"
+    "path": "/api/service/packages"
   },
-  "email_inbox.account.refresh": {
+  "service.package.delete": {
     "method": "post",
-    "path": "/api/email_inbox/accounts/refresh"
-  },
-  "email_inbox.agent.list": {
-    "method": "get",
-    "path": "/api/email_inbox/agents"
+    "path": "/api/service/packages/delete"
   },
-  "email_inbox.conversation.list": {
+  "service.package.get": {
     "method": "get",
-    "path": "/api/email_inbox/conversations"
+    "path": "/api/service/packages/detail"
   },
-  "email_inbox.conversation.detail": {
+  "service.package.list": {
     "method": "get",
-    "path": "/api/email_inbox/conversations/detail"
+    "path": "/api/service/packages"
   },
-  "email_inbox.conversation.mark_read": {
+  "service.package.update": {
     "method": "post",
-    "path": "/api/email_inbox/conversations/read"
+    "path": "/api/service/packages/update"
   },
-  "email_inbox.conversation.assign": {
-    "method": "post",
-    "path": "/api/email_inbox/conversations/assign"
+  "service.record.get": {
+    "method": "get",
+    "path": "/api/service/records/name"
   },
-  "email_inbox.conversation.set_status": {
+  "service.service.archive": {
     "method": "post",
-    "path": "/api/email_inbox/conversations/status"
+    "path": "/api/service/services/archive"
   },
-  "email_inbox.conversation.move": {
+  "service.service.bulk_create": {
     "method": "post",
-    "path": "/api/email_inbox/conversations/move"
+    "path": "/api/service/services/bulk_create"
   },
-  "email_inbox.conversation.link_customer": {
+  "service.service.create": {
     "method": "post",
-    "path": "/api/email_inbox/conversations/customer"
+    "path": "/api/service/services"
   },
-  "email_inbox.message.list": {
+  "service.service.get": {
     "method": "get",
-    "path": "/api/email_inbox/messages"
-  },
-  "email_inbox.message.send": {
-    "method": "post",
-    "path": "/api/email_inbox/messages/send"
+    "path": "/api/service/services/detail"
   },
-  "email_inbox.message.retry": {
-    "method": "post",
-    "path": "/api/email_inbox/messages/retry"
+  "service.service.list": {
+    "method": "get",
+    "path": "/api/service/services"
   },
-  "email_inbox.message.move_to_new": {
-    "method": "post",
-    "path": "/api/email_inbox/messages/move-to-new"
+  "service.service.list_for_sale": {
+    "method": "get",
+    "path": "/api/service/services/for_sale"
   },
-  "email_inbox.message.move_back": {
+  "service.service.restore": {
     "method": "post",
-    "path": "/api/email_inbox/messages/move-back"
+    "path": "/api/service/services/restore"
   },
-  "email_inbox.attachment.fetch": {
+  "service.service.set_image": {
     "method": "post",
-    "path": "/api/email_inbox/attachments/fetch"
+    "path": "/api/service/services/image"
   },
-  "email_inbox.note.list": {
+  "service.service.suggest_image": {
     "method": "get",
-    "path": "/api/email_inbox/notes"
+    "path": "/api/service/services/image/suggest"
   },
-  "email_inbox.note.add": {
+  "service.service.update": {
     "method": "post",
-    "path": "/api/email_inbox/notes"
+    "path": "/api/service/services/update"
   },
-  "email_inbox.note.delete": {
+  "service.service.upload_image": {
     "method": "post",
-    "path": "/api/email_inbox/notes/delete"
+    "path": "/api/service/services/image/upload"
   },
-  "email_inbox.draft.list": {
+  "service.session.get": {
     "method": "get",
-    "path": "/api/email_inbox/drafts"
+    "path": "/api/service/sessions/detail"
   },
-  "email_inbox.draft.get": {
+  "service.settings.get": {
     "method": "get",
-    "path": "/api/email_inbox/drafts/detail"
-  },
-  "email_inbox.draft.for_conversation": {
-    "method": "get",
-    "path": "/api/email_inbox/drafts/conversation"
-  },
-  "email_inbox.draft.save": {
-    "method": "post",
-    "path": "/api/email_inbox/drafts/save"
+    "path": "/api/service/settings"
   },
-  "email_inbox.draft.discard": {
+  "service.settings.update": {
     "method": "post",
-    "path": "/api/email_inbox/drafts/discard"
+    "path": "/api/service/settings"
   },
-  "email_inbox.draft.take": {
-    "method": "post",
-    "path": "/api/email_inbox/drafts/take"
-  },
-  "email_inbox.draft.send": {
-    "method": "post",
-    "path": "/api/email_inbox/drafts/send"
-  },
-  "email_inbox.draft.cancel_send": {
-    "method": "post",
-    "path": "/api/email_inbox/drafts/cancel"
-  },
-  "email_inbox.draft.send_now": {
-    "method": "post",
-    "path": "/api/email_inbox/drafts/send-now"
-  },
-  "email_inbox.draft.schedule": {
-    "method": "post",
-    "path": "/api/email_inbox/drafts/schedule"
-  },
-  "flow.flow.list": {
+  "staff.account.list": {
     "method": "get",
-    "path": "/api/flow/flows"
+    "path": "/api/staff/accounts"
   },
-  "flow.flow.detail": {
+  "staff.availability.for_member": {
     "method": "get",
-    "path": "/api/flow/flows/detail"
+    "path": "/api/staff/availability"
   },
-  "flow.flow.status": {
+  "staff.commission.report": {
     "method": "get",
-    "path": "/api/flow/flows/status"
+    "path": "/api/staff/commissions/report"
   },
-  "flow.flow.test": {
+  "staff.commission.summary": {
     "method": "get",
-    "path": "/api/flow/flows/test"
-  },
-  "flow.flow.create": {
-    "method": "post",
-    "path": "/api/flow/flows"
-  },
-  "flow.flow.update": {
-    "method": "post",
-    "path": "/api/flow/flows/update"
+    "path": "/api/staff/commissions"
   },
-  "flow.flow.set_enabled": {
+  "staff.member.bulk_create": {
     "method": "post",
-    "path": "/api/flow/flows/set_enabled"
+    "path": "/api/staff/members/bulk_create"
   },
-  "flow.flow.duplicate": {
-    "method": "post",
-    "path": "/api/flow/flows/duplicate"
-  },
-  "flow.flow.delete": {
-    "method": "post",
-    "path": "/api/flow/flows/delete"
-  },
-  "flow.flow.grant": {
-    "method": "post",
-    "path": "/api/flow/flows/grant"
-  },
-  "flow.flow.run": {
-    "method": "post",
-    "path": "/api/flow/flows/run"
-  },
-  "flow.run.list": {
-    "method": "get",
-    "path": "/api/flow/runs"
-  },
-  "flow.run.get": {
+  "staff.member.compensation": {
     "method": "get",
-    "path": "/api/flow/runs/detail"
+    "path": "/api/staff/members/compensation"
   },
-  "flow.run.retry": {
+  "staff.member.create": {
     "method": "post",
-    "path": "/api/flow/runs/retry"
-  },
-  "flow.draft.list": {
-    "method": "get",
-    "path": "/api/flow/drafts"
+    "path": "/api/staff/members"
   },
-  "flow.draft.get": {
+  "staff.member.current": {
     "method": "get",
-    "path": "/api/flow/drafts/detail"
+    "path": "/api/staff/members/current"
   },
-  "flow.draft.propose": {
+  "staff.member.deactivate": {
     "method": "post",
-    "path": "/api/flow/drafts"
+    "path": "/api/staff/members/deactivate"
   },
-  "flow.draft.dismiss": {
-    "method": "post",
-    "path": "/api/flow/drafts/dismiss"
+  "staff.member.detail": {
+    "method": "get",
+    "path": "/api/staff/members/detail"
   },
-  "flow.catalog.read": {
+  "staff.member.list": {
     "method": "get",
-    "path": "/api/flow/catalog"
+    "path": "/api/staff/members"
   },
-  "flow.event.sample": {
+  "staff.member.mine": {
     "method": "get",
-    "path": "/api/flow/events/sample"
+    "path": "/api/staff/members/mine"
   },
-  "flow.secret.list": {
+  "staff.member.stats": {
     "method": "get",
-    "path": "/api/flow/secrets"
+    "path": "/api/staff/members/stats"
   },
-  "flow.secret.set": {
+  "staff.member.terminate": {
     "method": "post",
-    "path": "/api/flow/secrets"
+    "path": "/api/staff/members/terminate"
   },
-  "flow.secret.delete": {
+  "staff.member.update": {
     "method": "post",
-    "path": "/api/flow/secrets/delete"
-  },
-  "flow.question.list": {
-    "method": "get",
-    "path": "/api/flow/questions"
-  },
-  "flow.question.get": {
-    "method": "get",
-    "path": "/api/flow/questions/detail"
+    "path": "/api/staff/members/update"
   },
-  "flow.question.answer": {
+  "staff.role.create": {
     "method": "post",
-    "path": "/api/flow/questions/answer"
+    "path": "/api/staff/roles"
   },
-  "flow.recipe.list": {
+  "staff.role.detail": {
     "method": "get",
-    "path": "/api/flow/recipes"
+    "path": "/api/staff/roles/detail"
   },
-  "flow.recipe.enable": {
-    "method": "post",
-    "path": "/api/flow/recipes/enable"
+  "staff.role.list": {
+    "method": "get",
+    "path": "/api/staff/roles"
   },
-  "flow.recipe.disable": {
+  "staff.role.update": {
     "method": "post",
-    "path": "/api/flow/recipes/disable"
+    "path": "/api/staff/roles/update"
   },
-  "flow.recipe.restore": {
+  "staff.schedule.create": {
     "method": "post",
-    "path": "/api/flow/recipes/restore"
+    "path": "/api/staff/schedules"
   },
-  "flow.recipe.repair": {
+  "staff.schedule.delete": {
     "method": "post",
-    "path": "/api/flow/recipes/repair"
+    "path": "/api/staff/schedules/delete"
   },
-  "table.zone.list": {
+  "staff.schedule.detail": {
     "method": "get",
-    "path": "/api/table/zones"
+    "path": "/api/staff/schedules/detail"
   },
-  "table.zone.get": {
+  "staff.schedule.list": {
     "method": "get",
-    "path": "/api/table/zones/detail"
-  },
-  "table.zone.create": {
-    "method": "post",
-    "path": "/api/table/zones"
+    "path": "/api/staff/schedules"
   },
-  "table.zone.update": {
+  "staff.schedule.set_active": {
     "method": "post",
-    "path": "/api/table/zones/update"
+    "path": "/api/staff/schedules/set_active"
   },
-  "table.zone.delete": {
+  "staff.schedule.update": {
     "method": "post",
-    "path": "/api/table/zones/delete"
+    "path": "/api/staff/schedules/update"
   },
-  "table.table.list": {
+  "staff.settings.get": {
     "method": "get",
-    "path": "/api/table/tables"
+    "path": "/api/staff/settings"
   },
-  "table.table.get": {
-    "method": "get",
-    "path": "/api/table/tables/detail"
-  },
-  "table.table.create": {
-    "method": "post",
-    "path": "/api/table/tables"
-  },
-  "table.table.bulk_create": {
+  "staff.settings.update": {
     "method": "post",
-    "path": "/api/table/tables/bulk_create"
+    "path": "/api/staff/settings"
   },
-  "table.table.update": {
+  "staff.time_off.approve": {
     "method": "post",
-    "path": "/api/table/tables/update"
+    "path": "/api/staff/time_off/approve"
   },
-  "table.table.move": {
+  "staff.time_off.cancel": {
     "method": "post",
-    "path": "/api/table/tables/move"
+    "path": "/api/staff/time_off/cancel"
   },
-  "table.table.delete": {
+  "staff.time_off.create": {
     "method": "post",
-    "path": "/api/table/tables/delete"
-  },
-  "table.session.list": {
-    "method": "get",
-    "path": "/api/table/sessions"
+    "path": "/api/staff/time_off"
   },
-  "table.session.get": {
+  "staff.time_off.detail": {
     "method": "get",
-    "path": "/api/table/sessions/detail"
+    "path": "/api/staff/time_off/detail"
   },
-  "table.session.by_order": {
+  "staff.time_off.list": {
     "method": "get",
-    "path": "/api/table/sessions/by_order"
+    "path": "/api/staff/time_off"
   },
-  "table.session.line": {
+  "staff.time_off.mine": {
     "method": "get",
-    "path": "/api/table/sessions/line"
-  },
-  "table.session.open": {
-    "method": "post",
-    "path": "/api/table/sessions/open"
-  },
-  "table.session.close": {
-    "method": "post",
-    "path": "/api/table/sessions/close"
-  },
-  "table.session.transfer": {
-    "method": "post",
-    "path": "/api/table/sessions/transfer"
-  },
-  "table.session.merge": {
-    "method": "post",
-    "path": "/api/table/sessions/merge"
-  },
-  "table.session.split": {
-    "method": "post",
-    "path": "/api/table/sessions/split"
-  },
-  "table.session.set_guests": {
-    "method": "post",
-    "path": "/api/table/sessions/set_guests"
-  },
-  "table.session.park": {
-    "method": "post",
-    "path": "/api/table/sessions/park"
-  },
-  "table.session.restore": {
-    "method": "post",
-    "path": "/api/table/sessions/restore"
+    "path": "/api/staff/time_off/mine"
   },
-  "table.session.link_order": {
+  "staff.time_off.reject": {
     "method": "post",
-    "path": "/api/table/sessions/link_order"
+    "path": "/api/staff/time_off/reject"
   },
-  "table.session.delete": {
+  "staff.time_off.request": {
     "method": "post",
-    "path": "/api/table/sessions/delete"
+    "path": "/api/staff/time_off/request"
   },
-  "table.waiter.list": {
+  "staff.time_off.today": {
     "method": "get",
-    "path": "/api/table/waiters"
+    "path": "/api/staff/time_off/today"
   },
   "table.floor.status": {
     "method": "get",
     "path": "/api/table/floor/status"
-  },
-  "table.settings.get": {
-    "method": "get",
-    "path": "/api/table/settings"
-  },
-  "table.settings.update": {
-    "method": "post",
-    "path": "/api/table/settings"
-  },
-  "table.hold.list": {
-    "method": "get",
-    "path": "/api/table/holds"
   },
   "table.hold.by_reservation": {
     "method": "get",
@@ -2999,6 +3407,10 @@
     "method": "get",
     "path": "/api/table/holds/find"
   },
+  "table.hold.list": {
+    "method": "get",
+    "path": "/api/table/holds"
+  },
   "table.hold.place": {
     "method": "post",
     "path": "/api/table/holds"
@@ -3007,185 +3419,329 @@
     "method": "post",
     "path": "/api/table/holds/release"
   },
-  "printing.settings.get": {
+  "table.session.by_order": {
     "method": "get",
-    "path": "/api/printing/settings"
+    "path": "/api/table/sessions/by_order"
   },
-  "printing.settings.update": {
+  "table.session.close": {
     "method": "post",
-    "path": "/api/printing/settings"
+    "path": "/api/table/sessions/close"
   },
-  "printing.printer.list": {
+  "table.session.delete": {
+    "method": "post",
+    "path": "/api/table/sessions/delete"
+  },
+  "table.session.get": {
     "method": "get",
-    "path": "/api/printing/printers"
+    "path": "/api/table/sessions/detail"
   },
-  "printing.printer.get": {
+  "table.session.line": {
     "method": "get",
-    "path": "/api/printing/printers/detail"
+    "path": "/api/table/sessions/line"
   },
-  "printing.printer.status": {
+  "table.session.link_order": {
+    "method": "post",
+    "path": "/api/table/sessions/link_order"
+  },
+  "table.session.list": {
     "method": "get",
-    "path": "/api/printing/printers/status"
+    "path": "/api/table/sessions"
   },
-  "printing.printer.create": {
+  "table.session.merge": {
     "method": "post",
-    "path": "/api/printing/printers"
+    "path": "/api/table/sessions/merge"
   },
-  "printing.printer.update": {
+  "table.session.open": {
     "method": "post",
-    "path": "/api/printing/printers/update"
+    "path": "/api/table/sessions/open"
   },
-  "printing.printer.test": {
+  "table.session.park": {
     "method": "post",
-    "path": "/api/printing/printers/test"
+    "path": "/api/table/sessions/park"
   },
-  "printing.printer.test_drawer": {
+  "table.session.restore": {
     "method": "post",
-    "path": "/api/printing/printers/test_drawer"
+    "path": "/api/table/sessions/restore"
   },
-  "printing.printer.read_sheet": {
+  "table.session.set_guests": {
     "method": "post",
-    "path": "/api/printing/printers/read_sheet"
+    "path": "/api/table/sessions/set_guests"
   },
-  "printing.job.list": {
+  "table.session.split": {
+    "method": "post",
+    "path": "/api/table/sessions/split"
+  },
+  "table.session.transfer": {
+    "method": "post",
+    "path": "/api/table/sessions/transfer"
+  },
+  "table.settings.get": {
     "method": "get",
-    "path": "/api/printing/jobs"
+    "path": "/api/table/settings"
   },
-  "printing.job.summary": {
+  "table.settings.update": {
+    "method": "post",
+    "path": "/api/table/settings"
+  },
+  "table.table.bulk_create": {
+    "method": "post",
+    "path": "/api/table/tables/bulk_create"
+  },
+  "table.table.create": {
+    "method": "post",
+    "path": "/api/table/tables"
+  },
+  "table.table.delete": {
+    "method": "post",
+    "path": "/api/table/tables/delete"
+  },
+  "table.table.get": {
     "method": "get",
-    "path": "/api/printing/jobs/summary"
+    "path": "/api/table/tables/detail"
   },
-  "printing.job.get": {
+  "table.table.list": {
     "method": "get",
-    "path": "/api/printing/jobs/detail"
+    "path": "/api/table/tables"
   },
-  "printing.job.create": {
+  "table.table.move": {
     "method": "post",
-    "path": "/api/printing/jobs"
+    "path": "/api/table/tables/move"
   },
-  "printing.job.claim": {
+  "table.table.update": {
     "method": "post",
-    "path": "/api/printing/jobs/claim"
+    "path": "/api/table/tables/update"
   },
-  "printing.job.complete": {
-    "method": "post",
-    "path": "/api/printing/jobs/complete"
-  },
-  "printing.job.fail": {
-    "method": "post",
-    "path": "/api/printing/jobs/fail"
-  },
-  "printing.job.retry": {
-    "method": "post",
-    "path": "/api/printing/jobs/retry"
-  },
-  "printing.job.cancel": {
-    "method": "post",
-    "path": "/api/printing/jobs/cancel"
-  },
-  "printing.device.list": {
+  "table.waiter.list": {
     "method": "get",
-    "path": "/api/printing/devices"
+    "path": "/api/table/waiters"
   },
-  "printing.device.detail": {
-    "method": "get",
-    "path": "/api/printing/devices/detail"
-  },
-  "printing.device.register": {
+  "table.zone.create": {
     "method": "post",
-    "path": "/api/printing/devices"
+    "path": "/api/table/zones"
   },
-  "printing.device.update": {
+  "table.zone.delete": {
     "method": "post",
-    "path": "/api/printing/devices/update"
+    "path": "/api/table/zones/delete"
   },
-  "printing.device.retire": {
+  "table.zone.get": {
+    "method": "get",
+    "path": "/api/table/zones/detail"
+  },
+  "table.zone.list": {
+    "method": "get",
+    "path": "/api/table/zones"
+  },
+  "table.zone.update": {
     "method": "post",
-    "path": "/api/printing/devices/retire"
+    "path": "/api/table/zones/update"
   },
-  "printing.device.coverage": {
-    "method": "get",
-    "path": "/api/printing/devices/coverage"
-  },
-  "printing.device.health": {
-    "method": "get",
-    "path": "/api/printing/devices/health"
-  },
-  "modifier.group.list": {
-    "method": "get",
-    "path": "/api/modifier/groups"
-  },
-  "modifier.group.get": {
-    "method": "get",
-    "path": "/api/modifier/groups/detail"
-  },
-  "modifier.group.for_target": {
-    "method": "get",
-    "path": "/api/modifier/groups/for_target"
-  },
-  "modifier.group.create": {
+  "task.comment.add": {
     "method": "post",
-    "path": "/api/modifier/groups"
+    "path": "/api/task/comments"
   },
-  "modifier.group.update": {
-    "method": "post",
-    "path": "/api/modifier/groups/update"
-  },
-  "modifier.group.delete": {
-    "method": "post",
-    "path": "/api/modifier/groups/delete"
-  },
-  "modifier.option.list": {
+  "task.comment.list": {
     "method": "get",
-    "path": "/api/modifier/options"
+    "path": "/api/task/comments"
   },
-  "modifier.option.create": {
+  "task.project.create": {
     "method": "post",
-    "path": "/api/modifier/options"
+    "path": "/api/task/projects"
   },
-  "modifier.option.update": {
+  "task.project.delete": {
     "method": "post",
-    "path": "/api/modifier/options/update"
+    "path": "/api/task/projects/delete"
   },
-  "modifier.option.delete": {
+  "task.project.detail": {
+    "method": "get",
+    "path": "/api/task/projects/detail"
+  },
+  "task.project.list": {
+    "method": "get",
+    "path": "/api/task/projects"
+  },
+  "task.project.update": {
     "method": "post",
-    "path": "/api/modifier/options/delete"
+    "path": "/api/task/projects/update"
   },
-  "modifier.option.get": {
-    "method": "get",
-    "path": "/api/modifier/options/detail"
-  },
-  "modifier.link.list": {
-    "method": "get",
-    "path": "/api/modifier/links"
-  },
-  "modifier.link.get": {
-    "method": "get",
-    "path": "/api/modifier/links/detail"
-  },
-  "modifier.category.get": {
-    "method": "get",
-    "path": "/api/modifier/categories/detail"
-  },
-  "modifier.link.attach": {
+  "task.task.assign": {
     "method": "post",
-    "path": "/api/modifier/links/attach"
+    "path": "/api/task/tasks/assign"
   },
-  "modifier.link.detach": {
+  "task.task.complete": {
     "method": "post",
-    "path": "/api/modifier/links/detach"
+    "path": "/api/task/tasks/complete"
   },
-  "modifier.link.catalog": {
-    "method": "get",
-    "path": "/api/modifier/links/catalog"
-  },
-  "modifier.link.replace": {
+  "task.task.create": {
     "method": "post",
-    "path": "/api/modifier/links/replace"
+    "path": "/api/task/tasks"
   },
-  "modifier.selection.resolve": {
+  "task.task.delete": {
+    "method": "post",
+    "path": "/api/task/tasks/delete"
+  },
+  "task.task.detail": {
     "method": "get",
-    "path": "/api/modifier/selections/resolve"
+    "path": "/api/task/tasks/detail"
+  },
+  "task.task.list": {
+    "method": "get",
+    "path": "/api/task/tasks"
+  },
+  "task.task.mine": {
+    "method": "get",
+    "path": "/api/task/tasks/mine"
+  },
+  "task.task.set_status": {
+    "method": "post",
+    "path": "/api/task/tasks/set_status"
+  },
+  "task.task.subtasks": {
+    "method": "get",
+    "path": "/api/task/tasks/subtasks"
+  },
+  "task.task.update": {
+    "method": "post",
+    "path": "/api/task/tasks/update"
+  },
+  "tax.alias.create": {
+    "method": "post",
+    "path": "/api/tax/aliases"
+  },
+  "tax.alias.list": {
+    "method": "get",
+    "path": "/api/tax/aliases"
+  },
+  "tax.alias.resolve": {
+    "method": "get",
+    "path": "/api/tax/aliases/resolve"
+  },
+  "tax.category.activate": {
+    "method": "post",
+    "path": "/api/tax/categories/activate"
+  },
+  "tax.category.create": {
+    "method": "post",
+    "path": "/api/tax/categories"
+  },
+  "tax.category.deactivate": {
+    "method": "post",
+    "path": "/api/tax/categories/deactivate"
+  },
+  "tax.category.get": {
+    "method": "get",
+    "path": "/api/tax/categories/detail"
+  },
+  "tax.category.list": {
+    "method": "get",
+    "path": "/api/tax/categories"
+  },
+  "tax.category.rename": {
+    "method": "post",
+    "path": "/api/tax/categories/rename"
+  },
+  "tax.rate.calculate": {
+    "method": "get",
+    "path": "/api/tax/rates/calculate"
+  },
+  "tax.rule.activate": {
+    "method": "post",
+    "path": "/api/tax/rules/activate"
+  },
+  "tax.rule.bulk_create": {
+    "method": "post",
+    "path": "/api/tax/rules/bulk_create"
+  },
+  "tax.rule.countries": {
+    "method": "get",
+    "path": "/api/tax/rules/countries"
+  },
+  "tax.rule.create": {
+    "method": "post",
+    "path": "/api/tax/rules"
+  },
+  "tax.rule.deactivate": {
+    "method": "post",
+    "path": "/api/tax/rules/deactivate"
+  },
+  "tax.rule.end": {
+    "method": "post",
+    "path": "/api/tax/rules/end"
+  },
+  "tax.rule.list": {
+    "method": "get",
+    "path": "/api/tax/rules"
+  },
+  "tax.rule.parent_candidates": {
+    "method": "get",
+    "path": "/api/tax/rules/parent_candidates"
+  },
+  "tax.rule.status": {
+    "method": "get",
+    "path": "/api/tax/rules/status"
+  },
+  "tax.settings.get": {
+    "method": "get",
+    "path": "/api/tax/settings"
+  },
+  "tax.settings.update": {
+    "method": "post",
+    "path": "/api/tax/settings"
+  },
+  "tip.declaration.add": {
+    "method": "post",
+    "path": "/api/tip/declarations"
+  },
+  "tip.payout.add": {
+    "method": "post",
+    "path": "/api/tip/payouts"
+  },
+  "tip.payout.due": {
+    "method": "get",
+    "path": "/api/tip/payouts/due"
+  },
+  "tip.policy.get": {
+    "method": "get",
+    "path": "/api/tip/policy"
+  },
+  "tip.policy.preview": {
+    "method": "get",
+    "path": "/api/tip/policy/preview"
+  },
+  "tip.pool.get": {
+    "method": "get",
+    "path": "/api/tip/pool"
+  },
+  "tip.pool.reopen": {
+    "method": "post",
+    "path": "/api/tip/pool/reopen"
+  },
+  "tip.pool.settle": {
+    "method": "post",
+    "path": "/api/tip/pool/settle"
+  },
+  "tip.report.get": {
+    "method": "get",
+    "path": "/api/tip/report"
+  },
+  "tip.report.mine": {
+    "method": "get",
+    "path": "/api/tip/report/mine"
+  },
+  "tip.rule.create": {
+    "method": "post",
+    "path": "/api/tip/rules"
+  },
+  "tip.rule.delete": {
+    "method": "post",
+    "path": "/api/tip/rules/delete"
+  },
+  "tip.rule.get": {
+    "method": "get",
+    "path": "/api/tip/rules/detail"
+  },
+  "tip.rule.update": {
+    "method": "post",
+    "path": "/api/tip/rules/update"
   },
   "tip.settings.get": {
     "method": "get",
@@ -3199,16 +3755,16 @@
     "method": "get",
     "path": "/api/tip/suggestions"
   },
-  "tip.tip.list": {
-    "method": "get",
+  "tip.tip.add": {
+    "method": "post",
     "path": "/api/tip/tips"
   },
   "tip.tip.get": {
     "method": "get",
     "path": "/api/tip/tips/detail"
   },
-  "tip.tip.add": {
-    "method": "post",
+  "tip.tip.list": {
+    "method": "get",
     "path": "/api/tip/tips"
   },
   "tip.tip.update": {
@@ -3219,61 +3775,41 @@
     "method": "post",
     "path": "/api/tip/tips/void"
   },
-  "tip.report.get": {
-    "method": "get",
-    "path": "/api/tip/report"
-  },
-  "tip.report.mine": {
-    "method": "get",
-    "path": "/api/tip/report/mine"
-  },
-  "tip.declaration.add": {
+  "verifactu.aeat.query": {
     "method": "post",
-    "path": "/api/tip/declarations"
+    "path": "/api/verifactu/aeat/query"
   },
-  "tip.policy.get": {
+  "verifactu.aeat_record.list": {
     "method": "get",
-    "path": "/api/tip/policy"
+    "path": "/api/verifactu/aeat_records"
   },
-  "tip.policy.preview": {
+  "verifactu.certificate.remove": {
+    "method": "post",
+    "path": "/api/verifactu/certificate/remove"
+  },
+  "verifactu.certificate.upload": {
+    "method": "post",
+    "path": "/api/verifactu/certificate"
+  },
+  "verifactu.chain.recover_from_aeat": {
+    "method": "post",
+    "path": "/api/verifactu/chain/recover_from_aeat"
+  },
+  "verifactu.chain.recover_manual": {
+    "method": "post",
+    "path": "/api/verifactu/chain/recover_manual"
+  },
+  "verifactu.chain.status": {
     "method": "get",
-    "path": "/api/tip/policy/preview"
+    "path": "/api/verifactu/chain/status"
   },
-  "tip.rule.get": {
-    "method": "get",
-    "path": "/api/tip/rules/detail"
-  },
-  "tip.rule.create": {
+  "verifactu.chain.validate": {
     "method": "post",
-    "path": "/api/tip/rules"
+    "path": "/api/verifactu/chain/validate"
   },
-  "tip.rule.update": {
+  "verifactu.config.back_to_testing": {
     "method": "post",
-    "path": "/api/tip/rules/update"
-  },
-  "tip.rule.delete": {
-    "method": "post",
-    "path": "/api/tip/rules/delete"
-  },
-  "tip.pool.get": {
-    "method": "get",
-    "path": "/api/tip/pool"
-  },
-  "tip.pool.settle": {
-    "method": "post",
-    "path": "/api/tip/pool/settle"
-  },
-  "tip.pool.reopen": {
-    "method": "post",
-    "path": "/api/tip/pool/reopen"
-  },
-  "tip.payout.due": {
-    "method": "get",
-    "path": "/api/tip/payouts/due"
-  },
-  "tip.payout.add": {
-    "method": "post",
-    "path": "/api/tip/payouts"
+    "path": "/api/verifactu/config/back_to_testing"
   },
   "verifactu.config.get": {
     "method": "get",
@@ -3282,58 +3818,6 @@
   "verifactu.config.go_live": {
     "method": "post",
     "path": "/api/verifactu/config/go_live"
-  },
-  "verifactu.config.back_to_testing": {
-    "method": "post",
-    "path": "/api/verifactu/config/back_to_testing"
-  },
-  "verifactu.certificate.upload": {
-    "method": "post",
-    "path": "/api/verifactu/certificate"
-  },
-  "verifactu.certificate.remove": {
-    "method": "post",
-    "path": "/api/verifactu/certificate/remove"
-  },
-  "verifactu.representation.submit": {
-    "method": "post",
-    "path": "/api/verifactu/representation"
-  },
-  "verifactu.representation.model": {
-    "method": "get",
-    "path": "/api/verifactu/representation/model"
-  },
-  "verifactu.record.list": {
-    "method": "get",
-    "path": "/api/verifactu/records"
-  },
-  "verifactu.record.get": {
-    "method": "get",
-    "path": "/api/verifactu/records/detail"
-  },
-  "verifactu.record.by_invoice": {
-    "method": "get",
-    "path": "/api/verifactu/records/by_invoice"
-  },
-  "verifactu.record.create": {
-    "method": "post",
-    "path": "/api/verifactu/records"
-  },
-  "verifactu.record.correct": {
-    "method": "post",
-    "path": "/api/verifactu/records/correct"
-  },
-  "verifactu.record.cancel": {
-    "method": "post",
-    "path": "/api/verifactu/records/cancel"
-  },
-  "verifactu.record.transmit": {
-    "method": "post",
-    "path": "/api/verifactu/records/transmit"
-  },
-  "verifactu.record.reconcile": {
-    "method": "post",
-    "path": "/api/verifactu/records/reconcile"
   },
   "verifactu.contingency.list": {
     "method": "get",
@@ -3347,17 +3831,61 @@
     "method": "post",
     "path": "/api/verifactu/contingency/retry"
   },
+  "verifactu.diagnostic.last": {
+    "method": "get",
+    "path": "/api/verifactu/diagnostics/last"
+  },
+  "verifactu.diagnostic.run": {
+    "method": "post",
+    "path": "/api/verifactu/diagnostics/run"
+  },
   "verifactu.event.list": {
     "method": "get",
     "path": "/api/verifactu/events"
   },
+  "verifactu.record.by_invoice": {
+    "method": "get",
+    "path": "/api/verifactu/records/by_invoice"
+  },
+  "verifactu.record.cancel": {
+    "method": "post",
+    "path": "/api/verifactu/records/cancel"
+  },
+  "verifactu.record.correct": {
+    "method": "post",
+    "path": "/api/verifactu/records/correct"
+  },
+  "verifactu.record.create": {
+    "method": "post",
+    "path": "/api/verifactu/records"
+  },
+  "verifactu.record.get": {
+    "method": "get",
+    "path": "/api/verifactu/records/detail"
+  },
+  "verifactu.record.list": {
+    "method": "get",
+    "path": "/api/verifactu/records"
+  },
+  "verifactu.record.reconcile": {
+    "method": "post",
+    "path": "/api/verifactu/records/reconcile"
+  },
+  "verifactu.record.transmit": {
+    "method": "post",
+    "path": "/api/verifactu/records/transmit"
+  },
+  "verifactu.representation.model": {
+    "method": "get",
+    "path": "/api/verifactu/representation/model"
+  },
+  "verifactu.representation.submit": {
+    "method": "post",
+    "path": "/api/verifactu/representation"
+  },
   "verifactu.stats.compliance_summary": {
     "method": "get",
     "path": "/api/verifactu/stats/compliance_summary"
-  },
-  "verifactu.stats.records_by_status": {
-    "method": "get",
-    "path": "/api/verifactu/stats/records_by_status"
   },
   "verifactu.stats.contingency_summary": {
     "method": "get",
@@ -3367,77 +3895,21 @@
     "method": "get",
     "path": "/api/verifactu/stats/events_recent"
   },
-  "verifactu.aeat_record.list": {
+  "verifactu.stats.records_by_status": {
     "method": "get",
-    "path": "/api/verifactu/aeat_records"
-  },
-  "verifactu.aeat.query": {
-    "method": "post",
-    "path": "/api/verifactu/aeat/query"
-  },
-  "verifactu.chain.status": {
-    "method": "get",
-    "path": "/api/verifactu/chain/status"
-  },
-  "verifactu.chain.validate": {
-    "method": "post",
-    "path": "/api/verifactu/chain/validate"
-  },
-  "verifactu.chain.recover_from_aeat": {
-    "method": "post",
-    "path": "/api/verifactu/chain/recover_from_aeat"
-  },
-  "verifactu.chain.recover_manual": {
-    "method": "post",
-    "path": "/api/verifactu/chain/recover_manual"
-  },
-  "verifactu.diagnostic.last": {
-    "method": "get",
-    "path": "/api/verifactu/diagnostics/last"
-  },
-  "verifactu.diagnostic.run": {
-    "method": "post",
-    "path": "/api/verifactu/diagnostics/run"
+    "path": "/api/verifactu/stats/records_by_status"
   },
   "verifactu.test_invoice.create": {
     "method": "post",
     "path": "/api/verifactu/test_invoice"
   },
-  "website.site.get": {
-    "method": "get",
-    "path": "/api/website/site"
-  },
-  "website.site.save": {
-    "method": "post",
-    "path": "/api/website/site"
-  },
-  "website.site.publish": {
-    "method": "post",
-    "path": "/api/website/site/publish"
-  },
-  "website.site.unpublish": {
-    "method": "post",
-    "path": "/api/website/site/unpublish"
-  },
-  "website.site.preview": {
-    "method": "get",
-    "path": "/api/website/site/preview"
-  },
-  "website.image.upload": {
-    "method": "post",
-    "path": "/api/website/images"
-  },
-  "website.qr.get": {
-    "method": "get",
-    "path": "/api/website/qr"
-  },
   "website.catalog.categories": {
     "method": "get",
     "path": "/api/website/catalog/categories"
   },
-  "website.public.site": {
-    "method": "get",
-    "path": "/api/website/public/site"
+  "website.image.upload": {
+    "method": "post",
+    "path": "/api/website/images"
   },
   "website.public.catalog": {
     "method": "get",
@@ -3447,652 +3919,184 @@
     "method": "get",
     "path": "/api/website/public/reviews"
   },
-  "base.access.door": {
+  "website.public.site": {
     "method": "get",
-    "path": "/api/access/door"
+    "path": "/api/website/public/site"
   },
-  "base.pin.set": {
-    "method": "post",
-    "path": "/api/me/pin"
-  },
-  "base.device.current": {
-    "method": "get",
-    "path": "/api/device"
-  },
-  "base.device.mode_set": {
-    "method": "post",
-    "path": "/api/device/mode"
-  },
-  "base.device.list": {
-    "method": "get",
-    "path": "/api/devices"
-  },
-  "base.device.detail": {
-    "method": "get",
-    "path": "/api/devices/detail"
-  },
-  "base.device.rename": {
-    "method": "post",
-    "path": "/api/devices/rename"
-  },
-  "base.device.remove": {
-    "method": "post",
-    "path": "/api/devices/remove"
-  },
-  "base.device.prune": {
-    "method": "post",
-    "path": "/api/devices/prune"
-  },
-  "base.access.settings": {
-    "method": "get",
-    "path": "/api/access/settings"
-  },
-  "base.access.settings_update": {
-    "method": "post",
-    "path": "/api/access/settings/update"
-  },
-  "base.profile.get": {
-    "method": "get",
-    "path": "/api/me/profile"
-  },
-  "base.profile.update": {
-    "method": "post",
-    "path": "/api/me/profile/update"
-  },
-  "base.profile.preferences_set": {
-    "method": "post",
-    "path": "/api/me/preferences"
-  },
-  "base.profile.avatar_set": {
-    "method": "post",
-    "path": "/api/me/avatar"
-  },
-  "base.profile.avatar_remove": {
-    "method": "post",
-    "path": "/api/me/avatar/remove"
-  },
-  "base.person.list": {
-    "method": "get",
-    "path": "/api/people"
-  },
-  "base.person.detail": {
-    "method": "get",
-    "path": "/api/people/detail"
-  },
-  "base.hub_user.get": {
-    "method": "get",
-    "path": "/api/people/name"
-  },
-  "base.person.pin_remove": {
-    "method": "post",
-    "path": "/api/people/pin/remove"
-  },
-  "base.person.badge_set": {
-    "method": "post",
-    "path": "/api/people/badge"
-  },
-  "base.person.badge_remove": {
-    "method": "post",
-    "path": "/api/people/badge/remove"
-  },
-  "base.role.list": {
-    "method": "get",
-    "path": "/api/roles"
-  },
-  "base.role.detail": {
-    "method": "get",
-    "path": "/api/roles/detail"
-  },
-  "base.role.create": {
-    "method": "post",
-    "path": "/api/roles"
-  },
-  "base.role.update": {
-    "method": "post",
-    "path": "/api/roles/update"
-  },
-  "base.role.delete": {
-    "method": "post",
-    "path": "/api/roles/delete"
-  },
-  "base.role.assign": {
-    "method": "post",
-    "path": "/api/roles/assign"
-  },
-  "base.api_key.list": {
-    "method": "get",
-    "path": "/api/keys"
-  },
-  "base.api_key.detail": {
-    "method": "get",
-    "path": "/api/keys/detail"
-  },
-  "base.api_key.create": {
-    "method": "post",
-    "path": "/api/keys"
-  },
-  "base.api_key.rotate": {
-    "method": "post",
-    "path": "/api/keys/rotate"
-  },
-  "base.api_key.revoke": {
-    "method": "post",
-    "path": "/api/keys/revoke"
-  },
-  "base.approval.list": {
-    "method": "get",
-    "path": "/api/approvals"
-  },
-  "base.access.grantors": {
-    "method": "get",
-    "path": "/api/access/grantors"
-  },
-  "base.approval.approvers": {
-    "method": "get",
-    "path": "/api/approvals/approvers"
-  },
-  "base.approval.export": {
-    "method": "get",
-    "path": "/api/approvals/export"
-  },
-  "base.approval.approve": {
-    "method": "post",
-    "path": "/api/approvals"
-  },
-  "base.api_doc.get": {
-    "method": "get",
-    "path": "/api/api-docs"
-  },
-  "base.api_doc.settings": {
-    "method": "get",
-    "path": "/api/api-docs/settings"
-  },
-  "base.api_doc.settings_update": {
-    "method": "post",
-    "path": "/api/api-docs/settings/update"
-  },
-  "base.record_field.entities": {
-    "method": "get",
-    "path": "/api/custom-fields/entities"
-  },
-  "base.record_field.list": {
-    "method": "get",
-    "path": "/api/custom-fields"
-  },
-  "base.record_field.detail": {
-    "method": "get",
-    "path": "/api/custom-fields/detail"
-  },
-  "base.record_field.create": {
-    "method": "post",
-    "path": "/api/custom-fields"
-  },
-  "base.record_field.update": {
-    "method": "post",
-    "path": "/api/custom-fields/update"
-  },
-  "base.record_field.delete": {
-    "method": "post",
-    "path": "/api/custom-fields/delete"
-  },
-  "base.support_access.get": {
-    "method": "get",
-    "path": "/api/support-access"
-  },
-  "base.support_access.update": {
-    "method": "post",
-    "path": "/api/support-access/update"
-  },
-  "base.assistant.turn": {
-    "method": "post",
-    "path": "/api/assistant/turn"
-  },
-  "base.assistant.usage": {
-    "method": "get",
-    "path": "/api/assistant/usage"
-  },
-  "base.assistant.report": {
-    "method": "post",
-    "path": "/api/assistant/report"
-  },
-  "base.assistant.browser_turn": {
-    "method": "post",
-    "path": "/api/assistant/browser/turn"
-  },
-  "base.support.messages": {
-    "method": "get",
-    "path": "/api/support/messages"
-  },
-  "base.support.send": {
-    "method": "post",
-    "path": "/api/support/messages/send"
-  },
-  "base.support.read": {
-    "method": "post",
-    "path": "/api/support/messages/read"
-  },
-  "base.support.unread": {
-    "method": "get",
-    "path": "/api/support/unread"
-  },
-  "base.support.attachment": {
-    "method": "get",
-    "path": "/api/support/attachments"
-  },
-  "base.support.report": {
-    "method": "post",
-    "path": "/api/support/report"
-  },
-  "base.list.export": {
+  "website.qr.get": {
     "method": "get",
-    "path": "/api/lists/export"
+    "path": "/api/website/qr"
   },
-  "base.qr_card.page": {
+  "website.site.get": {
     "method": "get",
-    "path": "/api/qr_cards/page"
+    "path": "/api/website/site"
   },
-  "base.qr_card.pdf": {
+  "website.site.preview": {
     "method": "get",
-    "path": "/api/qr_cards/pdf"
+    "path": "/api/website/site/preview"
   },
-  "base.qr_card.print": {
+  "website.site.publish": {
     "method": "post",
-    "path": "/api/qr_cards/print"
+    "path": "/api/website/site/publish"
   },
-  "base.saas_pass.create": {
+  "website.site.save": {
     "method": "post",
-    "path": "/api/saas-pass"
-  },
-  "chat.settings.get": {
-    "method": "get",
-    "path": "/api/chat/settings"
+    "path": "/api/website/site"
   },
-  "chat.settings.update": {
+  "website.site.unpublish": {
     "method": "post",
-    "path": "/api/chat/settings/update"
-  },
-  "chat.page.qr": {
-    "method": "get",
-    "path": "/api/chat/page/qr"
-  },
-  "chat.conversation.list": {
-    "method": "get",
-    "path": "/api/chat/conversations"
-  },
-  "chat.conversation.get": {
-    "method": "get",
-    "path": "/api/chat/conversations/detail"
+    "path": "/api/website/site/unpublish"
   },
-  "chat.conversation.count_unread": {
+  "whatsapp_inbox.agent.list": {
     "method": "get",
-    "path": "/api/chat/conversations/count_unread"
-  },
-  "chat.conversation.notices": {
-    "method": "get",
-    "path": "/api/chat/conversations/notices"
-  },
-  "chat.conversation.read": {
-    "method": "post",
-    "path": "/api/chat/conversations/read"
-  },
-  "chat.conversation.set_status": {
-    "method": "post",
-    "path": "/api/chat/conversations/set_status"
-  },
-  "chat.conversation.block": {
-    "method": "post",
-    "path": "/api/chat/conversations/block"
+    "path": "/api/whatsapp_inbox/agents"
   },
-  "chat.conversation.unblock": {
+  "whatsapp_inbox.channel.connect": {
     "method": "post",
-    "path": "/api/chat/conversations/unblock"
-  },
-  "chat.message.list": {
-    "method": "get",
-    "path": "/api/chat/messages"
+    "path": "/api/whatsapp_inbox/channel/connect"
   },
-  "chat.message.send": {
+  "whatsapp_inbox.channel.disconnect": {
     "method": "post",
-    "path": "/api/chat/messages/send"
+    "path": "/api/whatsapp_inbox/channel/disconnect"
   },
-  "chat.attachment.get": {
+  "whatsapp_inbox.channel.get": {
     "method": "get",
-    "path": "/api/chat/attachments"
+    "path": "/api/whatsapp_inbox/channel"
   },
-  "redsys.settings.get": {
-    "method": "get",
-    "path": "/api/redsys/settings"
-  },
-  "redsys.settings.update": {
+  "whatsapp_inbox.channel.prepare": {
     "method": "post",
-    "path": "/api/redsys/settings"
+    "path": "/api/whatsapp_inbox/channel/prepare"
   },
-  "redsys.settings.set_key": {
+  "whatsapp_inbox.conversation.assign": {
     "method": "post",
-    "path": "/api/redsys/settings/key"
-  },
-  "redsys.payment.list": {
-    "method": "get",
-    "path": "/api/redsys/payments"
+    "path": "/api/whatsapp_inbox/conversations/assign"
   },
-  "redsys.payment.get": {
+  "whatsapp_inbox.conversation.by_phone": {
     "method": "get",
-    "path": "/api/redsys/payments/detail"
+    "path": "/api/whatsapp_inbox/conversations/by_phone"
   },
-  "redsys.payment.receipt": {
+  "whatsapp_inbox.conversation.count_awaiting_reply": {
     "method": "get",
-    "path": "/api/redsys/payments/receipt"
+    "path": "/api/whatsapp_inbox/conversations/count_awaiting_reply"
   },
-  "redsys.payment.count_to_print": {
+  "whatsapp_inbox.conversation.detail": {
     "method": "get",
-    "path": "/api/redsys/payments/count_to_print"
+    "path": "/api/whatsapp_inbox/conversations/detail"
   },
-  "redsys.payment.print_receipt": {
+  "whatsapp_inbox.conversation.erase": {
     "method": "post",
-    "path": "/api/redsys/payments/print_receipt"
-  },
-  "redsys.payment.mark_paid": {
-    "method": "post",
-    "path": "/api/redsys/payments/mark_paid"
-  },
-  "redsys.payment.mark_not_paid": {
-    "method": "post",
-    "path": "/api/redsys/payments/mark_not_paid"
-  },
-  "redsys.refund.get": {
-    "method": "get",
-    "path": "/api/redsys/refunds/detail"
-  },
-  "redsys.refund.count_pending": {
-    "method": "get",
-    "path": "/api/redsys/refunds/count_pending"
+    "path": "/api/whatsapp_inbox/conversations/erase"
   },
-  "redsys.refund.retry": {
+  "whatsapp_inbox.conversation.flag": {
     "method": "post",
-    "path": "/api/redsys/refunds/retry"
+    "path": "/api/whatsapp_inbox/conversations/flag"
   },
-  "redsys.refund.mark_done": {
+  "whatsapp_inbox.conversation.link_customer": {
     "method": "post",
-    "path": "/api/redsys/refunds/mark_done"
+    "path": "/api/whatsapp_inbox/conversations/link_customer"
   },
-  "reports.report.list": {
+  "whatsapp_inbox.conversation.list": {
     "method": "get",
-    "path": "/api/reports/reports"
-  },
-  "reports.report.detail": {
-    "method": "get",
-    "path": "/api/reports/reports/detail"
-  },
-  "reports.source.list": {
-    "method": "get",
-    "path": "/api/reports/sources"
-  },
-  "reports.tool.list": {
-    "method": "get",
-    "path": "/api/reports/tools"
-  },
-  "reports.report.pdf": {
-    "method": "get",
-    "path": "/api/reports/reports/pdf"
-  },
-  "reports.report.excel": {
-    "method": "get",
-    "path": "/api/reports/reports/excel"
-  },
-  "reports.block.csv": {
-    "method": "get",
-    "path": "/api/reports/blocks/csv"
-  },
-  "reports.report.create": {
-    "method": "post",
-    "path": "/api/reports/reports"
-  },
-  "reports.report.save": {
-    "method": "post",
-    "path": "/api/reports/reports/save"
-  },
-  "reports.report.rename": {
-    "method": "post",
-    "path": "/api/reports/reports/rename"
-  },
-  "reports.report.set_period": {
-    "method": "post",
-    "path": "/api/reports/reports/period"
-  },
-  "reports.report.duplicate": {
-    "method": "post",
-    "path": "/api/reports/reports/duplicate"
-  },
-  "reports.report.delete": {
-    "method": "post",
-    "path": "/api/reports/reports/delete"
-  },
-  "reports.block.run": {
-    "method": "post",
-    "path": "/api/reports/blocks/run"
-  },
-  "reports.block.recalculate": {
-    "method": "post",
-    "path": "/api/reports/blocks/recalculate"
-  },
-  "reports.block.set_chart": {
-    "method": "post",
-    "path": "/api/reports/blocks/chart"
-  },
-  "reports.block.duplicate": {
-    "method": "post",
-    "path": "/api/reports/blocks/duplicate"
+    "path": "/api/whatsapp_inbox/conversations"
   },
-  "reports.block.move": {
+  "whatsapp_inbox.conversation.mark_read": {
     "method": "post",
-    "path": "/api/reports/blocks/move"
+    "path": "/api/whatsapp_inbox/conversations/mark_read"
   },
-  "reports.block.delete": {
-    "method": "post",
-    "path": "/api/reports/blocks/delete"
-  },
-  "reports.block.pinned": {
+  "whatsapp_inbox.conversation.notices": {
     "method": "get",
-    "path": "/api/reports/blocks/pinned"
+    "path": "/api/whatsapp_inbox/conversations/notices"
   },
-  "reports.block.pin": {
+  "whatsapp_inbox.conversation.resume_auto_reply": {
     "method": "post",
-    "path": "/api/reports/blocks/pin"
+    "path": "/api/whatsapp_inbox/conversations/resume_auto_reply"
   },
-  "reports.block.unpin": {
+  "whatsapp_inbox.conversation.set_status": {
     "method": "post",
-    "path": "/api/reports/blocks/unpin"
+    "path": "/api/whatsapp_inbox/conversations/set_status"
   },
-  "expense.expense.list": {
+  "whatsapp_inbox.conversation.summary": {
     "method": "get",
-    "path": "/api/expense/expenses"
+    "path": "/api/whatsapp_inbox/conversations/summary"
   },
-  "expense.expense.get": {
+  "whatsapp_inbox.message.get": {
     "method": "get",
-    "path": "/api/expense/expenses/detail"
+    "path": "/api/whatsapp_inbox/messages/detail"
   },
-  "expense.expense.file": {
+  "whatsapp_inbox.message.list": {
     "method": "get",
-    "path": "/api/expense/expenses/file"
-  },
-  "expense.expense.upload": {
-    "method": "post",
-    "path": "/api/expense/expenses/upload"
+    "path": "/api/whatsapp_inbox/messages"
   },
-  "expense.expense.update": {
+  "whatsapp_inbox.message.notify": {
     "method": "post",
-    "path": "/api/expense/expenses/update"
+    "path": "/api/whatsapp_inbox/messages/notify"
   },
-  "expense.expense.confirm": {
+  "whatsapp_inbox.message.retry": {
     "method": "post",
-    "path": "/api/expense/expenses/confirm"
+    "path": "/api/whatsapp_inbox/messages/retry"
   },
-  "expense.expense.discard": {
+  "whatsapp_inbox.message.send": {
     "method": "post",
-    "path": "/api/expense/expenses/discard"
+    "path": "/api/whatsapp_inbox/messages/send"
   },
-  "expense.expense.mark_paid": {
+  "whatsapp_inbox.note.add": {
     "method": "post",
-    "path": "/api/expense/expenses/mark_paid"
+    "path": "/api/whatsapp_inbox/notes"
   },
-  "expense.reading.retry": {
+  "whatsapp_inbox.note.delete": {
     "method": "post",
-    "path": "/api/expense/expenses/read_again"
+    "path": "/api/whatsapp_inbox/notes/delete"
   },
-  "expense.supplier.list": {
+  "whatsapp_inbox.note.list": {
     "method": "get",
-    "path": "/api/expense/suppliers"
+    "path": "/api/whatsapp_inbox/notes"
   },
-  "expense.supplier.get": {
-    "method": "get",
-    "path": "/api/expense/suppliers/detail"
-  },
-  "expense.supplier.update": {
+  "whatsapp_inbox.proposal.answer": {
     "method": "post",
-    "path": "/api/expense/suppliers/update"
-  },
-  "expense.balance.summary": {
-    "method": "get",
-    "path": "/api/expense/balance"
-  },
-  "expense.balance.breakdown": {
-    "method": "get",
-    "path": "/api/expense/balance/breakdown"
-  },
-  "expense.balance.payable": {
-    "method": "get",
-    "path": "/api/expense/balance/payable"
-  },
-  "expense.folder.list": {
-    "method": "get",
-    "path": "/api/expense/folder"
+    "path": "/api/whatsapp_inbox/proposals/answer"
   },
-  "expense.charge.list": {
+  "whatsapp_inbox.proposal.list": {
     "method": "get",
-    "path": "/api/expense/bank/charges"
+    "path": "/api/whatsapp_inbox/proposals"
   },
-  "expense.statement.list": {
+  "whatsapp_inbox.settings.get": {
     "method": "get",
-    "path": "/api/expense/bank/statements"
-  },
-  "expense.statement.import": {
-    "method": "post",
-    "path": "/api/expense/bank/statements/import"
-  },
-  "expense.statement.upload": {
-    "method": "post",
-    "path": "/api/expense/bank/statements/upload"
-  },
-  "expense.statement.delete": {
-    "method": "post",
-    "path": "/api/expense/bank/statements/delete"
-  },
-  "expense.charge.upload_invoice": {
-    "method": "post",
-    "path": "/api/expense/bank/charges/upload_invoice"
-  },
-  "expense.charge.mark_not_needed": {
-    "method": "post",
-    "path": "/api/expense/bank/charges/mark_not_needed"
-  },
-  "expense.charge.mark_needed": {
-    "method": "post",
-    "path": "/api/expense/bank/charges/mark_needed"
+    "path": "/api/whatsapp_inbox/settings"
   },
-  "expense.charge.unmatch": {
+  "whatsapp_inbox.settings.update": {
     "method": "post",
-    "path": "/api/expense/bank/charges/unmatch"
+    "path": "/api/whatsapp_inbox/settings"
   },
-  "expense.charge.candidates": {
-    "method": "get",
-    "path": "/api/expense/bank/charges/candidates"
-  },
-  "expense.charge.summary": {
-    "method": "get",
-    "path": "/api/expense/bank/charges/summary"
-  },
-  "expense.charge.link": {
+  "whatsapp_inbox.template.create": {
     "method": "post",
-    "path": "/api/expense/bank/charges/link"
-  },
-  "expense.settings.get": {
-    "method": "get",
-    "path": "/api/expense/settings"
+    "path": "/api/whatsapp_inbox/templates"
   },
-  "expense.settings.update": {
+  "whatsapp_inbox.template.delete": {
     "method": "post",
-    "path": "/api/expense/settings/update"
-  },
-  "sales_order.order.list": {
-    "method": "get",
-    "path": "/api/sales_order/orders"
-  },
-  "sales_order.order.get": {
-    "method": "get",
-    "path": "/api/sales_order/orders/detail"
-  },
-  "sales_order.order.customers": {
-    "method": "get",
-    "path": "/api/sales_order/customers"
-  },
-  "sales_order.order.usual": {
-    "method": "get",
-    "path": "/api/sales_order/usual"
-  },
-  "sales_order.order.catalog": {
-    "method": "get",
-    "path": "/api/sales_order/catalog"
+    "path": "/api/whatsapp_inbox/templates/delete"
   },
-  "sales_order.order.prices": {
+  "whatsapp_inbox.template.detail": {
     "method": "get",
-    "path": "/api/sales_order/prices"
-  },
-  "sales_order.order.create": {
-    "method": "post",
-    "path": "/api/sales_order/orders"
-  },
-  "sales_order.order.update": {
-    "method": "post",
-    "path": "/api/sales_order/orders/update"
-  },
-  "sales_order.order.cancel": {
-    "method": "post",
-    "path": "/api/sales_order/orders/cancel"
+    "path": "/api/whatsapp_inbox/templates/detail"
   },
-  "sales_order.order.deliver": {
-    "method": "post",
-    "path": "/api/sales_order/orders/deliver"
-  },
-  "agent.assignment.list": {
+  "whatsapp_inbox.template.list": {
     "method": "get",
-    "path": "/api/agent/assignments"
+    "path": "/api/whatsapp_inbox/templates"
   },
-  "agent.assignment.assign": {
+  "whatsapp_inbox.template.retry": {
     "method": "post",
-    "path": "/api/agent/assignments"
+    "path": "/api/whatsapp_inbox/templates/retry"
   },
-  "agent.assignment.unassign": {
+  "whatsapp_inbox.template.update": {
     "method": "post",
-    "path": "/api/agent/assignments/unassign"
-  },
-  "agent.prohibition.list": {
-    "method": "get",
-    "path": "/api/agent/prohibitions"
-  },
-  "agent.plan.get": {
-    "method": "get",
-    "path": "/api/agent/plan"
-  },
-  "agent.usage.get": {
-    "method": "get",
-    "path": "/api/agent/usage"
+    "path": "/api/whatsapp_inbox/templates/update"
   },
-  "agent.settings.get": {
+  "whatsapp_inbox.template_sample.detail": {
     "method": "get",
-    "path": "/api/agent/settings"
+    "path": "/api/whatsapp_inbox/templates/samples/detail"
   },
-  "agent.settings.update": {
+  "whatsapp_inbox.template_sample.upload": {
     "method": "post",
-    "path": "/api/agent/settings"
+    "path": "/api/whatsapp_inbox/templates/samples"
   }
 }

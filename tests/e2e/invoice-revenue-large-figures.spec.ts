@@ -15,7 +15,7 @@ import { FOUR_SIZES, horizontalOverflow, shown } from './page-on-view';
 import { interfaceSize, LARGEST_INTERFACE } from './screen';
 import { A } from './stack';
 import { settled } from './still';
-import { inRoboto } from './text-cut';
+import { inRoboto } from './one-font';
 
 const PHONE = FOUR_SIZES[0];
 

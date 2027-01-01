@@ -13,6 +13,7 @@ from live.screens import on_screen
 
 from apps.agent import prohibited
 from base.assistant.tools import is_tool
+from base.secret_operations import SECRET_OPERATIONS
 
 NEVER = {
     "sale.sale.complete", "sale.sale.complete_over_limit", "invoice.invoice.mark_paid", "redsys.payment.mark_paid",
@@ -21,8 +22,10 @@ NEVER = {
     "invoice.invoice.create", "invoice.invoice.create_from_sale", "invoice.invoice.rectify", "sales_order.order.deliver",
     "verifactu.record.create", "verifactu.record.transmit", "verifactu.contingency.process",
     "verifactu.representation.submit", "verifactu.certificate.upload",
-    "base.api_key.create", "base.api_key.rotate", "base.pin.set", "base.saas_pass.create", "base.approval.approve", "flow.secret.set",
-    "redsys.settings.set_key",
+    "base.api_key.create", "base.api_key.rotate", "base.api_key.revoke", "base.pin.set", "base.person.pin_remove",
+    "base.person.badge_set", "base.person.badge_remove", "base.saas_pass.create", "base.approval.approve",
+    "flow.secret.set", "flow.secret.delete", "verifactu.certificate.remove", "redsys.settings.set_key",
+    "redsys.settings.update", "whatsapp_inbox.channel.connect", "whatsapp_inbox.channel.disconnect",
     "email_inbox.account.connect", "email_inbox.account.update",
     "email_inbox.message.send", "email_inbox.message.retry", "email_inbox.draft.send", "email_inbox.draft.send_now",
     "email_inbox.draft.schedule", "sale.email.send", "invoice.email.send", "invoice.quote_email.send",
@@ -77,6 +80,10 @@ def test_no_operation_is_in_the_list_twice():
 
 def test_what_the_platform_forbids_is_in_the_list():
     assert NEVER - set(prohibited.BY_OPERATION) == set()
+
+
+def test_no_operation_that_makes_changes_shows_or_deletes_a_secret_is_left_out():
+    assert set(SECRET_OPERATIONS) - set(prohibited.BY_OPERATION) == set()
 
 
 def test_no_operation_on_a_customer_s_health_data_is_left_out():

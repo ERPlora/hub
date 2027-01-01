@@ -6,7 +6,8 @@ import { type BrowserContext, expect } from '@playwright/test';
 
 import { api } from './hub-api';
 import { A } from './stack';
-import { cutTexts, type CutText, inRoboto } from './text-cut';
+import { inRoboto } from './one-font';
+import { cutTexts, type CutText } from './text-cut';
 import { withinTime } from './within-time';
 import { photo, type Site, siteAsFound } from './website-helpers';
 

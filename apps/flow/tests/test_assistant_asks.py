@@ -58,7 +58,6 @@ TOOLS = THE_QUESTIONS | {
     "flow.draft.propose",
     "flow.draft.dismiss",
     "flow.secret.list",
-    "flow.secret.delete",
 }
 
 #: The requests of hub#1106's QA as the owner said them (``tests/e2e/qa/probes/owner-es-flow-2026-11-08.json``), and
@@ -153,7 +152,6 @@ OWN_WORDS = [
     ("flow.draft.propose", "que cada vez que se cobre una venta grande se cree una tarea, automatízalo"),
     ("flow.draft.dismiss", "no me sirve lo que me propusiste, descártalo"),
     ("flow.secret.list", "¿qué nombres guardados pueden usar mis automatizaciones?"),
-    ("flow.secret.delete", "quita el token de la tienda, ya no vale"),
     ("flow.question.list", "¿tengo preguntas pendientes de alguna automatización?"),
     ("flow.question.get", "¿qué me está preguntando la de reseñas?"),
 ]
@@ -170,7 +168,7 @@ CAUGHT_ABOVE = {
 }
 
 
-def test_automations_offers_its_thirty_tools():
+def test_automations_offers_its_tools():
     """Automations' assistant tools (``AI``, never ``INTERNAL`` nor the engine's «System only»): a silent drop fails."""
     tools = {name for name, op in registry.items() if op.app_label == "flow" and assistant.tools.is_tool(op)}
     assert all(isinstance(registry[name].ai_spec(), AI) for name in tools)
@@ -218,7 +216,7 @@ def test_the_reported_request_is_offered_its_tool_and_the_read_that_finds_it(cat
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)
 @pytest.mark.parametrize("probe", PROBES, ids=[probe["id"] for probe in PROBES])
 def test_every_probe_of_automations_offers_its_tool_without_being_one_of_its_asks(catalog_of, probe):
-    """The owner's thirty phrases of layer 2, the ones the model answered right too: a tool of Automations that a new ask
+    """The owner's phrases of layer 2, the ones the model answered right too: a tool of Automations that a new ask
     elsewhere pushes out of the ones a turn offers fails here before the real-model QA sees it."""
     assert (probe["app"], probe["role"], probe["language"]) == ("flow", "owner", "es")
     tools = catalog_of(Membership.Role.OWNER, "es")
@@ -291,7 +289,7 @@ def test_enabling_renaming_and_granting_are_offered_when_the_request_names_the_a
 
 def test_the_asks_of_every_tool_are_caught_by_a_request():
     """Each tool's asks bring some request of this file where it must be: a tool without its own words here, nor a
-    request above that falls without its asks, would let any asks pass (positive control: all thirty, once)."""
+    request above that falls without its asks, would let any asks pass (positive control: all of them, once)."""
     own = {name for name, _ in OWN_WORDS}
     assert own.isdisjoint(CAUGHT_ABOVE)
     assert own | CAUGHT_ABOVE == TOOLS
@@ -332,7 +330,6 @@ OWN_WORDS_EN = [
     ("flow.run.get", "tell me which step failed this morning"),
     ("flow.run.list", "how many times has the welcome one failed?"),
     ("flow.run.retry", "the permission is granted now, resume where it stopped"),
-    ("flow.secret.delete", "the old API one is no good, delete it"),
     ("flow.secret.list", "which saved names can the automations use now?"),
 ]
 test_a_request_in_english_is_lifted_by_its_english_asks = in_hubs(english_words_test(OWN_WORDS_EN))

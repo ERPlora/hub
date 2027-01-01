@@ -13,6 +13,7 @@ from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.operations import operation
 
+from apps.inventory.models import Product
 from apps.inventory.queries.categories import _categories, _filter_categories
 from apps.inventory.queries.products import _products, filter_products
 from apps.inventory.queries.settings import current_settings
@@ -23,7 +24,10 @@ from base import allergens
 from base import operations as platform
 from base.blueprint.export import TO_ANOTHER_BUSINESS
 from base.business import money_text
+from base.custom_field_words import in_words
 from base.exports import visible_columns
+from base.models.custom_fields import CustomField
+from base.queries.custom_fields import fields_of
 
 PRODUCTS_FILENAME = _("inventory-products.csv")
 CATEGORIES_FILENAME = _("inventory-categories.csv")
@@ -80,8 +84,18 @@ def export_products(ctx: OperationContext, params: ProductFiltersIn) -> dict:
     products = filter_products(ctx, _products(current_settings()), params)
     currency = platform.business_currency(ctx.scope)
     columns = visible_columns(ctx, ProductRow)
-    rows = [[cells[column] for column in columns] for cells in (_product_cells(product, currency) for product in products)]
-    return _csv(PRODUCTS_FILENAME, [PRODUCT_HEADERS[column] for column in columns], rows)
+    own = list(fields_of(Product))
+    rows = [
+        [*(cells[column] for column in columns), *(_own_cell(field, product) for field in own)]
+        for product, cells in ((product, _product_cells(product, currency)) for product in products)
+    ]
+    return _csv(PRODUCTS_FILENAME, [*(PRODUCT_HEADERS[column] for column in columns), *(field.name for field in own)], rows)
+
+
+def _own_cell(field: CustomField, product: Product) -> str:
+    """What ``product`` keeps in ``field``, one of the business's own, as a person reads it and the import takes it."""
+    text = in_words(field, product.custom_data.get(str(field.id), ""))
+    return text if field.field_type == CustomField.FieldType.NUMBER else _text_cell(text)
 
 
 def _product_cells(product, currency: str) -> dict[str, str]:

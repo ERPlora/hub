@@ -1,4 +1,5 @@
 // Types of apps/service/schemas/catalog.py for the SDK; what they follow, in ./fields.ts.
+import type { CustomFieldValueIn, CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
 import type { Page } from '../../../../frontend/sdk-types';
 import type { NoInput, PageIn, ServiceRefIn } from './fields';
 
@@ -6,6 +7,8 @@ export type PricingType = 'fixed' | 'hourly' | 'from' | 'variable' | 'free';
 export type ServiceStatus = 'active' | 'unconfigured' | 'archived';
 
 export interface ServiceListIn extends PageIn {
+  /** `<field id>:<value>` of the business's own fields that are a choice or a yes or no. */
+  field_filters?: string[];
   search?: string;
   name?: string;
   category_id?: string;
@@ -53,10 +56,12 @@ export interface ServiceIn {
 /** `attempt_key`: the same on a retry, which answers with the service the first try made. */
 export interface ServiceCreateIn extends ServiceIn {
   attempt_key?: string;
+  field_values?: CustomFieldValueIn[];
 }
 
 /** Only the fields sent change; `category_id: null` leaves it without a category. */
 export interface ServicePatchIn extends ServiceRefIn {
+  field_values?: CustomFieldValueIn[];
   name?: string;
   tax_category_key?: string;
   pricing_type?: PricingType;
@@ -69,6 +74,10 @@ export interface ServicePatchIn extends ServiceRefIn {
 }
 
 export interface ServiceOut {
+  /** Only in the list: its value in each of the business's own fields that has one, by the field's id. */
+  field_values?: Record<string, string>;
+  /** Only in one service read or saved: the business's own fields with its values. */
+  custom_fields?: CustomFieldValueOut[];
   id: string;
   name: string;
   description: string;

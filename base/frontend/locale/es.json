@@ -441,7 +441,7 @@
         "confirmTitle": "Esto no se puede deshacer",
         "confirmMessage": "Se borrará definitivamente {n} fila: | Se borrarán definitivamente {n} filas:",
         "confirmLabel": "Borrar definitivamente",
-        "typeName": "Escribe «{name}» para confirmar",
+        "typeName": "Nombre del negocio",
         "done": "Negocio restablecido:",
         "busy": "Se está restableciendo el negocio: espera a que termine.",
         "keptCopy": "Se guarda una copia completa de los datos de antes en «Copias».",
@@ -1717,19 +1717,11 @@
             }
           },
           "verifactu": {
-            "certificate": {
-              "remove": "Quitar el certificado"
-            },
             "diagnostic": {
               "run": "Probar la conexión"
             },
             "test_invoice": {
               "create": "Crear factura de prueba"
-            }
-          },
-          "whatsapp_inbox": {
-            "channel": {
-              "disconnect": "Desconectar el número"
             }
           },
           "website": {

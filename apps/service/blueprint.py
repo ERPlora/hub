@@ -8,6 +8,7 @@ from live.context import OperationContext
 
 from base.blueprint.calls import Dataset, Loaded, count_of, create_each, given, identity, ids_of, listed, pages
 from base.blueprint.calls import remover, text_of
+from base.blueprint.custom_fields import Finder
 from base.blueprint.datasets import SERVICE_CATEGORY, known_services, service_categories, to_service
 
 TERMS = (
@@ -43,6 +44,14 @@ def _package_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> No
     existing = [identity(row.name) for row in pages(ctx, "service.package.list")]
     create_each(ctx, rows, loaded, name="service.package.create", key=lambda row: identity(text_of(row, "name")),
                 existing=existing, build=build, label=lambda row: text_of(row, "name"))
+
+
+def finder_of_values(ctx: OperationContext) -> Finder:
+    """The service a row of the custom fields' values is of (``CustomFieldEntity.finder``): its name in its category."""
+    known: dict[tuple, list[str]] = {}
+    for service_id, told in known_services(ctx):
+        known.setdefault(told, []).append(str(service_id))
+    return lambda row: known.get(identity(text_of(row, "name"), text_of(row, "category")), [])
 
 
 DATASETS = [

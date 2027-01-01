@@ -9,7 +9,6 @@ from live.ninja import ensure_api_parity
 
 from apps.appointment.api import router
 from apps.flow.tests.test_api import get, post
-from base.tests.routes import spa_routes
 from config.api import api
 
 from .conftest import HOST, HUB_DB, MONDAY, A, at, make_appointment, wall
@@ -121,10 +120,6 @@ def test_the_openapi_describes_the_appointment_routes(client):
         if op["operationId"].startswith("appointment.")
     }
     assert served == ROUTES
-
-
-def test_the_spas_route_map_names_every_appointment_route():
-    assert spa_routes("appointment.") == ROUTES
 
 
 # Authentication and permissions

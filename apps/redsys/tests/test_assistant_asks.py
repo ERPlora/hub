@@ -1,5 +1,5 @@
-"""What a person says of Redsys's settings in words of their own, neither an ask nor a probe of layer 2: it brings its
-tool among the first ten, and never the tool that would keep the key.
+"""What a person says of Redsys's settings in words of their own, neither an ask nor a probe of layer 2: it brings the
+read of them among the first ten, and never a tool that changes them or keeps the key: a person does that in Settings.
 
 Every ask of every tool of redsys bringing its tool among the first ten is ``base/tests/test_assistant_asks.py``'s.
 """
@@ -23,12 +23,8 @@ __all__ = ["in_business_a"]
 OWN_WORDS = [
     ("es", "redsys.settings.get", "¿tengo bien puestos los datos de Redsys para cobrar?"),
     ("es", "redsys.settings.get", "¿qué terminal tenemos puesto en el TPV virtual?"),
-    ("es", "redsys.settings.update", "quita el pago con tarjeta desde la mesa"),
-    ("es", "redsys.settings.update", "que los clientes paguen la cuenta con tarjeta desde el móvil"),
-    ("es", "redsys.settings.update", "cambia el código de comercio del TPV virtual"),
     ("en", "redsys.settings.get", "are the Redsys details complete?"),
     ("en", "redsys.settings.get", "which merchant code has the virtual POS got?"),
-    ("en", "redsys.settings.update", "turn off paying the check from the table"),
 ]
 
 
@@ -52,9 +48,9 @@ def owners_tools(in_business_a, make_user):
 
 @HUB_DB
 @pytest.mark.parametrize(("language", "name", "phrase"), OWN_WORDS)
-def test_the_settings_in_a_persons_words_bring_their_tool_and_never_the_key(owners_tools, language, name, phrase):
+def test_the_settings_in_a_persons_words_bring_their_read_and_never_a_change(owners_tools, language, name, phrase):
     tools = owners_tools(language)
     assert_own_words(tools, name, phrase, language)
     first = offered_to(tools, phrase, language)
     assert name in first[:TOP], first[:TOP]
-    assert "redsys.settings.set_key" not in tools
+    assert {"redsys.settings.update", "redsys.settings.set_key"}.isdisjoint(tools)

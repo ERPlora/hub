@@ -87,6 +87,7 @@ describe('TaskSheet', () => {
   it('paints the head and the data of the task as the old detail', async () => {
     const s = await setup();
     expect(s.text('task-sheet-title')).toBe('TSK-20261015-0001 — Clean the store room');
+    expect(s.el('task-sheet-title').querySelector('.ep-text-whole')?.textContent).toBe('TSK-20261015-0001');
     expect(s.wrapper.findAllComponents(StatusPill).slice(0, 2).map((p) => p.props('label'))).toEqual(['In Progress', 'Urgent']);
     expect(s.text('task-sheet-description')).toBe('Shelves too');
     expect(s.text('task-sheet-due')).toBe('Due: Jan 1, 2020');
@@ -159,6 +160,7 @@ describe('TaskSheet', () => {
   it('opens a subtask with Back to its parent', async () => {
     const s = await setup();
     expect(s.text('task-sheet-subtask-t2')).toContain('TSK-20261015-0002 — Buy bleach');
+    expect(s.el('task-sheet-subtask-t2').querySelector('.ep-text-whole')?.textContent).toBe('TSK-20261015-0002');
     await click(s.el('task-sheet-subtask-open-t2'));
     await s.reopen();
     expect(s.params(DETAIL)).toEqual([{ id: 't2' }]);

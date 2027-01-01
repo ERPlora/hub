@@ -28,6 +28,8 @@
   padding: 0.15rem 0.6rem;
   font-size: 12px;
   line-height: 1.4;
-  overflow-wrap: anywhere;
   cursor: default;
+}
+.task-marks__tags ion-chip > span {
+  min-width: 0;
 }

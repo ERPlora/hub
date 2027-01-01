@@ -37,11 +37,6 @@ def live_members() -> QuerySet[Member]:
     return Member.objects.exclude(status=TERMINATED).annotate(role_name=F("role__name"))
 
 
-def load_member(member_id: UUID) -> Member | None:
-    """A live record (a ``MemberDetailOut``), or ``None``; services returns it after a write."""
-    return live_members().filter(pk=member_id).first()
-
-
 def resolve_member(
     member_id: UUID | None, name: str | None, *, lock: bool = False
 ) -> Member:
