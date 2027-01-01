@@ -21,6 +21,7 @@ class NonceSwagger(Swagger):
     """Swagger UI from ninja's own static files, its scripts carrying the response's CSP nonce."""
 
     template = "base/swagger.html"
+    default_settings = {**Swagger.default_settings, "displayOperationId": True}
 
 
 def build_api(*, urls_namespace: str = "api", docs: bool | None = None) -> OwnerNamedNinjaAPI:
