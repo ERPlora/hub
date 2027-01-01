@@ -79,11 +79,6 @@ def test_what_the_assistant_reads_never_carries_the_key(owner):
     assert SECRET not in outcome.content and Settings.objects.get().key_token not in outcome.content
 
 
-def test_the_model_is_told_where_the_key_is_typed():
-    told = shared.description(get("redsys.settings.get"))
-    assert "key" in told and "Settings" in told
-
-
 def test_the_card_of_a_change_names_each_datum_as_the_screen_does():
     card = cards.card(
         get("redsys.settings.update"),

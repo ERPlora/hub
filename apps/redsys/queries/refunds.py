@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.redsys.apps import CHANGE_PAYMENT, VIEW_PAYMENT
 from apps.redsys.models import Refund
@@ -39,7 +39,7 @@ def unsettled(refunds: QuerySet[Refund] | None = None) -> QuerySet[Refund]:
     input=NoIn,
     output=CountOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def count_pending(ctx: OperationContext, data: NoIn) -> dict:
     """Counts the refunds of online payments left to a person: those Redsys refused or did not answer, and those on
@@ -61,7 +61,7 @@ def not_found() -> NotFound:
     output=RefundOut,
     expose_api=True,
     # What names a refund on the assistant's card: its payment may have more than one.
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def get_refund(ctx: OperationContext, data: SettleIn) -> dict:
     """Reads one refund of an online payment by its id: its amount, why and how it is, what Redsys answered, and its

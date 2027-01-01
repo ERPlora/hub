@@ -134,7 +134,6 @@ LIVE_ASSISTANT_ASKS_REQUIRED = (
     "modifier",
     "online_booking",
     "online_order",
-    "redsys",
     "reports",
     "reservation",
     "sale",

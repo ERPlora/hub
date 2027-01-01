@@ -9,7 +9,7 @@ from django.db.models import Q, Sum
 from django.db.models.functions import Coalesce, Lower
 from live.context import OperationContext
 from live.errors import NotFound, PermissionDenied
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 
 from apps.redsys.apps import VIEW_PAYMENT
 from apps.redsys.models import Payment, Refund
@@ -70,22 +70,6 @@ PAYMENT_ORDER = {
     input=PaymentListIn,
     output=PaymentPage,
     expose_api=True,
-    ai=AI(
-        description="Lists the online payments, those customers made or started from their table's QR, newest "
-        "first: when, the check («Mesa 4»), the amount and what was given back, the order number in Redsys's portal, the "
-        "status (unconfirmed, paid, not paid, refund pending, refunded, partly refunded or test payment) and whether "
-        "its receipt is left to print. Search by check or order number, filter by status; a page at a time.",
-        asks={
-            "en": (
-                "which card payments from the tables are unconfirmed?",
-                "find the online payment of order 261200000012",
-            ),
-            "es": (
-                "¿qué pagos de las mesas están sin confirmar?",
-                "busca el pago online del pedido 261200000012",
-            ),
-        },
-    ),
 )
 def list_payments(ctx: OperationContext, params: PaymentListIn) -> dict:
     """Lists the online payments customers made or started from their table's QR, newest first, searched by check or
@@ -124,7 +108,7 @@ def _sale(ctx: OperationContext, sale_id: UUID) -> dict:
     output=PaymentOut,
     expose_api=True,
     # What names a payment on the assistant's card; the list is what answers a person.
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def get_payment(ctx: OperationContext, data: PaymentRefIn) -> dict:
     """Reads one online payment by its id, in full: its lines, the check's discount, the bank's authorisation code, the
@@ -154,7 +138,7 @@ def get_payment(ctx: OperationContext, data: PaymentRefIn) -> dict:
     output=ToPrintOut,
     expose_api=True,
     # The bell's counter.
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def count_to_print(ctx: OperationContext, data: NoIn) -> dict:
     """Counts the online payments whose receipt is left to print, the number the notice centre shows; the payments
