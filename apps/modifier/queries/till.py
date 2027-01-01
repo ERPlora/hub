@@ -70,6 +70,8 @@ def _target_option(option: ModifierOption) -> dict:
     },
 )
 def for_target(ctx: OperationContext, data: TargetIn) -> dict:
+    """The modifier groups and options the till asks for a product, by its id, SKU or name: its own and those of its
+    categories. The choice is then checked with modifier.selection.resolve."""
     product = find_product(data.product_id, data.product)
     groups = [
         {
@@ -111,6 +113,8 @@ def for_target(ctx: OperationContext, data: TargetIn) -> dict:
     },
 )
 def resolve_selection(ctx: OperationContext, data: ResolveIn) -> dict:
+    """Checks and values the options chosen for a product: each is offered with it and every group's minimum, maximum
+    and repeats hold. It answers each option's price in cents and the kitchen text."""
     product = find_product(data.product_id, data.product)
     offered = selection.offered(groups_for_product(product), data.option_ids)
     picks = [selection.pick(*offered[option_id], product) for option_id in data.option_ids]

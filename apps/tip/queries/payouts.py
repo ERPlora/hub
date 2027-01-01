@@ -106,5 +106,7 @@ def pending_of(member_id: UUID) -> int:
     },
 )
 def get_pending(ctx: OperationContext, params: PendingIn) -> dict:
+    """What the business still owes each team member in tips, or one member, in cents: what is owed from approved days,
+    what was paid and what is left. Read it before tip.payout.add."""
     rows = pending_rows(params.member_id)
     return {"rows": rows, "pending": sum(max(row["pending"], 0) for row in rows)}

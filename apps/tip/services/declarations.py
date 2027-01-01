@@ -68,6 +68,8 @@ def _row(declaration: Declaration, member) -> dict:
     },
 )
 def add_declaration(ctx: OperationContext, data: DeclarationIn) -> dict:
+    """Declares, in cents, the cash tips the caller received in hand during today's working day, outside the POS. One
+    per working day: declaring again replaces it; it never enters the drawer and counts in the day's split."""
     member = call(ctx, CURRENT_MEMBER, {}).member
     if member is None:
         raise Conflict(str(MEMBER_NOT_LINKED), code="tip.member_not_linked")

@@ -39,6 +39,8 @@ from apps.modifier.services.writes import GROUP_NAME_TAKEN, _actor, _save
     },
 )
 def create_group(ctx: OperationContext, data: GroupIn) -> dict:
+    """Creates a modifier group (sauces, doneness, extras…) with how many options must be chosen and whether one may
+    repeat. It starts empty: modifier.option.create adds its options and modifier.link.attach applies it."""
     _check_group_name(data.name)
     group = ModifierGroup(**data.model_dump(), created_by=_actor(ctx), updated_by=_actor(ctx))
     _save(group)
@@ -70,6 +72,8 @@ def create_group(ctx: OperationContext, data: GroupIn) -> dict:
     },
 )
 def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
+    """Changes a modifier group, by its id or its name, only in what is sent: its name, kitchen name, minimum and
+    maximum choices, repeats and order."""
     group = find_group(data.id, data.group, lock=True)
     sent = data.model_dump(
         exclude_unset=True, exclude_none=True, exclude={"id", "group"}
@@ -128,6 +132,8 @@ def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
     },
 )
 def delete_group(ctx: OperationContext, data: GroupRefIn) -> dict:
+    """Deletes a modifier group, by its id or its name, with all its options. Its products and categories stay in the
+    catalog, and lines already ordered keep their copy."""
     group = find_group(data.id, data.group, lock=True)
     payload, group_id = _group_payload(group), group.id
     group.delete()

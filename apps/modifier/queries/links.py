@@ -52,6 +52,8 @@ LIVE_LINK = Q(product__isnull=False, product__is_deleted=False) | Q(
     },
 )
 def list_links(ctx: OperationContext, params: LinkListIn) -> dict:
+    """Lists what modifier groups apply to, a page at a time: the products and categories of a group, or the groups of a
+    product or of a category."""
     links = ModifierLink.objects.filter(LIVE_LINK).select_related(
         "group", "product", "category"
     )
@@ -90,6 +92,8 @@ def list_links(ctx: OperationContext, params: LinkListIn) -> dict:
     },
 )
 def get_link(ctx: OperationContext, data: LinkRefIn) -> dict:
+    """Reads one link between a modifier group and a product or category, by the link's id or by the group and what it
+    applies to. A link to something deleted is not found."""
     links = ModifierLink.objects.filter(LIVE_LINK).select_related("group", "product", "category")
     if data.id is not None:
         link = links.filter(pk=data.id).first()

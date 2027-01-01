@@ -48,6 +48,8 @@ TAX_CATEGORY_UNKNOWN = _("This tax category does not exist in Taxes.")
     },
 )
 def create_option(ctx: OperationContext, data: OptionIn) -> dict:
+    """Adds an option to a modifier group, by its id or name, with its supplement in cents (negative is a discount, 0 is
+    free). It may take its own tax category, come chosen by default and add allergens."""
     group = find_group(data.group_id, data.group, lock=True)
     if group.options.count() >= MAX_OPTIONS:
         message = GROUP_FULL % {"max": MAX_OPTIONS}
@@ -97,6 +99,8 @@ def create_option(ctx: OperationContext, data: OptionIn) -> dict:
     },
 )
 def update_option(ctx: OperationContext, data: OptionPatchIn) -> dict:
+    """Changes an option, by its id or its name, only in what is sent: name, supplement in cents, own tax category,
+    default choice, order or allergens. An empty tax category gives it back the dish's."""
     found = find_option(data.id, data.option, data.group_id, data.group)
     group = find_group(found.group_id, None, lock=True)
     option = find_option(found.id, None, lock=True)
@@ -154,6 +158,8 @@ def update_option(ctx: OperationContext, data: OptionPatchIn) -> dict:
     },
 )
 def delete_option(ctx: OperationContext, data: OptionRefIn) -> dict:
+    """Deletes an option of a modifier group, by its id or its name, and its group when two groups share that name.
+    Lines already ordered keep their copy."""
     option = find_option(data.id, data.option, data.group_id, data.group, lock=True)
     payload, option_id = _option_payload(option), option.id
     option.delete()

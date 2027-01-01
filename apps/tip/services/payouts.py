@@ -56,6 +56,8 @@ def _row(payout: Payout, member: Member, left: int) -> dict:
     },
 )
 def add_payout(ctx: OperationContext, data: PayoutIn) -> dict:
+    """Pays a team member their pending tips, in cents: everything pending unless an amount is given, never more. In
+    cash it leaves the open drawer; another way (a transfer, the payroll) leaves the drawer alone."""
     member = Member.objects.select_for_update().filter(pk=data.member_id).first()
     if member is None:
         raise Conflict(str(MEMBER_NOT_FOUND), code="tip.member_not_found")
