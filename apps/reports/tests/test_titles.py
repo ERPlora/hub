@@ -62,6 +62,12 @@ from apps.reports.titles import without_period
         ("10 de diciembre: ventas", "Ventas"),
         ("Ventas de Julio", "Ventas"),
         ("Ventas de Julio de 2026", "Ventas"),
+        # A day also comes after «día» or after a colon, a comma or a dash.
+        ("Ventas del día 10 de diciembre", "Ventas"),
+        ("Ventas: 10 de diciembre", "Ventas"),
+        ("Ventas - 10 de diciembre", "Ventas"),
+        ("Ventas, 10 de diciembre de 2026", "Ventas"),
+        ("Top 10: 5 de diciembre", "Top 10"),
         # Some days of a month are one period, not a day and a number left behind.
         ("Ventas del 1 al 15 de diciembre", "Ventas"),
         ("Ventas del 1 al 15 de diciembre de 2026", "Ventas"),
