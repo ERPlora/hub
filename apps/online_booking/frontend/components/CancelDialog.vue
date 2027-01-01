@@ -11,7 +11,7 @@ import { dayOf, formatDay, formatTime, timeOf } from '../../../appointment/front
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useLocale, useT } from '../composables/useT';
-import type { BookedOut, BookingOut, BookingRow, PublicBookingOut } from '../operations';
+import type { BookedOut, BookingOut, BookingRow, PublicBookingOut } from '../../../../frontend/generated/operation-types/online_booking';
 
 const props = withDefaults(defineProps<{
   booking: BookingRow | PublicBookingOut | BookedOut | null;

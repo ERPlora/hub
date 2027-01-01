@@ -31,8 +31,7 @@ import type {
   ProfessionalOut,
   PublicBookingOut,
   PublicServiceOut,
-  ServiceTerms,
-} from '../operations';
+} from '../../../../frontend/generated/operation-types/online_booking';
 
 /** The services the preview lists (the server's cap on a page). */
 const SERVICE_WINDOW = 100;
@@ -98,11 +97,12 @@ watch(professionals, (now) => {
   if (staff.value && !now.some((person) => person.id === staff.value)) staff.value = '';
 });
 
+type Terms = Pick<PublicServiceOut, 'price' | 'pricing_type' | 'duration_minutes'>;
 /** What it costs and lasts with the professional chosen, who may keep a price and a length of their own. */
-const termsWith = (service: PublicServiceOut): ServiceTerms => service.professionals.find((person) => person.id === staff.value) ?? service;
+const termsWith = (service: PublicServiceOut): Terms => service.professionals.find((person) => person.id === staff.value) ?? service;
 const termsOf = (service: PublicServiceOut): string => terms(termsWith(service));
 /** What the page shows of each service chosen, in order, as the booking goes with it. */
-const shownTerms = (): ServiceTerms[] =>
+const shownTerms = (): Terms[] =>
   chosen.value
     .flatMap((id) => services.value.filter((service) => service.id === id))
     .map((service) => {
@@ -161,6 +161,7 @@ async function book(): Promise<void> {
   bookError.value = null;
   try {
     if (door) await minimumWait();
+    const shown = { shown_terms: shownTerms() };
     booked.value = await api.call('online_booking.public.book', {
       service_ids: chosen.value,
       ...(staff.value ? { staff_id: staff.value } : {}),
@@ -171,7 +172,7 @@ async function book(): Promise<void> {
       notes: notes.value.trim(),
       ...(door ? { website: website.value } : {}),
       attempt_key: attempt.key(),
-      shown_terms: shownTerms(),
+      ...shown,
     });
     attempt.done();
   } catch (failure) {

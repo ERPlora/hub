@@ -2,7 +2,7 @@ import { ApiError, type ApiClient } from '@erplora/ui/sdk';
 import { computed, ref, watch } from 'vue';
 
 import { dayOf, timeOf } from '../../../appointment/frontend/lib/clock';
-import type { PublicSlotOut, PublicSlotsIn } from '../operations';
+import type { PublicSlotOut, PublicSlotsIn } from '../../../../frontend/generated/operation-types/online_booking';
 
 /** A free time as `start` holds it and as the booking sends it: `YYYY-MM-DDTHH:MM` on the business's clock. */
 export const wallOf = (moment: string): string => `${dayOf(moment)}T${timeOf(moment)}`;
