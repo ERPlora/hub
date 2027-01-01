@@ -5925,7 +5925,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara su `ai=`, sin nada escrito por app) y con los nombres que leen esas
   lecturas, como la persona (`assistant-card-words.ts`): las pide todas a `base.operation.name`, que corre en el
   servidor la lectura que marca el dato de esa escritura (tenga ruta o no) con el permiso con el que la tarjeta del
-  servidor la lee (`base/assistant/card_reads.py`) y devuelve solo el nombre; un dato marcado `unless` no sale si viene
+  servidor la lee (`base/cards/card_reads.py`) y devuelve solo el nombre; un dato marcado `unless` no sale si viene
   el que nombra lo mismo por su identificador.
   Un fichero adjunto va en los datos como
   `{"$attachment": "<nombre>"}` (`assistant-attachments.ts`): el navegador pone ahí su contenido, de los ficheros que la
