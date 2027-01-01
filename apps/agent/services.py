@@ -29,15 +29,6 @@ NO_WORK = _("The agent has no work in this app.")
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     input=AssignmentRefIn,
     output=AssignmentOut,
-    ai={
-        "description": "Assign the business's agent again to WhatsApp or Automations, so it works there on its own. Read "
-        "agent.assignment.list first for its id; it must be turned on.",
-        "risk": "normal",
-        "asks": {
-            "en": ("put the agent to work on WhatsApp", "assign the agent to Automations"),
-            "es": ("asigna el agente a WhatsApp", "asigna el agente a Automatizaciones"),
-        },
-    },
 )
 def assign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
     """Assigns the business's agent to an app it has work in, WhatsApp or Automations, so it works there on its own.
@@ -58,15 +49,6 @@ def assign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     input=AssignmentRefIn,
     output=AssignmentOut,
-    ai={
-        "description": "Stop the business's agent working in WhatsApp or Automations: from then on it does nothing "
-        "there. What it already did stays. Read agent.assignment.list first for its id.",
-        "risk": "normal",
-        "asks": {
-            "en": ("take the agent off WhatsApp", "I don't want the agent in Automations any more"),
-            "es": ("saca al agente de WhatsApp", "ya no quiero al agente en Automatizaciones"),
-        },
-    },
 )
 def unassign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
     """Takes the business's agent off an app it has work in, WhatsApp or Automations: from then on it does nothing
@@ -85,15 +67,6 @@ def unassign(ctx: OperationContext, data: AssignmentRefIn) -> dict:
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     input=SettingsUpdateIn,
     output=SettingsOut,
-    ai={
-        "description": "Choose how much the business's agent thinks each reply, everywhere it works: normal or deep. A deep "
-        "reply counts as two of the month's: say so before turning it on.",
-        "risk": "normal",
-        "asks": {
-            "en": ("make the agent think more", "put the agent back to normal"),
-            "es": ("que el agente piense más", "vuelve a poner el agente en normal"),
-        },
-    },
 )
 def update_settings(ctx: OperationContext, data: SettingsUpdateIn) -> dict:
     """Chooses how much the business's agent thinks each reply, everywhere it works: normal or deep. A deep reply
