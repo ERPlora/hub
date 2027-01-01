@@ -36,6 +36,8 @@ def current_settings() -> Settings:
     },
 )
 def get_config(ctx: OperationContext, data: ConfigGetIn) -> dict:
+    """The inventory settings: whether a sale may leave the stock below zero, the default low-stock threshold of new
+    products and whether stock is tracked."""
     return config_row(current_settings())
 
 

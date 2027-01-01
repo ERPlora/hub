@@ -50,7 +50,13 @@ INSUFFICIENT_STOCK = _("There is not enough stock to complete the operation.")
     },
 )
 def receive_stock(ctx: OperationContext, data: ReceiveIn) -> dict:
-    """All lines or none: a line without a product, with a service or off its unit's step refuses the whole."""
+    """Records goods received: raises the stock of one or more products, named by id, SKU or name, with the unit cost
+    and the delivery note's number.
+
+    All lines or none: a line without a product, with a service or with a quantity off its unit's step refuses the
+    whole. A unit cost sent becomes the product's cost. Repeating the call with the same attempt_key receives nothing
+    again.
+    """
     named = line_products(data.items)
     products = _locked({product_id for _, _, product_id, _ in named})
     if not moved_before(data):
@@ -111,6 +117,11 @@ def _receive(ctx: OperationContext, data: ReceiveIn, named: list, products: dict
     },
 )
 def count_stock(ctx: OperationContext, data: CountIn) -> dict:
+    """Applies a stock count: the product's balance becomes the quantity counted, not a difference, and the ledger
+    records the difference with the reason.
+
+    Not for breakage, waste or own consumption: that is a write-off. A service has no stock and is refused.
+    """
     product = find_product(data.product_id, data.product, lock=True)
     field = "product_id" if data.product_id is not None else "product"
     if product.product_type == Product.Type.SERVICE:
@@ -152,6 +163,12 @@ def count_stock(ctx: OperationContext, data: CountIn) -> dict:
     },
 )
 def write_off_stock(ctx: OperationContext, data: WriteOffIn) -> dict:
+    """Writes off stock without a sale (waste, breakage, own consumption) with its reason, lowering the product's
+    balance with a write-off movement.
+
+    A service or a product without stock control is refused, and so is more than is left unless the settings allow
+    selling without stock. Repeating the call with the same attempt_key writes off nothing again.
+    """
     product = find_product(data.product_id, data.product, lock=True)
     # Before looking at the balance: the units this attempt already took out may have been the last ones.
     if not moved_before(data):

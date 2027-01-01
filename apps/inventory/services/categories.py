@@ -52,6 +52,11 @@ from base.attempts import attempt_of, saved_once
     },
 )
 def create_category(ctx: OperationContext, data: CategoryCreateIn) -> dict:
+    """Creates a product category for the till's strip; its slug is made from the name when not given, and without a
+    position it goes after the last one.
+
+    Repeating the call with the same attempt_key answers the category it already created.
+    """
     category = category_before(data)
     if category is None:
         new = _new_category(ctx, data, **attempt_of(data))
@@ -131,6 +136,12 @@ def _record_created(ctx: OperationContext, category: Category) -> None:
     },
 )
 def update_category(ctx: OperationContext, data: CategoryPatchIn) -> dict:
+    """Changes a category, named by its id, name or slug: only the fields sent change (name, slug, description, icon,
+    colour, position or tax category).
+
+    An empty slug is made again from the name, and an empty tax_category_key removes it. A category cannot be
+    deactivated.
+    """
     category = find_category(data.id, data.category, lock=True)
     sent = data.model_dump(exclude_unset=True, exclude_none=True, exclude={"id", "category"})
     # An empty slug is made again from the name (the new one when it changes), as on create.
@@ -174,7 +185,8 @@ def update_category(ctx: OperationContext, data: CategoryPatchIn) -> dict:
     },
 )
 def delete_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
-    """Logical, and every product linked to it (active or not) is unlinked in the same step."""
+    """Deletes a category, named by its id, name or slug: its products stay in the catalog, only unlinked from it, in
+    the same step."""
     category = find_category(data.id, data.category, lock=True)
     product_ids = sorted(ProductCategory.objects.filter(category=category).values_list("product_id", flat=True))
     ProductCategory.objects.filter(category=category).delete()
@@ -228,8 +240,11 @@ def category_names(ctx: OperationContext, items: list[CategoryRefIn]) -> list[st
     },
 )
 def reorder_categories(ctx: OperationContext, data: CategoryReorderIn) -> dict:
-    """INVENTORY-F37: every category to the place it holds in the new order, all in one step or none. A list that no
-    longer matches the business's categories (one created or deleted meanwhile) or repeats one is refused whole."""
+    """Puts every category of the business in a new order, the one the till's strip shows, all in one step or none.
+
+    The list names each category once, by its id or name. A list that no longer matches the business's categories (one
+    created or deleted meanwhile) or repeats one is refused whole.
+    """
     by_id = {row.id: row for row in Category.objects.filter(is_deleted=False).select_for_update()}
     wanted = [
         item.id if item.id is not None else find_category(None, item.category).id
