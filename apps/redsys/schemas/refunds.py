@@ -8,8 +8,8 @@ from ninja import Field, Schema
 from pydantic import ConfigDict, StringConstraints
 
 from apps.redsys.models import CODE_LENGTH
-from apps.redsys.schemas.listing import PaymentRefundOut, RefundStatus
-from apps.redsys.schemas.payments import In, PaymentStatus
+from apps.redsys.schemas.listing import D_REFUND_STATUS, EXAMPLE_REFUND_ID, PaymentRefundOut, RefundStatus
+from apps.redsys.schemas.payments import D_PAYMENT_STATUS, EXAMPLE_PAYMENT_ID, In, PaymentStatus
 from base.schemas.assistant import names
 
 A_REFUND = names("redsys.refund.get", name=("title", "order_number"))
@@ -42,7 +42,9 @@ class RefundRefIn(In):
 
 class SettleIn(In):
     id: UUID = Field(
-        description="The refund, as redsys.payment.get lists it in the payment's refunds.", json_schema_extra=A_REFUND
+        description="The refund, as redsys.payment.get lists it in the payment's refunds.",
+        json_schema_extra=A_REFUND,
+        examples=[EXAMPLE_REFUND_ID],
     )
 
 
@@ -71,13 +73,13 @@ class RecordIn(In):
 
 class RecordOut(Schema):
     id: UUID = Field(description="The refund.")
-    status: RefundStatus = Field(description="How it is now.")
+    status: RefundStatus = Field(description="How it is now. " + D_REFUND_STATUS)
 
 
 class SettledOut(Schema):
-    id: UUID = Field(description="The online payment.")
-    status: PaymentStatus = Field(description="How it is now.")
+    id: UUID = Field(description="The refund's online payment.", examples=[EXAMPLE_PAYMENT_ID])
+    status: PaymentStatus = Field(description="How the payment is now. " + D_PAYMENT_STATUS, examples=["refunded"])
 
 
 class CountOut(Schema):
-    count: int = Field(description="How many refunds of online payments are left to settle.")
+    count: int = Field(description="How many refunds of online payments are left to settle.", examples=[1])

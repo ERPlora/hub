@@ -45,6 +45,12 @@ def with_sale(payment: Payment) -> Payment:
     ai=INTERNAL,
 )
 def receipt(ctx: OperationContext, data: PaymentRefIn) -> dict:
+    """Reads the document of an online payment's sale for the device to print it itself, with the QR of its VeriFactu
+    record.
+
+    It brings the sale, the letterhead and the footer of Sales' settings. It prints and marks nothing:
+    redsys.payment.print_receipt prints it on the receipt printer, or notes that the device printed it. A payment
+    without a sale is refused."""
     payment = with_sale(found(data.id))
     reader, ref = paper_reader(ctx), {"sale_id": str(payment.sale_id)}
     sale = call(reader, "sale.sale.get", ref)

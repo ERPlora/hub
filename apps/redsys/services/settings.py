@@ -54,6 +54,12 @@ def _save(ctx: OperationContext, settings: Settings, fields: list[str]) -> None:
     ),
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
+    """Changes the Redsys settings: the merchant code, the terminal, the test or live environment and whether customers
+    pay their table's check by card.
+
+    Only the fields sent change. The live environment is refused outside the production Hub, and paying from the
+    table without the merchant code, the terminal and the key. The secret key is saved apart, with
+    redsys.settings.set_key."""
     settings = locked_single_row(Settings)
     changes = {
         field: value for field, value in data.model_dump(exclude_none=True).items() if getattr(settings, field) != value
@@ -88,6 +94,11 @@ def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
     },
 )
 def set_key(ctx: OperationContext, data: KeyIn) -> dict:
+    """Saves, sealed, the secret key the business signs its Redsys payments with, replacing the one saved before; it is
+    never shown again.
+
+    It answers with the settings, which say only whether a key is saved. The rest of the settings change with
+    redsys.settings.update."""
     token = signing_key.sealed(data.key.get_secret_value())
     settings = locked_single_row(Settings)
     settings.key_token = token

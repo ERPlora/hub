@@ -67,4 +67,9 @@ def settings_row(settings: Settings) -> dict:
     ),
 )
 def get_settings(ctx: OperationContext, data: NoIn) -> dict:
+    """Reads the Redsys settings, the bank's online terminal customers pay their table's check with: merchant code,
+    terminal and test or live environment.
+
+    It also says whether customers pay from their table's page, whether the details are complete to charge and
+    whether a secret key is saved, never the key itself. redsys.settings.update changes them."""
     return settings_row(current_settings())

@@ -49,6 +49,11 @@ def aeat_row(row: AeatRecord) -> dict:
     },
 )
 def list_aeat_records(ctx: OperationContext, data: AeatRecordListIn) -> dict:
+    """Lists the last photo of what the AEAT holds, taken by the last query to it, the newest generated first, searched
+    by invoice number, fingerprint or CSV.
+
+    Filtered by the state at the AEAT (Correcto, AceptadoConErrores, Anulado) and issue date, a page at a time;
+    verifactu.aeat.query takes a new photo."""
     queryset = AeatRecord.objects.all()
     text = (data.search or "").strip()
     if text:

@@ -32,6 +32,9 @@ from .route import wait
     },
 )
 def last_diagnostic(ctx: OperationContext, data: NoInput) -> DiagnosticLastOut:
+    """Reads the result of the last VeriFactu connection test, or none if it never ran.
+
+    verifactu.diagnostic.run runs a new one."""
     event = (
         Event.objects.filter(kind=Event.Kind.CONNECTION_TEST)
         .order_by("-created_at", "-id")

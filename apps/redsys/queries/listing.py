@@ -88,6 +88,12 @@ PAYMENT_ORDER = {
     ),
 )
 def list_payments(ctx: OperationContext, params: PaymentListIn) -> dict:
+    """Lists the online payments customers made or started from their table's QR, newest first, searched by check or
+    order number and filtered by status.
+
+    A page at a time. Each row has when, the check («Mesa 4»), the amount and what was given back, the order number
+    in Redsys's portal, the status and whether its receipt is left to print. One payment in full is
+    redsys.payment.get."""
     payments = Payment.objects.all()
     if params.search and params.search.strip():
         payments = payments.filter(contains_text(params.search.strip(), "title", "order_number"))
@@ -121,6 +127,11 @@ def _sale(ctx: OperationContext, sale_id: UUID) -> dict:
     ai=INTERNAL,
 )
 def get_payment(ctx: OperationContext, data: PaymentRefIn) -> dict:
+    """Reads one online payment by its id, in full: its lines, the check's discount, the bank's authorisation code, the
+    environment, its sale in Sales and its refunds.
+
+    Also who decided it by hand and when, and whether the caller may open its sale. The payments are listed by
+    redsys.payment.list."""
     payment = _with_refunded(Payment.objects.filter(pk=found(data.id).pk)).get()
     return _row(payment) | {
         "lines": payment.lines,
@@ -146,4 +157,6 @@ def get_payment(ctx: OperationContext, data: PaymentRefIn) -> dict:
     ai=INTERNAL,
 )
 def count_to_print(ctx: OperationContext, data: NoIn) -> dict:
+    """Counts the online payments whose receipt is left to print, the number the notice centre shows; the payments
+    themselves are in redsys.payment.list."""
     return {"count": Payment.objects.filter(receipt_pending=True).count()}

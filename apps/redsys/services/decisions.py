@@ -58,6 +58,12 @@ def _undecided(ctx: OperationContext, data: PaymentRefIn) -> Payment:
     },
 )
 def mark_paid(ctx: OperationContext, data: PaymentRefIn) -> dict:
+    """Settles an unconfirmed online payment as paid, once its order shows authorised in Redsys's portal: it charges the
+    table's check.
+
+    It charges it by «Online payment», as Redsys's confirmation does, with its fiscal document and its receipt; if
+    the check can no longer be charged, the money is left to give back. A payment already confirmed or decided is
+    refused; redsys.payment.mark_not_paid is the opposite."""
     payment = _undecided(ctx, data)
     authorised(ctx, payment, [])
     return {"id": payment.id, "status": payment.status}
@@ -90,6 +96,11 @@ def mark_paid(ctx: OperationContext, data: PaymentRefIn) -> dict:
     },
 )
 def mark_not_paid(ctx: OperationContext, data: PaymentRefIn) -> dict:
+    """Settles an unconfirmed online payment as not paid, when its order is not in Redsys's portal or shows declined
+    there: the table's check stays as it was.
+
+    No person can take it back; only a later confirmation from Redsys changes it. A payment already confirmed or
+    decided is refused; redsys.payment.mark_paid is the opposite."""
     payment = _undecided(ctx, data)
     payment.status = Payment.Status.NOT_PAID
     payment.save(update_fields=["status"])

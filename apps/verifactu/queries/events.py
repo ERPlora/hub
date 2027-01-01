@@ -53,6 +53,10 @@ def _words(text: str | None) -> list[str]:
     },
 )
 def list_events(ctx: OperationContext, data: EventListIn) -> dict:
+    """Lists VeriFactu's audit events, newest first, each message in the reader's language, searched by the words shown
+    in Spanish or English.
+
+    Filtered by type, severity and day, a page at a time; verifactu.stats.events_recent gives only the latest few."""
     queryset = Event.objects.select_related("record")
     words = _words(data.search)
     if words:

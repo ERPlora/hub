@@ -74,6 +74,12 @@ def _go_live_summary(ctx: OperationContext, arguments: dict, fields: list[dict])
     },
 )
 def go_live(ctx: OperationContext, data: NoInput) -> ConfigOut:
+    """Goes live: from then on every VeriFactu record goes to the real AEAT, and once a production record is sealed
+    there is no going back to testing.
+
+    It needs the server opened for it by ERPlora, a business that is not a demo, Invoicing's issuer, a route ready
+    for production (the own valid certificate, or ERPlora's approved signed authorisation) and an active ERPlora
+    account. verifactu.config.back_to_testing goes back while nothing is sealed in production."""
     config = _config()
     refuse_going_live(ctx, config)
     if config.environment == Environment.PRODUCTION:
@@ -108,6 +114,11 @@ def go_live(ctx: OperationContext, data: NoInput) -> ConfigOut:
     },
 )
 def back_to_testing(ctx: OperationContext, data: NoInput) -> ConfigOut:
+    """Goes back to the AEAT's test environment, only while no VeriFactu record was sealed in production; already in
+    testing, it changes nothing.
+
+    It answers with the configuration, as verifactu.config.get does. ERPlora's own business is refused: it follows
+    its server's environment."""
     refuse_on_the_platform_hub(ctx)
     config = _config()
     if config.environment == Environment.TESTING:
