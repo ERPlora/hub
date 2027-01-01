@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // STAFF-F01, F02, F03, F21 — the record of a staff member, the old side panel as a dialog: «New» (no
 // `member`) or «Edit · {name}». Fields in the old order; Status only when editing; the pay (Hourly
-// rate, Commission, HR notes) only for whoever may see it. Role and Hub user are Combo fields that search
+// rate, Commission, HR notes) only for whoever may see it (MemberPayFields), and the business's own fields at the end. Role and Hub user are Combo fields that search
 // the server (a business may have more than the 100 rows it gives at once): the active roles and the
 // accounts with access to this business (`staff.account.list`, not a live query), with «No role» and
 // «No Hub access» first, as in the old select: the way to empty them. Editing reads the
@@ -13,33 +13,52 @@
 // symbol, and Save waits in grey (the rate is read in its money; hub#921); if that read fails, the dialog says so with «Retry»
 // (hub#938). If it answers with the dialog open, the rate
 // as loaded is rewritten in its decimals and what was typed is read in it when saving.
-import { Combo, type ComboOption, DateField, DecimalInput, FormModal, InlineFeedback, missingOf } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, FormModal, InlineFeedback, missingOf } from '@erplora/ui/components';
 import { ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonInput, IonSelect, IonSelectOption, IonText, IonTextarea, IonToggle } from '@ionic/vue';
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
+import { useCustomFieldsForm } from '../../../../base/frontend/lib/custom-fields-form';
 import { keepTouched, useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
+import CustomFieldsForm from '../../../../base/frontend/components/CustomFieldsForm.vue';
+import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
 import { useLocale, useT } from '../composables/useT';
 import { MEMBER_STATUSES } from '../lib/enums';
 import { currencySymbol, moneyText, useBusinessMoney } from '../lib/format';
-import { blankMemberForm, createPayload, formFromRecord, type MemberForm, patchPayload } from '../lib/memberForm';
+import { blankMemberForm, createPayload, formFromRecord, formFromRow, type MemberForm, patchPayload } from '../lib/memberForm';
 import { accountName, accountSearch, asCombo, roleSearch } from '../lib/pickers';
 import type { MemberOut } from '../operations/members';
+import MemberPayFields from './MemberPayFields.vue';
 
-const props = defineProps<{
-  /** The row being edited; `null` = «New». */
-  member: MemberOut | null;
-  /** The record is open at its own address: «Copy link», and the whole screen on a phone. */
-  copyLink?: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    /** The row being edited; `null` = «New». */
+    member: MemberOut | null;
+    /** The record is open at its own address: «Copy link», and the whole screen on a phone. */
+    copyLink?: boolean;
+    /** The business's own fields, with what the row says of them: none for whoever does not manage the records. */
+    customFields?: readonly CustomFieldValueOut[];
+  }>(),
+  { customFields: () => [] },
+);
 
 const open = defineModel<boolean>('open', { default: false });
 
-const canDismiss = useUnsavedForm('staff-member-form', () => open.value ? form.value : original.value, () => original.value);
+/** The business's own fields as the record, once read, says them. */
+const recordFields = shallowRef<readonly CustomFieldValueOut[] | null>(null);
+const customFields = computed(() => recordFields.value ?? props.customFields);
+const own = useCustomFieldsForm(() => customFields.value);
+const ownFields = useTemplateRef<InstanceType<typeof CustomFieldsForm>>('ownFields');
+
+const canDismiss = useUnsavedForm(
+  'staff-member-form',
+  () => [open.value ? form.value : original.value, open.value && own.changed.value && own.values.value],
+  () => [original.value, false],
+);
 
 const t = useT();
 const locale = useLocale();
@@ -112,6 +131,7 @@ async function loadRecord(member: MemberOut, ticket: number): Promise<void> {
     const shown = original.value;
     const typed = form.value;
     const touched = (field: keyof MemberForm) => typed[field] !== shown[field];
+    recordFields.value = record.custom_fields ?? null;
     original.value = loaded;
     form.value = keepTouched(loaded, shown, typed);
     if (!touched('role_id')) roleLabel.value = record.role_name ?? '';
@@ -134,24 +154,9 @@ function start(): void {
   roleLabel.value = member?.role_name ?? '';
   userLabel.value = '';
   loadedRate = null;
-  const blank = blankMemberForm();
-  // What the row already says, at once; the rest arrives with the record.
-  const first: MemberForm = member
-    ? {
-        ...blank,
-        first_name: member.first_name,
-        last_name: member.last_name,
-        email: member.email ?? '',
-        phone: member.phone ?? '',
-        employee_number: member.employee_number,
-        role_id: member.role_id ?? '',
-        user_id: member.user_id === null ? '' : String(member.user_id),
-        status: member.status,
-        is_bookable: member.is_bookable,
-        hire_date: member.hire_date ?? '',
-        color: member.color,
-      }
-    : blank;
+  const first = member ? formFromRow(member) : blankMemberForm();
+  recordFields.value = null;
+  own.reset();
   original.value = first;
   form.value = { ...first };
   if (member) void loadRecord(member, ticket);
@@ -197,11 +202,11 @@ async function save(): Promise<void> {
   // No rate is read before the business answers its money: «1500» would be read with two decimals, whatever its
   // currency counts (in yen, 150000; hub#921).
   const currency = money.value;
-  if (!currency) return;
+  if (!currency || !(ownFields.value?.readable() ?? true)) return;
   const options = { pay: canPay.value, money: currency };
   try {
-    if (props.member) await update.run(patchPayload(props.member.id, original.value, form.value, options));
-    else await creation.run(createPayload(form.value, options));
+    if (props.member) await update.run({ ...patchPayload(props.member.id, original.value, form.value, options), ...own.sent() });
+    else await creation.run({ ...createPayload(form.value, options), ...own.sent() });
   } catch {
     return; // The dialog paints the error; what was typed stays.
   }
@@ -444,60 +449,18 @@ async function save(): Promise<void> {
             @ion-input="set('bio', text($event.detail.value))"
           />
         </div>
-        <section
+        <MemberPayFields
           v-if="canPay"
-          class="staff-form__grid"
-          data-testid="staff-member-form-pay"
-          :aria-label="$t('staff.members.form.compensation')"
-        >
-          <ion-input
-            data-testid="staff-member-form-hourly_rate"
-            name="hourly_rate"
-            data-field
-            inputmode="decimal"
-            :value="form.hourly_rate"
-            :label="$t('staff.members.form.hourlyRate')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
-            :error-text="fieldErrors.hourly_rate"
-            :class="invalid(fieldErrors.hourly_rate)"
-            @ion-input="set('hourly_rate', text($event.detail.value))"
-          >
-            <ion-text
-              v-if="symbol"
-              slot="end"
-              aria-hidden="true"
-              data-testid="staff-member-form-hourly_rate-currency"
-            >
-              {{ symbol }}
-            </ion-text>
-          </ion-input>
-          <DecimalInput
-            testid="staff-member-form-commission_rate"
-            name="commission_rate"
-            data-field
-            :model-value="form.commission_rate"
-            :label="$t('staff.members.form.commission')"
-            :error-text="fieldErrors.commission_rate"
-            @update:model-value="set('commission_rate', $event)"
-          />
-          <ion-textarea
-            data-testid="staff-member-form-notes"
-            name="notes"
-            data-field
-            class="staff-form__wide"
-            :value="form.notes"
-            :label="$t('staff.members.form.notes')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
-            :auto-grow="true"
-            :error-text="fieldErrors.notes"
-            :class="invalid(fieldErrors.notes)"
-            @ion-input="set('notes', text($event.detail.value))"
-          />
-        </section>
+          v-bind="{ form, symbol, fieldErrors }"
+          @set="set"
+        />
+        <CustomFieldsForm
+          ref="ownFields"
+          v-model="own.values.value"
+          :fields="customFields"
+          :errors="fieldErrors"
+          testid="staff-member"
+        />
       </div>
     </template>
   </FormModal>

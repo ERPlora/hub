@@ -178,9 +178,6 @@
   "apps/staff/frontend/components/MemberFormModal.vue": {
     "complexity": {
       "count": 1
-    },
-    "vue/max-lines-per-block": {
-      "count": 1
     }
   },
   "apps/staff/frontend/lib/memberForm.ts": {
