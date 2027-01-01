@@ -7,7 +7,7 @@
 // «Send now», «Ask the AEAT» (in the queue: it leaves only if the AEAT already has it), «Correct» and «Cancel record»
 // where they apply and for whoever may; a refusal is said right above them.
 // It follows `verifactu.record.get` live: an answer of the AEAT shows by itself.
-import { formatDateTime, InlineFeedback, StatusPill, useConfirm } from '@erplora/ui/components';
+import { formatDateTime, InlineFeedback, StatusPill, TextWithCodes, useConfirm } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, openExternalLink, toastSuccess, toastWarning, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -356,7 +356,7 @@ async function correctIt(): Promise<void> {
             v-for="event in record.events"
             :key="event.id"
           >
-            <span class="verifactu-record__when">{{ when(event.created_at) }}</span> {{ event.message }}
+            <span class="verifactu-record__when">{{ when(event.created_at) }}</span> <TextWithCodes :text="event.message" />
           </li>
         </ul>
       </section>
