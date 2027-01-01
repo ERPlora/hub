@@ -73,7 +73,7 @@ describe('SettingsPage', () => {
       'md',
       'outline',
     ]);
-    expect(s.testid('inventory-settings-allow-negative-help').text()).toContain('a sale lowers the stock even below zero');
+    expect(s.testid('inventory-settings-allow-negative-help').text()).toContain('a sale lowers the stock even if it goes below zero');
   });
 
   it('«Save» sends only what changed, the threshold as a number, and says «Settings saved.» above it', async () => {

@@ -6,12 +6,14 @@
 // clock or draft state. With the number not connected (or to reconnect: WHATSAPP_INBOX-F02) or no erplora.com,
 // nothing is sent and the reason is said. What is written stays in its conversation while the person is in the inbox
 // (`unsent`, the page's). A refusal keeps the text with its reason, and sending it again, or adding again a note whose
-// answer was lost, carries the same key: never twice.
+// answer was lost, carries the same key: never twice. Another text written over a refused one is another message, with
+// a key of its own: the hub may have kept the first.
 import { formatDateTime, InboxComposer, type InboxComposerMode, InlineFeedback, useConfirm } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
+import { keyFor } from '../../../../base/frontend/lib/message-key';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useBefore } from '../composables/useBefore';
@@ -87,7 +89,7 @@ async function reply(): Promise<void> {
   own.sending = true;
   own.sendError = '';
   try {
-    await send.run({ id, text: body, client_message_id: own.key });
+    await send.run({ id, text: body, client_message_id: keyFor(own, { text: body }) });
     emptyReply(own);
     if (id === props.conversation.id) emit('written');
   } catch (error) {

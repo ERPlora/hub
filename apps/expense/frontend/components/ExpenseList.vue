@@ -89,7 +89,7 @@ const filterParams = computed(() => ({
 /** What narrows and orders the list, without its page: also the table's list query. */
 const listParams = computed(() => ({ ...filterParams.value, sort: sort.value, dir: dir.value }));
 const tableLink = listLink('expense.expense.list', () => listParams.value);
-const { data: result, status: liveStatus, error, refresh } = useLiveList('expense.expense.list', () => listParams.value, () => pages.windows.value);
+const { data: result, status: liveStatus, pending: livePending, error, refresh } = useLiveList('expense.expense.list', () => listParams.value, () => pages.windows.value);
 const liveRows = computed(() => result.value?.rows ?? []);
 const open = (id: string) => router.push(`/expense/expenses/${id}`);
 
@@ -259,7 +259,7 @@ async function send(files: File[]): Promise<void> {
         :page-size="pages.pageSize.value"
         :sort="sort"
         :sort-dir="dir"
-        :loading="!result && liveStatus === 'loading'"
+        :loading="!result && livePending"
         :error="liveStatus === 'error' ? error?.message : undefined"
         :columns="columns"
         :actions="actions"

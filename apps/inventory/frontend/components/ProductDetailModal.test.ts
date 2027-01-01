@@ -158,7 +158,7 @@ describe('ProductDetailModal', () => {
     s.el('inventory-product-detail-print-label')!.click();
     await flush();
     expect(s.el('inventory-product-detail-label')?.textContent?.trim()).toBe(
-      'The label is waiting in the print queue: no printer has the “Label” function. Give it to one in Printing.',
+      'The label is waiting in the print queue: no printer has the “Label” role. Give it to one in Printing.',
     );
   });
 

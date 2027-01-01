@@ -986,7 +986,7 @@ Pasos:
    que sea, pregunta «¿Descartar los cambios?», con **Seguir editando** y **Descartar cambios**; al recargar o cerrar
    la pestaña pregunta el navegador. El Hub no guarda borradores.
 Entra: el texto (hasta 4096 caracteres) y una clave del mensaje (la pantalla y el asistente la generan;
-la misma al reintentar).
+la misma al reintentar el mismo mensaje, otra para otro).
 Sale: el mensaje guardado en cola y, tras el guardado, entregado a erplora.com; avisos
 `whatsapp_inbox.message.sent` y, al contestar erplora.com, `whatsapp_inbox.message.status_changed`.
 Un texto con las marcas de Markdown sale con las de WhatsApp, también el que escribe el asistente o una
@@ -997,7 +997,11 @@ Si falla: si no se puede ni guardar, el redactor conserva el texto con «No se p
 el motivo y **Reintentar**, que lo envía con la misma clave: han pasado más de 24 horas desde el último mensaje del
 cliente («Han pasado más de 24 horas…»), el cliente no ha escrito todavía («Este cliente todavía no te ha
 escrito…»), o el número no está conectado o el Hub no llega a
-erplora.com (el redactor lo dice antes de escribir).
+erplora.com (el redactor lo dice antes de escribir). Si se corta la conexión justo después de **Enviar**, el
+mensaje puede haberse guardado: el mismo texto enviado otra vez lleva la misma clave y no sale dos veces, y otro
+texto escrito encima es otro mensaje, con su propia clave, y sale también. La misma clave con otro texto, otra
+plantilla u otros valores se rechaza («Con la clave de este mensaje ya se envió otro distinto. Envía este con una
+clave propia.»), nunca devuelve el mensaje anterior como si fuera el nuevo.
 Si erplora.com lo rechaza (número bloqueado…), la burbuja dice «No entregado» y su motivo; si
 erplora.com no tiene conectado el número del negocio, lo dice el Hub con sus palabras («WhatsApp no está
 conectado: conecta el número en Ajustes para enviar.»), nunca como motivo de Meta.
@@ -1043,8 +1047,9 @@ la cabecera: la plantilla se envía con él.»; un archivo que no es del tipo o 
 entregarlo el archivo ya no está en los archivos del
 negocio, el mensaje dice «El archivo de la cabecera ya no está en los archivos del negocio: vuelve a enviar
 la plantilla eligiendo su archivo.»; si Meta no toma el archivo o no contesta, «Meta no ha contestado.
-Inténtalo de nuevo en unos minutos.» y se vuelve a entregar con la misma clave (nunca culpa a ERPlora); el
-resto, como al contestar desde la bandeja.
+Inténtalo de nuevo en unos minutos.» y se vuelve a entregar con la misma clave (nunca culpa a ERPlora). Enviada
+otra vez tras un corte, la misma plantilla con los mismos valores y el mismo archivo lleva la misma clave; otra
+plantilla, otros valores u otro archivo, otra. El resto, como al contestar desde la bandeja.
 Implicados: Clientes (el consentimiento de marketing), erplora.com, Meta, FLOW-F32, WHATSAPP_INBOX-F39
 
 ### WHATSAPP_INBOX-F34 Saber si un mensaje llegó y se leyó
@@ -1615,9 +1620,13 @@ corrigen borrando los datos de la conversación, nunca editando), con borrado pa
   por variable, sin variables en cabecera ni pie, 60 caracteres en cabecera y pie, 1024 en el cuerpo,
   hasta 10 botones con las respuestas rápidas juntas, 2 enlaces https sin variables y 1 llamada E.164.
 - **La clave es obligatoria y una por mensaje** (`client_message_id`): la pantalla la guarda hasta que el
-  Hub acepta el mensaje (aunque se retoque el texto) y el asistente genera una por intención. La misma
-  clave dos veces, también a la vez, es un solo mensaje y una sola entrega (restricción única; el
-  segundo recibe la fila del primero).
+  Hub acepta el mensaje mientras se reintente lo mismo, y la cambia si se escribe otro texto o se elige otra
+  plantilla, otros valores u otro archivo (`base/frontend/lib/message-key.ts`, la misma pieza que el Chat); el
+  asistente genera una por intención. La misma clave dos veces con el mismo mensaje, también a la vez, es un solo
+  mensaje y una sola entrega (restricción única; el segundo recibe la fila del primero). Con otro contenido
+  (otro texto, otra plantilla, otros valores, otro idioma u otro archivo de cabecera), `message.send` y
+  `message.notify` contestan 409 `whatsapp_inbox.attempt_key_reused` (`services/attempts.py`), como Stripe con sus
+  claves de idempotencia: se compara lo que el mensaje ya guarda, sin columna nueva.
 - **La tarjeta de confirmación del asistente** (BASE-F97) calla `client_message_id` (`message.send`,
   `message.notify`) y `submit_key` (`template.create`, `template.update`) por su marca `attempt_key`
   (PLAN-HUB §47), aunque lleguen vacías o sin forma de UUID, y nombra el archivo de la cabecera

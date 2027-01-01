@@ -17,7 +17,10 @@ from base.tests.test_assistant_card_values_amounts import tools
 from base.tests.test_assistant_record_names import branches, schema_data
 
 #: What a tool's answer hands the model to call another read by its name, which no screen shows: a file's read.
-CALLED_BY_NAME = {"base.file.list": ["files.read.operation"]}
+CALLED_BY_NAME = {
+    "base.file.list": ["files.read.operation"],
+    "expense.folder.list": ["files.read.operation"],
+}
 
 
 def texts_of(schema: dict) -> set[tuple[str, str, bool]]:

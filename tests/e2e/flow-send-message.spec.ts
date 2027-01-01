@@ -254,7 +254,7 @@ test('WHATSAPP_INBOX-F23: confirming a booking tells the customer by WhatsApp th
     relayPass();
     await expect.poll(() => sentTo(phone).length).toBe(1);
     const [notice] = sentTo(phone);
-    expect(notice).toMatch(/^text\|[a-z]+\|Confirmed! We are expecting you on Monday, .+ at 10:00 for your E2E Fsm Haircut yes .+ with E2E Fsm Ana yes .+\.\|/);
+    expect(notice).toMatch(/^text\|[a-z]+\|Confirmed! We are expecting you on Monday, .+ at 10:00\u202fAM for your E2E Fsm Haircut yes .+ with E2E Fsm Ana yes .+\.\|/);
     await expect.poll(() => handedOver(sentTo(phone)[0])).toBe(true);
     relayPass();
     expect(sentTo(phone)).toHaveLength(1);

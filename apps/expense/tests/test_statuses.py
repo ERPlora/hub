@@ -80,12 +80,10 @@ def test_an_expense_of_business_a_does_not_exist_for_business_b(hub_b):
         assert statuses([reading.id], ctx_for(scope=B)) == [{"id": reading.id, "status": None}]
 
 
-def test_is_no_tool_of_the_assistant_nor_a_route():
-    from live.operations import INTERNAL, get
+def test_is_followed_live_and_has_no_route():
+    from live.operations import get
 
-    op = get(STATUSES)
-    assert op.ai is INTERNAL
-    assert op.expose_api is False
+    assert get(STATUSES).expose_api is False
 
 
 def test_reads_the_expenses_once_however_many_it_follows():

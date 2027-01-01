@@ -468,3 +468,16 @@ export function cleanUp(): void {
   psql("delete from whatsapp_inbox_templatesample where name like 'e2e%' and id not in (select header_sample_id from whatsapp_inbox_template where header_sample_id is not null)");
   psql('delete from whatsapp_inbox_channel where version >= 900000000');
 }
+
+/** What a spec file of the inbox needs around its specs: `a`'s photo kept and its number connected (as `channel` says)
+ *  before the first, and what they created deleted and the photo put back after the last. */
+export function whatsappFile(channel: ChannelPush = { status: 'connected' }): void {
+  test.beforeAll(() => {
+    keepPhoto();
+    pushChannel(channel);
+  });
+  test.afterAll(() => {
+    cleanUp();
+    restorePhoto();
+  });
+}

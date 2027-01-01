@@ -33,6 +33,7 @@ from apps.chat.schemas.messages import FileIn
 from apps.chat.schemas.public import PublicSendIn, PublicSentOut
 from apps.customer.services.writes import lock_card_with_email
 
+from .attempts import kept_before
 from .reply_emails import queue
 from base import throttle
 from base.files.store import STORE_ERRORS
@@ -69,7 +70,7 @@ THIS_BUSINESS = _("This business")
 @operation("chat.public.send", kind="command", permission=PUBLIC, input=PublicSendIn, output=PublicSentOut, ai=INTERNAL)
 def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     with translation.override(ctx.language):
-        already = Message.objects.filter(client_key=data.client_key).first()
+        already = kept_before(ctx, data.client_key, data.text, data.attachments)
         if already is not None:
             return _again(already, data)
         if not is_open(settings_row()):

@@ -105,12 +105,12 @@ def test_a_conversion_with_its_key_and_other_content_is_refused():
     assert issued() == (1, 1)
 
 
-def test_the_same_quote_sent_again_is_one_quote_and_one_number():
+def test_the_same_quote_sent_again_is_one_quote_and_one_number(today):
     first, again = sent_twice("invoice.quote.create", make_quote, KEY)
     assert (again.id, again.number) == (first.id, first.number)
     assert Quote.objects.count() == 1
     assert OutboxEvent.objects.filter(name="invoice.quote.created").count() == 1
-    assert make_quote(attempt_key=f"{KEY}-other").number == "PRE-2026-000002"
+    assert make_quote(attempt_key=f"{KEY}-other").number == f"PRE-{today.year}-000002"
 
 
 def test_a_quote_with_its_key_and_other_content_is_refused_naming_the_one_already_saved():
