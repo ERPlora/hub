@@ -118,7 +118,9 @@ Menú **Impresión → Impresoras**. Título «Impresión». Dos zonas, en este 
   que lo imprime no responde: enciéndelo y abre en él la app de ERPlora.»; si no está apagado sino que perdió la
   sesión porque alguien entró en otro dispositivo y el plan no cubre más a la vez, sale «Sesión cerrada» con «El
   dispositivo que lo imprime perdió la sesión al entrar alguien en otro: tu plan no cubre más dispositivos a la vez.
-  Vuelve a entrar en él, o amplía los dispositivos de tu plan.». Una
+  Vuelve a entrar en él, o amplía los dispositivos de tu plan.». Si el dispositivo está encendido pero la impresora
+  no contesta (apagada o fuera de la red) y algún trabajo espera ya un minuto, sale «Con errores» con lo que dijo el
+  dispositivo: «La impresora no contesta. Comprueba que está encendida y conectada.». Una
   función con trabajos esperando más de un minuto y sin ninguna impresora activa saca el aviso naranja
   «3 trabajos de impresión de Cocina llevan 3 min esperando. Ninguna impresora activa tiene esta
   función: añade una abajo o dale esta función a una de ellas.» («1 trabajo … lleva …» si es uno). Con
@@ -300,9 +302,10 @@ Pasos:
    imprime los tiques de tus clientes, para que la primera venta salga en papel.»), «Recomendado», a
    quien gestiona las impresoras. «Configurar» lleva a **Impresión → Dispositivos**; el
    paso queda «Hecho» en cuanto ese dispositivo está dado de alta, encendido o no.
-2. Si una función tiene trabajos que llevan un minuto o más en cola y ningún dispositivo encendido puede
-   sacarlos (ninguno dado de alta llega a su impresora, o esperan impresora y ninguno llega a una de su función,
-   o el que llega lleva 90 s sin dar señales: está apagado o sin la app de ERPlora abierta), la campana de todos
+2. Si una función tiene trabajos que llevan un minuto o más en cola y nada los saca (ningún dispositivo dado de alta
+   llega a su impresora, o esperan impresora y ninguno llega a una de su función, o el que llega lleva 90 s sin dar
+   señales: está apagado o sin la app de ERPlora abierta; o el dispositivo está encendido pero su impresora no
+   contesta: está apagada o fuera de la red), la campana de todos
    los que ven Impresión enseña una fila por función: «Nadie está imprimiendo «Recibo»» (o «Cocina», «Barra»,
    «Etiqueta») con cuántos esperan, urgente para «Cocina» y «Barra» (un pedido que no sale en papel es un plato o
    una bebida que nadie prepara) y de atención para «Recibo» y «Etiqueta», con «No saldrán hasta que un dispositivo
@@ -313,7 +316,10 @@ Pasos:
    la app de ERPlora.», «Sesión cerrada» y «El dispositivo que lo imprime perdió la sesión al entrar alguien en otro:
    tu plan no cubre más dispositivos a la vez. Vuelve a entrar en él, o amplía los dispositivos de tu plan.» cuando
    no está apagado sino que su sesión se cerró porque alguien entró en otro dispositivo y el plan no cubre más a la
-   vez (el Gratis cubre uno), o «En cola, sin impresora» si no tiene ninguna impresora activa.
+   vez (el Gratis cubre uno), «Con errores» y lo que dijo el dispositivo («La impresora no contesta. Comprueba que
+   está encendida y conectada.») cuando el dispositivo está encendido pero la impresora no contesta, o «En cola, sin
+   impresora» si no tiene ninguna impresora activa. Mientras el dispositivo vuelve a intentarlo con la impresora aún
+   apagada, la fila sigue: no aparece y desaparece a cada intento.
 3. Si un trabajo de una función queda «Desconocido» (la impresora se cortó a medias, o el dispositivo no contestó a
    tiempo, y nadie sabe si salió el papel), la campana de todos los que ven Impresión enseña una fila por función:
    «Revisa el papel de «Cocina»» (o «Recibo», «Barra», «Etiqueta») con cuántos, urgente para «Cocina» y «Barra» (una
@@ -337,11 +343,14 @@ dispositivo y al cambiar una impresora; las de «Revisa el papel», al quedar un
 reimprimirse, cancelarse, confirmarse tarde u olvidarse (PRINTING-F20); lo que mueve el reloj (un trabajo que cumple el minuto, un dispositivo
 que deja de dar señales o vuelve) lo recogen solas cada 30 s la campana y la tarjeta de la
 función mientras hay algo en cola (una lectura que falla deja lo último). La fila se va sola
-cuando un dispositivo encendido puede sacar lo que espera (no hay «marcar como leído»).
+cuando un dispositivo encendido puede sacar lo que espera por una impresora que contesta (la impresora vuelve a
+imprimir) o la cola de esa función se vacía (no hay «marcar como leído»).
 Si falla: «No se pudo leer la cola de impresión.» con «Reintentar»; no se pinta «Todo al día» cuando
 la lectura falla. Un dispositivo dado de alta pero apagado sí hace sonar la campana, pasado el minuto: el paso
 del Inicio sigue «Hecho» (dado de alta basta), pero nadie está imprimiendo. Un trabajo que lleva menos de un
-minuto no la hace sonar (un dispositivo que se reinicia no es una alarma).
+minuto no la hace sonar (un dispositivo que se reinicia no es una alarma). Lo mismo con el dispositivo encendido y su
+impresora apagada: la app de ERPlora dice que no contesta, el trabajo vuelve a la cola y, pasado el minuto, suena
+la misma fila, urgente para «Cocina» y «Barra».
 Implicados: PRINTING-F14, PRINTING-F18, CASH_REGISTER-F08, BASE-F01, BASE-F57
 
 ### PRINTING-F02 Encontrar una impresora de la red sin escribir su dirección
@@ -854,7 +863,9 @@ Pasos:
    Con Impresión apagada no hay tarjeta: un negocio que no imprime no ve nada de esto.
 2. Debajo, si la impresora de tiques responde ahora, con la misma lectura y los mismos colores que la fila del Inicio
    (BASE-F02): «Impresora lista — Los tiques salen solos al cobrar.», en verde; «Impresora sin conectar — El
-   dispositivo que imprime los tiques no responde: enciéndelo y abre en él la app de ERPlora.» o «Impresora sin
+   dispositivo que imprime los tiques no responde: enciéndelo y abre en él la app de ERPlora.», «Impresora sin
+   conectar» con lo que dijo el dispositivo («La impresora no contesta. Comprueba que está encendida y conectada.»)
+   si el dispositivo está encendido pero la impresora de tiques no contesta desde su último intento, o «Impresora sin
    configurar — Todavía no hay ningún dispositivo dado de alta que imprima los tiques.», en ámbar. Mientras lo
    comprueba, una línea gris.
 3. «Configurar la impresión» abre **Impresión → Impresoras** (PRINTING-F01).
@@ -1153,10 +1164,10 @@ Las demás apps y el asistente usan Impresión por estas operaciones, por su nom
 | El estado de una impresora (por id o nombre) | ver | F19 | `printing.printer.status` |
 | La cola, del más reciente al más antiguo, con búsqueda por documento, filtros (estado, función, impresora) y páginas | ver | F01, F14 | `printing.job.list` |
 | Un trabajo de la cola por id o por el número de su documento (el más reciente), con su título como lo pone la cola | ver | F14, F16 | `printing.job.get` |
-| El resumen de la cola por función, con la impresora por la que sale cada una, cuántos trabajos no puede sacar ningún dispositivo dado de alta, cuántos llevan un minuto sin dispositivo encendido y cuántos son «Desconocido» | ver | F01, F22 | `printing.job.summary` |
+| El resumen de la cola por función, con la impresora por la que sale cada una, cuántos trabajos no puede sacar ningún dispositivo dado de alta, cuántos llevan un minuto sin dispositivo encendido, cuántos llevan un minuto con una impresora que no contesta y por qué, y cuántos son «Desconocido» | ver | F01, F22 | `printing.job.summary` |
 | Cuántos trabajos de una función son «Desconocido» (la campana «Revisa el papel de «…»»; sin ruta ni asistente: el resumen dice lo mismo) | ver | F01 | `printing.job.count_unknown` |
-| Si una función tiene un dispositivo dado de alta que la imprime, encendido o no (el paso del Inicio), y cuántos de sus trabajos llevan un minuto o más en cola sin un dispositivo encendido que los saque (la campana) | ver | F01 | `printing.device.coverage` |
-| Si la estación de una función responde ahora: lista (un dispositivo dado de alta que la imprime ha dado señales en los últimos 90 s), sin conectar (dado de alta, pero callado) o sin configurar (ninguno); para la fila de salud del Inicio y la tarjeta «Tu impresora» | ver | F21 | `printing.device.health` |
+| Si una función tiene un dispositivo dado de alta que la imprime, encendido o no (el paso del Inicio), y cuántos de sus trabajos llevan un minuto o más en cola sin que nada los saque: sin un dispositivo encendido o con su impresora sin contestar (la campana) | ver | F01 | `printing.device.coverage` |
+| Si la estación de una función responde ahora: lista (un dispositivo dado de alta que la imprime ha dado señales en los últimos 90 s y su impresora contesta), sin conectar (dado de alta, pero callado, o su impresora no contesta, con lo que dijo el dispositivo) o sin configurar (ninguno); para la fila de salud del Inicio y la tarjeta «Tu impresora» | ver | F21 | `printing.device.health` |
 | Si el dispositivo que pregunta puede imprimir la cuenta y el tique: siempre con el ajuste encendido; apagado, solo uno dado de alta con su impresora de tiques activa (para esconder los botones de imprimir; sin ruta ni asistente) | imprimir | F26 | `printing.device.can_print_receipts` |
 
 ### Lo que ofrece: acciones (cambian datos)

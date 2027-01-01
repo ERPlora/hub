@@ -601,8 +601,9 @@ Pasos:
   3. Para quien administra el negocio, bajo el saludo, una fila con cómo está lo que el negocio necesita para
      trabajar y «Ver sistema», que lleva a Sistema. Cada app encendida que la persona puede ver dice lo suyo en una
      etiqueta de color: verde lo que funciona, ámbar lo que hay que arreglar y gris lo que no se pudo comprobar. Con
-     Impresión, «Impresora lista» si el dispositivo que saca los tiques ha dado señales en el último minuto y medio,
-     «Impresora sin conectar» si está dado de alta pero no responde, o «Impresora sin configurar» si no hay ninguno;
+     Impresión, «Impresora lista» si el dispositivo que saca los tiques ha dado señales en el último minuto y medio y
+     su impresora contesta, «Impresora sin conectar» si está dado de alta pero no responde o su impresora no contesta,
+     o «Impresora sin configurar» si no hay ninguno;
      las dos últimas con «Configurar la impresión», que abre Impresión. Con la Bandeja de WhatsApp, «WhatsApp
      conectado», «Hay que volver a conectar WhatsApp» si WhatsApp lo pide, o «WhatsApp sin conectar» si no hay número
      conectado; las dos últimas con «Conectar WhatsApp», que abre los ajustes de la Bandeja. La fila se vuelve a
