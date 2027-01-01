@@ -98,6 +98,13 @@ describe('browserTurn', () => {
     expect(turn.errors).toEqual(['assistant.cut']);
   });
 
+  it('counts no card for a write the server was known to refuse, which nobody was asked about', () => {
+    const early = call('c9', 'hub_write', { operation: 'reservation.reservation.create', input: { time: '23:30' } });
+    const answers = sent(['c9', { error: { code: 'reservation.outside_schedule', message: 'closed' }, card_shown: false }]);
+    const turn = browserTurn('x', [round('', early)], [answers]);
+    expect([turn.cards, turn.calls[0].code]).toEqual([[], 'reservation.outside_schedule']);
+  });
+
   it('keeps the arguments the model wrote when they are no JSON', () => {
     const broken = { call_id: 'c8', name: 'hub_read', arguments: '{"operation": ' };
     const [made] = browserTurn('x', [round('', broken)], []).calls;

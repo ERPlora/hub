@@ -3399,6 +3399,7 @@ Implicados: BASE-F92, BASE-F99
 Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Tarjeta de confirmación del asistente
+Operaciones: `base.operation.check`
 Pasos:
   1. La persona le pide algo que cambia datos («crea el servicio Corte a 15 € de 30 minutos»). Lo que la acción
      necesita y la persona no ha dicho, el asistente lo busca con sus herramientas; si ninguna lo da, se lo pregunta
@@ -3930,8 +3931,11 @@ Pasos:
 Entra: la sesión, el mensaje y los ficheros que adjunte.
 Sale: lo que se haya aceptado, hecho como si lo hiciera la persona. Cada mensaje cuenta para el límite del mes
 (BASE-F104).
-Si falla: igual que con el otro asistente (BASE-F106). Si un cambio se rechaza, el recibo dice por qué y no se guarda
-nada; si el asistente lo vuelve a proponer, cambia solo lo que dice el rechazo y conserva los demás datos, también los
+Si falla: igual que con el otro asistente (BASE-F106). Lo que ya se sabe que el Hub va a rechazar (un dato que no vale,
+un registro que no existe, lo que comprueba la app de esa acción) no llega a la tarjeta: el asistente dice por qué, o
+corrige el dato y sigue; y si la app tiene otra acción que hace lo mismo con la aprobación de un responsable (eliminar
+una cuenta con algo pedido, SALE-F18), propone esa y avisa de que hará falta. Si un cambio se rechaza después, el recibo
+dice por qué y no se guarda nada; si el asistente lo vuelve a proponer, cambia solo lo que dice el rechazo y conserva los demás datos, también los
 que tomó de un fichero adjunto. Un fichero adjuntado antes de recargar la página ya no está: no sale la tarjeta y el
 asistente pide adjuntarlo otra vez.
 Implicados: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106, BASE-F112
@@ -6024,6 +6028,13 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   servidor la lectura que marca el dato de esa escritura (tenga ruta o no) con el permiso con el que la tarjeta del
   servidor la lee (`base/cards/card_reads.py`) y devuelve solo el nombre; un dato marcado `unless` no sale si viene
   el que nombra lo mismo por su identificador.
+  Antes de la tarjeta, la página pregunta a `base.operation.check` (`assistant-check.ts`,
+  `base/services/operation_check.py`) con los mismos datos que mandaría: valida la entrada de la escritura y corre las
+  lecturas que declara en `ai={"check": …}`, como la persona. Un rechazo no saca tarjeta y lo oye el modelo; el de
+  permiso deja además su recibo, salvo que la escritura declare en `ai={"approved_as": …}` la que hace lo mismo con la
+  aprobación de un responsable, que es la que el modelo propone entonces. Quien necesita esa aprobación para la propia
+  escritura recibe su tarjeta. No se pregunta por una escritura repetida tras perderse su respuesta (la misma clave de
+  intento): la contesta el servidor con lo que ya hizo. Si la pregunta no llega, sale la tarjeta y decide la escritura.
   Un fichero adjunto va en los datos como
   `{"$attachment": "<nombre>"}` (`assistant-attachments.ts`): el navegador pone ahí su contenido, de los ficheros que la
   librería da en `PageCall.files`, y solo va a la API. Una respuesta que trae un fichero entero (`filename`,
