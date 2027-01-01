@@ -48,7 +48,7 @@ def declaration(**more) -> dict:
 
 
 def asking(*tools: str, before: tuple[dict, ...] = ()) -> dict:
-    """A recipe whose «Ask the assistant» step may use ``tools``, after the steps ``before``; it asks for exactly
+    """A recipe whose «Ask the agent» step may use ``tools``, after the steps ``before``; it asks for exactly
     the permissions they use."""
     steps = [*before, {"id": "s9", "kind": "assistant", "prompt": "Offer the customer another day.", "tools": list(tools)}]
     names = [step["operation"] for step in before] + list(tools)
@@ -148,7 +148,7 @@ def test_a_recipe_that_needs_an_app_this_business_does_not_have_is_set_aside_nam
 def test_a_recipe_whose_assistant_uses_a_tool_of_an_app_this_business_does_not_have_is_set_aside_naming_it(
     declared, monkeypatch
 ):
-    # FLOW-F33: its only reference to Reservations is a tool of «Ask the assistant»; the gallery says which app
+    # FLOW-F33: its only reference to Reservations is a tool of «Ask the agent»; the gallery says which app
     # to turn on, never «it is wrong».
     declared(("appointment", asking(DAY)))
     without(monkeypatch, "reservation")

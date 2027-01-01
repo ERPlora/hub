@@ -24,6 +24,7 @@ from apps.whatsapp_inbox.schemas.conversations import (
 from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
 from apps.whatsapp_inbox.schemas.messages import MessageRefIn, MessageListIn
 from apps.whatsapp_inbox.schemas.notes import NoteAddIn, NoteListIn, NoteRefIn
+from apps.whatsapp_inbox.schemas.proposals import ProposalAnswerIn, ProposalListIn
 from apps.whatsapp_inbox.schemas.sending import SendIn
 from apps.whatsapp_inbox.schemas.settings import SettingsUpdateIn
 from apps.whatsapp_inbox.schemas.template_samples import MAX_SAMPLE_BASE64, TemplateSampleRefIn, TemplateSampleUploadIn
@@ -140,6 +141,16 @@ async def conversation_flag(request, data: ConversationRefIn):
 )
 async def conversation_resume_auto_reply(request, data: ConversationRefIn):
     return await run_operation(request, services.auto_reply.resume_auto_reply, data)
+
+
+@bind(router, "whatsapp_inbox.proposal.list", "/whatsapp_inbox/proposals")
+async def proposal_list(request, params: Query[ProposalListIn]):
+    return await run_operation(request, queries.proposals.list_proposals, params)
+
+
+@bind(router, "whatsapp_inbox.proposal.answer", "/whatsapp_inbox/proposals/answer")
+async def proposal_answer(request, data: ProposalAnswerIn):
+    return await run_operation(request, services.proposal_answers.answer_proposal, data)
 
 
 # Messages

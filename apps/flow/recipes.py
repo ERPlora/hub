@@ -19,7 +19,7 @@ different one today is «New version». Its **repair** (``missing_clauses``): an
 older version whose «Only when…» lacks a clause today's recipe has started in more cases than its app
 meant. Its app's **safety fixes** never wait for anybody, whenever the automation was built: the clauses
 today's recipe has and its «Only when…» lacks count when an event comes (``fixed_filter``) and the data
-today's recipe fixes on its «Ask the assistant» steps are fixed on those steps (``fixed_data``); what the
+today's recipe fixes on its «Ask the agent» steps are fixed on those steps (``fixed_data``); what the
 owner put on the same datum stays. They are read so, and written when it is saved, copied or repaired.
 """
 
@@ -305,7 +305,7 @@ def fixed_by_app(flow: Flow) -> dict[str, Any] | None:
 
 
 def fixed_data(flow: Flow, steps: list[dict]) -> list[dict]:
-    """``steps`` of ``flow`` with the data its recipe fixes today on its «Ask the assistant» steps (``pinned``,
+    """``steps`` of ``flow`` with the data its recipe fixes today on its «Ask the agent» steps (``pinned``,
     FLOW-F37) that they leave to the assistant, whenever it was built: an app's safety fix never waits for the owner
     (FLOW-F36). By step id, only for the tools the step still offers and only the data nobody fixed there: what the
     owner fixed stays, and the rest of each step and every other step are as they are."""

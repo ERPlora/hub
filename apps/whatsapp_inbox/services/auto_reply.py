@@ -28,7 +28,7 @@ from .writes import _save
 SAME_MENU = dt.timedelta(hours=1)
 
 
-# Not an assistant tool: its people write with ``message.send``; this is what the ready-made replies send.
+# Not an assistant tool: its people write with ``message.send``; this is what the agent's answers go out with.
 @operation(
     "whatsapp_inbox.message.auto_reply",
     kind="command",
@@ -63,7 +63,7 @@ def _written_on_the_phone(conversation: Conversation, message: Message) -> bool:
     return message.origin == Message.Origin.PHONE_APP and (held or not left_at_once(message))
 
 
-# Not an assistant tool: only the ready-made replies tell a customer to wait; ``conversation.flag`` is the person's.
+# Not an assistant tool: only the agent leaves a customer waiting for a yes; ``conversation.flag`` is the person's.
 @operation(
     "whatsapp_inbox.conversation.flag_unanswered",
     kind="command",

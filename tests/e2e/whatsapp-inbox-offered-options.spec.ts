@@ -1,13 +1,10 @@
-// A guest picks one of the times offered by writing its number (apps/whatsapp_inbox/WORKBOOK.md WHATSAPP_INBOX-F19). The
-// owner turns «Book a table» on (WHATSAPP_INBOX-F15) with the book reviewing new reservations; a guest asks for 21:00, there
-// is no room and the answer offers a short numbered list; the guest writes «el 2» and, since the answer hears what was
-// said before, the second time waits for the owner's «Approve» in «Waiting for your answer» and the Reservations book
-// shows it (WHATSAPP_INBOX-F24). The inbox shows the list and the «el 2» in the guest's conversation.
-// End to end with the real dependencies, as reservation-whatsapp.spec.ts does: the Hub of this stack, its SaaS's gateway
-// and, behind it, the e2e's provider (assistant-provider.ts, started by this spec; the SaaS seeded with it, README «El
-// asistente») and Meta's Graph (README «WhatsApp»). The provider's `E2E-OFFER` marker stands for the assistant offering
-// the list, and the `E2E-ASK` line in it for the assistant's choice of the option the guest names: a choice it can only
-// make if the «el 2» comes with the list.
+// A guest picks one of the times offered by writing its number (apps/whatsapp_inbox/WORKBOOK.md WHATSAPP_INBOX-F19): they
+// ask for 21:00, there is no room and the agent offers a short numbered list; the guest writes «el 2» and, since the agent
+// hears what was said before, it books the second time and the Reservations book shows it (WHATSAPP_INBOX-F24). The inbox
+// shows the list and the «el 2» in the guest's conversation.
+// End to end with the real dependencies, as reservation-whatsapp.spec.ts does. The provider's `E2E-OFFER` marker stands for
+// the agent offering the list, and the `E2E-ASK` line in it for its choice of the option the guest names: a choice it can
+// only make if the «el 2» comes with the list.
 // flow: WHATSAPP_INBOX-F19
 import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
@@ -18,19 +15,16 @@ import { capture } from './captures';
 import { shown } from './page-on-view';
 import { REPO_DIR } from './paths';
 import { psql } from './psql';
-import { parkedEvent, signedIn } from './flow-helpers';
+import { signedIn } from './flow-helpers';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
-import { chats, relay } from './provider-helpers';
 import { guestRowInTheBook, madridDay } from './reservation-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { STACK } from './stack';
-import { toastSaying } from './toast-helpers';
-import { answerSpec, bookingCleanUp, customerWrites, tablesAnswered } from './whatsapp-answer-helpers';
+import { answerSpec, bookingCleanUp, customerWrites, tablesReviewed } from './whatsapp-answer-helpers';
 import { NUMBER_ID, TOKEN } from './whatsapp-graph-answers';
 import { e2ePhone, forErplora, metaGraph, restorePhoto, seedErplora } from './whatsapp-helpers';
 
 const TASK = 'CLOSE-WHATSAPP_INBOX';
-const ANSWER = 'whatsapp_inbox/reservation_from_whatsapp';
 const GUEST = 'E2E WhatsApp Nora';
 /** How many days ahead the booking is: past the minimum notice and within the days ahead of the guest's rules. */
 const AHEAD = 3;
@@ -54,15 +48,8 @@ for number in PhoneNumber.objects.filter(phone_number_id='${NUMBER_ID}'):
   execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '-c', code], { cwd: SAAS_DIR, env: forErplora({ ...process.env, DB_NAME: SAAS_DB }) });
 }
 
-/** The guest writes `text` from `phone` and the answer asks the assistant once: what the user turn of that request
- *  said (the Hub's prompt, with her words and what was said before). */
-async function writes(phone: string, text: string): Promise<string> {
-  await customerWrites(phone, text, GUEST);
-  const before = chats(provider()).length;
-  await relay(parkedEvent(psql(`select id from flow_flow where recipe = '${ANSWER}'`)));
-  expect(chats(provider())).toHaveLength(before + 1);
-  return JSON.stringify(chats(provider()).at(-1)?.body);
-}
+/** The guest writes `text` from `phone` and the agent answers: what the model was asked first. */
+const writes = async (phone: string, text: string): Promise<string> => (await customerWrites(provider(), phone, text, GUEST)).asked[0];
 
 /** What the Hub last wrote to `phone`. */
 const lastWritten = (phone: string): string =>
@@ -87,38 +74,25 @@ test.afterAll(() => {
 });
 
 for (const viewport of VIEWPORTS) {
-  test(`WHATSAPP_INBOX-F19 a guest who writes «el 2» to the times offered is booked at the second after the owner's yes at ${viewport.label}`, async ({ browser }) => {
-    // Two messages, each two ticks of the relay (a `manage.py shell` of its own) and a turn of the assistant, and the yes.
+  test(`WHATSAPP_INBOX-F19 a guest who writes «el 2» to the times offered is booked at the second at ${viewport.label}`, async ({ browser }) => {
     test.setTimeout(600_000);
-    const { context, page } = await signedIn(browser, '/whatsapp_inbox/settings', viewport);
+    const { context, page } = await signedIn(browser, '/whatsapp_inbox/inbox', viewport);
     try {
-      // The owner turns «Book a table» on, the book reviewing every new reservation.
-      await tablesAnswered(context, page, BOOK, true);
+      await tablesReviewed(context, BOOK);
 
-      // No room at 21:00: the answer offers two other times and nothing waits for the owner yet.
+      // No room at 21:00: the agent offers two other times and books nothing yet.
       const phone = e2ePhone();
-      const booking = { guest_name: GUEST, date: DAY.date, time: '21:30', party_size: 4, source: 'whatsapp' };
+      const booking = { guest_name: GUEST, date: DAY.date, time: '21:30', party_size: 4 };
       const list = ['No table at 21:00, sorry. I have:', '1. 20:00', '2. 21:30', `E2E-ASK reservation__reservation__create ${JSON.stringify(booking)}`];
       const first = await writes(phone, `Table for 4 at 21:00, please\nE2E-OFFER ${list.join(' | ')}`);
       expect(first).toContain('———\\n\\n———'); // nothing was said before
       expect(lastWritten(phone)).toBe(list.join('\n'));
-      expect(psql(`select count(*) from flow_question where flow_id in (select id from flow_flow where recipe = '${ANSWER}')`)).toBe('0');
+      expect(psql(`select count(*) from reservation_reservation where guest_phone = '${phone}'`)).toBe('0');
 
-      // She writes «el 2»: the answer hears the list it wrote her, and the second time waits for the owner's yes.
+      // She writes «el 2»: the agent hears the list it wrote her and books the second time.
       const second = await writes(phone, 'el 2');
       expect(second).toContain('] Customer: el 2\\n———');
       expect(second).toContain(JSON.stringify(list.join('\n  ')).slice(1, -1));
-      await page.goto('/flow/automations');
-      const question = shown(page)
-        .locator('[data-testid=flow-inbox] article')
-        .filter({ hasText: 'The assistant wants to change something in “Reservations”' });
-      await expect(question).toBeVisible();
-      await expect(question).toContainText(phone);
-      await question.locator('[data-testid^=flow-question-yes-]').click();
-      await expect(toastSaying(page, 'Approved: the automation carries on.')).toBeVisible();
-      const answered = chats(provider()).length;
-      await relay(parkedEvent(psql(`select id from flow_flow where recipe = '${ANSWER}'`)));
-      expect(chats(provider()), `${viewport.label}: the assistant heard what Reservas answered`).toHaveLength(answered + 1);
 
       // The book has the second time, Pending.
       const row = await bookRow(page);
