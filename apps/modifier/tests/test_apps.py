@@ -8,6 +8,7 @@ from django.conf import settings
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
 
 from base.tenancy.tests.business import HUB_DB
+from base.operation_description import description_of
 from base.tests import help_videos
 
 
@@ -84,7 +85,7 @@ def test_the_workbook_has_the_user_part_and_the_maintainers_part():
 
 #: What only the recovery from a separate copy runs (a group made again with its options), what a write's card and
 #: its check read to find what a person said by words, and what the group's form reads to mark what it applies to: no
-#: tool (``INTERNAL``).
+#: tool.
 NO_TOOL = {
     "modifier.group.recover",
     "modifier.option.recover",
@@ -96,7 +97,7 @@ NO_TOOL = {
 
 
 def test_every_operation_is_described_for_the_assistant():
-    from live.operations import INTERNAL, registry
+    from live.operations import registry
 
     ops = {name: op for name, op in registry.items() if name.startswith("modifier.")}
     assert sorted(ops) == sorted(
@@ -131,19 +132,14 @@ def test_every_operation_is_described_for_the_assistant():
     )
     for name, op in ops.items():
         if name in NO_TOOL:
-            assert op.ai is INTERNAL, name
+            assert not op.ai_spec(), name
             continue
-        assert isinstance(op.ai, dict) and str(op.ai.get("description", "")).strip(), (
-            name
-        )
-        if op.kind == "command":
-            assert op.ai.get("risk") in {"normal", "high"}, name
-        else:
-            assert "risk" not in op.ai, name
+        assert description_of(op), name
+        assert op.kind == "command" or op.confirmation.risk == "normal", name
     high = {
         name
         for name, op in ops.items()
-        if op.kind == "command" and name not in NO_TOOL and op.ai["risk"] == "high"
+        if op.kind == "command" and name not in NO_TOOL and op.confirmation.risk == "high"
     }
     assert high == {"modifier.group.delete", "modifier.option.delete"}
 

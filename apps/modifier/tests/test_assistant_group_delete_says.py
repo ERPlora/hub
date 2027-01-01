@@ -5,21 +5,21 @@ categories that had it stay in the catalog, as the delete window of the Modifier
 hub#5123: its description listed the products among what was deleted, and the answer is only the group's id, so the
 assistant told the owner that the dishes had gone with the group."""
 
-from live import assistant as shared
 from live.operations import get
 
 from apps.inventory.models import Category, Product
 from apps.modifier.models import ModifierGroup, ModifierLink, ModifierOption
 
 from .conftest import HUB_DB, group, link, make_category, make_product, option, run
+from base.operation_description import description_of
 
 DELETE = "modifier.group.delete"
 
 
 def test_the_assistant_is_told_that_the_products_of_a_deleted_group_stay():
-    assert " ".join(shared.tool_spec(get(DELETE))["description"].split()) == (
-        "Delete a modifier group, named by its id or its name, with all its options. It stops applying to its products "
-        "and categories, which are not deleted and stay in the catalog; what was already ordered keeps its copy."
+    assert " ".join(description_of(get(DELETE)).split()) == (
+        "Deletes a modifier group, by its id or its name, with all its options. Its products and categories stay in the "
+        "catalog, and lines already ordered keep their copy."
     )
 
 
