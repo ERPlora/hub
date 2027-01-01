@@ -50,6 +50,11 @@ from .route import config_row
     },
 )
 def compliance_summary(ctx: OperationContext, data: NoInput) -> ComplianceSummaryOut:
+    """Counts the VeriFactu records of invoices not in the AEAT yet, the Home panel's figure, with its two parts: those
+    in the queue and those the AEAT rejected.
+
+    Also how many are in the AEAT and in total, to tell whether every invoice reached the AEAT. A record that a newer
+    one corrects counts as its correction."""
     # A record a newer one corrects (VERIFACTU-F24) no longer counts: its correction does, in its own status.
     latest = Record.objects.filter(corrections__isnull=True)
     counts = dict(latest.values_list("status").annotate(total=Count("id")))
@@ -86,6 +91,10 @@ def compliance_summary(ctx: OperationContext, data: NoInput) -> ComplianceSummar
     },
 )
 def records_by_status(ctx: OperationContext, data: NoInput) -> RecordsByStatusOut:
+    """Counts the VeriFactu records in each status, one row per status with its name in the reader's language.
+
+    Every record counts, also one that a newer record corrects; verifactu.stats.compliance_summary counts each as its
+    correction."""
     counts = dict(Record.objects.values_list("status").annotate(total=Count("id")))
     return RecordsByStatusOut(
         rows=[
@@ -118,6 +127,10 @@ def records_by_status(ctx: OperationContext, data: NoInput) -> RecordsByStatusOu
     },
 )
 def contingency_summary(ctx: OperationContext, data: NoInput) -> ContingencySummaryOut:
+    """Sums up the VeriFactu queue: how many records wait, how many are due now, and whether it is failing (ok, warning
+    or danger).
+
+    The rejected are never in it: how many invoices are not in the AEAT yet is verifactu.stats.compliance_summary."""
     queued = Record.objects.filter(status__in=Record.UNSENT)
     count = queued.count()
     failing = queued.filter(attempts__gt=0).exists()
@@ -149,6 +162,10 @@ def contingency_summary(ctx: OperationContext, data: NoInput) -> ContingencySumm
     },
 )
 def events_recent(ctx: OperationContext, data: EventsRecentIn) -> EventsOut:
+    """Gives the latest VeriFactu audit events, newest first, up to 20 (10 by default), each message in the reader's
+    language.
+
+    To search and filter them a page at a time there is verifactu.event.list."""
     events = Event.objects.select_related("record").order_by("-created_at", "-id")[
         : data.limit
     ]

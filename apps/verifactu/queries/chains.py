@@ -50,6 +50,10 @@ def chain_out(head: Chain) -> ChainOut:
     },
 )
 def chain_status(ctx: OperationContext, data: IssuerIn) -> ChainStatusOut:
+    """Reads the VeriFactu chains of an issuer, one per environment: last sequence, last fingerprint, anchors and the
+    last validation's verdict.
+
+    Invoicing's issuer by default. It validates nothing: verifactu.chain.validate does."""
     nif = data.issuer_nif or issuer_identity()[0]
     chains = Chain.objects.filter(issuer_nif=nif).order_by("environment")
     return ChainStatusOut(

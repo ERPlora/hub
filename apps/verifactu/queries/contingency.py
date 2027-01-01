@@ -54,6 +54,11 @@ def _queue_row(record: Record) -> dict:
     },
 )
 def list_queue(ctx: OperationContext, data: ContingencyListIn) -> dict:
+    """Lists the queue: the VeriFactu records still to go to the AEAT (pending, or sent without an answer), in the order
+    they go out.
+
+    Each with its attempts, next attempt and last error; searched by invoice number or last error, filtered by
+    environment, a page at a time. The rejected are never in it: verifactu.stats.compliance_summary counts them."""
     queryset = with_next_attempt(Record.objects.filter(status__in=Record.UNSENT))
     if data.environment:
         queryset = queryset.filter(environment=data.environment)

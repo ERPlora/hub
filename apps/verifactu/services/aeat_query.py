@@ -201,6 +201,10 @@ def _query_aeat(  # noqa: PLR0913, PLR0917
     },
 )
 def query_aeat(ctx: OperationContext, data: AeatQueryIn) -> AeatQueryOut:
+    """Asks the AEAT, through ERPlora's gateway, which records of an issuer it holds in a month: Invoicing's issuer and
+    this month by default.
+
+    The answer replaces the last photo, which verifactu.aeat_record.list reads. It does not touch the chain."""
     refuse_outside_spain(ctx)
     config = config_row()
     today = timezone.localdate(timezone=business_zone())

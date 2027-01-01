@@ -229,6 +229,12 @@ SORTS = {
     },
 )
 def list_records(ctx: OperationContext, data: RecordListIn) -> dict:  # noqa: C901
+    """Lists the VeriFactu billing records, the last sealed first, searched by invoice number, sequence, issuer's name
+    or tax ID.
+
+    Filters by status, record type, invoice type, environment, issue date, total in cents and whether a registration
+    the AEAT rejected or accepted with errors is still to correct (correction_status pending) or already corrected. A
+    page at a time; one record in full is verifactu.record.get."""
     queryset = with_corrections(Record.objects.all())
     text = (data.search or "").strip()
     if text.startswith("#") and text[1:].isdigit():
@@ -293,6 +299,11 @@ def list_records(ctx: OperationContext, data: RecordListIn) -> dict:  # noqa: C9
     },
 )
 def get_record(ctx: OperationContext, data: RecordGetIn) -> RecordOut:
+    """Reads one VeriFactu record in full, by its id or by its invoice's number: its invoice's figures, its chain, its
+    QR, its XML and the AEAT's answer.
+
+    Also its attempts, why it is not in the AEAT yet, whether it can be sent now, corrected or cancelled, and its
+    latest audit events. An invoice's number names its latest record."""
     record = find_record(data.record_id, data.invoice_number)
     corrected_by = corrections_of(record).first()
     config = config_row()
@@ -366,6 +377,10 @@ def get_record(ctx: OperationContext, data: RecordGetIn) -> RecordOut:
     },
 )
 def by_invoice(ctx: OperationContext, data: ByInvoiceIn) -> ByInvoiceOut:
+    """Reads the latest VeriFactu record of an invoice, by the invoice's id: its QR link and image, its CSV and its
+    status, for the ticket or the invoice to print.
+
+    None when the invoice has no record yet."""
     invoice = readable_invoice(ctx, data.invoice_id)
     # Outside Spain no record is ever sent: the invoice carries no VeriFactu receipt, as with the app off.
     if outside_spain(ctx.scope):
