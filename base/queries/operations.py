@@ -10,7 +10,8 @@ from live.operations import Hidden, operation, registry
 
 from base import operation_words, operations_told
 from base.apps_on import active_apps
-from base.assistant import card_reads, cards
+from base.cards import card_reads
+from base import cards
 from base.business import currency_decimals
 from base.operations import business_currency
 from base.permissions import VIEW_HOME

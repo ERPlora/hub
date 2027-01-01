@@ -6,7 +6,7 @@ project's owner are the other way round: the name said wins, and the id beside i
 from live.operations import get
 
 from apps.task.tests.test_integration_assistant import task_writes
-from base.assistant.cards import check_of
+from base.cards import check_of
 from base.tests.test_assistant_yes_for_its_card import unless_of
 
 #: The writes that take their own task, or their own project, by its name beside its ``id``.

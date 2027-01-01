@@ -31,7 +31,7 @@ from apps.staff.schemas.members import (
     TerminateIn,
 )
 from apps.staff.services.attempts import member_before
-from base.assistant import file_rows
+from base.cards import file_rows
 from base.attempts import attempt_of, saved_once
 
 USER_ALREADY_LINKED = _(

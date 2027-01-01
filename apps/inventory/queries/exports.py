@@ -82,7 +82,7 @@ def export_products(ctx: OperationContext, params: ProductFiltersIn) -> dict:
     The cost column is left out for whoever does not see the costs. A CSV takes no photos: a template or a backup of the
     business, made on Settings › Data and backups › Export, takes the products with theirs.
     """
-    products = filter_products(_products(current_settings()), params)
+    products = filter_products(ctx, _products(current_settings()), params)
     currency = platform.business_currency(ctx.scope)
     columns = visible_columns(ctx, ProductRow)
     rows = [[cells[column] for column in columns] for cells in (_product_cells(product, currency) for product in products)]

@@ -11,7 +11,7 @@ from live.errors import Conflict, NotFound
 from live.operations import operation
 
 from apps.flow import document, phrasing, recipes
-from base.assistant.cards import moment
+from base.cards import moment
 from base.ordering import list_order_for
 from base.text_search import contains_text
 from apps.flow.models import Flow, FlowRun

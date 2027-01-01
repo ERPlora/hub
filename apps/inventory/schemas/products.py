@@ -30,6 +30,12 @@ from apps.inventory.schemas.fields import (
     _text,
 )
 from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
+from base.schemas.custom_fields import (
+    CustomFieldFiltersIn,
+    CustomFieldsOnRow,
+    CustomFieldValueOut,
+    FormFieldValues,
+)
 from base.attempt_key import AttemptIn
 from base.allergens import AllergensIn, AllergensOut, AllergensPatchIn
 from base.recovery import ImageInCopyIn
@@ -97,10 +103,15 @@ class ProductRestoreIn(ProductIdIn, ImageInCopyIn):
     deleted before deleting kept the image of the library gets it back."""
 
 
-class ProductFiltersIn(Schema):
+class ProductFiltersIn(CustomFieldFiltersIn):
     """The product list's search, filters and order; the export takes the same."""
 
-    search: ProductSearch = None
+    search: str | None = Field(
+        None,
+        max_length=200,
+        description=f"Part of the name or the SKU, or of what a text custom field says, {IN_THEIR_WORDS}.",
+        examples=["café"],
+    )
     name: str | None = Field(
         None, max_length=200, description=f"Part of the name, {IN_THEIR_WORDS}.", examples=["croissant"]
     )
@@ -243,7 +254,7 @@ class ProductIn(AllergensIn):
 
 
 class ProductCreateIn(AttemptIn, ProductIn):
-    pass
+    field_values: FormFieldValues = None
 
 
 class ProductRecoverIn(ProductIn, ImageInCopyIn):
@@ -302,6 +313,7 @@ class ProductPatchIn(ProductRefIn, AllergensPatchIn):
         description="Its categories, all of them, by their ids: replaces the ones it had.",
         examples=[[EXAMPLE_CATEGORY_ID]],
     )
+    field_values: FormFieldValues = None
 
 
 class ProductOut(AllergensOut):
@@ -351,7 +363,17 @@ class ProductOut(AllergensOut):
     updated_at: datetime = Field(description="When it last changed (ISO 8601, with its offset).")
 
 
-ProductPage = Page[ProductOut]
+class ProductDetailOut(ProductOut):
+    """One product, with the business's own fields."""
+
+    custom_fields: list[CustomFieldValueOut] = Field(description="The active custom fields with its values.")
+
+
+class ProductListRow(CustomFieldsOnRow, ProductOut):
+    """A product as the list shows it, with its custom fields for the download."""
+
+
+ProductPage = Page[ProductListRow]
 
 
 class ProductsOut(Schema):

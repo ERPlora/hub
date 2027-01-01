@@ -69,7 +69,7 @@ ProductSearch = Annotated[
 EXAMPLE_PRODUCT_ID = "0195f3a2-7c41-7d1e-9b2a-3f6c8d0e1a24"
 EXAMPLE_CATEGORY_ID = "0195f3a1-2b80-7a4c-8e51-6d2f0c9b3e17"
 
-# The assistant's card names the record a write acts on by these reads (base/assistant/cards.py ``REFERS``), run as whoever
+# The assistant's card names the record a write acts on by these reads (base/cards/__init__.py ``REFERS``), run as whoever
 # asks, never by its id: a product and a category by their name, as the screens' «Delete» dialogs and forms say them.
 A_PRODUCT = assistant.names("inventory.product.get")
 A_CATEGORY = assistant.names("inventory.category.get")

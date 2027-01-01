@@ -95,7 +95,7 @@ X_MEMBER_ID = "0192a4c1-7d3e-7a10-8b2c-4d5e6f708192"
 X_RECORD_ID = "0192f0b3-5e21-7c44-9a61-2b3c4d5e6f70"
 X_NOW = "2026-10-06T15:30:00Z"
 
-# The assistant's card names the record a write acts on by these reads (base/assistant/cards.py ``REFERS``), run as whoever
+# The assistant's card names the record a write acts on by these reads (base/cards/__init__.py ``REFERS``), run as whoever
 # asks, never by its id; and each datum by the name the screens give it: «Person», as the Records column, and «Working
 # day», as «Correct working day» says it.
 A_PERSON = names("attendance.person.detail")

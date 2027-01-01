@@ -50,7 +50,7 @@ T_SPECIAL_DAY = gettext_noop("Special day")
 T_OVERRIDE = gettext_noop("Override")
 D_DIRECTION = "Sort direction: asc or desc."
 
-# The assistant's card names the record a write acts on by these reads (base/assistant/cards.py ``REFERS``), run as whoever
+# The assistant's card names the record a write acts on by these reads (base/cards/__init__.py ``REFERS``), run as whoever
 # asks, never by its id: a special day by its name and a temporary change by its reason, as the screens' «Delete»
 # dialog says them.
 A_SPECIAL_DAY = names("schedule.special_day.get")

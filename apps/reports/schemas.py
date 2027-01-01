@@ -122,6 +122,26 @@ class SourceOut(Schema):
     )
 
 
+# The period of a report
+
+
+class PeriodIn(Schema):
+    period: PeriodKey = Field("this_month", examples=["last_month"], description="The dates its blocks count, moving "
+        "with time (`this_month` opened next month is the new month); `custom`, its own days; empty, all of them.")
+    period_from: dt.date | None = Field(None, description="The first day of a `custom` period.", examples=["2026-12-01"])
+    period_to: dt.date | None = Field(None, description="The last day of a `custom` period.", examples=["2026-12-31"])
+
+    @model_validator(mode="after")
+    def _its_days(self):
+        if self.period != "custom":
+            self.period_from = self.period_to = None
+            return self
+        if self.period_from is None or self.period_to is None or self.period_to < self.period_from:
+            error = {"type": PydanticCustomError("invalid_period", gettext(PERIOD_DAYS)), "loc": ("period_to",), "input": self.period_to}
+            raise ValidationError.from_exception_data("PeriodIn", [error])
+        return self
+
+
 # What a block asks for
 
 
@@ -140,6 +160,9 @@ class BlockAskIn(Schema):
     )
     title: Request | None = Field(
         None, description="A new title for the block changed, only when the person asks to rename it; else it keeps its own."
+    )
+    period: PeriodIn | None = Field(
+        None, description="Only when the person names a period: that one, which becomes the report's for every block."
     )
 
 
@@ -323,6 +346,7 @@ class BlockOut(Schema):
 
 class BlockRunOut(BlockOut):
     told: str = Field(description="What the assistant hears of this calculation: its outputs, or why it failed.")
+    report_period: PeriodIn = Field(description="The report's period the block counted: the one the request named, if any.")
 
 
 class DeletedOut(Schema):
@@ -346,27 +370,6 @@ class PinnedBlocksOut(Schema):
 
 
 # Reports
-
-
-class PeriodIn(Schema):
-    period: PeriodKey = Field(
-        "this_month",
-        description="The dates its blocks count, moving with time (`this_month` opened next month is the new month); "
-        "`custom`, its own days; empty, all of them.",
-        examples=["last_month"],
-    )
-    period_from: dt.date | None = Field(None, description="The first day of a `custom` period.", examples=["2026-12-01"])
-    period_to: dt.date | None = Field(None, description="The last day of a `custom` period.", examples=["2026-12-31"])
-
-    @model_validator(mode="after")
-    def _its_days(self):
-        if self.period != "custom":
-            self.period_from = self.period_to = None
-            return self
-        if self.period_from is None or self.period_to is None or self.period_to < self.period_from:
-            error = {"type": PydanticCustomError("invalid_period", gettext(PERIOD_DAYS)), "loc": ("period_to",), "input": self.period_to}
-            raise ValidationError.from_exception_data("PeriodIn", [error])
-        return self
 
 
 class ReportCreateIn(PeriodIn):

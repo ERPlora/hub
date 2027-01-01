@@ -14,7 +14,7 @@ from apps.sale.queries.business import business_currency, money_text
 from apps.sale.queries.other_apps import answer_if_on
 from apps.sale.queries.ownership import SALES
 from apps.sale.schemas.records import OrderNamesIn, OrderNamesOut
-from base.assistant.cards import moment
+from base.cards import moment
 from base.business import business_zone
 
 #: Tables' read of where many checks sit now (Sales does not require Tables), and the state of a check at a table.

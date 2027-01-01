@@ -23,7 +23,7 @@ from live.context import system_context
 from live.models import OutboxEvent
 from live.outbox import channel_for
 
-from base.assistant import once
+from base.ai import once
 from apps.flow import http
 from apps.flow.models import Flow, FlowRun
 from apps.task.models import Task

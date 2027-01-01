@@ -35,7 +35,7 @@ from live.assistant import NAME_OF, OWN_WORDS, REFERS
 from live.operations import Operation, registry
 from ninja import Field, Schema
 
-from base.assistant.cards import check_of
+from base.cards import check_of
 from base.schemas.assistant import names
 from base.tests.card_values import is_attempt_key, writes
 

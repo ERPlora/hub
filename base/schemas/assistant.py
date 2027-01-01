@@ -19,7 +19,7 @@ def names(  # noqa: PLR0913
     as_said: bool = False,
     unless: tuple[str, ...] = (),
 ) -> dict:
-    """The mark of a datum that names a record by its id (base/assistant/cards.py ``REFERS``): the assistant's card names it
+    """The mark of a datum that names a record by its id (base/cards/__init__.py ``REFERS``): the assistant's card names it
     as ``read`` answers it (the first of ``name`` not empty), never by the id. ``within``: the data of its own object
     ``read`` takes beside it, when the record is found inside another (a course by its name with its menu; hub#1245).
     ``as_said``: a datum the person says in words, which the card says as said when it cannot be read (several fit,
@@ -45,7 +45,7 @@ def unless_given(mark: dict, *data: str) -> dict:
 def held_in(mark: dict, **titles: str) -> dict:
     """``mark`` (``names``) of a record held inside another, which two holders may each have one of with one name (a
     course in its menu): the card says, right after it, each datum of the read's answer ``titles`` names, under its
-    title (``room_name="Room"``), in their order, as it says the record (base/assistant/card_holders.py). A list of
+    title (``room_name="Room"``), in their order, as it says the record (base/cards/card_holders.py). A list of
     pairs, as a schema keeps the order of a list and not of the keys of an object."""
     return {"refers": {**mark["refers"], "held_in": [[datum, title] for datum, title in titles.items()]}}
 
@@ -55,7 +55,7 @@ def held_in(mark: dict, **titles: str) -> dict:
 #: a list of them is said item by item, never by how many it carries.
 IN_OWN_WORDS: dict = {OWN_WORDS: True}
 
-#: The mark of a datum that takes a whole file in base64 (base/assistant/attachments.py): from the chat, the model gives
+#: The mark of a datum that takes a whole file in base64 (base/ai/attachments.py): from the chat, the model gives
 #: the name of a file the person attached, and the turn gives the operation that file.
 AN_ATTACHED_FILE: dict = {"attached_file": True}
 
@@ -77,19 +77,19 @@ ReadOn = Annotated[
 
 
 def in_currency_of(read: str, by: str = "id", code: str = "currency") -> dict:
-    """The mark of a datum that names a record in a currency of its own, a cart or a price list (base/assistant/cards.py
+    """The mark of a datum that names a record in a currency of its own, a cart or a price list (base/cards/__init__.py
     ``CURRENCY``): the assistant's card says the amounts beside it in the currency ``read`` answers (its ``code``)."""
     return {"currency": {"read": read, "by": by, "code": code}}
 
 
 def no_limit(value: int = 0) -> dict:
-    """The mark of a whole number whose ``value`` means there is no limit (base/assistant/card_marks.py ``NO_LIMIT``):
+    """The mark of a whole number whose ``value`` means there is no limit (base/cards/card_marks.py ``NO_LIMIT``):
     the card says «No limit» for it, never the figure."""
     return {"no_limit": value}
 
 
 def per_unit(*units: str, quantity: str = "", each: str = "", read: str = "") -> dict:
-    """The mark of an amount that is a price for a unit (base/assistant/card_marks.py ``PER_UNIT``): ``units``, the data
+    """The mark of an amount that is a price for a unit (base/cards/card_marks.py ``PER_UNIT``): ``units``, the data
     beside it that name the unit, the first one sent; ``quantity``, the one that says how many of it; ``each``, the unit
     that is just each one; ``read``, on a change of a record, the read that answers those data of it by the same names:
     the ones the change does not send are the record's. The card names it «Price per kg», as the till writes
@@ -99,13 +99,13 @@ def per_unit(*units: str, quantity: str = "", each: str = "", read: str = "") ->
 
 
 def not_said(value: int = 0) -> dict:
-    """The mark of a whole number whose ``value`` stands for nothing said (base/assistant/card_marks.py ``NOT_SAID``):
+    """The mark of a whole number whose ``value`` stands for nothing said (base/cards/card_marks.py ``NOT_SAID``):
     the card leaves it out, as a datum not sent."""
     return {"not_said": value}
 
 
 def colour() -> dict:
-    """The mark of a text that is a colour as ``#RRGGBB`` (base/assistant/card_marks.py ``COLOUR``): the card paints its
+    """The mark of a text that is a colour as ``#RRGGBB`` (base/cards/card_marks.py ``COLOUR``): the card paints its
     swatch beside the code, as the form does."""
     return {"colour": True}
 

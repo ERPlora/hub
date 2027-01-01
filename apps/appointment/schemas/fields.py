@@ -20,7 +20,7 @@ MAX_BATCH = 50
 MAX_BULK_DELETE = 100
 
 #: How the assistant's card names an appointment, a repeating appointment, a blocked period and what booking one takes,
-#: by what their reads answer and never by an id (base/assistant/cards.py).
+#: by what their reads answer and never by an id (base/cards/__init__.py).
 AN_APPOINTMENT = names("appointment.appointment.get", name=("label",))
 #: An appointment sent by its number when its id is not known: the card says it as by its id, read as the writes of
 #: Appointments find it and check it before their card, and leaves it to the id when both come.

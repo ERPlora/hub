@@ -4,7 +4,8 @@ from live import assistant as shared
 from live.context import OperationContext
 from live.operations import operation
 
-from base.assistant import attachments, browser_mode, page_tools
+from base.assistant import page_tools
+from base.ai import attachments, browser_mode
 from base.permissions import VIEW_HOME
 from base.schemas.assistant_browser import BrowserTurnIn, BrowserTurnOut
 

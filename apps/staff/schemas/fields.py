@@ -65,7 +65,7 @@ EXAMPLE_USER_ID = "0193f1c8-2e4f-7d61-a0b3-9c5e7f1d2a84"
 EXAMPLE_SCHEDULE_ID = "0193f4a3-1a2b-7c3d-8e4f-5a6b7c8d9e01"
 EXAMPLE_TIME_OFF_ID = "0193f5b0-3c4d-7e5f-9a6b-7c8d9e0f1a23"
 EXAMPLE_MOMENT = "2026-03-02T08:15:00Z"
-# The assistant's card names the record a write acts on by these reads (base/assistant/cards.py ``REFERS``), run as whoever
+# The assistant's card names the record a write acts on by these reads (base/cards/__init__.py ``REFERS``), run as whoever
 # asks, never by its id. A schedule says whose it is and a time-off request whose, of what kind and which days: everyone
 # may have a «Regular schedule», and one person can ask for several absences.
 A_MEMBER = names("staff.member.detail", name=("full_name",))

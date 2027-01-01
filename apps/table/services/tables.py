@@ -20,7 +20,7 @@ from apps.table.schemas.tables import TableBulkIn, TableIn, TableMoveIn, TablePa
 from apps.table.schemas.floor import TableOut, TablesOut
 from apps.table.services.attempts import table_before
 from apps.table.services.writes import _stamp, settle
-from base.assistant import card_order
+from base.cards import card_order
 from base.attempts import attempt_of, saved_once
 
 #: The free spots of a new table on the plan: a grid of 88 px cells, five a row, 16 px from the edge.

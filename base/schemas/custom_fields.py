@@ -183,6 +183,18 @@ class CustomFieldValueIn(Schema):
     )
 
 
+#: What the form of a record gives of them, on its create or its change: absent for whatever is not that form.
+FormFieldValues = Annotated[
+    list[CustomFieldValueIn] | None,
+    Field(
+        max_length=200,
+        title=gettext_noop("Custom fields"),
+        description="The custom fields' values; the ones not sent stay as they are. When sent, every required field must "
+        "end up with a value.",
+    ),
+]
+
+
 class CustomFieldValueOut(Schema):
     field_id: UUID = Field(description="The field's id.")
     name: str = Field(description="The field's name.")

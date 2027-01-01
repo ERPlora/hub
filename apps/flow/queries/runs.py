@@ -122,6 +122,7 @@ def run_row(run: FlowRun) -> dict[str, Any]:
         "input": run.input,
         "step_index": run.step_index,
         "steps_total": len(run.definition.get("steps", [])),
+        "steps": run.definition.get("steps", []),
         "log": [_said_entry(entry) for entry in run.log],
         "error_code": run.error_code,
         "error_message": say(run.error_reason or {"key": run.error_code}, run.error_message),

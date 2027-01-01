@@ -1,5 +1,5 @@
 import { type AssistantPageTool, AssistantMarkdown, CopyLinkButton, EmptyState } from '@erplora/ui/components';
-import { AppPage, toastError } from '@erplora/ui/shell';
+import { AppPage, toastError, toastInfo } from '@erplora/ui/shell';
 import { reactive, toValue } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,6 +9,7 @@ import { widget } from '../../../../base/frontend/__tests__/home-fixtures';
 import { memoryStorage } from '../../../../base/frontend/__tests__/mount-base';
 import { type Answers, flush, ionValue, mountReports } from '../__tests__/mount-reports';
 import { block, report, SOURCES } from '../__tests__/fixtures';
+import type { BlockRunOut } from '../operations';
 import NotebookComposer from '../components/NotebookComposer.vue';
 import PeriodPicker from '../components/PeriodPicker.vue';
 import ReportBlock from '../components/ReportBlock.vue';
@@ -60,8 +61,10 @@ afterEach(() => vi.unstubAllGlobals());
 
 const board = () => JSON.parse(localStorage.getItem('dashboard-hub') ?? 'null') as string[] | null;
 
-/** The assistant's turn and the calculation of `answer` each wait until their gate is called. */
-function holdTurn(m: Awaited<ReturnType<typeof mountReports>>, answer: ReturnType<typeof block>) {
+/** The assistant's turn and the calculation of `answer` each wait until their gate is called. The Hub answers the block
+ * with what the chat hears and the report's period it counted, by default the report's own. */
+function holdTurn(m: Awaited<ReturnType<typeof mountReports>>, shown: ReturnType<typeof block> & Partial<BlockRunOut>) {
+  const answer: BlockRunOut = { told: '{}', report_period: { period: 'this_month', period_from: null, period_to: null }, ...shown };
   const gates = { decide: () => {}, calculate: () => {} };
   mocks.ask.mockImplementationOnce(async () => {
     mocks.state.busy = true;
@@ -246,6 +249,44 @@ describe('NotebookPage', () => {
     await calculation;
     expect(changed().find('[data-testid="block-calculating"]').exists()).toBe(false);
     expect(changed().text()).toContain('Sales this month by week');
+    gates.decide();
+    mocks.state.busy = false;
+    await flush();
+  });
+
+  it("a request that named another period shows it as the report's, calculates the other blocks again and says so", async () => {
+    const m = await setup(report(), { '/api/reports/tools': [200, RUN_TOOLS] });
+    const lastMonth = { period: 'last_month', period_from: null, period_to: null } as const;
+    const gates = holdTurn(m, { ...block('b2'), position: 2, report_period: lastMonth });
+    await ionValue(m.find('notebook-question').element, 'How much did we sell last month?', 'ionInput');
+    await m.wrapper.get('[data-testid="notebook-ask"]').trigger('click');
+    const before = m.sent().length;
+    const calculation = offered()[0].run({ request: 'Sales', sources: [], period: lastMonth }, new AbortController().signal, PLAIN_CALL);
+    gates.calculate();
+    await calculation;
+    await flush();
+    expect(m.find('notebook-period').text()).toContain('Last month');
+    const again = m.sent().slice(before).filter((call) => call.path === '/api/reports/blocks/recalculate');
+    expect(again.map((call) => call.body)).toEqual([{ id: 'b1' }]);
+    expect(toastInfo).toHaveBeenCalledWith('The report\'s period is now “Last month”: its other blocks are calculated again.');
+    gates.decide();
+    mocks.state.busy = false;
+    await flush();
+  });
+
+  it("the first block of a new report that named a period shows it as the report's, with nothing else to calculate again", async () => {
+    const m = await setup({ ...report(), saved: false, title: '', blocks: [] }, { '/api/reports/tools': [200, RUN_TOOLS] });
+    const december = { period: 'custom', period_from: '2026-12-01', period_to: '2026-12-31' } as const;
+    const gates = holdTurn(m, { ...block('b2'), report_period: december });
+    await m.wrapper.get('[data-testid="notebook-suggestion-0"]').trigger('click');
+    const before = m.sent().length;
+    const calculation = offered()[0].run({ request: 'Sales', sources: [], period: december }, new AbortController().signal, PLAIN_CALL);
+    gates.calculate();
+    await calculation;
+    await flush();
+    expect(m.find('notebook-period').text()).toMatch(/Dec 1\s–\s31, 2026/);
+    expect(m.sent().slice(before).filter((call) => call.path === '/api/reports/blocks/recalculate')).toEqual([]);
+    expect(toastInfo).not.toHaveBeenCalled();
     gates.decide();
     mocks.state.busy = false;
     await flush();

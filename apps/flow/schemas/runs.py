@@ -91,6 +91,10 @@ class RunOut(Schema):
     )
     step_index: int = Field(description="The position of the step it is at, or stopped at, counting from 0.")
     steps_total: int = Field(description="How many steps it has.")
+    steps: list[dict[str, Any]] = Field(
+        description="Its steps as they were when it started (its version): the ones its log names by `step`, even "
+        "after the automation changes."
+    )
     log: list[dict[str, Any]] = Field(
         description="What each step did, in order: its step id, `kind`, action (`operation`), `outcome` and when "
         "(`at`), with the reason of a failure in `error`."
