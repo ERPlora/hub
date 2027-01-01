@@ -5,9 +5,10 @@ from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.combo import events
@@ -51,22 +52,7 @@ def _name_free(combo_id: UUID, name: str, exclude: UUID | None = None) -> None:
     input=GroupIn,
     output=GroupSavedOut,
     expose_api=True,
-    ai={
-        "description": "Add a course to a menu («add Starters to the menu of the day, pick 1»): it goes last. "
-        "min_choices 1 or more makes it compulsory; max_choices 0 is no limit.",
-        "risk": "normal",
-        "check": "combo.combo.find",
-        "asks": {
-            "en": (
-                "add a Desserts course to the vegan menu, pick one",
-                "the kids' menu needs a Drinks course",
-            ),
-            "es": (
-                "añade el plato Postres al menú vegano, a elegir uno",
-                "el menú infantil necesita un plato de bebidas",
-            ),
-        },
-    },
+    confirm=Confirm(check="combo.combo.find"),
 )
 def create_group(ctx: OperationContext, data: GroupIn) -> dict:
     """Adds a course to a menu, last in its order, with how many choices a customer picks in it (one by default).
@@ -92,7 +78,7 @@ def create_group(ctx: OperationContext, data: GroupIn) -> dict:
     return {**_group_out(group.id), "menu_left": menu_left(group.combo_id)}
 
 
-# Not an assistant tool and no route: its one door is the recovery from a separate copy (BASE-F114, COMBO-F15), for a
+# No route: its one door is the recovery from a separate copy (BASE-F114, COMBO-F15), for a
 # course its menu no longer has (removing one deletes it with its choices).
 @operation(
     "combo.group.recover",
@@ -101,7 +87,6 @@ def create_group(ctx: OperationContext, data: GroupIn) -> dict:
     permission=SYSTEM,
     input=GroupRecoverIn,
     output=GroupSavedOut,
-    ai=INTERNAL,
 )
 def recover_group(ctx: OperationContext, data: GroupRecoverIn) -> dict:
     """A course of a separate copy added again by ``combo.group.create``, last in its menu. It keeps which of the
@@ -119,23 +104,8 @@ def recover_group(ctx: OperationContext, data: GroupRecoverIn) -> dict:
     input=GroupPatchIn,
     output=GroupSavedOut,
     expose_api=True,
-    ai={
-        "description": "Change a course: its name, minimum and maximum picks, or whether a choice may repeat. "
-        "Only the fields sent change; it keeps its place.",
-        "risk": "normal",
-        # The course as the write will find it, before its card: the yes holds to it (hub#1231).
-        "check": "combo.group.find",
-        "asks": {
-            "en": (
-                "let them pick two starters instead of one",
-                "make the drinks course optional for kids",
-            ),
-            "es": (
-                "que se puedan elegir dos entrantes en vez de uno",
-                "haz opcional el plato de bebida del infantil",
-            ),
-        },
-    },
+    # The course as the write will find it, before its card: the yes holds to it (hub#1231).
+    confirm=Confirm(check="combo.group.find"),
 )
 def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
     """Changes a course's name, minimum and maximum picks, or whether a choice may repeat; only the fields sent change
@@ -178,21 +148,7 @@ def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
     input=GroupRefIn,
     output=PartDeletedOut,
     expose_api=True,
-    ai={
-        "description": "Remove a course from its menu, with its choices.",
-        "risk": "high",
-        "check": "combo.group.find",
-        "asks": {
-            "en": (
-                "remove the Desserts course from the vegan menu",
-                "the kids' menu no longer has a drinks course",
-            ),
-            "es": (
-                "quita los postres del menú vegano",
-                "el menú infantil ya no lleva plato de bebida",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="combo.group.find"),
 )
 def delete_group(ctx: OperationContext, data: GroupRefIn) -> dict:
     """Removes a course from its menu, with its choices, named by its id or by its name and its menu.
@@ -213,22 +169,7 @@ def delete_group(ctx: OperationContext, data: GroupRefIn) -> dict:
     input=GroupReorderIn,
     output=ComboDetailOut,
     expose_api=True,
-    ai={
-        "description": "Put the courses of a menu in a new order (the order the till asks them in): give every "
-        "course id, in order.",
-        "risk": "normal",
-        "check": "combo.combo.get",
-        "asks": {
-            "en": (
-                "reorder the courses of the kids' menu: starter, main, dessert",
-                "the dessert course should come before the main one",
-            ),
-            "es": (
-                "ordena los platos del menú infantil: entrante, segundo y postre",
-                "en el menú vegano, que el postre vaya antes que el segundo",
-            ),
-        },
-    },
+    confirm=Confirm(check="combo.combo.get"),
 )
 def reorder_groups(ctx: OperationContext, data: GroupReorderIn) -> dict:
     """Puts the courses of a menu in a new order, the order the till asks them in; every course of the menu goes in the

@@ -19,20 +19,6 @@ from .rows import _page, with_tree
     input=ForSaleIn,
     output=SaleComboPage,
     expose_api=True,
-    ai={
-        "description": "The menus the till can sell now, with their courses and the choices on offer (product and "
-        "supplement); a menu that cannot be completed or is off sale is left out.",
-        "asks": {
-            "en": (
-                "which menus can customers choose today?",
-                "which set menus are on offer at the counter today?",
-            ),
-            "es": (
-                "¿qué menús se pueden pedir ya?",
-                "¿qué menús hay hoy en el mostrador y qué ofrece cada plato?",
-            ),
-        },
-    },
 )
 def list_for_sale(ctx: OperationContext, params: ForSaleIn) -> dict:
     """Lists the menus the till can sell now, in the till's order, with their courses and only the choices on offer in

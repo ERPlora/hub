@@ -4,7 +4,7 @@ prints and downloads as a PDF, and the file its window downloads, a PNG to print
 from django.utils import translation
 from django.utils.translation import pgettext
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from base.qr import QrFileIn, QrOut, qr_file
 from base.schemas.qr_cards import QrCardsOut
@@ -13,8 +13,11 @@ from ..schemas.publishing import ComboQrCardsIn
 from .page import page_url
 
 
-# Neither is an assistant tool: what the menu's builder shows, prints and downloads.
-@operation("combo.qr.get", kind="query", permission="combo.view", input=QrFileIn, output=QrOut, ai=INTERNAL)
+# What the menu's builder shows, prints and downloads.
+@operation(
+    "combo.qr.get", kind="query", permission="combo.view", input=QrFileIn, output=QrOut,
+    not_for_models="system",
+)
 def get_qr(ctx: OperationContext, data: QrFileIn) -> dict:
     """Downloads the QR code of the business's public page of menus, as a PNG to print or an SVG to scale.
 
@@ -29,7 +32,6 @@ def get_qr(ctx: OperationContext, data: QrFileIn) -> dict:
     input=ComboQrCardsIn,
     output=QrCardsOut,
     expose_api=False,
-    ai=INTERNAL,
 )
 def qr_cards(ctx: OperationContext, data: ComboQrCardsIn) -> QrCardsOut:
     with translation.override(ctx.language):
