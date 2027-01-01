@@ -17,6 +17,7 @@ from live.operations import operation
 
 from apps.demo.models import Item, ItemLine
 from apps.demo.schemas import ItemCountOut, ItemDetailOut, ItemListIn, ItemPage, ItemRefIn, ItemStatsIn, ItemStatsOut
+from base.queries.paging import page
 from base.text_search import contains_text
 
 #: What each sortable column of the list orders by: a name in any case, as people read it.
@@ -61,12 +62,7 @@ def list_items(ctx: OperationContext, params: ItemListIn) -> dict:
         items = items.filter(status=params.status)
     column = ITEM_ORDER[params.sort]
     rows = items.annotate(line_count=Count("lines")).order_by(column.desc() if params.dir == "desc" else column.asc(), "id")
-    return {
-        "rows": list(rows[params.offset : params.offset + params.limit]),
-        "total": items.count(),
-        "limit": params.limit,
-        "offset": params.offset,
-    }
+    return page(rows, params)
 
 
 @operation(
