@@ -2,6 +2,7 @@
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import PermissionDenied
 from live.operations import operation
@@ -34,23 +35,7 @@ def _told(ctx: OperationContext, name: str, note_id, conversation: Conversation)
     input=NoteAddIn,
     output=NoteOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "add a note to Ana's email: call her after five",
-                "leave an internal note on the Reformas Lema email",
-                "note on the quote email that they want it by Friday",
-            ),
-            "es": (
-                "añade una nota al correo de Ana: llamarla después de las cinco",
-                "deja una nota interna en el correo de Reformas Lema",
-                "apunta en el correo del presupuesto que lo quieren para el viernes",
-            ),
-        },
-        "description": "Leaves an internal note on an email conversation for the team; the other side never sees it.",
-        "risk": "normal",
-        "check": "email_inbox.conversation.find",
-    },
+    confirm=Confirm(check="email_inbox.conversation.find"),
 )
 def add_note(ctx: OperationContext, data: NoteAddIn) -> dict:
     """Leaves an internal note on an email conversation for the team; the other side never sees it."""
@@ -70,22 +55,7 @@ def add_note(ctx: OperationContext, data: NoteAddIn) -> dict:
     input=NoteRefIn,
     output=NoteDeletedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "delete my note on Ana's email",
-                "remove the internal note about the deposit from the email",
-                "take off the note I left on the Reformas Lema email",
-            ),
-            "es": (
-                "borra mi nota del correo de Ana",
-                "elimina la nota interna sobre la señal del correo",
-                "quita la nota que dejé en el correo de Reformas Lema",
-            ),
-        },
-        "description": "Deletes an internal note of an email conversation: one's own, or anybody's for a manager.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def delete_note(ctx: OperationContext, data: NoteRefIn) -> dict:
     """Deletes an internal note of an email conversation: the caller's own, or anybody's for whoever may assign."""

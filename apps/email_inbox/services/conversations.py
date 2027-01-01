@@ -3,6 +3,7 @@ assign it (F15), change its status (F16) and join it to a customer card (F18). N
 
 import pydantic
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import InvalidPayload
 from live.ninja import field_message
@@ -43,24 +44,7 @@ def _told(ctx: OperationContext, name: str, conversation: Conversation, **more) 
     input=ConversationRefIn,
     output=ConversationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "mark Ana's email as read",
-                "clear the unread emails of the Reformas Lema thread",
-                "I've read the kitchen quote email, mark it read",
-            ),
-            "es": (
-                "da por leído el correo de Ana",
-                "quita el sin leer del hilo de Reformas Lema",
-                "ya he leído el correo del presupuesto, márcalo como leído",
-            ),
-        },
-        "description": "Clears the unread emails of an email conversation for the whole team, as read. The mailbox "
-        "does not change.",
-        "risk": "normal",
-        "check": "email_inbox.conversation.find",
-    },
+    confirm=Confirm(check="email_inbox.conversation.find"),
 )
 def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
     """Clears the unread emails of an email conversation for the whole team, as read. The mailbox does not change."""
@@ -80,25 +64,7 @@ def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
     input=AssignIn,
     output=ConversationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "assign Ana's email to Luis",
-                "I'll take the email conversation with Reformas Lema",
-                "unassign the kitchen quote email thread",
-            ),
-            "es": (
-                "asigna a Luis el correo de Reformas Lema",
-                "me quedo yo con el correo de Ana",
-                "quita la asignación del hilo de correo del presupuesto",
-            ),
-        },
-        "description": "Assigns an email conversation to a person of the team with access to its account («assign "
-        "Ana's email to Luis», «take it»: assignee me), or to nobody. Only managers assign somebody else or take it "
-        "from somebody; «only if unassigned» never takes it from anybody.",
-        "risk": "normal",
-        "check": ("email_inbox.conversation.find", "email_inbox.conversation.assignee"),
-    },
+    confirm=Confirm(check=("email_inbox.conversation.find", "email_inbox.conversation.assignee")),
 )
 def assign(ctx: OperationContext, data: AssignIn) -> dict:
     """Assigns an email conversation to a person of the team with access to its account, to the caller or to nobody.
@@ -126,24 +92,7 @@ def assign(ctx: OperationContext, data: AssignIn) -> dict:
     input=SetStatusIn,
     output=ConversationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "close the email conversation with Ana",
-                "set the Reformas Lema email thread to pending",
-                "reopen the kitchen quote email",
-            ),
-            "es": (
-                "cierra la conversación de correo con Ana",
-                "deja pendiente el correo de Reformas Lema",
-                "reabre el correo del presupuesto de la cocina",
-            ),
-        },
-        "description": "Marks an email conversation open, pending (until the other side answers) or closed (done); a new "
-        "email from the other side opens it again.",
-        "risk": "normal",
-        "check": "email_inbox.conversation.find",
-    },
+    confirm=Confirm(check="email_inbox.conversation.find"),
 )
 def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
     """Marks an email conversation open, pending (until the other side answers) or closed (done).
@@ -179,24 +128,7 @@ def _sender(conversation: Conversation) -> str:
     input=MoveIn,
     output=ConversationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "move the shop's newsletter email to other",
-                "Ana's email is important, move it back",
-                "always send the emails from Tienda to other",
-            ),
-            "es": (
-                "mueve a otros el correo del boletín de la tienda",
-                "el correo de Ana es importante, pásalo a importantes",
-                "manda siempre a otros los correos de la Tienda",
-            ),
-        },
-        "description": "Moves an email conversation to important or other; «always» does the same with the sender's "
-        "next emails to that account.",
-        "risk": "normal",
-        "check": "email_inbox.conversation.find",
-    },
+    confirm=Confirm(check="email_inbox.conversation.find"),
 )
 def move(ctx: OperationContext, data: MoveIn) -> dict:
     """Moves an email conversation to important or other.
@@ -243,24 +175,7 @@ def _created_card(ctx: OperationContext, conversation: Conversation) -> Customer
     input=LinkCustomerIn,
     output=ConversationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "link Ana's email to her customer card",
-                "create the customer card from the Reformas Lema email",
-                "unlink the customer from the kitchen quote email",
-            ),
-            "es": (
-                "une el correo de Ana a su ficha de cliente",
-                "crea la ficha de cliente desde el correo de Reformas Lema",
-                "quita la ficha de cliente del correo del presupuesto",
-            ),
-        },
-        "description": "Joins an email conversation to a customer card (by id or by the card's name, phone or email), "
-        "creates the card from the sender's name and address, or takes the card off.",
-        "risk": "normal",
-        "check": ("email_inbox.conversation.customer", "email_inbox.conversation.find"),
-    },
+    confirm=Confirm(check=("email_inbox.conversation.customer", "email_inbox.conversation.find")),
 )
 def link_customer(ctx: OperationContext, data: LinkCustomerIn) -> dict:
     """Joins an email conversation to a customer card, found by its id or by its name, phone or email, or takes it off.

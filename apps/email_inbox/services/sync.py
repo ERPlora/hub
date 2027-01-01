@@ -10,6 +10,7 @@ platform's own application at the provider was refused, only due again, as it wa
 
 from django.db.models import Q
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import add_pending_event, operation
 from live.outbox import record_event
@@ -35,13 +36,11 @@ READING_ASKED = "email_inbox.account.reading_asked"
     permission=RECEIVE,
     input=SyncIn,
     output=SyncOut,
-    ai={
-        "description": "Not an assistant tool: the worker's task that reads the accounts due, each after its COMMIT, "
-        "with no transaction open while the mail server answers.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def sync(ctx: OperationContext, data: SyncIn) -> dict:
+    """The worker's task that reads the accounts due, each after its COMMIT, with no transaction open while the mail
+    server answers."""
     now = timezone.now()
     due = list(
         Account.objects.select_for_update(skip_locked=True)
@@ -62,12 +61,10 @@ def sync(ctx: OperationContext, data: SyncIn) -> dict:
     permission=RECEIVE,
     input=RecordSyncIn,
     output=RecordSyncOut,
-    ai={
-        "description": "Not an assistant tool: records how the reading of an account went and when it is read again.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def record_sync(ctx: OperationContext, data: RecordSyncIn) -> dict:
+    """Records how the reading of an account went and when it is read again."""
     account = Account.objects.select_for_update().filter(pk=data.account_id).first()
     if account is None:
         return {"status": None}
@@ -91,7 +88,7 @@ def record_sync(ctx: OperationContext, data: RecordSyncIn) -> dict:
     return {"status": account.status}
 
 
-# Not an assistant tool: opening the inbox is what asks for it.
+# Opening the inbox is what asks for it.
 @operation(
     "email_inbox.account.refresh",
     kind="command",
@@ -99,10 +96,8 @@ def record_sync(ctx: OperationContext, data: RecordSyncIn) -> dict:
     input=RefreshIn,
     output=RefreshOut,
     repeatable=True,
-    ai={
-        "description": "Not an assistant tool: opening the inbox reads now the accounts of whoever opens it.",
-        "risk": "high",
-    },
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def refresh(ctx: OperationContext, data: RefreshIn) -> dict:
     """Reads now the email accounts of the caller whose next reading was still to come, instead of at their time.

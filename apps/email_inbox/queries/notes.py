@@ -5,7 +5,7 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.email_inbox.models import Note
 from apps.email_inbox.queries import access
@@ -53,21 +53,6 @@ def reachable_note(ctx: OperationContext, note_id: UUID, *, lock: bool = False) 
     input=NoteListIn,
     output=NotePage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what notes does the email with Ana have?",
-                "show me the internal notes of the Reformas Lema email",
-                "did anyone leave a note on the kitchen quote email?",
-            ),
-            "es": (
-                "¿qué notas tiene el correo de Ana?",
-                "enséñame las notas internas del correo de Reformas Lema",
-                "¿alguien dejó una nota en el correo del presupuesto?",
-            ),
-        },
-        "description": "The internal notes of an email conversation, newest first: what the team wrote about it.",
-    },
 )
 def list_notes(ctx: OperationContext, params: NoteListIn) -> dict:
     """Lists the internal notes of an email conversation, newest first: what the team wrote about it."""
@@ -77,7 +62,7 @@ def list_notes(ctx: OperationContext, params: NoteListIn) -> dict:
     return page(rows, params, lambda note: note_out(ctx, note, me))
 
 
-# Not an assistant tool: what names a note on the card of ``email_inbox.note.delete``, by its text; the model finds the
+# What names a note on the card of ``email_inbox.note.delete``, by its text; the model finds the
 # notes of a conversation in their list.
 @operation(
     "email_inbox.note.get",
@@ -85,7 +70,6 @@ def list_notes(ctx: OperationContext, params: NoteListIn) -> dict:
     permission="email_inbox.view",
     input=NoteRefIn,
     output=NoteOut,
-    ai=INTERNAL,
 )
 def get_note(ctx: OperationContext, data: NoteRefIn) -> dict:
     return note_out(ctx, reachable_note(ctx, data.id), actor_id(ctx))

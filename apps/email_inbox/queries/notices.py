@@ -7,7 +7,7 @@ from django.db.models import Q, QuerySet
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.email_inbox.models import Conversation, Draft, View
 from apps.email_inbox.queries import access
@@ -55,7 +55,7 @@ def _told(ctx: OperationContext, rows: QuerySet[Conversation], instant: str, lim
     permission="email_inbox.view",
     input=NoticeCountIn,
     output=AwaitingCountOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def count_awaiting_reply(ctx: OperationContext, data: NoticeCountIn) -> dict:
     return {"count": _important(ctx).filter(AWAITING_REPLY).count()}
@@ -67,7 +67,7 @@ def count_awaiting_reply(ctx: OperationContext, data: NoticeCountIn) -> dict:
     permission="email_inbox.view",
     input=NoticesIn,
     output=NoticesOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def notices(ctx: OperationContext, data: NoticesIn) -> dict:
     """Each conversation waiting for an answer whose customer's last email reached the Hub since ``data.since`` (read
@@ -84,7 +84,7 @@ def notices(ctx: OperationContext, data: NoticesIn) -> dict:
     permission="email_inbox.view",
     input=NoticeCountIn,
     output=AssignedCountOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def count_assigned(ctx: OperationContext, data: NoticeCountIn) -> dict:
     return {"count": _important(ctx).filter(AWAITING_REPLY, given_by_another(actor_id(ctx))).count()}
@@ -96,7 +96,7 @@ def count_assigned(ctx: OperationContext, data: NoticeCountIn) -> dict:
     permission="email_inbox.view",
     input=NoticesIn,
     output=NoticesOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def assigned_notices(ctx: OperationContext, data: NoticesIn) -> dict:
     """Each conversation somebody else assigned to the caller since ``data.since``, by the instant it was assigned: the
@@ -119,7 +119,7 @@ def _not_sent(ctx: OperationContext):
     permission="email_inbox.reply",
     input=NoticeCountIn,
     output=FailedCountOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def count_failed(ctx: OperationContext, data: NoticeCountIn) -> dict:
     return {"count": _not_sent(ctx).count()}
@@ -139,7 +139,7 @@ def _failed_row(ctx: OperationContext, draft: Draft) -> dict:
     permission="email_inbox.reply",
     input=NoticesIn,
     output=FailedNoticesOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def failed_notices(ctx: OperationContext, data: NoticesIn) -> dict:
     """Each of the caller's scheduled emails that was to leave since ``data.since`` and could not: the device tells each
