@@ -25,7 +25,7 @@ import { keepTouched, useUnsavedForm } from '../../../../base/frontend/lib/unsav
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
 import CustomFieldsForm from '../../../../base/frontend/components/CustomFieldsForm.vue';
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import { useLocale, useT } from '../composables/useT';
 import { MEMBER_STATUSES } from '../lib/enums';
 import { currencySymbol, moneyText, useBusinessMoney } from '../lib/format';

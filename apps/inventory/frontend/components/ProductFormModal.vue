@@ -34,7 +34,7 @@ import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write
 import { useCustomFieldsForm } from '../../../../base/frontend/lib/custom-fields-form';
 import { draftOf, type ImageDraft, imageStep, useImageSave } from '../../../../base/frontend/lib/item-image';
 import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import { useT } from '../composables/useT';
 import type { Unit } from '../composables/useUnits';
 import { type Money, useBusinessMoney } from '../lib/format';

@@ -2,7 +2,7 @@
 // a new one) with the business known.
 import { Combo } from '@erplora/ui/components';
 
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import MenuFormModal from '../components/MenuFormModal.vue';
 import type { ComboOut } from '../../../../frontend/generated/operation-types/combo';
 import { business, mountCombo, settle } from './mount-combo';
@@ -29,7 +29,7 @@ export const MENU: ComboOut = {
 
 /** `answer`: what the business answers when the stream opens, one in Spain, in euros, unless a test says another
  *  (`null`: it opens and the business does not answer yet; «Save» waits for it, hub#918). */
-export async function setup(combo: ComboOut | null = null, locale: 'en' | 'es' = 'en', answer: Business | null = business()) {
+export async function setup(combo: ComboOut | null = null, locale: 'en' | 'es' = 'en', answer: BusinessOut | null = business()) {
   const m = await mountCombo(MenuFormModal, { props: { open: false, combo }, locale, business: answer });
   await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
   await m.live();

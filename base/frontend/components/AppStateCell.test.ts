@@ -6,14 +6,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../__tests__/app-row';
 import { accessibleName, flush, mountBase } from '../__tests__/mount-base';
 import type { AppsTableState } from '../lib/apps-table';
-import type { AppRow } from '../operations/apps';
+import type { AppOut } from '../../../frontend/generated/operation-types/base';
 import AppStateCell from './AppStateCell.vue';
 
 /** The keys a test reads back instead of the words. */
 const t = (key: string, values?: Record<string, unknown>) => (values ? `${key}(${Object.values(values).join(',')})` : key);
 const OWNER_TABLE: AppsTableState = { t, mayManage: true, mayBuy: true, pending: null };
 
-const mount = (row: AppRow, table: Partial<AppsTableState> = {}) =>
+const mount = (row: AppOut, table: Partial<AppsTableState> = {}) =>
   mountBase(AppStateCell, { props: { row, table: { ...OWNER_TABLE, ...table }, mandatory: 'Mandatory in Spain' } });
 type Mounted = Awaited<ReturnType<typeof mount>>;
 const find = (m: Mounted, testid: string) => m.wrapper.find(`[data-testid="${testid}"]`);

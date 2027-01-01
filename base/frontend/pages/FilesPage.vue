@@ -46,7 +46,7 @@ import {
 import { useBaseI18n } from '../lib/i18n';
 import { fileUrl } from '../lib/file-url';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
-import type { FileItem } from '../operations/files';
+import type { FileItemOut } from '../../../frontend/generated/operation-types/base';
 import { useBusinessZone } from '../lib/zone';
 import { readFailed } from '../lib/live-read';
 
@@ -55,7 +55,7 @@ interface Entry {
   path: string;
   name: string;
   folder: boolean;
-  file?: FileItem;
+  file?: FileItemOut;
 }
 
 const { t, locale } = useBaseI18n();
@@ -223,7 +223,7 @@ function act(action: (entry: Entry) => void | Promise<void>): void {
 }
 
 // ── Open and download ──
-const previewing = ref<FileItem | null>(null);
+const previewing = ref<FileItemOut | null>(null);
 const previewOpen = ref(false);
 /** What the app of the open folder calls going to a file's record. */
 const recordLabel = computed(() => listing.value?.app_folders?.find((shown) => shown.app === listing.value?.app)?.opens ?? '');
@@ -241,7 +241,7 @@ function openRecord(entry: Entry): void {
   if (entry.file?.opens) void router.push(entry.file.opens);
 }
 
-async function download(item: FileItem): Promise<void> {
+async function download(item: FileItemOut): Promise<void> {
   try {
     const { blob, name } = await fetchFile(fileUrl(item), item.content_type);
     await saveFile(name || item.name, blob, t);

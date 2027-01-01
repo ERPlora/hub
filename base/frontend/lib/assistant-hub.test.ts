@@ -23,7 +23,7 @@ import { ADMIN, EMPLOYEE, flush, memoryStorage, mountBase, OWNER, tap } from '..
 import { spaDocument } from '../__tests__/spa-document';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { SetupItem, SetupStatus } from '../operations/home';
+import type { SetupItemOut, SetupStatusOut } from '../../../frontend/generated/operation-types/base';
 import { approvalPass, withApproval } from './approval';
 import { BLUEPRINT_FILE, MAX_FILE_BYTES } from './data';
 import {
@@ -308,7 +308,7 @@ describe("the platform's screens (base's catalogue)", () => {
   });
 });
 
-function item(fields: Partial<SetupItem>): SetupItem {
+function item(fields: Partial<SetupItemOut>): SetupItemOut {
   return {
     key: 'base.x',
     app: 'base',
@@ -325,8 +325,8 @@ function item(fields: Partial<SetupItem>): SetupItem {
   };
 }
 
-function status(items: SetupItem[]): SetupStatus {
-  return { total: items.length, pending: items.filter((row) => row.state === 'pending').length, unavailable: 0, blocking_pending: 0, items };
+function status(items: SetupItemOut[]): SetupStatusOut {
+  return { title: '', total: items.length, pending: items.filter((row) => row.state === 'pending').length, unavailable: 0, blocking_pending: 0, items };
 }
 
 describe('setupShortcuts', () => {

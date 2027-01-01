@@ -2,8 +2,7 @@ import { type ActionNotice, type ActionNoticeSource, applySurface } from '@erplo
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import type { SetupItem, SetupStatus } from '../operations/home';
-import type { BellCounter } from '../operations-bell';
+import type { BellCounterOut, SetupItemOut, SetupStatusOut } from '../../../frontend/generated/operation-types/base';
 import { errorFrame, flush, installedApp, leaveInstalledApp, mountBase, subId } from '../__tests__/mount-base';
 import { useHubActionNotices } from './action-notices';
 
@@ -19,7 +18,7 @@ const BILLING = 'http://localhost:8001/dashboard/billing/invoices?business=0199a
 const ROUTES = ['/appointment/agenda', '/whatsapp_inbox/inbox', '/printing/printers', '/demo/items', '/system', '/flow/runs', '/invoice/issuer', '/verifactu/settings'];
 
 /** A counter as the server sends it: with the words of one that declares none of its own unless `fields` says. */
-function counter(key: string, count: number, fields: Partial<BellCounter> = {}): BellCounter {
+function counter(key: string, count: number, fields: Partial<BellCounterOut> = {}): BellCounterOut {
   const label = fields.label ?? `Counter ${key}`;
   return {
     key,
@@ -37,7 +36,7 @@ function counter(key: string, count: number, fields: Partial<BellCounter> = {}):
   };
 }
 
-function legal(fields: Partial<SetupItem> = {}): SetupItem {
+function legal(fields: Partial<SetupItemOut> = {}): SetupItemOut {
   return {
     key: 'invoice.business_identity',
     app: 'invoice',
@@ -56,16 +55,16 @@ function legal(fields: Partial<SetupItem> = {}): SetupItem {
 
 const VERIFACTU = { key: 'verifactu.sending_route', app: 'verifactu', title: 'Configura VeriFactu', route: '/verifactu/settings', order: 60 };
 
-function status(items: SetupItem[]): SetupStatus {
+function status(items: SetupItemOut[]): SetupStatusOut {
   const blocking = items.filter((item) => item.state === 'pending' && item.level === 'legal').length;
-  return { total: items.length, pending: blocking, unavailable: 0, blocking_pending: blocking, items };
+  return { title: '', total: items.length, pending: blocking, unavailable: 0, blocking_pending: blocking, items };
 }
 
 async function setup(options: { locale?: 'en' | 'es'; path?: string } = {}) {
   const m = await mountBase(Host, { routes: ROUTES, locale: options.locale ?? 'es', path: options.path });
   const call = await m.live();
-  const counters = (list: BellCounter[], rev = 1) => m.result(call, 'base.bell.counters', { counters: list, refresh_every: null }, rev);
-  const setupStatus = (value: SetupStatus, rev = 1) => m.result(call, 'base.setup.status', value, rev);
+  const counters = (list: BellCounterOut[], rev = 1) => m.result(call, 'base.bell.counters', { counters: list, refresh_every: null }, rev);
+  const setupStatus = (value: SetupStatusOut, rev = 1) => m.result(call, 'base.setup.status', value, rev);
   return { ...m, call, counters, setupStatus };
 }
 

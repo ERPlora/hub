@@ -7,10 +7,10 @@ import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { appStateLabel, appStateTone, type AppsTableState, appWhy, offersRetry, offersUpgrade } from '../lib/apps-table';
-import type { AppRow } from '../operations/apps';
+import type { AppOut } from '../../../frontend/generated/operation-types/base';
 
 const props = defineProps<{
-  row: AppRow;
+  row: AppOut;
   table: AppsTableState;
   /** «Mandatory in Spain». */
   mandatory: string;

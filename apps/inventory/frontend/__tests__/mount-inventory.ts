@@ -10,7 +10,7 @@ import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import type { ApiCall, StreamCall } from '../../../../packages/ui/src/sdk/__tests__/live-harness';
 import { BYE, flush, mountInShell, overBase, page, resultFrame } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { business } from '../../../../base/frontend/__tests__/business';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -57,7 +57,7 @@ export { business, POLISH } from '../../../../base/frontend/__tests__/business';
 export interface MountOptions {
   props?: Record<string, unknown>;
   /** What `base.business.get` answers when the stream opens; `null`: it never answers (the currency unknown). */
-  business?: Business | null;
+  business?: BusinessOut | null;
   path?: string;
   locale?: 'en' | 'es';
   session?: SessionMe;

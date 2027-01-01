@@ -7,36 +7,36 @@ import { IonInput, IonList, IonTextarea } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
-import type { RoleChange, RoleDetail, RoleState } from '../operations/people';
+import type { RoleDetailOut, RolePermissionOut, RoleUpdateIn } from '../../../frontend/generated/operation-types/base';
 import RolePermissionRow from './RolePermissionRow.vue';
 import '../settings.css';
 
 /** `name`, `description` and the state of each permission by its name, which carries a dot. */
 type RoleForm = Record<string, string>;
 
-const props = defineProps<{ role: RoleDetail }>();
+const props = defineProps<{ role: RoleDetailOut }>();
 
 const { t, locale } = useBaseI18n();
 const update = useCommand('base.role.update');
 
 const members = computed(() => new Intl.NumberFormat(locale.value).format(props.role.members));
 
-function statesOf(role: RoleDetail): Record<string, RoleState> {
+function statesOf(role: RoleDetailOut): Record<string, RolePermissionOut['state']> {
   return Object.fromEntries(role.apps.flatMap((app) => app.permissions.map((line) => [line.permission, line.state])));
 }
 
-function toForm(role: RoleDetail): RoleForm {
+function toForm(role: RoleDetailOut): RoleForm {
   return { name: role.label, description: role.description, ...statesOf(role) };
 }
 
-const settings = useSettingsForm<RoleDetail, RoleForm, RoleForm>(
+const settings = useSettingsForm<RoleDetailOut, RoleForm, RoleForm>(
   () => props.role,
   { run: save, pending: update.pending, error: update.error },
   { toForm },
 );
 const { form, fieldErrors, set } = settings;
 
-const stateOf = (permission: string): RoleState => form.value?.[permission] as RoleState;
+const stateOf = (permission: string): RolePermissionOut['state'] => form.value?.[permission] as RolePermissionOut['state'];
 
 // A role with permissions left to review is saved as it is too: «Save» stays on with nothing changed and sends
 // everything the role allows, which leaves it reviewed. Nothing changed is nothing to discard on leaving.
@@ -53,11 +53,11 @@ async function submit(): Promise<void> {
   }
 }
 
-async function save(changes: RoleForm): Promise<RoleDetail> {
+async function save(changes: RoleForm): Promise<RoleDetailOut> {
   const { name, description, ...allowed } = changes;
   const role = props.role;
   const states = Object.fromEntries(Object.keys(statesOf(role)).map((permission) => [permission, stateOf(permission)]));
-  const change: RoleChange = { role: role.key };
+  const change: RoleUpdateIn = { role: role.key };
   if (typeof name === 'string') change.name = name;
   if (typeof description === 'string') change.description = description;
   if (Object.keys(allowed).length > 0 || role.to_review) change.states = states;

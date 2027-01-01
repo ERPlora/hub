@@ -1,7 +1,5 @@
-// Types of the hub's operations for the SDK (`useLive`, `useCommand`, `client.api.call`).
-// Written by hand from base/schemas.py, keyed by operation name.
-// Keep it in step with `./generated/operations.json`. One input per operation (ninja's parity):
-// no path parameters, so the item `id` travels in the input — query string (GET) or body (POST).
+// The types of the session for the SDK, over the ones the shell shares with erplora.com: those of every other operation are
+// generated (`frontend/generated/operation-types/`). From base/schemas/sessions.py.
 import type { SessionMe } from '@erplora/ui/shell';
 
 /** `base.SessionMeIn`: no parameters. */
@@ -30,9 +28,6 @@ export interface Page<T> {
   limit: number;
   offset: number;
 }
-
-/** A day of the week as the Hub numbers it, from Monday: 0 Monday, 1 Tuesday, 2 Wednesday, 3 Thursday, 4 Friday, 5 Saturday, 6 Sunday. */
-export type Weekday = number;
 
 declare module '@erplora/ui/sdk' {
   interface Operations {

@@ -10,7 +10,7 @@ import { computed, shallowRef, watch } from 'vue';
 
 import MailAddressFields from '../../../../base/frontend/components/MailAddressFields.vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
-import type { MailRecipient } from '../../../../base/frontend/operations/people';
+import type { MailRecipient } from '../../../../base/frontend/components/MailRecipientSelect.vue';
 
 import { useT } from '../composables/useT';
 import { type DocumentKind, emailWords } from '../lib/emails';

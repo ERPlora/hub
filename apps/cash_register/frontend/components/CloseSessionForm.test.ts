@@ -13,7 +13,7 @@ import { business, click, errorFrame, flush, ionValue, JAPANESE, mountCash, word
 import { itReadsAmountsAsTheHub, itReadsWhatWasLeftOnceTheMoneyArrives } from '../__tests__/money-field';
 import { expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { plain } from '../lib/money';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import type { AppLine, ShiftReviewOut } from '../../../../frontend/generated/operation-types/cash_register';
 import { TIPS } from './__tests__/session';
 import CloseSessionForm from './CloseSessionForm.vue';
@@ -41,7 +41,7 @@ const summary = (pending: Partial<ShiftReviewOut> = {}) => ({
 /** What the hub answers once the session is closed with its expected cash counted. */
 const CLOSED = { id: 's1', number: 'S-261014-0001', status: 'closed', expected_balance: 10150, closing_balance: 10150, difference: 0 };
 
-async function setup(locale: 'en' | 'es' = 'en', options: { business?: Business | null } = {}) {
+async function setup(locale: 'en' | 'es' = 'en', options: { business?: BusinessOut | null } = {}) {
   const m = await mountCash(CloseSessionForm, { props: { session: SESSION }, locale, ...options });
   await m.live();
   const counted = () => m.inDoc('cash-register-close-counted');
@@ -298,7 +298,7 @@ describe('CloseSessionForm: a business whose money cannot be read (hub#938)', ()
 
 describe('CloseSessionForm: the counted cash, read as every amount of the Hub', () => {
   const window = {
-    open: async (business?: Business | null) => {
+    open: async (business?: BusinessOut | null) => {
       const s = await setup('en', { business });
       await s.ready();
       return s;

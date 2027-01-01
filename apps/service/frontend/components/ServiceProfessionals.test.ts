@@ -13,7 +13,7 @@ import { expectTheCorrectedFieldAloneLosesItsMark, refusedWithTheSameWords } fro
 import { expectAmountLeftWaitsForMoney, expectSaveWaitsForMoney } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
 import type { AssignmentOut } from '../../../../frontend/generated/operation-types/service';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import { business, click, errorFrame, flush, ionChecked, ionValue, JAPANESE, mountService, page, POLISH } from '../__tests__/mount-service';
 import ServiceProfessionals from './ServiceProfessionals.vue';
 
@@ -36,7 +36,7 @@ const ROWS = [row('a1', { is_primary: true }), row('a2', { member_name: 'Bea Rui
 
 type Control = HTMLElement & { value?: unknown; checked?: boolean; disabled?: boolean; label?: string; errorText?: string };
 
-async function setup(options: { canChange?: boolean; locale?: 'en' | 'es'; business?: Business | null } = {}) {
+async function setup(options: { canChange?: boolean; locale?: 'en' | 'es'; business?: BusinessOut | null } = {}) {
   const m = await mountService(ServiceProfessionals, {
     props: { serviceId: 's1', canChange: options.canChange ?? true },
     locale: options.locale,

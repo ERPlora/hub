@@ -17,7 +17,7 @@ import {
 import { computed, ref } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
-import type { ApprovalListQuery, ApprovalRow, ApprovalSort, ApprovalWay } from '../operations/approvals';
+import type { ApprovalListIn, ApprovalOut } from '../../../frontend/generated/operation-types/base';
 import { whoDidIt } from '../lib/who-acted';
 import { useBusinessZone } from '../lib/zone';
 import { readFailed } from '../../../base/frontend/lib/live-read';
@@ -25,7 +25,7 @@ import { readFailed } from '../../../base/frontend/lib/live-read';
 const { t, locale } = useBaseI18n();
 const zone = useBusinessZone();
 const filters = ref<DataTableFilters>({});
-const list = useServerTable<ApprovalSort, 'split'>({
+const list = useServerTable<NonNullable<ApprovalListIn['sort']>, 'split'>({
   operation: 'base.approval.list',
   sort: '-at',
   sortForm: 'split',
@@ -37,10 +37,10 @@ const paging = tablePaging(list);
 
 // What the person has on screen, without the page: the search, the active filters (the table drops the empty ones) and
 // the order.
-const query = computed(() => list.query.value as ApprovalListQuery);
+const query = computed(() => list.query.value as ApprovalListIn);
 const { data, status, refresh, error } = liveListOf('approvals')('base.approval.list', () => query.value, () => list.windows.value);
 
-const rows = computed<ApprovalRow[]>(() => data.value?.approvals ?? []);
+const rows = computed<ApprovalOut[]>(() => data.value?.approvals ?? []);
 const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && data.value === undefined);
 
 /** The actions of the whole record, by their names without figures (a row says «… 50 %»), each once and in
@@ -51,14 +51,14 @@ const actions = computed<DataTableFilterOption[]>(() =>
     .sort((a, b) => a.label.localeCompare(b.label, locale.value)),
 );
 const ways = computed<DataTableFilterOption[]>(() =>
-  (['pin', 'badge', 'role'] satisfies ApprovalWay[]).map((way) => ({ value: way, label: t(`base.approvals.way.${way}`) })),
+  (['pin', 'badge', 'role'] satisfies ApprovalOut['way'][]).map((way) => ({ value: way, label: t(`base.approvals.way.${way}`) })),
 );
 const uses = computed<DataTableFilterOption[]>(() => [
   { value: 'true', label: t('base.approvals.used') },
   { value: 'false', label: t('base.approvals.unused') },
 ]);
 
-const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
+const columns = computed<DataTableColumn<ApprovalOut>[]>(() => [
   {
     key: 'action',
     label: t('base.approvals.columns.action'),
@@ -87,7 +87,7 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
     label: t('base.approvals.columns.way'),
     priority: 5,
     sortable: true,
-    format: (value: unknown) => t(`base.approvals.way.${value as ApprovalWay}`),
+    format: (value: unknown) => t(`base.approvals.way.${value as ApprovalOut['way']}`),
     filter: { type: 'select', options: ways.value },
   },
   {
@@ -128,8 +128,8 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
         <StatusPill
           data-testid="approvals-used"
           size="sm"
-          :tone="(row as ApprovalRow).used ? 'success' : 'neutral'"
-          :label="t((row as ApprovalRow).used ? 'base.approvals.used' : 'base.approvals.unused')"
+          :tone="(row as ApprovalOut).used ? 'success' : 'neutral'"
+          :label="t((row as ApprovalOut).used ? 'base.approvals.used' : 'base.approvals.unused')"
         />
       </template>
     </DataTable>

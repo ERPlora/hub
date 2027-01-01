@@ -4,12 +4,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { EMPLOYEE, errorFrame, flush, installedApp, leaveInstalledApp, mountBase, subId, tap } from '../__tests__/mount-base';
 import { itReleasesOnLeave, pageEnters, pageLeft } from '../__tests__/page-view';
-import type { PersonDetail } from '../operations/people';
+import type { PersonDetailOut } from '../../../frontend/generated/operation-types/base';
 import PersonPage from './PersonPage.vue';
 
 const MEMBERS_URL = 'http://localhost:8001/businesses/0199a1b2-0000-7000-8000-000000000001/members';
 
-function detail(fields: Partial<PersonDetail> = {}): PersonDetail {
+function detail(fields: Partial<PersonDetailOut> = {}): PersonDetailOut {
   return {
     id: 'saas:3',
     name: 'Eva Gil',

@@ -1,5 +1,5 @@
 // Rows of the table app's lists, as the server answers them, for the page and component tests.
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import type { SessionOut, TableOut, ZoneOut } from '../../../../frontend/generated/operation-types/table';
 
 export function tableRow(overrides: Partial<TableOut> = {}): TableOut {
@@ -109,10 +109,10 @@ export const charged = (paid_total: number, currency = 'EUR', currency_decimals 
 export { business } from '../../../../base/frontend/__tests__/business';
 
 /** A business in Poland: it sells in złoty. */
-export const POLISH: Partial<Business> = { country: 'PL', country_name: 'Poland', currency: 'PLN', currency_label: 'PLN · Polish Zloty' };
+export const POLISH: Partial<BusinessOut> = { country: 'PL', country_name: 'Poland', currency: 'PLN', currency_label: 'PLN · Polish Zloty' };
 
 /** A business in Japan: the yen has no minor units. */
-export const JAPANESE: Partial<Business> = { country: 'JP', country_name: 'Japan', currency: 'JPY', currency_label: 'JPY · Japanese Yen', currency_decimals: 0 };
+export const JAPANESE: Partial<BusinessOut> = { country: 'JP', country_name: 'Japan', currency: 'JPY', currency_label: 'JPY · Japanese Yen', currency_decimals: 0 };
 
 export const SETTINGS = {
   prompt_guests_on_seat: true,

@@ -14,7 +14,7 @@ import { type HubHome, readJsonBlock } from '../lib/embedded';
 import { useBaseI18n } from '../lib/i18n';
 import { managementOffered } from '../lib/management';
 import { usePlanLink } from '../lib/plan-link';
-import type { Person } from '../operations/people';
+import type { PersonOut } from '../../../frontend/generated/operation-types/base';
 import PlanUpgradeLink from './PlanUpgradeLink.vue';
 import ReconnectingNotice from './ReconnectingNotice.vue';
 import { readFailed } from '../lib/live-read';
@@ -34,7 +34,7 @@ const { data, status, error: readError, refresh } = useLive('base.person.list', 
 /** What the table's «Download» and «Analyze» read: the people with the search on screen. */
 const list = browserListQuery('base.person.list');
 
-const rows = computed<Person[]>(() => data.value?.people ?? []);
+const rows = computed<PersonOut[]>(() => data.value?.people ?? []);
 const seats = computed(() => data.value?.seats);
 const failed = computed(() => readFailed(status.value, readError.value, data.value !== undefined) && data.value === undefined);
 const number = (n: number) => new Intl.NumberFormat(locale.value).format(n);
@@ -50,7 +50,7 @@ const seatsText = computed(() => {
     : t('base.people.seats.count', { used: number(value.used), n: value.used });
 });
 
-const columns = computed<DataTableColumn<Person>[]>(() => [
+const columns = computed<DataTableColumn<PersonOut>[]>(() => [
   {
     key: 'name',
     label: t('base.people.columns.person'),
@@ -75,7 +75,7 @@ const columns = computed<DataTableColumn<Person>[]>(() => [
   },
 ]);
 
-function open(row: Person): void {
+function open(row: PersonOut): void {
   if (admin.value) void router.push(`/employees/${row.id}`);
 }
 </script>
@@ -151,8 +151,8 @@ function open(row: Person): void {
         <StatusPill
           data-testid="people-status"
           size="sm"
-          :tone="(row as Person).entered ? 'success' : 'neutral'"
-          :label="t((row as Person).entered ? 'base.people.status.active' : 'base.people.status.notEntered')"
+          :tone="(row as PersonOut).entered ? 'success' : 'neutral'"
+          :label="t((row as PersonOut).entered ? 'base.people.status.active' : 'base.people.status.notEntered')"
         />
       </template>
     </DataTable>

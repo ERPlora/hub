@@ -1,4 +1,4 @@
-"""``manage.py generate_operation_types [--out <folder>] [--all]``: the TypeScript types of the API's operations.
+"""``manage.py generate_operation_types [--out <folder>]``: the TypeScript types of the API's operations.
 
 It reads only the code (no database, no network) and replaces the ``.ts`` files of the folder.
 """
@@ -7,7 +7,7 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand
 
-from base.operation_types import FOLDER, ROOT, api_types
+from base.operation_types import FOLDER, api_types
 
 
 class Command(BaseCommand):
@@ -15,12 +15,9 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--out", type=Path, default=FOLDER, help="The folder to write to.")
-        parser.add_argument(
-            "--all", action="store_true", dest="every", help="Also the apps whose types are still written by hand."
-        )
 
-    def handle(self, *args, out: Path, every: bool, verbosity: int = 1, **options):
-        written = api_types(ROOT, every=every)
+    def handle(self, *args, out: Path, verbosity: int = 1, **options):
+        written = api_types()
         out.mkdir(parents=True, exist_ok=True)
         for old in out.glob("*.ts"):
             old.unlink()

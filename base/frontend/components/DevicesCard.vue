@@ -10,7 +10,7 @@ import { computed, ref, watch } from 'vue';
 import { leaveTo } from '../lib/access';
 import { useBaseI18n } from '../lib/i18n';
 import { refusal } from '../lib/refusal';
-import type { DeviceRow } from '../operations/devices';
+import type { DeviceOut } from '../../../frontend/generated/operation-types/base';
 import '../settings.css';
 import { useBusinessZone } from '../lib/zone';
 import { readFailed } from '../lib/live-read';
@@ -27,7 +27,7 @@ const when = (value: string | null): string => formatDateTime(value, locale.valu
 
 /** «Chrome · Android · Asks for a PIN · In use right now»: what it is (only while it has no name), how it asks and
  *  when it was used; a part the browser did not tell is left out, never a dangling «·». */
-function meta(device: DeviceRow): string {
+function meta(device: DeviceOut): string {
   const mode = device.mode === 'shared' ? t('base.devices.modeShared') : t('base.devices.modePersonal');
   const use = device.in_use ? t('base.devices.inUse') : t('base.devices.lastUsed', { when: when(device.last_used_at) });
   return [device.name ? '' : device.agent, mode, use].filter(Boolean).join(' · ');
@@ -44,7 +44,7 @@ const removeError = ref('');
 const pruning = ref(false);
 const pruneError = ref('');
 
-function startNaming(device: DeviceRow): void {
+function startNaming(device: DeviceOut): void {
   removing.value = null;
   naming.value = device.id;
   draft.value = device.name;
@@ -62,7 +62,7 @@ async function saveName(): Promise<void> {
   }
 }
 
-function askRemove(device: DeviceRow): void {
+function askRemove(device: DeviceOut): void {
   naming.value = null;
   removing.value = device.id;
   removeError.value = '';

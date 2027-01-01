@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CustomFieldValueOut } from '../operations/custom_fields';
+import type { CustomFieldValueOut } from './custom-fields';
 import { customFieldErrorKeys, customFieldText, sentCustomFields, typedCustomFields } from './custom-fields';
 
 const field = (id: string, field_type: CustomFieldValueOut['field_type'], value: string): CustomFieldValueOut => ({

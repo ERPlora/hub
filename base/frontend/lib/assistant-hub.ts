@@ -16,7 +16,7 @@
 //   (`base.assistant.screens.<key>`) and the setup's shortcuts of the empty conversation.
 import { type AssistantApproval, type AssistantConfig, useAssistant } from '@erplora/ui/components';
 
-import type { SetupStatus } from '../operations/home';
+import type { SetupStatusOut } from '../../../frontend/generated/operation-types/base';
 import en from '../locale/en.json';
 import { type AskApproval, approvalPass, questionOf, withApproval } from './approval';
 import { MY_APPS } from './apps';
@@ -80,7 +80,7 @@ export interface Shortcut {
 
 /** «What is left to set up?» and «How do I set up “<step>”?» for up to four pending steps of the checklist this person
  *  can do, in its order (never one done, not available or an administrator's). */
-export function setupShortcuts(status: SetupStatus | undefined): Shortcut[] {
+export function setupShortcuts(status: SetupStatusOut | undefined): Shortcut[] {
   const steps = (status?.items ?? [])
     .filter((item) => item.state === 'pending' && item.actionable)
     .slice(0, MAX_SETUP_SHORTCUTS)

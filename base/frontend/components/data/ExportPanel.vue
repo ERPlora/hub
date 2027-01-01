@@ -33,7 +33,7 @@ import {
 import { saveFile } from '../../lib/download';
 import { type HubHome, readJsonBlock } from '../../lib/embedded';
 import { useBaseI18n } from '../../lib/i18n';
-import type { AppDatasets, BlueprintPurpose } from '../../operations/blueprints';
+import type { AppDatasetsOut, BlueprintSummaryOut } from '../../../../frontend/generated/operation-types/base';
 import '../../data.css';
 
 /** The languages a file can be written in: the ones the Hub speaks. */
@@ -44,12 +44,12 @@ const session = useSession();
 const admin = session.can('base.administer_hub');
 const client = useLiveClient();
 
-const apps = ref<AppDatasets[] | undefined>();
+const apps = ref<AppDatasetsOut[] | undefined>();
 const loadFailed = ref(false);
 const choice = ref<ExportChoice>({ apps: new Set(), data: new Set(), excluded: new Set() });
 const name = ref(defaultExportName(readJsonBlock<HubHome>('hub-home')?.name, window.location.hostname));
 const language = ref<string>(LANGUAGES.find((code) => locale.value.startsWith(code)) ?? 'en');
-const purpose = ref<BlueprintPurpose>('backup');
+const purpose = ref<BlueprintSummaryOut['purpose']>('backup');
 const pending = ref(false);
 const done = ref('');
 const failure = ref('');

@@ -20,7 +20,7 @@ import CustomFieldFacts from '../../../../base/frontend/components/CustomFieldFa
 import ItemImage from '../../../../base/frontend/components/ItemImage.vue';
 import { useT } from '../composables/useT';
 import { formatMoney, formatQuantity, perUnitPrice, useBusinessMoney } from '../lib/format';
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import { printRefusal } from '../../../../base/frontend/lib/print-paper';
 import { type QueuedNotice, type QueuedPaper, queuedNotice } from '../../../../base/frontend/lib/print-queued';
 import { printLabel as printLabelSheet } from '../lib/print-label';

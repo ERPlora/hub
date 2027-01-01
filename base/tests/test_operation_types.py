@@ -10,7 +10,7 @@ from live.operations import Operation, registry
 from ninja import Router, Schema
 
 from base import workbook_tasks
-from base.operation_types import FOLDER, HEADER, Call, api_types, is_hand_written, render, routed, without_route
+from base.operation_types import FOLDER, HEADER, SESSION, Call, api_types, render, routed, without_route
 from base.public_door import entry_of, pages
 from config.api import build_api
 
@@ -148,22 +148,9 @@ def test_a_schema_that_is_no_object_is_written_as_a_type():
     assert "/** How much it thinks. */\nexport type Level = 'normal' | 'deep';\n" in written
 
 
-@pytest.mark.parametrize(
-    "path",
-    ["apps/shop/frontend/operations.ts", "apps/shop/frontend/operations/items.ts", "base/frontend/operations/items.ts",
-     "base/frontend/operations-home.ts", "frontend/sdk-types.ts"],
-)
-def test_an_app_with_types_written_by_hand_is_left_to_them(tmp_path, path):
-    file = tmp_path / path
-    file.parent.mkdir(parents=True)
-    file.write_text("declare module '@erplora/ui/sdk' {\n  interface Operations {\n    'shop.item.list': {};\n  }\n}\n")
-    assert is_hand_written("shop", tmp_path)
-    assert not is_hand_written("sho", tmp_path)
-
-
 @pytest.fixture(scope="module")
 def every_type() -> str:
-    return "\n".join(api_types(REPO, every=True).values())
+    return "\n".join(api_types().values())
 
 
 def declared(source: str) -> set[str]:
@@ -173,14 +160,18 @@ def declared(source: str) -> set[str]:
 
 
 def test_every_operation_a_page_may_call_has_its_types(every_type):
-    """The ones declared by hand, every route of the API, every live query and every operation of the public door."""
-    sources = [path for folder in ("apps", "base", "frontend") for path in (REPO / folder).rglob("*.ts")]
-    by_hand = set().union(*(declared(path.read_text()) for path in sources if not path.name.endswith(".test.ts")))
+    """Every route of the API, every live query and every operation of the public door, but the session's."""
     routes = set(json.loads((REPO / "frontend/generated/operations.json").read_text()))
     live = {name for name in registry if live_registry.is_subscribable(name)}
     public = {name for name, op in registry.items() if entry_of(op, pages().values())}
-    assert by_hand and routes and live - routes and public - routes
-    assert (by_hand | routes | live | public) - declared(every_type) == set()
+    assert routes and live - routes and public - routes
+    assert (routes | live | public) - declared(every_type) == {SESSION}
+
+
+def test_no_type_of_an_operation_is_written_by_hand_but_the_session_s():
+    sources = [path for folder in ("apps", "base", "frontend") for path in (REPO / folder).rglob("*.ts")]
+    by_hand = [path for path in sources if path.parent != FOLDER and not path.name.endswith(".test.ts")]
+    assert set().union(*(declared(path.read_text()) for path in by_hand)) == {SESSION}
 
 
 class WeighedIn(Schema):
@@ -230,9 +221,9 @@ def test_an_operation_that_takes_nothing_admits_nothing_with_a_route_or_without_
 
 def test_the_manual_is_not_in_the_types(monkeypatch):
     """A change of a WORKBOOK changes what the API's documentation says of a route, never the types of the pages."""
-    before = api_types(REPO, every=True)
+    before = api_types()
     monkeypatch.setattr(workbook_tasks, "tasks_of", lambda name: [{"id": "SHOP-F99", "title": "Another task"}])
-    assert api_types(REPO, every=True) == before
+    assert api_types() == before
     assert "In the manual" not in "".join(before.values())
 
 
@@ -251,13 +242,13 @@ def test_two_different_schemas_of_one_name_fail_by_their_name():
 
 
 def test_an_operation_no_page_may_call_has_none():
-    assert "'attendance.record.review_stale'" not in api_types(REPO)["attendance"]
+    assert "'attendance.record.review_stale'" not in api_types()["attendance"]
 
 
 def test_the_types_in_the_repository_are_what_the_command_writes():
     """After a change of the schemas or the routes of an operation: ``uv run pnpm gen:operation-types``."""
     committed = {path.stem: path.read_text() for path in FOLDER.glob("*.ts")}
-    expected = api_types(REPO)
+    expected = api_types()
     assert sorted(committed) == sorted(expected)
     stale = [app for app, text in expected.items() if committed[app] != text]
     assert stale == [], f"out of step: {stale}. Run `uv run pnpm gen:operation-types`"

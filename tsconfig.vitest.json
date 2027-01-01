@@ -1,7 +1,7 @@
 {
   // The Vitest tests of the SPA and their helpers (`__tests__/`, `frontend/testing/`): the SPA's setup plus
-  // Node's types, because they run in Node (happy-dom). The operations' type files are listed by name: some only add
-  // their operations to the SDK (`declare module '@erplora/ui/sdk'`) and nothing imports them.
+  // Node's types, because they run in Node (happy-dom). The operations' types are listed by name: they add
+  // the operations to the SDK (`declare module '@erplora/ui/sdk'`) and a test may not import them.
   "extends": "./tsconfig.app.json",
   "compilerOptions": { "types": ["vite/client", "node"] },
   "include": [
@@ -15,10 +15,6 @@
     "frontend/**/*.d.ts",
     "frontend/generated/operation-types/*.ts",
     "frontend/sdk-types.ts",
-    "base/frontend/operations-*.ts",
-    "base/frontend/operations/*.ts",
-    "apps/*/frontend/operations.ts",
-    "apps/*/frontend/operations/*.ts",
     "packages/ui/src/shell/shims.d.ts"
   ],
   "exclude": ["node_modules", "frontend/dist"]

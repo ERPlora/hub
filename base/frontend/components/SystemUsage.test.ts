@@ -5,7 +5,7 @@
 import { applySurface } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import type { AssistantUsage, PlanUsage } from '../operations/usage';
+import type { AssistantUsageOut, PlanUsageOut } from '../../../frontend/generated/operation-types/base';
 import { errorFrame, flush, subId } from '../__tests__/mount-base';
 import {
   embed,
@@ -127,7 +127,7 @@ describe('SystemUsage', () => {
   });
 
   it('dice lo demás de la pantalla en español', async () => {
-    const line = async (usage: PlanUsage, assistant: AssistantUsage | 'failed' = MESSAGES) => {
+    const line = async (usage: PlanUsageOut, assistant: AssistantUsageOut | 'failed' = MESSAGES) => {
       const m = await open(usage, { locale: 'es', assistant });
       const said = m.part('verdict').text();
       m.wrapper.unmount();

@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { WidgetDef } from '../operations/home';
+import type { WidgetOut } from '../../../frontend/generated/operation-types/base';
 import { addToBoard } from '../lib/home-board';
 import { accessibleName, errorFrame, flush, memoryStorage, mountBase, subId } from '../__tests__/mount-base';
 import { widget as homeWidget } from '../__tests__/home-fixtures';
 import WidgetBoard from './WidgetBoard.vue';
 
 /** A panel titled «Panel <key>», small. */
-function widget(key: string, fields: Partial<WidgetDef> = {}): WidgetDef {
+function widget(key: string, fields: Partial<WidgetOut> = {}): WidgetOut {
   return homeWidget(key, { title: `Panel ${key}`, size: 'sm', ...fields });
 }
 
@@ -22,7 +22,7 @@ const PanelStub = {
 async function setup(locale: 'en' | 'es' = 'en') {
   const m = await mountBase(WidgetBoard, { locale, stubs: { WidgetPanel: PanelStub } });
   const call = await m.live();
-  const show = (widgets: WidgetDef[], rev?: number) => m.result(call, 'base.widget.list', { widgets }, rev);
+  const show = (widgets: WidgetOut[], rev?: number) => m.result(call, 'base.widget.list', { widgets }, rev);
   const panels = () => m.wrapper.findAll('[data-testid="widget"]').map((w) => w.attributes('data-key'));
   const inDoc = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
   const allInDoc = (id: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)];
@@ -35,7 +35,7 @@ async function setup(locale: 'en' | 'es' = 'en') {
 }
 
 /** The shell's `widget-list` block (base/spa.py): the catalogue as the live query answered it when the page loaded. */
-function embed(list: { widgets: WidgetDef[] }): void {
+function embed(list: { widgets: WidgetOut[] }): void {
   const block = document.createElement('script');
   block.id = 'widget-list';
   block.type = 'application/json';

@@ -1,9 +1,12 @@
 """Schemas of the Home (``base.setup.status``, ``base.widget.list``, ``base.system.cards``, ``base.notice.list``)."""
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
+from live.meta import WidgetKind
 from ninja import Schema
 from pydantic import Field
+
+from base.written_as import WrittenAs
 
 
 # --- The Home: base.setup.status, base.widget.list ------------------------------------------------------------
@@ -68,7 +71,7 @@ class WidgetOut(Schema):
         description="Its width on the board: small, medium or large.", examples=["sm"]
     )
     default: bool = Field(description="On by default, before the person chooses.")
-    kind: str | None = Field(
+    kind: Annotated[str | None, WrittenAs(WidgetKind | None)] = Field(
         description="How it renders without a component of its own (kpi, stat, sparkline…).", examples=["kpi"]
     )
     operation: str | None = Field(

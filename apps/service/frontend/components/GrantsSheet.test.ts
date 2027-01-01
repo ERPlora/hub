@@ -7,7 +7,7 @@ import { clearLayout, columnHeaders, layOutBox, offeredRowActions, openRow, pres
 import { describe, expect, it, onTestFinished } from 'vitest';
 import type { Component } from 'vue';
 
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 import { business, EMPLOYEE, errorFrame, flush, MANAGER, mountService, OWNER, page, POLISH, settle } from '../__tests__/mount-service';
 import { grant } from '../__tests__/grant';
@@ -27,7 +27,7 @@ const ROWS = [
 /** The box the sheet gives its table on a tablet or a desk: Ionic's 600 px sheet, its padding and the table's border. */
 const SHEET_BOX_PX = 566;
 
-async function setup(session = MANAGER, locale: 'en' | 'es' = 'en', answer: Business | null = business()) {
+async function setup(session = MANAGER, locale: 'en' | 'es' = 'en', answer: BusinessOut | null = business()) {
   const m = await mountService(GrantsSheet, { props: { open: true, pkg: PACKAGE }, session, locale, business: answer });
   await settle();
   await m.live();

@@ -7,7 +7,7 @@
 // `operations/` that carries `pricing_unit` (or extends one), or an operation that answers one. In such a file, an
 // amount `formatMoney` writes from a `.price` or a `.unit_price`, or in the column of a table keyed `price`, has to
 // go through `perUnitPrice`, or the same thing has to say its unit with `pricePer`.
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -96,20 +96,10 @@ export function pricedVocabulary(sources: Iterable<string>, carries: RegExp = PR
   return { types: priced, operations };
 }
 
-/** The types of every app's operations, as the texts of their files: the generated ones and, of an app that still
- *  writes them by hand, those of its `operations/` folder and the ones beside it (`operations.ts`,
- *  `operations-public.ts`). */
+/** The types of every app's operations, as the texts of their files. */
 function operationSources(hub = HUB): string[] {
-  const own = (dir: string, named: RegExp): string[] => {
-    if (!existsSync(dir)) return [];
-    const names = readdirSync(dir).filter((name) => named.test(name) && !name.endsWith('.test.ts'));
-    return names.map((name) => readFileSync(join(dir, name), 'utf8'));
-  };
-  const byHand = readdirSync(join(hub, 'apps')).flatMap((app) => {
-    const frontend = join(hub, 'apps', app, 'frontend');
-    return [...own(frontend, /^operations(?:-[\w-]+)?\.ts$/), ...own(join(frontend, 'operations'), /\.ts$/)];
-  });
-  return [...byHand, ...own(join(hub, 'frontend/generated/operation-types'), /\.ts$/)];
+  const folder = join(hub, 'frontend/generated/operation-types');
+  return readdirSync(folder).map((name) => readFileSync(join(folder, name), 'utf8'));
 }
 
 function readsPricedProducts(text: string, vocabulary: PricedVocabulary): boolean {
@@ -347,14 +337,13 @@ describe('guardrail: a product sold by a measure says what its price is for, whe
     expect(pricedVocabulary(['export interface StepOut { unit_label: string; quantity: string }'], MEASURED).types.size).toBe(0);
   });
 
-  it('reads the types written by hand and the generated ones, whose descriptions make no type a priced one', () => {
+  it('reads the generated types, whose descriptions make no type a priced one', () => {
     const hub = mkdtempSync(join(tmpdir(), 'priced-'));
     const write = (path: string, text: string): void => {
       mkdirSync(dirname(join(hub, path)), { recursive: true });
       writeFileSync(join(hub, path), text);
     };
     try {
-      write('apps/shop/frontend/operations.ts', 'export interface ByHandOut { price: number; pricing_unit: string }');
       write(
         'frontend/generated/operation-types/bar.ts',
         [
@@ -366,7 +355,7 @@ describe('guardrail: a product sold by a measure says what its price is for, whe
         ].join('\n'),
       );
       const found = pricedVocabulary(operationSources(hub));
-      expect([...found.types].sort()).toEqual(['ByHandOut', 'DishOut', 'Page_DishOut_']);
+      expect([...found.types].sort()).toEqual(['DishOut', 'Page_DishOut_']);
       const screen = "const page = await call('bar.dish.list');\nconst a = formatMoney(row.price, locale, money);";
       expect(pricesWithoutUnit(screen, 'Planted.ts', found)).toEqual([2]);
     } finally {

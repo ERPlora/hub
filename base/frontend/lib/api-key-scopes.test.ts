@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import type { ApiKeyListOut } from '../../../frontend/generated/operation-types/base';
 import { askedScopes, modeOf } from './api-key-scopes';
 
-const GRANTABLE = { '*': ['read', 'create', 'update'], shop: ['read', 'create', 'update', 'delete'], tax: ['read'] } as const;
+const GRANTABLE: ApiKeyListOut['grantable'] = { '*': ['read', 'create', 'update'], shop: ['read', 'create', 'update', 'delete'], tax: ['read'] };
 
 describe('api-key-scopes', () => {
   it('on every app, what is ticked there and nothing of what is ticked app by app', () => {

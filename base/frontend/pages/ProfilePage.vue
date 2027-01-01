@@ -16,7 +16,7 @@ import { useBaseI18n } from '../lib/i18n';
 import { keepTapOn } from '../lib/keep-tap-on';
 import { onLeftUnsaved } from '../lib/left-unsaved';
 import { useBackIfRefused } from '../lib/saved-switch';
-import type { Preferences, Profile, ProfileLanguage, ProfileThemeMode } from '../operations/profile';
+import type { PreferencesOut, ProfileOut } from '../../../frontend/generated/operation-types/base';
 import { readFailed } from '../lib/live-read';
 
 type DataForm = { first_name: string; last_name: string; contact_email: string };
@@ -34,7 +34,7 @@ const fullName = computed(() => [profile.value?.first_name, profile.value?.last_
 const roleLabel = computed(() => profile.value?.role ?? '');
 
 // ── Account details ──
-const details = useSettingsForm<Profile, DataForm, Partial<DataForm>>(
+const details = useSettingsForm<ProfileOut, DataForm, Partial<DataForm>>(
   profile,
   {
     ...update,
@@ -94,7 +94,7 @@ async function onPhoto(value: ImageUploadValue | null): Promise<void> {
 }
 
 // ── Preferences ──
-const prefs = ref<Preferences>({ language: '', theme_mode: '', palette: '' });
+const prefs = ref<PreferencesOut>({ language: '', theme_mode: '', palette: '' });
 const scaleNotKept = ref(false);
 const { backIfRefused, repaint } = useBackIfRefused();
 const prefsError = computed(() => {
@@ -116,12 +116,12 @@ watch(
   { immediate: true },
 );
 
-const LANGUAGES: ProfileLanguage[] = ['', 'es', 'en'];
-const MODES: Exclude<ProfileThemeMode, ''>[] = ['system', 'light', 'dark'];
+const LANGUAGES: ProfileOut['language'][] = ['', 'es', 'en'];
+const MODES: Exclude<ProfileOut['theme_mode'], ''>[] = ['system', 'light', 'dark'];
 const PALETTES = THEME_PALETTES as readonly ThemePalette[];
 const SCALES = { min: THEME_SCALES[0], max: THEME_SCALES[THEME_SCALES.length - 1], step: 10, ticks: true, snaps: true, pin: true };
 
-async function applyPrefs(change: Partial<Preferences>): Promise<boolean> {
+async function applyPrefs(change: Partial<PreferencesOut>): Promise<boolean> {
   scaleNotKept.value = false;
   try {
     const answer = await prefsCommand.run(change);
@@ -135,7 +135,7 @@ async function applyPrefs(change: Partial<Preferences>): Promise<boolean> {
   }
 }
 
-const savePrefs = (change: Partial<Preferences>): Promise<void> => backIfRefused(applyPrefs(change));
+const savePrefs = (change: Partial<PreferencesOut>): Promise<void> => backIfRefused(applyPrefs(change));
 
 const scaleText = computed(() => formatPercent(themeScale.value, locale.value));
 
@@ -346,7 +346,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
             fill="outline"
             mode="md"
             interface="popover"
-            @ion-change="savePrefs({ language: text($event.detail.value) as ProfileLanguage })"
+            @ion-change="savePrefs({ language: text($event.detail.value) as ProfileOut['language'] })"
           >
             <ion-select-option
               v-for="language in LANGUAGES"

@@ -2,13 +2,13 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { click, errorFrame, flush, ionValue, mountBase, subId } from '../__tests__/mount-base';
-import type { HubRoleRow, PersonDetail } from '../operations/people';
+import type { PersonDetailOut, RoleRowOut } from '../../../frontend/generated/operation-types/base';
 import PersonRoleCard from './PersonRoleCard.vue';
 
 const CASHIER = '0199aaaa-0000-7000-8000-000000000001';
 const LEAD = '0199aaaa-0000-7000-8000-000000000002';
 
-const row = (key: string, label: string, origin: 'basic' | 'own' = 'own'): HubRoleRow => ({
+const row = (key: string, label: string, origin: 'basic' | 'own' = 'own'): RoleRowOut => ({
   key,
   label,
   description: '',
@@ -20,7 +20,7 @@ const row = (key: string, label: string, origin: 'basic' | 'own' = 'own'): HubRo
 });
 const ROLES = [row('hub_employee', 'Empleado', 'basic'), row(CASHIER, 'Cajero'), row(LEAD, 'Jefe de turno')];
 
-function eva(fields: Partial<PersonDetail> = {}): PersonDetail {
+function eva(fields: Partial<PersonDetailOut> = {}): PersonDetailOut {
   return {
     id: 'saas:3',
     name: 'Eva Gil',
@@ -41,7 +41,7 @@ function eva(fields: Partial<PersonDetail> = {}): PersonDetail {
   };
 }
 
-async function open(person = eva(), roles: HubRoleRow[] | null = ROLES, locale: 'en' | 'es' = 'es') {
+async function open(person = eva(), roles: RoleRowOut[] | null = ROLES, locale: 'en' | 'es' = 'es') {
   const m = await mountBase(PersonRoleCard, { locale, props: { person }, routes: ['/employees'] });
   const call = await m.live();
   if (roles) await m.result(call, 'base.role.list', { roles });

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { ionChecked, ionValue, mountBase } from '../__tests__/mount-base';
-import type { RolePermission } from '../operations/people';
+import type { RolePermissionOut } from '../../../frontend/generated/operation-types/base';
 import RolePermissionRow from './RolePermissionRow.vue';
 
-function permission(fields: Partial<RolePermission> = {}): RolePermission {
+function permission(fields: Partial<RolePermissionOut> = {}): RolePermissionOut {
   return { permission: 'sale.take_payment', phrase: 'Cobrar', state: 'on', approvable: false, to_review: false, ...fields };
 }
 
-async function open(line: RolePermission, state = line.state) {
+async function open(line: RolePermissionOut, state = line.state) {
   return mountBase(RolePermissionRow, { locale: 'es', props: { line, state } });
 }
 

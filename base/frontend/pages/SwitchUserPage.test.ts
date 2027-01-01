@@ -3,7 +3,7 @@ import { ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { errorFrame, flush, memoryStorage, mountBase, subId } from '../__tests__/mount-base';
-import type { AccessDoor } from '../operations/access';
+import type { AccessDoorOut } from '../../../frontend/generated/operation-types/base';
 import SwitchUserPage from './SwitchUserPage.vue';
 
 const access = vi.hoisted(() => ({ enterWith: vi.fn(), replaceWith: vi.fn(), announceSwitch: vi.fn() }));
@@ -11,9 +11,9 @@ vi.mock('../lib/access', async (original) => ({ ...(await original<typeof import
 
 const ANA = { id: 'c-ana', name: 'Ana López', initials: 'AL', pin_length: 4 };
 const BEA = { id: 'c-bea', name: 'Bea', initials: 'B', pin_length: 4 };
-const FACES: AccessDoor = { pin: true, people: [ANA, BEA], wait: 0, plan_url: '' };
+const FACES: AccessDoorOut = { pin: true, people: [ANA, BEA], wait: 0, plan_url: '' };
 
-async function switchUser(faces: AccessDoor | null = FACES, locale: 'en' | 'es' = 'en') {
+async function switchUser(faces: AccessDoorOut | null = FACES, locale: 'en' | 'es' = 'en') {
   const mounted = await mountBase(SwitchUserPage, { path: '/sale/pos', routes: ['/sale/pos', '/switch-user'], locale });
   await mounted.router.push('/switch-user');
   // vue-router's web history keeps where a page was opened from in the browser's state; the memory one of the tests

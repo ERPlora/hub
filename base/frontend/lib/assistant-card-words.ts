@@ -4,7 +4,7 @@ import type { AssistantCard, Money } from '@erplora/ui/components';
 import { isQueryRoute, type LiveClient } from '@erplora/ui/sdk';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
-import type { DatumWords } from '../operations/catalog';
+import type { DatumWords } from '../../../frontend/generated/operation-types/base';
 import type { Translate } from './translate';
 import { businessNow } from './zone';
 

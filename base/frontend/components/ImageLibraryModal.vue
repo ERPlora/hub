@@ -28,7 +28,7 @@ import {
 import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
-import type { CatalogImage } from '../operations/catalog_images';
+import type { CatalogImageOut } from '../../../frontend/generated/operation-types/base';
 
 /** The library's sectors, in its order (`blueprints/img/<folder>`). */
 const FOLDERS = ['hospitality', 'beauty_hair', 'beauty_body', 'retail', 'fitness', 'wellness_spa'] as const;
@@ -48,7 +48,7 @@ const props = withDefaults(
   { query: '', folders: () => [], testid: 'image-library' },
 );
 const open = defineModel<boolean>('open', { default: false });
-const emit = defineEmits<{ pick: [image: CatalogImage]; upload: [] }>();
+const emit = defineEmits<{ pick: [image: CatalogImageOut]; upload: [] }>();
 
 const { t, locale } = useBaseI18n();
 const client = useLiveClient();
@@ -62,7 +62,7 @@ watch([searchToolbar, locale], ([toolbar]) => syncSearchbarInputName(toolbar?.$e
 
 const text = ref('');
 const folder = ref<string>(ALL);
-const rows = shallowRef<CatalogImage[]>([]);
+const rows = shallowRef<CatalogImageOut[]>([]);
 const total = ref(0);
 const status = ref<'loading' | 'ready' | 'error'>('loading');
 const more = ref(false);
@@ -138,7 +138,7 @@ function onFolder(value: unknown): void {
   void search();
 }
 
-function pick(image: CatalogImage): void {
+function pick(image: CatalogImageOut): void {
   emit('pick', image);
   open.value = false;
 }

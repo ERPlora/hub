@@ -2,7 +2,7 @@
 // (`base.operation.*`).
 import type { LiveClient } from '@erplora/ui/sdk';
 
-import type { OperationsDescribed } from '../operations/catalog';
+import type { OperationDescribeOut } from '../../../frontend/generated/operation-types/base';
 import { type Operations, operationsIn } from './assistant-index';
 
 /** What `hub_describe` answers, as its description and the instructions tell the model. */
@@ -32,6 +32,6 @@ export function operationsCatalog() {
 }
 
 /** The contracts of `app`, or only those of `operations`. */
-export function contractsOf(client: LiveClient, app: string, operations: string[] = []): Promise<OperationsDescribed> {
+export function contractsOf(client: LiveClient, app: string, operations: string[] = []): Promise<OperationDescribeOut> {
   return client.api.call('base.operation.describe', { app, operations });
 }
