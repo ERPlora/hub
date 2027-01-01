@@ -3865,7 +3865,13 @@ Pasos:
      nombre («Origen: Teléfono», «Día de la semana: Lunes») y lo que se toca (el producto, la categoría, la reserva) por
      el suyo, para comprobar que coinciden. Lo nombra como en la pantalla que guarda el cambio, también cuando lo que se
      toca es de otra pantalla o va dentro de una lista (el plato de un menú, la ausencia de un empleado, el medio de un
-     cobro), y lo dice una vez: si va por su identificador y por su nombre, sale solo el registro que se toca. Un
+     cobro), y lo dice una vez: si va por su identificador y por su nombre, sale solo el registro que se toca. Lo que va
+     dentro de una lista o de otro dato lleva también su etiqueta en su idioma («Línea: Caña de cerveza», «Trabaja: No»),
+     y lo que el Hub pone por su cuenta y la persona no lee (la versión de la cuenta que leyó la pantalla, la clave de un
+     paso dentro de su automatización, lo que manda Microsoft al volver de iniciar sesión) no sale. Una automatización
+     sale con las palabras de su editor: cómo arranca («Tipo: Pasa algo»), qué tiene que pasar («Qué pasa: Un
+     artículo cruza su stock mínimo»), cada paso por lo que hace («Paso: Hacer algo · Acción: Crear una tarea») y lo que
+     manda cada paso con las palabras de esa acción («Con: Prioridad: Alta»). Un
      registro cuyo nombre la persona no puede leer sale con su identificador,
      y una contraseña, tapada. La frase va en el idioma de la persona, y un texto suyo que se guarda (un motivo, una nota)
      va con sus palabras. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo

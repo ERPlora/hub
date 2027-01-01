@@ -41,6 +41,10 @@ export interface DatumWords {
   currency: { read: string; param: string; code: string } | null;
   /** The data of an object. */
   fields: Record<string, DatumWords>;
+  /** Never on the card: the key of an attempt or a datum of the system. */
+  hidden: boolean;
+  /** The datum beside it that names the operation whose words say this object (the data a step sends). */
+  input_of: string | null;
 }
 
 /** The numbers of an answer that say another thing, by their path through its objects and lists (`rows.price`): an amount

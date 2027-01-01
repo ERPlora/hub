@@ -12,8 +12,10 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import { useT } from '../composables/useT';
 import type { Rehearsal } from '../composables/useProductImport';
+import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
 import type { FileTable } from '../../../../base/frontend/lib/table-file';
-import { PRODUCT_IMPORT_FIELDS, PRODUCT_IMPORT_REQUIRED, type ProductImportField } from '../lib/import-mapping';
+import { PRODUCT_IMPORT_FIELDS, PRODUCT_IMPORT_REQUIRED, type ProductColumn, type ProductImportField } from '../lib/import-mapping';
+import { ownFieldColumn, ownFieldOf } from '../lib/import-own-fields';
 import { previewCell } from '../lib/import-preview';
 
 /** Rows shown: enough to see the mapping is right, few enough to fit. */
@@ -24,17 +26,19 @@ const REASONS = 10;
 const props = withDefaults(
   defineProps<{
     table: FileTable | null;
-    mapping: readonly (ProductImportField | '')[];
+    mapping: readonly (ProductColumn | '')[];
     requiredMapped: boolean;
     rehearsal: Rehearsal;
     /** The import is under way: it cannot be launched twice. */
     pending?: boolean;
+    /** The business's own fields, which a column may go to as well. */
+    customFields?: readonly CustomFieldValueOut[];
   }>(),
-  { pending: false },
+  { pending: false, customFields: () => [] },
 );
 const open = defineModel<boolean>('open', { default: false });
 const canDismiss = useUnsavedFormOnOpen('inventory-import-preview', () => props.mapping, open);
-const emit = defineEmits<{ setMapping: [index: number, field: ProductImportField | '']; confirm: []; cancel: [] }>();
+const emit = defineEmits<{ setMapping: [index: number, field: ProductColumn | '']; confirm: []; cancel: [] }>();
 
 const { t, locale } = useT();
 
@@ -52,6 +56,7 @@ const FIELD_KEYS: Record<ProductImportField, string> = {
   tax_category_key: 'inventory.tax.label',
 };
 const fieldLabel = (field: ProductImportField): string => t(FIELD_KEYS[field]);
+const columnLabel = (column: ProductColumn): string => ownFieldOf(column, props.customFields)?.name ?? fieldLabel(column as ProductImportField);
 const optionLabel = (field: ProductImportField): string =>
   PRODUCT_IMPORT_REQUIRED.includes(field) ? t('inventory.import.required', { field: fieldLabel(field) }) : fieldLabel(field);
 
@@ -61,7 +66,8 @@ const ready = computed(() => (props.rehearsal.status === 'ready' ? (report.value
 const canImport = computed(() => props.requiredMapped && props.rehearsal.status === 'ready' && ready.value > 0);
 
 function pick(index: number, value: unknown): void {
-  const field = (PRODUCT_IMPORT_FIELDS as readonly string[]).includes(String(value)) ? (value as ProductImportField) : '';
+  const columns: readonly ProductColumn[] = [...PRODUCT_IMPORT_FIELDS, ...props.customFields.map((own) => ownFieldColumn(own.field_id))];
+  const field = columns.find((column) => column === value) ?? '';
   if (field !== props.mapping[index]) emit('setMapping', index, field);
 }
 </script>
@@ -104,6 +110,13 @@ function pick(index: number, value: unknown): void {
         >
           {{ optionLabel(field) }}
         </ion-select-option>
+        <ion-select-option
+          v-for="own in customFields"
+          :key="own.field_id"
+          :value="ownFieldColumn(own.field_id)"
+        >
+          {{ own.name }}
+        </ion-select-option>
       </ion-select>
     </div>
 
@@ -122,7 +135,7 @@ function pick(index: number, value: unknown): void {
               :key="`${index}-${header}`"
             >
               <template v-if="mapping[index]">
-                {{ fieldLabel(mapping[index] as ProductImportField) }}
+                {{ columnLabel(mapping[index] as ProductColumn) }}
               </template>
               <s v-else>{{ header }}</s>
             </th>

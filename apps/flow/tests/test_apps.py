@@ -17,6 +17,7 @@ from base.tests import help_videos
 PERMISSIONS = ["flow.view", "flow.manage", "flow.answer", "flow.answer_manager"]
 QUERIES = {
     "flow.operation.get",
+    "flow.event.get",
     "flow.flow.list",
     "flow.flow.detail",
     "flow.flow.status",
@@ -107,10 +108,10 @@ SYSTEM = {
     "flow.question.next_expiry",
     "flow.run.next_prune",
 }
-# Only the assistant's card reads them, a grant's for its permissions, a create's or a change's to check its calls
+# Only the assistant's card reads them, a grant's for its permissions and a new automation's for what starts it, a create's or a change's to check its calls
 # first, a ready-made automation's to name it and say what it does and may do, and the automation built from one, which
 # turning it off, restoring it and repairing it act on: no route, API key or assistant tool.
-CARD_ONLY = {"flow.operation.get", "flow.flow.check", "flow.recipe.get", "flow.recipe.automation"}
+CARD_ONLY = {"flow.operation.get", "flow.event.get", "flow.flow.check", "flow.recipe.get", "flow.recipe.automation"}
 
 # The bell's count and the device's notices of what waits for the person's answer (FLOW-F40): neither a route nor a tool.
 NOTICE_ONLY = {"flow.question.count_pending", "flow.question.notices"}

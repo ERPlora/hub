@@ -34,3 +34,4 @@ Para qué: que la agenda sepa quién trabaja, cuándo y qué cobra cada profesio
 19. STAFF-F23 — las cifras de la plantilla y por rol.
 20. STAFF-F05 — uno de los otros dos profesionales, desactivado.
 21. STAFF-F06 — el último, dado de baja.
+22. BASE-F145, STAFF-F25 — el campo propio «Taquilla» del personal, relleno en la ficha de Ana y buscado en la lista; un empleado no lo ve.

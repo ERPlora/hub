@@ -1,5 +1,6 @@
 """How the screens say each datum an operation takes: its name in the person's language, the names of its options, and
-whether it is an amount, a secret or a record another read names; and which data of its answer are amounts or days.
+whether it is an amount, a secret, a record another read names or a datum the card leaves out; and which data of its
+answer are amounts or days.
 
 All of it comes from what the operation's schema and the models of its app already declare. The assistant of the
 browser writes with it the data of the card a person confirms, and tells its model what an operation answered.
@@ -19,6 +20,8 @@ MAX_DEPTH = 4
 ANSWER_DEPTH = 8
 #: The currency is in the datum itself.
 NO_READ = {"read": "", "param": "", "code": ""}
+#: The marks of a datum the person never reads: the key of an attempt and a datum of the system.
+HIDDEN_MARKS = ("attempt_key", "system")
 
 
 def named(name: str) -> Operation:
@@ -85,8 +88,21 @@ def _words(op: Operation, name: str, prop: dict, defs: dict, depth: int) -> dict
         "options": {code: label for shape in said for code, label in _options(op, name, shape)},
         "refers": _record_read(refers) if isinstance(refers, dict) else None,
         "currency": _read_by(currency) if isinstance(currency, dict) else dict(NO_READ) if currency else None,
-        "fields": {key: words for shape in said for key, words in _properties(op, shape, defs, depth + 1).items()},
+        "fields": _union(op, said, defs, depth + 1),
+        "hidden": any(shape.get(mark) is True for shape in said for mark in HIDDEN_MARKS),
+        "input_of": _first(said, "input_of"),
     }
+
+
+def _union(op: Operation, shapes: list[dict], defs: dict, depth: int) -> dict[str, dict]:
+    """The data of what a datum may be: one that several branches of a union take, with the options of all of them (the
+    ``kind`` of each step of an automation)."""
+    merged: dict[str, dict] = {}
+    for shape in shapes:
+        for key, said in _properties(op, shape, defs, depth).items():
+            options = {**merged[key]["options"], **said["options"]} if key in merged else said["options"]
+            merged[key] = {**said, "options": options}
+    return merged
 
 
 def _read_by(mark: dict) -> dict:
@@ -126,7 +142,7 @@ def shapes(prop: dict, defs: dict) -> Iterator[dict]:
         for branch in branches:
             yield from shapes({**branch, **own}, defs)
     elif isinstance(prop.get("items"), dict):
-        marks = {key: prop[key] for key in (shared.CHOICES_OF, shared.REFERS) if key in prop}
+        marks = {key: prop[key] for key in (shared.CHOICES_OF, shared.REFERS, *HIDDEN_MARKS) if key in prop}
         yield from shapes({**marks, **prop["items"]}, defs)
     else:
         yield prop
@@ -137,9 +153,9 @@ def _first(shapes: list[dict], mark: str) -> object:
 
 
 def _options(op: Operation, name: str, shape: dict) -> Iterator[tuple[str, str]]:
-    """The values of a closed list that have a name, each with it."""
+    """The values of a closed list that have a name, each with it: one alone (``const``) too."""
     app_label, field = shared.choices_of(op.app_label, name, shape)
-    for value in shape.get("enum", []):
+    for value in [*shape.get("enum", []), *([shape["const"]] if "const" in shape else [])]:
         label = shared.choice_label(app_label, op.name.split(".")[1], field, value)
         if label is not None:
             yield str(value), str(label)

@@ -22,6 +22,7 @@ from apps.email_inbox.schemas.sending import (
     SendIn,
     weighing_at_most,
 )
+from base.schemas.assistant import SYSTEM_DATUM
 from base.sensitive import CUSTOMER_CONTACT
 
 FORWARD_IS_NEW = _("A forward is a new email: give the account it leaves from, not a conversation.")
@@ -94,13 +95,13 @@ class DraftSaveIn(Schema):
         "", description="The subject of a new email; a reply keeps its conversation's."
     )
     text: str = Field("", max_length=100_000, description="What it says.")
-    kept_files: list[UUID] = Field(
+    kept_files: list[UUID] = Field(title=gettext_noop("Files kept"),
         default_factory=list, description="The files it already carries that stay; the others are taken off."
     )
     attachments: Annotated[list[AttachmentIn], weighing_at_most(MAX_ATTACHMENTS)] = Field(
         default_factory=list, description="Files added now; 25 MB at most with those that stay."
     )
-    version: int = Field(
+    version: int = Field(json_schema_extra=SYSTEM_DATUM,
         ge=0, description="The version this save starts from (0 for a new draft): one changed since is not written over."
     )
 
@@ -162,11 +163,11 @@ class DraftOut(Schema):
 
 
 class DraftRefIn(Schema):
-    id: UUID = Field(description="The draft.")
+    id: UUID = Field(title=gettext_noop("Draft"), description="The draft.")
 
 
 class DraftSendIn(DraftRefIn):
-    version: int = Field(ge=1, description="The version the person sees: one changed since is not sent.")
+    version: int = Field(json_schema_extra=SYSTEM_DATUM, ge=1, description="The version the person sees: one changed since is not sent.")
 
 
 class DraftEmailIn(SendIn):
