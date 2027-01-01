@@ -999,7 +999,7 @@ back, even if it keeps listing it until deleting it; a new one with the same nam
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F32 Answer from the inbox
-<!-- from WORKBOOK.md sha256:237eda931fa6 -->
+<!-- from WORKBOOK.md sha256:eae11a5520d8 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -1030,8 +1030,7 @@ the Hub does not reach erplora.com (the composer says so before you write). If t
 **Send**, the message may have been saved: the same text sent again carries the same key and does not go out twice,
 and another text written over it is another message, with a key of its own, and goes out too. The same key with
 another text, another template or other values is refused ("Another message was already sent with this message's key.
-Send this one with a key of its own.", `whatsapp_inbox.attempt_key_reused`), never answering the earlier message as if
-it were the new one. If erplora.com refuses it (number
+Send this one with a key of its own."), never answering the earlier message as if it were the new one. If erplora.com refuses it (number
 blocked…), the bubble says "Not delivered" and its reason; if erplora.com does not have the business's number
 connected, the Hub says so in its own words ("WhatsApp is not connected: connect the number in Settings to send."),
 never as Meta's reason. If erplora.com does not answer, does not confirm or asks to go slower, the bubble says "Not

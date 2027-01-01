@@ -1001,7 +1001,7 @@ erplora.com (el redactor lo dice antes de escribir). Si se corta la conexión ju
 mensaje puede haberse guardado: el mismo texto enviado otra vez lleva la misma clave y no sale dos veces, y otro
 texto escrito encima es otro mensaje, con su propia clave, y sale también. La misma clave con otro texto, otra
 plantilla u otros valores se rechaza («Con la clave de este mensaje ya se envió otro distinto. Envía este con una
-clave propia.», `whatsapp_inbox.attempt_key_reused`), nunca devuelve el mensaje anterior como si fuera el nuevo.
+clave propia.»), nunca devuelve el mensaje anterior como si fuera el nuevo.
 Si erplora.com lo rechaza (número bloqueado…), la burbuja dice «No entregado» y su motivo; si
 erplora.com no tiene conectado el número del negocio, lo dice el Hub con sus palabras («WhatsApp no está
 conectado: conecta el número en Ajustes para enviar.»), nunca como motivo de Meta.
