@@ -6,7 +6,7 @@ import json
 
 from live.assistant import error_content
 
-from base.assistant import once
+from base.ai import once
 
 NAME = "answer"
 ANSWER = {

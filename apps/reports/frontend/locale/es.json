@@ -56,6 +56,7 @@
       "saveName": "Nombre del informe",
       "saved": "Informe guardado",
       "saveFailed": "No se ha podido guardar el informe: {reason}",
+      "periodFollowed": "El periodo del informe es ahora «{period}»: sus demás bloques se calculan de nuevo.",
       "recalculate": "Recalcular",
       "exports": {
         "pdf": "Exportar como PDF",

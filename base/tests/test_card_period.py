@@ -6,7 +6,7 @@ import datetime as dt
 
 import pytest
 
-from base.assistant.card_period import each_day, period
+from base.cards.card_period import each_day, period
 from base.tenancy.tests.business import HUB_DB, in_business_a
 
 __all__ = ["in_business_a"]

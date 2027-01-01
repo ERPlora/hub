@@ -13,7 +13,7 @@ from apps.appointment.models.appointments import Appointment
 from apps.online_booking.schemas.bookings import BY_ITS_CUSTOMER, BY_ITS_NUMBER
 from apps.online_booking.tests.conftest import HUB_DB, TUESDAY, at, ctx_for, make_appointment, make_customer
 from apps.online_booking.tests.test_assistant_card_records import LUCIAS, PABLOS, WEDNESDAY, make_salon
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import (
     no_card_but_the_model_hears,
     turn_as,
@@ -53,7 +53,7 @@ def asking(ctx=None):
 
 
 def shown(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
-    card = assistant.cards.card(get(write), {**WRITES[write], **arguments}, language, in_(language, ctx))
+    card = cards.card(get(write), {**WRITES[write], **arguments}, language, in_(language, ctx))
     return {field["name"]: field["value"] for field in card["fields"]}
 
 
@@ -109,7 +109,7 @@ def test_beside_its_number_or_its_id_the_customer_said_is_neither_read_nor_shown
 def test_the_customers_words_are_said_as_said_when_nobody_is_at_hand_to_read_them():
     """An automation's card reads nothing: the customer as written, never a booking found for somebody else."""
     make_salon()
-    card = assistant.cards.card(get("online_booking.booking.confirm"), {"customer": "lucía"}, "en")
+    card = cards.card(get("online_booking.booking.confirm"), {"customer": "lucía"}, "en")
     assert {field["name"]: field["value"] for field in card["fields"]} == {"customer": "lucía"}
 
 

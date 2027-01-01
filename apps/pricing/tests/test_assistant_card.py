@@ -4,7 +4,7 @@ and how much off («10+: 5 %»), never «Tiers: 2 items» nor two bare figures."
 import pytest
 from live.operations import get
 
-from base import assistant
+from base import cards
 
 from .conftest import HUB_DB, ctx_for, make_rule
 
@@ -18,7 +18,7 @@ TIERS_SAID = {"es": ["10+: 5\xa0%", "20,5+: 7,5\xa0%"], "en": ["10+: 5%", "20.5+
 
 
 def tiers_field(write: str, arguments: dict, language: str) -> dict:
-    fields = assistant.cards.card(get(write), arguments, language, ctx_for(language=language))["fields"]
+    fields = cards.card(get(write), arguments, language, ctx_for(language=language))["fields"]
     (said,) = [field for field in fields if field["name"] == "tiers"]
     return said
 

@@ -7,7 +7,7 @@ from django.contrib.auth import get_user_model
 from live.context import OperationContext, system_context
 
 from apps.whatsapp_inbox.models.conversations import Conversation as Row
-from base.assistant import on_behalf
+from base.ai import on_behalf
 from base.services import auto_reply
 from base.tenancy.tests.business import A
 

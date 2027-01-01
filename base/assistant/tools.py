@@ -19,9 +19,12 @@ from base import activation, approvals, entitlement
 from base.business import DEFAULT_CURRENCY, business_zone, money_text
 from base.operations import business_currency
 from base.only_theirs import hearing, told
-from base.permissions import refused_outright
+from base.permissions import RoleHeld, refused_by, role_held
 
-from . import cards, on_behalf, read_pages, screen_words
+from base import cards
+from base.ai import on_behalf
+
+from . import read_pages, screen_words
 from .relevance import FIND_TOOLS
 
 #: Never from the chat (the old hub's «destructive actions of the hub itself»): emptying the business; a file.
@@ -41,11 +44,15 @@ def active_apps(scope: Scope) -> dict[str, LiveAppConfig]:
     return {config.label: config for config in all_live_app_configs() if config.label not in left_out}
 
 
-def catalog(ctx: OperationContext, *, active_labels: Collection[str] | None = None) -> dict[str, Operation]:
+def catalog(
+    ctx: OperationContext, *, active_labels: Collection[str] | None = None, role: str | None = None
+) -> dict[str, Operation]:
     """The tools of ``ctx``'s person: by name, in name order, of the apps on in its business (``active_labels``, else
     ``active_apps``). A write a manager may approve is theirs too, as its button on the screen is: running
-    it asks for the approval; not one a role the business gave them says no to."""
-    refused = refused_outright(ctx.actor, ctx.scope, approvals.approvable_permissions(all_live_app_configs()))
+    it asks for the approval; not one their role says no to. Their role is read from the business, or is the basic
+    ``role`` given, for a catalogue that is nobody's (the assistant's QA export)."""
+    held = role_held(ctx.actor, ctx.scope) if role is None else RoleHeld(role, None)
+    refused = refused_by(held, approvals.approvable_permissions(all_live_app_configs()))
     tools = shared.catalog(
         ctx,
         active_labels=active_apps(ctx.scope) if active_labels is None else active_labels,

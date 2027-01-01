@@ -13,9 +13,9 @@ from pydantic import BaseModel, ValidationError
 
 from apps.staff.schemas.schedules import DayIn, ScheduleIn, ScheduleUpdateIn
 from apps.staff.workday import with_working_days, workday_of
-from base.assistant import card_order
-from base.assistant.card_period import period
-from base.assistant.card_week import week_lines
+from base.cards import card_order
+from base.cards.card_period import period
+from base.cards.card_week import week_lines
 
 SETTINGS = "staff.settings.get"
 

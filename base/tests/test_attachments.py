@@ -7,7 +7,7 @@ from live.operations import Operation, get, registry
 from ninja import Schema
 from pydantic import Field
 
-from base.assistant import attachments
+from base.ai import attachments
 from base.schemas.assistant import AN_ATTACHED_FILE
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.test_services_assistant import asked, call, turn

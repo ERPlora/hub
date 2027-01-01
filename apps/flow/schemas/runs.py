@@ -73,6 +73,10 @@ class RunOut(Schema):
     input: dict[str, Any]
     step_index: int
     steps_total: int
+    steps: list[dict[str, Any]] = Field(
+        description="Its steps as they were when it started (its version): the ones its log names by `step`, even "
+        "after the automation changes."
+    )
     log: list[dict[str, Any]]
     error_code: str
     error_message: str

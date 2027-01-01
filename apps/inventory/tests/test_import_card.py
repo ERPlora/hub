@@ -8,7 +8,7 @@ from live.assistant import NAMED
 from live.operations import get
 
 from apps.tax.tests.conftest import HUB_DB, ctx_for
-from base import assistant
+from base import cards
 
 IMPORTS = ("inventory.category.bulk_create", "inventory.product.bulk_create")
 LABELS = {"es": "Categoría fiscal", "en": "Tax category"}
@@ -16,7 +16,7 @@ GENERIC = {"es": "Producto — general · 21\xa0%", "en": "Product — generic �
 
 
 def fields(write: str, rows: list, language: str) -> dict:
-    card = assistant.cards.card(get(write), {"rows": rows}, language, ctx_for(role="hub_owner", language=language))
+    card = cards.card(get(write), {"rows": rows}, language, ctx_for(role="hub_owner", language=language))
     return {field["name"]: field for field in card["fields"]}
 
 
@@ -45,7 +45,7 @@ def test_the_tax_categories_of_the_rows_are_said_once_each_by_their_names(write,
 def test_an_import_is_confirmed_with_one_tap_never_by_typing_a_word(write, dry_run):
     """Importing creates rows and the rehearsal writes nothing: neither is dangerous (INVENTORY-F09, INVENTORY-F10)."""
     rows = [{"line": 1, "name": "Cucharas QA", "tax_category_key": ""}]
-    card = assistant.cards.card(get(write), {"rows": rows, "dry_run": dry_run}, "es", ctx_for(role="hub_owner"))
+    card = cards.card(get(write), {"rows": rows, "dry_run": dry_run}, "es", ctx_for(role="hub_owner"))
     assert (card["risk"], card["confirm_word"], card["blocked"]) == ("normal", "", False)
     assert shared.confirmed(card, "")
 

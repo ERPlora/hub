@@ -9,7 +9,7 @@ from django.utils import translation
 from django.utils.translation import pgettext
 
 from apps.pricing.models import DiscountRule, PriceList
-from base.assistant.cards import moment
+from base.cards import moment
 from base.business import babel_locale, money_text, percent_text
 
 

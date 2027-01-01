@@ -103,7 +103,7 @@ def test_resumed_it_answers_the_next_message_with_what_the_person_said(gateway, 
 
 
 def test_a_person_who_steps_in_while_the_assistant_thinks_is_the_only_voice(gateway, tick, monkeypatch):
-    from base.assistant import once
+    from base.ai import once
 
     restaurant()
     door_takes(gateway, 1)
@@ -124,7 +124,7 @@ def test_a_person_who_steps_in_while_the_assistant_thinks_is_the_only_voice(gate
 
 
 def test_the_away_message_of_the_phone_while_the_assistant_thinks_does_not_lose_its_answer(gateway, tick, monkeypatch):
-    from base.assistant import once
+    from base.ai import once
 
     restaurant()
     door_takes(gateway, 3)
@@ -186,7 +186,7 @@ def test_she_waits_for_the_salon_with_its_own_words_when_the_assistant_gives_non
 
 
 def test_a_person_who_has_the_conversation_is_not_talked_over_by_the_notice_to_wait(gateway, tick, monkeypatch):
-    from base.assistant import once
+    from base.ai import once
 
     restaurant()
     door_takes(gateway, 1)

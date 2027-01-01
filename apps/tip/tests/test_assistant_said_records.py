@@ -12,7 +12,7 @@ from live.operations import get, registry
 from apps.tip.models import Tip
 from apps.tip.queries.days import business_today
 from apps.tip.schemas.split import PoolRoleIn, TipOutIn
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import (
     no_card_but_the_model_hears,
     the_model_hears,
@@ -69,7 +69,7 @@ def found_cases(floor: dict) -> list[tuple[str, dict, dict, object]]:
 
 
 def card_of(write: str, arguments: dict, language: str, found: list | None = None) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx_for(language=language), found=found)
+    card = cards.card(get(write), arguments, language, ctx_for(language=language), found=found)
     return {field["name"]: field["value"] for field in card["fields"]}
 
 

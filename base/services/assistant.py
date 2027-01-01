@@ -16,6 +16,8 @@ from live.operations import operation
 
 from base import approvals as approval_rules
 from base import activation, assistant, platform_screens, queries
+from base import cards
+from base.ai import attachments
 from base.permissions import ADMINISTER_HUB, VIEW_HOME
 from base.schemas.assistant import (
     AssistantReportIn,
@@ -127,8 +129,8 @@ def _assistant_ran(ctx: OperationContext, tools: dict, call, outcome: "shared.To
         named = {"name": call.name, "app": "", "app_name": "", "screen": "", "kind": ""}
     else:
         with translation.override(ctx.language):
-            app_name = assistant.cards.app_name(op)
-        screen = assistant.cards.screen(op)
+            app_name = cards.app_name(op)
+        screen = cards.screen(op)
         named = {"name": op.name, "app": op.app_label, "app_name": app_name, "screen": screen, "kind": op.kind}
     reason = assistant.failure_reason.reason(op, outcome, ctx.language)
     ran = {"call_id": call.call_id, **named, "outcome": outcome.outcome, "code": outcome.code, "reason": reason}
@@ -174,20 +176,20 @@ def _assistant_answer(ctx, calls: _Calls, call, decision, *, stopped: bool):
 
 def _assistant_given(ctx, op, arguments: dict, files: dict[str, str]):
     """``(on_card, given, None)``: what a write's card shows and checks, the model's data with each file inside a list
-    given whole, and what the write runs with, every file they name given (``assistant.attachments``); or ``(None, None,
+    given whole, and what the write runs with, every file they name given (``attachments``); or ``(None, None,
     refusal)``: data the write would refuse, or a file not attached."""
-    on_card, refused = assistant.attachments.in_lists(op, arguments, files, ctx.language)
+    on_card, refused = attachments.in_lists(op, arguments, files, ctx.language)
     if refused is None:
         refused = shared.invalid_arguments(op, on_card)
     if refused is not None:
         return None, None, refused
-    given, refused = assistant.attachments.with_files(op, on_card, files, ctx.language)
+    given, refused = attachments.with_files(op, on_card, files, ctx.language)
     return on_card, given, refused
 
 
 def _assistant_write(ctx, op, call, decision, files: dict[str, str]):
     """A write's ``(outcome, card, shown)``: the card when it still waits for its answer, with what it will do when its
-    app declares a preview (BASE-F98), and the fingerprint of what it shows (``shown``, ``assistant.cards.fingerprint``);
+    app declares a preview (BASE-F98), and the fingerprint of what it shows (``shown``, ``cards.fingerprint``);
     one that cannot be read is the write's outcome, and no card is shown. Neither is one for data the write would
     refuse: the model hears which (``invalid_payload``) and asks again with them corrected; nor for an edit that names
     nothing to change (``assistant.edits``), once its check has found the record. The yes is for the card it
@@ -201,7 +203,7 @@ def _assistant_write(ctx, op, call, decision, files: dict[str, str]):
     if refused is not None:
         return refused, None, ""
     found: list = []
-    card = assistant.cards.card(op, on_card, ctx.language, ctx, found=found)
+    card = cards.card(op, on_card, ctx.language, ctx, found=found)
     answered = decision is not None and decision.call_id == call.call_id
     if card["blocked"] and not answered:
         return None, card, ""
@@ -209,12 +211,12 @@ def _assistant_write(ctx, op, call, decision, files: dict[str, str]):
     declined = shared.declined(card, decision) if answered else None
     if declined is not None:
         return assistant.edits.heard(op, arguments, before, declined), None, ""
-    failure, preview = assistant.cards.preview(ctx, op, given, found=found)
+    failure, preview = cards.preview(ctx, op, given, found=found)
     failure = failure or assistant.edits.unchanged(op, arguments)
     if failure is not None:
         return failure, None, ""
     drawn = {**card, "preview": preview}
-    shown = assistant.cards.fingerprint(drawn, found)
+    shown = cards.fingerprint(drawn, found)
     if not answered or call.shown != shown:
         return None, drawn, shown
     ran = assistant.tools.run(_assistant_approved(ctx, op, call.arguments), op, json.dumps(given))
@@ -266,7 +268,7 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
     tools = assistant.tools.catalog(ctx)
     # The assistant's own search of the person's tools runs as one of them, but never ranks among them.
     runs = {**tools, assistant.relevance.FIND_TOOLS: get_operation(assistant.relevance.FIND_TOOLS)}
-    calls = _Calls(tools=runs, files=assistant.attachments.attached(data.messages))
+    calls = _Calls(tools=runs, files=attachments.attached(data.messages))
     append = _assistant_late(data.messages, data.pending)
     pending = [] if append else list(data.pending)
     decision = data.decision
@@ -307,7 +309,7 @@ def assistant_turn(ctx: OperationContext, data: AssistantTurnIn) -> dict:
     return {
         # A file for a tool goes to the gateway by its name alone: the model never reads it.
         "messages": assistant.page_tools.with_now(
-            assistant.attachments.for_gateway([*data.messages, *append]), data.page_now
+            attachments.for_gateway([*data.messages, *append]), data.page_now
         ),
         "append": append,
         "executed": executed,

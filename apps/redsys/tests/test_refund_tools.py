@@ -15,6 +15,7 @@ from apps.flow.queries.catalog import needs_a_person
 from apps.redsys.apps import CHANGE_PAYMENT, VIEW_PAYMENT
 from apps.redsys.models import Payment, Refund
 from base import assistant
+from base import cards
 from base.tenancy.context import use_hub
 
 from .conftest import HUB_DB, A, B, ctx_for, make_payment, make_refund, run, settings_saved
@@ -89,7 +90,7 @@ def test_a_refund_of_another_business_is_neither_read_nor_named_on_a_card_here(h
     with pytest.raises(NotFound) as missing:
         run(GET, {"id": str(theirs.id)}, ctx_for("hub_employee", scope=A))
     assert missing.value.code == "redsys.refund_not_found"
-    failure, shown = assistant.cards.preview(ctx_for("hub_manager"), get(RETRY), {"id": str(theirs.id)})
+    failure, shown = cards.preview(ctx_for("hub_manager"), get(RETRY), {"id": str(theirs.id)})
     assert shown is None and failure is not None
 
 
@@ -104,7 +105,7 @@ def test_without_seeing_the_online_payments_a_refund_is_not_read(two_owed):
 @pytest.mark.parametrize("name", [RETRY, MARK_DONE])
 def test_the_card_names_the_refund_decided_and_not_the_other_one_of_its_payment(two_owed, name):
     refused, _unanswered = two_owed
-    failure, shown = assistant.cards.preview(ctx_for("hub_manager", language="es"), get(name), {"id": str(refused.id)})
+    failure, shown = cards.preview(ctx_for("hub_manager", language="es"), get(name), {"id": str(refused.id)})
     assert failure is None
     said = {field["name"]: field for field in shown}
     # The refund's 10,00 €, painted by the screen in the business's currency: not its payment's 25,50 €.

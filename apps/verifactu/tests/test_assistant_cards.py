@@ -14,7 +14,7 @@ from apps.invoice.models import Invoice
 from apps.verifactu.models.audit import Event
 from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, ctx_for, run
-from base import assistant
+from base import cards
 from base.tests.test_assistant import named_actions, verb
 
 #: Saying a card sends nothing anywhere.
@@ -62,21 +62,21 @@ def test_each_card_names_its_action_as_the_button_of_its_screen(language, connec
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_the_connection_test_sends_no_datum_its_card_could_show(language):
     """It takes nothing: its card is its verb and its app alone, in one line."""
-    card = assistant.cards.card(get(CONNECTION_TEST), {}, language, ctx_for(language=language))
+    card = cards.card(get(CONNECTION_TEST), {}, language, ctx_for(language=language))
     assert (card["risk"], card["fields"], card["confirm_word"]) == ("normal", [], "")
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_the_test_invoice_card_says_its_series_price_and_vat(language):
     """hub#2183: «Create in VeriFactu. Check each datum before going on.» had no datum under it."""
-    card = assistant.cards.card(get(TEST_INVOICE), {}, language, ctx_for(language=language))
+    card = cards.card(get(TEST_INVOICE), {}, language, ctx_for(language=language))
     assert (card["risk"], card["fields"]) == ("high", TEST_INVOICE_FIELDS[language])
 
 
 @pytest.mark.parametrize("write", [CONNECTION_TEST, TEST_INVOICE])
 def test_saying_a_card_runs_nothing(issuer, write):
     """The card is drawn before the person answers: no connection test is kept, and no invoice or record is made."""
-    assistant.cards.card(get(write), {}, "en", ctx_for())
+    cards.card(get(write), {}, "en", ctx_for())
     assert (Event.objects.count(), Invoice.objects.count(), Record.objects.count()) == (0, 0, 0)
 
 

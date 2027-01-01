@@ -42,7 +42,7 @@ from apps.inventory.services.writes import (
     _tax_category,
 )
 from base import images
-from base.assistant import card_order
+from base.cards import card_order
 from base.attempts import attempt_of, saved_once
 from base.custom_field_words import said_values
 from base.services.custom_values import hold_sent, put_sent

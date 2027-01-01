@@ -16,9 +16,9 @@ from apps.schedule.schemas.intervals import IntervalIn
 from apps.schedule.schemas.overrides import OverrideIn
 from apps.schedule.schemas.special_days import BulkSpecialDayIn, SpecialDayIn
 from apps.schedule.schemas.week import SetDaysIn
-from base.assistant import card_order
-from base.assistant.card_period import period
-from base.assistant.card_week import week_lines
+from base.cards import card_order
+from base.cards.card_period import period
+from base.cards.card_week import week_lines
 
 #: What a special day or a temporary change keeps of its hours, said by one datum of the card.
 HOURS = ("is_closed", "intervals")
