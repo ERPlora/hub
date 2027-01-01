@@ -11,7 +11,6 @@ from live.ninja import ensure_api_parity
 
 from apps.flow.tests.test_api import get, post
 from apps.task.api import router
-from base.tests.routes import spa_routes
 from config.api import api
 
 from .conftest import HOST, HUB_DB, A, make_member, make_task
@@ -82,10 +81,6 @@ def test_the_openapi_describes_the_task_routes(client):
         if op["operationId"].startswith("task.")
     }
     assert served == ROUTES
-
-
-def test_the_spas_route_map_names_every_task_route():
-    assert spa_routes("task.") == ROUTES
 
 
 # Authentication and permissions

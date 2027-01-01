@@ -286,3 +286,9 @@ msgstr "contenido del intento"
 
 msgid "Your booking %(number)s was already made, as it was before your latest changes. Booking again makes another one; to change that one, call the business."
 msgstr "Tu reserva %(number)s ya está hecha, tal como estaba antes de tus últimos cambios. Si vuelves a reservar, tendrás otra; para cambiar esa, llama al negocio."
+
+msgid "Reason"
+msgstr "Motivo"
+
+msgid "Notes"
+msgstr "Notas"

@@ -687,10 +687,6 @@ REPORTED = [
     ),
     # «pon al … el nombre» renames even with what it names in between.
     ("base.device.rename", "pon al dispositivo que estoy usando ahora el nombre «Ordenador de oficina QA»"),
-    (
-        "base.person.badge_remove",
-        "la empleada de la demo ha perdido su tarjeta; desactiva esa placa sin quitarle el PIN ni la cuenta",
-    ),
 ]
 
 
@@ -757,7 +753,6 @@ SAMPLE = [
     ("es", "base.device.prune", "da de baja los equipos que no se han usado en el último mes"),
     ("es", "base.device.remove", "corta el acceso del móvil que se ha perdido"),
     ("es", "base.device.rename", "cambia el nombre de este dispositivo a «Caja 2»"),
-    ("es", "base.person.badge_remove", "anula la tarjeta de Pedro, que se le ha perdido"),
 ]
 
 

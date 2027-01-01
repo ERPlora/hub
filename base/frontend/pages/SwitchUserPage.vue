@@ -15,10 +15,11 @@ import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { announceSwitch, createBadgeReader, enterWith, replaceWith, safeNext } from '../lib/access';
 import { useBaseI18n } from '../lib/i18n';
 import { handOverAssistant } from '../lib/sign-out';
+import { readFailed } from '../lib/live-read';
 
 const { t } = useBaseI18n();
 const router = useRouter();
-const { data: faces, status } = useLive('base.access.faces', {});
+const { data: faces, status, error } = useLive('base.access.faces', {});
 
 /** The screen in use: where vue-router's history says this page was opened from (its `back`). */
 const screenInUse = (): string => safeNext((window.history.state as { back?: unknown } | null)?.back);
@@ -73,7 +74,7 @@ function cancel(): void {
             {{ t('base.switchUser.intro') }}
           </p>
           <InlineFeedback
-            v-if="status === 'error' && !faces"
+            v-if="readFailed(status, error, faces !== undefined) && !faces"
             tone="danger"
             data-testid="switch-user-error"
             :heading="t('base.switchUser.loadError')"

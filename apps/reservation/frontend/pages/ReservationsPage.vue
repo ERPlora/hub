@@ -69,7 +69,7 @@ function setDay(value: string): void {
 }
 
 const figures = useLive('reservation.availability.day', () => ({ date: day.value }));
-const figuresFailed = computed(() => (figures.status.value === 'error' ? (figures.error.value?.message ?? 'error') : null));
+const figuresFailed = computed(() => (readFailed(figures.status.value, figures.error.value, figures.data.value !== undefined) ? (figures.error.value?.message ?? 'error') : null));
 
 const table = useServerTable({ sort: 'starts_at' });
 // Another day starts from the first page, once the address says it, so the table writes over it.

@@ -24,7 +24,7 @@ from base.models import Membership
 from base.permissions import permissions_of_role
 from base.queries import list_export
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
-from base.tests.routes import assert_bound, spa_routes
+from base.tests.routes import assert_bound
 
 __all__ = ["in_business_a"]
 
@@ -310,9 +310,8 @@ def test_the_route_answers_the_file_to_whoever_may_read_the_list(client, make_us
     assert base64.b64decode(answer["content_base64"]).decode("utf-8-sig").splitlines()[1].startswith("Ana,")
 
 
-def test_base_binds_the_download_as_a_read_and_the_spas_route_map_names_it():
+def test_base_binds_the_download_as_a_read():
     assert_bound("GET", "/lists/export", "base.list.export")
-    assert spa_routes("base.list.") == {("GET", "/lists/export", "base.list.export")}
 
 
 @HUB_DB

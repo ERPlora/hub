@@ -18,6 +18,7 @@ import { useBaseI18n } from '../lib/i18n';
 import { usePlanLink } from '../lib/plan-link';
 import { type AssistantRead, type Motive, usageRows, type UsageRow, verdictOf } from '../lib/plan-usage';
 import PlanUpgradeLink from './PlanUpgradeLink.vue';
+import { readFailed } from '../lib/live-read';
 
 const { t, locale } = useBaseI18n();
 const client = useLiveClient();
@@ -25,8 +26,8 @@ const client = useLiveClient();
 // tablet's page is as narrow as a phone's.
 const narrow = useNarrowPage();
 
-const { data: usage, status, refresh } = useLive('base.plan.usage', {});
-const failed = computed(() => status.value === 'error' && usage.value === undefined);
+const { data: usage, status, refresh, error } = useLive('base.plan.usage', {});
+const failed = computed(() => readFailed(status.value, error.value, usage.value !== undefined) && usage.value === undefined);
 const { planUrl, offered } = usePlanLink();
 
 const assistant = ref<AssistantRead>(null);

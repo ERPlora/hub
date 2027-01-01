@@ -8,13 +8,14 @@ import { computed } from 'vue';
 import { useBaseI18n } from '../lib/i18n';
 import { useSavedSwitch } from '../lib/saved-switch';
 import '../settings.css';
+import { readFailed } from '../lib/live-read';
 
 const { t } = useBaseI18n();
-const { data, status, refresh } = useLive('base.api_doc.settings', {});
+const { data, status, refresh, error } = useLive('base.api_doc.settings', {});
 const { run, pending } = useCommand('base.api_doc.settings_update');
 
 const loaded = computed(() => data.value !== undefined);
-const failed = computed(() => status.value === 'error' && !loaded.value);
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && !loaded.value);
 const enabled = computed(() => data.value?.docs_enabled === true);
 const canChange = computed(() => data.value?.can_change === true);
 const { change, failed: saveFailed, repaint } = useSavedSwitch(enabled, (checked) => run({ docs_enabled: checked }));

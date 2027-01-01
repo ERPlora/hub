@@ -12,6 +12,7 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatDateTime, orderTicketQuantity } from '../lib/format';
 import KitchenAllergyNotice from './KitchenAllergyNotice.vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ ticketId: string; timezone: string }>();
 const open = defineModel<boolean>('open', { default: false });
@@ -47,7 +48,7 @@ const title = computed(() => t('kitchen.detail.title', { number: ticket.value?.n
     :title="title"
   >
     <InlineFeedback
-      v-if="status === 'error' && error"
+      v-if="readFailed(status, error, ticket !== undefined) && error"
       tone="danger"
       data-testid="kitchen-ticket-detail-error"
       :heading="t('kitchen.detail.loadError')"

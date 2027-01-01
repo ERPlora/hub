@@ -287,4 +287,12 @@ describe('useHubActionNotices: when a read fails', () => {
     expect(source.failed.value).toBe(true);
     expect(notices().map((n) => n.id)).toEqual(['demo.open_items']);
   });
+
+  it('says so when the server answers the live connection with an error before either came', async () => {
+    const m = await mountBase(Host, { routes: ROUTES, locale: 'en' });
+    m.net.refuseLive(() => new Response('Service unavailable', { status: 503 }));
+    await m.clock.advance(150);
+    await flush();
+    expect([source.failed.value, source.notices.value]).toEqual([true, []]);
+  });
 });

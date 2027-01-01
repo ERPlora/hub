@@ -7,6 +7,7 @@ from uuid import UUID
 from ninja import Field, Schema
 
 from apps.customer.schemas.fields import ConsentSource, CustomerOfIn, _text
+from base.schemas.assistant import SYSTEM_DATUM
 from base.who_acted import says_platform
 
 HealthTestResult = Literal["", "negative", "positive"]
@@ -32,7 +33,7 @@ class HealthGrantIn(CustomerOfIn):
     notice_text: _text(2000, 1) = Field(
         description="The exact words read to the customer, stored as proof."
     )
-    notice_version: _text(60) = Field("", description="The version of those words.")
+    notice_version: _text(60) = Field("", json_schema_extra=SYSTEM_DATUM, description="The version of those words.")
     source: ConsentSource = Field(
         "counter",
         description="Where it was given: counter, web_form, phone, email, import or receipt.",

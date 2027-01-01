@@ -15,6 +15,7 @@ import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { useSearchbarName } from '../lib/useSearchbarName';
 import type { CustomerRow } from '../operations/cards';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = withDefaults(
   defineProps<{
@@ -50,7 +51,7 @@ const { data, status, pending, error, refresh } = useLive('customer.customer.lis
 
 const rows = computed(() => (data.value?.rows ?? []).filter((row) => !props.exclude.includes(row.id)));
 const forbidden = computed(() => error.value?.code === 'permission_denied');
-const failed = computed(() => status.value === 'error' && error.value?.code !== 'app_inactive');
+const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined) && error.value?.code !== 'app_inactive');
 const searching = computed(() => pending.value && !failed.value);
 
 function onInput(event: Event): void {

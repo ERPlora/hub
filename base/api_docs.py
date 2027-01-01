@@ -13,6 +13,8 @@ from functools import cache
 from live.assistant import description
 from live.operations import registry as operation_registry
 
+from base import operation_call
+
 SECURITY_SCHEME = "ApiKey"
 _REF = "#/components/schemas/"
 
@@ -46,10 +48,11 @@ def public_document(apps: set[str]) -> dict:
                 continue
             route = copy.deepcopy(route)
             route.pop("security", None)
+            # What the hub's document adds after what the route says is left out: the page shows this on one line.
             # The assistant's text only stands in for a route that brings none of its own.
-            described = description(op)
-            if described and "description" not in route:
-                route["description"] = described
+            said = operation_call.written(route.pop("description", "")) or description(op)
+            if said:
+                route["description"] = said
             kept[method] = route
         if kept:
             paths[path] = kept

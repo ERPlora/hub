@@ -135,4 +135,14 @@ describe('AppointmentHistory', () => {
     await settle();
     expect(s.find('appointment-history-error').text()).toContain('No se pudo cargar el historial de la cita.');
   });
+
+  it('says it cannot load, with Retry, not that nothing changed, when the server answers the live connection with an error first', async () => {
+    const m = await mountAppointment(AppointmentHistory, { props: { appointmentId: 'a1' }, locale: 'en' });
+    m.net.refuseLive(() => new Response('Service unavailable', { status: 503 }));
+    await m.clock.advance(150);
+    await settle();
+    expect(m.wrapper.find('[data-testid="appointment-history-empty"]').exists()).toBe(false);
+    const error = m.find('appointment-history-error');
+    expect([error.text().includes('The appointment history could not be loaded.'), error.find('ion-button').exists()]).toEqual([true, true]);
+  });
 });

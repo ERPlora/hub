@@ -3,7 +3,9 @@
 django-ninja writes the schemas of every route into one ``components/schemas`` by class name, and a second class with
 a name already taken replaces the first: two apps' ``SettingsOut`` would be one, shown on the routes of both.
 
-Each call says what its operation is for (``base.operation_description``) and shows the example its input declares.
+Each call says what its operation is for (``base.operation_description``), then how it is called and the tasks of the
+WORKBOOKs it takes part in (``base.operation_call``), and shows the example its input declares. For programs, the same
+under ``x-call`` and ``x-workbook`` (``base.workbook_tasks``).
 """
 
 from django.apps import apps
@@ -13,6 +15,7 @@ from ninja.openapi.schema import OpenAPISchema
 from ninja.schema import NinjaGenerateJsonSchema
 from pydantic.json_schema import CoreModeRef, DefsRef
 
+from base import operation_call, workbook_tasks
 from base.operation_description import description_of
 
 
@@ -61,11 +64,25 @@ def _example_of_its_input(model) -> dict:
 class OwnerNamedOpenAPISchema(OpenAPISchema):
     """ninja's OpenAPI document, the schemas of its routes written by ``OwnerNamedJsonSchema``."""
 
+    def get_paths(self) -> dict:
+        paths = super().get_paths()
+        for path, calls in paths.items():
+            for method, details in calls.items():
+                if op := registry.get(details["operationId"]):
+                    said = operation_call.described(
+                        details.get("description", ""), op, method, path, details["x-workbook"]
+                    )
+                    # ninja gives every method of a route the same details.
+                    calls[method] = details | {"description": said, "x-call": operation_call.call_of(op.name)}
+        return paths
+
     def operation_details(self, operation) -> dict:
         details = super().operation_details(operation)
         op = registry.get(details["operationId"])
         if op and "description" not in details and (said := description_of(op)):
             details["description"] = said
+        if op:
+            details["x-workbook"] = workbook_tasks.tasks_of(op.name)
         return details
 
     def _extract_parameters(self, model) -> list:

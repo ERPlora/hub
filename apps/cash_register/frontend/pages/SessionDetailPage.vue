@@ -23,6 +23,7 @@ import { printRefusal, withReason } from '../../../../base/frontend/lib/print-pa
 import { sayQueued } from '../../../../base/frontend/lib/print-queued';
 import * as paper from '../lib/print';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('cash_register');
 
@@ -35,7 +36,7 @@ const detail = useLive('cash_register.session.get', () => ({ session_id: props.i
 const { data: session, status, pending, error, refresh } = detail;
 
 const notFound = computed(() => !session.value && error.value?.code === 'cash_register.session_not_found');
-const failed = computed(() => !session.value && status.value === 'error' && !notFound.value);
+const failed = computed(() => !session.value && readFailed(status.value, error.value, session.value !== undefined) && !notFound.value);
 const report = useTemplateRef<InstanceType<typeof ClosingReport>>('report');
 /** When the paper is printed: set at each «Print», never when the page opened. */
 const printedAt = shallowRef<Date | null>(null);

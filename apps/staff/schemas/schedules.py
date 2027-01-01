@@ -61,7 +61,7 @@ class DayIn(Schema):
         description="End of the break (HH:MM); with its start, or neither.",
     )
     is_working: bool = Field(
-        True,
+        True, title=gettext_noop("Works"),
         description="false = the person does not work that day (its hours are ignored).",
     )
 

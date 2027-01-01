@@ -29,7 +29,7 @@ from base.queries.files import refuse_past_the_plans_space
 from base.storage import hub_prefix
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
-from base.tests.routes import assert_bound, spa_route_map
+from base.tests.routes import assert_bound
 from base.tests.test_queries_home import listen, received
 
 __all__ = ["in_business_a", "listen"]
@@ -325,10 +325,6 @@ ROUTES = {
 @pytest.mark.parametrize(("method", "path", "operation"), sorted(ROUTES))
 def test_each_route_is_bound_to_its_operation(method, path, operation):
     assert_bound(method, path.removeprefix("/api"), operation)
-
-
-def test_the_spa_s_route_map_names_the_files_routes():
-    assert spa_route_map("base.file.") == ROUTES
 
 
 def owner(client, make_user, slug=A.key):

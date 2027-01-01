@@ -5,7 +5,7 @@ from django.apps import apps
 from django.conf import settings
 from django.utils import translation
 from live.live_registry import live_registry
-from live.operations import INTERNAL
+from live.operations import INTERNAL, Hidden
 from live.meta import (
     BellCounter,
     Category,
@@ -174,6 +174,10 @@ REPLY_ONLY = {
     "whatsapp_inbox.message.auto_reply", "whatsapp_inbox.conversation.flag_unanswered", "whatsapp_inbox.public_info.get",
 }
 
+#: Connecting and disconnecting the business's number: a person does it in Settings, never the assistant.
+THE_NUMBER = {"whatsapp_inbox.channel.connect", "whatsapp_inbox.channel.disconnect"}
+
+
 def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
     # The assistant uses the app by voice and text with the user's own session: it sees every
     # operation; sending, closing and erasing are high risk (it asks before).
@@ -196,6 +200,10 @@ def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
     for name, op in ops.items():
         if name in CARD_ONLY | HOME_ONLY | CHECK_ONLY | NOTICE_ONLY | LINK_ONLY | REPLY_ONLY:
             assert op.ai is INTERNAL and op.expose_api is False, name
+            continue
+        if name in THE_NUMBER:
+            assert op.ai == Hidden(reason="secret", risk="high"), name
+            assert op.expose_api is (name not in NOT_FOR_API_KEYS), name
             continue
         assert isinstance(op.ai, dict) and len(str(op.ai.get("description", ""))) > 20, name
         if op.kind == "command":

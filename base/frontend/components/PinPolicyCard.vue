@@ -10,12 +10,13 @@ import { computed, ref, watch } from 'vue';
 import { useBaseI18n } from '../lib/i18n';
 import type { AccessSettings, IdleMinutes } from '../operations/access';
 import '../settings.css';
+import { readFailed } from '../lib/live-read';
 
 const STOPS: IdleMinutes[] = [1, 5, 10, 15, 30];
 const SHIFT = 'shift';
 
 const { t } = useBaseI18n();
-const { data, status } = useLive('base.access.settings', {});
+const { data, status, error: readError } = useLive('base.access.settings', {});
 const { run, pending, error } = useCommand('base.access.settings_update');
 
 const confirmed = ref<AccessSettings | null>(null);
@@ -76,7 +77,7 @@ function onDigits(value: unknown): void {
       {{ t('base.pinPolicy.title') }}
     </h2>
     <InlineFeedback
-      v-if="status === 'error' && !confirmed"
+      v-if="readFailed(status, readError, data !== undefined) && !confirmed"
       tone="danger"
       data-testid="pin-policy-load-error"
       :heading="t('base.pinPolicy.loadError')"
