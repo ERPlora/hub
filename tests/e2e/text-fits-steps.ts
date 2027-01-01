@@ -102,9 +102,6 @@ export async function stepScreens(context: BrowserContext, buyer: string): Promi
     { screen: 'a write-off', address: '/inventory/products', open: writeOff(steak.id) },
     { screen: 'an order to weigh', address: '/sales_order/new', open: orderToWeigh(buyer, steak.id) },
     { screen: 'a manual invoice', address: '/invoice/invoices/new', open: sayHowItIsPaid, whole: INVOICE_TERMS },
-    // On the first two days of a year that date is of the last year's series, which the seed issued nothing in.
-    ...(madridDay(-2).date.slice(0, 4) === madridDay(0).date.slice(0, 4)
-      ? [{ screen: 'a manual invoice with its date refused', address: '/invoice/invoices/new', open: refusedByItsDate(buyer), whole: INVOICE_TERMS }]
-      : []),
+    { screen: 'a manual invoice with its date refused', address: '/invoice/invoices/new', open: refusedByItsDate(buyer), whole: INVOICE_TERMS },
   ];
 }
