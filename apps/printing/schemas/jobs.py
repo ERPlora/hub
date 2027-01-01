@@ -282,6 +282,11 @@ class UnknownCountOut(Schema):
     count: int = Field(description="Its unknown jobs: nobody knows whether they printed.")
 
 
+class FailedCountOut(Schema):
+    usage: Usage = Field(description="The function asked about.")
+    count: int = Field(description="Its failed jobs: they used their last attempt and never come out by themselves.")
+
+
 class PruneOut(Schema):
     count: int = Field(
         description="The finished jobs this run deleted (printed, cancelled, failed or unknown over 30 days ago)."

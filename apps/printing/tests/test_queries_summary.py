@@ -142,3 +142,16 @@ def test_a_printer_that_does_not_answer_says_why_only_while_something_waits_on_i
     PrintJob.objects.update(created_at=timezone.now() - dt.timedelta(minutes=2))
     row = run("printing.job.summary").usages[1]
     assert (row.usage, row.printer_silent, row.printer_error) == ("kitchen", 0, None)
+
+
+def test_the_bell_counts_the_failed_jobs_of_a_function():
+    # The kitchen order used its last attempt with the printer off: it never comes out by itself.
+    printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    for _ in range(2):
+        order = enqueue("kitchen_order", {"items": [{"name": "Soup", "quantity": 1}]}).job
+        PrintJob.objects.filter(pk=order.id).update(status="failed")
+    bar = enqueue("kitchen_order", {"items": [{"name": "Beer", "quantity": 1}]}, usage="bar").job
+    PrintJob.objects.filter(pk=bar.id).update(status="unknown")
+    employee = ctx_for("hub_employee")
+    counted = {usage: run("printing.job.count_failed", {"usage": usage}, employee) for usage in ("kitchen", "bar")}
+    assert (counted["kitchen"].usage, counted["kitchen"].count, counted["bar"].count) == ("kitchen", 2, 0)

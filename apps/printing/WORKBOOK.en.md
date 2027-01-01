@@ -296,7 +296,7 @@ the window without saving. With the window as it opened, Back closes it without 
 | PRINTING-F28 | Set up an Epson WiFi printer straight out of the box | common | not done — done following Epson's documentation, yet to be tried with a printer |
 
 ### PRINTING-F01 See how printing is going
-<!-- from WORKBOOK.md sha256:976da8b1534b -->
+<!-- from WORKBOOK.md sha256:affe0ef3d6d8 -->
 Status: done
 Actor: administrator, manager; the employee, only on the Home
 Screen: Home, Printers, Queue
@@ -329,7 +329,11 @@ Steps:
    that did not come out is a dish nobody makes) and a warning for "Receipt" and "Label", with "Nobody knows whether
    it came out: check the printer, then print it again or discard it in the queue.". "See the queue" opens
    **Printing → Queue**, where it is decided. The row goes away on its own as soon as none of that role is still
-   "Unknown": it is printed again, cancelled, or the device confirms late that it did come out.
+   "Unknown": it is printed again, cancelled, or the device confirms late that it did come out. If a "Kitchen" or "Bar"
+   order uses its last attempt (the printer stayed silent) and is left "Failed", the bell shows "Printing failed in
+   “Kitchen”" (or "Bar") with how many, urgent, with "It will not come out by itself: print it again or discard it in the
+   queue." and "See the queue"; the row goes away on its own as soon as none is still "Failed": it is printed again,
+   cancelled or forgotten (PRINTING-F20).
 4. Open **Printing → Printers**: the role cards say whether each one has a printer and which one
    prints it, how many are waiting and since when.
 5. Open **Printing → Queue** to see each job with its status, its attempts and its last
@@ -1182,7 +1186,7 @@ Involved: PRINTING-F03, PRINTING-F27, HUB_APP-F37 (ERPlora/app)
 The other apps and the assistant use Printing through these operations, by their name; never its tables.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:fd9e16187eae -->
+<!-- from WORKBOOK.md sha256:a656c54db342 -->
 
 | What it gives | Who may | Flows | Service |
 |---|---|---|---|
@@ -1197,6 +1201,7 @@ The other apps and the assistant use Printing through these operations, by their
 | A queue job by id or by its document's number (the most recent one), with its title as the queue puts it | view | F14, F16 | `printing.job.get` |
 | The queue summary per role, with the printer each one comes out of, how many jobs no device set up can take out, how many have waited a minute without a switched-on device, how many have waited a minute with a printer that does not answer and why, and how many are "Unknown" | view | F01, F22 | `printing.job.summary` |
 | How many jobs of a role are "Unknown" (the bell's "Check the paper of “…”"; no route and no assistant: the summary says the same) | view | F01 | `printing.job.count_unknown` |
+| How many jobs of a role are "Failed" (the bell's "Printing failed in “…”" of Kitchen and Bar; no route and no assistant: the summary says the same) | view | F01 | `printing.job.count_failed` |
 | Whether a role has a set-up device that prints it, switched on or not (the Home step), and how many of its jobs have waited a minute or more in the queue with nothing taking them out: without a switched-on device or with its printer not answering (the bell) | view | F01 | `printing.device.coverage` |
 | Whether a role's station answers right now: ready (a set-up device that prints it gave signs in the last 90 s and its printer answers), not connected (set up, but silent, or its printer does not answer, with what the device said) or not set up (none); for the Home's health row and the "Your printer" card | view | F21 | `printing.device.health` |
 
@@ -1268,6 +1273,7 @@ it reads the business's logo for the paper (`base.queries.business_logo.print_lo
 | `base` (`/ws/print`) | Hand out and confirm jobs | `printing.job.claim`, `printing.job.complete`, `printing.job.fail` |
 | `base` (Home and bell) | "Set up your printer" and "Nothing is printing “…”" | `printing.device.coverage` |
 | `base` (bell) | "Check the paper of “…”" | `printing.job.count_unknown` |
+| `base` (bell) | "Printing failed in “…”" (Kitchen and Bar) | `printing.job.count_failed` |
 | `base` (the Home's health row) | "Printer ready", "Printer not connected" or "Printer not set up" | `printing.device.health` |
 
 ### Who may do what

@@ -326,7 +326,10 @@ Pasos:
    comanda que no salió es un plato que nadie prepara) y de atención para «Recibo» y «Etiqueta», con «No se sabe si
    salió: mira la impresora y, en la cola, vuelve a imprimirlo o descártalo.». «Ver la cola» abre **Impresión →
    Cola**, donde se decide. La fila se va sola en cuanto ninguno de esa función sigue «Desconocido»: se reimprime, se
-   cancela o el dispositivo confirma tarde que sí salió.
+   cancela o el dispositivo confirma tarde que sí salió. Si una comanda de «Cocina» o de «Barra» agota sus intentos (la
+   impresora siguió sin contestar) y queda «Fallido», la campana enseña «Falló la impresión en «Cocina»» (o «Barra»)
+   con cuántos, urgente, con «No saldrá solo: vuelve a imprimirlo o descártalo en la cola.» y «Ver la cola»; la fila se
+   va sola en cuanto ninguno sigue «Fallido»: se reimprime, se cancela o se olvida (PRINTING-F20).
 4. Abre **Impresión → Impresoras**: las tarjetas de función dicen si cada una tiene impresora y cuál
    la imprime, cuánto espera y desde cuándo.
 5. Abre **Impresión → Cola** para ver cada trabajo con su estado, sus intentos y su último error.
@@ -1167,6 +1170,7 @@ Las demás apps y el asistente usan Impresión por estas operaciones, por su nom
 | Un trabajo de la cola por id o por el número de su documento (el más reciente), con su título como lo pone la cola | ver | F14, F16 | `printing.job.get` |
 | El resumen de la cola por función, con la impresora por la que sale cada una, cuántos trabajos no puede sacar ningún dispositivo dado de alta, cuántos llevan un minuto sin dispositivo encendido, cuántos llevan un minuto con una impresora que no contesta y por qué, y cuántos son «Desconocido» | ver | F01, F22 | `printing.job.summary` |
 | Cuántos trabajos de una función son «Desconocido» (la campana «Revisa el papel de «…»»; sin ruta ni asistente: el resumen dice lo mismo) | ver | F01 | `printing.job.count_unknown` |
+| Cuántos trabajos de una función son «Fallido» (la campana «Falló la impresión en «…»» de Cocina y Barra; sin ruta ni asistente: el resumen dice lo mismo) | ver | F01 | `printing.job.count_failed` |
 | Si una función tiene un dispositivo dado de alta que la imprime, encendido o no (el paso del Inicio), y cuántos de sus trabajos llevan un minuto o más en cola sin que nada los saque: sin un dispositivo encendido o con su impresora sin contestar (la campana) | ver | F01 | `printing.device.coverage` |
 | Si la estación de una función responde ahora: lista (un dispositivo dado de alta que la imprime ha dado señales en los últimos 90 s y su impresora contesta), sin conectar (dado de alta, pero callado, o su impresora no contesta, con lo que dijo el dispositivo) o sin configurar (ninguno); para la fila de salud del Inicio y la tarjeta «Tu impresora» | ver | F21 | `printing.device.health` |
 | Si el dispositivo que pregunta puede imprimir la cuenta y el tique: siempre con el ajuste encendido; apagado, solo uno dado de alta con su impresora de tiques activa (para esconder los botones de imprimir; sin ruta ni asistente) | imprimir | F26 | `printing.device.can_print_receipts` |
@@ -1235,6 +1239,7 @@ lee el logo del negocio para el papel (`base.queries.business_logo.print_logo`, 
 | `base` (`/ws/print`) | Entregar y confirmar trabajos | `printing.job.claim`, `printing.job.complete`, `printing.job.fail` |
 | `base` (Inicio y campana) | «Configura la impresora» y «Nadie está imprimiendo «…»» | `printing.device.coverage` |
 | `base` (campana) | «Revisa el papel de «…»» | `printing.job.count_unknown` |
+| `base` (campana) | «Falló la impresión en «…»» (Cocina y Barra) | `printing.job.count_failed` |
 | `base` (fila de salud del Inicio) | «Impresora lista», «Impresora sin conectar» o «Impresora sin configurar» | `printing.device.health` |
 
 ### Quién puede qué

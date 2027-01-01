@@ -6,7 +6,7 @@ from live.operations import INTERNAL, operation
 from apps.printing.models import PrintJob
 from apps.printing.schemas.devices import CoverageIn
 from apps.printing.schemas.fields import EmptyIn
-from apps.printing.schemas.jobs import JobSummaryOut, UnknownCountOut
+from apps.printing.schemas.jobs import FailedCountOut, JobSummaryOut, UnknownCountOut
 
 from .device_reads import this_device_key
 from .job_printer import active_printers, prints_on
@@ -95,3 +95,16 @@ def job_summary(ctx: OperationContext, data: EmptyIn) -> dict:
 )
 def count_unknown(ctx: OperationContext, params: CoverageIn) -> dict:
     return {"usage": params.usage, "count": PrintJob.objects.filter(UNKNOWN, usage=params.usage).count()}
+
+
+# The bell's «Printing failed in “…”» of the kitchen and the bar, never the assistant's: printing.job.summary says the same.
+@operation(
+    "printing.job.count_failed",
+    kind="query",
+    permission="printing.view_settings",
+    input=CoverageIn,
+    output=FailedCountOut,
+    ai=INTERNAL,
+)
+def count_failed(ctx: OperationContext, params: CoverageIn) -> dict:
+    return {"usage": params.usage, "count": PrintJob.objects.filter(usage=params.usage, status=PrintJob.Status.FAILED).count()}

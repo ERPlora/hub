@@ -70,6 +70,9 @@ UNATTENDED_EVENTS = [JOB_QUEUED, JOB_FAILED, JOB_CANCELLED, JOB_PRINTED, JOB_OUT
 #: What changes how many jobs of a function are unknown (the bell's «Check the paper»): one left unknown, and one that
 #: stops being so because a person printed it again or cancelled it, its device confirmed it late or the prune forgot it.
 UNKNOWN_EVENTS = [JOB_OUTCOME_UNKNOWN, JOB_RETRIED, JOB_CANCELLED, JOB_PRINTED, JOB_PRUNED]
+#: What changes how many jobs of a function failed for good (the bell's «Printing failed in “…”»): one that used its
+#: last attempt, and one a person prints again or cancels, or the prune forgets.
+FAILED_EVENTS = [JOB_FAILED, JOB_RETRIED, JOB_CANCELLED, JOB_PRUNED]
 
 #: Event of another app → the operation of this app that reacts to it: none (see above).
 REACTIONS: dict[str, str] = {}

@@ -497,6 +497,111 @@ def test_every_event_the_paper_counters_are_refreshed_on_changes_the_number():
     assert set(UNKNOWN_CHANGES) <= set(live_registry.subscribable["base.bell.counters"])
 
 
+# ── «Printing failed in “…”» ─────────────────────────────────────────────────────────────────────────────────────
+
+
+def kitchen_order_failed(kitchen, key: str = "kitchen:off", attempts: int = 5):
+    """A kitchen order its device took ``attempts`` times with the printer off: at the fifth it fails for good."""
+    queued = enqueue("kitchen_order", {"items": [{"name": "Soup", "quantity": 1}]}, job_key=key).job
+    register(kitchen)
+    for attempt in range(1, attempts + 1):
+        take(kitchen)
+        answer("printing.job.fail", queued.id, attempt=attempt, error="printer_unreachable")
+    return queued
+
+
+@HUB_DB
+def test_a_kitchen_order_that_used_its_last_attempt_rings_the_bell_at_once_and_leads_to_the_queue():
+    kitchen = printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    kitchen_order_failed(kitchen)
+    assert PrintJob.objects.get().status == "failed"
+    assert bell(ctx_for("hub_employee", language="es"), waited=None) == {
+        "printing.failed_kitchen": {
+            "key": "printing.failed_kitchen",
+            "app": "printing",
+            "count": 1,
+            "route": "/printing/jobs",
+            "label": "Falló la impresión en «Cocina»",
+            "icon": "lucide:receipt",
+            "severity": "danger",
+            "title": "Falló la impresión en «Cocina»: 1 trabajo no salió",
+            "body": "No saldrá solo: vuelve a imprimirlo o descártalo en la cola.",
+            "action_label": "Ver la cola",
+            "due": None,
+        }
+    }
+
+
+@HUB_DB
+def test_printing_a_failed_order_again_or_discarding_it_quiets_its_row():
+    kitchen = printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    again = kitchen_order_failed(kitchen)
+    discarded = kitchen_order_failed(kitchen, "kitchen:off:2")
+    assert counted(waited=None)["printing.failed_kitchen"] == 2
+    run("printing.job.retry", {"job_id": str(again.id)})
+    run("printing.job.cancel", {"job_id": str(discarded.id)})
+    assert "printing.failed_kitchen" not in counted(waited=None)
+
+
+def four_attempts(kitchen):
+    kitchen_order_failed(kitchen, attempts=4)
+
+
+def the_fifth(kitchen):
+    take(kitchen)
+    answer("printing.job.fail", PrintJob.objects.get().id, attempt=5, error="printer_unreachable")
+
+
+def one_failed(kitchen):
+    kitchen_order_failed(kitchen, "kitchen:off:before")
+
+
+def retry_the_failed(kitchen):
+    run("printing.job.retry", {"job_id": str(PrintJob.objects.get(status="failed").id)})
+
+
+def cancel_the_failed(kitchen):
+    run("printing.job.cancel", {"job_id": str(PrintJob.objects.get(status="failed").id)})
+
+
+def forget_the_failed(kitchen):
+    PrintJob.objects.filter(status="failed").update(failed_at=timezone.now() - dt.timedelta(days=31))
+    run("printing.job.prune", {}, ctx=system_context(A))
+
+
+#: Each event of the failed counters' ``refresh_on`` → (what comes before, the change of the number that records it).
+FAILED_CHANGES = {
+    "printing.job.failed": (four_attempts, the_fifth),
+    "printing.job.retried": (one_failed, retry_the_failed),
+    "printing.job.cancelled": (one_failed, cancel_the_failed),
+    "printing.job.pruned": (one_failed, forget_the_failed),
+}
+
+
+@HUB_DB
+@pytest.mark.parametrize("event", list(FAILED_CHANGES))
+def test_each_change_of_the_failed_orders_records_an_event_that_refreshes_the_bell(event):
+    kitchen = printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    arrange, change = FAILED_CHANGES[event]
+    arrange(kitchen)
+    before = counted(waited=None).get("printing.failed_kitchen", 0)
+    seen = set(OutboxEvent.objects.values_list("id", flat=True))
+
+    change(kitchen)
+
+    recorded = set(OutboxEvent.objects.exclude(id__in=seen).values_list("name", flat=True))
+    counter = next(counter for counter in printing().bell if counter.key == "failed_kitchen")
+    assert counted(waited=None).get("printing.failed_kitchen", 0) != before
+    assert event in recorded & set(counter.refresh_on)
+
+
+def test_every_event_the_failed_counters_are_refreshed_on_changes_the_number():
+    counters = [counter for counter in printing().bell if counter.key.startswith("failed_")]
+    assert [counter.key for counter in counters] == ["failed_kitchen", "failed_bar"]
+    assert all(set(counter.refresh_on) == set(FAILED_CHANGES) for counter in counters)
+    assert set(FAILED_CHANGES) <= set(live_registry.subscribable["base.bell.counters"])
+
+
 def test_base_re_runs_the_home_on_them():
     assert set(CHANGES) <= set(live_registry.subscribable["base.bell.counters"])
     assert set(UNDOING) | {"printing.device.registered"} <= set(live_registry.subscribable["base.setup.status"])
