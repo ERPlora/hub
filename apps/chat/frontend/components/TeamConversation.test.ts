@@ -138,6 +138,25 @@ describe('TeamConversation', () => {
     expect(toastError).toHaveBeenCalledTimes(1);
   });
 
+  it('a PDF of the thread opens in the viewer under its name, saved from there under that name without bringing it again', async () => {
+    const s = await setup();
+    const pdf = { id: 'a7', name: 'justificante-cita.pdf', content_type: 'application/pdf', size: 86016 };
+    s.answerBy({ [FILE]: [200, { filename: 'justificante-cita.pdf', content_type: 'application/pdf', content_base64: btoa('%PDF') }] });
+    const opening = new MouseEvent('click', { cancelable: true });
+    s.wrapper.findComponent(SupportChat).vm.$emit('openAttachment', pdf, opening);
+    await settle();
+    expect(opening.defaultPrevented).toBe(true);
+    const viewer = s.wrapper.findComponent(FilePreview);
+    expect(viewer.props()).toMatchObject({ open: true, file: { name: 'justificante-cita.pdf', preview: 'pdf' } });
+    expect(await (viewer.props('blob') as Blob).text()).toBe('%PDF');
+    saveFile.mockClear();
+    viewer.vm.$emit('download');
+    await settle();
+    expect(saveFile.mock.calls.map((call) => call.slice(0, 2))).toEqual([['justificante-cita.pdf', expect.any(Blob)]]);
+    expect(s.sent().filter((call) => call.path === FILE)).toHaveLength(1);
+    saveFile.mockClear();
+  });
+
   describe('a photo of the thread', () => {
     const PHOTO = { id: 'a1', name: 'color.jpg', content_type: 'image/jpeg', size: 1200 };
     const CAME: [number, unknown] = [200, { filename: 'color.jpg', content_type: 'image/jpeg', content_base64: 'AAEC' }];

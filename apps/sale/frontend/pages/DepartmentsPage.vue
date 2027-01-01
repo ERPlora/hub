@@ -32,7 +32,7 @@ const { confirm } = useConfirm();
 // `search` of DepartmentListIn takes 60 characters.
 const table = useServerTable({ operation: 'sale.department.list', sort: 'sort_order', sortForm: 'split', maxSearch: 60 });
 const paging = tablePaging(table);
-const { data: result, status, error, refresh } = useLiveList('sale.department.list', () => table.query.value as DepartmentListIn, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('sale.department.list', () => table.query.value as DepartmentListIn, () => table.windows.value);
 
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
@@ -137,7 +137,7 @@ function onAction({ actionId, row }: { actionId: string; row: DepartmentOut }): 
       :total="result?.total ?? 0"
       v-bind="paging"
       :entity-label="{ one: $t('sale.departments.entity.one'), many: $t('sale.departments.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :addable="canManage"
       :row-clickable="canManage"

@@ -17,7 +17,7 @@ const t = useT();
 const locale = useLocale();
 const { confirm } = useConfirm();
 
-const { data, status, error, refresh } = useLive('tip.policy.get', {});
+const { data, status, pending, error, refresh } = useLive('tip.policy.get', {});
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
 const rules = computed(() => data.value?.rules ?? []);
@@ -100,7 +100,7 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
     :page-size="100"
     :page-size-chooser="false"
     :entity-label="{ one: $t('tip.split.rules.entity.one'), many: $t('tip.split.rules.entity.many') }"
-    :loading="status === 'loading'"
+    :loading="pending"
     :error="tableError"
     addable
     :actions="actions"

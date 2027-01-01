@@ -59,7 +59,7 @@
       "close": "Closes",
       "add": "+ Add interval",
       "remove": "Remove interval",
-      "hint": "Split shifts: one line per interval (10:00–14:00 and 17:00–20:00). A closing time earlier than the opening one runs past midnight (22:00–02:00).",
+      "hint": "Split shifts: one line per interval (10:00 AM–2:00 PM and 5:00 PM–8:00 PM). A closing time earlier than the opening one runs past midnight (10:00 PM–2:00 AM).",
       "incomplete": "Enter opening and closing times, or mark it as closed"
     },
     "specialDays": {

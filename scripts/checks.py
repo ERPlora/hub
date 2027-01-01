@@ -64,19 +64,26 @@ MANY = 10
 WORKBOOK = re.compile(r"WORKBOOK(?:\.[a-z]{2})?\.md")
 #: The repository's tests folder: the tests that read the repository as a whole.
 TESTS = "tests"
-#: The files that declare the operations of an app or of the platform: its doors and the schemas they answer with.
-OPERATIONS = re.compile(r"(?:base|apps/\w+)/(?:services|queries|schemas)(?:/\w+)*\.py")
+#: The files that declare the operations of an app or of the platform: its doors, the schemas they answer with, and the
+#: routes and live queries that put them on a screen.
+OPERATIONS = re.compile(r"(?:base|apps/\w+)/(?:services|queries|schemas|api\w*|live)(?:/\w+)*\.py")
 #: The changes no test is named after that a test holding a closed list of them catches, with its path or a pattern of
 #: it: the map of every route, which the test of base's routes compares with its list; a migration, which the code of
 #: before has to survive; the operations of an app or of the platform, whose cards' reads need a sample of the data they
-#: take, whose answers' closed lists the assistant tells with the names the screens give them and whose descriptions
-#: quote no text of the screens in English; and a catalog, whose texts follow the rules of every other's.
+#: take, whose answers' closed lists the assistant tells with the names the screens give them, whose descriptions quote
+#: no text of the screens in English, whose use on a screen opens them to the assistant, whose commands open to an API
+#: key by their verb, whose typed fields say their shape and whose long reads the assistant reads whole; and a catalog,
+#: whose texts follow the rules of every other's.
 CONTRACTS = (
     (re.compile(r"frontend/generated/operations\.json"), "base/tests/test_api.py"),
     (re.compile(r"(?:\w+/)+migrations/\d{4}_\w+\.py"), "base/tests/test_migration_safety.py"),
     (OPERATIONS, "base/tests/test_card_reads.py"),
     (OPERATIONS, "base/tests/test_assistant_screen_names.py"),
     (OPERATIONS, "base/tests/test_assistant_screen_quotes.py"),
+    (OPERATIONS, "base/tests/test_assistant_open_by_default.py"),
+    (OPERATIONS, "base/tests/test_api_actions.py"),
+    (OPERATIONS, "base/tests/test_shapes.py"),
+    (OPERATIONS, "base/tests/test_assistant_reads_whole.py"),
     (re.compile(r"(?:\w+/)+locale/.+\.po"), "base/tests/test_locale_*.py"),
     (re.compile(r"(?:\w+/)+locale/.+\.po"), "base/tests/test_po.py"),
 )

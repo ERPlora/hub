@@ -115,7 +115,7 @@ function onAction({ actionId, row }: DataTableActionEvent<DeliveryZoneOut>): voi
       :actions="actions"
       :entity-label="{ one: t('online_order.zones.entity.one'), many: t('online_order.zones.entity.many') }"
       addable
-      :loading="list.status.value === 'loading'"
+      :loading="list.pending.value"
       :error="list.status.value === 'error' ? (list.error.value?.message ?? t('online_order.zones.loadError')) : undefined"
       :labels="{ add: t('online_order.zones.add'), loadError: t('online_order.zones.loadError'), retry: t('online_order.zones.retry') }"
       route-query

@@ -24,7 +24,7 @@ from apps.inventory.schemas.products import (
     ForSaleListIn,
 )
 from apps.inventory.schemas.sale_reactions import SaleCompletedIn, SaleVoidedIn
-from apps.inventory.schemas.settings import ConfigPatchIn
+from apps.inventory.schemas.settings import ConfigOut, ConfigPatchIn
 from apps.inventory.schemas.stock import CountIn, ReceiveIn, SummaryIn, LowStockListIn, WriteOffIn
 from apps.inventory.schemas.units import UnitListIn
 
@@ -332,6 +332,20 @@ def test_config_patch_leaves_what_was_not_sent():
     assert invalid_fields(ConfigPatchIn, low_stock_threshold="1.5") == {
         "low_stock_threshold"
     }
+
+
+def test_selling_without_stock_says_what_happens_off_as_the_settings_screen_does():
+    """hub#5474: off, a sale asking for more than is left lowers nothing of that item, and a write-off is refused."""
+    assert ConfigPatchIn.model_fields["allow_sell_without_stock"].description == (
+        "True: a sale lowers the stock even if it goes below zero. False: when a sale asks for more than is left, that "
+        "item's stock is not lowered (the sale is still charged), and a write-off of more than is left is refused."
+    )
+
+
+def test_track_stock_says_which_items_follow_it():
+    said = "Whether the items that do not set it on their own card track their stock."
+    assert ConfigPatchIn.model_fields["track_stock"].description == said
+    assert ConfigOut.model_fields["track_stock"].description == said
 
 
 # Events of other apps

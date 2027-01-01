@@ -94,7 +94,8 @@ def shown(write: str, arguments: dict, language: str) -> dict:
 
 
 def the_appointment(language: str) -> str:
-    return f"Lucía Pérez · {day_label(MONDAY, language)} · 10:00 · Ana López"
+    hour = {"en": "10:00\u202fAM", "es": "10:00"}[language]
+    return f"Lucía Pérez · {day_label(MONDAY, language)} · {hour} · Ana López"
 
 
 @pytest.mark.parametrize("language", ["es", "en"])

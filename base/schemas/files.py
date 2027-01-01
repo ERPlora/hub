@@ -13,9 +13,10 @@ from base.schemas.assistant import AN_ATTACHED_FILE
 # ── Files ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 #: How the Files screen shows a file: «image», «pdf», «text», «table» (CSV, TSV), «json», «audio», «video», or «»
-#: when it does not (it is downloaded).
+#: when it does not (it is downloaded). Named as the platform names it in every app that answers it.
 FilePreview = Annotated[
-    Literal["image", "pdf", "text", "table", "json", "audio", "video", ""], Field(json_schema_extra={"choices_of": "file_preview"})
+    Literal["image", "pdf", "text", "table", "json", "audio", "video", ""],
+    Field(json_schema_extra={"choices_of": "base.file_preview"}),
 ]
 
 

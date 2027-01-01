@@ -80,3 +80,25 @@ export function trackLiveSubscriptions(page: Page): LiveSubscriptions {
   const current = () => sets.at(-1) ?? [];
   return { sets, opens: () => opens, current, params: (op) => current().find((sub) => sub.op === op)?.params };
 }
+
+/**
+ * From now on the Hub answers `op` on `page` with an error, and only `op`: the stream and every change of it ask for an
+ * operation the Hub does not know under the same subscription, so the Hub sends an error frame for it alone.
+ */
+export async function failLiveRead(page: Page, op: string): Promise<void> {
+  const unknown = `${op}_unknown`;
+  const renamed = (subs: unknown[]) => subs.map((sub) => (isLiveSub(sub) && sub.op === op ? { ...sub, op: unknown } : sub));
+  await page.route(/\/api\/live\b/, async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (isLiveStream(url.href)) {
+      url.searchParams.set('s', Buffer.from(JSON.stringify(renamed(decodeSubs(url.href)))).toString('base64url'));
+      return route.continue({ url: url.href });
+    }
+    if (request.method() === 'POST' && url.pathname === '/api/live') {
+      const change = JSON.parse(request.postData() ?? '{}') as Partial<LiveAsk>;
+      return route.continue({ postData: JSON.stringify({ ...change, add: renamed(change.add ?? []) }) });
+    }
+    return route.continue();
+  });
+}

@@ -55,15 +55,15 @@ describe('TemplateCatalog', () => {
     expect(rowCells(m.wrapper, 'restaurant.es')[3]).toBe(said);
   });
 
-  it('on a phone keeps the name and «Use template»; what it brings and the rest open under the row', async () => {
+  it('on a phone keeps the name, its country and «Use template»; what it brings and the rest open under the row', async () => {
+    // «It brings» does not fit beside the name even alone, so the country, which does, stays with it (hub#5428).
     layOutPhone();
     const m = await catalog();
     await m.result(m.call, 'base.blueprint.list', { templates: [template('restaurant.es')], empty: true });
-    expect(columnHeaders(m.wrapper)).toEqual(['Name']);
+    expect(columnHeaders(m.wrapper)).toEqual(['Name', 'Country']);
     expect(m.wrapper.find('[data-testid="templates-row-restaurant.es-use"]').exists()).toBe(true);
     expect(await openRow(m.wrapper, 'restaurant.es')).toEqual({
       Description: 'A restaurant.es ready to use',
-      Country: 'Spain',
       Version: 'Version 1',
       'It brings': 'Products · 12',
     });
