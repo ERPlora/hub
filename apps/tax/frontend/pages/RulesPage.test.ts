@@ -11,8 +11,7 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import type { CategoryRowOut } from '../operations/categories';
-import type { RuleOut } from '../operations/rules';
+import type { CategoryRowOut, RuleOut } from '../../../../frontend/generated/operation-types/tax';
 import { ruleRow } from '../__tests__/rules';
 import { BYE, click, EMPLOYEE, errorFrame, flush, type MountOptions, mountTax, settle } from '../__tests__/mount-tax';
 import RuleCreateModal from '../components/RuleCreateModal.vue';

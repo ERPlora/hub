@@ -1,12 +1,10 @@
 // What the tax screens read off a rule or a category (TAX-F03–F06). The server decides and checks
 // everything (the roots a component may hang from, the 0 % of a class without tax, the overlap);
 // these helpers only shape how the screen PAINTS a row.
-import type { CategoryOut } from '../operations/categories';
-import type { OperationClass, TaxType } from '../operations/fields';
-import type { RuleOut } from '../operations/rules';
+import type { CategoryOut, RuleOut } from '../../../../frontend/generated/operation-types/tax';
 
 /** The tax families, in the order the form offers them (VAT, the default, first). */
-export const TAX_TYPES: readonly TaxType[] = Object.freeze([
+export const TAX_TYPES: readonly RuleOut['tax_type'][] = Object.freeze([
   'vat',
   'igic',
   'ipsi',
@@ -18,7 +16,7 @@ export const TAX_TYPES: readonly TaxType[] = Object.freeze([
 ]);
 
 /** The fiscal qualifications, subject (the default) first. */
-export const OPERATION_CLASSES: readonly OperationClass[] = Object.freeze([
+export const OPERATION_CLASSES: readonly RuleOut['operation_class'][] = Object.freeze([
   'subject',
   'subject_reverse',
   'exempt',
@@ -27,7 +25,7 @@ export const OPERATION_CLASSES: readonly OperationClass[] = Object.freeze([
 ]);
 
 /** Every class but `subject` reaches the AEAT without a quota, so its rate is 0 % (TAX-F05). */
-export function chargesNoTax(operationClass: OperationClass | null | undefined): boolean {
+export function chargesNoTax(operationClass: RuleOut['operation_class'] | null | undefined): boolean {
   return !!operationClass && operationClass !== 'subject';
 }
 
