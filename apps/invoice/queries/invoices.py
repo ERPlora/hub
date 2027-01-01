@@ -257,8 +257,8 @@ GENERAL_CATEGORIES = ("product.generic", "service.generic")
 def line_defaults(ctx: OperationContext, params: LineDefaultsIn) -> dict:
     """The rate a line of a manual invoice starts with when its rate is typed by hand: its territory's general rate, or
     none. It comes from the territory's own rule in Taxes, and is none when the territory has no rule of its own tax. A
-    typed rate is declared subject, with the territory's tax (TAX-F11): a rule of another tax (a regional one kept with
-    another tax; the national VAT never applies in a territory with its own) or an exempt one is never proposed."""
+    typed rate is declared subject, with the territory's tax: a rule of another tax (a regional one kept with another
+    tax; the national VAT never applies in a territory with its own) or an exempt one is never proposed."""
     tax = business_tax_kind()
     for key in GENERAL_CATEGORIES:
         resolution = resolve_tax(category_key=key)

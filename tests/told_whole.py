@@ -17,37 +17,7 @@ from base.operations_told import _purpose
 PENDING = frozenset(
     """
     agent
-    attendance
-    base
-    cash_register
-    chat
-    combo
-    demo
-    email_inbox
-    expense
-    flow
-    inventory
-    invoice
-    kitchen
-    modifier
-    online_booking
-    online_order
-    pricing
-    printing
-    redsys
-    reports
     reservation
-    sale
-    sales_order
-    schedule
-    service
-    staff
-    table
-    task
-    tax
-    tip
-    verifactu
-    website
     whatsapp_inbox
     """.split()
 )

@@ -67,8 +67,8 @@ TRANSITIONS = {
     },
 )
 def create_time_off(ctx: OperationContext, data: TimeOffIn) -> TimeOff | None:
-    """Registers a time-off request for one staff member, named by id or by name: vacation, sick leave, personal,
-    training or other, as whole days or the same hours on each day; it starts pending.
+    """Registers a time-off request for one staff member, named by id or by name; it starts pending. Its type is
+    vacation, sick leave, personal, training or other, as whole days or the same hours on each day.
 
     Refused for a terminated record and over another pending or approved absence of the same person. The signed-in
     user's own request is staff.time_off.request."""

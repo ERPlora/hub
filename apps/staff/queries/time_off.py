@@ -80,8 +80,8 @@ TIME_OFF_DETAILS = Owned(
     },
 )
 def list_time_off(ctx: OperationContext, params: TimeOffListIn) -> dict:  # noqa: C901
-    """Lists the time-off requests of the staff, without their reason, filtered by person, status, type or dates and
-    sorted, in pages of up to 100; the latest start first by default.
+    """Lists the staff's time-off requests, without their reason, filtered by person, status, type or dates. Sorted
+    and in pages of up to 100; the latest start first by default.
 
     Who is away today is staff.time_off.today; the signed-in user's own requests, staff.time_off.mine."""
     time_off = live_time_off()

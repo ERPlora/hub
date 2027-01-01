@@ -195,13 +195,13 @@ class CorrectIn(Schema):
     )
     clock_in_at: Instant = Field(
         description="The right clock-in, ISO 8601. Without an offset it is the business's local time.",
-        examples=["2026-10-05T09:00:00"],
+        examples=["2026-10-05T09:00:00+02:00"],
     )
     clock_out_at: Instant | None = Field(
         None,
         validate_default=True,
         description="The right clock-out, after the clock-in; empty to leave the day open again.",
-        examples=["2026-10-05T17:30:00"],
+        examples=["2026-10-05T17:30:00+02:00"],
     )
     reason: Reason = Field(
         description="Why the day is corrected (3 to 500 characters). Mandatory: it stays in the day's "

@@ -135,8 +135,8 @@ def filter_members(members: QuerySet[Member], params: MemberListIn, *, contact: 
     },
 )
 def member_detail(ctx: OperationContext, data: MemberDetailIn) -> Member:
-    """Returns one staff member's record, named by id or by name: contact details, role, status, whether they take
-    appointments, hire date, specialties and biography; never their pay.
+    """Returns one staff member's record, named by id or by name, never with their pay. It has their contact details,
+    role, status, whether they take appointments, hire date, specialties and biography.
 
     The email and phone come only to whoever may see the team's contact details. The pay is
     staff.member.compensation."""

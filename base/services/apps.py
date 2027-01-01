@@ -267,9 +267,10 @@ def app_enable(ctx: OperationContext, data: AppChangeIn) -> dict:
     the menu with the data it had.
 
     Only the app named counts against the plan's limit of apps, never what comes along. Refused with 402 when a paid app
-    has no right to it (app_entitlement_blocked) or the plan's limit is reached (base.app_limit_reached; never for one
-    the country requires), and with 409 when the app or one that comes along says why not (base.app_vetoed). While its
-    tables are being made it answers creating with 202 and is on in a moment; already is true when nothing changed."""
+    has no right to it («app_entitlement_blocked») or the plan's limit is reached («base.app_limit_reached»; never for
+    one the country requires), and with 409 when the app or one that comes along says why not («base.app_vetoed»).
+    While its tables are being made it answers creating with 202 and is on in a moment; already is true when nothing
+    changed."""
     with activation.changing(ctx.scope.key):
         return _enable(ctx, data)
 
@@ -377,8 +378,8 @@ def app_disable(ctx: OperationContext, data: AppChangeIn) -> dict:
     leaves everyone's menu and its screens stop opening, and nothing is deleted.
 
     An app the business's country requires stays on. Refused with 409 while an app on needs it, naming the ones to turn
-    off first (base.app_required), and when the app, one that would go off with it or one that needs it says why not
-    (base.app_vetoed). already is true when it was off already."""
+    off first («base.app_required»), and when the app, one that would go off with it or one that needs it says why not
+    («base.app_vetoed»). already is true when it was off already."""
     with activation.changing(ctx.scope.key):
         return _disable(ctx, data)
 
@@ -444,8 +445,8 @@ def app_retry(ctx: OperationContext, data: AppChangeIn) -> dict:
     """Tries again to set up an app whose tables could not be made (state failed), with what it needs that failed too:
     it is creating again and on in a moment.
 
-    Refused with 409 for an app that is not failed (base.app_not_failed) and when the app says why it cannot go on
-    (base.app_vetoed). The app by its name or its id, as base.app.enable takes it."""
+    Refused with 409 for an app that is not failed («base.app_not_failed») and when the app says why it cannot go on
+    («base.app_vetoed»). The app by its name or its id, as base.app.enable takes it."""
     with activation.changing(ctx.scope.key):
         hub = _business_hub(ctx)
         app = _business_module(ctx, data.app, hub).label

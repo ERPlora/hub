@@ -82,7 +82,7 @@ USER_UNIQUE = "staff_member_hub_user_unique"
     },
 )
 def create_member(ctx: OperationContext, data: MemberCreateIn) -> Member | None:
-    """Adds one staff member (a person who works in the business), active unless another status is sent; their role
+    """Adds one staff member, a person who works in the business, active unless another status is sent. Their role
     is one of the business's active roles, from staff.role.list.
 
     A role the business does not have, or an account without access to the business or already linked to another
@@ -313,8 +313,8 @@ def deactivate_member(ctx: OperationContext, data: MemberRefIn) -> Member | None
     },
 )
 def terminate_member(ctx: OperationContext, data: TerminateIn) -> dict:
-    """Ends a staff member's job for good, named by id or by name: stamps their last day (today by default, never a
-    later day) and the reason, and frees their linked user.
+    """Ends a staff member's job for good, named by id or by name, and frees their linked user. It stamps their last
+    day (today by default, never a later day) and the reason.
 
     It cannot be undone: the record leaves the team and stops taking appointments. A stretch away from the business
     is staff.member.deactivate."""

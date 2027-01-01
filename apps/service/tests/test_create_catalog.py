@@ -12,9 +12,9 @@ BULK = "service.service.bulk_create"
 CREATE_TOLD = (
     "Create a service of the catalog at its price. What it does not say takes the settings (service.settings.get): its "
     "duration, buffer after, online booking and tax category. Every service needs a tax category: when neither the "
-    "request nor the settings (default_tax_category_key) give one, it is refused. Then, before offering it, give it "
-    "the tax category the business's other services share (tax_category_key of service.service.list), or ask which "
-    "one when they have none or differ."
+    "request nor the settings (default_tax_category_key) give one, it is refused, so it is settled first: the one the "
+    "business's other services share (tax_category_key of service.service.list) or, when they have none or differ, "
+    "the one the business chooses."
 )
 TAX_TOLD = (
     "Key of the tax category (Taxes app) the service is charged with; without it, the settings' default tax category. "
