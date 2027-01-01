@@ -36,6 +36,12 @@ DEFAULT_TITLE = _("Book an appointment")
     },
 )
 def public_page(ctx: OperationContext, data: NoIn) -> dict:
+    """What the public booking page shows before a customer books: whose business it is, its title, texts and colour,
+    and the booking rules she must know.
+
+    Whose business it is comes as its name, its logo and its privacy policy. While the page does not take bookings it
+    answers 404.
+    """
     own = page_settings()
     rules = current_rules()
     return PageOut.owner(ctx) | {

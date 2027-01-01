@@ -161,6 +161,12 @@ SORT_COLUMNS = {
     },
 )
 def list_bookings(ctx: OperationContext, params: BookingListIn) -> dict:
+    """Lists the online bookings (the diary's appointments whose origin is online booking), the newest booked first, in
+    pages of up to 100.
+
+    Searches by number, customer (her phone or email only for whoever sees customers' contact details), service or
+    professional, and filters by status, business days or professional; one booking alone is online_booking.booking.get.
+    """
     rows = _with_page(online(ctx))
     if params.search:
         rows = _searched(ctx, rows, params.search)
@@ -263,5 +269,11 @@ def find_booking(ctx: OperationContext, ref: BookingRefIn) -> Appointment:
     },
 )
 def get_booking(ctx: OperationContext, data: BookingRefIn) -> dict:
+    """One online booking with its services, customer contact and cancellation, by its id, its number (APT-…) or the
+    customer and the business day.
+
+    Without a day, the customer's next pending or confirmed one. Words that fit several bookings answer 409 naming them,
+    so that one is picked by its number; none, 404.
+    """
     # The booking as found: reading it again by its id raised DoesNotExist (a 500) on a deletion in between.
     return detail(find_booking(ctx, data))
