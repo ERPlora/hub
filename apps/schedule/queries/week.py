@@ -34,5 +34,11 @@ from .outputs import week_out
     },
 )
 def get_week(ctx: OperationContext, data: NoParamsIn) -> dict:
-    """SCHEDULE-F01: the seven days, from the one the settings say."""
+    """Returns the usual opening week: the seven days, from the one the week starts on, each closed, not set or with
+    its opening intervals.
+
+    Several intervals are a split shift, a closing at or before the opening runs past midnight and 00:00–00:00 is open
+    24 hours; confirmed is false while the week is still the default one nobody saved or confirmed. It ignores special
+    days and temporary changes: for the hours of real dates use schedule.hours.for_range or schedule.business.is_open.
+    """
     return week_out()
