@@ -26,14 +26,13 @@ import { useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { DEFAULT_STATUS, statusColumn } from '../lib/status';
 import { taxBasisLabel } from '../lib/rules';
-import type { Status } from '../operations/fields';
-import type { PriceListListIn, PriceListOut, TaxBasis } from '../operations/price_lists';
+import type { PriceListListIn, PriceListOut } from '../../../../frontend/generated/operation-types/pricing';
 import ListConfirm, { type ListAction } from './ListConfirm.vue';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import PriceListFormModal from './PriceListFormModal.vue';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
-const BASES: readonly TaxBasis[] = ['business', 'included', 'excluded'];
+const BASES: readonly NonNullable<PriceListListIn['tax_basis']>[] = ['business', 'included', 'excluded'];
 
 const session = useSession();
 const router = useRouter();
@@ -50,8 +49,8 @@ const query = computed<Partial<PriceListListIn>>(() => {
     ...(f.name ? { name: f.name } : {}),
     ...(f.currency ? { currency: f.currency } : {}),
     ...(f.customer_group_id ? { customer_group_id: f.customer_group_id } : {}),
-    ...(f.tax_basis ? { tax_basis: f.tax_basis as TaxBasis } : {}),
-    status: (f.status || 'all') as Status,
+    ...(f.tax_basis ? { tax_basis: f.tax_basis as NonNullable<PriceListListIn['tax_basis']> } : {}),
+    status: (f.status || 'all') as NonNullable<PriceListListIn['status']>,
   };
 });
 const table = useServerTable<NonNullable<PriceListListIn['sort']>, 'split'>({

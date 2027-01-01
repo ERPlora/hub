@@ -37,12 +37,11 @@ import PriceListFormModal from '../components/PriceListFormModal.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, formatQuantity, listMoney, perUnitPrice, useBusinessMoney } from '../lib/format';
 import { taxBasisLabel } from '../lib/rules';
-import type { Kind } from '../operations/fields';
-import type { PriceItemListIn, PriceItemOut } from '../operations/prices';
+import type { PriceItemListIn, PriceItemOut } from '../../../../frontend/generated/operation-types/pricing';
 import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
-const KINDS: readonly Kind[] = ['product', 'service'];
+const KINDS: readonly PriceItemOut['kind'][] = ['product', 'service'];
 
 const props = defineProps<{ id: string }>();
 
@@ -63,7 +62,7 @@ const table = useServerTable({ sort: 'name', sortForm: 'split', maxSearch: 120 }
 const filters = ref<DataTableFilters>({});
 const query = computed<Partial<PriceItemListIn>>(() => ({
   price_list_id: props.id,
-  ...(filters.value.kind ? { kind: filters.value.kind as Kind } : {}),
+  ...(filters.value.kind ? { kind: filters.value.kind as PriceItemOut['kind'] } : {}),
 }));
 
 function onFilters(now: DataTableFilters): void {
