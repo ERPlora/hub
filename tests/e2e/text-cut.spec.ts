@@ -175,7 +175,7 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect((await pageOf(page, cell('Anulación de', 150))).map(({ text }) => text), 'a column shows it whole').toContain('FACT-2026-000003');
   });
 
-  // hub#5437: «Ajustar la propina de 20261231-» with «0005» alone below: a line may break after any hyphen.
+  // «Ajustar la propina de 20261231-» with «0005» alone below: a line may break after any hyphen.
   test('e2e-text-cut: a number or a code broken at its hyphen is split; whole on the next line, in words or in a long name, it is not', async ({ page }) => {
     const box = (width: number, text: string) => `<div class="head" style="width: ${width}px">${text}</div>`;
     const split = (text: string) => [{ kind: 'split-word', box: 'div.head', text }];

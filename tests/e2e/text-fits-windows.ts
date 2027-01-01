@@ -35,24 +35,35 @@ export async function refuseWrites(page: Page): Promise<void> {
   await page.route('**/api/**', (route) => (route.request().method() === 'GET' ? route.fallback() : route.abort('blockedbyclient')));
 }
 
-/** Presses what `press` presses and says whether a window came up within `ms`: what opens a page of its own the walk
- *  measures as a screen, and what saves at once is refused. */
-export async function windowOf(page: Page, press: () => Promise<unknown>, ms = OPENS_MS): Promise<boolean> {
-  await refuseWrites(page);
-  // By its path: a list says in its query which of its windows is open.
-  const from = new URL(page.url()).pathname;
-  const before = await page.locator(WINDOW).count();
-  await press();
+/** The windows a page has open and the address it is at. By its path: a list says in its query which of its windows is
+ *  open. */
+export interface OnView {
+  windows: number;
+  path: string;
+}
+export const onView = async (page: Page): Promise<OnView> => ({ windows: await page.locator(WINDOW).count(), path: new URL(page.url()).pathname });
+
+/** Whether a window comes up over `before` within `ms`; a page that goes to another address is not waited for. */
+export async function windowOver(page: Page, before: OnView, ms: number): Promise<boolean> {
   try {
     await page.waitForFunction(
       ([window, count, path]) => document.querySelectorAll(window).length > count || location.pathname !== path,
-      [WINDOW, before, from] as const,
+      [WINDOW, before.windows, before.path] as const,
       { timeout: ms },
     );
   } catch (error) {
     if (!(error instanceof errors.TimeoutError)) throw error;
   }
-  return (await page.locator(WINDOW).count()) > before;
+  return (await page.locator(WINDOW).count()) > before.windows;
+}
+
+/** Presses what `press` presses and says whether a window came up within `ms`: what opens a page of its own the walk
+ *  measures as a screen, and what saves at once is refused. */
+export async function windowOf(page: Page, press: () => Promise<unknown>, ms = OPENS_MS): Promise<boolean> {
+  await refuseWrites(page);
+  const before = await onView(page);
+  await press();
+  return windowOver(page, before, ms);
 }
 
 /** `windowOf` the `index`-th «+» of the page on view. */

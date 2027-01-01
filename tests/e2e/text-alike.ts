@@ -1,5 +1,5 @@
 // The rows of a list that their «…» leaves alike: «supplier-invoice-0412 (1).pdf» and «supplier-invoice-0413 (1).pdf» both
-// read «supplier-invoice-041… .pdf», and the person cannot tell which is which (hub#5446). A title does not help: a tablet
+// read «supplier-invoice-041… .pdf», and the person cannot tell which is which. A title does not help: a tablet
 // and a phone show none. `cutTexts` (text-cut.ts) adds them to the texts it finds (text-alike.spec.ts pins each case).
 import type { Frame, Page } from '@playwright/test';
 

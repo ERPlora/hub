@@ -21,6 +21,7 @@ import { brought, buttonHooks, buttonOpeners, editOpeners, entryOpeners, listOpe
 import type { RecordScreen } from './text-fits-records';
 import { addressOf, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
 import { SIZES, WINDOW_SIZES } from './text-fits-sizes';
+import { appsWithoutWindows, type Walked } from './text-fits-walked';
 import { backClosesTheWindow, frontWindow, WINDOW } from './text-fits-windows';
 import { withinTime } from './within-time';
 
@@ -31,6 +32,8 @@ const HOME: RecordScreen = { screen: 'the start', address: '/' };
 let context: BrowserContext;
 let page: Page;
 const turnedOn: string[] = [];
+/** What the test on view has pressed on each screen. */
+let walked: Walked[] = [];
 
 test.beforeAll(async ({ browser }) => {
   // In the business's last minutes the seed waits for its midnight (text-fits-seed.ts).
@@ -67,6 +70,8 @@ const onceEach = (seen: readonly SeenCut[]): SeenCut[] => {
 async function windowCuts(screen: RecordScreen, openersOf: (page: Page) => Promise<Opener[]>): Promise<SeenCut[]> {
   await screenOpened(screen);
   const openers = await withinTime(`reading what ${screen.screen} opens`, openersOf(page), WINDOW_MS);
+  const walk: Walked = { address: screen.address, pressed: openers.length, windows: 0 };
+  walked.push(walk);
   const seen: SeenCut[] = [];
   const said: string[] = [];
   let asOpened = true;
@@ -81,6 +86,7 @@ async function windowCuts(screen: RecordScreen, openersOf: (page: Page) => Promi
     if (came === 'menu') openers.push(...(await entryOpeners(page, opener)));
     if (came === 'part') seen.push(...(await measured(page, window, { sizes: WINDOW_SIZES })));
     if (came !== 'window') continue;
+    walk.windows += 1;
     const within = await frontWindow(page);
     seen.push(...(await measured(page, window, { within, sizes: WINDOW_SIZES })));
     openers.push(...(await editOpeners(page, opener)));
@@ -115,8 +121,10 @@ for (const language of LANGUAGES) {
     page = await pageSpeaking(page, language.code);
     const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), MEASURED);
     test.setTimeout(300_000 + 30_000 * screens.length);
+    walked = [];
     const seen: SeenCut[] = [];
     for (const screen of screens) seen.push(...(await windowsRead({ screen, address: addressOf(screen) }, listOpeners, DECLARED_WINDOWS)));
+    expect.soft(appsWithoutWindows(walked), 'apps with a list whose walk opened no window: nothing of theirs was measured').toEqual([]);
     // Only with every app walked: the lines are of the lists of several.
     if (MEASURED.length < hubApps().length) return;
     const gone = againstDeclaredWindows(seen, DECLARED_WINDOWS).gone.map(({ window, kind, box, issue }) => `${window} · ${kind} · ${box} · ${issue}`);

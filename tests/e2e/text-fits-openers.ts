@@ -5,9 +5,10 @@
 import type { Page } from '@playwright/test';
 
 import { LOADING, shown } from './page-on-view';
+import { type PendingRequests, pendingRequests } from './pending-requests';
 import { rowAction, rowMenuActions } from './service-helpers';
 import { untilStill } from './still';
-import { addButtons, frontWindow, windowOf } from './text-fits-windows';
+import { addButtons, frontWindow, type OnView, onView, windowOf, windowOver } from './text-fits-windows';
 
 /** Something to press, and what its window is called in the walk. It finds what it presses each time: the page may have
  *  been opened again since. */
@@ -94,10 +95,11 @@ export async function buttonOpeners(page: Page, common: readonly string[] = []):
  *  something else of the screen (another view, another page), or nothing. */
 export type Brought = 'window' | 'menu' | 'part' | 'another' | 'nothing';
 
-/** How long a window may take to come up, with what it reads before it shows; and how long a screen that reads nothing is
- *  given to show that the press opens none. */
-const OPENS_MS = 4_000;
+/** How long a window may take to come up, with what it reads before it shows; how long a press is given to bring one; and
+ *  how long a window may take once all it asked for is answered. */
+const OPENS_MS = 10_000;
 const QUIET_MS = 1_000;
+const DRAWN_MS = 300;
 const MENU = 'ion-popover:visible';
 /** An action of a menu: an entry with its icon. Without one it is something to choose (a product to add), not to do. */
 const ENTRY = `${MENU} ion-item:has(> ion-icon)`;
@@ -109,15 +111,36 @@ async function shows(page: Page): Promise<{ address: string; controls: number; s
   return { address: new URL(page.url()).pathname, controls, said: await screen.innerText() };
 }
 
+/** Whether a window comes up over `before` while the page is still reading, or as soon as it has read. */
+async function windowOnceRead(page: Page, before: OnView, pending: PendingRequests): Promise<boolean> {
+  const reading = async (): Promise<boolean> => pending.count() > 0 || (await page.locator(LOADING).count()) > 0;
+  const until = Date.now() + OPENS_MS;
+  let busy = await reading();
+  while (busy && Date.now() < until) {
+    busy = await reading();
+    if (await windowOver(page, before, DRAWN_MS)) return true;
+  }
+  return false;
+}
+
 /** Presses `opener` and says what it brought. */
 export async function brought(page: Page, opener: Opener): Promise<Brought> {
+  const pending = pendingRequests(page);
+  try {
+    return await broughtBy(page, opener, pending);
+  } finally {
+    pending.stop();
+  }
+}
+
+async function broughtBy(page: Page, opener: Opener, pending: PendingRequests): Promise<Brought> {
+  const windows = await onView(page);
   const before = await shows(page);
   if (await windowOf(page, () => opener.press(page), QUIET_MS)) return 'window';
   // The menu whose entry led there may still be closing.
   if (new URL(page.url()).pathname !== before.address) return 'another';
   if (await page.locator(ENTRY).count()) return 'menu';
-  const reading = await page.locator(LOADING).count();
-  if (reading && (await windowOf(page, () => Promise.resolve(), OPENS_MS))) return 'window';
+  if (await windowOnceRead(page, windows, pending)) return 'window';
   const after = await shows(page);
   if (after.address !== before.address) return 'another';
   if (after.controls > before.controls) return 'part';

@@ -24,7 +24,7 @@ export const STEP_MS = 30_000;
 
 /** The JavaScript a screen's page may hold, in MB: a page of its own holds a fraction of it. One page that loaded the
  *  Hub screen after screen piled up gigabytes in its renderer, until Chrome cut every load of that page and its screen
- *  never showed (hub#2874). */
+ *  never showed. */
 const PAGE_HEAP_MB = 400;
 
 export const LANGUAGES: ReadonlyArray<{ code: Language; name: string }> = [
