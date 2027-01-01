@@ -135,7 +135,6 @@ LIVE_ASSISTANT_ASKS_REQUIRED = (
     "online_booking",
     "online_order",
     "sale",
-    "sales_order",
     "service",
     "staff",
     "table",
