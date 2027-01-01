@@ -12,6 +12,7 @@ from live.operations import get
 from apps.sale.models.orders import Order
 from apps.table.models import TableSession
 from base import assistant
+from base import cards
 from base.models import Hub
 
 from .conftest import HUB_DB, A, add_line, ctx_for, make_table, make_zone, open_check, run
@@ -61,7 +62,7 @@ def test_the_card_of_seating_a_parked_check_names_the_table_and_the_check(parked
     Sales, left with no title when its table was taken away, as «Open checks» lists it: its amount and its hour."""
     arguments = {"table": "3", "order_id": str(parked_beers["order"].id)}
 
-    shown = assistant.cards.card(get("table.session.open"), arguments, "es", ctx=ctx_for(MANAGER, language="es"))
+    shown = cards.card(get("table.session.open"), arguments, "es", ctx=ctx_for(MANAGER, language="es"))
 
     table, check = [(field["label"], field["value"]) for field in shown["fields"]]
     assert table == ("Mesa", "3 (Sala)")

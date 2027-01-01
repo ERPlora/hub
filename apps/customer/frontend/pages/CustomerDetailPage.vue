@@ -6,7 +6,7 @@
 // «Orders»: one table each, filling the page. Everything is live: what someone else changes shows without reloading; a
 // card deleted, merged or erased meanwhile says «This customer is no longer available.». The card is at its own address,
 // which «Copy link» in the bar copies.
-import { bringMarkIntoView, CopyLinkButton, decimalFieldText, InlineFeedback, missingOf, readFigure, useFormRefusal, useMissingFields, useViewQuery, ViewTabs } from '@erplora/ui/components';
+import { bringMarkIntoView, CopyLinkButton, InlineFeedback, missingOf, useFormRefusal, useMissingFields, useViewQuery, ViewTabs } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -27,8 +27,8 @@ import PurchaseHistory from '../components/PurchaseHistory.vue';
 import { refusalOutsideFields } from '../lib/apiErrors';
 import { type CustomerFields, ESSENTIAL_FIELDS, fieldsFromDetail, MORE_FIELDS, patchInput } from '../lib/customerForm';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { CustomFieldValueOut } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { customFieldErrorKeys, sentCustomFields, typedCustomFields } from '../../../../base/frontend/lib/custom-fields';
 import { onLeftUnsaved } from '../../../../base/frontend/lib/left-unsaved';
 import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 
@@ -102,7 +102,7 @@ const SHOWN = [...ESSENTIAL_FIELDS, ...MORE_FIELDS];
 const { fieldErrors: refused, showsError, sayItAllAgain } = useFormRefusal(editForm, toSave.refusal);
 const errors = computed(() => toSave.stillMissing(refused.value));
 const failure = computed(() => {
-  const shown = [...SHOWN, ...(customer.value?.custom_fields ?? []).map((f) => `field_values.${f.field_id}`)];
+  const shown = [...SHOWN, ...customFieldErrorKeys(customer.value?.custom_fields ?? [])];
   return showsError.value && !toSave.stopped.value ? refusalOutsideFields(update.error.value, shown) : '';
 });
 
@@ -111,18 +111,11 @@ function startEdit(): void {
   panel.value = null;
   original.value = fieldsFromDetail(customer.value);
   form.value = { ...original.value };
-  fieldValues.value = Object.fromEntries(customer.value.custom_fields.map((f) => [f.field_id, f.field_type === 'number' ? decimalFieldText(f.value, locale.value) : f.value]));
+  fieldValues.value = typedCustomFields(customer.value.custom_fields, locale.value);
   update.error.value = null;
   toSave.forget();
   opened.value = edited();
   editing.value = true;
-}
-
-/** A custom field's value as the server takes it: a number («1.250,5») as it reads it («1250.5»). */
-function typedValue(field: CustomFieldValueOut, typed: string): string {
-  if (field.field_type !== 'number') return typed;
-  const read = readFigure(typed, locale.value);
-  return read.ok ? (read.value ?? '') : typed;
 }
 
 async function save(): Promise<void> {
@@ -135,7 +128,7 @@ async function save(): Promise<void> {
       id: props.id,
       ...patchInput(original.value, form.value),
       // Every custom field travels, the emptied ones too: clearing one is a change (F04).
-      field_values: customer.value.custom_fields.map((f) => ({ field_id: f.field_id, value: typedValue(f, fieldValues.value[f.field_id] ?? '') })),
+      field_values: sentCustomFields(customer.value.custom_fields, fieldValues.value, locale.value),
     });
   } catch {
     return; // `error` holds it: the form paints it.

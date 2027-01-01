@@ -13,7 +13,7 @@ from apps.reservation import engine
 from apps.reservation.models import Reservation
 from apps.reservation.queries.business import starts_at
 from apps.reservation.queries.gate import in_service
-from apps.reservation.services.gate import refuse
+from apps.reservation.queries.judging import refuse
 from apps.reservation.services.other_apps import call_app
 from apps.reservation.services.writes import S
 from apps.table.models import Hold, SessionMove, Table, TableSession

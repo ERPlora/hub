@@ -1,7 +1,7 @@
 """The assistant's confirmation card names each datum of a write of Online booking by a name of the app's own (base's
 half is hub#258): in Spanish, never by the title pydantic makes up from the field («Slot Interval», «Allow Customer
 Cancellation»), nor by a word another app's catalog happens to lend («Number» → «Número», from Customers'). The card is
-base's (``base.assistant.cards.card``); the names are online_booking's: the titles of its schemas and the ``verbose_name`` of
+base's (``base.cards.card``); the names are online_booking's: the titles of its schemas and the ``verbose_name`` of
 its models, with their Spanish in its catalog, as its screens (the bookings list, the booking page's settings and its
 preview) say them."""
 
@@ -17,6 +17,7 @@ from live.operations import get, registry
 
 from apps.online_booking.tests.conftest import HUB_DB, ctx_for
 from base import assistant
+from base import cards
 from base.tests.test_assistant import named_by_the_screen
 
 APP = Path(apps.get_app_config("online_booking").path)
@@ -77,7 +78,7 @@ def test_no_datum_of_a_write_of_online_booking_reaches_a_spanish_card_by_its_tec
     for name in TOOLS:
         op = get(name)
         props = shared.input_schema(op).get("properties", {})
-        for field in assistant.cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
+        for field in cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
             datum = field["name"]
             if datum not in screen and not named_by_online_booking(op, datum, props[datum].get("title")):
                 technical.setdefault(name, []).append(datum)
@@ -87,8 +88,8 @@ def test_no_datum_of_a_write_of_online_booking_reaches_a_spanish_card_by_its_tec
 @pytest.mark.parametrize("rule", RULES)
 def test_the_card_names_each_booking_rule_as_the_settings_screen(rule):
     update = get("online_booking.settings.update")
-    assert labels(assistant.cards.card(update, {rule: 1}, "es")) == [SCREENS["settings"]["fields"][rule]]
-    assert labels(assistant.cards.card(update, {rule: 1}, "en")) == [SCREENS_EN["settings"]["fields"][rule]]
+    assert labels(cards.card(update, {rule: 1}, "es")) == [SCREENS["settings"]["fields"][rule]]
+    assert labels(cards.card(update, {rule: 1}, "en")) == [SCREENS_EN["settings"]["fields"][rule]]
 
 
 def test_the_card_names_a_booking_by_its_customer_as_the_bookings_list():
@@ -99,8 +100,8 @@ def test_the_card_names_a_booking_by_its_customer_as_the_bookings_list():
     columns = [SCREENS["bookings"]["columns"]["customer"]]
     columns_en = [SCREENS_EN["bookings"]["columns"]["customer"]]
     for name in BY_BOOKING:
-        assert labels(assistant.cards.card(get(name), arguments, "es")) == columns
-        assert labels(assistant.cards.card(get(name), arguments, "en")) == columns_en
+        assert labels(cards.card(get(name), arguments, "es")) == columns
+        assert labels(cards.card(get(name), arguments, "en")) == columns_en
 
 
 @HUB_DB
@@ -111,14 +112,14 @@ def test_the_card_names_a_booking_from_the_page_as_the_page_asks_for_it(salon):
     book = get("online_booking.public.book")
     arguments = {"service_ids": [str(salon.cut.id)], "staff_id": str(salon.ana.id), "start": "2030-03-05 10:00"}
     page, page_en = SCREENS["preview"], SCREENS_EN["preview"]
-    in_spanish = labels(assistant.cards.card(book, arguments, "es", replace(ctx_for(), language="es")))
+    in_spanish = labels(cards.card(book, arguments, "es", replace(ctx_for(), language="es")))
     assert in_spanish == [page["services"], page["professional"], "Día y hora"]
-    in_english = labels(assistant.cards.card(book, arguments, "en", ctx_for()))
+    in_english = labels(cards.card(book, arguments, "en", ctx_for()))
     assert in_english == [page_en["services"], page_en["professional"], "Day and time"]
     assert {"name", "phone", "email", "notes"} <= named_by_the_screen()
 
 
 def test_the_card_names_the_token_by_the_customers_personal_link():
     cancel = get("online_booking.public.cancel")
-    assert labels(assistant.cards.card(cancel, {"token": "x"}, "es")) == [SCREENS["preview"]["link"]]
-    assert labels(assistant.cards.card(cancel, {"token": "x"}, "en")) == [SCREENS_EN["preview"]["link"]]
+    assert labels(cards.card(cancel, {"token": "x"}, "es")) == [SCREENS["preview"]["link"]]
+    assert labels(cards.card(cancel, {"token": "x"}, "en")) == [SCREENS_EN["preview"]["link"]]

@@ -65,7 +65,7 @@ ProductSearch = Annotated[
     str | None, Field(max_length=200, description=f"Part of the name or the SKU, {IN_THEIR_WORDS}.")
 ]
 
-# The assistant's card names the record a write acts on by these reads (base/assistant/cards.py ``REFERS``), run as whoever
+# The assistant's card names the record a write acts on by these reads (base/cards/__init__.py ``REFERS``), run as whoever
 # asks, never by its id: a product and a category by their name, as the screens' «Delete» dialogs and forms say them.
 A_PRODUCT = assistant.names("inventory.product.get")
 A_CATEGORY = assistant.names("inventory.category.get")

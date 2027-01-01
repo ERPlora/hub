@@ -105,6 +105,10 @@ export interface UsageSummary extends SignedOut {
   unattended: number;
   /** Its jobs that have waited a minute or more with no device on (seen in the last 90 s) to print them: the bell's. */
   stalled: number;
+  /** Its jobs that have waited a minute or more on a printer that does not answer, its device on: the bell's too. */
+  printer_silent: number;
+  /** Why that printer does not answer, in the reader's words, while `printer_silent` counts some; null otherwise. */
+  printer_error: string | null;
 }
 
 export interface JobSummaryOut {

@@ -69,6 +69,11 @@ ROLE_DELETED = "base.role.deleted"
 #: hub; ``id``: the role's, none for their invitation's).
 ROLE_ASSIGNED = "base.role.assigned"
 ROLE_EVENTS = (ROLE_CREATED, ROLE_UPDATED, ROLE_DELETED, ROLE_ASSIGNED)
+#: A field the business adds to its records made, changed or deleted, with its values (``id``; ``entity``: the records).
+CUSTOM_FIELD_CREATED = "base.record_field.created"
+CUSTOM_FIELD_UPDATED = "base.record_field.updated"
+CUSTOM_FIELD_DELETED = "base.record_field.deleted"
+CUSTOM_FIELD_EVENTS = (CUSTOM_FIELD_CREATED, CUSTOM_FIELD_UPDATED, CUSTOM_FIELD_DELETED)
 #: An API key made, rotated (a new token) or revoked; its token never travels in an event.
 API_KEY_CREATED = "base.api_key.created"
 API_KEY_ROTATED = "base.api_key.rotated"
@@ -146,6 +151,7 @@ ALL = [
     PROFILE_UPDATED,
     *PERSON_EVENTS,
     *ROLE_EVENTS,
+    *CUSTOM_FIELD_EVENTS,
     *API_KEY_EVENTS,
     *APPROVAL_EVENTS,
     API_DOC_SETTINGS_CHANGED,

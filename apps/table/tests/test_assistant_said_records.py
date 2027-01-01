@@ -9,7 +9,7 @@ from live.operations import get
 
 from apps.table.models import TableSession, Zone
 from apps.table.tests.conftest import HUB_DB, ctx_for, make_customer, make_session, make_table, make_zone
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
 from base.tests.test_services_assistant import call
 
@@ -102,7 +102,7 @@ NONE = [
 
 
 def shown(write: str, arguments: dict, language: str) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx_for(language=language))
+    card = cards.card(get(write), arguments, language, ctx_for(language=language))
     return {field["name"]: field["value"] for field in card["fields"]}
 
 

@@ -88,7 +88,6 @@ def test_every_field_an_action_asks_for_or_leaves_has_its_words():
         "staff__time_off__get",
         "customer__group__detail",
         "customer__tag__detail",
-        "customer__field__detail",
         "customer__order__get",
         "whatsapp_inbox__note__get",
         "whatsapp_inbox__template__get",

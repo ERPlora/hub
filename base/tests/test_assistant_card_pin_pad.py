@@ -12,7 +12,7 @@ from django.utils import translation
 from live import assistant as shared
 from live.operations import get
 
-from base import assistant
+from base import cards
 from base.models.access import AccessSettings
 from base.services import profile
 from base.tenancy.tests.business import HUB_DB, in_business_a
@@ -26,7 +26,7 @@ UPDATE = "base.access.settings_update"
 
 
 def fields(arguments: dict, language: str) -> list[dict]:
-    return assistant.cards.card(get(UPDATE), arguments, language, ctx(language=language))["fields"]
+    return cards.card(get(UPDATE), arguments, language, ctx(language=language))["fields"]
 
 
 def pin_pad(label: str, on: bool) -> dict:

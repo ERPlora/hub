@@ -1,7 +1,7 @@
 """The assistant's card for an automation, a draft (``flow.draft.propose``), a new one (``flow.flow.create``) or a change
 (``flow.flow.update``): its name, when it starts and each step, in the words the Automations list and editor say them
 (``phrasing``), never the codes of its definition. The steps a new one or a change sends are said by ``steps``
-(``ai={"items": …}``, ``base.assistant.card_items``); a draft's, inside its definition, by its own summary."""
+(``ai={"items": …}``, ``base.cards.card_items``); a draft's, inside its definition, by its own summary."""
 
 from django.utils.translation import gettext, gettext_noop
 from live.context import OperationContext
@@ -15,7 +15,7 @@ from apps.flow.schemas.drafts import DraftProposeIn
 from apps.flow.schemas.fields import STARTS_WITH, UNTITLED
 from apps.flow.schemas.flows import CreateIn, UpdateIn
 from apps.flow.schemas.steps import Step
-from base.assistant import card_order
+from base.cards import card_order
 
 STEPS = gettext_noop("Steps")
 _unnamed = card_order.unnamed("flow.flow.create", UNTITLED, "name", "trigger", "steps", "draft_id")

@@ -101,6 +101,11 @@ class TestTheTools:
 
         assert ADD_LINE not in assistant.tools.catalog(asks(eva))
 
+    def test_of_the_accountancy_firm_are_none_a_manager_may_approve(self, make_user):
+        gema = make_user("saas:5", host=A.key, role=Membership.Role.ACCOUNTANT, first_name="Gema")
+
+        assert ADD_LINE not in assistant.tools.catalog(asks(gema))
+
     def test_of_the_owner_are_every_one_whatever_role_their_row_names(self, make_user):
         olga = make_user("saas:1", host=A.key, role=Membership.Role.OWNER, first_name="Olga")
         given(olga, OFF)

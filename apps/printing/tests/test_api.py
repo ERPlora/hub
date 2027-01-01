@@ -12,7 +12,7 @@ from live.ninja import ensure_api_parity
 from apps.printing.api import router
 from apps.printing.tests.conftest import HOST, HUB_DB, RECEIPT, A
 from apps.printing.tests.test_sheet import ON_ITS_OWN, photo, wants
-from base.assistant import once
+from base.ai import once
 from base.files.create import MAX_FILE_BYTES
 from base.tests.routes import spa_routes
 from config.api import api
@@ -93,7 +93,8 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys_but_the_windows_own
     # read of when it has work (printing.job.next_prune), the read of /ws/print's hello (printing.device.get: the device's id never travels in a URL) and the device's
     # presence /ws/print tells at its hello and beats (printing.device.seen, print_presence), and what the hub's devices
     # print, which base says before an entry on another device signs them out (printing.device.duties, device_duties),
-    # and the count of the bell's «Check the paper of “…”» (printing.job.count_unknown; printing.job.summary says it), and
+    # and the counts of the bell's «Check the paper of “…”» and «Printing failed in “…”» (printing.job.count_unknown and
+    # printing.job.count_failed; printing.job.summary says both), and
     # whether the device asking may print the bill and the receipt, which only the screens of Sales ask with their device's
     # id to hide their print buttons (printing.device.can_print_receipts; printing.job.create refuses the paper anyway).
     # And what the assistant reads before the card of a write that names a printer or a job by its words, which the write
@@ -105,6 +106,7 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys_but_the_windows_own
         "printing.device.seen",
         "printing.device.duties",
         "printing.job.count_unknown",
+        "printing.job.count_failed",
         "printing.device.can_print_receipts",
         "printing.printer.check",
         "printing.settings.check",

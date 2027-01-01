@@ -75,7 +75,7 @@ describe('CustomerFacts', () => {
   it('lists the custom fields with their values; a yes/no reads Yes or No; an empty one «—»', async () => {
     const s = await setup();
     expect(
-      s.wrapper.findAll('[data-testid="customer-facts-custom"] .customer-facts__item').map((i) => [i.find('dt').text(), i.find('dd').text()]),
+      s.wrapper.findAll('[data-testid="customer-facts-custom"] .custom-field-facts__item').map((i) => [i.find('dt').text(), i.find('dd').text()]),
     ).toEqual([
       ['Allergies', 'Nuts'],
       ['Newsletter', 'Yes'],
