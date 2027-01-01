@@ -202,7 +202,11 @@ def update_price_item(ctx: OperationContext, data: PriceItemPatchIn) -> dict:
 )
 def remove_price_item(ctx: OperationContext, data: PriceItemRefIn) -> dict:
     """Removes one price from a price list and answers what the article costs on that list afterwards (from the list or,
-    failing that, the catalog's)."""
+    failing that, the catalog's).
+
+    The price is named by its id, or by the list (code or name), the product (SKU or name) or the service (name) and its
+    from quantity (1 if not given). The answer is read after removing it: price_now in cents, from the list
+    price_now_list or, when that is null, the catalog's (price_now null: not known)."""
     item = _locked_item(find_item(data).pk)
     item_id, list_id = item.id, item.price_list_id
     item.delete()

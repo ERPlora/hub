@@ -207,7 +207,9 @@ _COMPARED = (
 )
 def update_rule(ctx: OperationContext, data: RulePatchIn) -> dict:  # noqa: C901
     """Changes a discount rule named by its id, code or name: only the fields sent; a new type needs its value and a new
-    scope what it applies to."""
+    scope what it applies to.
+
+    null takes the customer group, the minimum quantity or a day off."""
     rule = find_rule(data.id, data.rule, lock=True)
     sent = data.model_fields_set - {"id", "rule"}
     before = {name: getattr(rule, name) for name in _COMPARED}

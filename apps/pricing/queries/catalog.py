@@ -34,8 +34,9 @@ from apps.pricing.schemas.catalog import CatalogRecordOut, CatalogRefIn
     },
 )
 def get_catalog_record(ctx: OperationContext, data: CatalogRefIn) -> dict:
-    """Names the service, category or customer group a price list, a price or a rule points at, by its id, as Services,
-    Inventory or Customers name it."""
+    """Names the service, category or customer group that a price list, a price or a rule points at, from its id.
+
+    The name is the one the service, the category or the customer group has in its own app."""
     if data.service_id is not None:
         record = call_service(ctx, data.service_id, None)
     elif data.category_id is not None:

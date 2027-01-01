@@ -124,9 +124,8 @@ def create_price_list(ctx: OperationContext, data: PriceListIn) -> dict:
     """Creates an empty price list: code and name and, optionally, currency, tax basis, customer group, first and last
     day and whether it is the general list.
 
-    Its prices are added afterwards with pricing.price_item.add.
-
-    Without a currency, the list is in the business's (its country's); the general one, only in that one."""
+    Its prices are added afterwards, one by one. Without a currency, the list is in the business's (its country's);
+    the general one, only in that one."""
     business = platform.business_currency(ctx.scope)
     currency = data.currency or business
     if data.is_default and currency != business:
@@ -185,7 +184,9 @@ def create_price_list(ctx: OperationContext, data: PriceListIn) -> dict:
 )
 def update_price_list(ctx: OperationContext, data: PriceListPatchIn) -> dict:
     """Changes a price list named by its id, code or name: only the fields sent (code, name, currency, tax basis,
-    customer group, first and last day)."""
+    customer group, first and last day).
+
+    null takes the customer group, the tax basis or a day off. The general list cannot get a customer group."""
     price_list = find_list(data.id, data.price_list, lock=True)
     sent = data.model_fields_set
     changes: dict[str, Any] = {
@@ -381,12 +382,10 @@ def activate_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
     },
 )
 def delete_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
-    """Deletes a price list for good, with all its prices; its code is free again and sales already made do not change.
-    The general list cannot be deleted.
+    """Deletes a price list for good, with all its prices; its code is free again and sales already made keep their own
+    price. The general list cannot be deleted.
 
-    To stop applying a list and keep it, it is deactivated instead.
-
-    Its prices go with it (the database's cascade); no other app points at a list: a sale keeps its own price."""
+    To stop applying a list and keep it, it is deactivated instead."""
     price_list = find_list(data.id, data.price_list, lock=True)
     if price_list.is_default:
         raise Conflict(str(LIST_DEFAULT_KEPT), code="pricing.price_list_is_default")
