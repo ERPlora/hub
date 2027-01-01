@@ -206,7 +206,7 @@ class SeriesOut(Schema):
     code: str
     name: str
     display_name: str
-    invoice_type: str
+    invoice_type: InvoiceTypeCode
     year: int
     prefix: str
     format: str

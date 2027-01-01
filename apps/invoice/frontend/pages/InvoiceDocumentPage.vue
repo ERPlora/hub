@@ -31,7 +31,7 @@ import { useInvoicePrint } from '../composables/useInvoicePrint';
 import { useMarkPaid } from '../composables/useMarkPaid';
 import { useLocale, useT } from '../composables/useT';
 import { linkedFacts, missingTaxId, statusTone } from '../lib/invoice';
-import type { InvoiceOut } from '../operations/invoices';
+import type { InvoiceOut } from '../../../../frontend/generated/operation-types/invoice';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ id: string }>();

@@ -16,20 +16,19 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useT } from '../composables/useT';
 import { isSimplified } from '../lib/invoice';
 import { invalidMarks, refusal } from '../lib/refusal';
-import type { InvoiceOut, InvoiceRowOut } from '../operations/invoices';
-import type { RectificationType } from '../operations/rectifying';
+import type { InvoiceOut, InvoiceRowOut, RectifyIn } from '../../../../frontend/generated/operation-types/invoice';
 
 const props = defineProps<{ invoice: Pick<InvoiceRowOut, 'id' | 'number' | 'invoice_type' | 'status'> | null }>();
 
 const open = defineModel<boolean>('open', { required: true });
 const emit = defineEmits<{ rectified: [rectification: InvoiceOut] }>();
 
-const TYPES: readonly RectificationType[] = ['R1', 'R2', 'R3', 'R4'];
+const TYPES: readonly NonNullable<RectifyIn['rectification_type']>[] = ['R1', 'R2', 'R3', 'R4'];
 
 const t = useT();
 const command = useCommand('invoice.invoice.rectify');
 const { reason, judgement, take } = useRequiredReason(() => t('invoice.rectify.reasonRequired'), { open, command });
-const type = shallowRef<RectificationType>('R1');
+const type = shallowRef<NonNullable<RectifyIn['rectification_type']>>('R1');
 /** The rectifying invoice issued: the window shows the result until it is closed. */
 const done = shallowRef<InvoiceOut | null>(null);
 
@@ -142,7 +141,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-rectify', () => ({ reason: reas
           mode="md"
           interface="popover"
           :value="type"
-          @ion-change="type = $event.detail.value as RectificationType"
+          @ion-change="type = $event.detail.value as NonNullable<RectifyIn['rectification_type']>"
         >
           <ion-select-option
             v-for="code in TYPES"

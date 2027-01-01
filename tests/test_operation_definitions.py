@@ -355,8 +355,6 @@ UNTYPED = {
     "combo.combo.set_active",
     "combo.qr.get",
     "expense.folder.list",
-    "invoice.invoice.page",
-    "invoice.quote.page",
     "online_order.pickup.qr",
     "online_order.qr_code.pdf",
     "online_order.qr_code.print",

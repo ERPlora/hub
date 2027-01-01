@@ -1,8 +1,7 @@
 // The rate and the equivalence surcharge each tax category gives an item on its document's date, as the server prices it
 // (INVOICE-F47), put on the rows of a sheet so the total it shows is the one that is saved.
 import type { DraftLine } from '../components/lines';
-import type { CategoryRateOut, CategoryRatesOut } from '../operations/categoryRates';
-import type { QuoteOut } from '../operations/quotes';
+import type { CategoryRateOut, CategoryRatesOut, QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 import { moneyOf, typedRate } from './format';
 import { draftLinesOf } from './quote';
 import { sheetFigures } from './sheetFigures';

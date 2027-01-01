@@ -7,7 +7,7 @@ import { FAILED, SENT } from '../__tests__/emails';
 import { INVOICE, setup } from '../__tests__/invoice-document';
 import { ACCOUNTANT, click, EMPLOYEE, flush, MANAGER, redNotices } from '../__tests__/mount-invoice';
 import { plain } from '../lib/format';
-import type { InvoiceEmailOut } from '../operations/emails';
+import type { InvoiceEmailOut } from '../../../../frontend/generated/operation-types/invoice';
 import { browserDownloads, outOfTheAppAfterEach } from '../../../../base/frontend/__tests__/app-download';
 import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';

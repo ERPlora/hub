@@ -9,8 +9,7 @@ import { computed, shallowRef, watch } from 'vue';
 import { snapshotOf } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { taxChangedSince } from '../lib/quoteInvoice';
 import { recipientFrom } from '../lib/recipient';
-import type { InvoiceCreateIn } from '../operations/invoices';
-import type { QuoteOut } from '../operations/quotes';
+import type { InvoiceCreateIn, QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 import type { InvoiceDraft } from './useInvoiceDraft';
 import { useLocale, useT } from './useT';
 

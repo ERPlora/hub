@@ -4,7 +4,7 @@
 // language, and whether a full invoice lacks the customer's tax ID.
 import { describe, expect, it } from 'vitest';
 
-import type { BreakdownOut, InvoiceOut } from '../operations/invoices';
+import type { BreakdownOut, InvoiceOut } from '../../../../frontend/generated/operation-types/invoice';
 import {
   documentNote,
   isSimplified,

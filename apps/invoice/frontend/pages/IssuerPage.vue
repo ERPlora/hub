@@ -17,7 +17,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import PaymentDetailsForm from '../components/PaymentDetailsForm.vue';
 import { useLocale, useT } from '../composables/useT';
 import { invalidMarks, refusal } from '../lib/refusal';
-import type { IssuerIn, IssuerOut } from '../operations/issuer';
+import type { IssuerIn, IssuerOut } from '../../../../frontend/generated/operation-types/invoice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
@@ -51,7 +51,7 @@ const toForm = (issuer: IssuerOut): Form => ({
   postal_code: issuer.postal_code,
   city: issuer.city,
   province: issuer.province,
-  country: issuer.country || 'ES',
+  country: (issuer.country || 'ES') as Form['country'],
   intra_eu_operator: issuer.intra_eu_operator,
 });
 const settings = useSettingsForm<IssuerOut, Form, Partial<Form>>(
@@ -148,7 +148,7 @@ const loadError = computed(() => (status.value === 'error' && !blocked.value ? e
           :disabled="!canManage"
           :value="form.country"
           :error-text="fieldErrors.country"
-          @ion-change="settings.set('country', String($event.detail.value))"
+          @ion-change="settings.set('country', String($event.detail.value) as Form['country'])"
         >
           <ion-select-option
             v-for="country in countries"

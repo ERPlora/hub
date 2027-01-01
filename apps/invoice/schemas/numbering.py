@@ -7,7 +7,7 @@ from uuid import UUID
 from ninja import Field, Schema
 
 from apps.invoice.models import SERIES_CODE_MAX_LENGTH
-from apps.invoice.schemas.fields import SEARCH, Page, PageIn
+from apps.invoice.schemas.fields import SEARCH, InvoiceTypeCode, Page, PageIn
 
 
 class NumberingStatusIn(Schema):
@@ -57,7 +57,7 @@ class AllocationOut(Schema):
     sequence: int
     number: str
     invoice_id: UUID
-    invoice_type: str
+    invoice_type: InvoiceTypeCode
     issued_at: dt.datetime
 
 

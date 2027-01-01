@@ -51,6 +51,7 @@ from apps.invoice.schemas.fields import (
     _text,
 )
 from apps.invoice.withholding import RATES
+from apps.tax.choices import OPERATION_CLASSES
 from base.attempt_key import AttemptIn
 from base.schemas.assistant import A_PAGE, IN_OWN_WORDS
 from base.who_acted import says_platform
@@ -66,6 +67,10 @@ VERIFACTU_STATUS = (
 #: What the list's status filter takes: the statuses an invoice keeps, and those past their due date.
 StatusFilter = Literal[*Invoice.Status.values, "pending", "overdue"]
 SourceType = Literal[*Invoice.Source.values]
+InvoiceStatus = Literal[*Invoice.Status.values]
+#: Its source as it is read: «platform» for one erplora.com issued, whatever source it keeps (``queries.platform_reading``).
+ShownSource = Literal[*Invoice.Source.values, "platform"]
+Qualification = Literal[*(code for code, _label in OPERATION_CLASSES)]
 WithholdingRate = Literal[*RATES]
 
 
@@ -290,8 +295,9 @@ class MarkPaidIn(InvoiceRefIn):
 class BreakdownOut(Schema):
     tax: str = Field(description="Tax family: vat, igic, ipsi…")
     regime: str = Field(description="AEAT regime key (01 general).")
-    qualification: str = Field(
-        description="subject, subject_reverse, exempt, not_subject, not_subject_location."
+    qualification: Qualification = Field(
+        description="subject, subject_reverse, exempt, not_subject, not_subject_location.",
+        json_schema_extra={"choices_of": "tax.operation_class"},
     )
     exempt_reason: str = Field(
         description="AEAT exemption cause (E1…E6) of an exempt key."
@@ -320,8 +326,8 @@ class InvoiceLineOut(DocumentLineOut):
 class InvoiceLinkOut(Schema):
     id: UUID
     number: str
-    invoice_type: str
-    status: str
+    invoice_type: InvoiceTypeCode
+    status: InvoiceStatus
     issue_date: dt.date
     total_amount: int = Field(json_schema_extra={"money": True})
     can_open: bool = Field(description=CAN_OPEN)
@@ -330,7 +336,7 @@ class InvoiceLinkOut(Schema):
 class InvoiceRowOut(DocumentAmountsOut):
     id: UUID
     number: str
-    invoice_type: str
+    invoice_type: InvoiceTypeCode
     series_code: str
     year: int
     issue_date: dt.date
@@ -338,8 +344,8 @@ class InvoiceRowOut(DocumentAmountsOut):
     issued_at: dt.datetime
     customer_name: str
     customer_tax_id: str
-    status: str
-    source_type: str
+    status: InvoiceStatus
+    source_type: ShownSource = Field(json_schema_extra={"choices_of": "invoice_shown_source"})
     rectifies_id: UUID | None
     rectifies_number: str
     substituted: bool = Field(description="A ticket replaced by a full invoice (F3).")

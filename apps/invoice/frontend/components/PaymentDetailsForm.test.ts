@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { click, flush, ionValue, mountInvoice } from '../__tests__/mount-invoice';
-import type { IssuerOut } from '../operations/issuer';
+import type { IssuerOut } from '../../../../frontend/generated/operation-types/invoice';
 import PaymentDetailsForm from './PaymentDetailsForm.vue';
 
 const IBAN = 'ES91 2100 0418 4502 0005 1332';

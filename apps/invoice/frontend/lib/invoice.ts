@@ -6,22 +6,20 @@ import { formatDateTime, type StatusPillTone } from '@erplora/ui/components';
 
 import type { DayOptions } from '../../../../base/frontend/lib/list-time';
 import type { DocumentFact } from '../components/DocumentFacts.vue';
-import type { InvoiceStatusFilter } from '../invoice-dates';
-import type { DocumentLinkOut, InvoiceSource, InvoiceType } from '../operations/fields';
-import type { BreakdownOut, InvoiceOut } from '../operations/invoices';
+import type { BreakdownOut, DocumentLinkOut, InvoiceListIn, InvoiceOut, InvoiceRowOut } from '../../../../frontend/generated/operation-types/invoice';
 import { formatPercent } from './format';
 
 type Translate = (key: string, named?: Record<string, unknown>) => string;
 
-export const TYPE_CODES: readonly InvoiceType[] = ['F1', 'F2', 'F3', 'R1', 'R2', 'R3', 'R4', 'R5'];
+export const TYPE_CODES: readonly InvoiceRowOut['invoice_type'][] = ['F1', 'F2', 'F3', 'R1', 'R2', 'R3', 'R4', 'R5'];
 /** What the list filters by: the statuses an invoice keeps, and the overdue ones. */
-export const STATUS_FILTERS: readonly InvoiceStatusFilter[] = ['issued', 'pending', 'overdue', 'paid', 'cancelled'];
-export const SOURCE_CODES: readonly InvoiceSource[] = ['sale', 'manual', 'substitution', 'rectification', 'refund', 'void'];
+export const STATUS_FILTERS: readonly NonNullable<InvoiceListIn['status']>[] = ['issued', 'pending', 'overdue', 'paid', 'cancelled'];
+export const SOURCE_CODES: readonly NonNullable<InvoiceListIn['source_type']>[] = ['sale', 'manual', 'substitution', 'rectification', 'refund', 'void'];
 
-const TONES: Record<InvoiceStatusFilter, StatusPillTone> = { issued: 'info', pending: 'info', overdue: 'warning', paid: 'success', cancelled: 'danger' };
+const TONES: Record<NonNullable<InvoiceListIn['status']>, StatusPillTone> = { issued: 'info', pending: 'info', overdue: 'warning', paid: 'success', cancelled: 'danger' };
 
 /** The colour of a status: issued in progress, overdue needs attention, paid done, cancelled blocked. */
-export function statusTone(status: InvoiceStatusFilter): StatusPillTone {
+export function statusTone(status: NonNullable<InvoiceListIn['status']>): StatusPillTone {
   return TONES[status] ?? 'neutral';
 }
 
