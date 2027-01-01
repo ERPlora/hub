@@ -1,4 +1,4 @@
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow } from '../../../../frontend/generated/operation-types/appointment';
 import { dayOf, minutesOf, wallLength } from './clock';
 
 /** Whole hours of a day, from `start` up to `end`. */

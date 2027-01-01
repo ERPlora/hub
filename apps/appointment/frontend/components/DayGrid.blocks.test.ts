@@ -3,8 +3,7 @@
 // the page can open its choice right there.
 import { describe, expect, it } from 'vitest';
 
-import type { LaneOut } from '../operations/agenda';
-import type { BlockedTimeOut } from '../operations/blocked_times';
+import type { BlockedTimeOut, LaneOut } from '../../../../frontend/generated/operation-types/appointment';
 import { click, mountAppointment, settle } from '../__tests__/mount-appointment';
 import DayGrid from './DayGrid.vue';
 

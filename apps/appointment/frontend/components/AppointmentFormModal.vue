@@ -19,7 +19,7 @@ import { dayOf, timeOf, wallInput } from '../lib/clock';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import type { OutcomeText } from '../lib/outcome';
 import { bookedTerms, chosenTerms, eligibleStaff, type ServiceFacts, type Terms } from '../lib/pickers';
-import type { AppointmentOut } from '../operations/appointments';
+import type { AppointmentOut } from '../../../../frontend/generated/operation-types/appointment';
 import AppointmentHistory from './AppointmentHistory.vue';
 import BookedCustomer from './BookedCustomer.vue';
 import BookingNotes from './BookingNotes.vue';

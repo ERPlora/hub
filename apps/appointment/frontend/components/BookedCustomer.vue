@@ -10,7 +10,7 @@ import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import { STATUS_TONE } from '../lib/states';
-import type { AppointmentOut } from '../operations/appointments';
+import type { AppointmentOut } from '../../../../frontend/generated/operation-types/appointment';
 import CustomerAllergyNotice from './CustomerAllergyNotice.vue';
 
 const props = defineProps<{ appointment: AppointmentOut; mayLeave: () => Promise<boolean> }>();
