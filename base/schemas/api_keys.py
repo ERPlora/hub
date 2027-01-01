@@ -6,7 +6,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_noop
 from ninja import Schema
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from base.schemas.assistant import names
 from base.who_acted import PersonName
@@ -97,9 +97,17 @@ class ApiDocSettingsIn(Schema):
 
 class ApiDocSettingsOut(Schema):
     docs_enabled: bool
+    mcp_enabled: bool = Field(description="Whether AI programs may connect to the business by MCP with an API key.")
     can_change: bool = Field(description="Whether who asks may change it (who runs the business).")
 
 
 class ApiDocSettingsUpdateIn(Schema):
-    docs_enabled: bool
+    """A switch left out stays as it was."""
+
+    model_config = ConfigDict(json_schema_extra={"examples": [{"mcp_enabled": True}]})
+
+    docs_enabled: bool | None = Field(None, description="Show the documentation of the API.")
+    mcp_enabled: bool | None = Field(
+        None, description="Let AI programs connect to the business by MCP with one of its API keys."
+    )
 

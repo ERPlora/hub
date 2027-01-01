@@ -1,11 +1,14 @@
 <script setup lang="ts">
-// Settings › General: whether the business shows its API documentation page, saved as soon as it is switched.
-import { InlineFeedback } from '@erplora/ui/components';
+// Settings › General: whether the business shows its API documentation page and whether AI programs may connect to it
+// (MCP), each saved as soon as it is switched.
+import { CopyField, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
+import { toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonToggle } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
+import { mcpAddress } from '../lib/mcp-address';
 import { useSavedSwitch } from '../lib/saved-switch';
 import '../settings.css';
 
@@ -17,7 +20,10 @@ const loaded = computed(() => data.value !== undefined);
 const failed = computed(() => status.value === 'error' && !loaded.value);
 const enabled = computed(() => data.value?.docs_enabled === true);
 const canChange = computed(() => data.value?.can_change === true);
-const { change, failed: saveFailed, repaint } = useSavedSwitch(enabled, (checked) => run({ docs_enabled: checked }));
+const mcp = computed(() => data.value?.mcp_enabled === true);
+const docsSwitch = useSavedSwitch(enabled, (checked) => run({ docs_enabled: checked }));
+const mcpSwitch = useSavedSwitch(mcp, (checked) => run({ mcp_enabled: checked }));
+const saveFailed = computed(() => docsSwitch.failed.value || mcpSwitch.failed.value);
 </script>
 
 <template>
@@ -46,19 +52,36 @@ const { change, failed: saveFailed, repaint } = useSavedSwitch(enabled, (checked
     </InlineFeedback>
     <template v-else-if="loaded">
       <ion-toggle
-        :key="`api-docs-${repaint}`"
+        :key="`api-docs-${docsSwitch.repaint.value}`"
         data-testid="api-docs-toggle"
         :checked="enabled"
         :disabled="!canChange || pending"
         label-placement="start"
         justify="space-between"
-        @ion-change="change($event.detail.checked)"
+        @ion-change="docsSwitch.change($event.detail.checked)"
       >
         {{ t('base.apiDocs.card.toggle') }}
       </ion-toggle>
       <p class="settings-card__intro">
         {{ t('base.apiDocs.card.note') }}
       </p>
+      <ion-toggle
+        :key="`mcp-${mcpSwitch.repaint.value}`"
+        data-testid="mcp-toggle"
+        :checked="mcp"
+        :disabled="!canChange || pending"
+        label-placement="start"
+        justify="space-between"
+        @ion-change="mcpSwitch.change($event.detail.checked)"
+      >
+        {{ t('base.apiDocs.card.mcp') }}
+      </ion-toggle>
+      <CopyField
+        v-if="mcp"
+        :value="mcpAddress()"
+        testid="mcp-address"
+        @copied="toastSuccess"
+      />
       <p
         v-if="!canChange"
         class="settings-card__note"

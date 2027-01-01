@@ -56,7 +56,7 @@ class TestShowingIt:
     def test_it_comes_off_and_says_who_may_change_it(self, client, olga):
         response = get(client, "/api-docs/settings")
         assert response.status_code == 200, response.content
-        assert response.json() == {"docs_enabled": False, "can_change": True}
+        assert response.json() == {"docs_enabled": False, "mcp_enabled": False, "can_change": True}
 
     def test_off_the_document_is_not_given(self, client, olga):
         response = get(client, "/api-docs")
@@ -64,7 +64,7 @@ class TestShowingIt:
         assert code(response) == "base.api_docs_hidden"
 
     def test_who_runs_the_business_turns_it_on_and_off(self, client, olga):
-        assert turn_on(client) == {"docs_enabled": True, "can_change": True}
+        assert turn_on(client) == {"docs_enabled": True, "mcp_enabled": False, "can_change": True}
         assert get(client, "/api-docs").status_code == 200
         off = post(client, "/api-docs/settings/update", {"docs_enabled": False})
         assert off.json()["docs_enabled"] is False
@@ -72,10 +72,19 @@ class TestShowingIt:
         changed = OutboxEvent.objects.filter(name="base.api_doc.settings_changed").count()
         assert changed == 2
 
+    def test_each_switch_leaves_the_other_as_it_was(self, client, olga):
+        turn_on(client)
+        changed = post(client, "/api-docs/settings/update", {"mcp_enabled": True}).json()
+        assert changed == {"docs_enabled": True, "mcp_enabled": True, "can_change": True}
+        changed = post(client, "/api-docs/settings/update", {"docs_enabled": False}).json()
+        assert changed == {"docs_enabled": False, "mcp_enabled": True, "can_change": True}
+        event = OutboxEvent.objects.filter(name="base.api_doc.settings_changed").latest("id")
+        assert event.payload == {"docs_enabled": False, "mcp_enabled": True}
+
     def test_anyone_else_reads_it_and_cannot_change_it(self, client, olga, eva):
         turn_on(client)
         client.force_login(eva)
-        assert get(client, "/api-docs/settings").json() == {"docs_enabled": True, "can_change": False}
+        assert get(client, "/api-docs/settings").json() == {"docs_enabled": True, "mcp_enabled": False, "can_change": False}
         assert get(client, "/api-docs").status_code == 200
         refused = post(client, "/api-docs/settings/update", {"docs_enabled": False})
         assert refused.status_code == 403 and code(refused) == "permission_denied"

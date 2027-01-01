@@ -1209,6 +1209,7 @@
     "apiDocs": {
       "title": "API documentation",
       "intro": "The API of this business: what its apps publish for other systems. To call it, create a key in Employees › API keys and send it as “Authorization: Bearer <key>”.",
+      "mcp": "To connect an AI assistant, add to it an MCP server with the address {url}. Identify it with a key from Employees › API keys, sent as “Authorization: Bearer <key>”: it will do only what that key allows.",
       "download": "Download the OpenAPI file",
       "empty": "None of this business’s apps publishes its API yet.",
       "error": "Could not load the documentation.",
@@ -1222,6 +1223,7 @@
       "card": {
         "title": "API documentation",
         "toggle": "Show the API documentation",
+        "mcp": "Connection for AI assistants (MCP)",
         "note": "Adds a page with the documentation of the API, for whoever connects another system.",
         "open": "Open the API documentation",
         "adminOnly": "Only who runs the business can change it.",

@@ -1209,6 +1209,7 @@
     "apiDocs": {
       "title": "Documentación de la API",
       "intro": "La API de este negocio: lo que publican sus apps para otros sistemas. Para llamarla, crea una llave en Empleados › API keys y envíala como «Authorization: Bearer <llave>».",
+      "mcp": "Para conectar un asistente de IA, añade en él un servidor MCP con la dirección {url}. Identifícalo con una llave de Empleados › API keys, enviada como «Authorization: Bearer <llave>»: hará solo lo que esa llave permite.",
       "download": "Descargar el fichero OpenAPI",
       "empty": "Ninguna app de este negocio publica todavía su API.",
       "error": "No se pudo cargar la documentación.",
@@ -1222,6 +1223,7 @@
       "card": {
         "title": "Documentación de la API",
         "toggle": "Mostrar documentación de la API",
+        "mcp": "Conexión para asistentes de IA (MCP)",
         "note": "Añade una página con la documentación de la API, para quien conecte otro sistema.",
         "open": "Abrir la documentación de la API",
         "adminOnly": "Solo quien administra el negocio puede cambiarlo.",

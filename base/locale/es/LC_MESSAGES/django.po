@@ -1555,6 +1555,11 @@ msgctxt "api settings"
 msgid "show the API documentation"
 msgstr "mostrar la documentación de la API"
 
+#: models/api_keys.py
+msgctxt "api settings"
+msgid "let AI programs connect (MCP)"
+msgstr "dejar conectarse a programas de IA (MCP)"
+
 #: models.py:454
 msgctxt "api settings"
 msgid "updated at"
@@ -1764,6 +1769,14 @@ msgstr "Demasiadas keys probadas desde aquí."
 #: services.py:2147
 msgid "This API key may not do that on this app."
 msgstr "Esta API key no puede hacer eso en esta app."
+
+#: services/api_keys.py
+msgid ""
+"This business does not let AI programs connect. Turn it on in Settings › "
+"General."
+msgstr ""
+"Este negocio no deja conectarse a programas de IA. Enciéndelo en Ajustes › "
+"General."
 
 #: services/api_keys.py
 msgid "Whoever made this API key is no longer in the business. Make a new one."

@@ -179,7 +179,12 @@ def _purpose(description: str) -> str:
 def _told(contract: dict) -> dict:
     """The contract without its name, which is its key, nor its permission, which the API decides."""
     kept = {key: value for key, value in contract.items() if key not in ("name", "permission")}
-    return kept | {"input": _plain(contract["input"], SENT_AMOUNT), "output": _plain(contract["output"], READ_AMOUNT)}
+    return kept | {"input": plain_input(contract["input"]), "output": _plain(contract["output"], READ_AMOUNT)}
+
+
+def plain_input(schema: dict) -> dict:
+    """What an operation takes, told with only the keywords of JSON Schema."""
+    return _plain(schema, SENT_AMOUNT)
 
 
 def _plain(schema: object, unit: str, named: str | None = None) -> object:
