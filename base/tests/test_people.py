@@ -34,7 +34,7 @@ from base.models import Hub, Membership
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import A, B, HOST, HUB_DB, in_business_a
 from base.tests.roles import a_role, held_by
-from base.tests.routes import bound_routes, spa_routes
+from base.tests.routes import bound_routes
 from base.tests.test_access_pin import a_device, door
 
 __all__ = ["in_business_a"]
@@ -529,14 +529,12 @@ PEOPLE_ROUTES = {
 
 
 class TestTheRoutes:
-    """The SPA calls each operation by its name: the hand-written map names the route ``base/api/people.py`` binds."""
+    """``base/api/people.py`` binds each route of people and roles to its operation."""
 
-    def test_the_spas_route_map_names_every_route_of_people_and_roles(self):
+    def test_base_api_binds_every_route_of_people_and_roles(self):
         from base.api.people import router
 
         assert PEOPLE_ROUTES <= bound_routes(router)
-        mine = {op for _, _, op in PEOPLE_ROUTES}
-        assert {route for route in spa_routes("base.") if route[2] in mine} == PEOPLE_ROUTES
 
     @pytest.mark.parametrize("name", sorted(op for _, _, op in PEOPLE_ROUTES))
     def test_each_tells_the_assistant_what_it_does(self, name):

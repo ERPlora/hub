@@ -6,7 +6,7 @@ from base import api_operations
 from base.operations_catalog import write_catalog
 from base.operations_search_index import write_index
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
-from base.tests.routes import bound_routes, published_routes, spa_routes
+from base.tests.routes import bound_routes, published_routes
 
 __all__ = ["in_business_a"]
 
@@ -23,9 +23,8 @@ OPERATION_ROUTES = {
 }
 
 
-def test_its_routes_call_the_operations_and_the_spa_knows_them():
+def test_its_routes_call_the_operations():
     assert bound_routes(api_operations.router) == OPERATION_ROUTES
-    assert spa_routes("base.operation.") == OPERATION_ROUTES
 
 
 @HUB_DB

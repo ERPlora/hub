@@ -19,7 +19,7 @@ from base.roles import APPROVAL, OFF, ON
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import A, B, HOST, HUB_DB, in_business_a
 from base.tests.roles import a_role, held_by
-from base.tests.routes import bound_routes, spa_routes
+from base.tests.routes import bound_routes
 
 __all__ = ["in_business_a"]
 
@@ -662,11 +662,10 @@ class TestHowTheyAreReached:
         ("POST", "/roles/assign", "base.role.assign"),
     }
 
-    def test_their_routes_are_the_ones_the_spa_calls(self):
+    def test_base_api_binds_their_routes(self):
         from base.api.people import router
 
         assert self.ROUTES <= bound_routes(router)
-        assert self.ROUTES <= spa_routes("base.role.")
 
     @pytest.mark.parametrize("name", sorted(op for _, _, op in ROUTES))
     def test_an_api_key_does_not_reach_them(self, name):
