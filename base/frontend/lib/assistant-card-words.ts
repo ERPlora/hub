@@ -11,6 +11,8 @@ import { businessNow } from './zone';
 type Data = Record<string, unknown>;
 
 export interface CardWords {
+  /** The write the card is of. */
+  operation: string;
   /** `high`, a dangerous write: the person types to confirm it. */
   risk: AssistantCard['risk'];
   t: Translate;
@@ -22,13 +24,14 @@ export interface CardWords {
   read: (operation: string, input: Data) => Promise<Data | undefined>;
 }
 
-/** The words of `operation` in the language of the person; with none at hand, its data go by their own names
- *  and it is taken as dangerous. */
+/** The words of `operation` in the language of the person, with the business's currency as the Hub says it: the tab
+ *  may not know the business yet when the first card comes. With none at hand, its data go by their own names, its
+ *  amounts in the currency the tab knows, and it is taken as dangerous. */
 export async function cardWords(client: LiveClient, operation: string, t: Translate): Promise<CardWords> {
-  const { risk, fields } = await client.api.call('base.operation.words', { operation }).catch(() => ({ risk: 'high' as const, fields: {} }));
+  const told = await client.api.call('base.operation.words', { operation }).catch(() => ({ risk: 'high' as const, fields: {}, money: undefined }));
   const business = businessNow(client);
-  const money = business && { currency: business.currency, decimals: business.currency_decimals };
-  return { risk, t, fields, zone: business?.timezone, money, read: readOnce(client) };
+  const money = told.money ?? (business && { currency: business.currency, decimals: business.currency_decimals });
+  return { operation, risk: told.risk, t, fields: told.fields, zone: business?.timezone, money, read: readOnce(client) };
 }
 
 /** Each record is asked for once, however many data of the card name it. */
@@ -44,11 +47,16 @@ function readOnce(client: LiveClient): CardWords['read'] {
   };
 }
 
-/** The name of the record `value` says, or nothing when it cannot be read; `beside` are the data of its own object. */
-export async function recordName(value: string, refers: NonNullable<DatumWords['refers']>, { beside, read }: Pick<CardWords, 'read'> & { beside: Data }): Promise<string | undefined> {
+/** Where a datum is said: the words of its write, the path of the datum and the data of its own object. */
+export type DatumAt = Pick<CardWords, 'operation' | 'read'> & { path: string; beside: Data };
+
+/** The name of the record `value` says, as the server reads it for the person with the read the datum's mark names,
+ *  whether that read has a route or not; nothing when it cannot be read. */
+export async function recordName(value: string, refers: NonNullable<DatumWords['refers']>, { operation, path, beside, read }: DatumAt): Promise<string | undefined> {
   const within = refers.within.filter((name) => beside[name] !== undefined && beside[name] !== null && beside[name] !== '');
-  const answer = await read(refers.read, { ...Object.fromEntries(within.map((name) => [name, beside[name]])), [refers.param]: value });
-  return refers.name.map((name) => answer?.[name]).find((name): name is string => typeof name === 'string' && name.trim() !== '');
+  const asked = { operation, datum: path, value, beside: JSON.stringify(Object.fromEntries(within.map((name) => [name, beside[name]]))) };
+  const name = (await read('base.operation.name', asked))?.name;
+  return typeof name === 'string' && name.trim() !== '' ? name : undefined;
 }
 
 /** The currency of the amounts of `input`: the one a datum of it names, else `money`; nothing when it cannot be known. */

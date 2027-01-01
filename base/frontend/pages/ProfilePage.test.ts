@@ -261,6 +261,12 @@ describe('ProfilePage — preferences', () => {
     expect(wrapper.find('[data-testid="profile-prefs-error"]').exists()).toBe(false);
   });
 
+  it('writes the interface size with the sign where the language puts it: «100%» in English, «100 %» in Spanish', async () => {
+    const { wrapper } = await profile(PROFILE, ok, 'es');
+    expect(wrapper.get('[data-testid="profile-scale-value"]').text()).toBe('100\u00a0%');
+    expect(wrapper.text()).toContain('Escala toda la interfaz del 60\u00a0% al 120\u00a0%.');
+  });
+
   it('a device that does not keep the size says so, and the size still applies', async () => {
     vi.stubGlobal('localStorage', { ...device, getItem: () => null, setItem: () => { throw new Error('quota'); } });
     const { wrapper } = await profile();

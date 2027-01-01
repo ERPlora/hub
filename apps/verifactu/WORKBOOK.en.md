@@ -158,19 +158,19 @@ queue, "Correct" (VERIFACTU-F24) and "Cancel record" (VERIFACTU-F30). A refusal 
 Error on opening: "Record not found" or the failure's message.
 
 ### Contingency
-<!-- from WORKBOOK.md sha256:3e85a70c1e35 -->
+<!-- from WORKBOOK.md sha256:072d4679a875 -->
 The queue of the records that are not at the AEAT yet, in the order they will go out, with their attempts, the next
 attempt and the last error. The system sends them by itself, in order, and whatever fails again waits a little
 longer before the next attempt. "Process queue" does the pass at that moment and "Retry" sets a record to go out
-with the next one. Empty, everything is at the AEAT.
+with the next one. Empty, nothing is waiting to go out (a rejected record is not in the queue).
 
 #### Detail
-<!-- from WORKBOOK.md sha256:7f441fbbb58a -->
+<!-- from WORKBOOK.md sha256:08e99d89c7b3 -->
 Menu **VeriFactu → Contingency**. Title "Contingency queue" and button "Process queue" ("Processing…" while it
 works). Table of the records not yet at the AEAT: "Invoice", "Environment", "Attempts", "Status", "Next attempt"
 and "Last error", in the order they go out (every column sorts); search box "Search invoice or error…". Per row:
 "Retry" (sets it to go out with the next pass) and "View". Under the table, the result of the last manual pass.
-Empty: "Queue empty: everything is in the AEAT.". Loading: "Loading…". Error: the message above the table.
+Empty: "Queue empty: nothing is waiting to go out.". Loading: "Loading…". Error: the message above the table.
 
 ### Events
 <!-- from WORKBOOK.md sha256:22f21975f195 -->
@@ -217,7 +217,7 @@ ERPlora files on behalf of businesses, the tab "ERPlora files for you" lets you 
 once signed, send it for review, and says what status it is in. Only whoever sets up VeriFactu uploads or sends anything.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:8773bf3e4bb1 -->
+<!-- from WORKBOOK.md sha256:fe15c90f8788 -->
 Menu **VeriFactu → Configuration**. Title "VeriFactu configuration". With ERPlora's route available, two tabs,
 the two routes:
 - **"ERPlora files for you"** (opens by default): "Representation
@@ -484,7 +484,7 @@ waiting:", and what is missing to go live, by the list "It cannot go live yet:",
 Involved: VERIFACTU-F02, VERIFACTU-F03, VERIFACTU-F05, VERIFACTU-F08
 
 ### VERIFACTU-F05 Sign and upload the representation authorisation so ERPlora files
-<!-- from WORKBOOK.md sha256:16dafd1a97bc -->
+<!-- from WORKBOOK.md sha256:3ecc3edea865 -->
 Status: done — uploaded in the Hub, reviewed by staff in the SaaS and the status comes back in the snapshot
 Actor: administrator ("configure" permission)
 Screen: Configuration
@@ -514,10 +514,11 @@ In: Invoicing's issuer (the taxpayer), the representative, the document type and
 (`verifactu.representation.submit`); the form, from `verifactu.representation.model`, which passes the issuer's
 details to the SaaS.
 Out: `POST /internal/hubs/{id}/representation` to the SaaS; "Under review" (an approved one stays in force and
-filing until the new one is approved), its trace in "What you sent" and in the audit log (number, date, document
+filing until the new one is approved; if the account sends a newer status while it is being sent, that one stays), its trace in "What you sent" and in the audit log (number, date, document
 type and which documents; never their content) and the notice `verifactu.config.changed`. The Hub keeps no
 document. Approved, it opens the ERPlora route in production (VERIFACTU-F08).
-If it fails: before sending anything, the screen says what is missing: the form ("Attach the signed form."), that it
+If it fails: on pressing "Send for review", and before sending anything, the screen says next to each gap what is
+missing, and takes it away once filled in: the form ("Attach the signed form."), that it
 be a PDF ("The signed form has to be a PDF — scan it or sign it with AutoFirma."), the copy of the document, with a
 NIE the signature sample, with a company the representative or the proof, or a file over 5 MB ("Each file has to be
 5 MB at most."). If ERPlora refuses it on receiving it, its reason shows. With no issuer in Invoicing, it asks to set
@@ -779,7 +780,7 @@ the start date, "The end date cannot be before the start date."; neither of the 
 Involved: INVOICE-F16
 
 ### VERIFACTU-F17 See the detail of a record and why it waits
-<!-- from WORKBOOK.md sha256:9cdb51207d8e -->
+<!-- from WORKBOOK.md sha256:31d6f5b7f742 -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Record detail
@@ -789,7 +790,9 @@ Steps:
    answer and the XML.
 3. If it is not at the AEAT, "Not at the AEAT yet" says why ("ERPlora's sending gateway is not configured on this
    server", "your own certificate is not loaded or has expired", that the AEAT asked to wait until a given time,
-   that the gateway or the AEAT could not be reached) and a single when: if everything it waits for clears by
+   that the gateway or the AEAT could not be reached, or why ERPlora's gateway does not present it, with a sentence
+   for each reason and a general one for an unknown reason, never the gateway's text or a technical error) and a
+   single when: if everything it waits for clears by
    itself (the AEAT asked to wait, no connection, no answer, an AEAT fault), "It goes out by itself with the next
    pass, in order, and declared as late if it failed before. You do not have to do anything."; if it waits for
    something to be resolved (a refusal of the gateway, which is not sent again by itself; the authorisation; the
@@ -936,7 +939,7 @@ Out: the submission and its answer (it announces `verifactu.record.transmitted`)
 If it fails: with no gateway, "It cannot be sent now: ERPlora's sending gateway is not configured on this server. It
 stays in the queue and goes out as soon as it can."; already accepted or rejected, "This record is not in the queue:
 it is already in the AEAT, or the AEAT rejected it."; with the AEAT's wait under
-way, for example "The AEAT asked to wait: it goes out by itself at 12:05."; if its chain is being sent at that moment,
+way, for example "The AEAT asked to wait: it goes out by itself at 12:05 PM."; if its chain is being sent at that moment,
 "This chain is being sent right now: try again in a moment.". It never says "accepted" without an answer.
 Involved: VERIFACTU-F15
 

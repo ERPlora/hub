@@ -5,5 +5,12 @@ export function datumWords(label: string, said: Partial<DatumWords> = {}): Datum
   return { label, money: false, number: false, secret: false, options: {}, refers: null, currency: null, fields: {}, ...said };
 }
 
-/** The mark of a record `read` names by its id. */
-export const namedBy = (read: string, name = ['name'], within: string[] = []) => ({ read, param: 'id', name, within });
+/** The mark of a record `read` names by its id; `beside`, the data of its object it is read with (`within`) and the ones
+ *  that name it instead (`unless`). */
+export const namedBy = (read: string, name = ['name'], { within = [], unless = [] }: { within?: string[]; unless?: string[] } = {}) => ({
+  read,
+  param: 'id',
+  name,
+  within,
+  unless,
+});

@@ -24,7 +24,7 @@ from apps.whatsapp_inbox.queries.channel import channel, send_blocked
 from apps.whatsapp_inbox.queries.conversations import find_conversation
 from apps.whatsapp_inbox.queries.messages import MESSAGE_NOT_FOUND, message_out
 from apps.whatsapp_inbox.queries.reads import e164, live_conversations, preview
-from apps.whatsapp_inbox.queries.reasons import NOT_CONNECTED
+from apps.whatsapp_inbox.queries.reasons import NOT_CONNECTED, WINDOW_CLOSED
 from apps.whatsapp_inbox.queries.scheduled_pending import ON_ITS_WAY
 from apps.whatsapp_inbox.queries.templates import live_templates
 from apps.whatsapp_inbox.schemas.messages import MessageOut, MessageRefIn
@@ -32,6 +32,7 @@ from apps.whatsapp_inbox.schemas.sending import SendIn
 from base.services import auto_reply
 from base.services.sessions import acting_hub_user
 
+from .attempts import kept_before, sent_message
 from .deliveries import deliver, deliver_in_order
 from .signing import signed
 from .writes import (
@@ -44,10 +45,6 @@ from .writes import (
     _only_card_of,
 )
 
-WINDOW_CLOSED = _(
-    "More than 24 hours have passed since the customer's last message: WhatsApp only lets you write to "
-    "them with an approved template."
-)
 NEVER_WROTE = _(
     "This customer hasn't written to you yet: WhatsApp only lets you write to them first with an approved "
     "template. Once they reply, you can write to them freely for 24 hours."
@@ -153,12 +150,6 @@ def _target(ctx: OperationContext, data: SendIn) -> tuple[Conversation | None, s
     return live_conversations().select_for_update().filter(phone=phone).first(), phone
 
 
-def _sent_message(key: UUID) -> Message | None:
-    return (
-        Message.objects.select_related("sent_by").filter(client_message_id=key).first()
-    )
-
-
 @operation(
     "whatsapp_inbox.message.send",
     kind="command",
@@ -189,7 +180,9 @@ def _sent_message(key: UUID) -> Message | None:
     },
 )
 def send_message(ctx: OperationContext, data: SendIn) -> dict:
-    already = _sent_message(data.client_message_id)
+    already = kept_before(
+        ctx, data.client_message_id, data.text, data.template, lambda text: signed(ctx, whatsapp_text(text))
+    )
     if already is not None:
         return message_out(already)
     conversation, phone = _target(ctx, data)
@@ -263,7 +256,7 @@ def _queue_message(ctx: OperationContext, conversation: Conversation, out: Outgo
     message = _keep_message(ctx, conversation, out, key, now)
     if message is None:
         # The same key at the same time: the other one kept it and hands it over.
-        return message_out(_sent_message(key))
+        return message_out(sent_message(key))
     _after_commit(ctx, deliver, message.id)
     return message_out(message)
 
@@ -406,7 +399,7 @@ def _in_language(ctx: OperationContext, data: NotifyIn) -> NotifyIn:
 )
 def notify(ctx: OperationContext, data: NotifyIn) -> dict:
     key = data.client_message_id or uuid7()
-    already = _sent_message(key) if data.client_message_id else None
+    already = kept_before(ctx, data.client_message_id, data.text, data.template)
     if already is not None:
         return message_out(already)
     conversation = _conversation_to_notify(ctx, data.phone)

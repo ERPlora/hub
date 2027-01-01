@@ -161,7 +161,7 @@ Error al abrir: «Registro no encontrado» o el mensaje del fallo.
 La cola de los registros que aún no están en la AEAT, en el orden en que van a salir, con sus intentos, el próximo
 intento y el último error. El sistema los envía solo, en orden, y lo que vuelve a fallar espera un poco más antes del
 siguiente intento. «Procesar cola» hace la pasada en ese momento y «Reintentar» pone un registro a salir en la
-siguiente. Vacía, todo está en la AEAT.
+siguiente. Vacía, no queda nada esperando para salir (un registro rechazado no está en la cola).
 
 #### Detalle
 Menú **VeriFactu → Contingencia**. Título «Cola de contingencia» y botón «Procesar cola» («Procesando…»
@@ -169,7 +169,7 @@ mientras trabaja). Tabla de los registros que aún no están en la AEAT: «Factu
 «Estado», «Próximo intento» y «Último error», en el orden en que salen (cada columna se ordena); buscador «Buscar
 factura o error…». Por fila: «Reintentar» (lo
 pone a salir en la siguiente pasada) y «Ver». Debajo de la tabla, el resultado de la última pasada a mano.
-Vacía: «Cola vacía: todo está en la AEAT.». Cargando: «Cargando…». Error: el mensaje encima de la tabla.
+Vacía: «Cola vacía: no queda nada esperando para salir.». Cargando: «Cargando…». Error: el mensaje encima de la tabla.
 
 ### Eventos
 Lo que ha pasado con tus registros y con la conexión a la AEAT, lo más reciente primero: cada registro creado, cada
@@ -224,7 +224,7 @@ pestañas, las dos vías:
   trámite está abierto: el texto de entrada, «Obligado tributario: {razón social} ({NIF}), el emisor de
   Facturación.» (se lee, no se pide), «1 · Consigue el modelo oficial» con «Descargar el modelo» (el modelo en
   blanco del SaaS) y cómo firmarlo (a mano o con AutoFirma); con una sociedad, «Representante legal» con «Nombre y
-  apellidos de quien firma» y «NIF/NIE de quien firma» (un autónomo firma él mismo y no se le pide); la
+  apellidos» y «NIF/NIE de quien firma» (un autónomo firma él mismo y no se le pide); la
   información básica del art. 13 RGPD **antes** de pedir ningún documento; «2 · Sube el modelo firmado» con
   «Documento de identidad» (DNI / NIE) y los adjuntos, cada uno un PDF de 5 MB como máximo: «Adjuntar el modelo
   firmado (PDF)», «Adjuntar copia del documento de identidad (PDF)», con NIE «Adjuntar muestra de firma (PDF)» y
@@ -497,10 +497,11 @@ Entra: el emisor de Facturación (obligado tributario), el representante, el tip
 (`verifactu.representation.submit`); el modelo, de `verifactu.representation.model`, que le pasa al SaaS los datos
 del emisor.
 Sale: `POST /internal/hubs/{id}/representation` al SaaS; «En revisión» (uno aprobado sigue vigente y remitiendo
-hasta que se apruebe el nuevo), su huella en «Lo que has enviado» y en el registro de auditoría (número, fecha,
+hasta que se apruebe el nuevo; si la cuenta manda un estado más reciente mientras se envía, se queda ese), su huella en «Lo que has enviado» y en el registro de auditoría (número, fecha,
 tipo de documento y qué documentos; nunca su contenido) y el aviso `verifactu.config.changed`. El Hub no guarda
 ningún documento. Aprobado, abre la vía de ERPlora en producción (VERIFACTU-F08).
-Si falla: antes de enviar nada, la pantalla dice lo que falta: el modelo («Adjunta el modelo firmado.»), que sea un
+Si falla: al pulsar «Enviar a revisión», y antes de enviar nada, la pantalla dice junto a cada hueco lo que falta, y lo
+quita al rellenarlo: el modelo («Adjunta el modelo firmado.»), que sea un
 PDF («El modelo firmado tiene que ser un PDF — escanéalo o fírmalo con AutoFirma.»), la copia del documento, con NIE
 la muestra de firma, con sociedad el representante o el justificante, o un fichero de más de 5 MB («Cada fichero
 puede ocupar 5 MB como máximo.»). Si ERPlora lo rechaza al recibirlo, sale su motivo. Sin emisor en Facturación, pide
@@ -764,7 +765,9 @@ Pasos:
    la AEAT y el XML.
 3. Si no está en la AEAT, «Aún no está en la AEAT» dice por qué («la pasarela de envío de ERPlora no está
    configurada en este servidor», «tu certificado propio no está cargado o ha caducado», que la AEAT pidió esperar
-   hasta cierta hora, que no se ha podido contactar con la pasarela o con la AEAT) y un solo cuándo: si
+   hasta cierta hora, que no se ha podido contactar con la pasarela o con la AEAT, o por qué no lo presenta la
+   pasarela de ERPlora, con una frase por motivo y una general para uno desconocido, nunca con el texto de la
+   pasarela ni un error técnico) y un solo cuándo: si
    todo lo que espera se resuelve solo (la AEAT pidió esperar, sin contacto, sin respuesta, un fallo de la AEAT),
    «Sale solo en la próxima pasada, en orden y declarado como envío tardío si ya falló antes. No tienes que hacer
    nada.»; si espera a que se resuelva algo (un rechazo de la pasarela, que no se reenvía solo; la autorización; la

@@ -18,13 +18,14 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client
 from django.utils import timezone
+from live.context import OperationContext, Scope
 from live.models import OutboxEvent
 from live.operations import registry
 
 from apps.customer.models import Consent, Customer
 from apps.inventory.models import Category
 from apps.tax.models import TaxCategory
-from base import api_keys, permissions
+from base import api_keys, listing, permissions, queries
 from base.api_actions import ACTIONS, CREATE, DELETE, READ, UPDATE, action_of
 from base.models.api_keys import ApiKey
 from base.models import Membership
@@ -448,3 +449,14 @@ def test_the_spas_route_map_names_every_route_of_the_keys():
     assert KEY_ROUTES <= bound_routes(router)
     mine = {op for _, _, op in KEY_ROUTES}
     assert {route for route in spa_routes("base.") if route[2] in mine} == KEY_ROUTES
+
+
+@HUB_DB
+def test_in_spanish_the_apps_a_key_can_reach_go_in_spanish_alphabetical_order(hub_a):
+    ctx = OperationContext(scope=Scope("host", hub_a.slug), actor="saas:1", permissions=frozenset({"*"}), language="es")
+
+    with use_hub(hub_a):
+        names = [app["name"] for app in queries.api_keys.api_apps(ctx)]
+
+    assert names.index("Mesas") < names.index("Página web") < names.index("Personal")
+    assert names == listing.ordered(names)

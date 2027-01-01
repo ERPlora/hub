@@ -90,7 +90,7 @@ Tap **Open session** to start the shift with the money in the drawer. In the row
 report to print.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:b071cb767715 -->
+<!-- from WORKBOOK.md sha256:73be3bac2368 -->
 Menu **Cash register**. At the top, the title "Cash register" and the "Open session" button (with a session
 open, tapping it says "There is already an open cash session. Close it before opening another one." and does not
 open the window). Below,
@@ -132,7 +132,7 @@ Two notices may show above the table:
 
 - "Sale lines in no shift": how many sale lines (charges, voids, refunds) and how much cash fell in no
   shift, with "View" for their list (CASH_REGISTER-F17).
-- "Session S-… was due to close by itself at 04:00": the auto-close is on and the session is still open
+- "Session S-… was due to close by itself at 4:00 AM": the auto-close is on and the session is still open
   from an earlier day; "Open session" opens the window and, when opening, the old one closes by itself
   (CASH_REGISTER-F10). That session no longer takes movements, counts or a close: only "Detail" is left
   in its row.
@@ -168,10 +168,10 @@ you add the drawers, if you have more than one (for example, the bar and the ter
 **Save**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:0fa64bad604e -->
+<!-- from WORKBOOK.md sha256:827c77574801 -->
 Menu **Cash register → Settings**. A "Cash register" card with "Turn on the cash register", "Require an
 opening float", "Require a count to close", "Allow a negative balance", "Blind count", "Daily auto-close"
-and "Auto-close time" (from 00:00 to 23:00, on the hour), and "Save". Below, the "Drawers" card: the list
+and "Auto-close time" (from 12:00 AM to 11:00 PM, on the hour), and "Save". Below, the "Drawers" card: the list
 of drawers (name, active) with "Add drawer", "Rename" and "Deactivate"/"Activate". Whoever cannot change
 the settings does not open them: by its address, "No access" (BASE-F118). Loading:
 "Loading settings…". Error: "Could not load the settings." with "Retry"; when saving, "Could not save the
@@ -499,14 +499,14 @@ its float.
 Involved: CASH_REGISTER-F06, F07, F08
 
 ### CASH_REGISTER-F10 Close by itself the drawer forgotten at the end of the day
-<!-- from WORKBOOK.md sha256:a22dc232f2be -->
+<!-- from WORKBOOK.md sha256:eccafffe3bb5 -->
 Status: done — the close is applied when opening the next session, and at the cut-off time the Hub does it
 on its own
 Vertical: common
 Actor: system
 Screen: none
 Steps:
-1. The administrator turns on "Daily auto-close" and chooses the time (04:00 by default).
+1. The administrator turns on "Daily auto-close" and chooses the time (4:00 AM by default).
 2. With a session open and the setting on, the Hub knows when the first cut-off since it was opened comes
    (in business time) and at that time closes the session still open from before that cut-off; one opened
    after the cut-off is not touched. With no session open or the setting off, the Hub does not enter the
@@ -521,7 +521,7 @@ stop at the cut-off and whatever is charged afterwards already shows as "Sale li
 also in the window to open the next one, to count it in its float; it never goes into the old one or the
 new one.
 If it fails: with the setting off nothing closes. A session past its cut-off takes no movements, counts or
-close: "Session S-… was due to close by itself at 04:00: open a new session (this one closes then)." (409
+close: "Session S-… was due to close by itself at 4:00 AM: open a new session (this one closes then)." (409
 `cash_register.session_auto_close_due`).
 Involved: CASH_REGISTER-F17
 

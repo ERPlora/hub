@@ -8,7 +8,7 @@ from django.utils import translation
 from django.utils.translation import gettext, gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.expense.models import Expense
 from apps.expense.queries.expenses import VIEW, document_name
@@ -26,9 +26,10 @@ FOLDER_GONE = _("That folder no longer exists. Refresh the list.")
     permission=VIEW,
     input=FolderIn,
     output=FolderOut,
-    ai=INTERNAL,
 )
 def folder_list(ctx: OperationContext, data: FolderIn) -> dict:
+    """The documents of the confirmed expenses as Files keeps them: a folder per year of issue, in it one for the
+    invoices and one for the receipts, and the documents of the one asked for, named by date, supplier and number."""
     with translation.override(ctx.language):
         tree = _tree()
         if data.folder and not _exists(tree, data.folder):

@@ -46,7 +46,7 @@ const table = useServerTable({
   filters: () => quoteFilterQuery(filters.value),
   narrowed: () => Object.keys(quoteFilterQuery(filters.value)).length > 0,
 });
-const { data: result, status, error, refresh } = useLiveList('invoice.quote.list', () => table.query.value as QuoteListIn, () => table.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('invoice.quote.list', () => table.query.value as QuoteListIn, () => table.windows.value);
 const paging = tablePaging(table);
 
 const blocked = computed(() => blockingError(error.value));
@@ -129,7 +129,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuoteRowOut }): vo
       server-side
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
-      :loading="status === 'loading'"
+      :loading="pending"
       testid="quote-list"
       fill
       :table="table"

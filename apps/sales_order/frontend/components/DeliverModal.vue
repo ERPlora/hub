@@ -136,6 +136,7 @@ const estimated = (item: DraftItem) => item.kilos === null;
         <InlineFeedback
           v-if="missing && toWeigh > 0"
           data-testid="sales-order-weigh-missing"
+          answers
           tone="danger"
           role="alert"
         >
@@ -176,6 +177,7 @@ const estimated = (item: DraftItem) => item.kilos === null;
         <InlineFeedback
           v-if="header.taxChanged"
           data-testid="sales-order-deliver-tax-changed"
+          answers
           tone="warning"
         >
           {{ $t('sales_order.taxChanged') }}

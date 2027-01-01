@@ -7,12 +7,14 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 import { turnOn } from './app-commands';
 import { capture } from './captures';
 import { api } from './hub-api';
+import { cleanInventory } from './inventory-helpers';
 import { cleanInvoices, readyToInvoice } from './invoice-helpers';
 import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { rowAction } from './service-helpers';
 import { A } from './stack';
 import { settled } from './still';
+import { cleanUp as cleanTaxes } from './tax-helpers';
 
 export interface Shop {
   tag: string;
@@ -87,13 +89,18 @@ export async function orderPanel(page: Page): Promise<Locator> {
   return shown(page).locator('.take-layout__aside');
 }
 
-/** The shop's bar chosen from the customers, and its catalog open. */
-export async function pickBar(page: Page, shop: Shop): Promise<void> {
-  await hook(page, 'sales-order-customers-search').locator('input').fill(shop.bar.name);
-  const row = shown(page).locator('[data-testid=sales-order-customers-row]', { hasText: shop.bar.name });
+/** `customer` chosen from the customers: their order is being taken. */
+export async function pickCustomer(page: Page, customer: { name: string }): Promise<void> {
+  await hook(page, 'sales-order-customers-search').locator('input').fill(customer.name);
+  const row = shown(page).locator('[data-testid=sales-order-customers-row]', { hasText: customer.name });
   await expect(row).toHaveCount(1);
   await row.click();
-  await expect(hook(page, 'sales-order-customer-name')).toHaveText(shop.bar.name);
+  await expect(hook(page, 'sales-order-customer-name')).toHaveText(customer.name);
+}
+
+/** The shop's bar chosen from the customers, and its catalog open. */
+export async function pickBar(page: Page, shop: Shop): Promise<void> {
+  await pickCustomer(page, shop.bar);
   await hook(page, 'sales-order-products-tabs').locator('ion-segment-button', { hasText: 'Catálogo' }).click();
 }
 
@@ -167,6 +174,16 @@ export function invoicingOrders(): void {
   test.afterAll(() => {
     cleanSalesOrders();
     cleanInvoices();
+  });
+}
+
+/** A file that sells products of a tax category of its own: the products and the category gone after it, once its
+ *  orders and invoices are (Playwright runs the `afterAll` hooks in the order they were declared). Taxes' cleanup drops
+ *  every `e2e.` category, and Postgres refuses to drop one that a product left behind still carries. */
+export function ownTaxCategories(): void {
+  test.afterAll(() => {
+    cleanInventory();
+    cleanTaxes();
   });
 }
 

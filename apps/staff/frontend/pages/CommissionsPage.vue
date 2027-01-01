@@ -42,14 +42,16 @@ const choice = useAddressChoice('period', CHOICES, {
 const from = useAddressDay('date_from', () => '');
 const to = useAddressDay('date_to', () => '');
 
+// A missing day (a link with only one) goes as none: the server reads an empty text as a wrong date.
 const params = computed<CommissionReportIn>(() =>
-  choice.value === 'custom' ? { date_from: from.value, date_to: to.value } : { period: choice.value },
+  choice.value === 'custom' ? { date_from: from.value || null, date_to: to.value || null } : { period: choice.value },
 );
 
 // Whoever may not read the team follows nothing: the page only says so.
 const report = canReadTeam.value ? useLive('staff.commission.report', params) : null;
 const data = computed(() => report?.data.value);
 const status = computed<LiveStatus>(() => report?.status.value ?? 'live');
+const pending = computed(() => report?.pending.value ?? false);
 const error = computed(() => report?.error.value ?? null);
 const refresh = (): void => report?.refresh();
 
@@ -125,6 +127,8 @@ const withoutSales = computed(() => data.value?.sales_available === false);
 /** With none on screen, people in the report are people the search hides. */
 const searchedOut = computed(() => (data.value?.rows.length ?? 0) > 0);
 const blocked = computed(() => blockingError(error.value));
+/** A period refused before anything was shown (a link): its fields say why, and there is no list yet to say empty. */
+const refusedBeforeShown = computed(() => !data.value && Object.keys(fieldErrors.value).length > 0);
 </script>
 
 <template>
@@ -193,12 +197,14 @@ const blocked = computed(() => blockingError(error.value));
         >
           <DateField
             v-model="from"
+            required
             testid="staff-commissions-from"
             :label="$t('staff.commissions.from')"
             :error-text="fieldErrors.date_from"
           />
           <DateField
             v-model="to"
+            required
             testid="staff-commissions-to"
             :label="$t('staff.commissions.to')"
             :error-text="fieldErrors.date_to"
@@ -220,7 +226,7 @@ const blocked = computed(() => blockingError(error.value));
       >
         {{ $t('staff.commissions.noSales.message') }}
       </InlineFeedback>
-      <template v-else-if="!blocked">
+      <template v-else-if="!blocked && !refusedBeforeShown">
         <div
           class="staff-commissions__totals"
           role="group"
@@ -251,7 +257,7 @@ const blocked = computed(() => blockingError(error.value));
           :page-size="100"
           :page-size-chooser="false"
           :entity-label="{ one: $t('staff.commissions.entity.one'), many: $t('staff.commissions.entity.many') }"
-          :loading="status === 'loading'"
+          :loading="pending"
           :error="listError"
           :labels="{ loadError: $t('staff.commissions.loadError'), retry: $t('staff.live.retry') }"
           :columns="columns"

@@ -8,11 +8,11 @@
 // there is something to do. The taxpayer is Invoicing's issuer, read and never asked here; a self-employed business
 // signs itself, a company names its legal representative and proves it. Every file is a PDF of 5 MB at most and
 // travels in the body; the Hub keeps none of them. A refusal is said by its code.
-import { FilePicker, formatDateTime, InlineFeedback, type InlineFeedbackTone } from '@erplora/ui/components';
+import { bringMarkIntoView, formatDateTime, InlineFeedback, type InlineFeedbackTone, missingOf, useMissingFields } from '@erplora/ui/components';
 import { ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed, reactive, shallowRef, watch } from 'vue';
+import { computed, reactive, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { base64ToBlob } from '../../../../base/frontend/lib/data';
 import { saveFile } from '../../../../base/frontend/lib/download';
@@ -21,6 +21,7 @@ import { fileToBase64 } from '../lib/files';
 import { refusal } from '../lib/refusal';
 import type { RepresentationDocument, RepresentationOut, RepresentationSubmitIn } from '../operations/authorisation';
 import type { ConfigOut } from '../operations-config';
+import GrantDocument from './GrantDocument.vue';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const props = defineProps<{ config: ConfigOut; canConfigure: boolean }>();
@@ -97,16 +98,19 @@ const shownDocuments = computed(() =>
     return true;
   }),
 );
-const canSubmit = computed(
-  () =>
-    grant.value.linked &&
-    issuerReady.value &&
-    !send.pending.value &&
-    files.signed_model !== null &&
-    files.id_copy !== null &&
-    (!needsSample.value || files.signature_sample !== null) &&
-    (!company.value || (files.representation_proof !== null && signerName.value.trim() !== '' && signerNif.value.trim() !== '')),
+const toSend = useMissingFields(
+  () => ({
+    ...(company.value ? missingOf({ signer_name: signerName.value, signer_tax_id: signerNif.value }) : {}),
+    ...missingOf(
+      Object.fromEntries(shownDocuments.value.map((name) => [name, files[name]])),
+      Object.fromEntries(shownDocuments.value.map((name) => [name, t(`verifactu.grant.errors.${name}_required`)])),
+    ),
+  }),
+  null,
+  () => t('verifactu.fillIn'),
 );
+const missing = computed(() => toSend.stillMissing(toSend.refusal.value?.fields ?? {}));
+const form = useTemplateRef<HTMLElement>('form');
 const sentDocuments = computed(() => DOCUMENTS.filter((name) => grant.value.submission?.documents.includes(name)));
 
 function errorText(error: unknown): string {
@@ -117,25 +121,13 @@ function errorText(error: unknown): string {
   return refusal(error, t('verifactu.grant.failed'))?.message ?? t('verifactu.grant.failed');
 }
 
-function onPick(name: RepresentationDocument, [file]: File[]): void {
+function onPick(name: RepresentationDocument, file: File): void {
   problem.value = null;
   if (file.size > MAX_DOCUMENT_BYTES) {
     problem.value = t('verifactu.grant.tooLarge');
     return;
   }
   files[name] = file;
-}
-
-/** Each document's file picker, opened by its «Attach…» button. */
-const pickers: Partial<Record<RepresentationDocument, { open: () => void }>> = {};
-
-function keepPicker(name: RepresentationDocument, picker: unknown): void {
-  if (picker) pickers[name] = picker as { open: () => void };
-  else delete pickers[name];
-}
-
-function choose(name: RepresentationDocument): void {
-  pickers[name]?.open();
 }
 
 async function downloadModel(): Promise<void> {
@@ -154,6 +146,7 @@ async function downloadModel(): Promise<void> {
 
 async function submit(): Promise<void> {
   problem.value = null;
+  if (toSend.stops()) return bringMarkIntoView(form.value);
   const { signed_model: signed, id_copy: idCopy, signature_sample: sample, representation_proof: proof } = files;
   if (!signed || !idCopy) return;
   let input: RepresentationSubmitIn;
@@ -288,6 +281,7 @@ function historyLabel(step: RepresentationOut['history'][number]): string {
 
     <section
       v-if="showForm"
+      ref="form"
       class="representation-grant__form"
       data-testid="verifactu-grant-form"
     >
@@ -335,7 +329,10 @@ function historyLabel(step: RepresentationOut['history'][number]): string {
           label-placement="floating"
           autocomplete="name"
           data-testid="verifactu-grant-signer-name"
+          name="signer_name"
           :label="$t('verifactu.grant.signerName')"
+          :error-text="missing.signer_name"
+          :class="{ 'ion-invalid ion-touched': missing.signer_name }"
           :value="signerName"
           @ion-input="signerName = String($event.detail.value ?? '')"
         />
@@ -345,7 +342,10 @@ function historyLabel(step: RepresentationOut['history'][number]): string {
           label-placement="floating"
           autocomplete="off"
           data-testid="verifactu-grant-signer-nif"
+          name="signer_tax_id"
           :label="$t('verifactu.grant.signerNif')"
+          :error-text="missing.signer_tax_id"
+          :class="{ 'ion-invalid ion-touched': missing.signer_tax_id }"
           :value="signerNif"
           @ion-input="signerNif = String($event.detail.value ?? '')"
         />
@@ -412,67 +412,16 @@ function historyLabel(step: RepresentationOut['history'][number]): string {
           {{ $t('verifactu.grant.documentTypeNie') }}
         </ion-select-option>
       </ion-select>
-      <div
+      <GrantDocument
         v-for="name in shownDocuments"
         :key="name"
-        class="representation-grant__file"
-      >
-        <p
-          v-if="name === 'signature_sample'"
-          class="representation-grant__hint"
-          data-testid="verifactu-grant-signature-sample-why"
-        >
-          {{ $t('verifactu.grant.signatureSampleWhy') }}
-        </p>
-        <p
-          v-if="name === 'representation_proof'"
-          class="representation-grant__hint"
-          data-testid="verifactu-grant-representation-proof-why"
-        >
-          {{ $t('verifactu.grant.representationProofWhy') }}
-        </p>
-        <div class="representation-grant__picker">
-          <ion-button
-            fill="outline"
-            :data-testid="`verifactu-grant-choose-${name}`"
-            :disabled="send.pending.value"
-            @click="choose(name)"
-          >
-            <HubIcon
-              slot="start"
-              name="ion:file-tray-outline"
-            />
-            {{ $t(`verifactu.grant.choose.${name}`) }}
-          </ion-button>
-          <span
-            v-if="files[name]"
-            class="representation-grant__picked"
-            :data-testid="`verifactu-grant-picked-${name}`"
-          >
-            <HubIcon name="ion:checkmark-circle-outline" />{{ files[name]?.name }}
-            <ion-button
-              fill="clear"
-              size="small"
-              color="medium"
-              v-bind="{ 'aria-label': $t('verifactu.grant.remove', { name: files[name]?.name ?? '' }), title: $t('verifactu.grant.remove', { name: files[name]?.name ?? '' }) }"
-              :data-testid="`verifactu-grant-remove-${name}`"
-              @click="files[name] = null"
-            >
-              <HubIcon
-                slot="icon-only"
-                name="ion:close-circle-outline"
-              />
-            </ion-button>
-          </span>
-          <FilePicker
-            :ref="(picker) => keepPicker(name, picker)"
-            :title="$t(`verifactu.grant.choose.${name}`)"
-            accept=".pdf,application/pdf"
-            :testid="`verifactu-grant-file-${name}`"
-            @files="onPick(name, $event)"
-          />
-        </div>
-      </div>
+        :name="name"
+        :file="files[name]"
+        :missing="missing[name]"
+        :disabled="send.pending.value"
+        @pick="onPick(name, $event)"
+        @remove="files[name] = null"
+      />
       <InlineFeedback
         v-if="problem"
         tone="danger"
@@ -484,7 +433,7 @@ function historyLabel(step: RepresentationOut['history'][number]): string {
       <div class="representation-grant__actions">
         <ion-button
           data-testid="verifactu-grant-submit"
-          :disabled="!canSubmit"
+          :disabled="!grant.linked || !issuerReady || send.pending.value"
           @click="submit"
         >
           {{ send.pending.value ? $t('verifactu.grant.sending') : $t('verifactu.grant.submit') }}
@@ -529,15 +478,13 @@ function historyLabel(step: RepresentationOut['history'][number]): string {
   padding: 0;
   list-style: none;
 }
-.representation-grant__docs li,
-.representation-grant__picked {
+.representation-grant__docs li {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   font-size: 0.85rem;
 }
-.representation-grant__docs li :deep(svg),
-.representation-grant__picked > :deep(svg) {
+.representation-grant__docs li :deep(svg) {
   color: var(--ion-color-success, #2dd36f);
 }
 .representation-grant__rows li {
@@ -565,17 +512,6 @@ function historyLabel(step: RepresentationOut['history'][number]): string {
 }
 .representation-grant__privacy-title {
   font-weight: 600;
-}
-.representation-grant__file,
-.representation-grant__picker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-.representation-grant__file {
-  flex-direction: column;
-  align-items: flex-start;
 }
 .representation-grant__actions {
   display: flex;

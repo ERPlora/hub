@@ -69,7 +69,7 @@ export interface AppointmentOut extends AppointmentRow {
   updated_at: string;
   /** Its day ready to say, in the caller's language («martes, 5 de marzo de 2030»). */
   start_date_label: string;
-  /** Its hour ready to say, 24-hour on the business's clock («10:30»). */
+  /** Its hour ready to say, in the caller's language on the business's clock («10:30 AM», «10:30»). */
   start_time_label: string;
   /** The words a card names it by: its customer, day, hour and professional. */
   label: string;

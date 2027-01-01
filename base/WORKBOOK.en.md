@@ -317,9 +317,9 @@ extension always shows whole; on a phone, the size and the date go under the nam
 the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
 
 ### Employees · Staff
-<!-- from WORKBOOK.md sha256:131bdc1ace27 -->
+<!-- from WORKBOOK.md sha256:c09a5761b418 -->
 What "Employees" in the side menu opens: the first tab at the bottom, "Staff", with the plan's places, "Invite on
-erplora.com" for whoever runs the business (in the installed app, in the device's browser; the Google Play copy does not have it), "People are invited, given a role and removed on erplora.com, in
+erplora.com" for the owner and the administrator (in the installed app, in the device's browser; the Google Play copy does not have it), "People are invited, given a role and removed on erplora.com, in
 “Members” of the business." and the table of people (on a phone, each person and their status; the rest, when the row opens). The other tabs: "Roles" and,
 only for whoever runs the business, "API keys" and "Approvals"; each one in the address, so "Back" leaves
 Employees.
@@ -379,13 +379,14 @@ action?", what it will do, in which app and with which data, and "Run it" and "C
 behind it). In a dangerous action, each datum on its own line and a box to type what it asks before "Run it".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:02ee8f3eb6e2 -->
+<!-- from WORKBOOK.md sha256:726faebf3f25 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | The row of how the business is working in grey, grey tiles in "My apps" ("Loading your apps…" for the screen reader), the list in grey, "Loading widgets…" on the board, each panel's figure in grey and "Loading…" in "Activity"; "Loading…" on the PIN pad, "Loading your profile…" and "Loading the devices…". |
 | Empty | "Your apps will show up here. Add the ones your business needs."; with no steps, the list does not show; "Empty panel. Tap ⋮ to add widgets."; a panel without data, "No data"; the bell's panel, "All caught up" and "Nothing needs your attention."; "Nobody has entered from any device yet."; in "Switch user", "Nobody here has a PIN yet: give one in My profile or in Employees.". |
 | Error | Each zone fails on its own: "We couldn't check how your business is working." with "Retry", "Could not load your apps. Reload the page; if it keeps failing, sign in again.", "Could not load what is left to set up" with "Retry", "Could not load the panels" with "Retry", a panel with "Unavailable" (never the figure it had), "Could not load the latest sales" with "Retry" and, in the bell's panel, "Could not load notifications" with "Retry" or, if it already had notices, "Could not refresh the notifications. What you see may be out of date." with the ones from before. In the way in: "Could not load the PIN pad. You can still enter with your account.", "Could not load the profile" with "Retry", "Could not load this device. Check the connection and try again.", "Could not load how the business asks for the PIN. Check the connection and try again." and "Could not load the devices. Check the connection and try again.". In the app on a computer, "Could not change the start on login setting." (BASE-F120). |
+| Reconnecting | Without the connection, the screens read live say "Reconnecting…" in a band on top while the connection recovers: Files, Employees (Staff, Roles and API keys), Home › Activity, Apps, System · Event log, the templates of Settings · Data and backups, a person's page and a role's, My profile, the API documentation, Switch user and the screens of an app turned off or without access. What is painted stays and what had not arrived yet goes on "Loading…"; once the connection is back, the band goes. |
 | No permission | A step the person cannot do: no button and "An administrator has to set this up.". A panel or a counter they may not see does not show. In Settings, whoever does not run the business sees "This device" and "PIN pad" with the controls off ("Only an administrator can change how people enter on this device.", "Only an administrator can change whether it asks."), except "Start on login", which belongs to the computer and not to the business, and, instead of the list, "Only an administrator can see and remove the devices.". A screen their role does not open, of an app or of the platform (such as "System"), opened by its address: "No access" (BASE-F118). What is tried without the permission through another door (the API, the assistant or a screen still open when their role changed) is refused naming the permission by what its switch in the role says, never by its internal name: "You don't have permission to “Take payments”."; one no app names, "You don't have permission to do this.". |
 
 On the Settings · Business screen:
@@ -890,9 +891,9 @@ knew: "Could not load notifications" with "Retry".
 Involved: BASE-F135, BASE-F40
 
 ### BASE-F11 Go to erplora.com to manage or upgrade the plan
-<!-- from WORKBOOK.md sha256:27a1d934db64 -->
+<!-- from WORKBOOK.md sha256:35ed8fedd27e -->
 Status: done
-Actor: owner, administrator, manager
+Actor: owner, administrator
 Screen: The side menu, "Upgrade plan", "Manage on erplora.com"
 Steps:
   1. At the foot of the side menu, under the QR code and lined up with it, is "Upgrade plan". Only the owner
@@ -902,9 +903,10 @@ Steps:
   2. They tap it: this business's plan page on erplora.com opens in a new tab, already signed in with their
      account: they do not type the password again even if that browser did not have the erplora.com session open. The
      same from any other "Upgrade plan" of the Hub: System, Employees, Apps and the assistant's panel.
-  3. The owner, the administrator or the manager who came in with their account also has, at the foot of the menu
-     (right below "Upgrade plan", if they have it), "Manage on erplora.com", with the external link icon (on the folded
-     menu, only the icon).
+  3. The owner or the administrator who came in with their account also has, at the foot of the menu (right below
+     "Upgrade plan", if they have it), "Manage on erplora.com", with the external link icon (on the folded menu, only the
+     icon). They are the ones who manage the business on erplora.com, by the role they were invited with there: a role
+     of the business's own neither gives it nor takes it away.
      It does not sell: the installed app has it too, except the Google Play one.
   4. They tap it: this business opens on erplora.com's panel, already signed in with their account, in a new tab; in
      the installed app, in the device's browser. The Hub stays where it was.
@@ -916,8 +918,10 @@ does nothing). If the installed app cannot open the browser, it says so: "Could 
 pass does not come (the server gives an error or does not answer in 8 seconds), the usual address opens: erplora.com
 asks to sign in with the account and goes on to the same place. If the browser blocks the new tab, the link itself opens
 that address. With the pass spent or the minute gone, erplora.com says so and offers to sign in and go on there; to an
-account that no longer belongs to this business it says it does not (ACCOUNTS-F29). An employee, a session opened with
-a PIN or with the badge and the Google Play app do not have "Manage on erplora.com". Whoever is not the owner has no
+account that no longer belongs to this business it says it does not (ACCOUNTS-F29). The manager, the employee and the
+accountancy firm do not have "Manage on erplora.com": on erplora.com they only open the business, and there it would
+tell them they do not have permission to manage it. Nor do a session opened with a PIN or with the badge and the Google
+Play app. Whoever is not the owner has no
 "Upgrade plan" anywhere in the Hub, nor erplora.com's Store: the administrator, the manager and the employee do not buy.
 In ERPlora's own business, which has no plan and buys nothing, its owner has neither; "Manage on erplora.com", yes.
 Involved: BASE-F40, BASE-F104, ACCOUNTS-F29, BASE-F132
@@ -1588,13 +1592,14 @@ administrator exports just like the owner: what is the owner's alone are the ful
 Involved: BASE-F112 (inside the app), BASE-F37, INVENTORY-F01, INVENTORY-F26, INVENTORY-F33, INVENTORY-F36, BASE-F36
 
 ### BASE-F36 Choose which apps, data and tables travel in the export
-<!-- from WORKBOOK.md sha256:21f91630ff69 -->
+<!-- from WORKBOOK.md sha256:237792bba3d1 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Export)
 Steps:
   1. In "Export", under "Apps" ("Choose which apps the file registers and whether their data travels with
-     it."), one row per app on with two boxes, "App" and "Data". They all come with the app ticked and no
+     it."), one row per app on, in alphabetical order (an accent does not move its letter: "Página web" goes
+     between "Mesas" and "Personal" in Spanish), with two boxes, "App" and "Data". They all come with the app ticked and no
      data; an app whose data does not travel in the file (only history, people, fiscal data, settings or what is
      bound to something outside) says "Its data does not travel in the file", and one without data of its own,
      "Nothing of its own to copy".
@@ -1775,7 +1780,7 @@ never have one: instead it says "This is ERPlora's own business: it has no plan.
 Involved: BASE-F10, BASE-F11, BASE-F39, BASE-F57, BASE-F72, BASE-F73, BASE-F135, HUBS-F21, HUBS-F22, BASE-F104
 
 ### BASE-F41 Know which version is running and when it was updated
-<!-- from WORKBOOK.md sha256:0fc075803de9 -->
+<!-- from WORKBOOK.md sha256:1d01e7c0464e -->
 Status: done
 Actor: owner, administrator
 Screen: System · Updates
@@ -1790,8 +1795,8 @@ Steps:
      their side menu and the tab's address tells them they have no access.
 In: the version running and when it was published.
 Out: nothing saved.
-If it fails: "We could not read the system" — "The figures and the logs are not available right now. You can
-try again." with "Retry".
+If it fails: under the title and across the tab, "We could not read the system" — "The figures and the logs are
+not available right now. You can try again." with "Retry"; what is new stays below.
 Involved: BASE-F39, BASE-F116
 
 ### BASE-F42 See the log of what happened in the system
@@ -2343,7 +2348,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:72e08245be5e -->
+<!-- from WORKBOOK.md sha256:99065f63bd91 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2628,7 +2633,7 @@ an administrator can change the files.".
 Involved: BASE-F40, BASE-F94
 
 ### BASE-F74 Preview and download a file
-<!-- from WORKBOOK.md sha256:96032c0a5031 -->
+<!-- from WORKBOOK.md sha256:3f59e93ddaf5 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Files
@@ -2667,7 +2672,7 @@ After an update of ERPlora, with the page still on the previous version, the pie
 sheet or a document may not arrive: the page loads again by itself, in the same folder and already on the new version,
 and the file opens when tapped again; it never says a good file is damaged. If the server does not answer, "The file
 could not be opened" with "The file's content did not arrive. Check the connection and try again.".
-Involved: CHAT-F03, BASE-F112 (inside the app)
+Involved: CHAT-F03, EMAIL_INBOX-F10, BASE-F112 (inside the app)
 
 ### BASE-F75 Move and rename a file or a folder
 <!-- from WORKBOOK.md sha256:2f18051a71dd -->
@@ -3178,7 +3183,7 @@ or "It could not be copied to the clipboard.".
 Involved: BASE-F89, BASE-F90, BASE-F119, BASE-F125
 
 ### BASE-F87 Rotate an API key
-<!-- from WORKBOOK.md sha256:0d53f808c07f -->
+<!-- from WORKBOOK.md sha256:94d90ff102a8 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · API keys
@@ -3186,7 +3191,8 @@ Steps:
   1. On the key's row, "Rotate".
   2. "Rotate the API key" with "“Online shop” gets a new token. The current one stops working at once."; they confirm
      with "Rotate".
-  3. The new token shows, only once, with "Copy".
+  3. "API key rotated" shows the new token, only once, with "Copy the token now" and "Copy": it is the same key, with its
+     name and what it may do, and only its token changes.
 In: the key.
 Out: the key with a new token; the previous one stops opening anything at once. Event `base.api_key.rotated`.
 If it fails: "The API key could not be rotated.", "That key was revoked: it never works again." or "That key no
@@ -3908,7 +3914,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:7fe12bab7249 -->
+<!-- from WORKBOOK.md sha256:e859429c336e -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3934,13 +3940,22 @@ Steps:
      that will be sent on its own line, as the screen that keeps it says it: with its label in the person's language,
      amounts with their currency ("Price: €5.90"), dates and times in their language, each option by its name ("Booked
      through: Phone", "Day of the week: Monday") and what is touched (the product, the category, the booking) by its own, to check that
-     they match. A record whose name the person cannot read shows its identifier, and a password is covered. With
+     they match. It names it as the screen that keeps the change does, also when what is touched belongs to another
+     screen or goes inside a list (the dish of a menu, an employee's time off, the method of a payment), and says it
+     once: if it goes by its identifier and by its name, only the record touched shows. A record whose name the person
+     cannot read shows its identifier, and a password is covered. The sentence is in the person's language, and a text
+     of theirs that is saved (a reason, a note) keeps their words. With
      "Run it" it is done; with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they
      are asked right here (BASE-F100). A message the assistant sends (an answer in Chat, a WhatsApp) goes out only once
      even if it repeats the change after a network failure: as on the screens, the Hub puts the key that stops it being
      sent twice, and the card does not show it. An action its app marks as dangerous (deleting a product or a customer's
      card) is not confirmed with one click: as in BASE-F98, it asks to type CONFIRM or, if it names the records one by
-     one, how many they are. If it cannot be known whether it is, it asks all the same.
+     one, how many they are. If it cannot be known whether it is, it asks all the same. If its app declares it, it
+     first says, under "What will happen", what it will do, as in BASE-F98: the Hub works it out for that person with
+     the data that will be sent, without doing anything yet; on an invoice, the "Next number" of its series, the "Issue
+     date", the "Tax base", the "Tax" and the "Total". It is a forecast: the number is not reserved, and the invoice
+     carries the one it gets when it is issued. If it cannot be worked out (the record is no longer there, the person
+     cannot see it or the action would be refused), no card shows and nothing is done, and the assistant tells why.
   4. If they attach a file and ask to keep it where a screen takes it (in Files, the invoice of a charge in Expenses),
      the change carries it whole, and the card says its name and size.
   5. For what the person wants to see first, or a text they will send themselves (an answer in Chat, an email), the
@@ -3952,8 +3967,14 @@ Steps:
      text it left in a box itself, it sends it with its card and the box is left empty, as with "Send".
      What it did on the screen counts as done: "No action was completed in this answer…" (BASE-F99) does not show under
      that answer.
-  6. What the person cannot do with their own buttons, the assistant cannot do either: it tries, the Hub refuses and it
-     tells them so.
+  6. What the person cannot do with their own buttons, the assistant cannot do either. It knows which role it is talking
+     to and which actions of the apps that are on that role does not let them do, and who can (BASE-F100): if they ask
+     for one, no card shows and nothing is done, and it says in one sentence that their role does not let them and who
+     can, as the screen does when the button is pressed. One a manager can approve does show with its card, which asks
+     for the approval. What the Hub refuses for another reason, the assistant tries and says why it was not done.
+     If their role lets them see only their own in an app (their sales, their appointments), the assistant knows it: of
+     another person's it says it can only see theirs, never that the other has none, and of the business's figures, that
+     their role does not let them see them, never giving theirs as the business's.
   7. If they ask for a file («Sácame la carta entera en un CSV», an invoice's PDF, a list in Excel), «Download» with the
      file's name shows under the answer: the same file its screen's button gives, saved as any download (BASE-F112).
      The assistant says it is there, without pasting its content into the chat.
@@ -3967,7 +3988,7 @@ the assistant asks to attach it again.
 Involved: BASE-F92, BASE-F93, BASE-F97, BASE-F98, BASE-F99, BASE-F100, BASE-F104, BASE-F106, BASE-F112
 
 ### BASE-F107 Pass the master QA of the Hub
-<!-- from WORKBOOK.md sha256:94bcd34257d5 -->
+<!-- from WORKBOOK.md sha256:6a627373fefa -->
 Status: done
 Actor: ERPlora's QA team
 Screen: every screen of the hub's platform
@@ -3979,7 +4000,7 @@ Steps:
   2. It goes through the platform as its owner, on the phone, the tablet and the computer, in Spanish and in English:
      the Home with "Summary" and "Activity", "My apps" and the bell; "Add apps" and the tabs of Apps ("Paid" does
      not show while no app is sold apart); the tabs of Settings and the sections of "Data and backups"; Employees, a person's page, the roles, the keys and the
-     approvals; the five tabs of System; Files; "My profile"; an address that does not exist; and the assistant,
+     approvals; the four tabs of System; Files; "My profile"; an address that does not exist; and the assistant,
      which opens and answers.
   3. On each screen it checks that it loads with no error, that nothing runs off a side and that no text is left in
      the other language or untranslated.

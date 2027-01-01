@@ -83,6 +83,18 @@
     "method": "get",
     "path": "/api/operations/words"
   },
+  "base.operation.name": {
+    "method": "get",
+    "path": "/api/operations/name"
+  },
+  "base.operation.reach": {
+    "method": "get",
+    "path": "/api/operations/reach"
+  },
+  "base.operation.preview": {
+    "method": "get",
+    "path": "/api/operations/preview"
+  },
   "base.help.get": {
     "method": "get",
     "path": "/api/help"

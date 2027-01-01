@@ -3,13 +3,8 @@
 import type { DeclaredCut } from './declared-cuts';
 import type { Language } from './text-fits-table';
 
-const FISCAL = 'hub#4732';
-const largest = (screen: string, kind: string, text: string): DeclaredCut => ({ screen, size: '360-120', kind, text, issue: FISCAL });
-
 export const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
-  es: [
-    largest('/verifactu/config', 'ellipsis', 'Nombre y apellidos de quien firma'),
-  ],
+  es: [],
   en: [],
 };
 

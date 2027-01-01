@@ -211,8 +211,8 @@ subida (WEBSITE-F04); la dirección donde se sirven la pone el servidor.
 Sale: el borrador guardado; los clientes no ven nada hasta publicar (WEBSITE-F07). Aviso `website.site.updated`
 (solo si algo cambió). El WhatsApp se guarda con el prefijo de su país: uno escrito sin él («600 000 111») es un número
 del país del negocio (+34 600 000 111 en España).
-Si falla: «No se pudo guardar la página web» y el motivo bajo cada campo (el de un horario, bajo su día), hasta que se corrige ese campo, sin perder lo escrito. Al
-pulsar **Guardar** o **Publicar**, la página va al primer campo rechazado y despliega su sección si estaba plegada; cuando el
+Si falla: «No se pudo guardar la página web» y el motivo bajo cada campo (el de un horario, bajo su día), hasta que se corrige ese campo, sin perder lo escrito; un
+motivo que ya sale bajo su campo no se repite en el aviso de arriba, que entonces no sale. Al pulsar **Guardar** o **Publicar**, la página va al primer campo rechazado y despliega su sección si estaba plegada; cuando el
 borrador se guarda solo, la página no se mueve. Los motivos: textos demasiado
 largos, un enlace que no empieza por https, «Escribe un teléfono: números, espacios y, si quieres, un + delante.»,
 «No es un número válido del país del negocio: revisa las cifras o escríbelo con el prefijo de su país (+44…).» (el
@@ -297,8 +297,8 @@ Pasos:
    precios con **Mostrar precios**. Se guarda solo, como el resto del borrador.
 Entra: la fuente, las categorías elegidas y si se ven los precios.
 Sale: en la vista previa y, al publicar, en la página: el catálogo agrupado por categoría en su orden (lo que no tiene
-categoría, al final), hasta 200 elementos, con píldoras para saltar de categoría si hay dos o más. Cada producto lleva
-su foto (la propia o la de la librería de imágenes; sin foto, un degradado con su inicial), su descripción y sus
+categoría, al final), hasta 200 elementos, con píldoras para saltar de categoría si hay dos o más: cada una deja el
+título de su categoría justo debajo de la barra de arriba, ocupe esta una fila o dos. Cada producto lleva su foto (la propia o la de la librería de imágenes; sin foto, un degradado con su inicial), su descripción y sus
 alérgenos por su nombre, en el idioma del visitante («Alérgenos: Gluten, Leche»); cada servicio, su duración. Con Citas
 activa, el precio y la duración de un servicio son los de la página de reservas sin elegir profesional: los de quien lo
 hace, «Desde» el más bajo si no todos cobran lo mismo y la duración del servicio si no todos tardan lo mismo; sin Citas,
@@ -418,7 +418,8 @@ Entra: la dirección del negocio.
 Sale: la página publicada, con su propia política de seguridad (sin scripts del usuario: solo el paquete de la
 página), sin cookies y guardada un minuto en el navegador; la pestaña lleva el logotipo o la inicial del nombre. La
 barra de arriba despliega sus enlaces en un ordenador y los pliega en su menú en un móvil o en una tableta en vertical,
-sin partir nunca una palabra que quepa en su línea. El nombre de la barra, de la cabecera sin título, del pie y de
+sin partir nunca una palabra que quepa en su línea; un enlace de la barra a una sección deja su título justo debajo de
+la barra, también con el menú abierto en el móvil. El nombre de la barra, de la cabecera sin título, del pie y de
 la pestaña es el que
 escribió el propietario o, vacío, el del negocio en **Ajustes › Negocio**, y un cambio de ese nombre en erplora.com se
 ve en la siguiente visita. La

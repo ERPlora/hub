@@ -95,7 +95,7 @@ const removeMessage = computed(() => {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('reservation.availability.slotEntity.one'), many: $t('reservation.availability.slotEntity.many') }"
-      :loading="slots.status.value === 'loading'"
+      :loading="slots.pending.value"
       :error="slots.status.value === 'error' ? $t('reservation.availability.slotsError') : undefined"
       :addable="canChange"
       :actions="actions"

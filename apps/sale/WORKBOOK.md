@@ -171,7 +171,8 @@ abierto, vuelve a la pantalla anterior.
 Hojas que se abren encima: precio libre, importe de un servicio sin precio fijo, nota, descuento,
 «Anular «<artículo>»», «Aparcar cuenta»,
 «Quién atiende esta cuenta», «Tienes una cuenta a medias» y el buscador de clientes. Vacía: «Toca un
-producto para añadirlo.» y, sin artículos, «Sin productos.» (o el motivo: Inventario no está activo).
+producto para añadirlo.» y, cuando la pestaña no enseña nada que vender (ni artículos ni, en «Todos», servicios o
+menús), «Sin productos.» (o el motivo: Inventario no está activo).
 Avisos arriba de la rejilla: artículos sin IVA («N artículos no se pueden vender…» con «Revisar el
 catálogo», solo a quien puede arreglarlo). Error de carga: «Error cargando el TPV» con «Reintentar».
 

@@ -197,7 +197,7 @@ and in Spanish when the browser asks for neither, as a search engine does; what 
 | WEBSITE-F13 | Read the dishes in the visitor's language | not done — the catalog shows the products as they were written (hub#2312) |
 
 ### WEBSITE-F01 Fill in and save the draft
-<!-- from WORKBOOK.md sha256:4e9312f05222 -->
+<!-- from WORKBOOK.md sha256:2da778fb691e -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -212,7 +212,8 @@ Out: the saved draft; customers see nothing until it is published (WEBSITE-F07).
 (only if something changed). The WhatsApp is kept with its country code: one written without it («600 000 111») is a
 number of the business's country (+34 600 000 111 in Spain).
 If it fails: «The website could not be saved» and the reason under each field (an opening hour's, under its day), until that
-field is corrected, without losing what was typed. On **Save** or **Publish** the page goes to the first refused field
+field is corrected, without losing what was typed; a reason already said under its field is not repeated in the notice on
+top, which then does not show. On **Save** or **Publish** the page goes to the first refused field
 and unfolds its section if it was folded; when the draft saves on its own, the page does not move. The reasons: texts
 too long, a link that does not start with https, «Enter a phone number: digits, spaces and an optional + in front.»,
 «This is not a valid number of the business's country: check the digits or write it with its country code (+44…).»
@@ -283,7 +284,7 @@ is accepted anyway.
 Involved: WEBSITE-F01, WEBSITE-F11
 
 ### WEBSITE-F05 Show the catalog
-<!-- from WORKBOOK.md sha256:88d02959d02a -->
+<!-- from WORKBOOK.md sha256:4c42c81bb00f -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -297,8 +298,8 @@ Steps:
    prices show with **Show prices**. It saves by itself, like the rest of the draft.
 In: the source, the chosen categories and whether prices show.
 Out: on the preview and, once published, on the page: the catalog grouped by category in their order (what has no
-category, last), up to 200 items, with pills to jump between categories when there are two or more. Each product carries
-its photo (its own or the image library's; without a photo, a gradient with its initial), its description and its
+category, last), up to 200 items, with pills to jump between categories when there are two or more: each one leaves
+its category's heading just under the top bar, whether the bar takes one row or two. Each product carries its photo (its own or the image library's; without a photo, a gradient with its initial), its description and its
 allergens by name, in the visitor's language («Allergens: Gluten, Milk»); each service, its duration. With Appointments
 on, a service's price and length are the booking page's with no professional chosen: those of whoever does it, «From»
 the lowest when they do not all charge the same and the service's length when they do not all take the same; without
@@ -395,7 +396,7 @@ downloaded.»; what fails when printing or downloading the PDF, the window says 
 Involved: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (inside the app), BASE-F141
 
 ### WEBSITE-F10 Visit the public page
-<!-- from WORKBOOK.md sha256:a3b115163612 -->
+<!-- from WORKBOOK.md sha256:100ddc12d2d7 -->
 Status: done (server, public page and e2e)
 Actor: anyone, without an account
 Screen: The public page
@@ -422,7 +423,8 @@ In: the business's address.
 Out: the published page, with its own security policy (no user scripts: only the page's bundle), without cookies and
 kept a minute by the browser; the tab shows the logo or the name's initial. The top bar spreads its links out on a
 computer and folds them into its menu on a phone or on a tablet held upright, never splitting a word that fits on its
-line. The name in the
+line; a link of the bar to a section leaves its heading just under the bar, also with the menu open on a phone. The
+name in the
 bar, in the header without a title, in the footer and in the tab is the one the owner wrote or, if empty, the
 business's in **Settings › Business**, and a change of that name on erplora.com shows on the next visit. The page
 tells search engines which is its

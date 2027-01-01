@@ -153,7 +153,7 @@ describe('NumberConnection: Meta’s window (WHATSAPP_INBOX-F01)', () => {
   });
 
   it('erplora.com refusing the connection says its reason', async () => {
-    const message = 'Meta did not accept the connection: This authorization code has expired.';
+    const message = 'Meta did not accept the connection: nothing was connected. Try again.';
     const s = await setup(CHANNEL, { [PREPARE]: [200, READY], [CONNECT]: [409, { error: { code: 'whatsapp_inbox.meta_rejected', message } }] });
     await click(s.find('whatsapp-inbox-number-connect').element);
     back({ state: new URL(opened[0]).searchParams.get('state'), code: 'AQD' });
@@ -201,9 +201,11 @@ describe('NumberConnection: Meta’s window (WHATSAPP_INBOX-F01)', () => {
 
     const refused = await setup(CHANNEL);
     await click(refused.find('whatsapp-inbox-number-connect').element);
-    back({ state: new URL(opened.at(-1) as string).searchParams.get('state'), error: 'access_denied', error_description: 'Permissions error' });
+    back({ state: new URL(opened.at(-1) as string).searchParams.get('state'), error: 'server_error', error_description: 'Something went wrong' });
     await flush();
-    expect(refused.find('whatsapp-inbox-number-failed').text()).toBe('Meta did not finish the connection: Permissions error');
+    expect(refused.find('whatsapp-inbox-number-failed').text()).toBe(
+      'Meta did not finish the connection: nothing was connected. Try again.',
+    );
     refused.wrapper.unmount();
 
     vi.spyOn(window, 'open').mockReturnValue(null);
@@ -222,7 +224,7 @@ describe('NumberConnection: disconnecting (WHATSAPP_INBOX-F02)', () => {
     const dialog = s.inDoc('whatsapp-inbox-number-disconnect-dialog');
     expect(dialog?.getAttribute('aria-label')).toBe('Disconnect the WhatsApp number?');
     expect(dialog?.textContent).toContain('+34 910 000 000');
-    expect(dialog?.textContent).toContain('The conversations kept stay.');
+    expect(dialog?.textContent).toContain('Your saved conversations are kept.');
     expect(s.paths()).toEqual([]);
     (s.inDoc('whatsapp-inbox-number-disconnect-dialog-submit') as HTMLElement).click();
     await settle();

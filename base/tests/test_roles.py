@@ -10,7 +10,7 @@ from live.context import OperationContext
 from live.errors import OperationError
 from live.operations import get as get_operation
 
-from base import events, queries
+from base import events, listing, queries
 from base.models import Membership
 from base.models.roles import BusinessRole
 from base.permissions import OWNER_ONLY, permissions_of_role
@@ -114,7 +114,7 @@ class TestWhatABasicRoleAllows:
         assert (keys[0], keys[-1]) == ("base", "sensitive")
         assert {line["permission"] for line in group(answer, "sensitive")["permissions"]} == set(DATA_PERMISSIONS)
         assert not DATA_PERMISSIONS & {line["permission"] for line in group(answer, "base")["permissions"]}
-        assert keys[1:-1] == sorted(keys[1:-1], key=lambda key: group(answer, key)["name"].casefold())
+        assert keys[1:-1] == listing.ordered(keys[1:-1], key=lambda key: group(answer, key)["name"])
 
     def test_an_app_that_is_off_does_not_show(self, monkeypatch):
         on = {"base", "sale", "inventory"}
@@ -323,3 +323,10 @@ class TestHowItIsReached:
         assert op.permission == "base.view_home"
         assert description(op)
         assert get_operation("base.role.list").permission == "base.view_home"
+
+
+def test_in_spanish_the_apps_of_what_a_role_allows_go_in_spanish_alphabetical_order():
+    names = [app["name"] for app in read("hub_manager", language="es")["apps"][1:-1]]
+
+    assert names.index("Mesas") < names.index("Página web") < names.index("Personal")
+    assert names == listing.ordered(names)

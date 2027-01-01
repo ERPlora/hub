@@ -14,6 +14,7 @@ import respx
 from django.db import connection
 from live.errors import OperationError, PermissionDenied
 from live.models import OutboxEvent
+from live.operations import get
 
 from apps.whatsapp_inbox.models.channel import Channel
 from apps.whatsapp_inbox.tests.conftest import HUB_DB, HUB_DB_COMMITTED, connect, ctx_for, run, system
@@ -262,7 +263,7 @@ def test_erplora_s_next_photo_still_wins_over_its_answer():
             envelope(409, "whatsapp.meta_rejected", "This authorization code has expired."),
             409,
             "whatsapp_inbox.meta_rejected",
-            "Meta did not accept the connection: This authorization code has expired.",
+            "Meta did not accept the connection: nothing was connected. Try again.",
         ),
         (
             envelope(409, "whatsapp.number_not_in_account"),
@@ -304,7 +305,7 @@ def test_erplora_s_next_photo_still_wins_over_its_answer():
             envelope(401, "unauthorized"),
             503,
             "whatsapp_inbox.saas_refused",
-            "erplora.com did not take the request (unauthorized). Try again later.",
+            "erplora.com did not take the request. Try again later.",
         ),
     ],
 )
@@ -359,6 +360,13 @@ def test_disconnecting_leaves_the_business_without_its_number():
     assert (now.status, now.phone_number, now.display_name) == ("not_connected", "", "")
     assert Channel.objects.get().version == 3
     assert events("whatsapp_inbox.channel.disconnected") == [{}]
+
+
+def test_the_assistant_reads_in_plain_english_that_disconnecting_keeps_the_saved_conversations():
+    assert get("whatsapp_inbox.channel.disconnect").ai["description"] == (
+        "Disconnect the business's WhatsApp number (erplora.com stops using it): the inbox no longer receives nor "
+        "sends until it is connected again from Settings; the saved conversations are kept."
+    )
 
 
 @respx.mock

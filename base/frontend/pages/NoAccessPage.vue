@@ -9,6 +9,7 @@ import { IonAvatar, IonButton, IonChip, IonLabel } from '@ionic/vue';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
+import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { useBaseI18n } from '../lib/i18n';
 
 const { t } = useBaseI18n();
@@ -27,6 +28,7 @@ function toHome(): void {
 
 <template>
   <AppPage :title="t('base.noAccess.title')">
+    <ReconnectingNotice :status="status" />
     <EmptyState
       data-testid="no-access"
       icon="ion:lock-closed-outline"

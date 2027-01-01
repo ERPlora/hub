@@ -77,7 +77,7 @@ for permission and fails indoors; generating a table's QR again is the way out w
 4. In **Inventory**, the table's menu shows the products on sale that have "Show on the menu" on, like the Website's
    menu, with their photo, description, allergens and category.
 5. Before turning on «Order only within opening hours», confirm the business's week in **Schedules**: the one it comes
-   with (Monday to Friday, 9:00 to 18:00) is a suggestion. Orders ahead always use it: the pickup or delivery
+   with (Monday to Friday, 9:00 AM to 6:00 PM) is a suggestion. Orders ahead always use it: the pickup or delivery
    time has to fall within it.
 
 ## Screens
@@ -208,7 +208,7 @@ now.") and **Orders ahead for delivery** ("Customers order from the order-ahead 
 within your delivery zones. Off, that page does not offer delivery."). All four come off from the factory. With the
 Schedules week not confirmed, a notice says, in a single sentence, that the table will only be able to order (with the
 second one on), that the customers will only be able to pick up (with the third) and that they will only be able to get
-deliveries (with the fourth) in the factory week, Monday to Friday from 9:00 to 18:00, with **Go to Schedules** for
+deliveries (with the fourth) in the factory week, Monday to Friday from 9:00 AM to 6:00 PM, with **Go to Schedules** for
 whoever can change the hours. **Save**, off without changes. Below, **Delivery zones**: each zone with its Name, its
 Postal codes, its Minimum order ("No minimum" if it is 0) and its Delivery charge ("Free" if it is 0), by name; on a
 narrow screen, what does not fit shows when the row is opened (the postal codes go first; on a phone the name stays). At the top, **Add zone** (the "+"); on each row, **Edit** (the pencil icon) and **Delete** (the bin),
@@ -582,7 +582,7 @@ Steps:
 4. It is charged on pickup, at the POS, like any check: the charge already brings the customer.
 5. If the customer's card was merged into another in Customers, the pickup order moves to the card that stays, and the
    check opens with it. If it was deleted, the pickup order is accepted all the same: the check opens without a customer
-   and is titled "Pickup · 13:30".
+   and is titled "Pickup · 1:30 PM".
 In: the pending pickup order.
 Out: the takeaway check with its lines and the kitchen ticket, or the rejected pickup order, with who decided it and
 when, and its notice.
@@ -631,7 +631,7 @@ Out: the saved settings, with who and when, and their notice; the order-ahead ad
 PDF, or its image ("pickup-qr-<business>.png" or ".svg", "qr-encargos-…" in Spanish).
 If it fails: nothing is saved and the notice says why. Whoever cannot change the settings does not see the tab ("You do
 not have permission" through the API). With **Orders ahead for pickup** on and the Schedules week unconfirmed, it warns
-that pickup will only be possible in the factory week (Monday to Friday, 9:00 to 18:00), with **Go to Schedules**. If the
+that pickup will only be possible in the factory week (Monday to Friday, 9:00 AM to 6:00 PM), with **Go to Schedules**. If the
 device does not let it copy, "The link could not be copied: select it and copy it by hand." (in the window, "The link
 could not be copied."); if the image does not come, "The QR could not be downloaded."; what fails when printing or
 downloading the PDF, the window says with its reason.
@@ -666,7 +666,7 @@ another zone, under **Postal codes** ("Postal code 28001 is already in the Centr
 settings does not see the tab ("You do not have permission" through the API). With **Orders ahead for delivery** on and
 no zone, a notice says "Without delivery zones, nobody can order for delivery." with **Add zone**, instead of the empty
 list, and the page does not offer it. With the Schedules week unconfirmed, it warns, as for pickup, that the customers
-will only be able to get deliveries in the factory week (Monday to Friday, 9:00 to 18:00), with **Go to Schedules**.
+will only be able to get deliveries in the factory week (Monday to Friday, 9:00 AM to 6:00 PM), with **Go to Schedules**.
 Involved: ONLINE_ORDER-F12, ONLINE_ORDER-F14, SCHEDULE-F03
 
 ### ONLINE_ORDER-F14 The customer orders for delivery
@@ -727,7 +727,7 @@ Steps:
    it is charged on delivery: back at the POS, like any check; the charge already brings the customer.
 5. If the customer's card was merged into another in Customers, the order moves to the one that stays, as for pickup.
    If it was deleted, the order is accepted all the same: the check opens without a customer and is titled "Delivery ·
-   21:30", and the delivery charge's note carries the address and the postal code.
+   9:30 PM", and the delivery charge's note carries the address and the postal code.
 In: the pending order.
 Out: the delivery check with its lines, the delivery charge and the kitchen ticket, or the rejected order, with who
 decided it and when, and its notice.

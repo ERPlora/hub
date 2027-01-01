@@ -306,7 +306,7 @@ Pulsar un archivo lo abre en el visor, con su nombre, «Descargar» y «Cerrar»
 
 ### Empleados · Personal
 Lo que se abre con «Empleados» en el menú lateral: la primera pestaña de abajo, «Personal», con las plazas del plan,
-«Invitar en erplora.com» para quien administra (en la app instalada, en el navegador del dispositivo; en la de Google Play no está), «Las personas se invitan, se les cambia el rol y se quitan en
+«Invitar en erplora.com» para el propietario y el administrador (en la app instalada, en el navegador del dispositivo; en la de Google Play no está), «Las personas se invitan, se les cambia el rol y se quitan en
 erplora.com, en «Miembros» del negocio.» y la tabla de personas (en el móvil, cada persona y su estado; lo demás, al abrir la fila). Las otras
 pestañas: «Roles» y, solo para quien administra, «API keys» y «Aprobaciones»; cada una en la dirección, así que
 «Atrás» sale de Empleados.
@@ -363,6 +363,7 @@ una acción peligrosa, cada dato en su línea y un cuadro para escribir lo que p
 | Cargando | La fila de cómo está funcionando el negocio en gris, baldosas grises en «Mis apps» («Cargando tus apps…» para el lector de pantalla), la lista en gris, «Cargando widgets…» en el tablero, la cifra de cada panel en gris y «Cargando…» en «Actividad»; «Cargando…» en el pinpad, «Cargando tu perfil…» y «Cargando los dispositivos…». |
 | Vacío | «Aquí aparecerán tus apps. Añade las que necesite tu negocio.»; sin pasos, la lista no sale; «Panel vacío. Pulsa ⋮ para añadir widgets.»; un panel sin datos, «Sin datos»; el panel de la campana, «Todo al día» y «No queda nada que requiera acción.»; «Todavía no ha entrado nadie desde ningún dispositivo.»; en «Cambiar de usuario», «Aquí nadie tiene PIN todavía: se pone en Mi perfil o en Empleados.». |
 | Error | Cada zona falla por su cuenta: «No hemos podido comprobar cómo está funcionando tu negocio.» con «Reintentar», «No se han podido cargar tus apps. Recarga la página; si sigue fallando, vuelve a iniciar sesión.», «No se ha podido cargar lo que te falta por configurar» con «Reintentar», «No se han podido cargar los paneles» con «Reintentar», un panel con «No disponible» (nunca la cifra de antes), «No se han podido cargar las últimas ventas» con «Reintentar» y, en el panel de la campana, «No se pudieron cargar los avisos» con «Reintentar» o, si ya tenía avisos, «No se pudieron actualizar los avisos. Lo que ves puede no estar al día.» con los de antes. En el acceso: «No se pudo cargar el pinpad. Puedes entrar con tu cuenta.», «No se pudo cargar el perfil» con «Reintentar», «No se pudo cargar este dispositivo. Comprueba la conexión e inténtalo de nuevo.», «No se pudo cargar cómo pide el PIN el negocio. Comprueba la conexión e inténtalo de nuevo.» y «No se pudieron cargar los dispositivos. Comprueba la conexión e inténtalo de nuevo.». En la app de un ordenador, «No se pudo cambiar el ajuste de arranque al iniciar sesión.» (BASE-F120). |
+| Reconectando | Sin conexión, las pantallas que se leen en vivo dicen «Reconectando…» en una franja arriba mientras la conexión se recupera: Archivos, Empleados (Personal, Roles y API keys), Inicio › Actividad, Apps, Sistema · Registros, las plantillas de Ajustes · Datos y copias, la ficha de una persona y la de un rol, Mi perfil, la documentación de la API, Cambiar de usuario y las pantallas de una app apagada o sin acceso. Lo pintado se queda y lo que aún no había llegado sigue «Cargando…»; al volver la conexión, la franja se va. |
 | Sin permiso | Un paso que la persona no puede hacer: sin botón y «Esto lo tiene que configurar un administrador.». Un panel o un contador que no puede ver, no sale. En Ajustes, quien no administra ve «Este dispositivo» y «Pinpad» con los controles apagados («Solo un administrador puede cambiar cómo entra la gente en este dispositivo.», «Solo un administrador puede cambiar si se pregunta.»), salvo «Arrancar al iniciar sesión», que es del ordenador y no del negocio, y, en lugar de la lista, «Solo un administrador puede ver y quitar los dispositivos.». Una pantalla que su rol no abre, de una app o de la plataforma (como «Sistema»), abierta por su dirección: «Sin acceso» (BASE-F118). Lo que se intenta sin el permiso por otra puerta (la API, el asistente o una pantalla que seguía abierta cuando cambió su rol) se rechaza nombrando el permiso con lo que dice su interruptor en el rol, nunca con su nombre interno: «No tienes permiso para «Cobrar».»; uno que ninguna app nombra, «No tienes permiso para hacer esto.». |
 
 En la pantalla Ajustes · Negocio:
@@ -851,7 +852,7 @@ Implicados: BASE-F135, BASE-F40
 
 ### BASE-F11 Ir a erplora.com a gestionar o mejorar el plan
 Estado: hecho
-Actor: propietario, administrador, responsable
+Actor: propietario, administrador
 Pantalla: El menú lateral, «Mejorar plan», «Gestionar en erplora.com»
 Pasos:
   1. Al pie del menú lateral, bajo el código QR y alineado con él, está «Mejorar plan». Solo lo ve el
@@ -861,9 +862,10 @@ Pasos:
   2. Lo pulsa: se abre en una pestaña nueva la página del plan de este negocio en erplora.com, ya dentro con su
      cuenta: no vuelve a escribir la contraseña aunque ese navegador no tuviera abierta la sesión de erplora.com. Igual
      desde cualquier otro «Mejorar plan» del Hub: Sistema, Empleados, Apps y el panel del asistente.
-  3. El propietario, el administrador o el encargado que entró con su cuenta tiene además, al pie del menú (justo
-     debajo de «Mejorar plan», si lo tiene), «Gestionar en erplora.com», con el icono de enlace externo (en el menú
-     plegado, solo el icono).
+  3. El propietario o el administrador que entró con su cuenta tiene además, al pie del menú (justo debajo de «Mejorar
+     plan», si lo tiene), «Gestionar en erplora.com», con el icono de enlace externo (en el menú plegado, solo el
+     icono). Son quienes gestionan el negocio en erplora.com, por el rol con el que se les invitó allí: un rol propio
+     del negocio no lo da ni lo quita.
      No vende: también está en la app instalada, salvo en la de Google Play.
   4. Lo pulsa: se abre este negocio en el panel de erplora.com, ya dentro con su cuenta, en una pestaña nueva; en la
      app instalada, en el navegador del dispositivo. El Hub se queda donde estaba.
@@ -875,8 +877,9 @@ app instalada no consigue abrir el navegador, lo dice: «No se ha podido abrir e
 pase no llega (el servidor da un error o no contesta en 8 segundos), se abre la dirección de siempre: erplora.com pide
 entrar con la cuenta y sigue hasta el mismo sitio. Si el navegador bloquea la pestaña nueva, abre esa dirección el
 propio enlace. Con el pase gastado o pasado el minuto, erplora.com lo dice y ofrece entrar y seguir allí; a una cuenta
-que ya no es de este negocio le dice que no lo es (ACCOUNTS-F29). Un empleado, una sesión abierta con PIN o con la placa
-y la app de Google Play no tienen «Gestionar en erplora.com». Quien no es el propietario no tiene «Mejorar plan» en
+que ya no es de este negocio le dice que no lo es (ACCOUNTS-F29). El encargado, el empleado y la gestoría no tienen
+«Gestionar en erplora.com»: en erplora.com solo abren el negocio, y allí les diría que no tienen permiso para
+gestionarlo. Tampoco lo tienen una sesión abierta con PIN o con la placa ni la app de Google Play. Quien no es el propietario no tiene «Mejorar plan» en
 ningún sitio del Hub, ni la Tienda de erplora.com: el administrador, el encargado y el empleado no compran. En el negocio
 propio de ERPlora, que no tiene plan ni compra nada, tampoco los tiene su propietario; «Gestionar en erplora.com», sí.
 Implicados: BASE-F40, BASE-F104, ACCOUNTS-F29, BASE-F132
@@ -1531,7 +1534,8 @@ Actor: propietario, administrador
 Pantalla: Ajustes · Datos y copias (Exportar)
 Pasos:
   1. En «Exportar», bajo «Apps» («Elige qué apps registra el archivo y si sus datos viajan con él.»), una fila
-     por app encendida con dos casillas, «App» y «Datos». Vienen todas con la app marcada y sin datos; una app
+     por app encendida, por orden alfabético (la tilde no cambia el sitio de la letra: «Página web» va entre «Mesas» y
+     «Personal»), con dos casillas, «App» y «Datos». Vienen todas con la app marcada y sin datos; una app
      cuyos datos no viajan en el archivo (solo historial, personas, datos fiscales, ajustes o lo ligado a algo de
      fuera) dice «Sus datos no viajan en el archivo», y una sin datos propios, «Nada propio que copiar».
   2. Desmarcar la app desmarca sus datos. «Seleccionar todo» marca todas las apps y los datos que viajan: los de
@@ -1724,8 +1728,8 @@ Pasos:
      lateral y la dirección de la pestaña le dice que no tiene acceso.
 Entra: la versión que corre y cuándo se publicó.
 Sale: nada guardado.
-Si falla: «No se pudo consultar el sistema» — «Las métricas y los registros no están disponibles ahora. Puedes
-volver a intentarlo.» con «Reintentar».
+Si falla: debajo del título y a lo ancho de la pestaña, «No se pudo consultar el sistema» — «Las métricas y los
+registros no están disponibles ahora. Puedes volver a intentarlo.» con «Reintentar»; las novedades siguen debajo.
 Implicados: BASE-F39, BASE-F116
 
 ### BASE-F42 Ver el registro de sucesos del sistema
@@ -2274,8 +2278,8 @@ Pasos:
   4. En «Preferencias», «Idioma» («Usar el idioma del negocio», «Español», «English») y «Apariencia» («Paleta de
      tema», «Tema»: «Sistema (auto)», «Claro», «Oscuro») se guardan al elegir y se aplican al momento en cualquier
      dispositivo; «Usar la apariencia del negocio» deshace lo propio. «Tamaño de la interfaz» (60, 70, 80, 90, 100,
-     110 o 120%, por defecto 100%; «Escala toda la interfaz del 60% al 120%. Se guarda en este dispositivo, para quien
-     lo use.») se aplica al momento y lo guarda este dispositivo, no la cuenta: cada dispositivo recuerda el suyo, sea
+     110 o 120 %, por defecto 100 %; «Escala toda la interfaz del 60 % al 120 %. Se guarda en este dispositivo, para
+     quien lo use.») se aplica al momento y lo guarda este dispositivo, no la cuenta: cada dispositivo recuerda el suyo, sea
      quien sea quien entre, y «Usar la apariencia del negocio» no lo toca. El idioma pasa a toda la aplicación abierta, también a
      los textos que manda el servidor (el menú lateral, «Mis apps», el checklist, los paneles de Inicio y la campana),
      sin recargar ni volver a Inicio, y lo mismo en sus otros dispositivos con la sesión abierta, al momento y al
@@ -2571,7 +2575,7 @@ pieza con la que la página lee un PDF, una hoja o un documento puede no llegar:
 misma carpeta y ya con la versión nueva, y el archivo se abre al pulsarlo otra vez; nunca dice que un archivo bueno está
 dañado. Si el servidor no responde, «No se pudo abrir el archivo» con «No llegó el contenido del archivo. Revisa la
 conexión e inténtalo de nuevo.».
-Implicados: CHAT-F03, BASE-F112 (dentro de la app)
+Implicados: CHAT-F03, EMAIL_INBOX-F10, BASE-F112 (dentro de la app)
 
 ### BASE-F75 Mover y renombrar un archivo o una carpeta
 Estado: hecho
@@ -3066,7 +3070,8 @@ Pasos:
   1. En la fila de la llave, «Rotar».
   2. «Rotar la API key» con ««Tienda online» recibe un token nuevo. El actual deja de funcionar de inmediato.»; confirma
      con «Rotar».
-  3. Sale el token nuevo, una sola vez, con «Copiar».
+  3. Sale «API key rotada» con el token nuevo, una sola vez, «Copia el token ahora» y «Copiar»: es la misma llave, con
+     su nombre y lo que puede hacer, y solo cambia su token.
 Entra: la llave.
 Sale: la llave con un token nuevo; el anterior deja de abrir nada al momento. Evento `base.api_key.rotated`.
 Si falla: «No se pudo rotar la API key.», «Esa key está revocada: no vuelve a funcionar.» o «Esa key ya no existe.
@@ -3807,13 +3812,23 @@ Pasos:
      cada dato que se va a mandar en su línea, como lo dice la pantalla que lo guarda: con su etiqueta en el idioma de
      la persona, los importes con su moneda («Precio: 5,90 €»), las fechas y las horas en su idioma, cada opción por su
      nombre («Origen: Teléfono», «Día de la semana: Lunes») y lo que se toca (el producto, la categoría, la reserva) por
-     el suyo, para comprobar que coinciden. Un registro cuyo nombre la persona no puede leer sale con su identificador,
-     y una contraseña, tapada. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo
+     el suyo, para comprobar que coinciden. Lo nombra como en la pantalla que guarda el cambio, también cuando lo que se
+     toca es de otra pantalla o va dentro de una lista (el plato de un menú, la ausencia de un empleado, el medio de un
+     cobro), y lo dice una vez: si va por su identificador y por su nombre, sale solo el registro que se toca. Un
+     registro cuyo nombre la persona no puede leer sale con su identificador,
+     y una contraseña, tapada. La frase va en el idioma de la persona, y un texto suyo que se guarda (un motivo, una nota)
+     va con sus palabras. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo
      tiene que aprobar un responsable, se le pide aquí mismo (BASE-F100). Un mensaje que manda el asistente (una respuesta del
      Chat, un WhatsApp) sale una sola vez aunque repita el cambio tras un fallo de la red: como en las pantallas, el Hub
      pone la clave que evita el envío doble, y la tarjeta no la enseña. Una acción que su app marca como peligrosa
      (borrar un producto o la ficha de un cliente) no se confirma con un clic: como en BASE-F98, pide escribir
-     CONFIRMAR o, si nombra los registros uno a uno, cuántos son. Si no se puede saber si lo es, se pide igual.
+     CONFIRMAR o, si nombra los registros uno a uno, cuántos son. Si no se puede saber si lo es, se pide igual. Si su
+     app lo declara, antes dice, bajo «Lo que va a pasar», lo que va a hacer, como en BASE-F98: el Hub lo calcula para
+     esa persona con los datos que se van a mandar, sin hacer nada todavía; en una factura, el «Siguiente número» de su
+     serie, la «Fecha de emisión», la «Base imponible», el «Impuesto» y el «Total». Es una previsión: el número no
+     queda reservado, y la factura lleva el que le toca al emitirla. Si no se puede calcular (el registro ya no está, la
+     persona no puede verlo o la acción se rechazaría), no sale la tarjeta ni se hace nada, y el asistente cuenta por
+     qué.
   4. Si adjunta un fichero y pide guardarlo donde una pantalla lo admite (en Archivos, la factura de un cargo de
      Gastos), el cambio lo lleva entero, y la tarjeta dice su nombre y su tamaño.
   5. Para lo que la persona quiere ver antes, o es un texto que va a enviar ella (una respuesta del Chat, un correo),
@@ -3825,8 +3840,14 @@ Pasos:
      cuadro, lo manda con su tarjeta y el cuadro queda vacío, como al pulsar «Enviar».
      Lo que hizo en la pantalla cuenta como hecho: debajo de esa respuesta no sale «En esta respuesta no se ha completado
      ninguna acción…» (BASE-F99).
-  6. Lo que la persona no puede hacer con sus botones, el asistente tampoco: lo intenta, el Hub lo rechaza y él se lo
-     dice.
+  6. Lo que la persona no puede hacer con sus botones, el asistente tampoco. Sabe con qué rol habla y qué acciones de
+     las apps encendidas no le deja hacer ese rol, con quién puede (BASE-F100): si le pide una, no sale la tarjeta ni se
+     hace nada, y le dice en una frase que su rol no le deja y quién puede, como la pantalla al pulsar el botón. La que un
+     responsable puede aprobar sí sale con su tarjeta, que pide la aprobación. Lo que el Hub rechaza por otro motivo, el
+     asistente lo intenta y le dice por qué no se hizo.
+     Si su rol solo le deja ver lo suyo en una app (sus ventas, sus citas), el asistente lo sabe: de lo de otra persona
+     dice que solo puede ver lo suyo, nunca que la otra no tiene nada, y por las cifras del negocio, que su rol no le deja
+     verlas, nunca da las suyas como las del negocio.
   7. Si pide un fichero («Sácame la carta entera en un CSV», el PDF de una factura, una lista en Excel), bajo la
      respuesta sale «Descargar» con el nombre del fichero: el mismo que da el botón de su pantalla, que baja como
      cualquier descarga (BASE-F112). El asistente dice que lo tiene ahí, sin pegar su contenido en el chat.
@@ -3852,7 +3873,7 @@ Pasos:
   2. Recorre la plataforma como su dueño, en el móvil, la tableta y el ordenador, en español y en inglés: el Inicio
      con «Resumen» y «Actividad», «Mis apps» y la campana; «Añadir apps» y las pestañas de Apps («De pago» no sale
      mientras ninguna app se contrate aparte); las pestañas de Ajustes y las secciones de «Datos y copias»; Empleados, la ficha de una persona, los roles, las llaves y las
-     aprobaciones; las cinco pestañas de Sistema; Archivos; «Mi perfil»; una dirección que no existe; y el
+     aprobaciones; las cuatro pestañas de Sistema; Archivos; «Mi perfil»; una dirección que no existe; y el
      asistente, que se abre y contesta.
   3. En cada pantalla comprueba que carga sin error, que nada se sale por un lado y que no queda ningún texto en el
      otro idioma ni sin traducir.
@@ -5231,7 +5252,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   para esa transacción (PgBouncer en modo transacción); todas las demás siguen con los 30 s del clúster. Test:
   `base/tenancy/tests/test_limits.py`.
 - Pantallas: `base/frontend/pages/AppsPage.vue` (`/apps`, pestañas por hash `#all`/`#paid`;
-  reglas en `lib/apps.ts`), `SystemPage.vue` (`/system`, cinco pestañas por hash: ver «Sistema» abajo) y `AppGatePage.vue`, que monta la guarda de `lib/app-gate.ts` (`frontend/main.ts`: cada ruta
+  reglas en `lib/apps.ts`), `SystemPage.vue` (`/system`, cuatro pestañas por hash: ver «Sistema» abajo) y `AppGatePage.vue`, que monta la guarda de `lib/app-gate.ts` (`frontend/main.ts`: cada ruta
   de `apps/<id>/frontend/routes.ts` lleva `meta.app`; la página va por nombre en la misma dirección, como `NotInAppPage`
   del shell, y se comprueba también la primera dirección antes de montar). Pinta `AppBlockedPage.vue` cuando la app no
   está `on` en `base.session.me` y `NoAccessPage.vue` («Sin acceso», BASE-F118) cuando la entrada de menú más larga de
@@ -5574,7 +5595,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   caducaría en un minuto y lo leería cualquier script: `signing.dumps({user, hub, next, nonce}, key=INTERNAL_SHARED_SECRET,
   salt="erplora.hub-pass.v1")`, y devuelve `SAAS_URL/hub-pass/?pass=…`. Solo en una sesión abierta con la cuenta
   (`_session_account`; si no, `base.saas_pass_needs_account`: nunca PIN, placa ni demo); `next=business`, además, con
-  `base.open_management` (`base.saas_pass_needs_management`); `next=plan`, nunca en el hub de ERPlora (409
+  `base.open_management`, solo del propietario y del administrador (`base.saas_pass_needs_management`); `next=plan`, nunca en el hub de ERPlora (409
   `base.saas_pass_no_plan`); sin secreto, 503 `base.saas_pass_unavailable`, porque el
   firmante de Django caería en `SECRET_KEY`. No se consulta al SaaS (PLAN-SAAS §2) y el pase no va a ningún log.
   `base/frontend/lib/saas-pass.ts` (`useSaasPass`) es la segunda puerta de salida del Hub: abre `about:blank` dentro del
@@ -5597,9 +5618,12 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `tests/e2e/base-chrome.spec.ts`, `tests/e2e/base-assistant.spec.ts` y `tests/e2e/whatsapp-inbox-plan-cap.spec.ts`.
 - `base/spa.py` incrusta en `hub-home` `access` (`credential`, `switch_user`, `idle_minutes`) y `preferences` (la
   apariencia propia); `plan_url` y `account_url` solo en una sesión abierta con la cuenta
-  (gh:hub#2506), y `manage_url` (`SAAS_URL/dashboard/businesses/<id del hub>`, BASE-F11) además solo con el permiso
-  `base.open_management` (propietario y administrador por `base.*`; el encargado, a mano en `base/apps.py`: no tiene
-  `base.administer_hub`). Lo que es solo del propietario es `base.own_business` (`OWNER_ONLY` de `base/permissions.py`):
+  (gh:hub#2506), y `manage_url` (`SAAS_URL/dashboard/businesses/<id del hub>`, BASE-F11) y `members_url` (sus
+  «Miembros») además solo con el permiso `base.open_management`: del propietario y del administrador por `base.*`, que son
+  a quienes erplora.com deja gestionar el negocio (al encargado, al empleado y a la gestoría les dice «No tienes permiso
+  para gestionar este negocio»). Lo da solo el rol de la invitación (`INVITATION_ONLY` de `base/permissions.py`): un rol
+  del negocio no lo tiene entre los suyos (`grantable`), y `access_for` se lo suma al administrador que tiene uno, porque
+  erplora.com no conoce los roles del negocio. Lo que es solo del propietario es `base.own_business` (`OWNER_ONLY` de `base/permissions.py`):
   `permissions_of_role` da al propietario todo lo declarado y al administrador todo menos eso, y ninguna app lo da a
   otro rol (`base/tests/test_permissions.py`). Lo exigen `base.hub.reset`, `base.hub.dumps` y `base.hub.dump_link`, y
   en la pantalla, «Mejorar plan», la Tienda y «Restablecer el negocio» con «Copias de los datos»
@@ -5899,7 +5923,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   del modelo (`summary`) y, debajo, los datos que se mandan de verdad, con las palabras de su operación
   (`base.operation.words`, `base/operation_words.py`: etiqueta, importe, opciones, secreto y la lectura que nombra un
   registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara su `ai=`, sin nada escrito por app) y con los nombres que leen esas
-  lecturas por la API, como la persona (`assistant-card-words.ts`); una lectura sin ruta deja el identificador.
+  lecturas, como la persona (`assistant-card-words.ts`): las pide todas a `base.operation.name`, que corre en el
+  servidor la lectura que marca el dato de esa escritura (tenga ruta o no) con el permiso con el que la tarjeta del
+  servidor la lee (`base/assistant/card_reads.py`) y devuelve solo el nombre; un dato marcado `unless` no sale si viene
+  el que nombra lo mismo por su identificador.
   Un fichero adjunto va en los datos como
   `{"$attachment": "<nombre>"}` (`assistant-attachments.ts`): el navegador pone ahí su contenido, de los ficheros que la
   librería da en `PageCall.files`, y solo va a la API. Una respuesta que trae un fichero entero (`filename`,
@@ -6075,7 +6102,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   queda en el fichero. Los flujos se publican como los de un módulo, en las pantallas que la persona ve y solo si su rol
   los hace: de los roles que nombra `Actor:` (gestoría, empleado, responsable, administrador y propietario, `ROLES` de
   `base/platform_screens.py`, msgids `pgettext("workbook", …)`), `permission_of` toma el que menos puede y pide lo que
-  tiene ese rol y no tienen los de abajo (`base.view_home`, `base.open_management`, `base.administer_hub` o
+  tiene ese rol y no tienen los de abajo (`base.view_home`, `base.view_team_contact`, `base.administer_hub` o
   `base.own_business`); lo que no es un rol (soporte, el sistema, cualquiera del negocio) no cuenta, y un flujo sin
   ninguno le sale a quien ve su pantalla. Un rol propio recibe los flujos de lo que puede, por el mismo permiso. La
   ayuda de un módulo no mira el `Actor:`: la recibe entera quien lo abre. Las rutas de `base` no llevan `meta.app`: las que tienen ayuda llevan `help: true`

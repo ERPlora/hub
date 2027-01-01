@@ -109,7 +109,7 @@ function onFilters(next: DataTableFilters): void {
   filters.value = next;
 }
 
-const { data: result, status, error, refresh } = useLiveList(
+const { data: result, status, pending, error, refresh } = useLiveList(
   'attendance.record.list',
   () => table.query.value,
   () => table.windows.value,
@@ -226,7 +226,7 @@ function onCorrected(): void {
       :sort="table.sort.value"
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('attendance.records.entity.one'), many: $t('attendance.records.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="status === 'error' && !blocked ? $t('attendance.records.loadError') : undefined"
       :actions="actions"
       :search-placeholder="$t('attendance.records.search')"

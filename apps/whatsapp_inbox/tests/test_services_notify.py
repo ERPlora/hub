@@ -214,6 +214,28 @@ def test_the_same_key_never_sends_twice(delivered):
     assert route.call_count == 1
 
 
+@respx.mock
+@pytest.mark.parametrize(
+    ("minutes_ago", "first", "then"),
+    [
+        (10, {"text": TEXT}, {"text": "Your order is ready."}),
+        (3 * 24 * 60, {"template": {"name": "recordatorio", "variables": ["Ana", "viernes"]}},
+         {"template": {"name": "recordatorio", "variables": ["Ana", "sábado"]}}),
+    ],
+    ids=["another text", "another value of its template"],
+)
+def test_the_key_with_another_message_is_refused_and_only_the_first_leaves(delivered, minutes_ago, first, then):
+    ready(minutes_ago=minutes_ago)
+    route = answering()
+    key = str(uuid.uuid7())
+    delivered(lambda: notify({"phone": ANA, "client_message_id": key, **first}))
+    with pytest.raises(Conflict) as refused:
+        delivered(lambda: notify({"phone": ANA, "client_message_id": key, **then}))
+    assert refused.value.code == "whatsapp_inbox.attempt_key_reused"
+    assert Message.objects.filter(direction="outbound").count() == 1
+    assert route.call_count == 1
+
+
 def test_a_marketing_template_needs_the_customer_s_consent():
     ready(minutes_ago=3 * 24 * 60)
     with pytest.raises(Conflict) as refused:

@@ -5,13 +5,15 @@
 // the text as it will go out. A photo, video or document header goes with a file: the template's own (made here), which
 // may be changed, or the one chosen now (made in WhatsApp Manager), kept at once in the business's files
 // (`whatsapp_inbox.template_sample.upload`, checked here first by type and size), shown with its thumbnail (`HeaderFilePreview`). «Send» goes through erplora.com (`whatsapp_inbox.message.send`) with a key
-// of its own, so pressing it again never sends twice; the dialog closes only when it was sent, and a
-// refusal (marketing without consent, erplora.com down) stays on top of it.
+// of its own, so pressing it again never sends twice, and another template or other values chosen since go with
+// another key; the dialog closes only when it was sent, and a refusal (marketing without consent, erplora.com down)
+// stays on top of it.
 import { FilePicker, FormModal, missingOf } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonItem, IonLabel, IonRadio, IonRadioGroup, IonSpinner } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
+import { keyFor, type MessageKey, startAnother } from '../../../../base/frontend/lib/message-key';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { renderTemplate } from '../../../../base/frontend/lib/template-blanks';
@@ -40,8 +42,8 @@ const picker = useTemplateRef<{ open: () => void }>('picker');
 
 const chosenId = ref('');
 const values = ref<string[]>([]);
-/** One key per template being sent: a retry after a silence never sends it twice. */
-const key = ref(crypto.randomUUID());
+/** The key of the template being sent: the same one sent again after a silence is never sent twice. */
+const key: MessageKey = { key: crypto.randomUUID() };
 
 const chosen = computed<TemplateOut | undefined>(() => templates.value?.rows.find((row) => row.id === chosenId.value));
 const fileKind = computed<FileHeaderFormat | null>(() =>
@@ -62,14 +64,13 @@ const preview = computed(() => (chosen.value ? renderTemplate(chosen.value.body,
 function reset(): void {
   chosenId.value = '';
   values.value = [];
-  key.value = crypto.randomUUID();
+  startAnother(key);
   error.value = null;
   sample.value = null;
   fileError.value = '';
 }
 
 function choose(id: unknown): void {
-  // The key stays until the hub takes the message: a failed send may have reached it.
   chosenId.value = String(id ?? '');
   values.value = Array.from({ length: chosen.value?.variables ?? 0 }, () => '');
   sample.value = chosen.value?.header_sample ?? null; // one made here comes with its own file
@@ -105,17 +106,14 @@ function setValue(index: number, value: unknown): void {
 async function send(): Promise<void> {
   const template = chosen.value;
   if (!template) return;
+  const sending = {
+    name: template.name,
+    language: template.language,
+    variables: values.value.map((v) => v.trim()),
+    ...(fileKind.value && sample.value ? { header_sample: sample.value.id } : {}),
+  };
   try {
-    await run({
-      id: props.conversationId,
-      template: {
-        name: template.name,
-        language: template.language,
-        variables: values.value.map((v) => v.trim()),
-        ...(fileKind.value && sample.value ? { header_sample: sample.value.id } : {}),
-      },
-      client_message_id: key.value,
-    });
+    await run({ id: props.conversationId, template: sending, client_message_id: keyFor(key, sending) });
   } catch {
     return; // `error` holds it and the dialog paints it.
   }

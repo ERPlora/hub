@@ -145,14 +145,14 @@ DISCONNECT_UNKNOWN = _(
 )
 DEMO = _("A demo connects no WhatsApp number.")
 HUB_UNKNOWN = _("ERPlora does not recognise this business: contact ERPlora's support")
-CONNECT_REJECTED = _("Meta did not accept the connection: %(reason)s")
+CONNECT_REJECTED = _("Meta did not accept the connection: nothing was connected. Try again.")
 NUMBER_NOT_IN_ACCOUNT = _("Meta did not share any WhatsApp number with ERPlora: nothing was connected. Try again.")
 CONNECT_META_UNREACHABLE = _("Meta did not answer: nothing was connected. Try again.")
 WHATSAPP_UNAVAILABLE = _("WhatsApp is not available in ERPlora yet.")
-SAAS_REFUSED = _("erplora.com did not take the request (%(code)s). Try again later.")
+SAAS_REFUSED = _("erplora.com did not take the request. Try again later.")
 
-#: erplora.com's refusal at doors 10–12 → (status, the Hub's code, its message). A message with ``%(reason)s``
-#: carries erplora.com's (Meta's) own words.
+#: erplora.com's refusal at doors 10–12 → (status, the Hub's code, its message). None carries erplora.com's or Meta's
+#: own words, which are in English: the server's log keeps them.
 DOOR_REFUSALS = {
     "hub_unknown": (409, "whatsapp_inbox.hub_unknown", HUB_UNKNOWN),
     "whatsapp.meta_rejected": (409, "whatsapp_inbox.meta_rejected", CONNECT_REJECTED),
@@ -178,10 +178,9 @@ def _ask_saas(ctx: OperationContext, door, unknown=None, **args) -> dict:
         return reply.data
     if reply.kind == gateway.REFUSED:
         status, code, message = DOOR_REFUSALS.get(reply.code, (503, "whatsapp_inbox.saas_refused", SAAS_REFUSED))
-        if code == "whatsapp_inbox.saas_refused":
-            logger.error("whatsapp_inbox.door.refused status=%s code=%s", reply.http_status, reply.code)
-        text = str(message) % {"reason": reply.message or "—", "code": reply.code}
-        raise OperationError(text, code=code, status=status)
+        level = logging.ERROR if code == "whatsapp_inbox.saas_refused" else logging.WARNING
+        logger.log(level, "whatsapp_inbox.door.refused status=%s code=%s: %s", reply.http_status, reply.code, reply.message)
+        raise OperationError(str(message), code=code, status=status)
     logger.warning("whatsapp_inbox.door.%s %s", reply.kind, reply.message)
     if reply.kind == gateway.UNKNOWN and unknown is not None:
         raise OperationError(str(unknown[1]), code=unknown[0], status=503)
@@ -329,7 +328,7 @@ def _connected(answer: dict) -> ChannelConnectOut | None:
             ),
         },
         "description": "Disconnect the business's WhatsApp number (erplora.com stops using it): the inbox no longer "
-        "receives nor sends until it is connected again from Settings; the conversations kept stay.",
+        "receives nor sends until it is connected again from Settings; the saved conversations are kept.",
         "risk": "high",
     },
 )

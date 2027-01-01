@@ -6,9 +6,9 @@ from django.apps import apps
 from django.utils import translation
 
 from apps.expense import models
-from apps.expense.queries import expenses, folder, suppliers
+from apps.expense.queries import card_records, expenses, folder, suppliers
 from apps.expense.schemas import settings as settings_schemas
-from apps.expense.services import confirmation, reading, sending, uploads
+from apps.expense.services import confirmation, sending, uploads
 from apps.expense.services import settings as settings_writes
 from apps.expense.services import suppliers as supplier_writes
 from base.tests.po import (
@@ -41,7 +41,8 @@ def visible_texts() -> set:
         confirmation.ADD_VAT_LINE,
         confirmation.NOT_CONFIRMED,
         confirmation.POSSIBLE_DUPLICATE,
-        reading.NOT_READ_AGAIN,
+        card_records.NOT_READ_AGAIN,
+        card_records.INVOICE_TAKEN,
         supplier_writes.SUPPLIER_EXISTS,
         *config.permissions.values(),
         *(text for counter in config.bell for text in (counter.label, counter.title, counter.body, counter.action_label)),
@@ -84,6 +85,6 @@ def test_spanish_texts():
         assert str(apps.get_app_config("expense").widgets[0].title) == "Gastos del mes"
         assert str(models.Category.SUPPLIES.label) == "Suministros"
         assert str(confirmation.STILL_READING) == "Este gasto aún se está leyendo."
-        assert str(reading.NOT_READ_AGAIN) == "Este documento no se puede volver a leer: rellena el gasto a mano."
+        assert str(card_records.NOT_READ_AGAIN) == "Este documento no se puede volver a leer: rellena el gasto a mano."
         assert str(settings_writes.NO_EMAIL) == "Escribe al menos un correo."
         assert str(apps.get_app_config("expense").bell[0].label) == "Gastos por pagar"

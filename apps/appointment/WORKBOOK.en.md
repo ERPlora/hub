@@ -34,10 +34,10 @@ everything that happens to it from the moment it is booked until it is attended,
   at 12". Before an action it asks to confirm with its card (BASE-F97), which names each record as the
   screens name it, never by its identifier: the professional by their name ("Professional: Ana López"),
   the appointment by its customer, day, time and professional ("Appointment: Lucía Pérez · Monday,
-  Nov. 16, 2026 · 10:00 · Ana López"), and each one when several are deleted at once ("Appointments:
+  Nov. 16, 2026 · 10:00 AM · Ana López"), and each one when several are deleted at once ("Appointments:
   …"), the repeating appointment as the list of repeating appointments titles it ("Repeating
-  appointment: Lucía Pérez · Every week · Monday · 10:00") and the blocked period by its title, its day,
-  its time and its professional ("Blocked period: Training · Monday, Nov. 16, 2026 · 14:00 · Ana
+  appointment: Lucía Pérez · Every week · Monday · 10:00 AM") and the blocked period by its title, its day,
+  its time and its professional ("Blocked period: Training · Monday, Nov. 16, 2026 · 2:00 PM · Ana
   López"). What the person asking may not see, or what no longer exists, is left out.
   By voice, a blocked period is named by its title or its day ("remove the training block": the
   assistant looks for it among the blocked periods from today on, without asking for the date) and a
@@ -974,7 +974,7 @@ If it fails: a new booking with that service is refused (`appointment.service_no
 Involved: SERVICE-F04
 
 ### APPOINTMENT-F27 See the week's agenda
-<!-- from WORKBOOK.md sha256:397689684fc8 -->
+<!-- from WORKBOOK.md sha256:2c0f2144314d -->
 Status: done
 Actor: employee (theirs), manager
 Screen: Agenda (By professional · Week)
@@ -982,7 +982,8 @@ Steps:
 1. In "By professional", tap **Week**: one column per day, from Monday to Sunday, and one row per
    professional; ‹ › moves week by week.
 2. Each day's appointments come in order, one below the other. In "List", **Week** shows the appointments
-   of the seven days.
+   of the seven days: each row says the day, the time and the customer, as the day's list does, on a phone too,
+   where the day and the time go onto two lines.
 In: the week's appointments and the bookable professionals.
 Out: nothing (it only reads).
 If it fails: "The professionals could not be loaded." with **Retry**, instead of the grid.

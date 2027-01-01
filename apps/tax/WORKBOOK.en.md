@@ -258,12 +258,13 @@ starting with a letter (for example food.takeaway).") or an empty name show belo
 Involved: INVENTORY-F09
 
 ### TAX-F03 View and filter the rules
-<!-- from WORKBOOK.md sha256:94967bc254e1 -->
+<!-- from WORKBOOK.md sha256:ec1d2c7ef2d7 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Rules
 Steps:
-1. Open **Taxes**, on the **Rules** tab: the active ones show.
+1. Open **Taxes**, on the **Rules** tab: the active ones show, sorted by Category. That column sorts by the name it
+   shows, in the reader's language, a custom category's too.
 2. Search by category or country, or filter by Country, Region, Category, Type or Qualification.
 3. Choose Status "Deactivated" (or "All") to see the deactivated ones; their row offers "Restore". The chosen
    status goes in the address, like the search and the filters: on reloading, going back or opening the link, the list
@@ -314,7 +315,7 @@ Screen: Rules
 Steps:
 1. In Rules tap **+** and fill in the country, the category and the type as in any rule.
 2. In Qualification choose "Exempt", "Not subject", "Not subject (place of supply)" or "Reverse charge". The
-   % is set to 0 and locked, with the note "This operation carries no tax, so its rate is 0 %.".
+   % is set to 0 and locked, with the note "This operation carries no tax, so its rate is 0%.".
 3. If it is "Exempt", type the Exemption reason (up to 10 characters, for example E1); the Regime is
    optional (empty = the general one, 01).
 4. Tap "Add".
@@ -450,13 +451,14 @@ they are created one by one (TAX-F06), because they need their root already save
 Involved: none
 
 ### TAX-F13 View the category aliases
-<!-- from WORKBOOK.md sha256:3d37ea86cae5 -->
+<!-- from WORKBOOK.md sha256:a9954e82ab29 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Aliases
 Steps:
 1. Open **Taxes**, on the **Aliases** tab.
-2. Search by alias or category, or filter by Category or Source.
+2. Search by alias or category, or filter by Category or Source. Sorting by Category follows the name the column
+   shows, in the reader's language.
 In: nothing; it reads the business's aliases.
 Out: nothing (read only).
 If it fails: the table's notice with "Retry".

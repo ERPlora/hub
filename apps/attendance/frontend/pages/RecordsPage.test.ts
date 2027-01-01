@@ -9,7 +9,7 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { EMPLOYEE, flush, type MountOptions, mountAttendance, page, settle } from '../__tests__/mount-attendance';
+import { BYE, EMPLOYEE, flush, type MountOptions, mountAttendance, page, settle } from '../__tests__/mount-attendance';
 import CorrectionModal from '../components/CorrectionModal.vue';
 import HistoryModal from '../components/HistoryModal.vue';
 import PresenceCard from '../components/PresenceCard.vue';
@@ -275,6 +275,35 @@ describe('RecordsPage for an employee (ATTENDANCE-F06)', () => {
     expect(s.wrapper.findComponent(PresenceCard).exists()).toBe(false);
     expect(s.find('attendance-records-person').exists()).toBe(false);
     expect(s.prop<Array<{ id: string }>>('actions').map((a) => a.id)).toEqual(['history']);
+  });
+
+  /** An employee's October shown with `rows`; then the connection drops and they choose September, not read yet. */
+  async function offlineToSeptember(rows: RecordOut[]) {
+    const s = await setup({ session: EMPLOYEE });
+    await s.show(page(rows));
+    expect(s.rows()).toHaveLength(rows.length);
+    s.net.lastStream().push(BYE);
+    await flush();
+    s.find('attendance-records-month').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: '2026-09' } }));
+    await flush();
+    return s;
+  }
+
+  it('without the connection, a month not read yet says its days load, never that it has none (hub#5426)', async () => {
+    const s = await offlineToSeptember([]);
+    expect(s.find('attendance-records-reconnecting').exists()).toBe(true);
+    expect(s.find('attendance-records-loading').text()).toContain('Loading working days…');
+    expect(s.find('attendance-records-empty').exists()).toBe(false);
+
+    await s.clock.advance(3000);
+    await s.result(OP, page([ROWS[1]]), { date_from: '2026-09-01' });
+    expect(s.rows()).toHaveLength(1);
+  });
+
+  it('without the connection, a month not read yet never shows the days of the month before as its own (hub#5426)', async () => {
+    const s = await offlineToSeptember([ROWS[1]]);
+    expect(s.rows()).toHaveLength(0);
+    expect(s.find('attendance-records-loading').exists()).toBe(true);
   });
 
   it.each([390, 375, 360])('on a phone %i px wide, the day and its status; the rest waits under the row', async (windowPx) => {

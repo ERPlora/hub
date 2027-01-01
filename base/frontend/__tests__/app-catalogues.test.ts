@@ -84,7 +84,9 @@ const NOT_EMPTY = 'have no empty message';
 const NOT_PASTED = 'have no empty message, and no Spanish that is the English pasted across';
 const TIQUE = 'say «tique» in Spanish, never «ticket»';
 const TU = 'address the person as «tú» in Spanish, never «usted»';
+const MANAGER = 'call the manager role «encargado» in Spanish, as Employees does, never «responsable»';
 const RECEIPT = 'call the «tique» a receipt in English, never a ticket';
+const ROLE = 'call a printer’s «función» its role in English, never its function';
 const PLURALS = 'keep the same placeholders and plural forms in both languages';
 const PLACEHOLDERS = 'keep the same placeholders in both languages';
 const COVERAGE = 'cover every key the app’s sources use, literal or built from a known prefix';
@@ -177,18 +179,20 @@ describe('usedKeys and expectInCatalogue', () => {
 
 describe('the shared tests', () => {
   it('are named as every app’s catalogue test names them', () => {
-    expect(titles({ placeholders: 'and plural forms' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE, TU, RECEIPT, PLURALS, COVERAGE]);
+    expect(titles({ placeholders: 'and plural forms' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE, TU, MANAGER, RECEIPT, ROLE, PLURALS, COVERAGE]);
     expect(titles({ placeholders: 'only', sameInBoth: {}, coverage: { moreFilesThan: 5, moreKeysThan: 20 } })).toEqual([
       PREFIX,
       SAME_KEYS,
       NOT_PASTED,
       TIQUE,
       TU,
+      MANAGER,
       RECEIPT,
+      ROLE,
       PLACEHOLDERS,
       COVERAGE,
     ]);
-    expect(titles({ placeholders: 'own', coverage: 'own' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE, TU, RECEIPT]);
+    expect(titles({ placeholders: 'own', coverage: 'own' })).toEqual([PREFIX, SAME_KEYS, NOT_EMPTY, TIQUE, TU, MANAGER, RECEIPT, ROLE]);
   });
 
   it('let a sound app through', () => {
@@ -247,6 +251,16 @@ describe('the shared tests', () => {
     expect(() => checkNamed(TIQUE)(shop(english, spanish))).not.toThrow();
   });
 
+  it('catch a Spanish that calls the manager role «responsable», said of a person, in any case and in the plural (hub#5433)', () => {
+    const check = checkNamed(MANAGER);
+    expect(() => check(shop(EN, edited(ES, 'shop.list.title', 'Un responsable')))).toThrow('shop.list.title: Un responsable');
+    expect(() => check(shop(EN, edited(ES, 'shop.list.empty', 'Preguntado a los responsables.')))).toThrow('shop.list.empty');
+    expect(() => check(shop(EN, edited(ES, 'shop.status.open', 'AVISA A UN RESPONSABLE')))).toThrow('shop.status.open: AVISA A UN RESPONSABLE');
+    for (const sense of ['Un encargado; responsabilidad del negocio', 'Declaración responsable', 'Responsable: ERPLORA CLOUD SL', 'Responsable']) {
+      expect(() => check(shop(EN, edited(ES, 'shop.list.title', sense))), sense).not.toThrow();
+    }
+  });
+
   it('catch an English that calls the «tique» a ticket, or does not name it', () => {
     const check = checkNamed(RECEIPT);
     const said = (english: string, spanish: string): AppCatalogues =>
@@ -266,6 +280,25 @@ describe('the shared tests', () => {
     const figures: SharedTests = { placeholders: 'and plural forms', ticketFigures: ['shop.avgTicket'] };
     expect(() => checkNamed(RECEIPT, figures)(shop(english, spanish))).not.toThrow();
     expect(() => checkNamed(RECEIPT)(shop(english, spanish))).toThrow('shop.avgTicket: Avg. ticket');
+  });
+
+  it('catch an English that calls a printer’s «función» its function, or does not call it its role', () => {
+    const check = checkNamed(ROLE);
+    const said = (english: string, spanish: string): AppCatalogues =>
+      shop(edited(EN, 'shop.list.title', english), edited(ES, 'shop.list.title', spanish));
+    expect(() => check(said('Printer function', 'Función de impresora'))).toThrow('shop.list.title: Printer function');
+    expect(() => check(said('No printer has the “Label” function.', 'Ninguna impresora tiene la función «Etiqueta».'))).toThrow(
+      'shop.list.title: No printer has the “Label” function.',
+    );
+    expect(() => check(said('Each role and its FUNCTIONS', 'Cada función'))).toThrow('shop.list.title: Each role and its FUNCTIONS');
+    expect(() => check(said('Printer of its kind', 'La impresora de su función'))).toThrow('shop.list.title: Printer of its kind');
+  });
+
+  it('leave a «función» called its role and the verb «funcionar» alone', () => {
+    const roles = (catalogue: Catalogue, messages: Catalogue): Catalogue => ({ shop: { ...(catalogue.shop as Catalogue), ...messages } });
+    const english = roles(EN, { role: 'Printer role', each: 'Printer of each role', roles: 'Roles', works: 'How it works', worked: 'Whether it worked' });
+    const spanish = roles(ES, { role: 'Función de impresora', each: 'Impresora de cada función', roles: 'Funciones', works: 'Cómo funciona', worked: 'Si funcionó' });
+    expect(() => checkNamed(ROLE)(shop(english, spanish))).not.toThrow();
   });
 
   it('catch a Spanish that addresses the person as «usted», in any message', () => {
@@ -337,7 +370,9 @@ describe('itChecksAppCatalogues', () => {
       NOT_EMPTY,
       TIQUE,
       TU,
+      MANAGER,
       RECEIPT,
+      ROLE,
       PLURALS,
       COVERAGE,
       'registers one test per shared test in the describe that calls it',

@@ -62,7 +62,7 @@ describe('MyRecordModal (STAFF-F08)', () => {
       ['Bookable', 'Yes'],
       ['Hire date', '03/04/2025'],
       ['Hourly rate', '€12.50'],
-      ['Commission (%)', '10 %'],
+      ['Commission (%)', '10%'],
     ]);
   });
 
