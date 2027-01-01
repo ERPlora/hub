@@ -55,9 +55,15 @@ class DeviceOut(Schema):
     )
     mode: Literal["shared", "personal"]
     current: bool = Field(description="The one the person who asks is using.")
-    in_use: bool = Field(description="It has a session open now.")
+    in_use: bool = Field(description="Someone used it in the last 5 minutes, on a session still open.")
     session_until: dt.datetime | None = Field(description="When its open session ends, if it has one.")
-    last_entry_at: dt.datetime = Field(title=gettext_noop("Last used"))
+    last_used_at: dt.datetime = Field(
+        title=gettext_noop("Last used"),
+        description="Its last activity or its last entry, whichever came later; also while its session is still open.",
+    )
+    last_entry_at: dt.datetime = Field(
+        title=gettext_noop("Last entry"), description="When someone last entered on it: with their account, a PIN or a badge."
+    )
     last_user: str = Field(description="The name of whoever entered on it last.")
     created_at: dt.datetime
     unused: bool = Field(description="Nobody entered on it in 30 days and it is not the one in hand.")
@@ -78,7 +84,7 @@ class DeviceByIdIn(Schema):
 
 
 class DeviceRemovalOut(Schema):
-    last_entry_at: dt.datetime = Field(title=gettext_noop("Last used"))
+    last_used_at: dt.datetime = Field(title=gettext_noop("Last used"))
     yours: str = Field(
         title=gettext_noop("It is the device you are using"),
         description="What removing it does to the person's session; empty when it is another device.",

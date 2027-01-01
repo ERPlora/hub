@@ -11,12 +11,13 @@ Four figures, each in the UTC day of its moment:
 - :func:`count_busy`: the requests that found no room, when that reached a client (``HubBusy.reached_client``): a 503
   ``base.hub_busy`` or a live stream's last frame, never a try the live executor makes again;
 - :func:`note_seen`: who has activity there (``base.operations.HubContextBuilder``: people, never a visitor of the public
-  web nor an API key).
+  web nor an API key), and on which session: what tells «Devices» a device in use now from one whose session is only
+  still open.
 
 Counting is a lock and a dictionary: nothing here reaches the network, so no request waits for it and a busy or absent
 control database never reaches one. A thread (:func:`start`, once per process) writes the deltas every
-:data:`INTERVAL_SECONDS` and at exit (``services.usage.activity_recorded``, ``services.usage.people_seen``): what could not be written
-stays for the next pass, and a hub that went away meanwhile is forgotten without stopping the others.
+:data:`INTERVAL_SECONDS` and at exit (``services.usage.activity_recorded``, ``services.usage.people_seen``, ``services.usage.sessions_seen``):
+what could not be written stays for the next pass, and a hub that went away meanwhile is forgotten without stopping the others.
 
 Only a process that serves requests counts (``config/asgi.py`` starts it, unless ``METER_ENABLED`` is off, as in the
 tests). The worker never does, on purpose: what it does is nobody's request, nor anybody's activity. Not Valkey: it may
@@ -39,6 +40,9 @@ logger = logging.getLogger(__name__)
 
 #: How often the thread writes what the process counted.
 INTERVAL_SECONDS = 60
+#: Activity this recent counts as now, among all the tasks (a window of activity, not presence): System's «Active now»
+#: and «Devices»' «In use right now».
+ACTIVE_NOW = dt.timedelta(minutes=5)
 
 
 @dataclass
@@ -69,6 +73,8 @@ _started = False
 _activity: dict[tuple[uuid.UUID, dt.date], _Activity] = {}
 #: ``(host, day, person)`` → when they were last seen.
 _seen: dict[tuple[str, dt.date, str], dt.datetime] = {}
+#: A session's key → when it was last seen.
+_sessions: dict[str, dt.datetime] = {}
 
 
 def _utc_now() -> dt.datetime:
@@ -104,13 +110,15 @@ def count_busy(hub_id: uuid.UUID) -> None:
         _today_s(hub_id).busy += 1
 
 
-def note_seen(host: str, saas_user_id: str) -> None:
-    """The person has activity in ``host`` now."""
+def note_seen(host: str, saas_user_id: str, session_key: str | None = None) -> None:
+    """The person has activity in ``host`` now, on the session ``session_key`` when they came with one."""
     if not _recording:
         return
     now = _utc_now()
     with _lock:
         _seen[(host, now.date(), saas_user_id)] = now
+        if session_key:
+            _sessions[session_key] = now
 
 
 def unflushed(hub_id: uuid.UUID, host: str) -> Unflushed:
@@ -137,16 +145,32 @@ def _keep_people(host: str, day: dt.date, failed: dict[str, dt.datetime]) -> Non
             _seen[key] = max(_seen.get(key, moment), moment)
 
 
+def _keep_sessions(failed: dict[str, dt.datetime]) -> None:
+    with _lock:
+        for key, moment in failed.items():
+            _sessions[key] = max(_sessions.get(key, moment), moment)
+
+
+def _flush_sessions(services, sessions: dict[str, dt.datetime]) -> None:
+    if not sessions:
+        return
+    try:
+        services.usage.sessions_seen(sessions)
+    except Exception:
+        logger.exception("base.meter.not_written sessions=%d: kept for the next pass.", len(sessions))
+        _keep_sessions(sessions)
+
+
 def flush() -> None:
     """Write what the process counted; what could not be written stays for the next pass."""
     # Here: this module is imported by the tenancy's limits, before the apps are ready.
     from base import services
 
-    global _activity, _seen
+    global _activity, _seen, _sessions
     with _flushing:
         with _lock:
-            activity, seen = _activity, _seen
-            _activity, _seen = {}, {}
+            activity, seen, sessions = _activity, _seen, _sessions
+            _activity, _seen, _sessions = {}, {}, {}
         for (hub_id, day), delta in activity.items():
             try:
                 if not services.usage.activity_recorded(hub_id, day, requests=delta.requests, peak=delta.peak, busy=delta.busy):
@@ -163,6 +187,7 @@ def flush() -> None:
             except Exception:
                 logger.exception("base.meter.not_written host=%s day=%s: its people kept for the next pass.", host, day)
                 _keep_people(host, day, people)
+        _flush_sessions(services, sessions)
 
 
 def _loop(stop: threading.Event) -> None:
