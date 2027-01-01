@@ -2023,7 +2023,7 @@ declare module '@erplora/ui/sdk' {
     'sale.order.get': { input: OrderRefIn; output: OrderOut };
     /** Lists the open checks (a table's, a tab, a parked ticket: what is still to charge), or those of another status, newest first, with their title and total. */
     'sale.order.list': { input: OrderListIn; output: Page_OrderRow_ };
-    /** Joins two open checks: every unpaid line of the first moves to the second (what was sent to the kitchen keeps its round) and the first ends voided. */
+    /** Joins two open checks: every unpaid line of the first moves to the second (what was sent to the kitchen keeps its round) and the first ends voided. Repeating it changes nothing. */
     'sale.order.merge': { input: OrderMergeIn; output: OrderOut };
     /** Notes that an open check's bill was printed on the device itself, when no receipt printer took it. The check records it as a bill from the printer, and its table shows the bill requested. */
     'sale.order.note_bill': { input: OrderRefIn; output: BillNoteOut };
@@ -2043,7 +2043,7 @@ declare module '@erplora/ui/sdk' {
     'sale.order.set_discount_over_limit': { input: OrderSetDiscountIn; output: OrderOut };
     /** Sets the title of an open check (Table 4, Ana — terrace): how it is recognised among the open checks. */
     'sale.order.set_label': { input: OrderSetLabelIn; output: OrderOut };
-    /** Marks a guest's allergy on their dish: every allergen of the fourteen they must not eat, on a line of an open check not yet sent to the kitchen. An empty list takes it off. The kitchen gets it with the dish, and the check says which of them the dish contains. It is not health data of the customer's card and needs no consent of theirs. */
+    /** Marks a guest's allergy on their dish: every allergen of the fourteen they must not eat (gluten for a celiac). The line is of an open check and not yet sent to the kitchen. An empty list takes it off. The kitchen gets it with the dish, and the check says which of them the dish contains. It is not health data of the customer's card and needs no consent of theirs. */
     'sale.order.set_line_allergy': { input: OrderSetLineAllergyIn; output: OrderOut };
     /** Sets the discount in % of a pending line of an open check (0 removes it). Above the business's cap it is refused; a manager sets a bigger one with sale.order.set_line_discount_over_limit. */
     'sale.order.set_line_discount': { input: OrderSetLineDiscountIn; output: OrderOut };

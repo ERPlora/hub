@@ -530,7 +530,7 @@ declare module '@erplora/ui/sdk' {
   interface Operations {
     /** Reads an Inventory category by its id, or finds it by its name, as the list of what a modifier group applies to names it. */
     'modifier.category.get': { input: CategoryRefIn; output: CategoryRefOut };
-    /** Creates a modifier group (sauces, doneness, extras…) with how many options must be chosen and whether one may repeat. It starts empty: modifier.option.create adds its options and modifier.link.attach applies it. */
+    /** Creates a modifier group (sauces, doneness, extras…) with how many options must be chosen and whether one may repeat. It starts empty: modifier.option.create adds its options and modifier.link.attach applies it. On the screens, the options are added on the group's sheet and where it applies is chosen in the group's form, in Modifiers (/modifier/groups); a product's own form has none. */
     'modifier.group.create': { input: GroupIn; output: GroupOut };
     /** Deletes a modifier group, by its id or its name, with all its options. Its products and categories stay in the catalog, and lines already ordered keep their copy. */
     'modifier.group.delete': { input: GroupRefIn; output: DeletedOut };

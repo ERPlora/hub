@@ -844,7 +844,7 @@ declare module '@erplora/ui/sdk' {
     /** The live WhatsApp conversation of an exact international number (+34600111222), or none. A number not in international format matches nobody. By a name or a number written any way, use whatsapp_inbox.conversation.detail. */
     'whatsapp_inbox.conversation.by_phone': { input: ByPhoneIn; output: ByPhoneOut };
     'whatsapp_inbox.conversation.count_assigned': { input: Record<string, never>; output: AssignedCountOut };
-    /** How many WhatsApp customers wait for an answer from the business: the open conversations that nobody has answered. Those are the ones whose last message is the customer's, or that are marked as needing a person. */
+    /** How many WhatsApp customers are waiting for an answer from the business: the open conversations that nobody has answered. Those are the ones whose last message is the customer's, or that are marked as needing a person. */
     'whatsapp_inbox.conversation.count_awaiting_reply': { input: Record<string, never>; output: AwaitingCountOut };
     /** One WhatsApp conversation, by its id, its number or the customer's name: its customer card, who has it and its status. It also says whether a free text can be sent now (within 24 hours of the customer's last message) or only an approved template, and whether the business's number can send at all. What was written is in whatsapp_inbox.message.list. */
     'whatsapp_inbox.conversation.detail': { input: ConversationRefIn; output: ConversationDetailOut };
@@ -854,17 +854,17 @@ declare module '@erplora/ui/sdk' {
     'whatsapp_inbox.conversation.flag': { input: ConversationRefIn; output: FlaggedOut };
     /** Joins a WhatsApp conversation to a customer card, creates the card from its WhatsApp name and number, or takes the card off. An existing card goes by its id or by its name, phone or email. */
     'whatsapp_inbox.conversation.link_customer': { input: LinkCustomerIn; output: ConversationOut };
-    /** Lists the business's WhatsApp conversations, latest activity first, by the customer's name or the number written any way. It filters by status, by who has it (me, none or a person), by unread and by the customers who wait for an answer. */
+    /** Lists the business's WhatsApp conversations, latest activity first, by the customer's name or the number written any way. It filters by status, by who has it (me, none or a person), by unread and by the customers waiting for an answer. */
     'whatsapp_inbox.conversation.list': { input: ConversationListIn; output: ConversationPage };
     /** Marks a WhatsApp conversation as read: its unread counter goes back to zero. */
     'whatsapp_inbox.conversation.mark_read': { input: ConversationRefIn; output: ConversationOut };
-    /** The WhatsApp customers who wrote since a moment and still wait for an answer, the newest first. Only those of the conversations nobody has and of the caller's own. It is what a device's notices are made of; without since, the last 24 hours. */
+    /** The WhatsApp customers who wrote since a moment and are still waiting for an answer, the newest first. Only those of the conversations nobody has and of the caller's own. It is what a device's notices are made of; without since, the last 24 hours. */
     'whatsapp_inbox.conversation.notices': { input: NoticesIn; output: NoticesOut };
     /** Lets the automatic reply answer again in a WhatsApp conversation where it is paused because a person of the team wrote in it or has it. It answers from the customer's next message on. */
     'whatsapp_inbox.conversation.resume_auto_reply': { input: ConversationRefIn; output: ConversationOut };
     /** Marks a WhatsApp conversation open, pending (waiting for the customer) or closed (done). A new message from the customer opens it again. Any change takes off the mark of needing a person, and closing it ends the pause of the automatic reply. */
     'whatsapp_inbox.conversation.set_status': { input: SetStatusIn; output: ConversationOut };
-    /** How the WhatsApp inbox stands, in figures: the open ones, those with unread messages and those that wait for an answer from the business. */
+    /** How the WhatsApp inbox stands, in figures: the open ones, those with unread messages and those waiting for an answer from the business. */
     'whatsapp_inbox.conversation.summary': { input: Record<string, never>; output: SummaryOut };
     /** One WhatsApp message by its id, with what is needed to answer it: what it says, who said it and when, and whether anything can be sent now. It also gives the conversation's exact number, what to call the customer, the options the business last offered, which this message may be answering, and what both said in the 24 hours before. The times in those texts are the business's wall clock. */
     'whatsapp_inbox.message.get': { input: MessageRefIn; output: MessageGetOut };
@@ -884,7 +884,7 @@ declare module '@erplora/ui/sdk' {
     'whatsapp_inbox.note.list': { input: NoteListIn; output: NotePage };
     /** Says yes or no to a cancellation a customer asked for by WhatsApp that waits for the team. A yes makes it at once, as the agent, and the customer is then told; it takes the right to make that change oneself. A no changes nothing and leaves the conversation to the team. One already answered, or whose time ran out, is refused. */
     'whatsapp_inbox.proposal.answer': { input: ProposalAnswerIn; output: ProposalAnsweredOut };
-    /** Lists the cancellations the customer of a WhatsApp conversation asked for that wait for the team's yes, the oldest first. Each says what it does, whose booking it is and for when, until when it waits and whether the caller may say yes with whatsapp_inbox.proposal.answer. */
+    /** Lists the cancellations the customer of a WhatsApp conversation asked for that are waiting for the team's yes, the oldest first. Each says what it does, whose booking it is and for when, until when it waits and whether the caller may say yes with whatsapp_inbox.proposal.answer. */
     'whatsapp_inbox.proposal.list': { input: ProposalListIn; output: ProposalsOut };
     /** The WhatsApp inbox's settings: whether each message a person writes goes signed with their name, and whether the agent answers the customers by itself. The signature is the first line of the message. */
     'whatsapp_inbox.settings.get': { input: Record<string, never>; output: SettingsOut };

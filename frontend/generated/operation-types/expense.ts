@@ -967,7 +967,7 @@ declare module '@erplora/ui/sdk' {
     'expense.expense.totals': { input: ExpenseFiltersIn; output: ExpenseTotalsOut };
     /** Changes a received invoice or receipt by its id, only in the data sent; a date or a rate sent empty is cleared. With a VAT breakdown (per rate, its base, rate and VAT in cents) the total is worked out from it. One still being read is refused, and a confirmed one keeps its place in the register. */
     'expense.expense.update': { input: ExpensePatchIn; output: ExpenseOut };
-    /** Adds to the expenses an invoice or a receipt the business received, from its PDF or its photo: it is read apart and waits to be reviewed. The same file again gives the expense it already is. */
+    /** Adds to the expenses an invoice or a receipt the business received, from its PDF or its photo: it is read apart and waits to be reviewed. An electricity or phone bill goes in so. The same file again gives the expense it already is. */
     'expense.expense.upload': { input: ExpenseUploadIn; output: ExpenseUploadOut };
     /** The documents of the confirmed expenses as Files keeps them: a folder per year of issue, each with one for invoices and one for receipts. It gives the whole tree and the documents of the invoices or receipts folder asked for («2026/invoices»), by issue date and named by date, supplier and number; a folder that no longer exists is refused. */
     'expense.folder.list': { input: FolderIn; output: FolderOut };

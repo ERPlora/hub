@@ -1184,7 +1184,7 @@ export interface WaitingNoticeGiven {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    /** What an automation can start on and do here: the events of the active apps and the actions and reads it can be granted, with the data each one takes. Narrowed by apps or by names; an event read by its name also brings the data it brought the last time it happened here. */
+    /** What an automation can start on and do here: the events of the active apps and the actions and reads it can be granted, with the data each one takes. Narrowed by apps or by names; an event read by its name also brings the data it brought the last time it happened here, each datum with its path, its name on the screens and its kind (an amount is in cents). With no data, the event has not happened here yet or brought nothing; at times it may bring a datum its last one did not. */
     'flow.catalog.read': { input: CatalogIn; output: CatalogOut };
     /** Discards a draft automation still waiting for review; it is kept as a record. A draft already used or discarded cannot be decided again. */
     'flow.draft.dismiss': { input: DraftRefIn; output: DraftOut };
@@ -1192,11 +1192,11 @@ declare module '@erplora/ui/sdk' {
     'flow.draft.get': { input: DraftRefIn; output: DraftOut };
     /** Lists the draft automations still waiting for review, the newest first. Drafts already used or discarded are left out. */
     'flow.draft.list': { input: DraftListIn; output: Page_DraftOut_ };
-    /** Proposes a draft automation («when X happens, do Y») that waits in Automations for someone to review it: it runs nothing and holds no permissions. It has one to eight steps, each an action, a condition or a wait; flow.flow.create with its draft_id makes it an automation. */
+    /** Proposes a draft automation («when X happens, do Y») that waits in Automations for someone to review it: it runs nothing and holds no permissions. It has one to eight steps, each an action, a condition or a wait; flow.flow.create with its draft_id makes it an automation. When a ready-made automation does it (flow.recipe.list), flow.recipe.enable turns that one on instead. What could not be worked out goes in notes, each datum by its name on the screens and never by its path. */
     'flow.draft.propose': { input: DraftProposeIn; output: DraftOut };
     /** The last time an event really happened in this business, with what it brought, its amounts as they are read and what each datum is. found is false when it has not happened here yet. */
     'flow.event.sample': { input: SampleIn; output: SampleOut };
-    /** Creates an automation from scratch, from a gallery card or from a draft (draft_id, marked as used in the same step). It is born paused and with no permissions: flow.flow.grant allows what it may run and flow.flow.set_enabled turns it on. */
+    /** Creates an automation from scratch, from a gallery card or from a draft (draft_id, marked as used in the same step). It is born paused and with no permissions: flow.flow.grant allows what it may run and flow.flow.set_enabled turns it on. When a ready-made automation does it (flow.recipe.list), flow.recipe.enable turns that one on instead. */
     'flow.flow.create': { input: CreateIn; output: FlowOut };
     /** Deletes an automation by its id or its name: it stops at once, its waiting runs and their questions are cancelled and its history stays. It cannot be undone; flow.flow.set_enabled pauses one for a while instead. */
     'flow.flow.delete': { input: FlowRefIn; output: DeletedOut };
@@ -1216,7 +1216,7 @@ declare module '@erplora/ui/sdk' {
     'flow.flow.status': { input: StatusIn; output: StatusOut };
     /** Tries an automation, saved or not, without effects: walks its steps against the last time its event happened here and reports what each step would do. Nothing runs; it shows what would come out empty, what an action would refuse, where a condition would stop it and what is not allowed yet. */
     'flow.flow.test': { input: TestIn; output: TestOut };
-    /** Changes the name, the trigger or the steps of an automation, by its id or its name; only what is sent changes, and its permissions and its switch stay. Changing the trigger or the steps raises its version, and the runs already under way go on with the version they started with. */
+    /** Changes the name, the trigger or the steps of an automation, by its id or its name; only what is sent changes, and its permissions and its switch stay. Changing the trigger or the steps raises its version, and the runs already under way go on with the version they started with. What its app fixes on one built from a recipe (fixed_by_app of flow.flow.detail) cannot be left out, only given another value. What one built from a recipe lacks of what its app brings today is in flow.recipe.list, and flow.recipe.repair adds it. */
     'flow.flow.update': { input: UpdateIn; output: FlowOut };
     /** Answers yes or no, with an optional note, to a question an automation is waiting on: a yes carries its run on, a no does what its step says. Only the role it was asked of or whoever runs the business; an expired or already decided one is refused. */
     'flow.question.answer': { input: AnswerIn; output: AnsweredOut };
@@ -1230,7 +1230,7 @@ declare module '@erplora/ui/sdk' {
     'flow.recipe.disable': { input: BuiltRecipeIn; output: FlowOut };
     /** Turns on a ready-made automation an app brings. The first time it is built and left on with exactly the permissions the recipe asks for; afterwards the one already built is switched on as the owner left it. */
     'flow.recipe.enable': { input: RecipeRefIn; output: RecipeEnabledOut };
-    /** Lists the ready-made automations the active apps bring, with what each does, the permissions it asks for and why, and the automation built here from it, if any. Also the ones this business cannot use and why; offset reads on where a cut list stopped. */
+    /** Lists the ready-made automations the active apps bring, with what each does, the permissions it asks for and why, and the automation built here from it, if any. Also the ones this business cannot use and why; offset reads on where a cut list stopped. One that does what is wanted is turned on with flow.recipe.enable, not copied with flow.flow.create or flow.draft.propose; flow.recipe.repair adds what its app brought since it was built. */
     'flow.recipe.list': { input: RecipeListIn; output: RecipeListOut };
     /** Repairs a ready-made automation built from an older version of its recipe with what its app added since. Only the conditions on when it starts and the data its app fixes in its AI steps are added; its name, permissions and switch stay, and with nothing to repair nothing changes. */
     'flow.recipe.repair': { input: BuiltRecipeIn; output: FlowOut };

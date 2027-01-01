@@ -848,7 +848,7 @@ declare module '@erplora/ui/sdk' {
     'verifactu.certificate.upload': { input: CertificateUploadIn; output: ConfigOut };
     /** After restoring a backup, anchors the VeriFactu chain of an issuer on the last record the AEAT holds this month, asked through ERPlora's gateway. Invoicing's issuer by default; only with no records pending. */
     'verifactu.chain.recover_from_aeat': { input: RecoverFromAeatIn; output: RecoveryOut };
-    /** Continues the VeriFactu chain of another application after a migration: the next record chains to that application's last invoice. That invoice is given by its fingerprint, number and issue date. It works on the chain of the current environment, testing or production, and leaves the other alone; the records already sealed here stay as they are. It is refused while records of the chain wait to go out. */
+    /** Continues the VeriFactu chain of another application after a migration: the next record chains to that application's last invoice. That invoice is given by its fingerprint, number and issue date; it is not in Invoicing. It works on the chain of the current environment, testing or production, and leaves the other alone; the records already sealed here stay as they are. It is refused while records of the chain wait to go out. */
     'verifactu.chain.recover_manual': { input: RecoverManualIn; output: RecoveryOut };
     /** Reads the VeriFactu chains of an issuer, one per environment: last sequence, last fingerprint, anchors and the last validation's verdict. Invoicing's issuer by default. It validates nothing: verifactu.chain.validate does. */
     'verifactu.chain.status': { input: IssuerIn; output: ChainStatusOut };
@@ -856,7 +856,7 @@ declare module '@erplora/ui/sdk' {
     'verifactu.chain.validate': { input: ChainValidateIn; output: ChainValidationOut };
     /** Goes back to the AEAT's test environment, only while no VeriFactu record was sealed in production; already in testing, it changes nothing. It answers with the configuration, as verifactu.config.get does. ERPlora's own business is refused: it follows its server's environment. */
     'verifactu.config.back_to_testing': { input: Record<string, never>; output: ConfigOut };
-    /** Reads VeriFactu's configuration: the environment (testing or production), the route the records go by, the own certificate and the signed authorisation's state. Also the software producer's details and the responsible declaration, what keeps records from leaving now, why new sales and invoices would be refused, and what keeps the business from going live. The certificate's material is never given. */
+    /** Reads VeriFactu's configuration: the environment (testing or production), the route the records go by, the own certificate and the signed authorisation's state. Also the software producer's details and the responsible declaration, which ERPlora signs as the producer, what keeps records from leaving now, why new sales and invoices would be refused, and what keeps the business from going live. The certificate's material is never given. */
     'verifactu.config.get': { input: Record<string, never>; output: ConfigOut };
     /** Goes live: from then on every VeriFactu record goes to the real AEAT, and once a production record is sealed there is no going back to testing. It needs the server opened for it by ERPlora, a business that is not a demo, Invoicing's issuer, a route ready for production (the own valid certificate, or ERPlora's approved signed authorisation) and an active ERPlora account. verifactu.config.back_to_testing goes back while nothing is sealed in production. */
     'verifactu.config.go_live': { input: Record<string, never>; output: ConfigOut };
@@ -894,7 +894,7 @@ declare module '@erplora/ui/sdk' {
     'verifactu.representation.submit': { input: RepresentationSubmitIn; output: ConfigOut };
     /** Counts the VeriFactu records of invoices not in the AEAT yet, the Home panel's figure, with its two parts: those in the queue and those the AEAT rejected. Also how many are in the AEAT and in total, to tell whether every invoice reached the AEAT. A record that a newer one corrects counts as its correction. */
     'verifactu.stats.compliance_summary': { input: Record<string, never>; output: ComplianceSummaryOut };
-    /** Sums up the VeriFactu queue: how many records wait, how many are due now, and whether it is failing (ok, warning or danger). The rejected are never in it: how many invoices are not in the AEAT yet is verifactu.stats.compliance_summary. */
+    /** Sums up the VeriFactu queue: how many records are waiting, how many are due now, and whether it is failing (ok, warning or danger). The rejected are never in it: how many invoices are not in the AEAT yet is verifactu.stats.compliance_summary. */
     'verifactu.stats.contingency_summary': { input: Record<string, never>; output: ContingencySummaryOut };
     /** Gives the latest VeriFactu audit events, newest first, up to 20 (10 by default), each message in the reader's language. To search and filter them a page at a time there is verifactu.event.list. */
     'verifactu.stats.events_recent': { input: EventsRecentIn; output: EventsOut };

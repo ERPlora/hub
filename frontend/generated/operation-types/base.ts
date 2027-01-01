@@ -2658,11 +2658,11 @@ declare module '@erplora/ui/sdk' {
     'base.api_key.revoke': { input: ApiKeyIdIn; output: ApiKeyRevokeOut };
     /** Gives an API key a new token, shown once in the answer; the old token stops working at once. A revoked key cannot be rotated. To stop a key for good, base.api_key.revoke. */
     'base.api_key.rotate': { input: ApiKeyIdIn; output: ApiKeyTokenOut };
-    /** Turns off one of the business's apps, by its name or its id, with the apps that came along only with it. It leaves everyone's menu and its screens stop opening, and nothing is deleted. An app the business's country requires stays on. Refused with 409 while an app on needs it, naming the ones to turn off first («base.app_required»), and when the app, one that would go off with it or one that needs it says why not («base.app_vetoed»). already is true when it was off already. */
+    /** Turns off one of the business's apps, by its name or its id, with the apps that came along only with it. It leaves everyone's menu and its screens stop opening, and nothing is deleted. An app the business's country requires (mandatory in base.app.get) stays on. Refused with 409 while an app on needs it, naming the ones to turn off first («base.app_required»), and when the app, one that would go off with it or one that needs it says why not («base.app_vetoed»), and with the ones it fits when a name fits several. already is true when it was off already. */
     'base.app.disable': { input: AppChangeIn; output: AppChangeOut };
-    /** Turns on one of the business's apps, by its name or its id, with the apps it needs, which come along: it shows in the menu with the data it had. Only the app named counts against the plan's limit of apps, never what comes along. Refused with 402 when a paid app has no right to it («app_entitlement_blocked») or the plan's limit is reached («base.app_limit_reached»; never for one the country requires), and with 409 when the app or one that comes along says why not («base.app_vetoed»). While its tables are being made it answers creating with 202 and is on in a moment; already is true when nothing changed. */
+    /** Turns on one of the business's apps, by its name or its id, with the apps it needs, which come along: it shows in the menu with the data it had. Only the app named counts against the plan's limit of apps, never what comes along. Refused with 402 when a paid app has no right to it («app_entitlement_blocked») or the plan's limit is reached («base.app_limit_reached»; never for one the country requires), and with 409 when the app or one that comes along says why not («base.app_vetoed»). A name that fits several apps is refused naming them. While its tables are being made it answers creating with 202 and is on in a moment; already is true when nothing changed. One base.app.get says is mandatory cannot be turned off once on. */
     'base.app.enable': { input: AppChangeIn; output: AppChangeOut };
-    /** Which of the business's apps a name names, as a person says it, or an id. Its id, its name, what it is for, its state and whether the business's country requires it. A name that fits several apps is refused naming them. */
+    /** Which of the business's apps a name names, as a person says it, or an id. Its id, its name, what it is for, its state and whether the business's country requires it (mandatory: once on, it cannot be turned off). A name that fits several apps is refused naming them. */
     'base.app.get': { input: AppRefIn; output: AppRefOut };
     /** Every app of the business, on or not, as the apps page shows it. Each with its state, where its right comes from, what it needs and what needs it, and why flipping its switch would be refused. Also the plan's limit of chosen apps against the chosen ones on, and the addresses of erplora.com's store and plans for this business. For one app by the name a person says, base.app.get. */
     'base.app.list': { input: Record<string, never>; output: AppListOut };
@@ -2686,15 +2686,15 @@ declare module '@erplora/ui/sdk' {
     'base.assistant.usage': { input: Record<string, never>; output: AssistantUsageOut };
     /** The Home's bell: the counters above zero this person may see, gravest first, each with what it means and the screen that deals with it. The apps' own counters, support's answers to the person, for who manages roles those to review, and for who runs the business the events that could not be delivered, the reasons to upgrade its plan and an unpaid invoice of the plan. */
     'base.bell.counters': { input: Record<string, never>; output: BellCountersOut };
-    /** Makes a file of the business's data, to keep as a backup or share as a template, in base64 to save as a .blueprint.zip. It holds the apps chosen, the ones whose data travels and which datasets. A template never carries personal data. What can travel, app by app, comes from base.dataset.list. */
+    /** Makes a file of the business's data, to keep as a backup or share as a template, in base64 to save as a .blueprint.zip. It holds the apps chosen, the ones whose data travels and which datasets. A backup takes the customers too; a template never carries personal data. Products and services go with their own photos. The business's history, people, PINs and fiscal data travel in neither. What can travel, app by app, comes from base.dataset.list. Another business loads the file with base.blueprint.import. */
     'base.blueprint.export': { input: BlueprintExportIn; output: BlueprintFileOut };
-    /** Loads a template of the catalogue, an uploaded .blueprint.zip, or what an earlier load left out. It keeps its report and the rows it created, so it can be undone. It first turns on the apps the blueprint lists that are off; one refused (the plan's limit, no right to it) stays off, loads nothing and its report says why. An app still being set up is waited for: a template's part of it loads once the app is on, while a file is not kept, so its report says to upload it again. */
+    /** Loads a template of the catalogue, an uploaded .blueprint.zip, or what an earlier load left out. It keeps its report and the rows it created, so it can be undone. It first turns on the apps the blueprint lists that are off; one refused (the plan's limit, no right to it) stays off, loads nothing and its report says why. An app still being set up is waited for: a template's part of it loads once the app is on, while a file is not kept, so its report says to upload it again. What the business already has stays as it was. The file of a business is made in it, on Settings › Data and backups › Export: as a template, never the customers, or as a backup, the customers too. It takes the data of the apps chosen, the products and services with their own photos, and never the business's history, people, PINs or fiscal data. */
     'base.blueprint.import': { input: BlueprintImportIn; output: ImportOut };
     /** What a template of the catalogue or an uploaded file brings and what of it would load in this business, app by app; it writes nothing. A command only because a file does not fit in a query string. Load it with base.blueprint.import. */
     'base.blueprint.inspect': { input: BlueprintSourceIn; output: BlueprintSummaryOut };
     /** The catalogue of templates to start a business with example data, one per kind of business, in its language. Each with the apps it turns on and what it brings. The business's country first, then its language, then its kind of business. Also whether the business has nothing a template brings yet. */
     'base.blueprint.list': { input: Record<string, never>; output: BlueprintListOut };
-    /** The business as erplora.com registered it: its name, country, time zone, language and currency. Each is named in the person's language, with its logo and where its settings are changed. Its name, time zone and language are changed on erplora.com, never here. A demo has no business there, so it has no name and takes the deployment's zone and language. */
+    /** The business as erplora.com registered it: its name, country, time zone, language and currency. Each is named in the person's language, with its logo and where its settings are changed. Its name, time zone and language are changed on erplora.com, never here. Its country no longer changes once the business is ready, and its currency is always the country's. A demo has no business there, so it has no name and takes the deployment's zone and language. Without settings_url and not a demo, it is ERPlora's own business, which only ERPlora sets. */
     'base.business.get': { input: Record<string, never>; output: BusinessOut };
     /** Removes the business's logo; nothing changes when it had none. */
     'base.business.logo_remove': { input: Record<string, never>; output: BusinessLogoOut };
@@ -2702,7 +2702,7 @@ declare module '@erplora/ui/sdk' {
     'base.business.logo_set': { input: ImageUploadIn; output: BusinessLogoOut };
     /** Which image of the shared library a reference (catalog:<folder>/<name>) names: its title in the person's language and where it is served. */
     'base.catalog_image.get': { input: CatalogImageRefIn; output: CatalogImageOut };
-    /** Finds images in ERPlora's shared library for a product, a service or a set menu by what it is called, in Spanish or English. The best match first, a page at a time. Each image comes with its title in the person's language (English when it is not Spanish) and the reference that sets it as the image of a product, a service or a set menu. Anyone who may see the Home may search; setting an image needs the app's own permission. */
+    /** Finds images in ERPlora's shared library for a product, a service or a set menu by what it is called, in Spanish or English. The best match first, a page at a time. Each image goes by its title, in the person's language (English when it is not Spanish); its reference only serves to set it as the image of a product, a service or a set menu. Anyone who may see the Home may search; setting an image needs the app's own permission. */
     'base.catalog_image.search': { input: CatalogImageSearchIn; output: CatalogImagePage };
     /** Every app on in the business, with its datasets and how many rows each has: what an export can take, and whether the app keeps data that never travels. */
     'base.dataset.list': { input: Record<string, never>; output: DatasetListOut };
@@ -2712,11 +2712,11 @@ declare module '@erplora/ui/sdk' {
     'base.device.detail': { input: DeviceByIdIn; output: DeviceOut };
     /** The business's devices, the last used first. Each with its name, browser, mode, whether it has a session open, who entered last and whether nobody used it in 30 days. Never a device's token, which is its proof. Also how many unused ones base.device.prune would remove. */
     'base.device.list': { input: Record<string, never>; output: DeviceListOut };
-    /** Sets the mode of the browser that asks, shared or personal, never another device's. The sessions opened from now on follow it; the open one keeps the end it had. */
+    /** Sets the mode of the browser that asks, shared or personal, never another device's. The sessions opened from now on follow it; the open one keeps the end it had. Only for the device in use: when the PIN pad asks across the business is base.access.settings_update's. */
     'base.device.mode_set': { input: DeviceModeIn; output: DeviceCurrentOut };
     /** Removes every device nobody entered on in 30 days, never the one in hand, as base.device.remove removes one. */
     'base.device.prune': { input: Record<string, never>; output: DevicePruneOut };
-    /** Removes one of the business's devices: its session ends, not its people's access; whoever has an account can enter on it again, and then it is a new device. */
+    /** Removes one of the business's devices: its session ends, not its people's access; whoever has an account can enter on it again, and then it is a new device. Until then no PIN opens it. Signing out is done from the user card at the top of the side menu, and removes nothing. */
     'base.device.remove': { input: DeviceByIdIn; output: DeviceRemoveOut };
     /** Names one of the business's devices, the one thing of a device the business decides; 60 characters at most. */
     'base.device.rename': { input: DeviceRenameIn; output: DeviceByIdIn };
@@ -2724,7 +2724,7 @@ declare module '@erplora/ui/sdk' {
     'base.event.list': { input: EventListIn; output: EventListOut };
     /** One delivery of an event between apps that was given up on, by its id, as the list of failed events shows it. */
     'base.failed_event.detail': { input: FailedEventIn; output: FailedEventOut };
-    /** Discards one failed delivery of an event between apps, with who, when and why; it stays, with its last error, for the record. */
+    /** Discards one failed delivery of an event between apps, with who, when and why; it stays, with its last error, for the record. What it carried never arrives: a sale's event discarded for Invoicing leaves that sale without its invoice. */
     'base.failed_event.discard': { input: FailedEventDiscardIn; output: FailedEventOutId };
     /** A page of the deliveries of events between apps that were given up on after every attempt, newest first, with the last error and whether they can be resent. A resent one is pending again and a discarded one is closed: neither is listed. */
     'base.failed_event.list': { input: FailedEventListIn; output: FailedEventListOut };
@@ -2738,15 +2738,15 @@ declare module '@erplora/ui/sdk' {
     'base.file.delete': { input: FileDeleteIn; output: FileDeletedOut };
     /** The business's files: every folder as a tree, the files of the folder asked for, the space used against the plan's limit and what the person may do with them. With shown_by, an app's folder instead (the receipts of Expenses, say), read only. To find a file by its name in any folder, base.file.recent. */
     'base.file.list': { input: FileListIn; output: FileListOut };
-    /** Moves a file or a folder to another folder of the business's files; it takes the permissions to upload and to delete. */
+    /** Moves a file or a folder to another folder of the business's files; it takes the permissions to upload and to delete. Nothing there is overwritten, and a folder never goes inside itself. */
     'base.file.move': { input: FileMoveIn; output: FilePathOut };
     /** One file of the business by its path: its name, size, type and how it is shown. Its route streams the file's bytes, inline when asked and its type is safe to show. */
     'base.file.read': { input: FileReadIn; output: FileOut };
     /** The newest files of every folder of the business, or the ones whose name holds the search, without minding capitals or accents; 50 at most. */
     'base.file.recent': { input: FileRecentIn; output: FileRecentOut };
-    /** Renames a file or a folder within its folder; a folder takes everything in it along. */
+    /** Renames a file or a folder within its folder; a folder takes everything in it along. Refused when the new name is taken there. */
     'base.file.rename': { input: FileRenameIn; output: FilePathOut };
-    /** Uploads a file in base64 into a folder of the business's files, within the plan's space. A name already taken gets a number in brackets, and programs are refused. */
+    /** Uploads a file in base64 into a folder of the business's files, within the plan's space. A name already taken gets a number in brackets, and programs and files over 25 MB are refused. */
     'base.file.upload': { input: FileUploadIn; output: FileSavedOut };
     /** How the apps on in the business are working, for who runs it: each app's state (working, no signal, not set up or unknown) and what fixes it. Empty for anybody else. */
     'base.health.list': { input: Record<string, never>; output: HealthListOut };
@@ -2754,7 +2754,7 @@ declare module '@erplora/ui/sdk' {
     'base.help.get': { input: AppHelpIn; output: AppHelpOut };
     /** A download link for one copy of the business's database, signed for 15 minutes from when it is asked; a copy of another business is not found. */
     'base.hub.dump_link': { input: HubDumpLinkIn; output: HubDumpLinkOut };
-    /** The copies of the business's database, newest first, and how its last reset went; without their links, which base.hub.dump_link gives one at a time. */
+    /** The copies of the business's database, newest first, and how its last reset went; without their links, which base.hub.dump_link gives one at a time. One is made before each reset and when the business is deleted, and each is kept for 90 days. */
     'base.hub.dumps': { input: Record<string, never>; output: HubDumpsOut };
     /** Empties the data of the apps chosen, with the business's name typed to confirm: the business's database is copied first, and only then the sections are emptied. With dry_run, only the plan of what each app would lose. Unavailable (503) when there is nowhere to keep the copy; refused (409) while another reset runs, and always for ERPlora's own business. How it went is read with base.hub.dumps. */
     'base.hub.reset': { input: HubResetIn; output: HubResetOut };
@@ -2794,13 +2794,13 @@ declare module '@erplora/ui/sdk' {
     'base.person.badge_set': { input: BadgeSetIn; output: PersonDetailOut };
     /** One person of the business, as their page shows it: their role and how they get in, and since when. Also what the person who asks may change of their way in and of their role. */
     'base.person.detail': { input: PersonIn; output: PersonDetailOut };
-    /** The business's people, each once and the owner first, with the plan's places used. Each with their role, how they get in (account, PIN, badge) and whether they have entered yet. Filtered by a text. Their email only for who may see the team's contact details. For one person, base.person.detail. */
+    /** The business's people, each once and the owner first, with the plan's places used. Each with their role, how they get in (account, PIN, badge) and whether they have entered yet. Filtered by a text. Their email only for who may see the team's contact details. For one person, base.person.detail. Inviting someone, changing the role of their invitation or removing them is done on erplora.com. */
     'base.person.list': { input: PersonListIn; output: PersonListOut };
     /** Removes a person's PIN at once: they can no longer enter at the shared tills with it; their account and badge stay. */
     'base.person.pin_remove': { input: PersonIn; output: PersonDetailOut };
     /** Chooses or changes the PIN of the person who asks: the business's length, digits only and not easy to guess. Never the PIN of another active person of the business. The current PIN is needed when the person has one. Every try counts against a limit of changes, the accepted ones too. */
     'base.pin.set': { input: PinSetIn; output: PinSetOut };
-    /** The business's plan against what it uses: places taken by its people, devices in use and apps chosen. Also the size of its database and files, its connections at once, this month's requests and its active people. For who runs the business. What the last night measures and what is counted during the day come as null until measured, never as a zero. The assistant's messages are read apart, with base.assistant.usage. */
+    /** The business's plan against what it uses: places taken by its people, devices in use and apps chosen. Also the size of its database and files, its connections at once, this month's requests and its active people. For who runs the business. What the last night measures and what is counted during the day come as null until measured, never as a zero. The assistant's messages are read apart, with base.assistant.usage. ERPlora's own business (platform) has no plan. */
     'base.plan.usage': { input: Record<string, never>; output: PlanUsageOut };
     /** Removes the photo of the person who asks from their profile. */
     'base.profile.avatar_remove': { input: Record<string, never>; output: AvatarOut };
@@ -2824,7 +2824,7 @@ declare module '@erplora/ui/sdk' {
     'base.record_field.delete': { input: CustomFieldRefIn; output: CustomFieldDeletedOut };
     /** One field of the business's own, by its id or name: the records it is on, its type, its options, its place and whether it is required or active. */
     'base.record_field.detail': { input: CustomFieldRefIn; output: CustomFieldRow };
-    /** The records of the apps that are on. */
+    /** Lists the records that take fields of the business's own, by the name base.record_field.create takes, of the apps that are on. */
     'base.record_field.entities': { input: Record<string, never>; output: CustomFieldEntitiesOut };
     /** Lists the fields the business added to its records, with their type, options and whether they are required. Filtered by record, name, type, required or active, in pages of up to 100. */
     'base.record_field.list': { input: CustomFieldListIn; output: CustomFieldPage };
@@ -2832,9 +2832,9 @@ declare module '@erplora/ui/sdk' {
     'base.record_field.update': { input: CustomFieldPatchIn; output: CustomFieldRow };
     /** A page of what is new in ERPlora, newest first: each change the businesses notice, as something new, an improvement or a fix, in the person's language. The same for every business: they say nothing of it. */
     'base.release_note.list': { input: ReleaseNoteListIn; output: ReleaseNoteListOut };
-    /** Gives a person a role of the business's own, or returns them to the role of their invitation. Their open devices follow what they may do now, without signing in again. Other basic roles are given on erplora.com. Refused for the owner, the accountancy firm, oneself and anyone who is not below the person who asks. */
+    /** Gives a person a role of the business's own, or returns them to the role of their invitation. Their open devices follow what they may do now, without signing in again. Other basic roles are given on erplora.com. Refused for the owner, the accountancy firm, oneself and anyone who is not below the person who asks, or for a role that allows more than they may do. */
     'base.role.assign': { input: RoleAssignIn; output: RoleAssignOut };
-    /** Makes a role of the business's own as a copy of another, basic or own, with a new name and description; it starts with what the other allows. Change what it allows with base.role.update and give it to a person with base.role.assign. */
+    /** Makes a role of the business's own as a copy of another, basic or own, with a new name and description; it starts with what the other allows. It never allows more than the person who makes it may do. Change what it allows with base.role.update and give it to a person with base.role.assign. */
     'base.role.create': { input: RoleCreateIn; output: RoleRowOut };
     /** Deletes a role of the business's own, only while nobody of the business holds it. */
     'base.role.delete': { input: RoleIn; output: RoleDeleteOut };
@@ -2842,7 +2842,7 @@ declare module '@erplora/ui/sdk' {
     'base.role.detail': { input: RoleDetailIn; output: RoleDetailOut };
     /** The business's roles: erplora.com's basic ones from the top, then the business's own by name. Each with how many people hold it and how many permissions it gives. Filtered by a text. What each role allows, permission by permission, comes from base.role.detail. */
     'base.role.list': { input: RoleListIn; output: RoleListOut };
-    /** Changes a role of the business's own: its name, its description or what it allows, permission by permission; only what is sent changes. Every open device of the business reads the change at once. */
+    /** Changes a role of the business's own: its name, its description or what it allows, permission by permission; only what is sent changes. Every open device of the business reads the change at once. A basic role is never changed, nor the role the person who asks holds, and none is given more than they may do. */
     'base.role.update': { input: RoleUpdateIn; output: RoleRowOut };
     /** An address of erplora.com with a one-use pass of the person, valid for a minute, to this business's plan or its panel. erplora.com checks again that the account is a member. There is no plan on ERPlora's own business. */
     'base.saas_pass.create': { input: SaasPassIn; output: SaasPassOut };
@@ -2850,7 +2850,7 @@ declare module '@erplora/ui/sdk' {
     'base.session.access': { input: Record<string, never>; output: SessionAccessOut };
     /** ``shell_access``'s ``switch_user`` and ``idle_minutes`` for the device that asks, followed live: when somebody of the business chooses a PIN or loses theirs, people come or go, the business changes its PIN pad, or this device stops being a shared one, a till already open offers «Switch user» and counts with the new minutes without reloading. The Home's permission, which every role of the business holds: a live query needs one. */
     'base.session.idle': { input: Record<string, never>; output: SessionIdleOut };
-    /** The Home's checklist for setting up the business: each step of the platform and of the apps on, and whether it is done. Also how many are still pending or block invoicing. Each step names the screen that completes it. A step that is not the person's task comes as unavailable. */
+    /** The Home's checklist for setting up the business: each step of the platform and of the apps on, and whether it is done. Also how many are still pending or block invoicing. Each step names the screen that completes it. A step that is not the person's task comes as unavailable. The list goes by its title. A step's title and description say what it asks for, never what the business has now: done only says it is met, also when there are several, and how many there are comes from the step's app. */
     'base.setup.status': { input: Record<string, never>; output: SetupStatusOut };
     /** One file of the person's conversation with support, in base64 to download; erplora.com checks it belongs to their account. */
     'base.support.attachment': { input: SupportAttachmentIn; output: SupportAttachmentFileOut };
@@ -2858,9 +2858,9 @@ declare module '@erplora/ui/sdk' {
     'base.support.messages': { input: SupportMessagesIn; output: SupportMessagesOut };
     /** Marks the person's conversation with support as read, on erplora.com first; when it cannot be reached, it stays unread on both sides. */
     'base.support.read': { input: Record<string, never>; output: SupportUnreadOut };
-    /** Reports a problem to ERPlora's support with a subject, what happened and the screen the person was on, and says where support will answer. The text is never logged. */
+    /** Reports a problem to ERPlora's support with a subject, what happened and the screen the person was on, and says where support will answer. The text is never logged. Only for a person who entered with their erplora.com account, never with a PIN. */
     'base.support.report': { input: SupportReportIn; output: SupportReportOut };
-    /** Sends ERPlora's support a message of the person, with words, files or both; the account, the business and the screen go with it. Kept by erplora.com, which limits how many an hour and mails it to the support team. */
+    /** Sends ERPlora's support a message of the person, with words, files or both; the account, the business and the screen go with it. Kept by erplora.com, which limits how many an hour and mails it to the support team. Support answers in the same conversation and by email. Only for a person who entered with their erplora.com account, never with a PIN. */
     'base.support.send': { input: SupportSendIn; output: SupportMessageOut };
     /** How many answers of support the person has not read and which was the last; live, so an open conversation reads itself again when support answers. */
     'base.support.unread': { input: Record<string, never>; output: SupportUnreadOut };
@@ -2870,7 +2870,7 @@ declare module '@erplora/ui/sdk' {
     'base.support_access.update': { input: SupportAccessUpdateIn; output: SupportAccessOut };
     /** The cards the apps on add to the usage and plan page of System that this person may see, each with the component that paints it. */
     'base.system.cards': { input: Record<string, never>; output: SystemCardsOut };
-    /** The release the business's Hub runs (its commit, short) and when it was published; never made up when not known. */
+    /** The release the business's Hub runs (its commit, short) and when it was published; never made up when not known. The Hub updates itself: nobody installs anything. */
     'base.system.status': { input: Record<string, never>; output: SystemStatusOut };
     /** The panels this person may put on the Home's board, of the apps on and the business's kind of shop, with the query that feeds each one. */
     'base.widget.list': { input: Record<string, never>; output: WidgetListOut };

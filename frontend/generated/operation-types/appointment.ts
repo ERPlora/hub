@@ -1063,7 +1063,7 @@ declare module '@erplora/ui/sdk' {
     'appointment.appointment.bulk_delete': { input: BulkDeleteIn; output: BulkDeletedOut };
     /** Cancels an appointment and frees its time; the record stays, with an optional reason in its history. A pending, confirmed or no-show one can be cancelled, never a charged one. When the customer herself cancels, on_behalf_of_customer goes true with the customer: it must be hers and the business's cancellation policy applies. */
     'appointment.appointment.cancel': { input: CancelIn; output: AppointmentOut };
-    /** Opens a check in Sales to charge an appointment at the till, in the customer's name, with a line per service at the price booked. It takes no payment: the check is charged in Sales, which marks the appointment charged and completed. While that check is open, charging again goes back to it; if one part of it is voided, charging again opens a check with that part only. */
+    /** Opens a check in Sales to charge an appointment at the till, in the customer's name, with a line per service at the price booked. It takes no payment: the check is charged in Sales, which marks the appointment charged and completed. While that check is open, charging again goes back to it; if one part of it is voided, charging again opens a check with that part only. Each line names the professional who did it, so a voucher of the customer can pay one. */
     'appointment.appointment.charge': { input: AppointmentRefIn; output: ChargeOut };
     /** Marks an appointment in progress (or confirmed) as completed: the service is done. It charges nothing; charging an appointment also completes it. */
     'appointment.appointment.complete': { input: AppointmentRefIn; output: AppointmentOut };
@@ -1071,7 +1071,7 @@ declare module '@erplora/ui/sdk' {
     'appointment.appointment.confirm': { input: AppointmentRefIn; output: AppointmentOut };
     /** How many upcoming appointments (pending or confirmed) carry a service, and when the first one is. It is what to warn about before archiving the service. */
     'appointment.appointment.count_active_for_service': { input: CountForServiceIn; output: CountOut };
-    /** How many upcoming appointments are still pending, waiting for the business to confirm them. */
+    /** How many upcoming appointments are still pending: the business has not confirmed them yet. */
     'appointment.appointment.count_to_confirm': { input: Record<string, never>; output: CountOut };
     /** Books an appointment for a customer, one or more services and a professional, each by name or id, at a time of the business's clock. Names, prices and lengths are frozen from the catalog. It is refused with its reason when the business is shut, the professional does not work then or is off, the time is blocked or too far ahead; and when it overlaps another appointment of the professional, unless confirm_overlap is true. source is online or whatsapp when the customer books herself. The free times are in appointment.availability.slots. */
     'appointment.appointment.create': { input: AppointmentCreateIn; output: AppointmentOut };

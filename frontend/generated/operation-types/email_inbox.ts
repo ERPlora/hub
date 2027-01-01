@@ -927,7 +927,7 @@ declare module '@erplora/ui/sdk' {
   interface Operations {
     /** Connects a mailbox to the inbox with its password, once its servers take it: its last 30 days are read first. Servers left out are found as email_inbox.account.discover finds them, and whoever connects it sees it. An address already connected is refused, and so is a Microsoft mailbox, which is connected by signing in with Microsoft. */
     'email_inbox.account.connect': { input: EmailAccountConnectIn; output: EmailAccountConnectOut };
-    /** No input: the accounts whose server no longer takes their password. */
+    /** Counts the email accounts whose mail server refused the password: the number on the bell, which leads to Settings. */
     'email_inbox.account.count_rejected': { input: Record<string, never>; output: EmailAccountCountOut };
     /** The Microsoft accounts whose permission stopped working: they wait to be signed in with Microsoft again. */
     'email_inbox.account.count_signed_out': { input: Record<string, never>; output: EmailAccountCountOut };

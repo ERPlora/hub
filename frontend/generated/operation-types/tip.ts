@@ -587,27 +587,27 @@ export interface TipVoidIn {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    /** Declares, in cents, the cash tips the caller received in hand during today's working day, outside the POS. One per working day: declaring again replaces it; it never enters the drawer and counts in the day's split. */
+    /** Declares, in cents, the cash tips the caller received in hand during today's working day, outside the POS. One per working day: declaring again replaces it; it never enters the drawer and counts in the day's split. Refused without a working day today, with Time clock off or when the caller has no record of the team. */
     'tip.declaration.add': { input: DeclarationIn; output: DeclarationOut };
     /** Pays a team member their pending tips, in cents: everything pending unless an amount is given, never more. In cash it leaves the open drawer; another way (a transfer, the payroll) leaves the drawer alone. */
     'tip.payout.add': { input: PayoutIn; output: PayoutOut };
-    /** What the business still owes each team member in tips, or one member, in cents: what is owed from approved days, what was paid and what is left. Read it before tip.payout.add. */
+    /** What the business still owes each team member in tips, or one member, in cents: what is owed from approved days, what was paid and what is left. Read it before tip.payout.add. Owed are the approved days' shares less the cash declared, plus the tips recorded once their day was approved and, while there are no split rules, the person's own tips. */
     'tip.payout.due': { input: PendingIn; output: PendingOut };
     /** Lists the tip split rules, each with its pool of Staff roles and points and its tip-outs between roles. With no rule, each tip belongs to whoever served it. */
     'tip.policy.get': { input: Record<string, never>; output: PolicyOut };
-    /** Previews the tip split of a business day (today by default) under the current rules, without saving anything. Per person: tips, declared cash, what they give, receive and keep; read it before tip.pool.settle. */
+    /** Previews the tip split of a business day (today by default) under the current rules, without saving anything. Per person: tips, declared cash, what they give, receive and keep; read it before tip.pool.settle. The pool's tips no rule takes come apart. With rules it needs Time clock on: who clocked in that day, and their hours. */
     'tip.policy.preview': { input: PreviewIn; output: PreviewOut };
     /** Reads one business day of the tip split: whether it is approved and, if so, each person's fixed share in cents and who approved it. An unapproved day's split is read with tip.policy.preview. */
     'tip.pool.get': { input: PoolDayIn; output: PoolOut };
     /** Reopens an approved business day of the tip split: the fixed shares are dropped, so its tips and declarations can change and it can be approved again. Refused once someone of that day has been paid. */
     'tip.pool.reopen': { input: PoolDayIn; output: PoolOut };
-    /** Approves the tip split of a business day: each person's share under the current rules is fixed in cents and becomes pending to pay. Refused without rules, with no tips or with a working day still open. */
+    /** Approves the tip split of a business day: each person's share under the current rules is fixed in cents and becomes pending to pay. Refused without rules, with no tips or with a working day still open. Once approved, that day's tips and declarations do not change, and the tip of a sale charged later is owed apart to whoever served it. tip.policy.preview shows the split before it is approved. */
     'tip.pool.settle': { input: PoolDayIn; output: PoolOut };
-    /** Reports the team's active tips over a range of business days (today by default), by card, cash and other, per person or per clocked shift, with totals. Voided tips come apart; the caller's own are in tip.report.mine. */
+    /** Reports the team's active tips over a range of business days (today by default), by card, cash and other, per person or per clocked shift, with totals. Voided tips come apart; the caller's own are in tip.report.mine. By shift, the tips recorded outside every working day go in one line, and without Time clock on there are no lines (shifts_available is false). */
     'tip.report.get': { input: ReportIn; output: ReportOut };
-    /** The caller's own active tips today and this week (from Monday), by card, cash and other, in cents. Their voided ones come apart, with what was paid and is still pending to them. */
+    /** The caller's own active tips today and this week (from Monday), by card, cash and other, in cents. Their voided ones come apart, with what was paid and is still pending to them. Refused when the caller has no record of the team. */
     'tip.report.mine': { input: Record<string, never>; output: MineOut };
-    /** Creates a tip split rule: a pool of Staff roles with points, shared by clocked hours or equally, and tip-outs between roles. It needs one of the two; a tip-out hands a percentage of sales or tips to another role. */
+    /** Creates a tip split rule: a pool of Staff roles with points, shared by clocked hours or equally, and tip-outs between roles. It needs one of the two; a tip-out hands a percentage of sales or tips to another role. A role with 0 points puts in and receives nothing, and a role is in one pool only. */
     'tip.rule.create': { input: RuleIn; output: RuleOut };
     /** Deletes a tip split rule, by its id or its name, with its pool and its tip-outs; from then on its roles keep their own tips. */
     'tip.rule.delete': { input: RuleRefIn; output: RuleOut };
@@ -621,15 +621,15 @@ declare module '@erplora/ui/sdk' {
     'tip.settings.update': { input: SettingsPatchIn; output: SettingsOut };
     /** The tips the charge proposes for a payment method and a check total before discounts, in cents. It answers the three suggestions with what each comes to, the preselected one and who the tip goes to. */
     'tip.suggestion.get': { input: SuggestionIn; output: SuggestionOut };
-    /** Records a tip in cents on a sale, by its id or number, with its payment method, or cash to the pool. It enters the open drawer as its own line; tip.tip.update and tip.tip.void change or cancel it later. */
+    /** Records a tip in cents on a sale, by its id or number, with its payment method, or cash to the pool. It enters the open drawer as its own line; tip.tip.update and tip.tip.void change or cancel it later. Refused in cash with the drawer on and closed, and on a voided or wholly refunded sale. With the split of its day already approved, the tip of a sale is owed apart to whoever it belongs to, and one to the pool is refused. */
     'tip.tip.add': { input: TipAddIn; output: TipOut };
     /** Reads one tip, by its id or its sale's number: who it belongs to, its payment method, amount in cents, status and any adjustment or void with its reason. An employee reads only their own. */
     'tip.tip.get': { input: TipRefIn; output: TipOut };
     /** Lists the tips, newest first, a page at a time, searching by sale number or person and filtering by person, payment type, status and business days. An employee sees only their own. */
     'tip.tip.list': { input: TipListIn; output: SalePage_TipOut_ };
-    /** Adjusts a tip, by its id or its sale's number, with a reason: its amount in cents or who it belongs to. The difference enters or leaves the open drawer; a voided tip does not change. */
+    /** Adjusts a tip, by its id or its sale's number, with a reason: its amount in cents or who it belongs to. The difference enters or leaves the open drawer; a voided tip does not change. A closed drawer session is never touched. */
     'tip.tip.update': { input: TipPatchIn; output: TipOut };
-    /** Voids a tip, by its id or its sale's number, with a reason: what it put in the open drawer goes out again. It cannot be undone; a wrong amount is fixed with tip.tip.update instead. */
+    /** Voids a tip, by its id or its sale's number, with a reason: what it put in the open drawer goes out again. It cannot be undone; a wrong amount is fixed with tip.tip.update instead. A closed drawer session is never touched. */
     'tip.tip.void': { input: TipVoidIn; output: TipOut };
   }
 }
