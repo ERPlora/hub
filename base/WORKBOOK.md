@@ -2771,8 +2771,9 @@ Pasos:
   3. «Gestoría» es el de la asesoría que lleva las cuentas del negocio, y solo lee: las ventas de todos, con los
      totales del negocio, y las facturas emitidas, que abre, imprime y descarga, cada una con sus impuestos y su
      registro de VeriFactu. En el menú le salen Ventas y Facturación. No vende, no cobra, no emite ni rectifica
-     facturas y no cambia ningún ajuste, y no ocupa plaza del plan. Por eso no se le da un rol propio: con él, una
-     plaza gratis podría hacer más que leer.
+     facturas y no cambia ningún ajuste, y no ocupa plaza del plan. Tampoco se le aprueba nada: lo que otros roles
+     hacen «Con aprobación», como anular o devolver una venta, a la gestoría le sale en «No». Por eso no se le da un
+     rol propio: con él, una plaza gratis podría hacer más que leer.
   4. Al tocar un rol se abre «Qué permite»: lo que este rol deja hacer en este negocio, app por app. Arriba, el nombre
      del rol, «Copiar enlace» en la barra (lo manda a otra persona, que lo abre tal cual) y «Personas con este rol: 2»;
      un rol de erplora.com se da allí y aquí no se cambia. Debajo, un panel por app: «El
@@ -2970,7 +2971,7 @@ Pasos:
      pasar, tampoco una aprobación que ya le hubieran dado. Si el rol cambia, vale desde la acción siguiente, sin cerrar
      la sesión (BASE-F13). Una app que se encendió después de guardar el rol pregunta como el rol básico del que salió;
      un permiso que una app añadió después está en «No» hasta que se revisa (BASE-F131). Al propietario no se le pregunta
-     nunca.
+     nunca, y a la gestoría tampoco: solo lee, y lo que intenta se le rechaza sin la pregunta, como con «No».
   6. Quien puede hacerla por su rol no ve la pregunta: la hace y queda anotada como hecha por él, sin que nadie la
      apruebe (BASE-F85).
   También desde el asistente: el «sí» de su tarjeta abre el mismo diálogo, con las cifras de lo que se le pidió.
