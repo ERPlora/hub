@@ -10,7 +10,7 @@ from uuid import UUID
 from django.db.models import Sum
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.sale import pricing
 from apps.sale.models.orders import Order, OrderLine
@@ -191,21 +191,6 @@ def loose_lines(  # noqa: PLR0913
     permission="sale.view_sale",
     input=PreviewIn,
     output=PreviewOut,
-    ai=AI(
-        description="How much a charge would come to, WITHOUT charging nor writing anything: an open check (a table's: "
-        "all of it, or some lines) or loose lines. Same arithmetic as the charge: total, taxable base, tax by rate, "
-        "discounts and comps in cents, and each line.",
-        asks={
-            "en": (
-                "how much would table 4 come to?",
-                "what's the total with VAT if I charge just the drinks?",
-            ),
-            "es": (
-                "¿cuánto les sale la mesa 4 si cobro ya?",
-                "calcúlame el total con IVA solo de las bebidas",
-            ),
-        },
-    ),
 )
 def preview(ctx: OperationContext, params: PreviewIn) -> dict:
     """How much a charge would come to, without charging or writing anything: an open check (all of it or some lines)

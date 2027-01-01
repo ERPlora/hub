@@ -6,7 +6,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import Hidden, operation
+from live.operations import operation
 
 from apps.sale.models.orders import OrderLine
 from apps.sale.models.payments import SalePayment
@@ -99,7 +99,7 @@ RECORD_NAMES = {
     permission="sale.view_sale",
     input=RecordRefIn,
     output=RecordNameOut,
-    ai=Hidden(reason="system"),
+    not_for_models="system",
 )
 def get_record(ctx: OperationContext, data: RecordRefIn) -> dict:
     """The name of one record a write of Sales takes by its id (a check, a line, a section, a member of Staff…):

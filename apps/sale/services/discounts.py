@@ -4,9 +4,10 @@ from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.sale import pricing
 from apps.sale.models.orders import Order, OrderLine
@@ -121,21 +122,7 @@ def _set_discount(
     permission="sale.add_sale",
     input=OrderSetDiscountIn,
     output=OrderOut,
-    ai=AI(
-        description="Set the ticket discount of an open check spoken of: a percentage (0 removes it) and/or a fixed amount "
-        "in cents. Above the business's cap it is refused: only a manager can (sale.order.set_discount_over_limit).",
-        risk="high",
-        asks={
-            "en": (
-                "give table 4 a 10% discount",
-                "take 5 euros off the bill",
-            ),
-            "es": (
-                "hazle un 10 % de descuento a la cuenta",
-                "rebájale 5 € al total",
-            ),
-        },
-    ),
+    confirm=Confirm(risk="high"),
 )
 def set_discount(ctx: OperationContext, data: OrderSetDiscountIn) -> dict:
     """Sets the ticket discount of an open check: a percentage (0 removes it) and/or a fixed amount in cents.
@@ -151,21 +138,7 @@ def set_discount(ctx: OperationContext, data: OrderSetDiscountIn) -> dict:
     permission="sale.discount_over_limit",
     input=OrderSetDiscountIn,
     output=OrderOut,
-    ai=AI(
-        description="The manager's door to the very same ticket discount, for one bigger than the business's cap; the check "
-        "remembers who approved it. Never use it for a discount that fits under the cap.",
-        risk="high",
-        asks={
-            "en": (
-                "give them 50% off the whole check, I'm authorising it",
-                "40% off the bill, above the usual cap",
-            ),
-            "es": (
-                "hazles un 50 % en toda la cuenta, lo autorizo yo",
-                "pasa del máximo y ponles un 40 % de descuento",
-            ),
-        },
-    ),
+    confirm=Confirm(risk="high"),
 )
 def set_discount_over_limit(ctx: OperationContext, data: OrderSetDiscountIn) -> dict:
     """The same ticket discount as sale.order.set_discount, for one bigger than the business's cap, with a manager's
@@ -208,21 +181,7 @@ def _set_line_discount(
     permission="sale.add_sale",
     input=OrderSetLineDiscountIn,
     output=OrderOut,
-    ai=AI(
-        description="Set the discount (in %, 0 removes it) of a pending line of an open check spoken of. Above the "
-        "business's cap it is refused: only a manager can (sale.order.set_line_discount_over_limit).",
-        risk="high",
-        asks={
-            "en": (
-                "a 20% discount on the haircut",
-                "discount the wine by 10%",
-            ),
-            "es": (
-                "ponle un 20 % de descuento al corte",
-                "rebaja el vino un 10 %",
-            ),
-        },
-    ),
+    confirm=Confirm(risk="high"),
 )
 def set_line_discount(ctx: OperationContext, data: OrderSetLineDiscountIn) -> dict:
     """Sets the discount in % of a pending line of an open check (0 removes it).
@@ -238,21 +197,7 @@ def set_line_discount(ctx: OperationContext, data: OrderSetLineDiscountIn) -> di
     permission="sale.discount_over_limit",
     input=OrderSetLineDiscountIn,
     output=OrderOut,
-    ai=AI(
-        description="The manager's door to the very same line discount, for one bigger than the business's cap; the line "
-        "remembers who approved it.",
-        risk="high",
-        asks={
-            "en": (
-                "knock 60% off the wine, I'll approve it",
-                "the dessert at half price even above the cap",
-            ),
-            "es": (
-                "el vino con un 60 % de descuento, lo apruebo yo",
-                "rebaja el postre un 50 % aunque pase del máximo",
-            ),
-        },
-    ),
+    confirm=Confirm(risk="high"),
 )
 def set_line_discount_over_limit(
     ctx: OperationContext, data: OrderSetLineDiscountIn

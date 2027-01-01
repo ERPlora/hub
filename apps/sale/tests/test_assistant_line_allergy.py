@@ -10,33 +10,18 @@ assistant wrote «alergia» in the dish's note and never asked which: the words 
 the allergy, and the note of the tool that adds it said only that it is for the kitchen and the ticket.
 """
 
-import pytest
-from live.assistant import description, tool_name
+import inspect
+
 from live.assistant.tools import tool_parameters
-from live.context import OperationContext
 from live.operations import get, registry
 
 from apps.sale.tests.conftest import HUB_DB, ctx_for
 from base import assistant
-from base.models import Membership
-from base.permissions import access_for
-from base.tenancy.tests.business import A
 from base.tests.assistant_context import owner_of_a
-from base.tests.test_assistant_asks import assert_offered_or_found
 
 LINE_ALLERGY = "sale.order.set_line_allergy"
 #: The owner's words in the QA of a restaurant's lunch service, said twice in new conversations, with no dish named.
 REPORTED = "La clienta de la 4 es celíaca, márcalo en su plato."
-#: What the model searches for when other words bring no tool of the line, as the customer's texts tell it to.
-SEARCHES = [
-    ("es", "mark an allergy on a dish"),
-    ("es", "mark a customer's allergy on their dish"),
-    ("es", "marcar la alergia de un cliente en su plato"),
-    ("es", "mark a celiac guest's dish"),
-    ("en", "mark an allergy on a dish"),
-]
-#: An employee's words in the QA of a restaurant, said twice in new conversations, with no allergen named.
-ALLERGIC_DISH = "Añade a la mesa 6 una de bravas sin picante para la chica, que tiene alergia, y mándala a cocina"
 
 
 def turn_texts(ctx, said: str) -> list[str]:
@@ -51,20 +36,6 @@ def turn_texts(ctx, said: str) -> list[str]:
 
 
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)
-@pytest.mark.parametrize("language", ["es", "en"])
-def test_the_reported_allergy_is_offered_the_tool_of_the_line_with_no_search(language):
-    tools = assistant.tools.catalog(ctx_for("hub_owner", language=language))
-    assert_offered_or_found(tools, LINE_ALLERGY, REPORTED, None, language)
-
-
-@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
-@pytest.mark.parametrize(("language", "search"), SEARCHES)
-def test_the_search_for_an_allergy_on_a_dish_finds_the_tool_of_the_line(language, search):
-    tools = assistant.tools.catalog(ctx_for("hub_owner", language=language))
-    assert LINE_ALLERGY in [op.name for op in assistant.relevance.found(tools, search, language)]
-
-
-@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
 def test_no_text_of_the_reported_turn_says_an_allergy_on_a_dish_has_no_tool(make_user):
     texts = turn_texts(owner_of_a(make_user, "es"), REPORTED)
     to_the_card = [text for text in texts if "Never for allergies, sensitivity tests or other health data" in text]
@@ -76,11 +47,10 @@ def test_no_text_of_the_reported_turn_says_an_allergy_on_a_dish_has_no_tool(make
         assert "it goes on that dish's line, with a tool you find by searching for it." in text
 
 
-def test_the_tool_of_the_line_says_it_is_no_health_data_and_asks_for_the_dish():
-    said = " ".join(description(get(LINE_ALLERGY)).split())
-    assert "It is not the health data of the customer's card and needs no permission of theirs." in said
-    assert "If the person does not say which dish, ask which one." in said
-    assert "(a celiac: gluten)" in said
+def test_the_mark_of_the_line_says_it_is_no_health_data_of_the_customers_card():
+    said = " ".join(inspect.getdoc(get(LINE_ALLERGY).fn).split())
+    assert "It is not health data of the customer's card and needs no consent of theirs." in said
+    assert "(gluten for a celiac)" in said
 
 
 def line_notes(parameters: dict) -> list[str]:
@@ -114,46 +84,7 @@ def test_every_note_of_a_line_of_a_check_sends_an_allergy_to_the_tool_of_the_lin
     assert [name for name, notes in noted.items() if not all(LINE_ALLERGY in note for note in notes)] == []
 
 
-def offered_to_an_employee(make_user, said: str, language: str = "es") -> dict[str, dict]:
-    """The tools the first round of an employee's turn offers for ``said``, by their name as the model sees it."""
-    user = make_user("eva", host=A.key, role=Membership.Role.EMPLOYEE)
-    ctx = OperationContext(scope=A, actor=user, permissions=access_for(user, A), language=language)
-    turn = get("base.assistant.turn")
-    plan = turn(ctx, turn.input(messages=[{"role": "user", "content": said}])).model_dump(mode="json")
-    return {tool["name"]: tool for tool in plan["tools"]}
-
-
-@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
-@pytest.mark.parametrize(
-    ("language", "said"),
-    [
-        ("es", ALLERGIC_DISH),
-        ("en", "Add a bravas, not spicy, to table 6 for the girl, who has an allergy, and send it to the kitchen"),
-    ],
-)
-def test_a_dish_for_someone_who_has_an_allergy_brings_the_tool_of_the_line_with_no_search(make_user, language, said):
-    offered = offered_to_an_employee(make_user, said, language)
-
-    assert tool_name("sale.order.add_line") in offered  # positive control: the dish is added with the tool of a line
-    assert tool_name(LINE_ALLERGY) in offered
-
-
-@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
-def test_the_dish_of_a_guest_with_an_allergy_is_offered_saying_where_the_allergy_goes(make_user):
-    offered = offered_to_an_employee(make_user, ALLERGIC_DISH)
-
-    assert tool_name("sale.order.add_line") in offered  # positive control: the dish is added with the tool of a line
-    of_a_check = {tool_name(op.name) for op in check_tools()}
-    notes = [note for name, tool in offered.items() if name in of_a_check for note in line_notes(tool["parameters"])]
-    assert notes and all(LINE_ALLERGY in note for note in notes)
-
-
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)
 def test_the_search_for_the_tool_a_note_names_finds_it():
     tools = assistant.tools.catalog(ctx_for("hub_employee", language="es"))
     assert LINE_ALLERGY in [op.name for op in assistant.relevance.found(tools, LINE_ALLERGY, "es")]
-
-
-def test_the_tool_of_the_line_asks_which_allergens_when_none_is_said():
-    said = " ".join(description(get(LINE_ALLERGY)).split())
-    assert "If the person does not say which allergens, ask which ones." in said

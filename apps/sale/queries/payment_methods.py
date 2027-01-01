@@ -9,7 +9,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.sale.models.payment_methods import FACTORY_METHOD_NAMES, PaymentMethod
 from apps.sale.models.settings import Settings
@@ -156,25 +156,6 @@ def held_methods(ids: Iterable[UUID]) -> set[UUID]:
     input=PaymentMethodListIn,
     output=PaymentMethodPage,
     expose_api=True,
-    ai=AI(
-        description="List the active payment methods customers can pay with, in the order of the charge sheet, with "
-        "their type (cash, card, transfer, other) and whether the till settings let them charge today.",
-        asks={
-            "en": (
-                "which payment methods do we take?",
-                "do we accept Bizum?",
-                "what can they pay with here?",
-                "which ways of settling up do we offer?",
-            ),
-            "es": (
-                "¿qué formas de pago aceptamos?",
-                "¿se puede pagar con Bizum?",
-                "¿con qué me pueden pagar?",
-                "¿de cuántas maneras distintas se puede pagar aquí?",
-                "¿con qué medios de pago abonan los clientes aquí?",
-            ),
-        },
-    ),
 )
 def list_payment_methods(ctx: OperationContext, params: PaymentMethodListIn) -> dict:
     """Lists the active payment methods the till charges with, in the order of the charge sheet, with their type and
