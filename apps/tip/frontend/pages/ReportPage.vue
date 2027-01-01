@@ -50,10 +50,10 @@ function pickView(value: unknown): void {
 const owing = computed(() => view.value === 'due');
 
 const params = computed<ReportIn>(() => ({ by: by.value, ...bounds.value }));
-const { data, status, error, refresh } = useLive('tip.report.get', params);
+const { data, status, pending, error, refresh } = useLive('tip.report.get', params);
 const due = useLive('tip.payout.due', {});
 const blocked = computed(() => blockingError(error.value));
-const onScreen = computed(() => (owing.value ? due : { data, status, error, refresh }));
+const onScreen = computed(() => (owing.value ? due : { data, status, pending, error, refresh }));
 const tableError = computed(() => (onScreen.value.status.value === 'error' ? onScreen.value.error.value?.message : undefined));
 
 /** The view of the report on screen, which may lag behind the one just picked until the server answers. */
@@ -170,7 +170,7 @@ async function exportCsv(): Promise<void> {
         :page-size="100"
         :page-size-chooser="false"
         :entity-label="{ one: $t('tip.report.entity.one'), many: $t('tip.report.entity.many') }"
-        :loading="onScreen.status.value === 'loading'"
+        :loading="onScreen.pending.value"
         :error="tableError"
         :labels="{ loading: $t('tip.report.loading'), loadError: $t('tip.report.loadError'), retry: $t('sale.live.retry') }"
         :columns="tableColumns"

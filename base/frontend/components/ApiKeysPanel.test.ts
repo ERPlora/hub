@@ -66,6 +66,8 @@ async function open(options: Parameters<typeof mountBase>[1] = {}) {
 const byTestId = (id: string) => document.querySelector(`[data-testid="${id}"]`) as HTMLElement | null;
 
 const submit = () => byTestId('api-key-form-submit') as HTMLButtonElement;
+/** What the window of the token says it shows. */
+const tokenTitle = () => byTestId('api-key-token')?.querySelector('ion-title')?.textContent?.trim();
 const NO_BOX = 'Choose at least one app and what the key may do on it.';
 
 /** The box of `action` on `app` (`'*'`: every app), ticked or unticked. */
@@ -359,6 +361,7 @@ describe('ApiKeysPanel', () => {
   it('the token once, with «Copy» that says «Copied» for two seconds', async () => {
     await newKeyForm({ onApi: () => Response.json({ key: key(), token: TOKEN }) });
     await createOnEveryApp('Gestoría', ['read']);
+    expect(tokenTitle()).toBe('API key created');
     expect(byTestId('api-key-token-value')?.textContent).toBe(TOKEN);
     expect(document.body.textContent).toContain('This is the only time the whole secret is shown.');
     // Fake timers only from here: `flush` waits on real zero-delay timeouts.
@@ -371,7 +374,7 @@ describe('ApiKeysPanel', () => {
     expect(byTestId('api-key-token-copy')?.textContent).toContain('Copy');
   });
 
-  it('«Rotate» asks first, then shows the new token', async () => {
+  it('«Rotate» asks first, then shows the new token of the same key, never as a key created', async () => {
     const m = await open({ onApi: () => Response.json({ key: key(), token: TOKEN }) });
     await m.result(m.call, 'base.api_key.list', LIST);
     await m.wrapper.get('[data-testid="api-keys-row-0199aaaa-0000-7000-8000-000000000001-rotate"]').trigger('click');
@@ -381,6 +384,7 @@ describe('ApiKeysPanel', () => {
     (byTestId('api-key-rotate-submit') as HTMLElement).click();
     await flush();
     expect(posted(m)).toEqual([['/api/keys/rotate', { id: '0199aaaa-0000-7000-8000-000000000001' }]]);
+    expect(tokenTitle()).toBe('API key rotated');
     expect(byTestId('api-key-token-value')?.textContent).toBe(TOKEN);
   });
 

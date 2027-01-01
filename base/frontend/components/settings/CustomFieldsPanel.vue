@@ -10,7 +10,6 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   useLiveList,
   useRecordWindow,
   useServerTable,
@@ -25,13 +24,14 @@ import { withApproval } from '../../lib/approval';
 import { useBaseI18n } from '../../lib/i18n';
 import { listLink } from '../../lib/list-link';
 import { CUSTOM_FIELD_TYPES, type CustomFieldListIn, type CustomFieldRow } from '../../operations/custom_fields';
+import ReconnectingNotice from '../ReconnectingNotice.vue';
 import CustomFieldModal from './CustomFieldModal.vue';
 
 const LIST = 'base.record_field.list';
 const { t } = useBaseI18n();
 const client = useLiveClient();
 
-const { data: offered, status: asked, refresh: askAgain } = useLive('base.record_field.entities', {});
+const { data: offered, status: asked, pending: offering, refresh: askAgain } = useLive('base.record_field.entities', {});
 const entities = computed(() => offered.value?.entities ?? []);
 /** The records whose fields are shown, kept in the address: the first ones offered until the person picks others. */
 const entity = useAddressValue('of', {
@@ -56,7 +56,7 @@ const query = computed(() => {
   } as CustomFieldListIn;
 });
 const tableLink = listLink(LIST, () => query.value);
-const { data: result, status, error, refresh } = useLiveList(LIST, () => query.value, () => list.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList(LIST, () => query.value, () => list.windows.value);
 
 const yesNo = (value: boolean): string => t(value ? 'base.customFields.yes' : 'base.customFields.no');
 const columns = computed<DataTableColumn<CustomFieldRow>[]>(() => [
@@ -114,13 +114,7 @@ async function confirmDelete(): Promise<void> {
 
 <template>
   <section class="custom-fields-panel">
-    <InlineFeedback
-      v-if="status === 'reconnecting'"
-      tone="warning"
-      data-testid="custom-fields-reconnecting"
-    >
-      {{ t('base.customFields.reconnecting') }}
-    </InlineFeedback>
+    <ReconnectingNotice :status="status" />
     <EmptyState
       v-if="offered && !entities.length"
       data-testid="custom-fields-none"
@@ -166,7 +160,7 @@ async function confirmDelete(): Promise<void> {
         :sort="list.sort.value"
         :sort-dir="list.dir.value"
         :entity-label="{ one: t('base.customFields.one'), many: t('base.customFields.many') }"
-        :loading="asked === 'loading' || status === 'loading'"
+        :loading="offering || pending"
         :error="asked === 'error' || status === 'error' ? (error?.message ?? t('base.customFields.loadError')) : undefined"
         :addable="!!entity"
         :actions="actions"

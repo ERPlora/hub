@@ -21,6 +21,7 @@ from apps.chat.schemas.messages import FileIn, MessageOut
 from base.queries.files import refuse_past_the_plans_space
 from base.queries.people import acting_name
 
+from .attempts import kept_before
 from .reply_emails import queue
 from .sending import keep_file
 
@@ -59,7 +60,7 @@ def file_names(ctx: OperationContext, files: list[FileIn]) -> list[str]:
     },
 )
 def send(ctx: OperationContext, data: SendIn) -> dict:
-    already = Message.objects.filter(client_key=data.client_key).first()
+    already = kept_before(ctx, data.client_key, data.text, data.attachments)
     if already is not None:
         return message_out(already)
     conversation = find_conversation(ctx, data, lock=True)

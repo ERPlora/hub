@@ -157,6 +157,18 @@ export function managerSynonyms(ES: ReadonlyMap<string, string>): string[] {
   return [...ES].filter(([, message]) => MANAGER_SYNONYM.test(message)).map(([key, message]) => `${key}: ${message}`);
 }
 
+/** «función» as a noun: in the Hub, what a printer prints (receipts, kitchen, bar or labels). The verb («funciona»,
+ *  «funcionó») never counts: the letters around it are read as letters, accents too. */
+const PRINTER_FUNCTION = /(?<!\p{L})funci[oó]n(?:es)?(?!\p{L})/iu;
+
+/** Every message whose Spanish says «función» and whose English calls it a function, or does not call it a role, as
+ *  «key: English»: Printing's screens call what each printer prints its role. */
+export function misnamedPrinterRoles({ EN, ES }: Pick<AppCatalogues, 'EN' | 'ES'>): string[] {
+  return [...EN]
+    .filter(([key, message]) => PRINTER_FUNCTION.test(ES.get(key) ?? '') && (/\bfunctions?\b/i.test(message) || !/\broles?\b/i.test(message)))
+    .map(([key, message]) => `${key}: ${message}`);
+}
+
 function expectNoEmptyMessage({ EN, ES }: AppCatalogues): void {
   for (const [key, message] of [...EN, ...ES]) expect(message.trim(), key).not.toBe('');
 }
@@ -211,10 +223,11 @@ export function sharedCatalogueChecks(tests: SharedTests): Check[] {
   } else {
     checks.push(['have no empty message', expectNoEmptyMessage]);
   }
-  checks.push(...SPANISH_WORDING, [
-    'call the «tique» a receipt in English, never a ticket',
-    (catalogues) => expectNoneFound(misnamedReceipts(catalogues, tests.ticketFigures)),
-  ]);
+  checks.push(
+    ...SPANISH_WORDING,
+    ['call the «tique» a receipt in English, never a ticket', (catalogues) => expectNoneFound(misnamedReceipts(catalogues, tests.ticketFigures))],
+    ['call a printer’s «función» its role in English, never its function', (catalogues) => expectNoneFound(misnamedPrinterRoles(catalogues))],
+  );
   if (kind === 'and plural forms') {
     checks.push(['keep the same placeholders and plural forms in both languages', (catalogues) => expectSamePlaceholders(catalogues, { pluralForms: true })]);
   } else if (kind === 'only') {

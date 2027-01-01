@@ -54,7 +54,7 @@ const views = computed(() => [
   { id: 'orders' as const, label: t('customer.views.orders') },
 ]);
 
-const { data: card, status, error } = useLive('customer.customer.detail', () => ({ id: props.id }));
+const { data: card, status, pending, error } = useLive('customer.customer.detail', () => ({ id: props.id }));
 
 // ── The panels on the card: one at a time ────────────────────────────────────────────────────────
 type Panel = 'merge' | 'erase' | null;
@@ -188,7 +188,7 @@ async function save(): Promise<void> {
       {{ error?.message }}
     </InlineFeedback>
     <div
-      v-if="!card && status === 'loading'"
+      v-if="!card && pending"
       class="ion-text-center ion-padding"
     >
       <ion-spinner data-testid="customer-detail-loading" />

@@ -105,6 +105,19 @@ export async function touchTwice(page: Page, button: Locator, gapMs = 150): Prom
   await page.touchscreen.tap(x, y);
 }
 
+/** A person's double click on the middle of `button`: a click and, `gapMs` later, one the browser counts as the second
+ *  of a double click (`detail` 2). Locator's `dblclick` sends both at once, sooner than a hand does, and `mouse.click`
+ *  with `clickCount: 2` sends a whole double click of its own. */
+export async function doubleClick(page: Page, button: Locator, gapMs = 150): Promise<void> {
+  await button.click({ trial: true });
+  const box = (await button.boundingBox())!;
+  const first = Date.now();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(Math.max(0, gapMs - (Date.now() - first)));
+  await page.mouse.down({ clickCount: 2 });
+  await page.mouse.up({ clickCount: 2 });
+}
+
 /** The double tap of a tablet that repeats a tap, as the QA's tablet on `pre` does it: two touches on the middle of
  *  `button`, the second `gapMs` after the first; each POST to `route` takes `latencyMs` to come back. A tablet busy with
  *  the action (`late`) takes a touch that lands while the button is off only once it is on again; one that is not takes

@@ -121,6 +121,7 @@ async function setSoldOut(value: boolean): Promise<void> {
       v-if="error"
       tone="danger"
       answers
+      class="ion-margin-bottom"
       data-testid="inventory-product-detail-error"
     >
       {{ error }}
@@ -129,6 +130,7 @@ async function setSoldOut(value: boolean): Promise<void> {
       v-if="labelNotice"
       :tone="labelNotice.tone"
       answers
+      class="ion-margin-bottom"
       data-testid="inventory-product-detail-label"
     >
       {{ labelNotice.text }}

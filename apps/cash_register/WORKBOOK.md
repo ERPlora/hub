@@ -167,7 +167,7 @@ debería haber y si la caja se cierra sola cada día a una hora. Debajo das de a
 #### Detalle
 Menú **Caja → Ajustes**. Una tarjeta «Caja» con «Activar caja», «Exigir fondo de apertura», «Exigir
 recuento al cierre», «Permitir saldo negativo», «Arqueo ciego», «Cierre automático diario» y «Hora del
-cierre automático» (de 00:00 a 23:00, en horas en punto), y «Guardar». Debajo, la tarjeta «Cajones»:
+cierre automático» (de 0:00 a 23:00, en horas en punto), y «Guardar». Debajo, la tarjeta «Cajones»:
 la lista de cajones (nombre, activo) con «Añadir cajón», «Cambiar nombre» y «Desactivar»/«Activar».
 Quien no puede cambiar los ajustes no los abre:
 por su dirección, «Sin acceso» (BASE-F118). Cargando: «Cargando ajustes…». Error: «No se pudieron cargar los ajustes.» con
@@ -484,7 +484,7 @@ Vertical: común
 Actor: sistema
 Pantalla: ninguna
 Pasos:
-1. El administrador enciende «Cierre automático diario» y elige la hora (04:00 de fábrica).
+1. El administrador enciende «Cierre automático diario» y elige la hora (4:00 de fábrica).
 2. Con una sesión abierta y el ajuste encendido, el Hub sabe cuándo llega el primer corte desde que se
    abrió (en la hora del negocio) y a esa hora cierra la sesión que siga abierta desde antes de ese
    corte; la abierta después del corte no se toca. Sin sesión abierta o con el ajuste apagado, el Hub

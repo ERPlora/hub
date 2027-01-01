@@ -1,10 +1,11 @@
 // The public website's bundle (`frontend/website.ts`, Vite's `website` input): what a hub's published site loads
 // under `script-src 'self'` (apps/website). Bootstrap 5's stylesheet and the templates' own, Bootstrap's collapse (the
 // top bar's menu on a phone) and modal (the chat's window), by their data attributes: the page has no inline script;
-// the chat's frame loaded as its window opens, and the catalog's refresh; nothing from a CDN.
+// the chat's frame loaded as its window opens, the catalog's refresh and the bar's height for the jumps under it;
+// nothing from a CDN.
 import { describe, expect, it, vi } from 'vitest';
 
-const loaded = vi.hoisted(() => ({ bootstrap: false, site: false, hydrate: vi.fn(), mode: vi.fn(), chat: vi.fn() }));
+const loaded = vi.hoisted(() => ({ bootstrap: false, site: false, hydrate: vi.fn(), mode: vi.fn(), chat: vi.fn(), bar: vi.fn() }));
 
 vi.mock('bootstrap/dist/css/bootstrap.min.css', () => {
   loaded.bootstrap = true;
@@ -17,6 +18,7 @@ vi.mock('../apps/website/frontend/public/site.css', () => {
 vi.mock('../apps/website/frontend/public/catalog', () => ({ hydrateCatalog: loaded.hydrate }));
 vi.mock('../apps/website/frontend/public/mode', () => ({ followColourMode: loaded.mode }));
 vi.mock('../apps/website/frontend/public/chat', () => ({ readyChatWindow: loaded.chat }));
+vi.mock('../apps/website/frontend/public/bar', () => ({ followBarHeight: loaded.bar }));
 
 describe('frontend/website.ts', () => {
   it("brings Bootstrap 5's stylesheet and the templates' own, from the build", async () => {
@@ -33,6 +35,11 @@ describe('frontend/website.ts', () => {
   it('refreshes the catalog once the page runs it', async () => {
     await import('./website');
     expect(loaded.hydrate).toHaveBeenCalledTimes(1);
+  });
+
+  it('follows the top bar’s height, for a jump to a category or a section to land under it, once the page runs it', async () => {
+    await import('./website');
+    expect(loaded.bar).toHaveBeenCalledTimes(1);
   });
 
   it('readies the chat’s window to load its page as it opens, once the page runs it', async () => {

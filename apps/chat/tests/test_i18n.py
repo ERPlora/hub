@@ -10,7 +10,7 @@ from apps.chat.models import Attachment, BlockedEmail, Conversation, Message, Se
 from apps.chat.queries import attachments, blocking, conversations
 from apps.chat.queries import public as page
 from apps.chat.schemas import CONVERSATION, OPEN_TO_CUSTOMERS, WEBSITE_BUTTON, WHICH_CONVERSATION, messages, public
-from apps.chat.services import sending
+from apps.chat.services import attempts, sending
 from base.tests.po import catalogue_key, compiled_differences, config_texts, missing_from_catalogue, model_texts, untranslated
 
 LOCALE = Path(apps.get_app_config("chat").path) / "locale" / "es" / "LC_MESSAGES"
@@ -44,6 +44,7 @@ def visible_texts() -> set[str]:
         sending.BUSY,
         sending.THIS_BUSINESS,
         blocking.CANNOT_WRITE,
+        attempts.KEY_REUSED,
     ]
     lazies += model_texts((Settings, Conversation, Message, Attachment, BlockedEmail))
     with translation.override("en"):
@@ -70,4 +71,5 @@ def test_spanish_texts():
         assert str(page.LINK_GONE) == "Este enlace ya no abre ninguna conversación. Puedes empezar otra."
         assert str(conversations.GONE) == "Esta conversación ya no existe."
         assert str(blocking.CANNOT_WRITE) == "No puedes escribir en este chat."
+        assert str(attempts.KEY_REUSED) == "Con la clave de este mensaje ya se envió otro distinto. Envía este con una clave propia."
         assert str(Conversation._meta.get_field("started_at").verbose_name) == "empezada el"

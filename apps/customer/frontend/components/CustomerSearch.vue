@@ -81,6 +81,8 @@ const props = defineProps<{
 }>();
 const value = defineModel<CustomerSnapshot | null>({ default: null });
 const open = defineModel<boolean>('open', { default: false });
+/** Ionic has closed the window: a screen that takes the search out with what was picked waits for it (useWindowMount). */
+const emit = defineEmits<{ didDismiss: [] }>();
 
 const client = useLiveClient();
 const session = useSession();
@@ -229,7 +231,7 @@ async function useMatch(match: { id: string; name: string }): Promise<void> {
     :can-dismiss="canDismiss"
     data-testid="customer-search-modal"
     :aria-label="$t('customer.pos.choose')"
-    @did-dismiss="open = false"
+    @did-dismiss="open = false; emit('didDismiss')"
   >
     <ion-header>
       <ion-toolbar>

@@ -25,8 +25,8 @@ const DAY = aMonday();
 /** What the card calls each record, how a weekly series repeats and how many records one appointment is (the
  *  singular, never «1 registros»), by the language of the card. */
 const WORDS = {
-  es: { appointments: 'Citas', series: 'Cita periódica', block: 'Bloqueo', professional: 'Profesional', when: 'Cuándo', title: 'Título', weekly: 'Cada semana · Lunes', oneRecord: 'Afecta a 1 registro.' },
-  en: { appointments: 'Appointments', series: 'Repeating appointment', block: 'Blocked period', professional: 'Professional', when: 'When', title: 'Title', weekly: 'Every week · Monday', oneRecord: 'It acts on 1 record.' },
+  es: { appointments: 'Citas', series: 'Cita periódica', block: 'Bloqueo', professional: 'Profesional', when: 'Cuándo', title: 'Título', weekly: 'Cada semana · Lunes', oneRecord: 'Afecta a 1 registro.', seriesHour: '16:00', blockHour: '14:00' },
+  en: { appointments: 'Appointments', series: 'Repeating appointment', block: 'Blocked period', professional: 'Professional', when: 'When', title: 'Title', weekly: 'Every week · Monday', oneRecord: 'It acts on 1 record.', seriesHour: '4:00\u202fPM', blockHour: '2:00\u202fPM' },
 };
 /** The words the card would call them by if nothing titled them, in each language. */
 const UNTITLED = { es: ['Registro', 'Ids', 'Staff Id'], en: ['Record', 'Ids', 'Staff Id'] };
@@ -130,7 +130,7 @@ for (const language of ['es', 'en'] as const) {
 
     // «Borra la cita periódica de Lucía»: the series as its list titles one.
     const series = await datumOf(page, 'appointment__recurring__delete', { id: diary.series.id });
-    expect([series.label, series.value]).toEqual([words.series, `${diary.customer.name} · ${words.weekly} · 16:00`]);
+    expect([series.label, series.value]).toEqual([words.series, `${diary.customer.name} · ${words.weekly} · ${words.seriesHour}`]);
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await expect(card(page)).toContainText(words.weekly);
@@ -144,7 +144,7 @@ for (const language of ['es', 'en'] as const) {
     const block = await datumOf(page, 'appointment__blocked_time__delete', { id: diary.block.id });
     expect(block.label).toBe(words.block);
     expect(String(block.value).startsWith(`${diary.block.title} · `)).toBe(true);
-    expect(String(block.value).endsWith(` · 14:00 · ${diary.member.full_name}`)).toBe(true);
+    expect(String(block.value).endsWith(` · ${words.blockHour} · ${diary.member.full_name}`)).toBe(true);
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await expect(card(page)).toContainText(diary.block.title);

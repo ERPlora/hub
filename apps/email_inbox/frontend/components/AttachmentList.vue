@@ -1,14 +1,17 @@
 <script setup lang="ts">
-// The files of an email: each with its name and its size, opened by bringing it from the mailbox at that moment.
+// The files of an email: each with its name and its size, brought from the mailbox when it is opened. What the Hub's
+// viewer shows opens in it, under its name and saved from there under that name; anything else is saved.
 import { InlineFeedback } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonSpinner } from '@ionic/vue';
-import { ref } from 'vue';
+import { ref, shallowRef } from 'vue';
 
+import FilePreview from '../../../../base/frontend/components/FilePreview.vue';
+import { openAttachment, type ViewedFile } from '../../../../base/frontend/lib/attachments';
+import { saveFile } from '../../../../base/frontend/lib/download';
 import { formatSize } from '../../../../base/frontend/lib/files';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
-import { openAttachment } from '../../../../base/frontend/lib/attachments';
 import type { MessageFileOut } from '../operations/messages';
 
 const props = defineProps<{ conversationId: string; files: readonly MessageFileOut[] }>();
@@ -18,13 +21,25 @@ const locale = useLocale();
 const fetchFile = useCommand('email_inbox.attachment.fetch');
 const opening = ref('');
 const failure = ref<ApiError | null>(null);
+/** The file in the viewer, which keeps it while it closes. */
+const viewed = shallowRef<ViewedFile | null>(null);
+const viewing = ref(false);
+
+function show(file: ViewedFile): void {
+  viewed.value = file;
+  viewing.value = true;
+}
+
+function saveViewed(): void {
+  if (viewed.value) void saveFile(viewed.value.file.name, viewed.value.blob, t);
+}
 
 async function open(file: MessageFileOut): Promise<void> {
   if (opening.value) return;
   opening.value = file.id;
   failure.value = null;
   try {
-    await openAttachment(file, () => fetchFile.run({ conversation_id: props.conversationId, attachment_id: file.id }), { t });
+    await openAttachment(file, () => fetchFile.run({ conversation_id: props.conversationId, attachment_id: file.id }), { t, show });
   } catch (error) {
     failure.value = error as ApiError;
   } finally {
@@ -77,6 +92,13 @@ async function open(file: MessageFileOut): Promise<void> {
     >
       {{ failure.message }}
     </InlineFeedback>
+    <FilePreview
+      :file="viewed?.file ?? null"
+      :blob="viewed?.blob"
+      :open="viewing"
+      @close="viewing = false"
+      @download="saveViewed"
+    />
   </div>
 </template>
 

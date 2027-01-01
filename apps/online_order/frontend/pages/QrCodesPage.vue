@@ -185,6 +185,7 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
     <InlineFeedback
       v-if="list.status.value === 'reconnecting'"
       tone="warning"
+      class="ion-margin-bottom"
       data-testid="online-order-qr-reconnecting"
     >
       {{ $t('online_order.qrCodes.reconnecting') }}
@@ -192,6 +193,7 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
     <InlineFeedback
       v-if="list.complete.value && missing.length && rows.length"
       tone="info"
+      class="ion-margin-bottom"
       data-testid="online-order-qr-missing"
     >
       {{ $t('online_order.qrCodes.missing', { count: missing.length }) }}
@@ -220,7 +222,7 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
       :actions="actions"
       selectable
       :entity-label="{ one: $t('online_order.qrCodes.entity.one'), many: $t('online_order.qrCodes.entity.many') }"
-      :loading="list.status.value === 'loading'"
+      :loading="list.pending.value"
       :error="list.status.value === 'error' ? (list.error.value?.message ?? $t('online_order.qrCodes.loadError')) : undefined"
       :labels="{ loadError: $t('online_order.qrCodes.loadError'), retry: $t('online_order.qrCodes.retry') }"
       route-query

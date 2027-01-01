@@ -64,7 +64,7 @@ watch([filters, () => money.value?.currency, () => money.value?.decimals], () =>
 /** The search, sort and filters of every window of the list (≤ 100 rows each: `useLiveList`). */
 const query = computed(() => ({ ...filterParams(filters.value, money.value), ...own.params(filters.value), ...withDescending(list.query.value) }) as CustomerListIn);
 const tableLink = listLink('customer.customer.list', () => query.value);
-const { data: result, status, error, refresh } = useLiveList('customer.customer.list', () => query.value, () => list.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList('customer.customer.list', () => query.value, () => list.windows.value);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
@@ -210,7 +210,7 @@ function onAction(event: { actionId: string; row: CustomerRow }): void {
         :sort="list.sort.value"
         :sort-dir="list.dir.value"
         :entity-label="{ one: $t('customer.list.entity.one'), many: $t('customer.list.entity.many') }"
-        :loading="status === 'loading'"
+        :loading="pending"
         :error="status === 'error' ? error?.message : undefined"
         :addable="canManage"
         :actions="actions"

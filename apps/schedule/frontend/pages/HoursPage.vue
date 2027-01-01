@@ -27,7 +27,7 @@ const t = useT();
 const locale = useLocale();
 const canChange = computed(() => session.can('schedule.change'));
 
-const { data: week, status, error, refresh } = useLive('schedule.week.get', {});
+const { data: week, status, pending, error, refresh } = useLive('schedule.week.get', {});
 const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' && !blocked.value ? error.value?.message : undefined));
 /** The default week nobody confirmed: the notice of the old screen (only over a week that is there). */
@@ -128,7 +128,7 @@ async function confirmWeek(): Promise<void> {
       :page-size="7"
       :page-size-options="[]"
       :entity-label="{ one: $t('schedule.hours.entity.one'), many: $t('schedule.hours.entity.many') }"
-      :loading="status === 'loading'"
+      :loading="pending"
       :error="tableError"
       :row-clickable="canChange"
       :actions="actions"
