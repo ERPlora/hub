@@ -10,6 +10,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { type Provider, startProvider } from './assistant-provider';
+import { agentAtRest, agentAtWork } from './agent-at-work';
 import { emptyMonth, saasSql } from './assistant-real';
 import { parkedEvent, RELAY, runNowAsksTheAssistant } from './flow-helpers';
 import { STACK } from './stack';
@@ -39,6 +40,14 @@ export function providerSpec(cleanUp: () => void): () => Provider {
   return () => provider;
 }
 
+/** `providerSpec` for a spec of an automation's «Ask the agent» step, which the agent of `a` does. */
+export function agentSpec(cleanUp: () => void): () => Provider {
+  const provider = providerSpec(cleanUp);
+  test.beforeAll(agentAtWork);
+  test.afterAll(agentAtRest);
+  return provider;
+}
+
 /** This month's messages of the business `a` on erplora.com. */
 export function spend(messages: number): void {
   emptyMonth();
@@ -62,16 +71,16 @@ export function panelSpec(): () => Provider {
 }
 
 /** One tick of the worker's relay (in `a`'s database: the e2e stack's worker relays nothing): the outbox event `id` handed
- *  to Automations' reaction, and what it leaves for after its COMMIT made at once. It does not block this process: the
+ *  to the reaction of `app`, and what it leaves for after its COMMIT made at once. It does not block this process: the
  *  provider the SaaS asks lives here, and must answer. */
-export async function relay(id: string): Promise<void> {
+export async function relay(id: string, app = 'flow'): Promise<void> {
   await promisify(execFile)('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', RELAY], {
     cwd: HUB_DIR,
-    env: { ...process.env, FLOW_EVENT: id },
+    env: { ...process.env, FLOW_EVENT: id, RELAY_APP: app },
   });
 }
 
-/** The worker's part of an «Ask the assistant» step (FLOW-F38): the newest `flow.run.parked` of the automation `flowId`
+/** The worker's part of an «Ask the agent» step (FLOW-F38): the newest `flow.run.parked` of the automation `flowId`
  *  relayed, so the assistant is asked after that COMMIT. */
 export const workerAsks = (flowId: string): Promise<void> => relay(parkedEvent(flowId));
 
@@ -101,13 +110,13 @@ export async function askedOnce(provider: Provider, flowId: string): Promise<Pro
   return turns[0];
 }
 
-type Tool = { function: { name: string; parameters?: { properties?: Record<string, unknown> } } };
-
-/** The inputs the assistant was offered for `name` in a turn's request. */
-export function inputsOf(body: unknown, name: string): string[] {
-  const tool = ((body as { tools?: Tool[] }).tools ?? []).find((offered) => offered.function.name === name);
-  expect(tool, `${name} offered`).toBeTruthy();
-  return Object.keys(tool!.function.parameters?.properties ?? {});
+/** The operations a turn of the agent was told it may use, each with the names of the data it takes. */
+export function operationsOf(body: unknown): Record<string, string[]> {
+  const told = String((body as { messages: { content?: unknown }[] }).messages[0]?.content ?? '');
+  const lines = [...told.matchAll(/^([a-z_]+\.[a-z_]+\.[a-z_]+): (\{.*\})$/gm)];
+  return Object.fromEntries(
+    lines.map(([, name, contract]) => [name, Object.keys((JSON.parse(contract) as { input: { properties?: object } }).input.properties ?? {})]),
+  );
 }
 
 /** What the model was told of the last tool it ran: the last tool result the gateway sent `provider`, as sent. */

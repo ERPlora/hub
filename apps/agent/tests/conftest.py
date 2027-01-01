@@ -6,10 +6,10 @@ from live.operations import get
 
 from base import activation
 from base.models.activation import AppActivation
-from base.tenancy.tests.business import HOST, HUB_DB, A, B, in_business_a
+from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from control.models.hubs import Hub
 
-__all__ = ["HOST", "HUB_DB", "A", "B", "in_business_a"]
+__all__ = ["HOST", "HUB_DB", "HUB_DB_COMMITTED", "A", "B", "in_business_a"]
 
 
 def ctx_for(role: str = "hub_owner", scope: Scope = A, *, language: str = "en") -> OperationContext:

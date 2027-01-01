@@ -368,9 +368,9 @@ describe('FlowEditor: the switch, a run by hand, the permissions and an unreadab
     expect(adders).toEqual(['command', 'query', 'condition', 'delay', 'http', 'ask', 'assistant'].map((kind) => `flow-editor-add-${kind}`));
   });
 
-  it('«Ask the assistant» has its own button and adds its step, open (FLOW-F37)', async () => {
+  it('«Ask the agent» has its own button and adds its step, open (FLOW-F37)', async () => {
     const s = await setup({ flow: null, initial: emptyDocument() });
-    expect(s.find('flow-editor-add-assistant').text()).toBe('Ask the assistant');
+    expect(s.find('flow-editor-add-assistant').text()).toBe('Ask the agent');
     await click(s.find('flow-editor-add-assistant').element);
     const [node] = s.wrapper.findAllComponents(StepNode);
     expect([node.props('step'), node.props('open')]).toEqual([

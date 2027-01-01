@@ -379,3 +379,12 @@ def test_the_files_are_read_once_per_process(catalog, settings):
         file.unlink()
     assert operations_told.current() is first
     assert (first.describe("sale", []), first.index({"sale"}, helped=set())) == (told, index)
+
+
+# ── Some operations, of any app ──────────────────────────────────────────────────────────────────────────────────
+
+
+def test_some_operations_are_told_by_name_whatever_their_app(catalog):
+    told = catalog.contracts(["sale.sale.create", "base.file.delete", "reservation.reservation.find", "gone.thing.create"])
+    assert {name: contract["kind"] for name, contract in told.items()} == {"sale.sale.create": "command", "base.file.delete": "command"}
+    assert set(told["sale.sale.create"]) == {"kind", "route", "description", "input", "output"}

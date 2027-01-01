@@ -1087,7 +1087,7 @@ Pasos:
      Tareas, de «26 apps activadas · 16 de 20 de tu plan» a «27 apps activadas · 17 de 20 de tu plan»; las que
      llegan con ella suman a las activadas, no a las del plan.
 Entra: la app elegida, las que necesita y lo que el negocio tiene contratado en erplora.com.
-Sale: la app en marcha en este negocio, elegida por él: cuenta para el límite de apps de su plan.
+Sale: la app en marcha en este negocio, elegida por él: cuenta para el límite de apps de su plan, salvo Agente, que viene con la plataforma.
 Si falla: con el límite del plan alcanzado no se activa nada y un aviso que flota, que se queda hasta que se cierra, dice
 «Has llegado al límite de 20 apps de tu plan. Mejora el plan o desactiva una.»; mientras las apps elegidas llenan el
 plan, el contador de arriba ofrece «Mejorar plan» al propietario en el navegador (en la app instalada no sale). El límite nunca frena una app que el país del negocio exige (VeriFactu en
@@ -2444,6 +2444,11 @@ Pasos:
      2026, 22:00» y «La última vez entró Ana», con el nombre con el que la conoce hoy el equipo: el de su Mi perfil, si
      no el de su ficha de Personal, si no el de su cuenta y, sin ninguno, lo de antes de la @ de su correo; también si
      se puso el nombre después de entrar. Nunca su identificador.
+     «En uso ahora mismo» es que alguien lo ha usado en los últimos 5 minutos, como cuenta Sistema las personas
+     «Activas ahora», o que tiene el negocio abierto y conectado aunque nadie lo toque (una pantalla que solo mira, como
+     la de Cocina), y siempre el que estás usando. Los demás dicen cuándo se usaron por última vez aunque su sesión
+     siga abierta (su última actividad o, si alguien entró después, esa entrada; sin sesión abierta, su última
+     entrada): un móvil que se cerró por la tarde no sale en uso, y así se sabe cuál quitar.
   3. Se pone al día sola cuando alguien cambia, nombra o quita un dispositivo.
 Entra: los dispositivos del negocio.
 Sale: nada guardado.
@@ -5468,7 +5473,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   creando sus tablas, y lo guarda en la caché (Valkey en AWS) con una clave por negocio,
   `…base.visits:{due}:reading:<id>`, en la misma ranura que la lista de visitas y con caducidad de 2 horas (un negocio
   sin uso se visita cada hora). El pase de métricas, una vez por minuto, lee en control la lista de negocios servidos y
-  sus lecturas de una vez (`get_many`), y publica `OldestPendingAgeSeconds` y `AppsActivationStuck` con las edades
+  sus lecturas de una vez (`get_many`), y publica `OldestPendingAgeSeconds`, `AppsActivationStuck` y
+  `AgentOldestPendingAgeSeconds` (desde cuándo espera el turno más antiguo del agente que nadie ha empezado; no cuentan
+  el que está en marcha ni lo que espera el sí de una persona; mientras espera uno, su negocio se visita cada 5 s y la
+  visita lo reparte al worker que tenga un hilo libre, `base/agent_waits.py`) con las edades
   contadas en el momento de publicar; nunca abre conexión con la base de un negocio. Un negocio con algo fiscal
   pendiente se visita cada minuto (la cola de VeriFactu); uno sin nada pendiente sigue diciendo «nada pendiente» hasta
   que algo cambia allí, y lo que cambia trae su visita. Un negocio sin lectura (aún no visitado, su última visita falló,
@@ -6016,6 +6024,16 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `tasks` las que usan las operaciones pedidas, y sus pasos se siguen pidiendo a `base.help.get`. Un flujo que cita una
   operación que no existe para `collect_operations`. Por entorno, `deploy/app-env.json`: en `pre` y en producción,
   este asistente en todos los negocios y el chat por servidor apagado.
+- **El asistente del navegador busca qué operación hace lo que le piden** (`hub_find`, `assistant-find.ts`, en los
+  negocios de `ASSISTANT_CATALOG_HUBS`): cuando no lo sabe, la busca por palabras con `base.operation.find`
+  (`base/operations_search.py`). Busca en lo que dice cada operación (en inglés) y cada tarea hecha de los WORKBOOK (en
+  los dos idiomas), que lleva a las operaciones que cita su tabla de servicios; por eso el modelo escribe las palabras,
+  con sus sinónimos, en inglés y en español, hable como hable la persona. Responde los contratos de las 5 que mejor
+  encajan, hasta 15 más por su nombre y las 5 tareas, solo de las apps encendidas y de lo que deja el rol (también lo que
+  puede aprobar un responsable). El índice de palabras (`search.json`, pesos BM25) lo escribe `collect_operations` junto
+  al catálogo al construir la imagen (`base/operations_search_index.py`): cada despliegue busca en lo suyo, sin
+  proveedor, sin red y sin gastar mensajes. `base/tests/test_operations_search.py` guarda 20 peticiones reales con lo que
+  tienen que encontrar.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
   modelo puede pedir varias herramientas y es una sola ronda (`rounds` de live): sus lecturas corren seguidas en la
@@ -6063,7 +6081,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   el nombre que le da `base/platform_screens.py`, y las del menú de cada app encendida;
   `base/tests/test_assistant_screen_links.py`), lo que sabe del negocio (`base/assistant/business_facts.py`: país,
   zona y hora de allí con los siete días siguientes por su nombre (`clock`, que llevan también las instrucciones del
-  paso «Pedírselo al asistente» de Automatizaciones, FLOW-F38), el idioma del negocio y el de «Mi perfil» de la
+  paso «Pedírselo al agente» de Automatizaciones, FLOW-F38), el idioma del negocio y el de «Mi perfil» de la
   persona (`base.profile.get`), sector, apps
   encendidas (`APPS_ON`: una línea por app con su nombre, su identificador y su `summary`), con `base.administer_hub` el plan de la foto con las apps que cuenta, `activation.chosen_on` contra
   `plan.max_apps`, y los ajustes de cada app encendida que los declara en `assistant_settings` de su `LiveAppConfig`

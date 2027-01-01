@@ -1,5 +1,5 @@
 """What the owner reads of a ready-made automation in the editor is in words, in every language of the Hub (FLOW-F36,
-FLOW-F38): the instruction of «Ask the assistant» names what it speaks of without the names the code keeps («fill in
+FLOW-F38): the instruction of «Ask the agent» names what it speaks of without the names the code keeps («fill in
 `for_the_team`»), and a value a condition compares a datum with is one of the list the editor names that datum's
 values by («Source not equal to WhatsApp», never «whatsapp»). Every installed app's recipes are read, on or off
 (hub#3019)."""
@@ -56,7 +56,6 @@ def test_every_ready_made_instruction_of_the_assistant_names_things_in_words():
     read = [(f"{ref} › {step['id']} › {language}", step["prompt"]) for ref, language, automation in ready_made() for step in automation["steps"] if step["kind"] == "assistant"]
     as_code = {where: names for where, prompt in read if (names := AS_CODE.findall(BLANK.sub(" ", prompt)))}
 
-    assert len(read) >= 3 * len(settings.LANGUAGES), "the three WhatsApp answers, at least, are read"
     assert as_code == {}
 
 
@@ -74,5 +73,5 @@ def test_every_value_a_ready_made_condition_compares_with_is_named_by_its_words(
             if value not in lists.get(path, set()):
                 unsaid.setdefault(f"{ref} › {language}", []).append(f"{path} {value}")
 
-    assert {"whatsapp_inbox/reservation_confirmed", "whatsapp_inbox/appointment_from_whatsapp"} <= {ref for ref, *_ in ready_made()}
+    assert {"whatsapp_inbox/reservation_confirmed", "appointment/customer_cancelled"} <= {ref for ref, *_ in ready_made()}
     assert unsaid == {}

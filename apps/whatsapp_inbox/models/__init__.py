@@ -1,5 +1,5 @@
-"""Models of the WhatsApp inbox: the channel's state, conversations, their messages and notes, and the
-copy of the templates Meta approved (WORKBOOK «Para quien lo mantiene → Modelo»).
+"""Models of the WhatsApp inbox: the channel's state, conversations, their messages and notes, the agent's
+work on them, and the copy of the templates Meta approved (WORKBOOK «Para quien lo mantiene → Modelo»).
 
 Each business has these tables in its own database; only the live notifications are per scope. A conversation is live
 while ``erased_at`` is empty; erased (WHATSAPP_INBOX-F10, F11) it keeps no personal data and frees its number. Who a
@@ -11,6 +11,7 @@ One module per responsibility, each imported here so that Django registers its m
 """
 
 from . import (
+    agent as agent,
     channel as channel,
     conversations as conversations,
     settings as settings,

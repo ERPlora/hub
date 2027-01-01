@@ -31,7 +31,7 @@ def said_like(term: str, flows: QuerySet[Flow], language: str) -> Q:
 
 
 def _words(kind: str, event: str, steps: list[dict]) -> Iterator[str]:
-    """What the row says of the event that starts it, and the title of each step in the editor; an «Ask the assistant»
+    """What the row says of the event that starts it, and the title of each step in the editor; an «Ask the agent»
     step, also the actions it may use."""
     said = phrasing.current(steps, (event_choices(event) if kind == Flow.Trigger.EVENT else {}) | step_lists(steps))
     if kind == Flow.Trigger.EVENT:

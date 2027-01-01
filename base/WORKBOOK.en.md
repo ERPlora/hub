@@ -1127,7 +1127,7 @@ If it fails: without the list, as in "My apps".
 Involved: APPS-F01, APPS-F07, BASE-F14, BASE-F20
 
 ### BASE-F18 Turn on an app
-<!-- from WORKBOOK.md sha256:2723a2c989f5 -->
+<!-- from WORKBOOK.md sha256:88d4a168ffe7 -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1141,7 +1141,7 @@ Steps:
      "26 apps turned on · 16 of 20 in your plan" to "27 apps turned on · 17 of 20 in your plan"; the ones that come
      along with it add to the apps turned on, not to the plan's.
 In: the chosen app, the ones it needs and what the business has subscribed to on erplora.com.
-Out: the app running in this business, chosen by it: it counts towards its plan's limit of apps.
+Out: the app running in this business, chosen by it: it counts towards its plan's limit of apps, except Agent, which comes with the platform.
 If it fails: with the plan's limit reached nothing is turned on and a notice that floats, which stays until it is closed,
 says "You have reached the 20-app limit of your plan. Upgrade your plan or turn one off."; while the chosen apps fill the
 plan, the counter at the top offers "Upgrade plan" to the owner in the browser (not in the installed app). The limit never stops an app the business's country requires (VeriFactu in Spain): it turns on
@@ -2532,7 +2532,7 @@ inactivity" without its minutes does not reach the card: it goes back to the ass
 Involved: BASE-F55, BASE-F59, BASE-F97, BASE-F98
 
 ### BASE-F68 See the devices someone has entered on
-<!-- from WORKBOOK.md sha256:f6341f73bf68 -->
+<!-- from WORKBOOK.md sha256:37bd6a79a4e0 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2545,6 +2545,11 @@ Steps:
      "Last entered: Ana", by the name the team knows them by today: their My profile name, else the one on their Staff
      record, else their account's and, without any, what goes before the @ of their email; also when they named
      themselves after entering. Never its identifier.
+     "In use right now" means someone used it in the last 5 minutes, the way System counts the people "Active now",
+     or it has the business open and connected even if nobody touches it (a screen that only looks, like Kitchen's),
+     and always the one you are using. The rest say when they were last used even if their session is still open: a
+     phone closed in the afternoon does not show as in use, so you can tell which one to remove. That moment is its
+     last activity or, if someone entered on it later, that entry; with no session open, its last entry.
   3. It updates by itself when someone changes, names or removes a device.
 In: the business's devices.
 Out: nothing saved.

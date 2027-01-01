@@ -92,9 +92,9 @@ describe('the assistant of the browser by the catalogue', () => {
     );
   });
 
-  it('offers the same tools with the same arguments', () => {
+  it('offers the same tools with the same arguments, besides the search of operations', () => {
     const offered = (browser: ReturnType<typeof byTypes>) => browser.tools(client).map(({ name, parameters }) => ({ name, parameters }));
-    expect(offered(byCatalog())).toEqual(offered(byTypes()));
+    expect(offered(byCatalog()).filter(({ name }) => name !== 'hub_find')).toEqual(offered(byTypes()));
     expect(tool(byCatalog(), 'hub_write').description).toBe(tool(byTypes(), 'hub_write').description);
   });
 });

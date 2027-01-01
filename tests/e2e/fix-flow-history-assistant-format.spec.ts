@@ -67,12 +67,12 @@ test('FLOW-F16 what the assistant answered reads in the History with its format,
     const runId = answeredByTheAssistant(flowId);
 
     await page.goto(`${A}/flow/automations/${flowId}?tab=history`);
-    await answerPainted(page, 'Finished well', 'The assistant answered:');
+    await answerPainted(page, 'Finished well', 'The agent answered:');
     await capturedAtEachSize(page, `${KEY}-en`, `flow-run-steps-${runId}`);
 
     await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
     await page.goto(`${A}/flow/automations/${flowId}?tab=history`);
-    await answerPainted(page, 'Terminó bien', 'El asistente ha contestado:');
+    await answerPainted(page, 'Terminó bien', 'El agente ha contestado:');
     await capturedAtEachSize(page, `${KEY}-es`, `flow-run-steps-${runId}`);
     await saveSessionForTheSweep(context);
   } finally {

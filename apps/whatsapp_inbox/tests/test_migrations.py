@@ -248,3 +248,91 @@ def test_0017_leaves_no_conversation_paused_and_goes_back(database):
 
     assert "auto_reply_paused_until" not in columns(database, "whatsapp_inbox_conversation")
     assert old.get_model(APP, "Conversation").objects.using(database.alias).count() == 1
+
+
+REPLY_BEFORE = [(APP, "0019_agent_answers")]
+REPLY_AFTER = [(APP, "0020_the_agent_takes_over_the_replies")]
+TABLES = "whatsapp_inbox/reservation_from_whatsapp"
+NOTICE = "whatsapp_inbox/reservation_confirmed"
+
+
+def automation(database, recipe: str, *, enabled: bool) -> uuid.UUID:
+    flow = uuid.uuid7()
+    with database.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO flow_flow (id, name, enabled, trigger_kind, trigger_event, trigger_filter, schedule, steps,"
+            " grants, version, language, created_by, updated_by, created_at, updated_at, recipe, recipe_digest)"
+            " VALUES (%s, 'Answer', %s, 'event', 'a.b.c', '{}', '{}', '[]', '[]', 1, 'es', 'ana', 'ana', now(), now(), %s, '')",
+            [flow, enabled, recipe],
+        )
+    return flow
+
+
+def automations(database) -> dict[str, tuple[bool, bool]]:
+    """Whether each one is on and whether it is deleted, by its recipe."""
+    with database.cursor() as cursor:
+        cursor.execute("SELECT recipe, enabled, deleted_at IS NOT NULL FROM flow_flow")
+        return {recipe: (enabled, deleted) for recipe, enabled, deleted in cursor.fetchall()}
+
+
+def answers_by_itself(database, state) -> list[bool]:
+    return list(state.get_model(APP, "Settings").objects.using(database.alias).values_list("auto_reply", flat=True))
+
+
+def test_0020_a_business_with_an_answer_on_keeps_answering_without_the_automation_and_goes_back(database):
+    old = migrate(database, REPLY_BEFORE)
+    old.get_model(APP, "Conversation").objects.using(database.alias).create(phone="+34600111222")
+    automation(database, TABLES, enabled=True)
+    automation(database, NOTICE, enabled=True)
+
+    new = migrate(database, REPLY_AFTER)
+
+    assert automations(database) == {TABLES: (True, True), NOTICE: (True, False)}
+    assert answers_by_itself(database, new) == []  # the factory setting: it answers
+
+    migrate(database, REPLY_BEFORE)
+    assert automations(database) == {TABLES: (True, False), NOTICE: (True, False)}
+
+
+@pytest.mark.parametrize("paused", [True, False])
+def test_0020_a_business_that_answers_by_hand_goes_on_by_hand(database, paused):
+    old = migrate(database, REPLY_BEFORE)
+    old.get_model(APP, "Conversation").objects.using(database.alias).create(phone="+34600111222")
+    if paused:
+        automation(database, TABLES, enabled=False)
+
+    new = migrate(database, REPLY_AFTER)
+
+    assert answers_by_itself(database, new) == [False]
+
+
+def test_0020_leaves_a_business_that_never_used_the_inbox_as_a_new_one(database):
+    migrate(database, REPLY_BEFORE)
+    assert answers_by_itself(database, migrate(database, REPLY_AFTER)) == []
+
+
+def test_0020_whoever_waited_for_a_yes_of_the_automation_needs_attention(database):
+    old = migrate(database, REPLY_BEFORE)
+    lucia = old.get_model(APP, "Conversation").objects.using(database.alias).create(phone="+34600111222")
+    flow, run = automation(database, TABLES, enabled=True), uuid.uuid7()
+    with database.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO flow_flowrun (id, flow_id, flow_version, definition, trigger_kind, trigger_key, event_name,"
+            " input, status, step_index, log, outputs, read_ids, error_code, error_message, error_reason, chain,"
+            " started_by, started_at) VALUES (%s, %s, 1, '{}', 'event', 'k', 'a.b.c', %s, 'asking', 0, '[]', '{}', '[]',"
+            " '', '', '{}', '[]', '', now())",
+            [run, flow, f'{{"conversation_id": "{lucia.pk}"}}'],
+        )
+        cursor.execute(
+            "INSERT INTO flow_question (id, run_id, flow_id, step_id, title, details, role, on_no, on_timeout,"
+            " expires_at, status, decided_by, note, created_at)"
+            " VALUES (%s, %s, %s, 's10', 'x', '', '', 'stop', 'no', now(), 'pending', '', '', now())",
+            [uuid.uuid7(), run, flow],
+        )
+
+    new = migrate(database, REPLY_AFTER)
+
+    assert new.get_model(APP, "Conversation").objects.using(database.alias).get().needs_attention is True
+    with database.cursor() as cursor:
+        cursor.execute("SELECT r.status, q.status FROM flow_flowrun r JOIN flow_question q ON q.run_id = r.id")
+        assert cursor.fetchall() == [("cancelled", "cancelled")]
