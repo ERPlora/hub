@@ -34,6 +34,10 @@ from apps.staff.models import Member
     },
 )
 def list_movements(ctx: OperationContext, params: MovementListIn) -> dict:
+    """Lists the movements of a voucher of the catalog, most recent first: every session and every courtesy or
+    correction, of every customer, with who and why.
+
+    The voucher of the catalog is named by its id or its name, deleted ones included."""
     package = find_package(params.package_id, params.package, include_deleted=True)
     now = timezone.now()
     sessions = (

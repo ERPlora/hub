@@ -36,6 +36,10 @@ from apps.service.services.writes import _apply, _changes, _tax_category
     },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
+    """Saves the service settings; only the fields sent change.
+
+    The duration, buffer, online booking and tax category are what a new service takes when it does not set them;
+    show_prices and show_duration decide what the public booking page shows."""
     _, created = ServiceSettings.objects.get_or_create(singleton=True)
     settings = (
         ServiceSettings.objects.select_for_update(of=("self",))

@@ -146,6 +146,10 @@ def load_package(ctx: OperationContext, package_id: UUID) -> dict:
     },
 )
 def list_packages(ctx: OperationContext, params: PackageListIn) -> dict:
+    """Lists the vouchers of the catalog with their lines, discount, closed price, uses and validity, filtered by name
+    or status.
+
+    Without a status it lists the active and the archived ones; status=deleted lists the deleted ones somebody bought."""
     packages = _packages()
     if params.status == "deleted":
         packages = packages.filter(is_deleted=True, grant_count__gt=0)
@@ -179,6 +183,8 @@ def list_packages(ctx: OperationContext, params: PackageListIn) -> dict:
     },
 )
 def get_package(ctx: OperationContext, data: PackageRefIn) -> dict:
+    """One voucher of the catalog with its lines, discount, closed price, uses and validity, named by its id or its
+    name, deleted ones included."""
     return _package_row(
         find_package(data.id, data.package, include_deleted=True, rows=_packages()),
         platform.business_currency(ctx.scope),
