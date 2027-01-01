@@ -203,7 +203,7 @@ def test_the_contracts_fit_in_what_is_told_at_once_and_one_that_does_not_is_to_c
     whole = find(catalog, *words)
     assert sum(len(contract) for contract in map(str, whole["operations"].values())) <= MAX_CHARS
     first, *_ = whole["operations"]
-    monkeypatch.setattr("base.operations_told.MAX_CHARS", len(catalog._contracts(first.split(".")[0])[first]))
+    monkeypatch.setattr("base.operations_told.MAX_CHARS", len(catalog._texts(first.split(".")[0])[first]))
     short = find(catalog, *words)
     assert list(short["operations"]) == [first]
     assert names(short)[0] == first

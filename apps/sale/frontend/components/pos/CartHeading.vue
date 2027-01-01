@@ -144,7 +144,6 @@ function edit(): void {
   min-width: 0;
   padding: 0;
   overflow: hidden;
-  overflow-wrap: break-word;
   resize: none;
   font: inherit;
   font-size: 1rem;

@@ -28,6 +28,7 @@ import type { ApiAction, ApiKeyRow, ApiKeyScopes } from '../operations/api_keys'
 import FieldGroup from './FieldGroup.vue';
 import ReconnectingNotice from './ReconnectingNotice.vue';
 import { useBusinessZone } from '../lib/zone';
+import { readFailed } from '../lib/live-read';
 
 interface KeyForm {
   name: string;
@@ -39,7 +40,7 @@ const COPIED_MS = 2000;
 
 const { t, locale } = useBaseI18n();
 const zone = useBusinessZone();
-const { data, status, refresh } = useLive('base.api_key.list', {});
+const { data, status, error: readError, refresh } = useLive('base.api_key.list', {});
 const create = useCommand('base.api_key.create');
 const rotate = useCommand('base.api_key.rotate');
 const revoke = useCommand('base.api_key.revoke');
@@ -47,7 +48,7 @@ const revoke = useCommand('base.api_key.revoke');
 const rows = computed<ApiKeyRow[]>(() => data.value?.keys ?? []);
 const apps = computed(() => data.value?.apps ?? []);
 const grantable = computed<ApiKeyScopes>(() => data.value?.grantable ?? {});
-const failed = computed(() => status.value === 'error' && data.value === undefined);
+const failed = computed(() => readFailed(status.value, readError.value, data.value !== undefined) && data.value === undefined);
 const when = (value: string | null) => (value ? formatDateTime(value, locale.value, { timeZone: zone.value }) : t('base.apiKeys.never'));
 const appName = (id: string) => apps.value.find((app) => app.id === id)?.name ?? id;
 
@@ -547,7 +548,6 @@ async function confirmRevoke(): Promise<void> {
   padding: 12px;
   border-radius: var(--ep-radius, 12px);
   background: var(--ion-color-light, #f4f5f8);
-  overflow-wrap: anywhere;
   user-select: all;
 }
 </style>
