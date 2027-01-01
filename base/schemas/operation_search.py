@@ -23,8 +23,8 @@ class OperationFindOut(Schema):
     )
     tasks: list[str] = Field(
         description=(
-            "The tasks of the manual that fit best, each with the operations it calls, in order: `APPOINTMENT-F03 Confirm a "
-            "pending appointment: appointment.appointment.list, appointment.appointment.confirm`."
+            "The tasks of the manual that fit best: the id of each in the help of its app, its title and the operations it "
+            "calls, in order."
         )
     )
     choose_from: list[str] = Field(

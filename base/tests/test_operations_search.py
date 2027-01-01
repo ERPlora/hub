@@ -1,5 +1,7 @@
 """The search of operations by what a person asks: with the catalogue of this code, what it finds for real requests."""
 
+import json
+
 import pytest
 from live.errors import OperationError
 
@@ -217,3 +219,16 @@ def test_without_the_index_the_answer_says_how_to_write_it(tmp_path):
     write_catalog(tmp_path)
     with pytest.raises(OperationError, match=r"manage\.py collect_operations"):
         find(Catalog(tmp_path), "refund", "devolver", anything)
+
+
+def test_a_contract_too_long_with_its_examples_is_told_without_them(tmp_path, monkeypatch):
+    def written(name: str) -> dict:
+        datum = {"type": "string", "examples": ["x" * 400]}
+        sides = {"input": {"type": "object", "properties": {"name": datum}}, "output": {"type": "object"}}
+        return {"name": name, "kind": "query", "permission": None, "description": "Reads.", "route": {}, **sides}
+
+    (tmp_path / "index.json").write_text('{"demo": {"item": {"reads": ["get", "list"], "writes": [], "without_route": []}}}')
+    (tmp_path / "demo.json").write_text(json.dumps({name: written(name) for name in ("demo.item.get", "demo.item.list")}))
+    monkeypatch.setattr("base.operations_told.MAX_CHARS", 900)
+    told = Catalog(tmp_path).told(["demo.item.get", "demo.item.list"], contracts=2)["operations"]
+    assert ["examples" in contract["input"]["properties"]["name"] for contract in told.values()] == [True, False]
