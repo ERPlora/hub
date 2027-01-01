@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
-import { formsOfTheScreens } from '../../../../base/frontend/__tests__/operation-forms';
+import { formsOfTheScreens } from '../../../../frontend/__tests__/operation-forms';
 import { pick as pickDay, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itLiftsAReasonAboutBoth, itTellsTheCorrectedFieldApart, type OpenRefused } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { CategoryRowOut } from '../operations/categories';

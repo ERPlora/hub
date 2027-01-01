@@ -3,13 +3,13 @@
 // the test's language, never from the test's network (vitest.setup.ts sets it for every file). A test that needs the
 // server to describe a form otherwise changes it with `formsOfTheScreens({ <operation>: (form) => … })`, and puts the
 // server's back with `formsOfTheScreens()`.
-import { configureOperationForms } from '../../../packages/ui/src/components/OperationForm/config';
-import type { OperationFormModel } from '../../../packages/ui/src/components/OperationForm/types';
+import { configureOperationForms } from '../../packages/ui/src/components/OperationForm/config';
+import type { OperationFormModel } from '../../packages/ui/src/components/OperationForm/types';
 
 type Told = Record<string, Record<string, OperationFormModel>>;
 type Changes = Record<string, (form: OperationFormModel) => OperationFormModel>;
 
-const FILES = import.meta.glob<Told>('../../../apps/*/frontend/__tests__/forms.json', { eager: true, import: 'default' });
+const FILES = import.meta.glob<Told>('../../apps/*/frontend/__tests__/forms.json', { eager: true, import: 'default' });
 
 const TOLD: Told = {};
 for (const file of Object.values(FILES)) {

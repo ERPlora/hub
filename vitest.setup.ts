@@ -26,7 +26,7 @@ import { afterEach, beforeEach, inject, vi } from 'vitest';
 import { render, toRaw } from 'vue';
 
 import { changedLeaves, saidOf } from './base/frontend/__tests__/leaving-window';
-import { formsOfTheScreens } from './base/frontend/__tests__/operation-forms';
+import { formsOfTheScreens } from './frontend/__tests__/operation-forms';
 import { clearToastSpies } from './base/frontend/__tests__/toast-spies';
 // The hub does not depend on ionicons itself: its registry is global (`window.Ionicons`), so the copy @erplora/ui
 // installs registers the shell's icons, as apps/inventory's and apps/customer's harnesses did; the shell's registry

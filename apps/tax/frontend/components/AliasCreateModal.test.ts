@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
-import { formsOfTheScreens } from '../../../../base/frontend/__tests__/operation-forms';
+import { formsOfTheScreens } from '../../../../frontend/__tests__/operation-forms';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { CategoryRowOut } from '../operations/categories';
 import { click, ionValue, mountTax, settle } from '../__tests__/mount-tax';

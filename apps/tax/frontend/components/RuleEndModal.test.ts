@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
-import { formsOfTheScreens } from '../../../../base/frontend/__tests__/operation-forms';
+import { formsOfTheScreens } from '../../../../frontend/__tests__/operation-forms';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import type { RuleOut } from '../operations/rules';
 import { ruleRow } from '../__tests__/rules';
