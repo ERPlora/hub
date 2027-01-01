@@ -127,8 +127,8 @@ def _recorded(ctx: OperationContext, expense: Expense, failure: str) -> None:
     },
 )
 def retry(ctx: OperationContext, data: ExpenseRefIn) -> dict:
-    """Sends again a document whose reading waiting may have mended (an assistant that did not answer, the month's
-    messages used up)."""
+    """Reads the document of an expense again, by its id, when its first reading failed as `unavailable` (no answer) or
+    `quota` (the month's readings used up). Any other expense is refused: it is filled in by hand."""
     expense = find_expense(data.id, lock=True)
     refuse_read_again(ctx, expense)
     expense.status, expense.reading_failure = Expense.Status.READING, ""

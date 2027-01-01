@@ -43,6 +43,8 @@ SUPPLIER_ORDER = {
     },
 )
 def supplier_list(ctx: OperationContext, params: SupplierListIn) -> dict:
+    """The suppliers whose invoices or receipts the business received, a page at a time, by name unless sorted otherwise.
+    Each comes with its tax ID and how many expenses it has; searched by a piece of the name or the tax ID."""
     rows = counted()
     if params.search:
         rows = rows.filter(contains_text(params.search, "name", "tax_id"))
@@ -70,6 +72,7 @@ def supplier_list(ctx: OperationContext, params: SupplierListIn) -> dict:
     },
 )
 def supplier_get(ctx: OperationContext, data: SupplierRefIn) -> Supplier:
+    """One supplier, by its id: its name, its tax ID and how many expenses it has."""
     return find_supplier(data.id, rows=counted())
 
 

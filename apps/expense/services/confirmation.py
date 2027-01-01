@@ -47,6 +47,10 @@ POSSIBLE_DUPLICATE = _("It may be a duplicate of %(others)s: discard it, or conf
     },
 )
 def confirm(ctx: OperationContext, data: ConfirmIn) -> dict:
+    """Confirms a reviewed invoice or receipt, by its id: it gets its place in the year's register and from then on counts.
+    The card of who issued it is filed among the suppliers. One that looks like an expense already there is refused
+    unless other_invoice is true, as it is a different one; one still being read or missing a required datum is refused
+    too, and one already confirmed stays as it is."""
     expense = find_expense(data.id, lock=True)
     if expense.status == Expense.Status.CONFIRMED:
         return detail(expense)

@@ -4,6 +4,8 @@ No path parameters: an expense's or a supplier's ``id`` travels in the input (qu
 document of an expense is streamed as Files streams a file, unless only JSON is accepted.
 """
 
+import inspect
+
 from asgiref.sync import sync_to_async
 from live.ninja import bind, run_operation
 from ninja import Query, Router
@@ -82,11 +84,10 @@ async def expense_update(request, data: ExpensePatchIn):
     return await run_operation(request, services.edits.update, data)
 
 
+# The operation's docstring, because the assistant's text of its ``ai=`` is what the route shows without one.
 @bind(
     router, "expense.expense.confirm", "/expense/expenses/confirm",
-    description="Confirms a received invoice or receipt that was reviewed, by its id: it gets its place in the year's "
-    "register, the card of who issued it is filed and from then on it counts. One that looks like an expense already "
-    "there is refused unless other_invoice is true: it is a different one.",
+    description=inspect.getdoc(services.confirmation.confirm.fn),
 )
 async def expense_confirm(request, data: ConfirmIn):
     return await run_operation(request, services.confirmation.confirm, data)
