@@ -93,20 +93,11 @@ def pending_of(member_id: UUID) -> int:
     input=PendingIn,
     output=PendingOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("how much do we owe each one in tips?", "how much do we owe Ana in tips?"),
-            "es": ("¿cuánto debemos de propinas a cada uno?", "¿qué propinas tiene pendientes Ana?"),
-        },
-        "description": "What the business owes each person of the team in tips (or one person), in cents: what was "
-        "left to them on the approved days less the cash they declared, plus their tips recorded once their day was "
-        "approved, plus their own tips of the days not approved "
-        "while there are no split rules, or up to the last payout while there were none; what was already paid to "
-        "them; and what is left to pay them.",
-    },
 )
 def get_pending(ctx: OperationContext, params: PendingIn) -> dict:
-    """What the business still owes each team member in tips, or one member, in cents: what is owed from approved days,
-    what was paid and what is left. Read it before tip.payout.add."""
+    """What the business still owes each team member in tips, or one member, in cents: what is owed from approved
+    days, what was paid and what is left. Read it before tip.payout.add. Owed are the approved days' shares less the
+    cash declared, plus the tips recorded once their day was approved and, while there are no split rules, the
+    person's own tips."""
     rows = pending_rows(params.member_id)
     return {"rows": rows, "pending": sum(max(row["pending"], 0) for row in rows)}
