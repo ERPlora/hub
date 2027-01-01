@@ -43,6 +43,17 @@ export interface DatumWords {
   fields: Record<string, DatumWords>;
 }
 
+/** `base.OperationRefusal`. */
+export interface OperationRefusal {
+  /** `refused` when the person may not do it, `error` otherwise. */
+  outcome: 'error' | 'refused';
+  code: string;
+  message: string;
+  fields: Record<string, string> | null;
+  /** The write that does the same with a manager's approval, when this person may ask for it. */
+  approved_as: string | null;
+}
+
 /** `base.OperationReachOut`: what the role of the person reaches. */
 export interface OperationReach {
   /** Whom the assistant serves and the writes their role does not let them run, by who can; empty for no person. */
@@ -62,6 +73,8 @@ declare module '@erplora/ui/sdk' {
     /** The name of the record a datum of `operation` names (`datum`, by its path), as the person reads it; `beside`, the
      *  data of its own object as JSON. */
     'base.operation.name': { input: { operation: string; datum: string; value: string; beside?: string }; output: { name: string | null } };
+    /** Why the write `operation` would refuse `input`, as far as it is known before it runs; it writes nothing. */
+    'base.operation.check': { input: { operation: string; input: Record<string, unknown> }; output: { refused: OperationRefusal | null } };
     'base.operation.reach': { input: Record<string, never>; output: OperationReach };
     /** What the write `operation` will do with `input` (the data it would be sent with, as JSON), datum by datum as its
      *  card says it; none when its app declares no preview. */
