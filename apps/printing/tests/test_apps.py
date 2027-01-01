@@ -195,6 +195,13 @@ def counters_of(prefix: str) -> list[BellCounter]:
     return [counter for counter in config().bell if counter.key.startswith(prefix)]
 
 
+def words_of(counters: list[BellCounter], language: str, count: int) -> tuple[list[tuple[str, str, str]], str]:
+    """Each counter's label, title and body for ``count`` jobs in ``language``, and the action of the first."""
+    with translation.override(language):
+        said = [(str(c.label), str(c.title % {"count": count, "label": "L"}), str(c.body % {"count": count})) for c in counters]
+        return said, str(counters[0].action_label)
+
+
 def test_the_bell_has_a_row_per_function_for_nobody_printing_and_for_the_paper_to_check():
     assert [counter.key for counter in config().bell] == [
         *(f"stalled_{usage}" for usage, _english, _spanish in FUNCTIONS),
@@ -248,12 +255,8 @@ def test_the_bell_says_which_function_has_paper_to_check_urgent_for_the_kitchen_
     ]
     assert all(list(counter.refresh_on) == UNKNOWN for counter in counters)
     assert "count" in registry["printing.job.count_unknown"].output.model_fields
-    with translation.override("en"):
-        english = [(str(c.label), str(c.title % {"count": 2, "label": "L"}), str(c.body % {"count": 2})) for c in counters]
-        action = str(counters[0].action_label)
-    with translation.override("es"):
-        spanish = [(str(c.label), str(c.title % {"count": 1, "label": "L"}), str(c.body % {"count": 1})) for c in counters]
-        accion = str(counters[0].action_label)
+    english, action = words_of(counters, "en", 2)
+    spanish, accion = words_of(counters, "es", 1)
     assert english[1] == (
         "Check the paper of “Kitchen”",
         "L: 2 jobs may not have printed",
@@ -281,12 +284,8 @@ def test_the_bell_says_which_kitchen_or_bar_order_failed_for_good():
     ]
     assert all(list(counter.refresh_on) == FAILED for counter in counters)
     assert "count" in registry["printing.job.count_failed"].output.model_fields
-    with translation.override("en"):
-        english = [(str(c.label), str(c.title % {"count": 2, "label": "L"}), str(c.body % {"count": 2})) for c in counters]
-        action = str(counters[0].action_label)
-    with translation.override("es"):
-        spanish = [(str(c.label), str(c.title % {"count": 1, "label": "L"}), str(c.body % {"count": 1})) for c in counters]
-        accion = str(counters[0].action_label)
+    english, action = words_of(counters, "en", 2)
+    spanish, accion = words_of(counters, "es", 1)
     assert english == [
         (
             f"Printing failed in “{name}”",

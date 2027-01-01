@@ -463,6 +463,23 @@ def forget_it(kitchen):
     run("printing.job.prune", {}, ctx=system_context(A))
 
 
+def refreshes_its_row(changes: dict, key: str, event: str) -> None:
+    """After ``changes[event]``'s arrangement, its change moves the kitchen's row ``key`` of the bell and records ``event``,
+    which that row is refreshed on."""
+    kitchen = printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    arrange, change = changes[event]
+    arrange(kitchen)
+    before = counted(waited=None).get(f"printing.{key}", 0)
+    seen = set(OutboxEvent.objects.values_list("id", flat=True))
+
+    change(kitchen)
+
+    recorded = set(OutboxEvent.objects.exclude(id__in=seen).values_list("name", flat=True))
+    counter = next(counter for counter in printing().bell if counter.key == key)
+    assert counted(waited=None).get(f"printing.{key}", 0) != before
+    assert event in recorded & set(counter.refresh_on)
+
+
 #: Each event of the paper counters' ``refresh_on`` → (what comes before, the change of the number that records it).
 UNKNOWN_CHANGES = {
     "printing.job.outcome_unknown": (lambda kitchen: None, leave_one_unknown),
@@ -476,18 +493,7 @@ UNKNOWN_CHANGES = {
 @HUB_DB
 @pytest.mark.parametrize("event", list(UNKNOWN_CHANGES))
 def test_each_change_of_the_paper_to_check_records_an_event_that_refreshes_the_bell(event):
-    kitchen = printer("Kitchen", usage="kitchen", address="10.0.0.2")
-    arrange, change = UNKNOWN_CHANGES[event]
-    arrange(kitchen)
-    before = counted(waited=None).get("printing.unknown_kitchen", 0)
-    seen = set(OutboxEvent.objects.values_list("id", flat=True))
-
-    change(kitchen)
-
-    recorded = set(OutboxEvent.objects.exclude(id__in=seen).values_list("name", flat=True))
-    counter = next(counter for counter in printing().bell if counter.key == "unknown_kitchen")
-    assert counted(waited=None).get("printing.unknown_kitchen", 0) != before
-    assert event in recorded & set(counter.refresh_on)
+    refreshes_its_row(UNKNOWN_CHANGES, "unknown_kitchen", event)
 
 
 def test_every_event_the_paper_counters_are_refreshed_on_changes_the_number():
@@ -581,18 +587,7 @@ FAILED_CHANGES = {
 @HUB_DB
 @pytest.mark.parametrize("event", list(FAILED_CHANGES))
 def test_each_change_of_the_failed_orders_records_an_event_that_refreshes_the_bell(event):
-    kitchen = printer("Kitchen", usage="kitchen", address="10.0.0.2")
-    arrange, change = FAILED_CHANGES[event]
-    arrange(kitchen)
-    before = counted(waited=None).get("printing.failed_kitchen", 0)
-    seen = set(OutboxEvent.objects.values_list("id", flat=True))
-
-    change(kitchen)
-
-    recorded = set(OutboxEvent.objects.exclude(id__in=seen).values_list("name", flat=True))
-    counter = next(counter for counter in printing().bell if counter.key == "failed_kitchen")
-    assert counted(waited=None).get("printing.failed_kitchen", 0) != before
-    assert event in recorded & set(counter.refresh_on)
+    refreshes_its_row(FAILED_CHANGES, "failed_kitchen", event)
 
 
 def test_every_event_the_failed_counters_are_refreshed_on_changes_the_number():
