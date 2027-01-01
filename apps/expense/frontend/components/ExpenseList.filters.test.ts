@@ -6,7 +6,7 @@ import { listQueryOf, provideListTools } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import { flush, mountExpense } from '../__tests__/mount-expense';
+import { flush, mountExpense, onListDay } from '../__tests__/mount-expense';
 import ExpenseList from './ExpenseList.vue';
 import ExpenseListFigures from './ExpenseListFigures.vue';
 
@@ -40,6 +40,8 @@ async function setup(path = '/expense/expenses') {
 }
 
 describe('ExpenseList filters panel', () => {
+  onListDay();
+
   it.each([
     [{ status: 'to_review' }, { status: 'to_review' }],
     [{ paid: 'false' }, { paid: false }],
