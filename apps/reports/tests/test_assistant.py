@@ -12,6 +12,7 @@ from live.operations import registry
 
 from apps.reports import assistant, periods
 from apps.reports.models import Report
+from apps.reports.schemas import PeriodIn
 from base.assistant import page_tools
 from base.schemas.assistant import AssistantPageToolIn
 
@@ -237,6 +238,15 @@ def test_a_failure_is_heard_in_plain_words_as_something_to_tell_the_person(reaso
     told = heard(status="failed", error={"reason": reason, "message": "This block could not be calculated."})
     assert (told["ok"], told["error"]) == (False, {"reason": reason, "message": "This block could not be calculated."})
     assert "Do not call run_block again" in told["next"] and "traceback" not in json.dumps(told)
+
+
+@pytest.mark.parametrize("result", [{}, {"status": "empty"}, {"status": "failed", "error": {"reason": "timeout"}}])
+def test_a_period_the_request_named_is_heard_as_the_reports_whatever_the_block_shows(result):
+    """The chat says so: the other blocks of the report count it too."""
+    told = json.loads(assistant.told(block(**result), PeriodIn(period="custom", period_from="2026-12-01", period_to="2026-12-31")))
+    assert told["report_period"] == {"period": "custom", "period_from": "2026-12-01", "period_to": "2026-12-31"}
+    assert told["next"].startswith("The report's period is now `report_period`, for every block: say so. ")
+    assert "report_period" not in json.loads(assistant.told(block(**result)))
 
 
 def test_no_data_is_heard_as_such():
