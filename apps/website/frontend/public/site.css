@@ -109,13 +109,14 @@ body[data-ep-preview] a {
   -webkit-font-smoothing: antialiased;
 }
 
-/* A link to a section lands below the sticky top bar. */
+/* A link to a section or a category lands just below the sticky top bar, at the height it is drawn (bar.ts: two rows
+ * with a long name on a phone, taller with its menu open); 4.875rem is the bar of one row. */
 .ws-classic section[id],
 .ws-modern section[id],
 .ws-minimal section[id],
 .ws-bold section[id],
 [data-ep-block] [id] {
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: calc(var(--ws-bar-height, 4.875rem) + 0.625rem);
 }
 
 @media (prefers-reduced-motion: no-preference) {

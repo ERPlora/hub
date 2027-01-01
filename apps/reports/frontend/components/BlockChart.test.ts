@@ -64,7 +64,7 @@ describe('BlockChart', () => {
   it('writes the values of a chart of percentages with their sign', async () => {
     const m = await setup('list', { ...CHART, format: 'percent', values: [25, null] });
     expect(m.wrapper.getComponent(BarList).props('items')).toEqual([
-      { label: 'Mon', value: 25, text: '25 %' },
+      { label: 'Mon', value: 25, text: '25%' },
       { label: 'Tue', value: null, text: '—' },
     ]);
   });
