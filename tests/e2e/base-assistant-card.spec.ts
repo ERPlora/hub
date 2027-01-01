@@ -10,7 +10,7 @@ import { api } from './hub-api';
 import { login } from './login';
 import { THREE_SIZES as VIEWPORTS } from './page-on-view';
 import { A } from './stack';
-import { answers, ask, askForACard, cancelAtComputerSize, captureConfirmation, card, confirmationReady, confirmationSettled, decide, freshPage, lastAnswer, lastAnswerAtEachSize, openPanelAtTheDesk, panel, panelAtTheDesk, receipts, shots } from './assistant-panel';
+import { answers, ask, askForACard, cancelAtComputerSize, captureConfirmation, card, confirmationReady, confirmationSettled, decide, freshPage, lastAnswer, lastAnswerAtEachSize, openPanelAtTheDesk, ownerIn, panel, panelAtTheDesk, receipts, shots } from './assistant-panel';
 import { DONE, NOT_DONE, STEPS_SAID } from './assistant-provider';
 import { panelSpec } from './provider-helpers';
 
