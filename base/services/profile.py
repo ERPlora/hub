@@ -14,9 +14,10 @@ from django.core.validators import validate_email
 from django.db import IntegrityError
 from django.utils.translation import gettext, npgettext_lazy, pgettext_lazy
 from live.assistant import choice_label
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import InvalidPayload
-from live.operations import AI, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 from PIL import Image as PILImage
 from PIL import UnidentifiedImageError
@@ -82,33 +83,7 @@ def _pin_pad_line(name: str, label, value) -> dict:
     permission=ADMINISTER_HUB,
     input=AccessSettingsUpdateIn,
     output=AccessSettingsOut,
-    ai={
-        "description": (
-            "Changes how the business asks who is at the till, as the PIN pad card of Settings › General does: "
-            "showing the PIN pad on or off (off is pin_policy never) and asking again after inactivity: 1, 5, 10, 15 "
-            "or 30 min (pin_policy always with those pin_inactivity_minutes) or until signing out (pin_policy "
-            "per_shift); and PINs of 4 or 6 digits. With the PIN pad on, each person enters with their own PIN and "
-            "every sale carries their name. Read access.settings first and say how it is now as that card does, in "
-            "the person's language; to ask again after inactivity, ask the person how many minutes when they have not "
-            "said it."
-        ),
-        "risk": "high",
-        "summary": _pin_pad_summary,
-        "asks": {
-            "en": (
-                "ask for the PIN again after 5 minutes",
-                "make the PINs 6 digits",
-                "stop showing the PIN pad on the till",
-                "only ask for the PIN once per shift",
-            ),
-            "es": (
-                "que pida el PIN cada 10 minutos",
-                "pon los PIN de 6 cifras",
-                "quita el teclado del PIN de la caja",
-                "que solo pida el PIN una vez por turno",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", summary=_pin_pad_summary),
 )
 def access_settings_update(ctx: OperationContext, data: AccessSettingsUpdateIn) -> dict:
     """Changes how the business asks who is at the till: when the PIN pad asks, after how many idle minutes it asks
@@ -148,13 +123,6 @@ def _profile(user) -> Profile:
     permission=VIEW_HOME,
     input=ProfileUpdateIn,
     output=ProfileOut,
-    ai=AI(
-        description="Saves the person's own name, last name and contact email in this hub (not their sign-in email).",
-        asks={
-            "en": ("change my last name to García", "my contact email is now ana@bar.com"),
-            "es": ("cambia mi apellido a García", "mi correo de contacto ahora es ana@bar.com"),
-        },
-    ),
 )
 def profile_update(ctx: OperationContext, data: ProfileUpdateIn) -> dict:
     """Changes how the person who asks appears in this business: first name, last name and contact email. The contact
@@ -195,18 +163,7 @@ def _preferences_summary(ctx: OperationContext, arguments: dict, fields: list[di
     permission=VIEW_HOME,
     input=PreferencesIn,
     output=PreferencesOut,
-    ai={
-        "description": (
-            "Sets the person's own language (Spanish, English or the business's) and appearance. Send only what they "
-            "asked to change: what is not sent stays as it is; an empty value goes back to the business's."
-        ),
-        "risk": "normal",
-        "summary": _preferences_summary,
-        "asks": {
-            "en": ("switch me to English", "put the app in dark mode", "change my language to Spanish"),
-            "es": ("ponme el idioma en inglés", "quiero el modo oscuro", "cámbiame la apariencia a clara"),
-        },
-    },
+    confirm=Confirm(summary=_preferences_summary),
 )
 def preferences_set(ctx: OperationContext, data: PreferencesIn) -> dict:
     """Changes the language, theme or colours of the person who asks, applied at once and on any device of the business;
@@ -237,11 +194,7 @@ _AVATAR_FORMATS = {"image/jpeg": ("JPEG", "jpg"), "image/png": ("PNG", "png"), "
     permission=VIEW_HOME,
     input=AvatarIn,
     output=AvatarOut,
-    ai={
-        "description": "Not an assistant tool (it takes the image file the person picks in «Change photo»): sets the "
-        "photo of their own profile.",
-        "risk": "normal",
-    },
+    not_for_models="system",
 )
 def avatar_set(ctx: OperationContext, data: AvatarIn) -> dict:
     """Sets the photo of the person who asks from a JPG, PNG or WebP image of 2 MB at most, shown only to the people of
@@ -285,13 +238,6 @@ def _is_image(raw: bytes, pillow_format: str) -> bool:
     permission=VIEW_HOME,
     input=AvatarRemoveIn,
     output=AvatarOut,
-    ai=AI(
-        description="Removes the photo of the person's own profile.",
-        asks={
-            "en": ("remove my profile picture", "take the picture off my profile"),
-            "es": ("quita mi foto de perfil", "no quiero foto en mi perfil"),
-        },
-    ),
 )
 def avatar_remove(ctx: OperationContext, data: AvatarRemoveIn) -> dict:
     """Removes the photo of the person who asks from their profile."""

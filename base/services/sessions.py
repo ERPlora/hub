@@ -22,7 +22,7 @@ from django.http import HttpRequest
 from django.utils import timezone
 from live.context import OperationContext, Scope, system_context
 from live.live_registry import ALL_EVENTS
-from live.operations import INTERNAL, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import notify
 
 from base import access, queries
@@ -306,7 +306,7 @@ def acting_hub_user(ctx: OperationContext) -> HubUser | None:
 
 # Not an assistant tool: the SaaS's photo (/internal), no person.
 @operation(
-    "base.hub_user.sync", kind="command", permission=None, input=HubUserSyncIn, output=HubUserSyncOut, ai=INTERNAL
+    "base.hub_user.sync", kind="command", permission=None, input=HubUserSyncIn, output=HubUserSyncOut
 )
 def hub_user_sync(ctx: OperationContext, data: HubUserSyncIn) -> dict:
     """Make the people of the business's database say what the SaaS's photo lists (its ``members``), before they ever
@@ -380,7 +380,6 @@ def _bring_back(hub: Hub, members: list, returned: list[str]) -> None:
     permission=None,
     input=SessionRevokeIn,
     output=SessionRevokeOut,
-    ai=INTERNAL,
 )
 def session_revoke(ctx: OperationContext, data: SessionRevokeIn) -> dict:
     """End the Hub's sessions of the SaaS account ``data.user_id``: those on the business ``data.hub_id`` or, without

@@ -7,7 +7,7 @@ named by ``ids``, how many. Its preview (``preview``) says the amounts of its re
 is for that card (``fingerprint``: what it showed and the ids of the records it read, by its marked data and its
 check): drawn again with the yes, a card that changed runs nothing and is shown anew. A platform action is named by the
 screen where the person would do it (``screen``, ``app_name``). An operation may replace the detailed fields with its
-own summary (``ai={"summary": …}``), computed as the person and in their language.
+own summary (``confirm=Confirm(summary=…)``), computed as the person and in their language.
 """
 
 import dataclasses

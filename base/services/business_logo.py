@@ -9,7 +9,7 @@ with their address still finds them.
 import base64
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from base import events, public_images
@@ -35,7 +35,7 @@ def _answer(ctx: OperationContext, name: str) -> dict:
     permission=ADMINISTER_HUB,
     input=ImageUploadIn,
     output=BusinessLogoOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def logo_set(ctx: OperationContext, data: ImageUploadIn) -> dict:
     """Sets the business's logo from an uploaded JPG, PNG or WebP image, kept with a black and white version for the
@@ -59,7 +59,7 @@ def logo_set(ctx: OperationContext, data: ImageUploadIn) -> dict:
     permission=ADMINISTER_HUB,
     input=LogoRemoveIn,
     output=BusinessLogoOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def logo_remove(ctx: OperationContext, data: LogoRemoveIn) -> dict:
     """Removes the business's logo; nothing changes when it had none."""

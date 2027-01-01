@@ -12,8 +12,7 @@ What the document adds after what a call says (how it is called and the tasks of
 their codes: ``base.operation_call``) is generated, and is not read here.
 
 And it says what the call does, never how the assistant is to use it («never ask the person for its id», «Not an
-assistant tool»): a call says the docstring of its operation, and ``base.api_docs`` falls back to its ``ai=`` only while
-it has none.
+assistant tool»): a call says the docstring of its operation.
 """
 
 import json

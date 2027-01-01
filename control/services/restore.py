@@ -7,7 +7,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from base.tenancy import names
@@ -71,7 +71,7 @@ def _restorable(data: HubRestoreIn) -> tuple[Hub, Cluster]:
 
 # Not an assistant tool: the platform's admins, in the Hub admin.
 @operation(
-    "control.hub.restore", kind="command", permission=None, input=HubRestoreIn, output=HubRestoreOut, ai=INTERNAL
+    "control.hub.restore", kind="command", permission=None, input=HubRestoreIn, output=HubRestoreOut
 )
 def hub_restore(ctx: OperationContext, data: HubRestoreIn) -> dict:
     """Ask the worker to put the ready hub ``data.hub``'s database back as it was at ``data.at``, from its copy on the
@@ -103,7 +103,6 @@ def hub_restore(ctx: OperationContext, data: HubRestoreIn) -> dict:
     permission=None,
     input=HubRestoreIn,
     output=RestoredCopyOut,
-    ai=INTERNAL,
 )
 def hub_restore_aside(ctx: OperationContext, data: HubRestoreIn) -> dict:
     """Ask the worker for a separate copy of the ready hub ``data.hub``'s database as it was at ``data.at``, from its

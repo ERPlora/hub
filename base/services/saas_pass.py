@@ -14,7 +14,7 @@ from django.core import signing as django_signing
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import Conflict, OperationError, PermissionDenied
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from base import auth
 from base.account_session import session_account
@@ -36,7 +36,7 @@ SAAS_PASS_SALT = "erplora.hub-pass.v1"
     input=SaasPassIn,
     output=SaasPassOut,
     # A pass in a chat would stay in its history and in the model's context for a minute.
-    ai=INTERNAL,
+    not_for_models="secret",
     database=False,
 )
 def saas_pass_create(ctx: OperationContext, data: SaasPassIn) -> dict:

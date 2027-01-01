@@ -8,7 +8,7 @@ import pytest
 from django.utils import timezone
 from live.context import OperationContext
 from live.errors import NotFound, OperationError, PermissionDenied
-from live.operations import Hidden, get
+from live.operations import get
 from pydantic import ValidationError
 
 from apps.online_order.models import DeliveryZone
@@ -50,7 +50,7 @@ def ask(name: str, *permissions: str, language: str = "en", **data) -> dict:
 )
 def test_they_are_reads_of_whoever_sees_the_home_and_no_tool_of_the_server_s_assistant(name):
     op = get(name)
-    assert (op.kind, op.permission, op.ai) == ("query", get("base.help.get").permission, Hidden(reason="system"))
+    assert (op.kind, op.permission, op.not_for_models) == ("query", get("base.help.get").permission, "system")
     with pytest.raises(PermissionDenied):
         ask(name, "sale.view", **DATA.get(name, {}))
 

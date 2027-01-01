@@ -30,17 +30,6 @@ from base.schemas.assistant import (
     permission=VIEW_HOME,
     input=AssistantUsageIn,
     output=AssistantUsageOut,
-    ai=AI(
-        description=(
-            "Reads this month's messages of the assistant (yours) of this business, as erplora.com counts them and "
-            "System's usage and plan shows them: how many are used, how many the plan includes a month and when "
-            "they come back. Nothing else of the plan: that is base.plan.usage."
-        ),
-        asks={
-            "en": ("how many assistant messages do we have left?", "how much of the assistant have we used this month?"),
-            "es": ("¿cuántos mensajes le quedan al asistente?", "¿cuánto hemos gastado del asistente este mes?"),
-        },
-    ),
     # It waits on erplora.com: no transaction holds the hub's connection meanwhile (in a turn, its route asked first).
     database=False,
 )

@@ -12,7 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from live import pdf
 from live.context import OperationContext
 from live.errors import OperationError, PermissionDenied
-from live.operations import INTERNAL, operation, registry
+from live.operations import operation, registry
 
 from base import operations as platform
 from base.qr import qr_image
@@ -71,7 +71,7 @@ def cards_file(ctx: OperationContext, cards: QrCardsOut) -> dict:
     input=QrCardsIn,
     output=QrCardsPageOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def qr_cards_page(ctx: OperationContext, asked: QrCardsIn) -> dict:
     """The A4 page of printable QR cards an app's source gives, as HTML: the tables' ordering codes, say. Each card with
@@ -89,7 +89,7 @@ def qr_cards_page(ctx: OperationContext, asked: QrCardsIn) -> dict:
     input=QrCardsIn,
     output=QrCardsFileOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def qr_cards_pdf(ctx: OperationContext, asked: QrCardsIn) -> dict:
     """The printable QR cards an app's source gives, as an A4 PDF in base64 to download; the same page base.qr_card.page

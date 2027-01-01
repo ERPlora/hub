@@ -10,12 +10,13 @@ from typing import Any
 from django.db.models import Choices
 from django.utils import translation
 from django.utils.text import capfirst
-from live.assistant import description, input_schema, is_attempt_key, output_schema, resolved, risk
+from live.assistant import input_schema, is_attempt_key, output_schema, resolved, risk
 from live.context import OperationContext, Scope
 from live.meta import LiveAppConfig, module_configs
 from live.operations import INTERNAL, Operation, operation, registry
 
 from base import apps_on
+from base.operation_description import description_of
 from apps.agent import acting
 from apps.flow import phrasing
 from apps.flow.schemas.catalog import CatalogIn, CatalogOut, EventNameOut, EventRefIn
@@ -412,7 +413,7 @@ def _whole_action(name: str, op: Operation, apps: dict[str, LiveAppConfig]) -> d
         "kind": op.kind,
         "app": op.app_label,
         "app_name": str(apps[op.app_label].verbose_name),
-        "description": description(op),
+        "description": description_of(op),
         "fields": action_fields(op),
         "outputs": action_outputs(op),
         "output_choices": output_lists(op, phrasing.current()),

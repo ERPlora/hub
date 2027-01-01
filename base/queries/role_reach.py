@@ -14,16 +14,16 @@ from pathlib import Path
 from django.utils import translation
 from live.context import OperationContext
 from live.meta import all_live_app_configs
-from live.operations import Hidden, Operation, operation, registry
+from live.operations import Operation, operation, registry
 
 from base import approvals
 from base.apps_on import active_apps
-from base.assistant.tools import is_tool
 from base.assistant.who_can import who_can
 from base.models import Membership
 from base.permissions import VIEW_HOME, permissions_of_role, refused_outright, role_held, role_label
 from base.schemas.operations import OperationReachIn, OperationReachOut
 from base.sensitive import VIEW_BUSINESS_TOTALS
+from base.usable_operations import offered_to_a_model
 
 from .ownership import Owned
 
@@ -46,7 +46,7 @@ FIGURES = (
     permission=VIEW_HOME,
     input=OperationReachIn,
     output=OperationReachOut,
-    ai=Hidden(reason="system"),
+    not_for_models="system",
 )
 def operation_reach(ctx: OperationContext, data: OperationReachIn) -> dict:
     """What the role of the person who asks does not let them run: the writes of the apps on they may not do, with who
@@ -106,7 +106,7 @@ def _grouped(names: list[str]) -> str:
 
 
 def _denied(ctx: OperationContext) -> list[Operation]:
-    """The writes of the apps on that the assistant does (``tools.is_tool``), by name, that ``ctx``'s person may not run
+    """The writes of the apps on that a model is offered, by name, that ``ctx``'s person may not run
     and no manager may approve for them; not the ones of the platform's own, whose permission no person holds."""
     on = active_apps(ctx.scope)
     a_person_may = permissions_of_role(Membership.Role.OWNER)
@@ -115,7 +115,7 @@ def _denied(ctx: OperationContext) -> list[Operation]:
         op
         for _, op in sorted(registry.items())
         if op.kind == "command"
-        and is_tool(op)
+        and offered_to_a_model(op)
         and op.app_label in on
         and op.permission in a_person_may
         and not ctx.has(op.permission)

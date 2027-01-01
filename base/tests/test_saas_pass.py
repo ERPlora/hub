@@ -15,7 +15,6 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 import pytest
 from django.core import signing
 from django.test import Client
-from live.operations import INTERNAL
 from live.operations import get as get_operation
 
 from base.access import CREDENTIAL_SESSION_KEY
@@ -158,7 +157,7 @@ class TestTheContract:
         # A pass in a chat would stay in its history and in the model's context for a minute.
         operation = get_operation("base.saas_pass.create")
 
-        assert operation.ai is INTERNAL
+        assert operation.not_for_models == "secret"
         assert operation.database is False
 
 

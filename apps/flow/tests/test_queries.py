@@ -130,7 +130,7 @@ def test_the_catalog_offers_the_actions_and_reads_a_person_can_be_granted():
     actions = {action.name: action for action in run("flow.catalog.read").actions}
     create = actions["task.task.create"]
     assert (create.kind, create.app, create.app_name) == ("command", "task", "Tasks")
-    assert create.description.startswith("Create a task")
+    assert create.description.startswith("Creates a task")
     fields = {field.name: field for field in create.fields}
     assert fields["title"].required is True and fields["title"].type == "string"
     assert fields["title"].description == "What has to be done, in a short sentence."

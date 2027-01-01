@@ -12,7 +12,7 @@ from live.assistant import tool_name
 from live.context import OperationContext
 from live.errors import NotFound
 from live.meta import Help, LiveAppConfig, all_live_app_configs
-from live.operations import AI, operation
+from live.operations import operation
 
 from base import platform_screens, system, workbook_help, workbook_tasks
 from base.permissions import VIEW_HOME
@@ -63,26 +63,6 @@ def _language(code: str) -> str:
     permission=VIEW_HOME,
     input=AppHelpIn,
     output=AppHelpOut,
-    ai=AI(
-        description=(
-            "The help of one app of the business by its id (e.g. table, sale), as its help window shows it: what the app "
-            "is for, what each of its screens shows and the steps of each task it does, in the person's language. Only "
-            "the apps whose help is ready have one. With `flow`, the id of a task, only that task, with the tools that "
-            "do it. A page after the first brings only its tasks: the screens come on the first."
-        ),
-        asks={
-            "en": (
-                "show me the help of Tables",
-                "what is each screen of Sales for?",
-                "explain the floor plan screen to me",
-            ),
-            "es": (
-                "enséñame la ayuda de las pantallas de Mesas",
-                "¿para qué sirve cada pantalla de Ventas?",
-                "explícame la pantalla del plano de sala",
-            ),
-        },
-    ),
 )
 def help_get(ctx: OperationContext, data: AppHelpIn) -> dict:
     """An app's help, or the help of the Hub's own screens with app base. What it is for, its screens and its tasks step

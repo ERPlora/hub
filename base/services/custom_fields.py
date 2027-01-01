@@ -2,9 +2,10 @@
 
 from django.db import IntegrityError
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
-from live.operations import AI, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 
 from base import events
@@ -51,18 +52,6 @@ def _told(field: CustomField) -> dict[str, str]:
     permission=CONFIGURE_CUSTOM_FIELDS,
     input=CustomFieldIn,
     output=CustomFieldRow,
-    ai=AI(
-        "Creates an extra field, one of the business's own, on every record of a kind (base.record_field.entities lists them): name, type (text, "
-        "number, date, boolean, select, textarea), options of a select, order and whether it is required when the "
-        "record is saved in full.",
-        asks={
-            "en": ("add a custom field for shoe size", "I want a field for the pet's name on every card"),
-            "es": (
-                "añade un campo para la talla de camiseta",
-                "quiero apuntar en cada ficha el nombre de su mascota",
-            ),
-        },
-    ),
 )
 def create_field(ctx: OperationContext, data: CustomFieldIn) -> CustomField:
     """Creates a field of the business's own on every record of a kind. It has a name, a type, the options of a select,
@@ -87,19 +76,7 @@ def create_field(ctx: OperationContext, data: CustomFieldIn) -> CustomField:
     permission=CONFIGURE_CUSTOM_FIELDS,
     input=CustomFieldPatchIn,
     output=CustomFieldRow,
-    ai={
-        "description": "Updates or deactivates an extra field, by its id or current name; its type cannot change once records have "
-        "values, and a select keeps at least one option.",
-        "check": "base.record_field.find",
-        "asks": {
-            "en": ("make the shoe size field required", "let the size field also take XL", "turn the pet field off"),
-            "es": (
-                "haz obligatorio el campo talla",
-                "que el campo talla admita también XL",
-                "cambia el nombre del campo mascota",
-            ),
-        },
-    },
+    confirm=Confirm(check="base.record_field.find"),
 )
 def update_field(ctx: OperationContext, data: CustomFieldPatchIn) -> CustomField:
     """Changes or deactivates a field of the business's own, by its id or current name; only what is sent changes.
@@ -129,15 +106,7 @@ def update_field(ctx: OperationContext, data: CustomFieldPatchIn) -> CustomField
     permission=CONFIGURE_CUSTOM_FIELDS,
     input=CustomFieldRefIn,
     output=CustomFieldDeletedOut,
-    ai={
-        "description": "Deletes an extra field, by its id or name, and the values every record had in it.",
-        "risk": "high",
-        "check": "base.record_field.find",
-        "asks": {
-            "en": ("delete the shoe size field", "remove the pet field from the cards"),
-            "es": ("borra el campo talla", "elimina el campo de mascota de las fichas"),
-        },
-    },
+    confirm=Confirm(risk="high", check="base.record_field.find"),
 )
 def delete_field(ctx: OperationContext, data: CustomFieldRefIn) -> dict:
     """Deletes a field of the business's own, by its id or name, and the value every record had in it."""

@@ -7,12 +7,12 @@ import datetime as dt
 
 import pytest
 from django.utils import timezone
-from live.assistant import description
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.models import OutboxEvent
 from live.operations import get
 
+from base.operation_description import description_of
 from base.interpolated import Interpolated
 from base.models.relay import EventDelivery
 from base.tenancy.context import use_hub
@@ -60,7 +60,7 @@ def delivery(outbox_event, app="invoice", status=EventDelivery.Status.DEAD, atte
 def test_each_query_is_for_who_runs_the_business_and_told_to_the_assistant(name):
     op = get(name)
     assert (op.kind, op.permission) == ("query", ADMIN)
-    assert description(op)
+    assert description_of(op)
     with pytest.raises(PermissionDenied):
         run(name, "base.view_home")
 

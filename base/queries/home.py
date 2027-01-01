@@ -4,7 +4,7 @@ and System's cards; their rules are ``base.home``'s."""
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy
 from live.context import OperationContext
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 
 from base import activation, bell, home, unpaid_plan
 from base.apps_on import active_apps
@@ -37,32 +37,14 @@ from .usage import _plan_motives
     permission=VIEW_HOME,
     input=SetupStatusIn,
     output=SetupStatusOut,
-    ai=AI(
-        description=(
-            "Reads the Home's checklist for finishing the setup of this business, as this person may see it: its "
-            "title as the Home shows it to them (`title`), the only name to give the list; each step with its state "
-            "(done, pending, or not available — ours, never something to ask the person to do), its level (needed to "
-            "invoice, important, recommended), whether the person can set it up (otherwise an administrator must) and "
-            "the screen that completes it; with how many are pending. A step's title and description are its line on "
-            "the list, what the step asks for, never what the business has now: done only says it is met (a step "
-            "asking for at least one of something is done because there are some, not because there is one), so never "
-            "give a count, a name or a setting from those texts; read it with a tool of the step's app."
-        ),
-        asks={
-            "en": ("what's left to set up?", "am I ready to invoice yet?", "what's still pending on the checklist?"),
-            "es": (
-                "¿qué me falta por configurar?",
-                "¿ya puedo facturar?",
-                "¿qué queda pendiente para terminar de montar el negocio?",
-            ),
-        },
-    ),
 )
 def setup_status(ctx: OperationContext, data: SetupStatusIn) -> dict:
     """The Home's checklist for setting up the business: each step of the platform and of the apps on, and whether it is
     done. Also how many are still pending or block invoicing.
 
-    Each step names the screen that completes it. A step that is not the person's task comes as unavailable."""
+    Each step names the screen that completes it. A step that is not the person's task comes as unavailable. The
+    list goes by its title. A step's title and description say what it asks for, never what the business has now: done
+    only says it is met, also when there are several, and how many there are comes from the step's app."""
     with translation.override(ctx.language):
         hub = Hub.objects.filter(slug=ctx.scope.key).first()
         on = active_apps(ctx.scope)
@@ -124,7 +106,7 @@ def _platform_steps(ctx: OperationContext, on: frozenset[str], country: str, dem
     permission=VIEW_HOME,
     input=WidgetListIn,
     output=WidgetListOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def widget_list(ctx: OperationContext, data: WidgetListIn) -> dict:
     """The panels this person may put on the Home's board, of the apps on and the business's kind of shop, with the
@@ -142,7 +124,7 @@ def widget_list(ctx: OperationContext, data: WidgetListIn) -> dict:
     permission=VIEW_HOME,
     input=SystemCardsIn,
     output=SystemCardsOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def system_cards(ctx: OperationContext, data: SystemCardsIn) -> dict:
     """The cards the apps on add to the usage and plan page of System that this person may see, each with the component
@@ -159,7 +141,7 @@ def system_cards(ctx: OperationContext, data: SystemCardsIn) -> dict:
     permission=VIEW_HOME,
     input=BellCountersIn,
     output=BellCountersOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def bell_counters(ctx: OperationContext, data: BellCountersIn) -> dict:
     """The Home's bell: the counters above zero this person may see, gravest first, each with what it means and the
@@ -199,7 +181,7 @@ def bell_counters(ctx: OperationContext, data: BellCountersIn) -> dict:
     permission=VIEW_HOME,
     input=NoticeListIn,
     output=NoticeListOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def notice_list(ctx: OperationContext, data: NoticeListIn) -> dict:
     """The notices of the person's device: what the apps on tell, with their texts filled in, and support's answers to

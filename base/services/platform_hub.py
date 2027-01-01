@@ -7,7 +7,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from base import events
@@ -31,7 +31,7 @@ def platform_hub_language(hub_id: UUID) -> bool:
 
 # Not an assistant tool: manage.py create_platform_hub's step, no person.
 @operation(
-    "base.hub.platform_rename", kind="command", permission=None, input=HubGetIn, output=HubOut, ai=INTERNAL
+    "base.hub.platform_rename", kind="command", permission=None, input=HubGetIn, output=HubOut
 )
 def platform_hub_rename(ctx: OperationContext, data: HubGetIn) -> dict:
     """ERPlora's own hub ``data.id`` under the name it goes by, ``PLATFORM_HUB_SLUG``, as a business's address changes:

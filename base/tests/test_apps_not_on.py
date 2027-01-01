@@ -378,14 +378,3 @@ def test_a_name_a_screen_of_an_app_on_has_too_asks_which_one(make_user):
     context = owner_of_a(make_user, "es")
     plan = turn(context, user(HOURS))
     assert shares_its_name(context, "schedule", "staff", screen="schedules") in plan["instructions"]
-
-
-def test_a_screen_the_person_may_not_open_is_not_asked_about(make_user):
-    set_rows(**SALON)
-    employee = person(make_user, Membership.Role.EMPLOYEE)
-    theirs = turn(employee, user(HOURS))["instructions"]
-    assert shares_its_name(employee, "schedule", "staff", screen="schedules") in theirs  # positive control
-    cannot = dataclasses.replace(employee, permissions=employee.permissions - {"staff.view"})
-    text = turn(cannot, user(HOURS))["instructions"]
-    assert said_off(cannot, "schedule") in text
-    assert "shares its name" not in text

@@ -9,9 +9,10 @@ from django.db import IntegrityError, transaction
 from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.translation import gettext, ngettext
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound, OperationError, PermissionDenied, Unauthorized
-from live.operations import AI, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 
 from base import access, events, queries
@@ -64,11 +65,8 @@ def saas_user_id_of(user) -> str:
     permission=VIEW_HOME,
     input=PinSetIn,
     output=PinSetOut,
-    ai={
-        "description": "Not an assistant tool (a PIN is typed on the PIN pad, never said aloud or written in a chat): "
-        "the person chooses or changes their own PIN.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
+    not_for_models="secret",
 )
 def pin_set(ctx: OperationContext, data: PinSetIn) -> dict:
     """Chooses or changes the PIN of the person who asks: the business's length, digits only and not easy to guess.
@@ -174,29 +172,12 @@ def _actor_label(ctx: OperationContext) -> str:
     permission=ADMINISTER_HUB,
     input=DeviceModeIn,
     output=DeviceCurrentOut,
-    ai=AI(
-        description=(
-            "Makes the device the person is using shared (a till several people use: PIN, a shift) or personal (one "
-            "person's: no PIN, 30 days). Only on the device itself. Use this, not access.settings_update, to make "
-            "the device in hand shared or personal; access.settings_update changes the business-wide PIN rules."
-        ),
-        asks={
-            "en": (
-                "make this tablet a shared till",
-                "this laptop is only mine, set it to personal",
-                "use this laptop as the whole team's till, with a PIN",
-            ),
-            "es": (
-                "pon esta tablet como caja compartida",
-                "este portátil es solo mío, que no pida PIN",
-                "usa este portátil como caja de todo el equipo, con PIN",
-            ),
-        },
-    ),
 )
 def device_mode_set(ctx: OperationContext, data: DeviceModeIn) -> dict:
     """Sets the mode of the browser that asks, shared or personal, never another device's. The sessions opened from now
-    on follow it; the open one keeps the end it had."""
+    on follow it; the open one keeps the end it had.
+
+    Only for the device in use: when the PIN pad asks across the business is base.access.settings_update's."""
     device = queries.devices.device_of(ctx.request, for_update=True)
     if device is None:
         raise NotFound(
@@ -223,21 +204,6 @@ def _device(device_id) -> TrustedDevice:
     permission=ADMINISTER_HUB,
     input=DeviceRenameIn,
     output=DeviceByIdIn,
-    ai=AI(
-        description="Names a device of the hub after its place: the bar, the kitchen, the office laptop.",
-        asks={
-            "en": (
-                "call this tablet Bar",
-                "rename the old iPad to Kitchen",
-                "rename this device to Front desk",
-            ),
-            "es": (
-                "llama a esta tablet «Barra»",
-                "renombra el iPad viejo como «Terraza»",
-                "cambia el nombre de este dispositivo a «Caja 2»",
-            ),
-        },
-    ),
 )
 def device_rename(ctx: OperationContext, data: DeviceRenameIn) -> dict:
     """Names one of the business's devices, the one thing of a device the business decides; 60 characters at most."""
@@ -261,34 +227,13 @@ def device_rename(ctx: OperationContext, data: DeviceRenameIn) -> dict:
     permission=ADMINISTER_HUB,
     input=DeviceByIdIn,
     output=DeviceRemoveOut,
-    ai=AI(
-        description=(
-            "Removes a lost device from the hub: its session ends at once and the PIN stops working on it until "
-            "someone signs in with an account on it again. After device.list identifies the device, use this to close "
-            "its access; listing alone changes nothing. Never to sign out: no tool does that, the person does it from "
-            "the user card at the top of the side menu."
-        ),
-        risk="high",
-        # Two devices without a name read the same («Chrome · Linux»): their last use tells them apart. The one in hand
-        # is warned of as «Devices» does: removing it closes the person's session.
-        preview={"operation": "base.device.removal", "fields": ["last_used_at", "yours"]},
-        asks={
-            "en": (
-                "we lost the terrace tablet, remove it",
-                "kick the stolen phone out of the business",
-                "cut off access for the phone we lost",
-            ),
-            "es": (
-                "hemos perdido la tablet de la terraza, quítala",
-                "echa del negocio el móvil que nos robaron",
-                "corta el acceso del móvil que se ha perdido",
-            ),
-        },
-    ),
+    confirm=Confirm(risk="high", preview={"operation": "base.device.removal", "fields": ["last_used_at", "yours"]}),
 )
 def device_remove(ctx: OperationContext, data: DeviceByIdIn) -> dict:
     """Removes one of the business's devices: its session ends, not its people's access; whoever has an account can
-    enter on it again, and then it is a new device."""
+    enter on it again, and then it is a new device. Until then no PIN opens it.
+
+    Signing out is done from the user card at the top of the side menu, and removes nothing."""
     device = _device(data.id)
     here = queries.devices.device_of(ctx.request)
     yours = here is not None and here.pk == device.pk
@@ -303,23 +248,7 @@ def device_remove(ctx: OperationContext, data: DeviceByIdIn) -> dict:
     permission=ADMINISTER_HUB,
     input=DevicePruneIn,
     output=DevicePruneOut,
-    ai=AI(
-        description="Removes at once the devices of the hub nobody used in 30 days, never the one in hand.",
-        risk="high",
-        preview={"operation": "base.device.unused", "fields": ["count", "devices"]},
-        asks={
-            "en": (
-                "clean out the devices nobody has used in 30 days",
-                "remove the old devices we don't use",
-                "drop the computers nobody has opened in the last month",
-            ),
-            "es": (
-                "limpia los dispositivos que nadie usa desde hace 30 días",
-                "quita los aparatos viejos que ya no se usan",
-                "da de baja los equipos que no se han usado en el último mes",
-            ),
-        },
-    ),
+    confirm=Confirm(risk="high", preview={"operation": "base.device.unused", "fields": ["count", "devices"]}),
 )
 def device_prune(ctx: OperationContext, data: DevicePruneIn) -> dict:
     """Removes every device nobody entered on in 30 days, never the one in hand, as base.device.remove removes one."""

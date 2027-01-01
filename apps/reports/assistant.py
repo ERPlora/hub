@@ -2,7 +2,7 @@
 turn (``page_tools``): ``run_block``, which the page answers with ``reports.block.run``, and ``cannot_answer``. Their
 words and their parameters are written here, for the person asking: the sources they may use, Reports' own and the
 lists the notebook was opened with by the columns they see and the filters of each list, and every other list of the
-apps by what its operation tells the assistant it holds. The chat only asks for a block in words: the code that
+apps by what its operation says it holds. The chat only asks for a block in words: the code that
 calculates it is written on the Hub's side (``writer``) and never reaches the screen. And ``told`` is what the model
 hears of a calculation: its outputs, or why it could not be calculated, in the person's words.
 
@@ -13,13 +13,14 @@ import json
 from typing import Any
 
 from django.utils import translation
-from live.assistant.tools import MAX_RESULT_CHARS, description, input_schema, tool_parameters
+from live.assistant.tools import MAX_RESULT_CHARS, input_schema, tool_parameters
 from live.context import OperationContext
 from live.operations import registry
 
 from apps.reports import code_names, periods, record_names, sources
 from apps.reports.schemas import BlockAskIn
 from base.business import business_zone
+from base.operation_description import description_of
 
 RUN_BLOCK = """Adds one block to the report notebook open on the screen: the answer to what the person asks of their \
 business's data, as a sentence, its figures and a chart or a table. Every request in the notebook is a block: call \
@@ -106,7 +107,7 @@ def _offered_text(ctx: OperationContext, source: sources.Source, opened: set[str
     op = registry[source.operation]
     schema = input_schema(op)
     needed = ", ".join(f"{name} ({_kind(schema['properties'][name])})" for name in schema.get("required", ()))
-    return description(op) + (f" It needs in params: {needed}." if needed else "")
+    return description_of(op) + (f" It needs in params: {needed}." if needed else "")
 
 
 def source_text(ctx: OperationContext, source: sources.Source) -> str:
