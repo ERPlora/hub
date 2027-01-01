@@ -4,6 +4,7 @@ import datetime as dt
 from typing import Annotated, Any
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import AfterValidator
 
@@ -15,6 +16,7 @@ from apps.flow.schemas.fields import (
     Note,
     PageIn,
     Reference,
+    STARTS_WITH,
 )
 from apps.flow.schemas.steps import DraftStep, _steps
 from apps.flow.schemas.triggers import Trigger
@@ -28,7 +30,7 @@ class DraftListIn(PageIn):
 
 class DraftDefinitionIn(In):
     trigger: Trigger | None = Field(
-        None, description="When it starts, by its `kind`; none: only by hand."
+        None, title=STARTS_WITH, description="When it starts, by its `kind`; none: only by hand."
     )
     steps: Annotated[list[DraftStep], AfterValidator(_steps)] = Field(
         min_length=1,
@@ -53,7 +55,7 @@ class DraftProposeIn(In):
 
 
 class DraftRefIn(In):
-    id: UUID = Field(description="The draft's id.", json_schema_extra=A_DRAFT)
+    id: UUID = Field(title=gettext_noop("Draft"), description="The draft's id.", json_schema_extra=A_DRAFT)
 
 
 class DraftOut(Schema):

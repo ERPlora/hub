@@ -1347,3 +1347,12 @@ msgstr "Marcado como duplicado"
 #: schemas/receipt_emails.py
 msgid "Total"
 msgstr "Total"
+
+msgid "Dish"
+msgstr "Plato"
+
+msgid "Payment"
+msgstr "Pago"
+
+msgid "Refund to"
+msgstr "Devolver a"

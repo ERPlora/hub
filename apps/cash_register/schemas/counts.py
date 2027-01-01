@@ -5,7 +5,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy as _, gettext_noop
 from ninja import Field, Schema
 from pydantic import model_validator
 
@@ -39,11 +39,11 @@ def counts_something(denominations, total: int | None) -> bool:
 
 
 class Denominations(Closed):
-    bills: dict[FaceValue, Pieces] = Field(
+    bills: dict[FaceValue, Pieces] = Field(title=gettext_noop("Banknotes"),
         default_factory=dict,
         description="Notes: face value in major units («50») → how many.",
     )
-    coins: dict[FaceValue, Pieces] = Field(
+    coins: dict[FaceValue, Pieces] = Field(title=gettext_noop("Coins"),
         default_factory=dict,
         description="Coins: face value in major units («0.50») → how many.",
     )
