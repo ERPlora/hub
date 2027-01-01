@@ -28,6 +28,7 @@ const movement = (id: string, over: Partial<MovementOut> = {}): MovementOut => (
   sale_id: null,
   sale_number: null,
   appointment_id: null,
+  at_till: true,
   note: '',
   actor: 'ana',
   by_platform: false,
@@ -149,6 +150,25 @@ describe('MovementsSheet', () => {
     expect(s.cells('r2')[4]).toBe('Released by ana');
     expect([s.cells('r3')[4], s.cells('r1')[4]]).toEqual(['', '']);
     expect(s.cells('r1')[2]).toBe('Cut');
+  });
+
+  // SERVICE-F21 (hub#5473): a session spent outside the till says who spent it and the note written, like a courtesy
+  // says who gave it and why; one of the till says neither, its sale is its why.
+  it.each([
+    ['en', 'Spent by Bea Ruiz — done at the basin', 'Spent by Bea Ruiz'],
+    ['es', 'Gastada por Bea Ruiz — done at the basin', 'Gastada por Bea Ruiz'],
+  ] as const)('says who spent a session outside the till and the note written (%s)', async (locale, noted, unnoted) => {
+    const s = await setup(locale);
+    const byHand = { at_till: false, actor: 'Bea Ruiz', member_id: 'mem-2', member_name: 'Bea Ruiz' };
+    await s.show(page([movement('h2', { ...byHand, note: 'done at the basin' }), movement('h1', byHand), movement('t1')]));
+    expect([s.cells('h2')[4], s.cells('h1')[4], s.cells('t1')[4]]).toEqual([noted, unnoted, '']);
+  });
+
+  // A refund or a void may give a session back without saying why: the row says who, with no dash left hanging.
+  it('says only who gave a session back when no reason came with it', async () => {
+    const s = await setup();
+    await s.show(page([movement('r1', { kind: 'returned', uses_delta: 0, actor: 'boss', reason: '' })]));
+    expect(s.cells('r1')[4]).toBe('Given back by boss');
   });
 
   it.each([

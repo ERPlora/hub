@@ -4,7 +4,8 @@
 // «5 sessions left · 4 after this one» and spends it: the row drops to «1 used · 4 left» by itself and Ana's
 // production in Sales rises by the session's worth (90.00 ÷ 5). A voucher with nothing left offers no session to
 // spend: its row says «5 used · 0 left». «Movements» then names Ana on that session, beside its customer (SERVICE-F19,
-// hub#1236). The dialog and that row are captured at the fleet's three sizes, without sideways scroll.
+// hub#1236), and says who spent it and the note written in Who and why (hub#5473). The dialog and that row are
+// captured at the fleet's three sizes, without sideways scroll.
 import { expect, type Locator, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -32,10 +33,11 @@ test('Sold vouchers: a session spent outside the till, choosing the service and 
   const { context, page } = await ownerPage(browser, '/service/packages');
   if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
   // The fleet's three sizes (ui-clip-sweep.sh): desktop, tablet and a low phone; `reached` stays on screen at each.
-  const atEachSize = async (name: string, reached: Locator): Promise<void> => {
+  const atEachSize = async (name: string, reached: Locator, look?: () => Promise<void>): Promise<void> => {
     for (const [width, height] of [[1440, 900], [820, 1180], [375, 667]]) {
       await page.setViewportSize({ width, height });
       await settled(page);
+      await look?.();
       await noHorizontalScroll(page, `${name} ${width}x${height}`);
       await expect(reached).toBeInViewport();
       await capture(page, `${name}-${width}x${height}`);
@@ -97,16 +99,22 @@ test('Sold vouchers: a session spent outside the till, choosing the service and 
   await expect.poll(() => productionOf(ana.id)).toBe(before + 1800);
   await sheet.locator('[data-testid=service-grants-close]').click();
 
-  // «Movements»: the session names who did it, beside its customer.
+  // «Movements»: the session names who did it, beside its customer, and who spent it with the note written.
+  const moved = await api<{ rows: Array<{ kind: string; actor: string }> }>(context, A, 'GET', `/service/movements?package_id=${voucher.id}`);
+  expect(moved.status).toBe(200);
+  const spender = moved.data.rows.find((movement) => movement.kind === 'consumed')?.actor;
+  expect(spender).toBeTruthy();
+  const spentAndWhy = (opened: Locator) => expect(opened.filter({ hasText: `Spent by ${spender} — Came only for her session` }).first()).toBeVisible(ONE_LOOK);
   await rowAction(page, 'service-packages', voucher.id, 'movements');
   const movements = page.locator('ion-modal[data-testid=service-movements]');
   const session = movements.locator('[data-testid=service-movements-row]', { hasText: 'Delivered' });
   await expectInOpenedRow(page, session, async (opened) => {
     await expect(opened.filter({ hasText: lucia.name }).first()).toBeVisible(ONE_LOOK);
     await expect(opened.filter({ hasText: ana.full_name }).first()).toBeVisible(ONE_LOOK);
+    await spentAndWhy(opened);
   });
   const correction = movements.locator('[data-testid=service-movements-row]', { hasText: 'Correction' });
   await expectInOpenedRow(page, correction, (opened) => expect(opened.filter({ hasText: ana.full_name })).toHaveCount(0, ONE_LOOK));
-  await atEachSize('service-movements-professional', session);
+  await atEachSize('service-movements-professional', session, () => expectInOpenedRow(page, session, spentAndWhy));
   await context.close();
 });

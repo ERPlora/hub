@@ -314,6 +314,7 @@
       "correctedBy": "Corregido por {who}",
       "releasedBy": "Liberada por {who}",
       "returnedBy": "Devuelta por {who}",
+      "spentBy": "Gastada por {who}",
       "columns": {
         "date": "Fecha",
         "movement": "Movimiento",
