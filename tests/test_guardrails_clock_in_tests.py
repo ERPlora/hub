@@ -104,7 +104,9 @@ def test_the_check_catches_an_english_hour_written_in_24_hours():
     bare = 'HOUR = {"en": {"eight": "8:00", "three": "15:00"}}\n'
     case = 'CASES = [("es", "26 nov 2026, 14:00"), ("en", f"Nov 26, 2026, {THIN}14:00")]\n'
     range_of_24 = 'def line(language):\n    return {"en": "Open 12:00–23:30", "es": "Abierto 12:00–23:30"}[language]\n'
+    told_by_name = 'def said(till, *, language):\n    return f"{day(till, language)} · 10:00 · Ana López"\n'
     assert english_hours_by_hand(shared) == [(2, "Lucía Pérez · {…} · 10:00 · Ana López")]
+    assert english_hours_by_hand(told_by_name) == [(2, "{…} · 10:00 · Ana López")]
     assert english_hours_by_hand(keyed) == [(1, "Appointment at 20:00")]
     assert english_hours_by_hand(bare) == [(1, "8:00"), (1, "15:00")]
     assert english_hours_by_hand(case) == [(1, "Nov 26, 2026, {…}14:00")]
