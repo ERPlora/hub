@@ -87,7 +87,7 @@ owner and the administrator also deactivate or terminate them from the row. Whoe
 record sees it in **My record**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:0d72a402e947 -->
+<!-- from WORKBOOK.md sha256:ec8df227aa16 -->
 Above the table, three figures: **Active staff**, **On leave today** and **Pending time off**
 (STAFF-F23). Below, the table with the search "Search member…" (first name, last name, employee ID or role, and
 email and phone for whoever sees the team's contact details), columns **Name, Role, Email, Status** and, only for
@@ -102,7 +102,7 @@ The **+** button opens **New**; a row opens **Edit · {name}**. Form: **First na
 Phone, Employee ID, Role** ("No role"), **Hub user** ("No Hub access"), **Status** (only when editing:
 Active, Inactive, On leave), **Bookable**, **Hire date**,
 **Color**, **Specialties**, **Bio** and, for whoever can see the pay, **Hourly rate** and **Commission
-(%)**. Row actions for the owner and the administrator: **Deactivate** and **Terminate**, both with a
+(%)**; at the end, the business's own fields (STAFF-F25). Row actions for the owner and the administrator: **Deactivate** and **Terminate**, both with a
 confirmation. The rate (in the column, in the form and in "My record") is in the business's currency, its
 country's in Settings → Business (euros in Spain, złoty in Poland), with its decimals (the yen has none) and
 its symbol at the end of the field; while the business has not answered, an amount is "—", never euros or guessed
@@ -225,7 +225,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:d6c6af115722 -->
+<!-- from WORKBOOK.md sha256:6254aad96e9c -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -250,6 +250,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | STAFF-F22 | Change the Staff settings | done (server and screen) |
 | STAFF-F23 | See the figures of the staff and by role | done (server and screen) |
 | STAFF-F24 | Ask for my own time off | done (server and screen) |
+| STAFF-F25 | Fill in the business's own fields on a record and search by them | done (server and screen) |
 
 The services each professional performs are in the Services app (SERVICE-F31, F32 and F33).
 
@@ -746,6 +747,27 @@ If it fails: the same refusals as when registering time off; without a linked re
 any staff member: ask a manager to link it.".
 Involved: none
 
+### STAFF-F25 Fill in the business's own fields on a record and search by them
+<!-- from WORKBOOK.md sha256:93f05e6ae338 -->
+Status: done (server and screen)
+Actor: owner, administrator, manager
+Screen: Staff
+Steps:
+1. The business creates its fields in Settings · Fields, under "Fields of" "Staff": the locker, the uniform size…
+2. **New** and each record's window show them at the end, under "Custom fields", each with its shape. They are filled in and
+   saved with the rest of the record.
+3. The table's search also finds what the text ones say. The select and yes/no ones are filters; "No" includes the
+   records that do not say it.
+4. **Download** takes them, each in its column; in the table they are not a column.
+In: the business's fields, from the platform.
+Out: the record with its values (`staff.member.created`, `staff.member.updated`). They are a person's data: only whoever edits the
+records sees them. An employee does not see them on the record nor in the list, does not find them by searching, and they
+do not show in "My record" either. Like the people, their values do not travel in a backup nor in a template; the fields do.
+If it fails: the reason shows under its field and nothing of the record is saved: "This field is required.", "Enter a
+number.", "Enter a valid date.". A required field is asked for when saving the form; **Deactivate** and **Terminate** do
+not ask for it, nor does a create of the assistant or the API that says none.
+Involved: BASE-F145, STAFF-F01, STAFF-F02
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:fa0bbfb69089 -->
 
@@ -768,12 +790,12 @@ what was said better, nothing is touched and the new card shows. When a record i
 over the one that comes by its id, and the card shows that one.
 
 ### What it offers: queries (they read and change nothing; all but the accounts and the session's record can be followed live)
-<!-- from WORKBOOK.md sha256:2fb867954a4c -->
+<!-- from WORKBOOK.md sha256:ac9c696efc96 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The directory, with search, filters and sorting by any column but the email and the phone, in pages (up to 100); the email and the phone, empty for whoever does not see the team's contact details, who neither searches nor filters by them; the hourly rate, empty for whoever does not see the pay (the Rate/h column and its download) | see | F01, F02, F09 | `staff.member.list` |
-| A person's record (without pay; the email and the phone, empty for whoever does not see the team's contact details) | see | F02 | `staff.member.detail` |
+| A person's record (without pay; the email and the phone, empty for whoever does not see the team's contact details) | see | F02, F25 | `staff.member.detail` |
 | My record, with my rate, my commission, my email and my phone | see | F08 | `staff.member.mine` |
 | The record of whoever holds the session, only its id and name: Sales attributes «Me» to it | anyone signed in | SALE-F16 | `staff.member.current` |
 | Rate, commission and HR notes, with the directory's filters, sorting and pages | see the pay | F21 | `staff.member.compensation` |
@@ -801,13 +823,13 @@ over the one that comes by its id, and the card shows that one.
 | The role a change of a record gives when said by its name, checked before its card (not an assistant tool) | edit | F02 | `staff.role.find` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:d63e8740eb72 -->
+<!-- from WORKBOOK.md sha256:1d7ee95f9a20 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
-| Adds a record | add | F01, F03 | `staff.member.create` |
+| Adds a record | add | F01, F03, F25 | `staff.member.create` |
 | Adds up to 100 records at once | add | F07 | `staff.member.bulk_create` |
-| Changes a record (only what was sent) | edit | F02, F03 | `staff.member.update` |
+| Changes a record (only what was sent) | edit | F02, F03, F25 | `staff.member.update` |
 | Deactivates a record | deactivate and terminate | F05 | `staff.member.deactivate` |
 | Terminates a record, with date and reason | deactivate and terminate | F06 | `staff.member.terminate` |
 | Creates a role | settings | F04 | `staff.role.create` |

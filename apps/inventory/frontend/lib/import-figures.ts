@@ -5,7 +5,7 @@
 import { decimalFieldText } from '@erplora/ui/components';
 
 import type { FileRow } from '../../../../base/frontend/lib/table-file';
-import { mapRow, type ProductImportField } from './import-mapping';
+import { mapRow, PRODUCT_IMPORT_FIELDS, type ProductColumn, type ProductImportField } from './import-mapping';
 import { readQuantity } from './quantity';
 
 const QUANTITIES: readonly ProductImportField[] = ['stock', 'low_stock_threshold'];
@@ -30,9 +30,10 @@ function quantityCell(typed: string, locale: string): { cell: string } | { twoWa
   return { twoWays: { typed: text, grouped, decimal } };
 }
 
-/** The cells of `row` by the field each column of `mapping` goes to, its quantities as the server reads them; with
+/** The cells of `row` by the product's field each of `columns` goes to, its quantities as the server reads them; with
  *  `twoWays`, the first quantity that reads two ways. */
-export function productCells(row: FileRow, mapping: readonly (ProductImportField | '')[], locale: string): { cells: Cells; twoWays?: TwoWaysCell } {
+export function productCells(row: FileRow, columns: readonly (ProductColumn | '')[], locale: string): { cells: Cells; twoWays?: TwoWaysCell } {
+  const mapping = columns.map((column) => PRODUCT_IMPORT_FIELDS.find((field) => field === column) ?? '');
   const cells: Cells = mapRow(row.values, mapping);
   for (const field of QUANTITIES) {
     const typed = cells[field];

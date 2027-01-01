@@ -612,7 +612,7 @@ A product without a category is sold all the same: it shows under "All".
 Involved: KITCHEN-F04, SALE-F01, INVENTORY-F37
 
 ### INVENTORY-F09 Import products from a CSV or an Excel
-<!-- from WORKBOOK.md sha256:afd223388a58 -->
+<!-- from WORKBOOK.md sha256:28566a230291 -->
 Status: done
 Actor: administrator, manager
 Screen: Import products
@@ -622,7 +622,7 @@ Steps:
    read), with the header on the first line. Nothing is created yet.
 2. In "Check the import", each column comes with its field guessed from the header, in Spanish or
    English and with or without accents ("Name", "Code", "Price", "VAT"…). Change it or set "Do not
-   import". Name, SKU, Price, Cost, Stock, Threshold, EAN-13, Description, Allergens, Unit and Tax category
+   import". Name, SKU, Price, Cost, Stock, Threshold, EAN-13, Description, Allergens, Unit and Tax category, and the business's own fields, each by its name,
    can be imported; Name and SKU are required.
 3. Look at the first rows ("First 5 rows of 120") and at the rehearsal of the whole file: "118 rows
    ready · 2 with problems" ("1 row ready" with one), with the line and the reason of the first ten.
@@ -650,12 +650,15 @@ stock), as it comes. In Taxes, the learnt texts and the categories created from 
 A row with a SKU that a live product already has counts as skipped and that product is not touched,
 whatever its other cells say (so the export itself imports back without failures, also with a negative
 stock); a SKU of a deleted product creates a new one.
+An own field that is a number, a date or a yes/no is read as the Hub's language writes it ("1.5", "1/2/2027", "Yes"); no
+required one is asked for.
 If it fails: row reasons: "Name or SKU missing", "Price is not a number" (also for the cost), "Price or
 cost too large", "SKU repeated in the file", "Quantity is not a number", a quantity that can be read two ways (with both
 readings), "Quantity too large", "The
 quantity does not respect the step allowed for this unit", "Unit of measure not recognized", "A text is
 longer than its column allows", "Another product of the catalog already has that EAN-13" and "The tax
-category is missing" or "Tax category not recognized"; through the assistant or the API, also "Product type not
+category is missing" or "Tax category not recognized"; and, after the name of an own field, why its cell is not
+valid ("Enter a number."); through the assistant or the API, also "Product type not
 recognized", "A service has no stock." and "The price must refer to a unit of the same kind as the product's unit.". If
 Taxes cannot save a learnt text or a created
 category, the report says so and its rows stay as failed with that reason. "Cancel" in the tax window
@@ -663,7 +666,7 @@ imports nothing. "Stop" keeps what was already created and the report says "The 
 halfway. What had already been created is counted below; the rest of the file was left untouched.". Only whoever
 sees the costs imports costs: a file with costs from someone who does not see them is refused whole as an operation
 they may not run and nothing is created.
-Involved: TAX-F02, TAX-F14, TAX-F15, BASE-F119, INVENTORY-F26
+Involved: TAX-F02, TAX-F14, TAX-F15, BASE-F119, INVENTORY-F26, INVENTORY-F40
 
 ### INVENTORY-F10 Import categories from a CSV or an Excel
 <!-- from WORKBOOK.md sha256:2576fbb16570 -->
@@ -688,7 +691,7 @@ could not be read" and imports nothing.
 Involved: TAX-F15
 
 ### INVENTORY-F11 Download the catalog in CSV to import it back
-<!-- from WORKBOOK.md sha256:7c33cdc49a02 -->
+<!-- from WORKBOOK.md sha256:7e29a8cef745 -->
 Status: done
 Actor: administrator, manager
 Screen: Products, Categories
@@ -703,7 +706,7 @@ Steps:
    answer, the same file the button gives; the assistant does not paste its content into the chat.
 In: the products or the categories that match the search and the filters.
 Out: the file, with the same headers the import recognises (Name, SKU, Price, Cost, Stock, Threshold,
-EAN-13, Description, Allergens, Unit, Tax category, Active) and the figures as they read on screen (€2.20, 3
+EAN-13, Description, Allergens, Unit, Tax category, Active), a column per own field of the business and the figures as they read on screen (€2.20, 3
 units), so it can be imported back without changing anything. Only the file of whoever sees the costs carries the
 "Cost" column; the file of whoever does not see them comes out without it. It neither saves nor tells
 anything.
@@ -1509,7 +1512,7 @@ order delivered twice lowers once.
 Involved: SALES_ORDER-F06, SALES_ORDER-F07
 
 ### INVENTORY-F40 Fill in the business's own fields on a product and search by them
-<!-- from WORKBOOK.md sha256:5031ead03847 -->
+<!-- from WORKBOOK.md sha256:b6c71ca4fe69 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -1520,7 +1523,7 @@ Steps:
 3. The product's card shows them with their value, or "—" without one.
 4. The table's search also finds what the text ones say. The select and yes/no ones are filters; "No" includes the
    products that do not say it.
-5. **Download** takes them in Excel and in PDF, each in its column; in the table they are not a column.
+5. **Download** takes them, each in its column; in the table they are not a column. The CSV imports back with them.
 In: the business's fields, from the platform.
 Out: the product with its values; Inventory tells of the change as with any edit. They are internal data: they do not
 show in the till, on the label, on a receipt or on the website. In a backup or a template the fields and their values

@@ -304,6 +304,7 @@ def merge(ctx: OperationContext, data: OrderMergeIn) -> dict:
         "sale.order.void_ordered, which a manager approves. Find the check with sale.order.list(search=...).",
         "risk": "high",
         "check": "sale.order.check_void",
+        "approved_as": "sale.order.void_ordered",
         "asks": {
             "en": (
                 "delete that empty check",
@@ -319,6 +320,8 @@ def merge(ctx: OperationContext, data: OrderMergeIn) -> dict:
     },
 )
 def void_order(ctx: OperationContext, data: OrderRefIn) -> dict:
+    """Void (delete) an open check with nothing on it: it is kept as voided, never erased. One with something ordered
+    or charged is voided with sale.order.void_ordered."""
     return _void_order(ctx, data)
 
 
@@ -348,6 +351,9 @@ def void_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     ),
 )
 def void_ordered(ctx: OperationContext, data: OrderRefIn) -> dict:
+    """Void (delete) an open check with something ordered or charged on it: it is kept as voided, never erased, and
+    what was already charged stays in its sales. Whoever may not void asks for it all the same: a manager approves it
+    with their PIN on that device."""
     return _void_order(ctx, data)
 
 

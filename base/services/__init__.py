@@ -25,6 +25,7 @@ from . import (
     hub_registry as hub_registry,
     inbox_notes as inbox_notes,
     offboarding as offboarding,
+    operation_check as operation_check,
     people as people,
     photo as photo,
     platform_hub as platform_hub,

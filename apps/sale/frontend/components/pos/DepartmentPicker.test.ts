@@ -8,6 +8,7 @@ import { click, errorFrame, ionValue, mountSale, taxSettings } from '../../__tes
 import { namesGiven } from '../../__tests__/searchbar-name';
 import { plain } from '../../lib/format';
 import { page } from './__tests__/fixtures';
+import source from './DepartmentPicker.vue?raw';
 import DepartmentPicker, { type OpenPriceChoice } from './DepartmentPicker.vue';
 import TaxCategoryPicker from '../TaxCategoryPicker.vue';
 
@@ -38,6 +39,17 @@ async function setup(locale: 'en' | 'es' = 'en') {
 }
 
 describe('DepartmentPicker', () => {
+  it('a name of one long word stays whole on a phone: a rate that does not fit beside it goes under', async () => {
+    const m = await setup();
+    await m.result(DEPARTMENTS, page([department('d1', 'Miscellaneous', '10.00')]));
+    expect(m.find('pos-department-d1').find('.pos-choice__name').classes()).toContain('ep-text-words');
+    const rule = (name: string) => source.match(new RegExp(`\\n\\.${name} \\{([^}]*)\\}`))?.[1] ?? '';
+    expect(rule('pos-choice')).toContain('flex-wrap: wrap;');
+    // As narrow as its longest word and no narrower: `overflow: hidden` would let it shrink under it.
+    expect(rule('pos-choice__name')).toMatch(/flex: 1;[^}]*max-width: 100%;[^}]*overflow: clip;/);
+    expect(rule('pos-choice__name')).not.toContain('min-width');
+  });
+
   it('asks the departments in their order, 20 at a time, and searches on the server', async () => {
     const m = await setup();
     expect(m.params(DEPARTMENTS)).toEqual([{ search: '', sort: 'sort_order', dir: 'asc', limit: 20, offset: 0 }]);

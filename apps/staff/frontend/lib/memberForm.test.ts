@@ -10,7 +10,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import type { CompensationOut, MemberDetailOut } from '../operations/members';
 import type { Money } from './format';
-import { blankMemberForm, createPayload, formFromRecord, patchPayload, type SendOptions } from './memberForm';
+import { blankMemberForm, createPayload, formFromRecord, formFromRow, patchPayload, type SendOptions } from './memberForm';
 
 const YEN: Money = { currency: 'JPY', decimals: 0 };
 const EUR: Money = { currency: 'EUR', decimals: 2 };
@@ -198,5 +198,14 @@ describe('patchPayload (Edit sends only what changed)', () => {
     const yen = formFromRecord(DETAIL, { ...PAY, hourly_rate: 1500 }, 'en', YEN);
     expect(patchPayload('m1', yen, { ...yen, hourly_rate: '1500' }, { pay: true, money: YEN })).toEqual({ id: 'm1' });
     expect(patchPayload('m1', yen, { ...yen, hourly_rate: '1600' }, { pay: true, money: YEN })).toEqual({ id: 'm1', hourly_rate: 1600 });
+  });
+});
+
+describe('formFromRow: what the directory already says, at once', () => {
+  it('fills what a row carries and leaves the rest as a new form', () => {
+    const row = { ...DETAIL, email: null, role_id: null, hire_date: null };
+    expect(formFromRow(row)).toEqual({
+      ...blankMemberForm(), first_name: 'Ana', last_name: 'López', phone: '600 000 000', employee_number: 'E-7', user_id: '4', color: '#AA3300',
+    });
   });
 });

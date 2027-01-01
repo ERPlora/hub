@@ -24,6 +24,7 @@ from apps.service.events import (
     STAFF_MEMBER_EVENTS,
 )
 from apps.tax.events import CATEGORY_SWITCHED
+from base.events import CUSTOM_FIELD_EVENTS
 
 #: A service row shows its category's name; deleting the category leaves it without one.
 CATEGORY_SHOWN = [CATEGORY_UPDATED, CATEGORY_DELETED]
@@ -32,7 +33,7 @@ CUSTOMER_NAMED = [*CUSTOMER_GONE, CUSTOMER_RESTORED, "customer.customer.updated"
 
 # A tax category switched off or on in Taxes decides whether a service can be charged (TAX-F21).
 live("service.service.list", on=[*SERVICE_EVENTS, *CATEGORY_SHOWN, *CATEGORY_SWITCHED])
-live("service.service.get", on=[*SERVICE_EVENTS, *CATEGORY_SHOWN, *CATEGORY_SWITCHED])
+live("service.service.get", on=[*SERVICE_EVENTS, *CATEGORY_SHOWN, *CATEGORY_SWITCHED, *CUSTOM_FIELD_EVENTS])
 live("service.service.list_for_sale", on=[*SERVICE_EVENTS, *CATEGORY_SHOWN, *CATEGORY_SWITCHED])
 live("service.catalog.status", on=[*SERVICE_EVENTS, *CATEGORY_SWITCHED])
 # Each category counts its offered services.

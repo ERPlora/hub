@@ -262,7 +262,7 @@ onMounted(() => {
 });
 
 // ── Import and export (INVENTORY-F09, F11) ───────────────────────────────────────────────────────
-const importer = useProductImport();
+const importer = useProductImport(() => own.of(null));
 const reportOpen = ref(false);
 watch(importer.phase, (phase) => {
   if (phase === 'done') reportOpen.value = true;
@@ -448,6 +448,7 @@ async function importFile(file: File): Promise<void> {
       :required-mapped="importer.requiredMapped.value"
       :rehearsal="importer.rehearsal.value"
       :pending="importer.busy.value"
+      :custom-fields="own.of(null)"
       @set-mapping="importer.setMapping"
       @confirm="importer.confirm()"
       @cancel="importer.cancel()"

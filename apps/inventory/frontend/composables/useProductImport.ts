@@ -16,10 +16,12 @@ import { useLiveClient } from '@erplora/ui/sdk';
 import { computed, ref, shallowRef } from 'vue';
 
 import { productCells } from '../lib/import-figures';
-import { guessMapping, PRODUCT_IMPORT_ALIASES, PRODUCT_IMPORT_REQUIRED, type ProductImportField } from '../lib/import-mapping';
+import { guessMapping, PRODUCT_IMPORT_ALIASES, PRODUCT_IMPORT_REQUIRED, type ProductColumn, type ProductImportField } from '../lib/import-mapping';
+import { guessOwnFields, ownFieldValues } from '../lib/import-own-fields';
 import { addReport, chunk, emptyReport, type FailedRow, failRows, type ImportReport } from '../lib/import-report';
 import type { ProductImportRowIn } from '../operations/imports';
 import { useT } from './useT';
+import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
 import { type FileTable, readTableFile } from '../../../../base/frontend/lib/table-file';
 
 export type ImportPhase = 'idle' | 'preview' | 'tax' | 'running' | 'done';
@@ -47,13 +49,14 @@ export interface Rehearsal {
 
 const message = (failure: unknown): string => (failure instanceof Error ? failure.message : String(failure));
 
-export function useProductImport() {
+/** `ownFields`: the business's own fields, which a column may go to as well. */
+export function useProductImport(ownFields: () => readonly CustomFieldValueOut[] = () => []) {
   const client = useLiveClient();
   const { t, locale } = useT();
 
   const phase = ref<ImportPhase>('idle');
   const table = shallowRef<FileTable | null>(null);
-  const mapping = ref<(ProductImportField | '')[]>([]);
+  const mapping = ref<(ProductColumn | '')[]>([]);
   const rehearsal = ref<Rehearsal>({ status: 'idle', report: null, error: '' });
   const unresolved = ref<UnresolvedText[]>([]);
   const progress = ref<{ done: number; total: number } | null>(null);
@@ -82,15 +85,16 @@ export function useProductImport() {
     const local: FailedRow[] = [];
     for (const row of table.value?.rows ?? []) {
       const { cells, twoWays } = productCells(row, mapping.value, locale.value);
+      const own = ownFieldValues(row, mapping.value, { fields: ownFields(), locale: locale.value });
       const sku = (cells.sku ?? '').trim();
-      const refused = sku && seen.has(sku) ? t('inventory.import.duplicateInFile') : twoWays && t('inventory.common.quantityTwoWays', twoWays);
+      const refused = sku && seen.has(sku) ? t('inventory.import.duplicateInFile') : twoWays ? t('inventory.common.quantityTwoWays', twoWays) : own.reason;
       if (sku) seen.add(sku);
       if (refused) {
         local.push({ line: row.line, key: sku, reason: refused });
         continue;
       }
       const text = fiscalText(cells);
-      send.push({ ...cells, line: row.line, tax_category_key: taxKey(text), text });
+      send.push({ ...cells, line: row.line, tax_category_key: taxKey(text), ...(own.values.length ? { field_values: own.values } : {}), text });
     }
     return { send, local };
   }
@@ -183,21 +187,17 @@ export function useProductImport() {
       return;
     }
     table.value = parsed;
-    mapping.value = guessMapping(parsed.headers, PRODUCT_IMPORT_ALIASES);
+    mapping.value = guessOwnFields(parsed.headers, guessMapping(parsed.headers, PRODUCT_IMPORT_ALIASES), ownFields());
     phase.value = 'preview';
     await rehearse();
   }
 
   /** Column `index` goes to `field` (`''`: not imported); a field leaves the column that had it. */
-  function setMapping(index: number, field: ProductImportField | ''): void {
+  function setMapping(index: number, field: ProductColumn | ''): void {
     const next = mapping.value.map((current) => (field && current === field ? '' : current));
     next[index] = field;
     mapping.value = next;
     void rehearse();
-  }
-
-  function cancel(): void {
-    reset();
   }
 
   async function confirm(): Promise<void> {
@@ -294,5 +294,5 @@ export function useProductImport() {
     stopping = true;
   }
 
-  return { phase, table, mapping, requiredMapped, rehearsal, unresolved, progress, report, error, busy, start, setMapping, cancel, confirm, setChoice, confirmTax, stop };
+  return { phase, table, mapping, requiredMapped, rehearsal, unresolved, progress, report, error, busy, start, setMapping, cancel: reset, confirm, setChoice, confirmTax, stop };
 }

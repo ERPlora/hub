@@ -36,14 +36,15 @@ export function dropOwnFields(entity: string): void {
   psql(`delete from base_customfield where entity = '${entity}' and name like 'E2E %'`);
 }
 
+/** A field of the records of `entity`, made through the API; its id. */
+export async function makeField(context: BrowserContext, entity: string, name: string, field_type: string): Promise<string> {
+  const res = await api<{ id: string }>(context, A, 'POST', '/custom-fields', { entity, name, field_type });
+  expect(res.status, JSON.stringify(res.data)).toBe(201);
+  return res.data.id;
+}
+
 async function makeFields(context: BrowserContext, entity: string): Promise<Fields> {
-  const made: string[] = [];
-  for (const [name, field_type] of [['E2E Nota', 'text'], ['E2E Revisado', 'boolean']]) {
-    const res = await api<{ id: string }>(context, A, 'POST', '/custom-fields', { entity, name, field_type });
-    expect(res.status, JSON.stringify(res.data)).toBe(201);
-    made.push(res.data.id);
-  }
-  return { note: made[0], checked: made[1] };
+  return { note: await makeField(context, entity, 'E2E Nota', 'text'), checked: await makeField(context, entity, 'E2E Revisado', 'boolean') };
 }
 
 const rowsOf = (page: Page, table: string): Locator => shown(page).locator(`[data-testid=${table}-row]`);
