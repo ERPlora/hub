@@ -13,13 +13,10 @@ from live.operations import atomic
 
 from apps.customer.models import Customer
 from base.phones import InvalidPhone, to_e164
+from apps.customer.phone_cards import PHONE_INVALID
 from apps.customer.queries.reads import business_country, only_card_with_email
 from base.queries.people import acting_name
 
-PHONE_INVALID = _(
-    "This is not a valid phone number of its country: check the digits or write it with its "
-    "international prefix (+44…)."
-)
 DATE_IN_FUTURE = _("This date is in the future.")
 #: A consent may be dated a little ahead of the server's clock (a tablet's clock), not more.
 CLOCK_SKEW = timedelta(minutes=5)
