@@ -43,6 +43,7 @@ from apps.staff.schemas.fields import (
 )
 from base.attempt_key import AttemptIn
 from base.schemas.assistant import names
+from base.schemas.custom_fields import CustomFieldFiltersIn, CustomFieldsOnRow, CustomFieldValueOut, FormFieldValues
 from base.schemas.shapes import Colour
 from base.sensitive import TEAM_CONTACT
 
@@ -93,8 +94,8 @@ Cents = Annotated[int, Field(ge=0, le=99_999_999, json_schema_extra={"money": Tr
 Percent = Annotated[Decimal, Field(ge=0, le=100, max_digits=5, decimal_places=2)]
 
 D_SEARCH_MEMBERS = (
-    "Text to look for in the name, employee number or role, and in the email and phone for whoever sees the team's "
-    "contact details."
+    "Text to look for in the name, employee number or role, in the email and phone for whoever sees the team's "
+    "contact details, and in the text custom fields for whoever manages the records."
 )
 D_FIRST_NAME = "First name."
 D_LAST_NAME = "Last name(s)."
@@ -140,7 +141,7 @@ class CurrentMemberIn(Schema):
     pass
 
 
-class MemberListIn(PageIn):
+class MemberListIn(PageIn, CustomFieldFiltersIn):
     search: Search | None = Field(None, description=D_SEARCH_MEMBERS, examples=["Lucía"])
     first_name: Search | None = Field(
         None, description="Keep the records whose first name contains this.", examples=["Lucía"]
@@ -210,7 +211,7 @@ class MemberIn(Schema):
 
 
 class MemberCreateIn(AttemptIn, MemberIn):
-    pass
+    field_values: FormFieldValues = None
 
 
 class MemberPatchIn(MemberRefIn):
@@ -249,6 +250,7 @@ class MemberPatchIn(MemberRefIn):
     hourly_rate: Cents | None = Field(None, description=D_HOURLY_RATE, examples=[1400])
     commission_rate: Percent | None = Field(None, description=D_COMMISSION, examples=[12.5])
     notes: str | None = Field(None, description=D_HR_NOTES)
+    field_values: FormFieldValues = None
 
 
 class TerminateIn(MemberRefIn):
@@ -340,7 +342,7 @@ class MemberOut(Schema):
     color: str = Field(description=D_COLOR, examples=["#E91E63"])
 
 
-class MemberRowOut(MemberOut):
+class MemberRowOut(CustomFieldsOnRow, MemberOut):
     """A row of the directory, with the pay its «Rate/h» column shows to whoever may see it."""
 
     hourly_rate: int | None = Field(
@@ -350,14 +352,22 @@ class MemberRowOut(MemberOut):
     )
 
 
-class MemberDetailOut(MemberOut):
+class MemberRecordOut(MemberOut):
     specialties: str = Field(description=D_SPECIALTIES, examples=["Balayage and colour correction"])
     bio: str = Field(description=D_BIO, examples=["Ten years colouring hair, trained in Madrid."])
     created_at: dt.datetime = Field(description="When the record was created" + D_MOMENT, examples=[EXAMPLE_MOMENT])
     updated_at: dt.datetime = Field(description="When the record last changed" + D_MOMENT, examples=[EXAMPLE_MOMENT])
 
 
-class MemberMineOut(MemberDetailOut):
+class MemberDetailOut(MemberRecordOut):
+    """A record as whoever works with the team reads it; one's own (``MemberMineOut``) has no custom fields."""
+
+    custom_fields: list[CustomFieldValueOut] = Field(
+        description="The active custom fields with its values; none for whoever does not manage the records."
+    )
+
+
+class MemberMineOut(MemberRecordOut):
     # One's own record: their own contact details, whoever they are.
     email: str = Field(description=D_EMAIL, examples=["lucia.martin@salonaurora.es"])
     phone: str = Field(description=D_PHONE, examples=["+34 612 345 678"])

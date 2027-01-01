@@ -62,6 +62,7 @@ class DeliveryZoneRefIn(Schema):
     )
 
     id: UUID = Field(
+        title=gettext_noop("Delivery zone"),
         description="The delivery zone, by its id (find it with online_order.delivery_zone.list).",
         json_schema_extra=names("online_order.delivery_zone.get"),
     )

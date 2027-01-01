@@ -1001,7 +1001,7 @@ read…", and that run is not resumed: the step has to be corrected.
 Involved: FLOW-F11, FLOW-F13, FLOW-F16, FLOW-F24
 
 ### FLOW-F26 Keep secrets that cannot be read again
-<!-- from WORKBOOK.md sha256:a413d38ba50c -->
+<!-- from WORKBOOK.md sha256:4324c77793b1 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1015,8 +1015,8 @@ Steps:
 3. The list shows only the names. To use one, in a value of the step press **Insert data** and choose
    "Secret "STRIPE_KEY"" in **Secrets**.
 4. To delete it, press its **×** and confirm "Delete STRIPE_KEY?" with **Yes, delete it** or **Keep it**.
-In: the name and value of each secret, typed on this screen. The assistant does not keep secrets: a value
-said in a conversation would already have gone into the history. If you dictate a key for a call to it, it does not
+In: the name and value of each secret, typed on this screen. The assistant neither keeps nor deletes secrets: a value
+said in a conversation would already have gone into the history, and when asked, it gives the link to **Automations**. If you dictate a key for a call to it, it does not
 write it in the step either, where whoever opens the automation would read it: it asks you to save it here and puts
 it by its name (`Bearer {{secret.NAME}}`), or asks you which of the saved secrets to use.
 Out: the secret sealed with the server's key (`flow.secret.saved`, `flow.secret.deleted`). Its value is
@@ -1530,10 +1530,10 @@ Involved: the bell in the top bar, the installed app's notifications, BASE-F113,
 FLOW-F38
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:c2685f993ae6 -->
+<!-- from WORKBOOK.md sha256:41f077409ab9 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the session of
-whoever speaks) and the API, with the same rules and the same permissions, except saving a secret, which the
+whoever speaks) and the API, with the same rules and the same permissions, except saving and deleting a secret, which the
 assistant does not do (its value is typed on the screen), and what only the platform does, which nobody asks
 for. An automation is named by its id or by its name (or part of it); if a name fits several, it says which
 (`flow.ambiguous_flow`).
@@ -1576,7 +1576,7 @@ nothing is touched and the new card shows.
 | The automation built from one another app brings: what the assistant's card reads to name it when pausing it, restoring it or repairing it, and what those actions check before showing it; it is not a tool of the assistant and has no route in the API | see | F34–F36 | `flow.recipe.automation` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:ec420a6348cd -->
+<!-- from WORKBOOK.md sha256:ac8da5907721 -->
 
 | What it does | Who may | Flows | Service |
 |---|---|---|---|
@@ -1595,7 +1595,7 @@ nothing is touched and the new card shows.
 | Carries on the runs whose wait is over | only the platform | F23 | `flow.run.resume_due` |
 | Resumes a run stopped by an error at the step that failed | manage | F24 | `flow.run.retry` |
 | Saves (or changes) a secret, sealed | manage (never the assistant) | F26 | `flow.secret.set` |
-| Deletes a secret | manage | F26 | `flow.secret.delete` |
+| Deletes a secret | manage (never the assistant) | F26 | `flow.secret.delete` |
 | Makes, in the background, the call of a run that is waiting for it | only the platform | — | `flow.run.call` |
 | Takes a run's call to make it | only the platform | — | `flow.run.claim_call` |
 | Writes down how the call ended and carries the run on | only the platform | — | `flow.run.record_call` |

@@ -9,6 +9,7 @@ from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import BeforeValidator, ConfigDict, StringConstraints, model_validator
 from pydantic.json_schema import SkipJsonSchema
@@ -282,6 +283,7 @@ class OrderRefIn(Schema):
     )
 
     id: UUID = Field(
+        title=gettext_noop("Order"),
         description="The order waiting, by its id: online_order.order.list gives it.",
         json_schema_extra=names("online_order.order.get", name=("label",)),
     )

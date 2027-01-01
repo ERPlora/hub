@@ -5,7 +5,7 @@ import datetime as dt
 from typing import Annotated, Literal
 from uuid import UUID
 
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy as _, gettext_noop
 from django.utils.translation import ngettext_lazy
 from ninja import Field, Schema
 from pydantic import AfterValidator, StringConstraints
@@ -45,6 +45,7 @@ class FileIn(Schema):
         "application/octet-stream", max_length=255, description="Its type (image/jpeg).", examples=["application/pdf"]
     )
     data: Base64Data = Field(
+        title=gettext_noop("File"),
         description="The file, in base64; from the assistant, the name of the one the person attached.",
         examples=["JVBERi0xLjcK"],
         json_schema_extra=AN_ATTACHED_FILE,

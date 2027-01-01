@@ -1358,12 +1358,13 @@ left.
   records by email address and creates records only with `customer.customer.create`.
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:a1f02db038a7 -->
+<!-- from WORKBOOK.md sha256:93d60dcab7cf -->
 
 - **Invoicing**, through the platform's business email: it reads the accounts each person can send from and sends
   through them (F20). Invoicing does not need the inbox: without it, or without accounts, it sends as always.
-- The **assistant**: every operation with a route except finding the settings, connecting and correcting an account
-  (the password never goes through the conversation), reading at once, opening an attachment, the drafts, sending or
+- The **assistant**: every operation with a route except finding the settings, connecting, correcting and disconnecting
+  an account and choosing who sees it (the password and the access to the mail never go through the conversation: it
+  gives the link to **Settings**), reading at once, opening an attachment, the drafts, sending or
   retrying an email and moving one to a new conversation, with human references ("assign the Reformas Lema email to Luis", "summarise the conversation with
   Ana"), with the accounts and permissions of whoever talks. Before changing anything it asks to confirm with its card
   (BASE-F97), which names each record as the screens name it, never by its id. It writes in the open composer with the

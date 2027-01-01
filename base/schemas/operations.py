@@ -1,10 +1,13 @@
 """The catalogue of operations as the assistant of the browser reads it (``base.operation.index``,
-``describe``, ``words``, ``name``, ``reach`` and ``preview``)."""
+``describe``, ``words``, ``name``, ``check``, ``reach`` and ``preview``)."""
 
 from typing import Any, Literal
 
+from django.utils.translation import gettext_noop
 from ninja import Schema
-from pydantic import Field, Json
+from pydantic import ConfigDict, Field, Json
+
+from base.schemas.assistant import input_of
 
 
 class OperationIndexIn(Schema):
@@ -83,6 +86,8 @@ class DatumWords(Schema):
     refers: RecordRead | None = Field(description="The read that names the record it takes; null for no record.")
     currency: CurrencyRead | None = Field(description="Where the currency of its amounts is; null: the business's.")
     fields: dict[str, DatumWords] = Field(description="The data of an object, by their names.")
+    hidden: bool = Field(description="Never on the card: the key of an attempt or a datum of the system.")
+    input_of: str | None = Field(description="The datum beside it that names the operation whose words say this object.")
 
 
 class OperationNameIn(Schema):
@@ -121,9 +126,42 @@ class OperationWordsOut(Schema):
         description="High when its app declares it dangerous: the person types to confirm it."
     )
     fields: dict[str, DatumWords] = Field(description="Each datum the operation takes, by its name.")
+    answer: dict[str, Literal["money", "weekday", "iso_weekday"]] = Field(
+        description=(
+            "The numbers of its answer that say another thing, by their path through its objects and lists "
+            "(`rows.price`): an amount in the minor unit of its currency, or a day of the week (from Monday, 0 or 1)."
+        )
+    )
     money: BusinessMoney = Field(
         description="The business's currency, which its amounts are said in unless a datum names another."
     )
+
+
+class OperationCheckIn(Schema):
+    """A write and the data it would run with."""
+
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"operation": "customer.tag.create", "input": {"name": "VIP"}}]}
+    )
+
+    operation: str = Field(max_length=100, description="The operation's name, as the index says it.")
+    input: dict[str, Any] = Field(
+        title=gettext_noop("Data"), description="The data the write would be called with.", json_schema_extra=input_of("operation")
+    )
+
+
+class OperationRefusal(Schema):
+    outcome: Literal["error", "refused"] = Field(description="`refused` when the person may not do it, `error` otherwise.")
+    code: str
+    message: str = Field(description="Why, in the person's language.")
+    fields: dict[str, str] | None = Field(default=None, description="What is wrong with each datum, by its name.")
+    approved_as: str | None = Field(
+        default=None, description="The write that does the same with a manager's approval, when this person may ask for it."
+    )
+
+
+class OperationCheckOut(Schema):
+    refused: OperationRefusal | None = Field(description="Why the write would do nothing; none when nothing is known against it.")
 
 
 class OperationReachIn(Schema):

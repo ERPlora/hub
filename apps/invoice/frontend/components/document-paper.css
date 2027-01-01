@@ -17,11 +17,13 @@
 
 /* DocumentBlocks */
 .document-blocks {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 1em;
   margin: 1em 0;
 }
 .document-blocks__block {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 0.25em;
 }
@@ -41,7 +43,6 @@
 .document-blocks__body {
   margin: 0;
   white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 @media print {
   .document-blocks__block--annex {

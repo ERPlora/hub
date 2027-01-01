@@ -17,7 +17,8 @@ from live.permissions import refusal
 from apps.staff import events
 from apps.staff.models import Member
 from apps.staff.queries.accounts import account
-from apps.staff.queries.reads import business_today, last_day, load_member, resolve_member
+from apps.staff.queries.members import load_detail
+from apps.staff.queries.reads import business_today, last_day, resolve_member
 from apps.staff.queries.roles import active_role, role_for
 from apps.staff.queries.time_off_reads import LIVE_TIME_OFF
 from apps.staff.schemas.fields import MemberRefIn
@@ -33,6 +34,8 @@ from apps.staff.schemas.members import (
 from apps.staff.services.attempts import member_before
 from base.cards import file_rows
 from base.attempts import attempt_of, saved_once
+from base.custom_field_words import said_values
+from base.services.custom_values import hold_sent, put_sent
 
 USER_ALREADY_LINKED = _(
     "That Hub user is already linked to %(name)s. A Hub user can belong to only one staff member: unlink it "
@@ -79,11 +82,12 @@ USER_UNIQUE = "staff_member_hub_user_unique"
         # A role the business does not have, or an account without access to it, is told to the model before the
         # card, not after the yes.
         "check": ("staff.role.resolve", "staff.account.check"),
+        "summary": said_values,
     },
 )
-def create_member(ctx: OperationContext, data: MemberCreateIn) -> Member | None:
-    """Adds one staff member, a person who works in the business, active unless another status is sent. Their role
-    is one of the business's active roles, from staff.role.list.
+def create_member(ctx: OperationContext, data: MemberCreateIn) -> Member:
+    """Adds one staff member, a person who works in the business, active unless another status is sent, with the
+    values of its custom fields. Their role is one of the business's active roles, from staff.role.list.
 
     A role the business does not have, or an account without access to the business or already linked to another
     record, is refused and nothing is created. The hourly rate, the commission and the HR notes need permission to
@@ -92,18 +96,21 @@ def create_member(ctx: OperationContext, data: MemberCreateIn) -> Member | None:
     _require_pay_permission(ctx, data.model_fields_set)
     already = member_before(data)
     if already is not None:
-        return load_member(already.id)
-    fields = data.model_dump(exclude={"role", "attempt_key"})
+        return load_detail(ctx, already.id)
+    hold_sent(Member, data.field_values)
+    fields = data.model_dump(exclude={"role", "attempt_key", "field_values"})
     fields["role_id"] = _role_for(data.role_id, data.role)
 
     def check_and_save(member: Member) -> None:
         _check_user(ctx, data.user_id)
         _save(member)
 
-    member, now = saved_once(Member(**fields, **attempt_of(data)), lambda: member_before(data), check_and_save)
+    new = Member(**fields, **attempt_of(data))
+    put_sent(ctx, new, data.field_values)
+    member, now = saved_once(new, lambda: member_before(data), check_and_save)
     if now:
         record_event(ctx, events.MEMBER_CREATED, {"id": str(member.id)})
-    return load_member(member.id)
+    return load_detail(ctx, member.id)
 
 
 @operation(
@@ -208,16 +215,19 @@ def _bulk_row(row: Any) -> tuple[str | None, dict]:
         # The person and the role said by their names, as the change finds them, and an account without access to the
         # business are told to the model before the card, which names what it found.
         "check": ("staff.member.find", "staff.role.find", "staff.account.check"),
+        "summary": said_values,
     },
 )
-def update_member(ctx: OperationContext, data: MemberPatchIn) -> Member | None:
-    """Changes the details of one staff member, named by id or by name; only the fields sent change.
+def update_member(ctx: OperationContext, data: MemberPatchIn) -> Member:
+    """Changes the details of one staff member, or the values of its custom fields, named by id or by name; only the
+    fields sent change.
 
     null clears the role, the linked user and the hire date. A role the business does not have, or an account
     without access or already linked to another record, is refused; the pay needs permission to see the team's pay,
     and the status inactive is refused while they have time off that has not ended."""
+    hold_sent(Member, data.field_values)
     member = resolve_member(data.id, data.member, lock=True)
-    sent = data.model_dump(exclude_unset=True, exclude={"id", "member", "role"})
+    sent = data.model_dump(exclude_unset=True, exclude={"id", "member", "role", "field_values"})
     sent = {
         field: value
         for field, value in sent.items()
@@ -233,6 +243,7 @@ def update_member(ctx: OperationContext, data: MemberPatchIn) -> Member | None:
     changes = {
         field: value for field, value in sent.items() if getattr(member, field) != value
     }
+    changes |= put_sent(ctx, member, data.field_values)
     if changes.get("status") == Member.Status.INACTIVE:
         _refuse_live_time_off(member)
     if changes:
@@ -240,7 +251,7 @@ def update_member(ctx: OperationContext, data: MemberPatchIn) -> Member | None:
             setattr(member, field, value)
         _save(member, update_fields=[*changes, "updated_at"])
         record_event(ctx, events.MEMBER_UPDATED, {"id": str(member.id)})
-    return load_member(member.id)
+    return load_detail(ctx, member.id)
 
 
 @operation(
@@ -269,7 +280,7 @@ def update_member(ctx: OperationContext, data: MemberPatchIn) -> Member | None:
         "check": "staff.member.find",
     },
 )
-def deactivate_member(ctx: OperationContext, data: MemberRefIn) -> Member | None:
+def deactivate_member(ctx: OperationContext, data: MemberRefIn) -> Member:
     """Deactivates one staff member, named by id or by name, without deleting anything: their status becomes
     inactive and they stop taking appointments.
 
@@ -282,7 +293,7 @@ def deactivate_member(ctx: OperationContext, data: MemberRefIn) -> Member | None
     member.status, member.is_bookable = Member.Status.INACTIVE, False
     member.save(update_fields=["status", "is_bookable", "updated_at"])
     record_event(ctx, events.MEMBER_DEACTIVATED, {"id": str(member.id)})
-    return load_member(member.id)
+    return load_detail(ctx, member.id)
 
 
 @operation(

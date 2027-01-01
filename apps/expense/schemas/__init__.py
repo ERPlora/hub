@@ -15,6 +15,7 @@ from pydantic import ConfigDict, StringConstraints, field_validator
 
 from apps.invoice.schemas.revenue import Period
 from base.schemas.assistant import A_HANDED_FILE, AN_ATTACHED_FILE, names
+from base.schemas.custom_fields import CustomFieldFiltersIn, CustomFieldsOnRow, CustomFieldValueOut, FormFieldValues
 from base.schemas.files import FILE_UPLOAD_BASE64_MAX, FilePreview
 from base.sensitive import BUSINESS_TOTALS
 
@@ -285,8 +286,10 @@ class SupplierRefIn(Schema):
     id: UUID = Field(title=T_SUPPLIER, description="The supplier's id.", examples=[SUPPLIER_ID], json_schema_extra=A_SUPPLIER)
 
 
-class SupplierListIn(PageIn):
-    search: str | None = Field(None, max_length=120, description="A piece of the name or the tax ID.", examples=["Iberdrola"])
+class SupplierListIn(PageIn, CustomFieldFiltersIn):
+    search: str | None = Field(
+        None, max_length=120, description="A piece of the name, the tax ID or a text custom field.", examples=["Iberdrola"]
+    )
     sort: Literal["name", "tax_id", "expense_count"] = Field("name", description="Column to sort by.")
     dir: Literal["asc", "desc"] = Field("asc", description="Sort direction.")
 
@@ -294,6 +297,7 @@ class SupplierListIn(PageIn):
 class SupplierPatchIn(SupplierRefIn):
     name: SupplierName | None = Field(None, description="The supplier's new name.", examples=["Iberdrola Clientes"])
     tax_id: str | None = Field(None, max_length=32, description="Its new tax ID; empty clears it.", examples=["B12345678"])
+    field_values: FormFieldValues = None
 
 
 class SupplierOut(Schema):
@@ -305,7 +309,17 @@ class SupplierOut(Schema):
     updated_at: dt.datetime = Field(description=D_CHANGED)
 
 
-SupplierPage = Page[SupplierOut]
+class SupplierDetailOut(SupplierOut):
+    """One supplier, with the business's own fields."""
+
+    custom_fields: list[CustomFieldValueOut] = Field(description="The active custom fields with its values.")
+
+
+class SupplierListRow(CustomFieldsOnRow, SupplierOut):
+    """A supplier as the list shows it, with its custom fields for the download."""
+
+
+SupplierPage = Page[SupplierListRow]
 
 
 # ── Balance ────────────────────────────────────────────────────────────────────────────────────────────────────────

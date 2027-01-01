@@ -12,7 +12,7 @@ from apps.redsys.api import router
 from apps.redsys.models import Settings
 from base import api_keys
 from base.tenancy.tests.business import in_business_a
-from base.tests.routes import bound_routes, published_routes, spa_routes
+from base.tests.routes import bound_routes, published_routes
 from config.api import api
 
 from .conftest import DETAILS, HOST, HUB_DB, SECRET, A, settings_saved
@@ -72,8 +72,8 @@ def test_the_api_keeps_parity():
 
 
 @HUB_DB
-def test_openapi_matches_the_spa_route_map(client):
-    assert published_routes(client, "redsys.", HOST) == spa_routes("redsys.") == ROUTES
+def test_the_openapi_publishes_every_route(client):
+    assert published_routes(client, "redsys.", HOST) == ROUTES
 
 
 @HUB_DB

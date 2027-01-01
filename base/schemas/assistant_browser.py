@@ -5,6 +5,7 @@ from typing import Any
 from ninja import Field, Schema
 
 from .assistant import AssistantPageToolIn, AssistantTurnOut
+from base.schemas.assistant import SYSTEM_DATUM
 
 
 class BrowserTurnIn(Schema):
@@ -17,20 +18,25 @@ class BrowserTurnIn(Schema):
         description="The whole conversation, oldest first, in the chat format of role and content.",
         examples=[[{"role": "user", "content": "Pon la caña a 2,20 €"}]],
     )
-    instructions: str = Field(max_length=50_000, description="The model's instructions, as the browser made them.")
+    instructions: str = Field(
+        json_schema_extra=SYSTEM_DATUM, max_length=50_000, description="The model's instructions, as the browser made them."
+    )
     index: str = Field(
+        json_schema_extra=SYSTEM_DATUM,
         max_length=30_000,
         description="The index of the operations the model may read about, one line per app.",
         examples=["inventory: product(list, create!); category(list)"],
     )
-    page_tools: list[AssistantPageToolIn] = Field(
+    page_tools: list[AssistantPageToolIn] = Field(json_schema_extra=SYSTEM_DATUM,
         default_factory=list, max_length=18, description="The browser's own tools and those of the open page."
     )
-    page_now: dict[str, Any] = Field(
+    page_now: dict[str, Any] = Field(json_schema_extra=SYSTEM_DATUM,
         default_factory=dict,
         description="What the open page said of itself when the person sent the message, by the tool that says it.",
     )
-    continuation: str | None = Field(default=None, max_length=4096, description="The previous round's continuation.")
+    continuation: str | None = Field(
+        json_schema_extra=SYSTEM_DATUM, default=None, max_length=4096, description="The previous round's continuation."
+    )
 
 
 class BrowserTurnOut(AssistantTurnOut):

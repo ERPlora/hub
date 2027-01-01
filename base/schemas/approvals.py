@@ -4,6 +4,7 @@ import datetime as dt
 from typing import Any, Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Schema
 from pydantic import Field
 from base.who_acted import PersonName, says_platform
@@ -30,10 +31,11 @@ class ApprovalIn(Schema):
         examples=["0190f3a2-7c1e-7b4d-9a52-3e8f1c6d2b10"],
     )
     pin: str | None = Field(
-        None, max_length=16, description="Their PIN; with person, instead of a badge.", examples=["4821"]
+        None, title=gettext_noop("PIN"), max_length=16, description="Their PIN; with person, instead of a badge.", examples=["4821"]
     )
     badge: str | None = Field(
         None,
+        title=gettext_noop("Badge"),
         max_length=128,
         description="Their card's number, as the reader types it; instead of person and PIN.",
         examples=["04A3B2C1D5"],

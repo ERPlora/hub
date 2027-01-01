@@ -30,6 +30,7 @@ from apps.service.schemas.fields import (
 )
 from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
 from base.attempt_key import AttemptIn
+from base.schemas.custom_fields import CustomFieldFiltersIn, CustomFieldsOnRow, CustomFieldValueOut, FormFieldValues
 from base.sensitive import COSTS
 
 #: Services of one bulk create, as the old module (500).
@@ -81,9 +82,9 @@ ServiceSort = Literal[
 ]
 
 
-class ServiceListIn(PageIn):
+class ServiceListIn(PageIn, CustomFieldFiltersIn):
     search: str | None = Field(
-        None, max_length=200, description="Part of the name, the category or the SKU.", examples=["cut"]
+        None, max_length=200, description="Part of the name, the category, the SKU or a text custom field.", examples=["cut"]
     )
     name: str | None = Field(None, max_length=200, description="Part of the name.", examples=["blow-dry"])
     category_id: UUID | None = Field(
@@ -207,7 +208,7 @@ class ServiceIn(In):
 
 
 class ServiceCreateIn(AttemptIn, ServiceIn):
-    pass
+    field_values: FormFieldValues = None
 
 
 class ServicePatchIn(ServiceRefIn):
@@ -256,6 +257,7 @@ class ServicePatchIn(ServiceRefIn):
     sku: Code | None = Field(None, description="New code.")
     barcode: Code | None = Field(None, description="New barcode.")
     notes: LongText | None = Field(None, description="New internal notes.")
+    field_values: FormFieldValues = None
 
 
 class ServiceBulkIn(In):
@@ -355,5 +357,15 @@ class CatalogStatusOut(Schema):
     )
 
 
-ServicePage = Page[ServiceOut]
+class ServiceDetailOut(ServiceOut):
+    """One service, with the business's own fields."""
+
+    custom_fields: list[CustomFieldValueOut] = Field(description="The active custom fields with its values.")
+
+
+class ServiceListRow(CustomFieldsOnRow, ServiceOut):
+    """A service as the list shows it, with its custom fields for the download."""
+
+
+ServicePage = Page[ServiceListRow]
 ServiceSalePage = Page[ServiceSaleOut]

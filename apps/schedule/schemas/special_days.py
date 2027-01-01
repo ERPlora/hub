@@ -82,6 +82,7 @@ class SpecialDayFields(Schema):
     # The bulk checks the 12-interval cap day by day (a day over it is skipped, `invalid_hours`); this
     # bound only stops an absurd payload, refused whole.
     intervals: list[IntervalIn] = Field(
+        title=gettext_noop("Opening hours"),
         default_factory=list,
         max_length=MAX_BULK_INTERVALS,
         description=D_INTERVALS,

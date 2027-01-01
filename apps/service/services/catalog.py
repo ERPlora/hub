@@ -12,7 +12,7 @@ from live.outbox import record_event
 from apps.service import events, service_card
 from apps.service.models.catalog import Category, Service
 from apps.service.models.settings import ServiceSettings
-from apps.service.queries.catalog import find_service, load_service
+from apps.service.queries.catalog import find_service, load_detail, load_service
 from apps.service.queries.categories import find_category
 from apps.service.queries.reads import held_rows
 from apps.service.queries.settings import current_settings
@@ -20,6 +20,7 @@ from apps.service.schemas.catalog import (
     PRICE_RANGE_UPSIDE_DOWN,
     ServiceBulkIn,
     ServiceCreateIn,
+    ServiceDetailOut,
     ServiceIn,
     ServiceOut,
     ServicePatchIn,
@@ -30,6 +31,8 @@ from apps.service.services.attempts import created_before, save_once
 from apps.service.services.writes import TAX_UNKNOWN, _actor, _apply, _changes, _refuse, _tax_category
 from apps.tax.queries.categories import held_categories
 from base.cards import file_rows
+from base.custom_field_words import said_values
+from base.services.custom_values import hold_sent, put_sent
 
 TAX_REQUIRED = _("Pick a tax category: without one the service cannot be charged.")
 
@@ -146,7 +149,7 @@ def _announce_created(ctx: OperationContext, service: Service) -> None:
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="service.add_service",
     input=ServiceCreateIn,
-    output=ServiceOut,
+    output=ServiceDetailOut,
     expose_api=True,
     ai={
         "description": "Create a service of the catalog at its price; its duration, buffer after, online booking and tax "
@@ -171,14 +174,16 @@ def create_service(ctx: OperationContext, data: ServiceCreateIn) -> dict:
     the one the business chooses."""
     already = created_before(data)
     if already is not None:
-        return load_service(already.id, ctx.scope)
+        return load_detail(ctx, already.id)
+    hold_sent(Service, data.field_values)
     service = _new_service(ctx, data, current_settings())
+    put_sent(ctx, service, data.field_values)
     if refusals := _hold_named([(service.tax_category, service.category, data, "")]):
         raise refusals[0]
     service, now = save_once(service, data)
     if now:
         _announce_created(ctx, service)
-    return load_service(service.id, ctx.scope)
+    return load_detail(ctx, service.id)
 
 
 @operation(
@@ -241,17 +246,18 @@ def bulk_create_services(ctx: OperationContext, data: ServiceBulkIn) -> dict:
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="service.change_service",
     input=ServicePatchIn,
-    output=ServiceOut,
+    output=ServiceDetailOut,
     expose_api=True,
     ai={
         "description": "Change a service (named by its id or its name): only the fields sent change; null empties "
-        "its category or its minimum and maximum prices. Its tax category can be changed, never emptied.",
+        "its category or its minimum and maximum prices. Its tax category can be changed, never emptied. field_values sets its custom fields.",
         "risk": "normal",
         "check": ("service.service.get", "service.category.find"),
         "asks": {
             "en": ("raise the colour service to 45 euros", "the manicure now lasts 50 minutes"),
             "es": ("sube el tinte a 45 €", "cambia la duración de la manicura a 50 minutos"),
         },
+        "summary": said_values,
     },
 )
 def update_service(ctx: OperationContext, data: ServicePatchIn) -> dict:
@@ -260,6 +266,7 @@ def update_service(ctx: OperationContext, data: ServicePatchIn) -> dict:
 
     Its tax category can be changed, never emptied. Archiving and restoring are their own operations."""
     service_id = find_service(data.id, data.service).pk
+    hold_sent(Service, data.field_values)
     sent = data.model_fields_set
     values = {
         name: getattr(data, name)
@@ -287,12 +294,12 @@ def update_service(ctx: OperationContext, data: ServicePatchIn) -> dict:
     )
     if low is not None and high is not None and low > high:
         raise InvalidPayload(str(PRICE_RANGE_UPSIDE_DOWN), code="service.price_range")
-    changes = _changes(service, values)
+    changes = _changes(service, values) | put_sent(ctx, service, data.field_values)
     if changes:
         _apply(service, changes, ctx)
         service.save()
         record_event(ctx, events.SERVICE_UPDATED, {"id": str(service.id)})
-    return load_service(service.id, ctx.scope)
+    return load_detail(ctx, service.id)
 
 
 @operation(

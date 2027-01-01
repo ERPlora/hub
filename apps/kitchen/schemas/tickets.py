@@ -7,6 +7,7 @@ from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import field_validator, model_validator
 
@@ -291,7 +292,10 @@ class TicketCreateIn(AttemptIn, In):
 
 class TicketCancelIn(TicketRefIn):
     reason: Reason = Field(
-        "", description="Why it is cancelled (it shows in the History).", examples=["The customers left"]
+        "",
+        title=gettext_noop("Reason"),
+        description="Why it is cancelled (it shows in the History).",
+        examples=["The customers left"],
     )
 
 

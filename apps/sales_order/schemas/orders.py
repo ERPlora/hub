@@ -11,7 +11,7 @@ from ninja import Field, Schema
 from pydantic import ConfigDict, StringConstraints, ValidationInfo, field_validator
 
 from base.attempt_key import AttemptIn
-from base.schemas.assistant import names
+from base.schemas.assistant import SYSTEM_DATUM, names
 from base.who_acted import PersonName
 
 T = TypeVar("T")
@@ -232,6 +232,7 @@ class DeliverIn(AttemptIn):
         ge=1,
         title=T_VERSION,
         description="Of a pending order, its version as the screen read it: a newer one delivers nothing.",
+        json_schema_extra=SYSTEM_DATUM,
     )
     weights: list[WeightIn] = Field(
         default_factory=list, max_length=100, title=T_KILOS, description="The real kilos of every line sold by weight."

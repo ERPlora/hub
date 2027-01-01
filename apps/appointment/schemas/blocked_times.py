@@ -4,7 +4,7 @@ import datetime as dt
 from typing import Literal
 from uuid import UUID
 
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy as _, gettext_noop
 from ninja import Field, Schema
 from pydantic import ConfigDict, ValidationInfo, field_validator, model_validator
 
@@ -39,7 +39,7 @@ class BlockedTimeRefIn(In):
 
 class BlockedTimeRepeatIn(In):
     frequency: Frequency = Field(description="How often it repeats.")
-    until: dt.date = Field(description="Its last day (included).")
+    until: dt.date = Field(title=gettext_noop("Until"), description="Its last day (included).")
 
 
 class BlockedTimeCreateIn(AttemptIn, In):

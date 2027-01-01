@@ -35,6 +35,7 @@ class SettingsIn(In):
     )
     terminal: Terminal | None = Field(
         None,
+        title=gettext_noop("Terminal"),
         description="The terminal number the bank gave with the merchant code, up to 3 characters.",
         examples=["001"],
     )

@@ -729,6 +729,9 @@ msgstr "Lo que le queda al negocio, con el IVA a pagar ya descontado"
 msgid "What the business is left with, the VAT to offset already counted"
 msgstr "Lo que le queda al negocio, con el IVA a compensar ya contado"
 
+msgid "Custom fields"
+msgstr "Campos personalizados"
+
 #: apps.py
 msgid "Without an invoice"
 msgstr "Sin factura"

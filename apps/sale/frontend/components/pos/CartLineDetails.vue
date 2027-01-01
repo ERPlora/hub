@@ -73,7 +73,7 @@ const hasMatch = computed(() => !!directMatch.value || menuMatches.value.length 
     v-if="line.notes"
     class="pos-line__note written-lines"
   >
-    <HubIcon name="ion:chatbubbles-outline" />{{ line.notes }}
+    <HubIcon name="ion:chatbubbles-outline" /><span>{{ line.notes }}</span>
   </p>
 </template>
 
@@ -81,7 +81,6 @@ const hasMatch = computed(() => !!directMatch.value || menuMatches.value.length 
 .pos-line__options {
   margin: 0.2rem 0 0;
   font-size: 0.8rem;
-  overflow-wrap: anywhere;
   color: var(--ion-color-medium-shade, #636469);
 }
 .pos-line__allergy {
@@ -112,8 +111,10 @@ const hasMatch = computed(() => !!directMatch.value || menuMatches.value.length 
   gap: 0.25rem;
   margin: 0.2rem 0 0;
   font-size: 0.8rem;
-  overflow-wrap: anywhere;
   color: var(--ion-color-medium-shade, #636469);
+}
+.pos-line__note > span {
+  min-width: 0;
 }
 .pos-line__note :deep(ion-icon) {
   flex: none;

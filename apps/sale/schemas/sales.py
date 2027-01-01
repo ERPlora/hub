@@ -144,7 +144,7 @@ class LetterheadOut(Schema):
 
 class SaleOut(Schema):
     id: UUID = Field(description="The sale's id.")
-    number: str = Field(description="Its number, AAAAMMDD-NNNN.")
+    number: str = Field(description="The sale's number, AAAAMMDD-NNNN; not its ticket's, which is `invoice_number`.")
     business_day: date = Field(description="Its business day.")
     status: SaleStatus = Field(description="completed, voided or refunded.")
     document_type: DocumentType = Field(description="ticket or invoice.")

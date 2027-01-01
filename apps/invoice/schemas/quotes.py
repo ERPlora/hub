@@ -233,7 +233,7 @@ class QuoteDecisionIn(QuoteRefIn):
 
 class ConvertLineIn(QuoteLineIn):
     quote_position: int | None = Field(
-        None,
+        None, title=gettext_noop("Line of the quote"),
         ge=1,
         description="Position of the quote's item this row invoices (the position of a line of invoice.quote.get): "
         "its quantity counts as invoiced on that item. Leave it out on a row of the invoice's own.",

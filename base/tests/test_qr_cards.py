@@ -18,7 +18,7 @@ from base.queries import qr_cards
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
 from base.tests.framed_pages import keeps_its_text_size, turns_no_number_into_a_call
 from base.tests.qr_card_source import SAMPLE, SEE, SOURCE, asked, owner, qr_source, run, url_of
-from base.tests.routes import assert_bound, spa_routes
+from base.tests.routes import assert_bound
 
 __all__ = ["in_business_a", "qr_source"]
 
@@ -173,10 +173,9 @@ QR_CARD_ROUTES = {
 }
 
 
-def test_base_binds_the_page_and_the_pdf_as_reads_and_the_print_as_a_command_and_the_spa_s_map_names_them():
+def test_base_binds_the_page_and_the_pdf_as_reads_and_the_print_as_a_command():
     for route in QR_CARD_ROUTES:
         assert_bound(*route)
-    assert spa_routes("base.qr_card.") == QR_CARD_ROUTES
 
 
 def test_the_page_s_route_answers_the_page_framed_only_by_the_hub(client: Client, make_user, monkeypatch):

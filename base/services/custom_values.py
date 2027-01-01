@@ -102,11 +102,7 @@ def set_values(
         raise refusal(permission)
     fields = {field.id: field for field in fields_of(record)}
     kept = dict(record.custom_data)
-    problems: dict[str, tuple[str, str]] = {}
-    for item in sent:
-        problem = _put(kept, fields.get(item.field_id), item)
-        if problem:
-            problems[str(item.field_id)] = problem
+    problems = put_values(fields, kept, sent)
     for field in fields.values() if required and asks_required() else ():
         if field.is_required and not kept.get(str(field.id)):
             problems.setdefault(str(field.id), ("base.record_field_required", REQUIRED))
@@ -118,6 +114,15 @@ def set_values(
     changed = kept != record.custom_data
     record.custom_data = kept
     return changed
+
+
+def put_values(
+    fields: dict[UUID, CustomField], kept: dict[str, str], sent: list[CustomFieldValueIn]
+) -> dict[str, tuple[str, str]]:
+    """Puts the values ``sent`` on ``kept``, what a record keeps, and says the code and the message of each one its field
+    of ``fields`` does not take, by its id. What reads many records at once asks for the fields once."""
+    problems = {str(item.field_id): _put(kept, fields.get(item.field_id), item) for item in sent}
+    return {key: problem for key, problem in problems.items() if problem}
 
 
 def _put(kept: dict[str, str], field: CustomField | None, item: CustomFieldValueIn) -> tuple[str, str] | None:

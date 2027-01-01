@@ -80,6 +80,17 @@ def test_it_finds_what_a_manager_may_approve_for_them(make_user):
     assert "sale.sale.refund" in names(found({VIEW_HOME, "sale.view"}, actor=employee))
 
 
+def test_it_never_finds_what_is_never_done_from_the_chat():
+    """Revoking an API key, taking a PIN away, emptying the business: the person does them on their screen, whose link
+    the assistant's instructions give (``base.assistant.not_from_chat``)."""
+    asked = [
+        ("base.api_key.revoke", {"english": "revoke api key", "spanish": "revocar clave api"}),
+        ("base.person.pin_remove", {"english": "remove person pin", "spanish": "quitar pin persona"}),
+        ("base.hub.reset", {"english": "reset empty business", "spanish": "vaciar restablecer negocio"}),
+    ]
+    assert [name for name, words in asked if name in names(found(**words))] == []
+
+
 def test_it_takes_both_languages_and_no_more_than_a_few_words():
     for data in ({"english": "sale"}, {"english": "", "spanish": ""}, {"english": "sale " * 50, "spanish": "venta"}):
         with pytest.raises(ValidationError):

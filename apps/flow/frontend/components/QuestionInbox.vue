@@ -114,7 +114,6 @@ async function decide(question: QuestionOut, approve: boolean): Promise<void> {
     >
       <span class="flow-inbox__from">{{ $t('flow.inbox.from', { name: question.flow_name }) }}</span>
       <strong
-        class="flow-inbox__title"
         :data-testid="`flow-question-title-${question.id}`"
       >{{ question.title }}</strong>
       <span
@@ -219,22 +218,16 @@ async function decide(question: QuestionOut, approve: boolean): Promise<void> {
   font-size: 0.8rem;
   color: var(--ep-text-muted);
 }
-.flow-inbox__title {
-  overflow-wrap: anywhere;
-}
 .flow-inbox__action {
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 .flow-inbox__details {
   margin: 0;
   white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 .flow-inbox__data {
   margin: 0;
   padding-left: 1.1rem;
-  overflow-wrap: anywhere;
 }
 .flow-inbox__muted {
   margin: 0;

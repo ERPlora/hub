@@ -20,6 +20,7 @@ from apps.expense.events import (
     SUPPLIER_UPDATED,
 )
 from apps.invoice.events import INVOICE_EVENTS
+from base.events import CUSTOM_FIELD_EVENTS
 
 live("expense.expense.list", on=EXPENSE_EVENTS)
 live("expense.expense.totals", on=EXPENSE_EVENTS)
@@ -31,7 +32,7 @@ live(
     on=[EXPENSE_READ, EXPENSE_UPDATED, EXPENSE_CONFIRMED, EXPENSE_DISCARDED, EXPENSE_PAID, SUPPLIER_UPDATED],
 )
 live("expense.supplier.list", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, *SUPPLIER_EVENTS])
-live("expense.supplier.get", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, *SUPPLIER_EVENTS])
+live("expense.supplier.get", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, *SUPPLIER_EVENTS, *CUSTOM_FIELD_EVENTS])
 # Only a confirmed expense counts: a discarded one never was.
 live("expense.balance.summary", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, EXPENSE_PAID, *INVOICE_EVENTS])
 live("expense.balance.breakdown", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, EXPENSE_PAID, *INVOICE_EVENTS])

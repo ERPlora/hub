@@ -5,6 +5,7 @@ schemas give the data its card names (``names``, ``unless_given``, ``in_currency
 
 from typing import Annotated, Any, Literal
 
+from django.utils.translation import gettext_noop
 from live.assistant import OWN_WORDS
 from ninja import Schema
 from pydantic import Field, StringConstraints, field_validator
@@ -54,6 +55,18 @@ def held_in(mark: dict, **titles: str) -> dict:
 #: option of a select field, the value of a custom field, what an invoice line bills. The card says it as written, so
 #: a list of them is said item by item, never by how many it carries.
 IN_OWN_WORDS: dict = {OWN_WORDS: True}
+
+#: The mark of a datum of the system, which the page fills and the person never reads (the version of the record the page
+#: read, a step's key inside its automation, the state of a sign-in): the card of a write leaves it out, as it leaves
+#: out the key of an attempt.
+SYSTEM_DATUM: dict = {"system": True}
+
+
+def input_of(operation_datum: str) -> dict:
+    """The mark of an object that is the data of the operation the datum ``operation_datum`` beside it names (a step's
+    ``params``): the card says each of them with the words of that operation."""
+    return {"input_of": operation_datum}
+
 
 #: The mark of a datum that takes a whole file in base64 (base/ai/attachments.py): from the chat, the model gives
 #: the name of a file the person attached, and the turn gives the operation that file.
@@ -136,15 +149,23 @@ class AssistantCallIn(Schema):
     for that card alone."""
 
     call_id: str = Field(
-        min_length=1, max_length=200, description="The call's id, as the gateway gave it.", examples=["call_8f2k"]
+        json_schema_extra=SYSTEM_DATUM,
+        min_length=1,
+        max_length=200,
+        description="The call's id, as the gateway gave it.",
+        examples=["call_8f2k"],
     )
     name: str = Field(
         min_length=1, max_length=200, description="The tool's name.", examples=["inventory__product__list"]
     )
     arguments: str = Field(
-        default="{}", max_length=1_000_000, description="Its arguments, JSON text.", examples=['{"search": "caña"}']
+        json_schema_extra=SYSTEM_DATUM,
+        default="{}",
+        max_length=1_000_000,
+        description="Its arguments, JSON text.",
+        examples=['{"search": "caña"}'],
     )
-    shown: str = Field(
+    shown: str = Field(json_schema_extra=SYSTEM_DATUM,
         default="",
         max_length=64,
         description="The fingerprint of what the card of this call showed the person; empty while no card was drawn "
@@ -157,11 +178,22 @@ class AssistantDecisionIn(Schema):
     type (a word, or how many) and ``stop`` («Cancel all»: this write and the rest of the turn)."""
 
     call_id: str = Field(
-        min_length=1, max_length=200, description="The call whose card was answered.", examples=["call_8f2k"]
+        json_schema_extra=SYSTEM_DATUM,
+        min_length=1,
+        max_length=200,
+        description="The call whose card was answered.",
+        examples=["call_8f2k"],
     )
     accepted: bool = Field(description="true: yes to the card; false: no to this write.", examples=[True])
-    typed: str = Field(default="", max_length=200, description="What the person typed when the card asks to type.")
-    stop: bool = Field(default=False, description="true: cancel this write and the rest of the turn.")
+    typed: str = Field(
+        json_schema_extra=SYSTEM_DATUM,
+        default="",
+        max_length=200,
+        description="What the person typed when the card asks to type.",
+    )
+    stop: bool = Field(
+        False, json_schema_extra=SYSTEM_DATUM, description="true: cancel this write and the rest of the turn."
+    )
 
 
 class AssistantPageToolIn(Schema):
@@ -174,7 +206,9 @@ class AssistantPageToolIn(Schema):
     )
     description: str = Field(min_length=1, max_length=4000, description="What the tool does, in English.")
     parameters: dict[str, Any] = Field(
-        description="The JSON Schema of its arguments.", examples=[{"type": "object", "properties": {}}]
+        json_schema_extra=SYSTEM_DATUM,
+        description="The JSON Schema of its arguments.",
+        examples=[{"type": "object", "properties": {}}],
     )
 
 
@@ -190,23 +224,29 @@ class AssistantTurnIn(Schema):
         description="The whole conversation, oldest first, in the chat format of role and content.",
         examples=[[{"role": "user", "content": "¿Cuántas cañas vendimos ayer?"}]],
     )
-    continuation: str | None = Field(default=None, max_length=4096, description="The previous turn's continuation.")
+    continuation: str | None = Field(
+        json_schema_extra=SYSTEM_DATUM, default=None, max_length=4096, description="The previous turn's continuation."
+    )
     pending: list[AssistantCallIn] = Field(
         default_factory=list,
         max_length=64,
         description="The tools asked for that still wait, as the last turn gave them.",
     )
     decision: AssistantDecisionIn | None = Field(
-        default=None, description="The person's answer to the first one's card."
+        None, json_schema_extra=SYSTEM_DATUM, description="The person's answer to the first one's card."
     )
-    setup: bool = Field(default=False, description="The person is setting up the business: the checklist goes along.")
-    page_tools: list[AssistantPageToolIn] = Field(
+    setup: bool = Field(
+        False,
+        json_schema_extra=SYSTEM_DATUM,
+        description="The person is setting up the business: the checklist goes along.",
+    )
+    page_tools: list[AssistantPageToolIn] = Field(json_schema_extra=SYSTEM_DATUM,
         default_factory=list,
         max_length=16,
         description="The tools the page open in the browser offers: the model is offered them too, and the page does "
         "their calls, so they come back answered in the conversation and never in the calls that wait.",
     )
-    page_now: dict[str, Any] = Field(
+    page_now: dict[str, Any] = Field(json_schema_extra=SYSTEM_DATUM,
         default_factory=dict,
         description="What the open page said of itself when the person sent the message, by the name of the tool that "
         "says it: the model hears it beside that message, as data, and the conversation never keeps it.",
@@ -422,20 +462,33 @@ class AssistantReportIn(Schema):
     """What erplora.com's ``report`` door takes, with its limits: a long answer is reported whole."""
 
     message_id: str = Field(
-        min_length=1, max_length=128, description="The answer's id in the chat.", examples=["msg_01"]
+        json_schema_extra=SYSTEM_DATUM,
+        min_length=1,
+        max_length=128,
+        description="The answer's id in the chat.",
+        examples=["msg_01"],
     )
     reason: Literal["incorrect", "harmful", "instructions", "other"] = Field(
-        description="incorrect; harmful; instructions (it did not follow them); other.", examples=["incorrect"]
+        title=gettext_noop("What is wrong with it"),
+        description="incorrect; harmful; instructions (it did not follow them); other.",
+        examples=["incorrect"],
+        json_schema_extra={"choices_of": "report_reason"},
     )
     comment: str = Field(
-        default="", max_length=20_000, description="What the person adds.", examples=["El total no cuadra"]
+        title=gettext_noop("Comment"),
+        default="",
+        max_length=20_000,
+        description="What the person adds.",
+        examples=["El total no cuadra"],
     )
     question: str = Field(default="", max_length=200_000, description="The question that led to it.")
     answer: str = Field(min_length=1, max_length=200_000, description="The answer reported, whole.")
     #: None, a browser that does not know.
-    web: bool | None = Field(default=None, description="The answer brought pages of the web: its text is not mailed.")
+    web: bool | None = Field(
+        None, json_schema_extra=SYSTEM_DATUM, description="The answer brought pages of the web: its text is not mailed."
+    )
     mode: Literal["server", "browser"] = Field(
-        default="server", description="Which assistant gave the answer: the one of the server or the one of the browser."
+        default="server", json_schema_extra=SYSTEM_DATUM, description="Which assistant gave the answer: the one of the server or the one of the browser."
     )
 
 

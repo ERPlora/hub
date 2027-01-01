@@ -175,6 +175,7 @@ class PublicBookIn(AttemptIn, In, TrapIn, RecaptchaIn):
     )
     notes: _text(500) = Field(
         "",
+        title=gettext_noop("Notes"),
         description="A note for the business (when it allows notes).",
         examples=["First time: my hair is very long."],
     )
@@ -216,7 +217,9 @@ class TokenIn(In):
 
 
 class PublicCancelIn(TokenIn):
-    reason: _text(500) = Field("", description="Why she cancels (optional).", examples=["I can't make it on Friday."])
+    reason: _text(500) = Field(
+        "", title=gettext_noop("Reason"), description="Why she cancels (optional).", examples=["I can't make it on Friday."]
+    )
 
 
 class PublicBookingOut(LinkOwnerOut):

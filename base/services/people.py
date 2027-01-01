@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, OperationError, PermissionDenied
-from live.operations import atomic, operation
+from live.operations import Hidden, atomic, operation
 from live.outbox import record_event
 
 from base import access, events, queries
@@ -50,21 +50,7 @@ def _person_answer(ctx: OperationContext, person_id: str) -> dict:
     permission=ADMINISTER_HUB,
     input=PersonIn,
     output=PersonDetailOut,
-    ai={
-        "description": (
-            "Takes a person's PIN away (a forgotten or shared one): they stop entering with it at the shared tills and "
-            "keep entering with their erplora.com account. The owner's, only the owner."
-        ),
-        "risk": "high",
-        # The person is named by the datum it sends; their address tells two people of the same name apart.
-        "preview": {"operation": "base.person.detail", "fields": ["email"]},
-        # The person said in words, found as the write finds them: several or none draw no card.
-        "check": "base.person.detail",
-        "asks": {
-            "en": ("Ana forgot her PIN, remove it", "take away Luis's PIN, he shared it"),
-            "es": ("quítale el PIN a Luis, lo ha compartido", "Ana ha olvidado su PIN, bórraselo"),
-        },
-    },
+    ai=Hidden(reason="secret", risk="high"),
 )
 def person_pin_remove(ctx: OperationContext, data: PersonIn) -> dict:
     """Removes a person's PIN at once: they can no longer enter at the shared tills with it; their account and badge
@@ -132,27 +118,7 @@ def person_badge_set(ctx: OperationContext, data: BadgeSetIn) -> dict:
     permission=ADMINISTER_HUB,
     input=PersonIn,
     output=PersonDetailOut,
-    ai={
-        "description": (
-            "Takes a person's badge away (a lost card): it stops opening the till; their PIN and account stay. For a "
-            "person named in the chat, find their person id with person.list and then use this; do not ask for an id."
-        ),
-        "risk": "normal",
-        # The person said in words, found as the write finds them: several or none draw no card.
-        "check": "base.person.detail",
-        "asks": {
-            "en": (
-                "Luis lost his card, take his badge away",
-                "remove Marta's badge",
-                "cancel Pedro's card, he lost it",
-            ),
-            "es": (
-                "Luis ha perdido la tarjeta, quítale la placa",
-                "quita la placa de Marta",
-                "anula la tarjeta de Pedro, que se le ha perdido",
-            ),
-        },
-    },
+    ai=Hidden(reason="secret"),
 )
 def person_badge_remove(ctx: OperationContext, data: PersonIn) -> dict:
     """Removes a person's badge: the card stops opening anything at once; their account and PIN stay."""

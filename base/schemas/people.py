@@ -132,6 +132,7 @@ class PersonDetailOut(PersonOut):
 
 class BadgeSetIn(PersonIn):
     badge: str = Field(
+        title=gettext_noop("Badge"),
         max_length=200,
         description="The card's number, as the reader types it (4 to 64 characters).",
         examples=["04A3B2C1D5"],

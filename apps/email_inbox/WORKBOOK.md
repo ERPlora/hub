@@ -1309,8 +1309,9 @@ segundos para deshacerlo (falso), y `email_inbox.message.moved`, con `from_conve
 
 - **Facturación**, a través del correo del negocio de la plataforma: lee las cuentas desde las que puede enviar cada
   persona y envía por ellas (F20). Facturación no necesita la bandeja: sin ella, o sin cuentas, envía como siempre.
-- El **asistente**: todas las operaciones con ruta salvo buscar la configuración, conectar y corregir una cuenta (la
-  contraseña nunca pasa por la conversación), leer en el acto, abrir un adjunto, los borradores, enviar o reintentar
+- El **asistente**: todas las operaciones con ruta salvo buscar la configuración, conectar, corregir y desconectar una
+  cuenta y elegir quién la ve (la contraseña y el acceso al correo nunca pasan por la conversación: da el enlace a
+  **Ajustes**), leer en el acto, abrir un adjunto, los borradores, enviar o reintentar
   un correo y moverlo a una conversación nueva, con referencias humanas («asigna a Luis el correo de Reformas Lema», «resume la conversación con Ana»),
   con las cuentas y los permisos de quien habla. Antes de cambiar nada pide confirmar con su tarjeta (BASE-F97), que
   nombra cada registro como lo nombran las pantallas, nunca por su id. Escribe en el redactor abierto con las dos

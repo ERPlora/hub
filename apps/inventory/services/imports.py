@@ -35,6 +35,9 @@ from apps.tax.models import TaxCategory
 from base import allergens
 from base import operations as platform
 from base.choice_names import choice_named
+from base.models.custom_fields import CustomField
+from base.queries.custom_fields import fields_of
+from base.services.custom_values import put_values
 
 # The reasons of an import report (INVENTORY-F09, F10).
 ROW_NAME_OR_SKU_MISSING = _("Name or SKU missing")
@@ -106,7 +109,8 @@ def bulk_create_products(ctx: OperationContext, data: ProductImportIn) -> dict:
     tax_categories = {
         tax.key: tax for tax in held(TaxCategory.objects.filter(key__in=keys, is_active=True).order_by("key"))
     }
-    file = _ProductFile(settings, currency, tax_categories, live_eans)
+    own_fields = _own_fields_of(rows)
+    file = _ProductFile(settings, currency, tax_categories, live_eans, own_fields)
     seen_skus: set[str] = set()
     report = []
     for row in rows:
@@ -209,12 +213,14 @@ def bulk_create_categories(ctx: OperationContext, data: CategoryImportIn) -> dic
 @dataclass(frozen=True)
 class _ProductFile:
     """What the rows of a file of products are read with: the business's settings and currency, the tax categories
-    the rows name, and the EAN-13 codes already taken, by a live product or by an earlier row of the file."""
+    the rows name, the EAN-13 codes already taken, by a live product or by an earlier row of the file, and the business's
+    own fields."""
 
     settings: Settings
     currency: str
     tax_categories: dict[str, TaxCategory]
     taken_eans: set[str]
+    own_fields: dict[UUID, CustomField]
 
 
 def _product_fields(row: ProductImportRowIn, fields: dict, file: _ProductFile) -> dict | str:
@@ -293,6 +299,23 @@ def _read_allergens(row: ProductImportRowIn, fields: dict, _file: _ProductFile) 
     return allergens.read_into(row.allergens, fields)
 
 
+def _own_fields_of(rows: list[ProductImportRowIn]) -> dict[UUID, CustomField]:
+    """The business's own fields the rows speak of, held until the import commits; read once for the whole file."""
+    named = {item.field_id for row in rows for item in row.field_values}
+    if not named:
+        return {}
+    return {field.id: field for field in fields_of(Product).select_for_update().filter(pk__in=named).order_by("id")}
+
+
+def _read_own_fields(row: ProductImportRowIn, fields: dict, file: _ProductFile) -> dict | str:
+    sent = [item.model_copy(update={"value": _unguarded(item.value)}) for item in row.field_values]
+    kept: dict[str, str] = {}
+    for key, (_code, message) in put_values(file.own_fields, kept, sent).items():
+        field = file.own_fields.get(UUID(key))
+        return f"{field.name}: {message}" if field else str(message)
+    return {**fields, "custom_data": kept}
+
+
 def _take_ean13(_row: ProductImportRowIn, fields: dict, file: _ProductFile) -> dict | str:
     if fields["ean13"] in file.taken_eans:
         return str(EAN13_TAKEN)
@@ -304,7 +327,8 @@ def _take_ean13(_row: ProductImportRowIn, fields: dict, file: _ProductFile) -> d
 #: What reads a row, each adding to the fields or saying why the row fails. A row with several reasons tells the first;
 #: the EAN-13 is taken last, by a row that goes in.
 _READ_IN_ORDER: tuple[Callable[[ProductImportRowIn, dict, _ProductFile], dict | str], ...] = (
-    _read_texts, _read_amounts, _read_stock, _read_price_per, _read_type, _read_tax_category, _read_allergens, _take_ean13,
+    _read_texts, _read_amounts, _read_stock, _read_price_per, _read_type, _read_tax_category, _read_allergens,
+    _read_own_fields, _take_ean13,
 )  # fmt: skip
 
 

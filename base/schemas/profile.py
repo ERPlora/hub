@@ -2,9 +2,10 @@
 
 from typing import Literal, get_args
 
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy as _, gettext_noop
 from ninja import Schema
 from pydantic import Field, model_validator
+from base.schemas.assistant import SYSTEM_DATUM
 
 NOTHING_TO_CHANGE = _("Nothing to change.")
 
@@ -95,11 +96,14 @@ class PreferencesOut(Schema):
 
 class AvatarIn(Schema):
     content_type: Literal["image/jpeg", "image/png", "image/webp"] = Field(
-        description="image/jpeg, image/png or image/webp.", examples=["image/jpeg"]
+        json_schema_extra=SYSTEM_DATUM, description="image/jpeg, image/png or image/webp.", examples=["image/jpeg"]
     )
     # 2 MB of bytes is 2 796 204 characters of base64.
     data_base64: str = Field(
-        max_length=2_800_000, description="The photo, in base64 (2 MB at most).", examples=["/9j/4AAQSkZJRgABAQ..."]
+        title=gettext_noop("Photo"),
+        max_length=2_800_000,
+        description="The photo, in base64 (2 MB at most).",
+        examples=["/9j/4AAQSkZJRgABAQ..."],
     )
 
 

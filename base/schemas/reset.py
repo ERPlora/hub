@@ -2,21 +2,35 @@
 
 from typing import Literal
 
+from django.utils.translation import gettext_noop
 from ninja import Schema
 from pydantic import Field
 
+from base.schemas.assistant import SYSTEM_DATUM
 from base.schemas.blueprints import BlueprintPartOut, RemovalOut
 
 
 class HubResetIn(Schema):
     apps: list[str] = Field(
+        title=gettext_noop("Apps"),
         default_factory=list,
         max_length=200,
         description="The sections (apps) to empty.",
         examples=[["inventory", "customer"]],
     )
-    confirm: str = Field("", max_length=200, description="The business's name, typed exactly.", examples=["Bar Manolo"])
-    dry_run: bool = Field(False, description="True: only the plan, nothing is removed.", examples=[True])
+    confirm: str = Field(
+        "",
+        json_schema_extra=SYSTEM_DATUM,
+        max_length=200,
+        description="The business's name, typed exactly.",
+        examples=["Bar Manolo"],
+    )
+    dry_run: bool = Field(
+        False,
+        title=gettext_noop("Only say what it would do"),
+        description="True: only the plan, nothing is removed.",
+        examples=[True],
+    )
 
 
 class ResetDatasetOut(BlueprintPartOut):

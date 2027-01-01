@@ -319,7 +319,6 @@ async function insert(): Promise<void> {
   min-width: 6rem;
   max-width: 100%;
   overflow: hidden;
-  overflow-wrap: anywhere;
   resize: none;
   border: 0;
   outline: none;

@@ -14,7 +14,7 @@ from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound, OperationError
-from live.operations import atomic, operation
+from live.operations import Hidden, atomic, operation
 from live.outbox import record_event
 
 from apps.email_inbox import credentials, discovery, events, mailserver, microsoft
@@ -301,24 +301,7 @@ def _checked_people(ctx: OperationContext, account: Account, wanted: set) -> Non
     input=EmailAccountAccessIn,
     output=EmailAccountAccessOut,
     repeatable=True,
-    ai={
-        "description": "Choose who of the team sees an email account: everyone listed sees it and its conversations, "
-        "whoever is left out stops seeing it at once. Whoever connected it always sees it.",
-        "risk": "normal",
-        "does": ("remove",),
-        "asks": {
-            "en": (
-                "let Luis see the bookings@ email account",
-                "only Marta and Ana should see info@",
-                "take Jorge off the orders@ email account",
-            ),
-            "es": (
-                "deja que Luis vea la cuenta de correo de reservas",
-                "que solo Marta y Ana vean info@",
-                "quita a Jorge de la cuenta de correo de pedidos",
-            ),
-        },
-    },
+    ai=Hidden(reason="secret"),
 )
 def set_access(ctx: OperationContext, data: EmailAccountAccessIn) -> dict:
     """Chooses who of the team sees an email account: everyone listed sees it and its conversations.
@@ -348,23 +331,7 @@ def set_access(ctx: OperationContext, data: EmailAccountAccessIn) -> dict:
     input=EmailAccountRefIn,
     output=EmailAccountRefOut,
     repeatable=True,
-    ai={
-        "description": "Disconnect an email account: its conversations, notes and pending emails are deleted from the "
-        "Hub (irreversible); its mail stays in its mailbox, untouched.",
-        "risk": "high",
-        "asks": {
-            "en": (
-                "disconnect the bookings@ email account",
-                "remove info@ from the email inbox",
-                "stop reading the orders@ mailbox in the Hub",
-            ),
-            "es": (
-                "desconecta la cuenta de correo de reservas",
-                "quita info@ de la bandeja de correo",
-                "deja de leer el buzón de pedidos en el Hub",
-            ),
-        },
-    },
+    ai=Hidden(reason="secret", risk="high"),
 )
 def disconnect(ctx: OperationContext, data: EmailAccountRefIn) -> dict:
     """Disconnects an email account: its conversations, notes and pending emails are deleted from the Hub for good.

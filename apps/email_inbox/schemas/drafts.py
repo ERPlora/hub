@@ -22,6 +22,7 @@ from apps.email_inbox.schemas.sending import (
     SendIn,
     weighing_at_most,
 )
+from base.schemas.assistant import SYSTEM_DATUM
 from base.sensitive import CUSTOMER_CONTACT
 
 FORWARD_IS_NEW = _("A forward is a new email: give the account it leaves from, not a conversation.")
@@ -112,6 +113,7 @@ class DraftSaveIn(Schema):
         examples=["Hello Ana, we have kept a table for 12 on 20 December at 21:00."],
     )
     kept_files: list[UUID] = Field(
+        title=gettext_noop("Files kept"),
         default_factory=list,
         description="The ids of the files it already carries that stay; the others are taken off.",
         examples=[["01a2cf4a-3acd-742a-bf1a-bc1560b7bf95"]],
@@ -122,6 +124,7 @@ class DraftSaveIn(Schema):
         examples=[[{"name": "christmas-menu.pdf", "content_type": "application/pdf", "data": "JVBERi0xLjcK"}]],
     )
     version: int = Field(
+        json_schema_extra=SYSTEM_DATUM,
         ge=0,
         description="The version this save starts from (0 for a new draft): one changed since is not written over.",
         examples=[0],
@@ -185,11 +188,18 @@ class DraftOut(Schema):
 
 
 class DraftRefIn(Schema):
-    id: UUID = Field(description="The draft's id.", examples=["01a2cf4a-3acd-742a-bf1a-bc11dfe06e74"])
+    id: UUID = Field(
+        title=gettext_noop("Draft"), description="The draft's id.", examples=["01a2cf4a-3acd-742a-bf1a-bc11dfe06e74"]
+    )
 
 
 class DraftSendIn(DraftRefIn):
-    version: int = Field(ge=1, description="The version the person sees: one changed since is not sent.", examples=[3])
+    version: int = Field(
+        json_schema_extra=SYSTEM_DATUM,
+        ge=1,
+        description="The version the person sees: one changed since is not sent.",
+        examples=[3],
+    )
 
 
 class DraftEmailIn(SendIn):

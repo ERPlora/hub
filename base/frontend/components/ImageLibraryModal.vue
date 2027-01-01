@@ -339,9 +339,9 @@ const tid = (part: string) => `${props.testid}-${part}`;
   margin: 0 auto;
 }
 .image-library__title {
+  min-width: 0;
   font-size: 0.8rem;
   line-height: 1.2;
-  overflow-wrap: anywhere;
 }
 .image-library__more {
   display: grid;

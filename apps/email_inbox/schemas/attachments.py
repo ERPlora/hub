@@ -2,6 +2,7 @@
 
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
 
@@ -11,6 +12,7 @@ class AttachmentFetchIn(Schema):
         examples=["01a2cf4a-3acd-742a-bf1a-bc0d7c361c63"],
     )
     attachment_id: str = Field(
+        title=gettext_noop("Attachment"),
         max_length=64,
         description="The file's id, as the email's attachments list it.",
         examples=["01a2cf4a-3acd-742a-bf1a-bc14e6f8b869"],

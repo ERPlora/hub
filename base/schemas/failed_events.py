@@ -75,6 +75,7 @@ class FailedEventDiscardIn(Schema):
         json_schema_extra=SAID,
     )
     reason: str = Field(
+        title=gettext_noop("Reason"),
         default="",
         max_length=500,
         description="Why it is discarded, optional: kept with who and when.",

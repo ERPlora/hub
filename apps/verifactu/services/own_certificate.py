@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import operation
+from live.operations import Hidden, operation
 from live.outbox import record_event
 
 from apps.verifactu import certificates, events
@@ -124,21 +124,7 @@ def upload_certificate(ctx: OperationContext, data: CertificateUploadIn) -> Conf
     permission=CONFIGURE,
     input=NoInput,
     output=ConfigOut,
-    ai={
-        "description": "Remove the business's own certificate from this Hub. In testing, records then go out with "
-        "ERPlora's seal; live on the «own» route, they wait in the queue until another certificate is uploaded.",
-        "risk": "high",
-        "asks": {
-            "en": (
-                "remove our own certificate from the Hub",
-                "delete the digital certificate we uploaded",
-            ),
-            "es": (
-                "quita nuestro certificado digital del Hub",
-                "borra la firma electrónica que subimos",
-            ),
-        },
-    },
+    ai=Hidden(reason="secret", risk="high"),
 )
 def remove_certificate(ctx: OperationContext, data: NoInput) -> ConfigOut:
     """Removes the business's own certificate from this Hub.

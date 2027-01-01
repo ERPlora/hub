@@ -14,7 +14,7 @@ from live.operations import registry
 from apps.flow.tests.test_api import get, post
 from apps.sale.models.payment_methods import PaymentMethod
 from apps.tip.api import router
-from base.tests.routes import bound_routes, spa_routes
+from base.tests.routes import bound_routes
 from config.api import api
 
 from .conftest import AT_BOTH_INSTANTS, CARD, HUB_DB, charge, run
@@ -71,10 +71,6 @@ def test_every_route_is_bound_to_its_operation():
 
 def test_the_api_keeps_parity():
     assert ensure_api_parity(api) == []
-
-
-def test_the_spas_route_map_names_every_tips_route():
-    assert spa_routes("tip.") == ROUTES
 
 
 def test_every_operation_but_the_reactions_and_the_reads_of_what_was_said_has_a_route_and_is_open_to_api_keys():

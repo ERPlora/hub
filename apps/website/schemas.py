@@ -14,7 +14,7 @@ from uuid import UUID
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy as _, gettext_noop
 from django.utils.translation import pgettext_lazy
 from ninja import Field, Schema
 from pydantic import AfterValidator, ConfigDict, StringConstraints, field_validator, model_validator
@@ -22,6 +22,7 @@ from pydantic import AfterValidator, ConfigDict, StringConstraints, field_valida
 from apps.website import reviews
 from apps.website.palettes import own_colours
 from base.allergens import AllergensOut
+from base.schemas.assistant import SYSTEM_DATUM
 from base.schemas.public_images import ImageType
 
 
@@ -143,9 +144,9 @@ class ImageRef(Strict):
     file on every read."""
 
     id: UUID = Field(
-        description="The image's id, as website.image.upload answered it.", json_schema_extra=AN_IMAGE, examples=[IMAGE]
+        title=gettext_noop("Photo"), description="The image's id, as website.image.upload answered it.", json_schema_extra=AN_IMAGE, examples=[IMAGE]
     )
-    url: str = Field("", max_length=300, description="Where the Hub serves it; written by the server.")
+    url: str = Field("", json_schema_extra=SYSTEM_DATUM, max_length=300, description="Where the Hub serves it; written by the server.")
     name: str = Field(
         "",
         max_length=200,
@@ -158,13 +159,13 @@ class CustomColours(Strict):
     """The owner's two colours over the chosen palette's; the page, the bands and the text are derived from them
     (``palettes``)."""
 
-    primary: HexColor = Field(description="The main colour (#rrggbb): buttons, links and the bold header.")
-    accent: HexColor = Field(description="The second colour (#rrggbb): prices and details.")
+    primary: HexColor = Field(title=gettext_noop("Main colour"), description="The main colour (#rrggbb): buttons, links and the bold header.")
+    accent: HexColor = Field(title=gettext_noop("Second colour"), description="The second colour (#rrggbb): prices and details.")
 
 
 class Theme(Strict):
     palette: PaletteId = Field(
-        "ocean",
+        "ocean", title=gettext_noop("Palette"),
         description="One of the curated palettes (ocean, forest, terracotta, slate, rose, sand, midnight, olive), "
         "each with a light and a dark version.",
         examples=["terracotta"],
@@ -175,7 +176,7 @@ class Theme(Strict):
         "(«Reset colours»). The palette's own pair is stored as null.",
         examples=[{"primary": "#8b3a1e", "accent": "#e0a458"}],
     )
-    mode: Mode = Field("auto", description="light, dark, or auto: the visitor's device decides.", examples=["light"])
+    mode: Mode = Field("auto", title=gettext_noop("Page background"), description="light, dark, or auto: the visitor's device decides.", examples=["light"])
 
     @model_validator(mode="after")
     def _own_colours_are_no_override(self) -> "Theme":
@@ -194,14 +195,14 @@ class TopbarSection(Strict):
 class HeroSection(Strict):
     """Always on the page: the big title under the top bar."""
 
-    title: Text80 = Field("", description="The page's big title.", examples=["Tapas and wine since 1985"])
-    tagline: Text160 = Field("", description="A line under the title.", examples=["Home cooking in the old town"])
-    cover: ImageRef | None = Field(None, description="The cover photo.")
+    title: Text80 = Field("", title=gettext_noop("Title"), description="The page's big title.", examples=["Tapas and wine since 1985"])
+    tagline: Text160 = Field("", title=gettext_noop("Tagline"), description="A line under the title.", examples=["Home cooking in the old town"])
+    cover: ImageRef | None = Field(None, title=gettext_noop("Cover photo"), description="The cover photo.")
 
 
 class AboutSection(Strict):
-    hidden: bool = Field(False, description="True: not on the page.")
-    title: Text80 = Field("", description="The section's heading; empty: its usual heading, in the visitor's language.")
+    hidden: bool = Field(False, title=gettext_noop("Hidden"), description="True: not on the page.")
+    title: Text80 = Field("", title=gettext_noop("Title"), description="The section's heading; empty: its usual heading, in the visitor's language.")
     text: Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)] = Field(
         "", description="A few words about the business, in Markdown (no HTML).", examples=["Family-run since 1985."]
     )
@@ -209,27 +210,27 @@ class AboutSection(Strict):
 
 
 class CatalogSection(Strict):
-    hidden: bool = Field(False, description="True: not on the page.")
+    hidden: bool = Field(False, title=gettext_noop("Hidden"), description="True: not on the page.")
     title: Text80 = Field(
-        "", description="The section's heading; empty: its usual heading for what it shows, in the visitor's language."
+        "", title=gettext_noop("Title"), description="The section's heading; empty: its usual heading for what it shows, in the visitor's language."
     )
     source: CatalogSource | None = Field(
-        None, description="inventory (the products on sale) or service (the offered services); none = no catalog.",
+        None, title=gettext_noop("What to show"), description="inventory (the products on sale) or service (the offered services); none = no catalog.",
         examples=["inventory"],
     )
-    category_ids: list[Annotated[UUID, Field(json_schema_extra=A_CATEGORY)]] = Field(
+    category_ids: list[Annotated[UUID, Field(json_schema_extra=A_CATEGORY)]] = Field(title=gettext_noop("Categories"),
         default_factory=list,
         max_length=MAX_CATEGORIES,
         description="Only these categories of the source; empty = every category.",
         examples=[[CATEGORY]],
     )
-    show_prices: bool = Field(True, description="Whether the page shows the prices.")
+    show_prices: bool = Field(True, title=gettext_noop("Show prices"), description="Whether the page shows the prices.")
 
 
 class GallerySection(Strict):
-    hidden: bool = Field(False, description="True: not on the page.")
-    title: Text80 = Field("", description="The section's heading; empty: its usual heading, in the visitor's language.")
-    images: list[ImageRef] = Field(
+    hidden: bool = Field(False, title=gettext_noop("Hidden"), description="True: not on the page.")
+    title: Text80 = Field("", title=gettext_noop("Title"), description="The section's heading; empty: its usual heading, in the visitor's language.")
+    images: list[ImageRef] = Field(title=gettext_noop("Gallery photos"),
         default_factory=list,
         max_length=MAX_GALLERY_IMAGES,
         description="Up to 12 uploaded photos (website.image.upload), in the order the page shows them; empty = no "
@@ -238,10 +239,10 @@ class GallerySection(Strict):
 
 
 class ReviewsSection(Strict):
-    hidden: bool = Field(False, description="True: not on the page.")
-    title: Text80 = Field("", description="The section's heading; empty: its usual heading, in the visitor's language.")
+    hidden: bool = Field(False, title=gettext_noop("Hidden"), description="True: not on the page.")
+    title: Text80 = Field("", title=gettext_noop("Title"), description="The section's heading; empty: its usual heading, in the visitor's language.")
     place_ref: PlaceRef = Field(
-        "",
+        "", title=gettext_noop("Google Maps link or Place ID"),
         description="The business on Google Maps: the link of its page there (the address bar's or the Share button's) "
         "or its Place ID; the page shows its Google rating and reviews. Empty = no reviews.",
         examples=["https://maps.app.goo.gl/k3Lw9TqZ2sVb8Rn6A"],
@@ -249,15 +250,15 @@ class ReviewsSection(Strict):
 
 
 class Socials(Strict):
-    instagram: HttpsUrl = Field("", description="The Instagram profile (https://…).")
-    facebook: HttpsUrl = Field("", description="The Facebook page (https://…).")
-    tiktok: HttpsUrl = Field("", description="The TikTok profile (https://…).")
-    x: HttpsUrl = Field("", description="The X profile (https://…).")
+    instagram: HttpsUrl = Field("", title=gettext_noop("Instagram"), description="The Instagram profile (https://…).")
+    facebook: HttpsUrl = Field("", title=gettext_noop("Facebook"), description="The Facebook page (https://…).")
+    tiktok: HttpsUrl = Field("", title=gettext_noop("TikTok"), description="The TikTok profile (https://…).")
+    x: HttpsUrl = Field("", title=gettext_noop("X"), description="The X profile (https://…).")
 
 
 class Interval(Strict):
-    opens: Clock = Field(description="HH:MM, on the business's clock.", examples=["13:00"])
-    closes: Clock = Field(description="HH:MM; earlier than opens = after midnight.", examples=["16:30"])
+    opens: Clock = Field(title=gettext_noop("Opens"), description="HH:MM, on the business's clock.", examples=["13:00"])
+    closes: Clock = Field(title=gettext_noop("Closes"), description="HH:MM; earlier than opens = after midnight.", examples=["16:30"])
 
     @model_validator(mode="after")
     def _not_empty(self) -> "Interval":
@@ -267,18 +268,18 @@ class Interval(Strict):
 
 
 class DayHours(Strict):
-    day: Day = Field(description="mon … sun.", examples=["fri"])
-    intervals: list[Interval] = Field(default_factory=list, max_length=3, description="Empty = closed that day.")
+    day: Day = Field(title=gettext_noop("Day"), description="mon … sun.", examples=["fri"])
+    intervals: list[Interval] = Field(title=gettext_noop("Opening hours"), default_factory=list, max_length=3, description="Empty = closed that day.")
 
 
 class ContactSection(Strict):
-    hidden: bool = Field(False, description="True: not on the page.")
-    title: Text80 = Field("", description="The section's heading; empty: its usual heading, in the visitor's language.")
+    hidden: bool = Field(False, title=gettext_noop("Hidden"), description="True: not on the page.")
+    title: Text80 = Field("", title=gettext_noop("Title"), description="The section's heading; empty: its usual heading, in the visitor's language.")
     phone: Phone = Field("", description="Phone number.", examples=["+34 954 123 456"])
-    whatsapp: Phone = Field("", description="WhatsApp number; without its country code, one of the business's country.")
+    whatsapp: Phone = Field("", title=gettext_noop("WhatsApp"), description="WhatsApp number; without its country code, one of the business's country.")
     email: Email = Field("", description="Email address.", examples=["hola@casalola.es"])
-    socials: Socials = Field(default_factory=Socials, description="Social profiles.")
-    hours: list[DayHours] = Field(
+    socials: Socials = Field(title=gettext_noop("Social networks"), default_factory=Socials, description="Social profiles.")
+    hours: list[DayHours] = Field(title=gettext_noop("Opening hours"),
         default_factory=list, max_length=7, description="Opening hours, one row per day; empty = not shown."
     )
 
@@ -292,10 +293,10 @@ class ContactSection(Strict):
 
 
 class LocationSection(Strict):
-    hidden: bool = Field(False, description="True: not on the page.")
-    title: Text80 = Field("", description="The section's heading; empty: its usual heading, in the visitor's language.")
-    address_lines: list[Text120] = Field(default_factory=list, max_length=4, description="The address, line by line.")
-    map_url: HttpsUrl = Field("", description="A map link (https://…), opened in a new tab.")
+    hidden: bool = Field(False, title=gettext_noop("Hidden"), description="True: not on the page.")
+    title: Text80 = Field("", title=gettext_noop("Title"), description="The section's heading; empty: its usual heading, in the visitor's language.")
+    address_lines: list[Text120] = Field(title=gettext_noop("Address"), default_factory=list, max_length=4, description="The address, line by line.")
+    map_url: HttpsUrl = Field("", title=gettext_noop("Map link"), description="A map link (https://…), opened in a new tab.")
 
 
 class FooterSection(Strict):
@@ -305,27 +306,27 @@ class FooterSection(Strict):
 
 
 class Content(Strict):
-    topbar: TopbarSection = Field(
+    topbar: TopbarSection = Field(title=gettext_noop("Top bar"),
         default_factory=TopbarSection, description="The bar on top: the business's name and logo (always shown)."
     )
-    hero: HeroSection = Field(
+    hero: HeroSection = Field(title=gettext_noop("Header"),
         default_factory=HeroSection, description="The header: the big title, a tagline and a cover photo (always shown)."
     )
-    about: AboutSection = Field(default_factory=AboutSection, description="About us: a few words and a photo.")
-    catalog: CatalogSection = Field(
+    about: AboutSection = Field(title=gettext_noop("About us"), default_factory=AboutSection, description="About us: a few words and a photo.")
+    catalog: CatalogSection = Field(title=gettext_noop("Catalog"),
         default_factory=CatalogSection, description="The products or services the page lists, with their prices."
     )
-    gallery: GallerySection = Field(
+    gallery: GallerySection = Field(title=gettext_noop("Gallery"),
         default_factory=GallerySection, description="A grid of up to 12 photos (the work, the place, the team)."
     )
-    reviews: ReviewsSection = Field(
+    reviews: ReviewsSection = Field(title=gettext_noop("Google reviews"),
         default_factory=ReviewsSection, description="The business's rating and reviews on Google, read by the Hub."
     )
-    contact: ContactSection = Field(
+    contact: ContactSection = Field(title=gettext_noop("Contact"),
         default_factory=ContactSection, description="Phone, WhatsApp, email, social profiles and opening hours."
     )
-    location: LocationSection = Field(default_factory=LocationSection, description="The address and a map link.")
-    footer: FooterSection = Field(default_factory=FooterSection, description="The line at the bottom (always shown).")
+    location: LocationSection = Field(title=gettext_noop("Location"), default_factory=LocationSection, description="The address and a map link.")
+    footer: FooterSection = Field(title=gettext_noop("Footer"), default_factory=FooterSection, description="The line at the bottom (always shown).")
 
 
 # The catalog, as the page paints it

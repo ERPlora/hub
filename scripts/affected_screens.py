@@ -1,5 +1,5 @@
 """Which apps' screens the walks of a branch measure in CI (the tests tagged @screens of
-tests/e2e/screens-text-fits.spec.ts and tests/e2e/numbers-in-language.spec.ts, in the job screens of .github/workflows/test.yml), in groups of at most
+tests/e2e/screens-text-fits.spec.ts, windows-text-fits.spec.ts and numbers-in-language.spec.ts, in the job screens of .github/workflows/test.yml), in groups of at most
 APPS_PER_JOB apps, one job each, side by side.
 
     python3 scripts/affected_screens.py --base <ref>
@@ -24,9 +24,11 @@ from pathlib import Path
 
 from affected_tests import changed_files
 
-#: How many apps one job walks: every app of the Hub fits in three jobs, each shorter than the browser smoke.
-APPS_PER_JOB = 13
-WALKS = ("tests/e2e/screens-text-fits.spec.ts", "tests/e2e/numbers-in-language.spec.ts")
+#: How many apps one job walks, their screens and the windows their lists open, so that it ends within its minutes.
+APPS_PER_JOB = 6
+WALKS = (
+    "tests/e2e/screens-text-fits.spec.ts", "tests/e2e/windows-text-fits.spec.ts", "tests/e2e/numbers-in-language.spec.ts",
+)
 TITLE = "Screens the text walk measures"
 #: What every screen shares.
 SHARED = re.compile(

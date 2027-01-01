@@ -69,7 +69,7 @@ class DayIn(Schema):
         examples=["15:00"],
     )
     is_working: bool = Field(
-        True,
+        True, title=gettext_noop("Works"),
         description="false = the person does not work that day (its hours are ignored).",
         examples=[True],
     )

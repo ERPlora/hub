@@ -12,6 +12,7 @@ class SaasPassIn(Schema):
         title=gettext_noop("Where to go"),
         description="Where the pass leads on erplora.com: plan, this business's plan; business, its panel.",
         examples=["plan"],
+        json_schema_extra={"choices_of": "saas_page"},
     )
 
 

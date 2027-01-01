@@ -43,7 +43,14 @@ const subscribe: LiveClient['stream']['subscribe'] = (op, _params, listener) => 
 const words = vi.fn();
 const reach = vi.fn();
 const preview = vi.fn();
-const apart: Record<string, typeof call> = { 'base.operation.words': words, 'base.operation.reach': reach, 'base.operation.preview': preview };
+/** What the server knows against a write before its card. */
+const checked = vi.fn();
+const apart: Record<string, typeof call> = {
+  'base.operation.words': words,
+  'base.operation.reach': reach,
+  'base.operation.preview': preview,
+  'base.operation.check': checked,
+};
 const api = { call: (operation: string, input: unknown) => (apart[operation] ?? call)(operation, input) };
 const client = { api, stream: { subscribe } } as unknown as LiveClient;
 let ask: AskApproval;
@@ -71,7 +78,8 @@ beforeEach(() => {
   attached = [];
   ask = async () => null;
   call.mockReset();
-  words.mockReset().mockResolvedValue({ risk: 'normal', fields: {} });
+  words.mockReset().mockResolvedValue({ risk: 'normal', fields: {}, answer: {} });
+  checked.mockReset().mockResolvedValue({ refused: null });
   reach.mockReset().mockResolvedValue({ told: '', denied: [] });
   preview.mockReset().mockResolvedValue({ preview: null });
   document.documentElement.lang = 'es';
@@ -192,7 +200,7 @@ describe('hub_read', () => {
   it('tells the moments on the clock of the business', async () => {
     call.mockResolvedValue({ rows: [{ cancelled_at: '2026-12-31T20:00:00Z' }] });
     const { answer } = await run('hub_read', { operation: 'demo.item.list' });
-    expect(answer).toEqual({ operation: 'demo.item.list', result: { rows: [{ cancelled_at: '2027-01-01T05:00:00+09:00' }] } });
+    expect(answer).toEqual({ operation: 'demo.item.list', result: { rows: [{ cancelled_at: '2027-01-01T05:00:00+09:00 (Fri)' }] } });
   });
 
   it('refuses a write, which has its own tool, and what is not an operation', async () => {
@@ -238,14 +246,14 @@ describe('hub_write', () => {
   });
 
   it('says its data in the words of its operation', async () => {
-    words.mockResolvedValue({ risk: 'normal', fields: { name: datumWords('Nombre') } });
+    words.mockResolvedValue({ risk: 'normal', fields: { name: datumWords('Nombre') }, answer: {} });
     await run('hub_write', { ...create, input: { name: 'Mesa 4' } }, false);
     expect(words).toHaveBeenCalledExactlyOnceWith('base.operation.words', { operation: 'demo.item.create' });
     expect(cards[0].fields[0].value).toBe('La mesa 4, por 12,50 €\n\nNombre: Mesa 4');
   });
 
   it('that its app declares dangerous asks to type the word before it runs', async () => {
-    words.mockResolvedValue({ risk: 'high', fields: { id: datumWords('Producto') } });
+    words.mockResolvedValue({ risk: 'high', fields: { id: datumWords('Producto') }, answer: {} });
     await run('hub_write', { operation: 'demo.item.delete', input: { id: 'p1' }, summary: 'Borrar la mesa 4' }, false);
     expect(cards[0]).toMatchObject({ risk: 'high', confirm_word: 'base.assistant.card.confirmWord' });
     expect(call).not.toHaveBeenCalled();

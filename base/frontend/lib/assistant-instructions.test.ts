@@ -14,6 +14,23 @@ describe('the instructions of the assistant of the browser', () => {
     expect(instructions('es', zone).split('\n')).toContain(line);
   });
 
+  it.each([
+    ['2026-12-31T12:00:00Z', 'Europe/Madrid', 'Today is 2026-12-31 (Thu), tomorrow 2027-01-01 (Fri)'],
+    ['2026-12-31T23:30:00Z', 'Europe/Madrid', 'Today is 2027-01-01 (Fri), tomorrow 2027-01-02 (Sat)'],
+    ['2026-12-31T23:30:00Z', 'America/New_York', 'Today is 2026-12-31 (Thu), tomorrow 2027-01-01 (Fri)'],
+    ['2027-03-27T23:30:00Z', 'Europe/Madrid', 'Today is 2027-03-28 (Sun), tomorrow 2027-03-29 (Mon)'],
+  ])('give the date of the days people name, on the clock of the business (%s, %s)', (now, zone, days) => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(now) });
+    expect(instructions('es', zone)).toContain(days);
+  });
+
+  it('say that an amount is read in its currency and sent in cents, and that no day of the week is worked out', () => {
+    const text = instructions('es', 'Europe/Madrid');
+    expect(text).toMatch(/What you read gives each amount already in its currency \(`25,00 €`\): say it as it comes\..*You send an amount in minor units \(cents\): 25,00 € is 2500/);
+    expect(text).not.toMatch(/API takes and returns amounts in minor units/);
+    expect(text).toMatch(/`2027-01-13 \(Wed\)`.*`2 \(Wed\)`.*Never work out a date.*with its year/);
+  });
+
   it('say whom the assistant serves, in its own paragraph before the time, and nothing for no one', () => {
     const person = 'You talk to the «Camarero» of this business.';
     expect(instructions('es', 'Europe/Madrid', { person })).toMatch(/\n\nYou talk to the «Camarero» of this business\.\n\nNow: /);

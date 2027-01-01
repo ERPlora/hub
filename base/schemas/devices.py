@@ -23,10 +23,17 @@ MODE = (
 
 class PinSetIn(Schema):
     pin: str = Field(
-        max_length=16, description="The new PIN: digits only, as many as the business asks for.", examples=["4821"]
+        title=gettext_noop("New PIN"),
+        max_length=16,
+        description="The new PIN: digits only, as many as the business asks for.",
+        examples=["4821"],
     )
     current: str = Field(
-        default="", max_length=16, description="The PIN it replaces, when the person has one.", examples=["1357"]
+        title=gettext_noop("Current PIN"),
+        default="",
+        max_length=16,
+        description="The PIN it replaces, when the person has one.",
+        examples=["1357"],
     )
 
 

@@ -44,7 +44,7 @@ from apps.sale.schemas.fields import (
 from apps.sale.schemas.lines import ComboLineIn, OpenLineIn, ProductLineIn, ServiceLineIn
 from apps.tax.schemas.references import ITS_TAX_CATEGORY
 from base.attempt_key import AttemptKey
-from base.schemas.assistant import IN_OWN_WORDS
+from base.schemas.assistant import IN_OWN_WORDS, SYSTEM_DATUM
 from base.sensitive import COSTS
 
 
@@ -165,6 +165,7 @@ class CompleteIn(ChargeLinesIn):
         ge=1,
         title=gettext_noop("Check version"),
         description="The check's version the screen charged; a newer one refuses the charge.",
+        json_schema_extra=SYSTEM_DATUM,
     )
     payments: list[PaymentIn] = Field(
         default_factory=list,

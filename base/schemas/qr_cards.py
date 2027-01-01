@@ -5,6 +5,7 @@ travel in the query as JSON."""
 from typing import Any
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from live.ninja import field_message
 from ninja import Field, Schema
 from pydantic import ConfigDict, PrivateAttr, TypeAdapter, ValidationError, model_validator
@@ -58,6 +59,7 @@ class QrCardsIn(Schema):
     )
     params: str = Field(
         "{}",
+        title=gettext_noop("Filters"),
         max_length=10_000,
         description="Its params, as a JSON object.",
         examples=['{"table_ids": ["0190fcf6-ab12-7cd4-9e56-0718293a4b5c"]}'],

@@ -214,7 +214,7 @@ class PrinterNameOut(Schema):
 
 
 class PrinterSheetIn(Closed):
-    content_base64: str = Field(
+    content_base64: str = Field(title=gettext_noop("Test sheet"),
         min_length=1,
         max_length=FILE_UPLOAD_BASE64_MAX,
         description="The photo of the printer's configuration sheet, as the device took it, in base64.",

@@ -254,7 +254,7 @@ class TipPatchIn(TipRefIn):
 
     amount: PositiveCents | None = Field(None, description="The right amount, in cents.")
     member_id: UUID | None = Field(None, title=T_FOR, description="Who it belongs to.", json_schema_extra=A_MEMBER)
-    reason: Reason = Field(description="Why it changes.")
+    reason: Reason = Field(title=gettext_noop("Reason"), description="Why it changes.")
 
     _reason = field_validator("reason")(_a_reason)
 
@@ -272,7 +272,7 @@ class TipVoidIn(TipRefIn):
         }
     )
 
-    reason: Reason = Field(description="Why it is voided.")
+    reason: Reason = Field(title=gettext_noop("Reason"), description="Why it is voided.")
 
     _reason = field_validator("reason")(_a_reason)
 

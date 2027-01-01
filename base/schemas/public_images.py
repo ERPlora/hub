@@ -2,8 +2,10 @@
 
 from typing import Annotated, Literal
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import ConfigDict, StringConstraints
+from base.schemas.assistant import SYSTEM_DATUM
 
 ImageType = Literal["image/jpeg", "image/png", "image/webp"]
 
@@ -15,9 +17,14 @@ class ImageUploadIn(Schema):
     model_config = ConfigDict(extra="forbid")
 
     filename: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)] = Field(
-        description="The image's file name.", examples=["logo-bar-manolo.png"]
+        title=gettext_noop("File name"), description="The image's file name.", examples=["logo-bar-manolo.png"]
     )
-    content_type: ImageType = Field(description="image/jpeg, image/png or image/webp.", examples=["image/png"])
+    content_type: ImageType = Field(
+        json_schema_extra=SYSTEM_DATUM, description="image/jpeg, image/png or image/webp.", examples=["image/png"]
+    )
     data_base64: str = Field(
-        max_length=IMAGE_BASE64_MAX, description="The file, in base64 (5 MB at most).", examples=["iVBORw0KGgoAAAANSUhEUg..."]
+        title=gettext_noop("Image"),
+        max_length=IMAGE_BASE64_MAX,
+        description="The file, in base64 (5 MB at most).",
+        examples=["iVBORw0KGgoAAAANSUhEUg..."],
     )

@@ -11,8 +11,10 @@ from live.operations import operation
 
 from apps.expense.models import Supplier
 from apps.expense.queries.expenses import VIEW
-from apps.expense.schemas import SupplierListIn, SupplierOut, SupplierPage, SupplierRefIn
+from apps.expense.schemas import SupplierDetailOut, SupplierListIn, SupplierPage, SupplierRefIn
 from base.ordering import list_order
+from base.queries.custom_field_lists import narrowed, saying, with_values
+from base.queries.custom_fields import shown_on
 from base.text_search import contains_text
 
 SUPPLIER_GONE = _("This supplier no longer exists.")
@@ -47,10 +49,11 @@ def supplier_list(ctx: OperationContext, params: SupplierListIn) -> dict:
     Each comes with its tax ID and how many expenses it has; searched by a piece of the name or the tax ID."""
     rows = counted()
     if params.search:
-        rows = rows.filter(contains_text(params.search, "name", "tax_id"))
+        rows = rows.filter(contains_text(params.search, "name", "tax_id") | saying(ctx, Supplier, params.search))
+    rows = narrowed(ctx, rows, params.field_filters)
     rows = rows.order_by(*list_order(*SUPPLIER_ORDER[params.sort], descending=params.dir == "desc"))
     return {
-        "rows": list(rows[params.offset : params.offset + params.limit]),
+        "rows": with_values(ctx, Supplier, list(rows[params.offset : params.offset + params.limit])),
         "total": rows.count(),
         "limit": params.limit,
         "offset": params.offset,
@@ -62,9 +65,9 @@ def supplier_list(ctx: OperationContext, params: SupplierListIn) -> dict:
     kind="query",
     permission=VIEW,
     input=SupplierRefIn,
-    output=SupplierOut,
+    output=SupplierDetailOut,
     ai={
-        "description": "Returns one supplier by its id: its name, its tax ID and how many expenses it has.",
+        "description": "Returns one supplier by its id: its name, its tax ID, how many expenses it has and its custom fields.",
         "asks": {
             "en": ("how many bills do we have from that supplier?", "show me that supplier's details"),
             "es": ("¿cuántos gastos tenemos de ese proveedor?", "enséñame la ficha de ese proveedor"),
@@ -72,8 +75,14 @@ def supplier_list(ctx: OperationContext, params: SupplierListIn) -> dict:
     },
 )
 def supplier_get(ctx: OperationContext, data: SupplierRefIn) -> Supplier:
-    """One supplier, by its id: its name, its tax ID and how many expenses it has."""
-    return find_supplier(data.id, rows=counted())
+    """One supplier, by its id: its name, its tax ID, how many expenses it has and its custom fields."""
+    return with_fields(ctx, find_supplier(data.id, rows=counted()))
+
+
+def with_fields(ctx: OperationContext, supplier: Supplier) -> Supplier:
+    """``supplier`` with its ``custom_fields`` (a ``SupplierDetailOut``)."""
+    supplier.custom_fields = shown_on(ctx, supplier)
+    return supplier
 
 
 def counted() -> QuerySet[Supplier]:
