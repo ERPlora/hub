@@ -185,6 +185,7 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
     <InlineFeedback
       v-if="list.status.value === 'reconnecting'"
       tone="warning"
+      class="ion-margin-bottom"
       data-testid="online-order-qr-reconnecting"
     >
       {{ $t('online_order.qrCodes.reconnecting') }}
@@ -192,6 +193,7 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
     <InlineFeedback
       v-if="list.complete.value && missing.length && rows.length"
       tone="info"
+      class="ion-margin-bottom"
       data-testid="online-order-qr-missing"
     >
       {{ $t('online_order.qrCodes.missing', { count: missing.length }) }}

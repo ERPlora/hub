@@ -3,8 +3,10 @@
 The screens write an hour with ``formatTimeOfDay`` and an instant with ``formatDateTime`` (@erplora/ui): «8:00 PM» in
 English, «20:00» in Spanish. A sentence the server composed with the hour written by hand (``f"{at:%H:%M}"``,
 ``at.strftime("%d/%m %H:%M")``) reads «That slot overlaps another one of the same day (20:00–23:30).» under a field
-that says «8:30 PM», and in English also puts the day before the month. Such an hour goes into a sentence through
-``base.business.time_text`` or ``base.business.moment_text``, never as a format of its own.
+that says «8:30 PM», and in English also puts the day before the month. The same goes for a label «ready to say» and
+for the name of a record («Lucía Pérez · Every week · Monday · 10:00» on the assistant's card). Such an hour goes into
+a text through ``base.business.time_text`` or ``base.business.moment_text``, never as a format of its own. The hours
+a translation carries are judged by ``tests/test_guardrails_clock_in_translations.py``.
 
 Static and fast, like ``tests/test_guardrails_codes_in_sentences.py``: a pure function over source text, proven by
 made-up offenders (the positive control), then run over ``base/`` and ``apps/`` outside ``tests/`` and the migrations.
@@ -66,11 +68,32 @@ def _given_an_hour(scope: ast.AST, writers: set[str]) -> set[str]:
     return names
 
 
+def _is_label(key: object) -> bool:
+    return isinstance(key, str) and (key == "label" or key.endswith("_label"))
+
+
 def _sentence_values(scope: ast.AST):
-    """Each value put by name into a text (``sentence % {"name": value}``)."""
+    """Each value put into a text a person reads: by name into a sentence (``sentence % {"name": value}``), as a label
+    (``{"time_label": value}``, ``Out(label=value)``) or as a part of the name of a record (``" · ".join(parts)``)."""
     for node in ast.walk(scope):
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mod) and isinstance(node.right, ast.Dict):
             yield from node.right.values
+        elif isinstance(node, ast.Dict):
+            yield from (value for key, value in zip(node.keys, node.values, strict=True) if _is_label(_constant(key)))
+        elif isinstance(node, ast.Call):
+            yield from (each.value for each in node.keywords if _is_label(each.arg))
+            if _joins_a_name(node):
+                yield from node.args
+
+
+def _constant(node: ast.AST | None) -> object:
+    return node.value if isinstance(node, ast.Constant) else None
+
+
+def _joins_a_name(call: ast.Call) -> bool:
+    """``call`` is ``" · ".join(…)``: how the Hub names a record from its parts («Lucía Pérez · Monday · 10:00 AM»)."""
+    func = call.func
+    return isinstance(func, ast.Attribute) and func.attr == "join" and _constant(func.value) == " · "
 
 
 def hours_in_sentences(source: str, known: frozenset[str] = frozenset()) -> list[tuple[int, str]]:
@@ -103,11 +126,23 @@ def test_the_check_catches_an_hour_written_by_hand_into_a_sentence():
     assert hours_in_sentences(imported, frozenset({"_short"})) == [(3, "_short(at)")]
 
 
+def test_the_check_catches_an_hour_written_by_hand_into_a_label_or_the_name_of_a_record():
+    label = 'said = {"start_date_label": day, "start_time_label": f"{wall:%H:%M}"}\n'
+    keyword = 'row = Out(label=f"{block.start:%H:%M}", time=f"{block.start:%H:%M}")\n'
+    name = 'def series_label(series):\n    parts = (series.customer_name, f"{series.time:%H:%M}")\n'
+    name += '    return " · ".join(str(part) for part in parts if part)\n'
+    assert hours_in_sentences(label) == [(1, "f'{wall:%H:%M}'")]
+    assert hours_in_sentences(keyword) == [(1, "f'{block.start:%H:%M}'")]
+    assert hours_in_sentences(name) == [(3, "(str(part) for part in parts if part)")]
+
+
 def test_the_check_lets_through_an_hour_said_in_the_readers_language_and_an_hour_kept_as_data():
     said = 'said = str(OVERLAPS) % {"start": time_text(clash.start_time), "when": moment_text(at)}\n'
     data = 'sent = {"time": f"{reservation.time:%H:%M}", "date": f"{day:%Y-%m-%d}"}\n'
     day = 'said = str(CLOSED) % {"day": f"{day:%Y-%m-%d}", "count": f"{count:02d}"}\n'
-    for source in (said, data, day):
+    labelled = 'said = {"time_label": time_text(at), "time": f"{at:%H:%M}", "label": " · ".join((name, day))}\n'
+    lines = 'text = "\\n".join(f"[{at:%Y-%m-%d %H:%M}] {who}" for at, who in turns)\n'
+    for source in (said, data, day, labelled, lines):
         assert hours_in_sentences(source) == [], source
 
 

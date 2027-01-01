@@ -85,7 +85,7 @@ def reservation_out(ctx: OperationContext, reservation: Reservation) -> dict:
         "time": reservation.time,
         "end_time": _end(reservation),
         "date_label": day_label(reservation.date, ctx.language),
-        "time_label": f"{reservation.time:%H:%M}",
+        "time_label": _said_time(reservation.time, ctx.language),
         "duration_minutes": reservation.duration_minutes,
         "party_size": reservation.party_size,
         "table_id": reservation.table_id,
