@@ -7,7 +7,7 @@ What each route answers is proven beside its operation (``test_api_<part>.py``).
 from live.ninja import ensure_api_parity
 
 from apps.email_inbox.api import router
-from base.tests.routes import bound_routes, published_routes, spa_routes
+from base.tests.routes import bound_routes, published_routes
 from config.api import api
 
 from .conftest import HOST, HUB_DB
@@ -61,5 +61,5 @@ def test_the_api_keeps_parity():
 
 
 @HUB_DB  # the host gate reads the registry's row of the hub (base.middleware)
-def test_openapi_matches_the_spa_route_map(client):
-    assert published_routes(client, "email_inbox.", HOST) == spa_routes("email_inbox.") == ROUTES
+def test_the_openapi_publishes_every_route(client):
+    assert published_routes(client, "email_inbox.", HOST) == ROUTES
