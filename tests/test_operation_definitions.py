@@ -351,21 +351,10 @@ UNTYPED = {
     "base.location.list",
     "base.qr_card.page",
     "base.support.attachment",
-    "chat.page.qr",
     "combo.combo.set_active",
     "combo.qr.get",
-    "expense.folder.list",
     "invoice.invoice.page",
     "invoice.quote.page",
-    "online_order.pickup.qr",
-    "online_order.qr_code.pdf",
-    "online_order.qr_code.print",
-    "sale.sale_line.list",
-    "tip.rule.get",
-    "tip.tip.get",
-    "whatsapp_inbox.conversation.flag",
-    "whatsapp_inbox.message.get",
-    "whatsapp_inbox.message.notify",
 }
 SOURCE_MEMBER = re.compile(r"""^ {4}['"](\w+(?:\.\w+)+)['"]: """, re.M)
 

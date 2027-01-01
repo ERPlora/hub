@@ -95,18 +95,21 @@ export function pricedVocabulary(sources: Iterable<string>, carries: RegExp = PR
   return { types: priced, operations };
 }
 
-/** The operation files of every app's frontend, as their texts: those of its `operations/` folder and the ones beside
- *  it (`operations.ts`, `operations-public.ts`). */
+/** The operation types, as their texts: those generated from the OpenAPI, and the ones an app still writes by hand
+ *  in its `operations/` folder and beside it (`operations.ts`, `operations-public.ts`). */
 function operationSources(): string[] {
   const own = (dir: string, named: RegExp): string[] => {
     if (!existsSync(dir)) return [];
     const names = readdirSync(dir).filter((name) => named.test(name) && !name.endsWith('.test.ts'));
     return names.map((name) => readFileSync(join(dir, name), 'utf8'));
   };
-  return readdirSync(join(HUB, 'apps')).flatMap((app) => {
-    const frontend = join(HUB, 'apps', app, 'frontend');
-    return [...own(frontend, /^operations(?:-[\w-]+)?\.ts$/), ...own(join(frontend, 'operations'), /\.ts$/)];
-  });
+  const generated = own(join(HUB, 'frontend/generated/operation-types'), /\.ts$/);
+  return generated.concat(
+    readdirSync(join(HUB, 'apps')).flatMap((app) => {
+      const frontend = join(HUB, 'apps', app, 'frontend');
+      return [...own(frontend, /^operations(?:-[\w-]+)?\.ts$/), ...own(join(frontend, 'operations'), /\.ts$/)];
+    }),
+  );
 }
 
 function readsPricedProducts(text: string, vocabulary: PricedVocabulary): boolean {
