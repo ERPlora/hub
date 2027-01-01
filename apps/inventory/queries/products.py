@@ -4,7 +4,7 @@ library's images for a product's photo, and whether a product tracks stock or ca
 from functools import partial
 from uuid import UUID
 
-from django.db.models import BooleanField, Case, F, Prefetch, Q, Value, When
+from django.db.models import BooleanField, Case, F, Prefetch, Q, QuerySet, Value, When
 from live.context import OperationContext, Scope
 from live.operations import operation
 
@@ -15,9 +15,9 @@ from apps.inventory.schemas.fields import ProductRefIn
 from apps.inventory.schemas.product_images import ProductImageSuggestIn, ProductImageSuggestOut
 from apps.inventory.schemas.products import (
     ForSaleListIn,
+    ProductDetailOut,
     ProductFiltersIn,
     ProductListIn,
-    ProductOut,
     ProductPage,
     SaleProductPage,
 )
@@ -26,6 +26,8 @@ from apps.tax.queries.categories import chargeable, not_chargeable
 from base import images
 from base.queries.catalog_images import image_suggestion, titled_search
 from base.ordering import list_order_for
+from base.queries.custom_field_lists import narrowed, saying, with_values
+from base.queries.custom_fields import shown_on
 from base.text_search import contains_text
 
 #: Products that cannot be sold for lack of a live tax category.
@@ -63,6 +65,15 @@ def load_product(product_id: UUID, scope: Scope) -> dict | None:
     return None if product is None else _product_row(product, images.Urls(scope))
 
 
+def load_detail(ctx: OperationContext, product_id: UUID) -> dict:
+    """The live product as a ``ProductDetailOut``. Not an operation: its create and its change return it."""
+    return _detail(ctx, _products(current_settings()).get(pk=product_id))
+
+
+def _detail(ctx: OperationContext, product: Product) -> dict:
+    return {**_product_row(product, images.Urls(ctx.scope)), "custom_fields": shown_on(ctx, product)}
+
+
 @operation(
     "inventory.product.list",
     kind="query",
@@ -90,8 +101,13 @@ def load_product(product_id: UUID, scope: Scope) -> dict | None:
     },
 )
 def list_products(ctx: OperationContext, params: ProductListIn) -> dict:
-    products = filter_products(_products(current_settings()), params)
-    return _page(products, params, partial(_product_row, urls=images.Urls(ctx.scope)))
+    found = _page(filter_products(ctx, _products(current_settings()), params), params, lambda product: product)
+    urls = images.Urls(ctx.scope)
+    found["rows"] = [
+        {**_product_row(product, urls), "field_values": product.field_values}
+        for product in with_values(ctx, Product, found["rows"])
+    ]
+    return found
 
 
 @operation(
@@ -99,7 +115,7 @@ def list_products(ctx: OperationContext, params: ProductListIn) -> dict:
     kind="query",
     permission="inventory.view_product",
     input=ProductRefIn,
-    output=ProductOut,
+    output=ProductDetailOut,
     expose_api=True,
     ai={
         "description": "Get the full detail of one product, named by its id, its SKU or its name.",
@@ -116,7 +132,7 @@ def list_products(ctx: OperationContext, params: ProductListIn) -> dict:
     },
 )
 def get_product(ctx: OperationContext, data: ProductRefIn) -> dict:
-    return product_of(data, ctx.scope)
+    return _detail(ctx, find_product(data.id, data.product, rows=_products(current_settings())))
 
 
 def product_of(ref: ProductRefIn, scope: Scope) -> dict:
@@ -248,15 +264,9 @@ def list_low_stock(ctx: OperationContext, params: LowStockListIn) -> dict:
     )
 
 
-def filter_products(products, params: ProductFiltersIn):  # noqa: C901
+def filter_products(ctx: OperationContext, products: QuerySet, params: ProductFiltersIn) -> QuerySet:
     """The product list's search, filters and order (the export takes the same)."""
-    if params.search:
-        products = products.filter(contains_text(params.search, "name", "sku"))
-    if params.name:
-        products = products.filter(contains_text(params.name, "name"))
-    if params.sku:
-        products = products.filter(contains_text(params.sku, "sku"))
-    products = products.filter(
+    products = _with_text(ctx, products, params).filter(
         **_bounds(
             price__gte=params.price_min,
             price__lte=params.price_max,
@@ -266,6 +276,21 @@ def filter_products(products, params: ProductFiltersIn):  # noqa: C901
             product_type=params.product_type,
         )
     )
+    products = _in_category(_with_status(products, params), params)
+    return narrowed(ctx, products, params.field_filters).order_by(*list_order_for(params.sort))
+
+
+def _with_text(ctx: OperationContext, products: QuerySet, params: ProductFiltersIn) -> QuerySet:
+    if params.search:
+        products = products.filter(contains_text(params.search, "name", "sku") | saying(ctx, Product, params.search))
+    if params.name:
+        products = products.filter(contains_text(params.name, "name"))
+    if params.sku:
+        products = products.filter(contains_text(params.sku, "sku"))
+    return products
+
+
+def _with_status(products: QuerySet, params: ProductFiltersIn) -> QuerySet:
     if params.is_active is not None:
         # The till asks for what is on sale; a screen that configures, for the switch alone.
         active = Q(is_active=True) if params.include_sold_out else ON_SALE
@@ -273,22 +298,22 @@ def filter_products(products, params: ProductFiltersIn):  # noqa: C901
     if params.needs_tax_setup is not None:
         products = products.filter(UNTAXED if params.needs_tax_setup else ~UNTAXED)
     if params.status == "needs_tax_setup":
-        products = products.filter(UNTAXED)
-    elif params.status == "sold_out":
-        products = products.filter(is_sold_out=True)
-    elif params.status is not None:
-        products = products.filter(~UNTAXED, is_active=params.status == "active")
+        return products.filter(UNTAXED)
+    if params.status == "sold_out":
+        return products.filter(is_sold_out=True)
+    if params.status is not None:
+        return products.filter(~UNTAXED, is_active=params.status == "active")
+    return products
+
+
+def _in_category(products: QuerySet, params: ProductFiltersIn) -> QuerySet:
     links = ProductCategory.objects.filter(category__is_deleted=False)
     if params.category_id:
-        products = products.filter(
-            pk__in=links.filter(category_id=params.category_id).values("product_id")
-        )
+        products = products.filter(pk__in=links.filter(category_id=params.category_id).values("product_id"))
     if params.category:
-        said = Q(category__name__iexact=params.category) | Q(
-            category__slug__iexact=params.category
-        )
+        said = Q(category__name__iexact=params.category) | Q(category__slug__iexact=params.category)
         products = products.filter(pk__in=links.filter(said).values("product_id"))
-    return products.order_by(*list_order_for(params.sort))
+    return products
 
 
 def _products(settings: Settings):
