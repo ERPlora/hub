@@ -1909,7 +1909,6 @@
       "noEntitiesMessage": "Activa Clientes en Apps para añadir campos a sus fichas.",
       "loadError": "No se pudieron cargar los campos personalizados",
       "retry": "Reintentar",
-      "reconnecting": "Reconectando…",
       "add": "Añadir",
       "edit": "Editar",
       "delete": "Eliminar",

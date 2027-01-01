@@ -10,7 +10,6 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   useLiveList,
   useRecordWindow,
   useServerTable,
@@ -25,6 +24,7 @@ import { withApproval } from '../../lib/approval';
 import { useBaseI18n } from '../../lib/i18n';
 import { listLink } from '../../lib/list-link';
 import { CUSTOM_FIELD_TYPES, type CustomFieldListIn, type CustomFieldRow } from '../../operations/custom_fields';
+import ReconnectingNotice from '../ReconnectingNotice.vue';
 import CustomFieldModal from './CustomFieldModal.vue';
 
 const LIST = 'base.record_field.list';
@@ -114,13 +114,7 @@ async function confirmDelete(): Promise<void> {
 
 <template>
   <section class="custom-fields-panel">
-    <InlineFeedback
-      v-if="status === 'reconnecting'"
-      tone="warning"
-      data-testid="custom-fields-reconnecting"
-    >
-      {{ t('base.customFields.reconnecting') }}
-    </InlineFeedback>
+    <ReconnectingNotice :status="status" />
     <EmptyState
       v-if="offered && !entities.length"
       data-testid="custom-fields-none"
