@@ -1,5 +1,5 @@
 // A task row as the server sends it (`TaskOut`), for the page and component tests.
-import type { TaskOut } from '../operations';
+import type { TaskOut } from '../../../../frontend/generated/operation-types/task';
 
 export function task(over: Partial<TaskOut> = {}): TaskOut {
   return {
