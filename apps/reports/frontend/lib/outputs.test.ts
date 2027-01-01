@@ -42,7 +42,7 @@ describe('report outputs', () => {
     const money = { currency: 'EUR', decimals: 2 };
     expect(figureText({ type: 'figure', label: 'Sales', value: 1234.5, format: 'currency' }, 'en', money)).toBe('€1,234.50');
     expect(figureText({ type: 'figure', label: 'Sales', value: 1234.5, format: 'currency' }, 'es', money)).toBe('1.234,50\u00a0€');
-    expect(figureText({ type: 'figure', label: 'Share', value: 25, format: 'percent' }, 'en')).toBe('25 %');
+    expect(figureText({ type: 'figure', label: 'Share', value: 25, format: 'percent' }, 'en')).toBe('25%');
     expect(figureText({ type: 'figure', label: 'Sales', value: null, format: 'number' }, 'en')).toBe('—');
   });
 
@@ -59,7 +59,7 @@ describe('report outputs', () => {
     const write = chartValueText({ ...CHART, format: 'currency' }, 'es', money);
     expect(write(19.8)).toBe('19,80\u00a0€');
     expect(write(null)).toBe('—');
-    expect(chartValueText({ ...CHART, format: 'percent' }, 'en')(25)).toBe('25 %');
+    expect(chartValueText({ ...CHART, format: 'percent' }, 'en')(25)).toBe('25%');
     expect(chartValueText(CHART, 'en')(1234.5)).toBe('1,234.5');
   });
 
@@ -101,8 +101,8 @@ describe('report outputs', () => {
       formats: { Amount: 'currency', Share: 'percent' },
     };
     expect(tableCells(table, 'es', money)).toEqual([
-      [{ text: 'Card', number: false }, { text: '665,60\u00a0€', number: true }, { text: '97,1 %', number: true }, { text: '12', number: true }],
-      [{ text: 'Cash', number: false }, { text: '—', number: false }, { text: '2,9 %', number: true }, { text: '1', number: true }],
+      [{ text: 'Card', number: false }, { text: '665,60\u00a0€', number: true }, { text: '97,1\u00a0%', number: true }, { text: '12', number: true }],
+      [{ text: 'Cash', number: false }, { text: '—', number: false }, { text: '2,9\u00a0%', number: true }, { text: '1', number: true }],
     ]);
     expect(tableCells({ ...table, formats: undefined }, 'en', money)[0][1]).toEqual({ text: '665.6', number: true });
   });

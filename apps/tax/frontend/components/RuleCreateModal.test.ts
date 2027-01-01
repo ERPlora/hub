@@ -253,7 +253,7 @@ describe('RuleCreateModal: a class that charges no tax (TAX-F05)', () => {
     expect(s.control('rate_pct').helperText).toBeFalsy();
     await s.pick('operation_class', 'exempt');
     expect([s.control('rate_pct').value, s.control('rate_pct').disabled]).toEqual(['0', true]);
-    expect(s.control('rate_pct').helperText).toBe('This operation carries no tax, so its rate is 0 %.');
+    expect(s.control('rate_pct').helperText).toBe('This operation carries no tax, so its rate is 0%.');
     expect([s.control('exempt_reason').label, s.control('exempt_reason').placeholder]).toEqual(['Exemption reason', 'e.g. E1 (jurisdiction code)']);
   });
 

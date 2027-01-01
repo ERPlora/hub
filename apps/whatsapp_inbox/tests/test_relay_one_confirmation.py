@@ -100,7 +100,7 @@ def test_a_table_booked_in_the_conversation_that_the_restaurant_confirms_later_i
     assert outbound()[:3] == [THANKS, WAIT, NOTED]
     [notice] = outbound()[3:]
     assert notice.startswith("Confirmed! We are expecting you on ")
-    assert notice.endswith(" at 21:00, table for 4.")
+    assert notice.endswith(" at 9:00\u202fPM, table for 4.")
     [run_row] = notices("reservation.reservation.status_changed")
     assert (run_row.status, skipped(run_row)) == ("succeeded", ["s6"])
 
@@ -150,7 +150,7 @@ def test_an_appointment_booked_in_the_conversation_that_the_salon_confirms_later
 
     [notice] = outbound()[3:]
     assert notice.startswith("Confirmed! We are expecting you on Monday, ")
-    assert notice.endswith(" at 10:00 for your Haircut with Ana López.")
+    assert notice.endswith(" at 10:00\u202fAM for your Haircut with Ana López.")
     [run_row] = notices("appointment.appointment.confirmed")
     assert (run_row.status, skipped(run_row)) == ("succeeded", ["s7"])
 
@@ -174,6 +174,6 @@ def test_an_appointment_she_books_online_and_confirms_by_itself_is_told_by_the_n
 
     assert Appointment.objects.get().status == "confirmed"
     [notice] = outbound()
-    assert notice.endswith(" at 10:00 for your Haircut with Ana López.")
+    assert notice.endswith(" at 10:00\u202fAM for your Haircut with Ana López.")
     [run_row] = notices("appointment.appointment.confirmed")
     assert (run_row.status, skipped(run_row)) == ("succeeded", ["s6"])

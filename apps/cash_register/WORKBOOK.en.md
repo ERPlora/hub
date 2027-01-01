@@ -168,10 +168,10 @@ you add the drawers, if you have more than one (for example, the bar and the ter
 **Save**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:0fa64bad604e -->
+<!-- from WORKBOOK.md sha256:827c77574801 -->
 Menu **Cash register → Settings**. A "Cash register" card with "Turn on the cash register", "Require an
 opening float", "Require a count to close", "Allow a negative balance", "Blind count", "Daily auto-close"
-and "Auto-close time" (from 00:00 to 23:00, on the hour), and "Save". Below, the "Drawers" card: the list
+and "Auto-close time" (from 12:00 AM to 11:00 PM, on the hour), and "Save". Below, the "Drawers" card: the list
 of drawers (name, active) with "Add drawer", "Rename" and "Deactivate"/"Activate". Whoever cannot change
 the settings does not open them: by its address, "No access" (BASE-F118). Loading:
 "Loading settings…". Error: "Could not load the settings." with "Retry"; when saving, "Could not save the
@@ -499,14 +499,14 @@ its float.
 Involved: CASH_REGISTER-F06, F07, F08
 
 ### CASH_REGISTER-F10 Close by itself the drawer forgotten at the end of the day
-<!-- from WORKBOOK.md sha256:b892f4def0b3 -->
+<!-- from WORKBOOK.md sha256:eccafffe3bb5 -->
 Status: done — the close is applied when opening the next session, and at the cut-off time the Hub does it
 on its own
 Vertical: common
 Actor: system
 Screen: none
 Steps:
-1. The administrator turns on "Daily auto-close" and chooses the time (04:00 by default).
+1. The administrator turns on "Daily auto-close" and chooses the time (4:00 AM by default).
 2. With a session open and the setting on, the Hub knows when the first cut-off since it was opened comes
    (in business time) and at that time closes the session still open from before that cut-off; one opened
    after the cut-off is not touched. With no session open or the setting off, the Hub does not enter the

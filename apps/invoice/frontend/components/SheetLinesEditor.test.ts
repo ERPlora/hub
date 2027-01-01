@@ -120,7 +120,7 @@ describe('SheetLinesEditor', () => {
     const s = await setup({}, { section: 'Migration', rows: [{ description: 'Backup', quantity: 2, price: 45 }] });
     const painted = s.wrapper.findAll('[data-testid]').map((node) => node.attributes('data-testid')).filter((id) => /^sheet-(row-\d+|subtotal-\d+|proposal-\d+)$/.test(id ?? ''));
     expect(painted).toEqual(['sheet-row-1', 'sheet-row-2', 'sheet-row-3', 'sheet-row-4', 'sheet-proposal-1', 'sheet-subtotal-1']);
-    expect(s.text('sheet-proposal-1-row-1')).toMatch(/^Backup\s*2\s*€45\.00\s*21 %\s*€90\.00$/);
+    expect(s.text('sheet-proposal-1-row-1')).toMatch(/^Backup\s*2\s*€45\.00\s*21%\s*€90\.00$/);
     expect(s.text('sheet-subtotal-1')).toMatch(/€450\.00$/);
     await click(s.find('sheet-proposal-1-accept').element);
     await flush();

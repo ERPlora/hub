@@ -4,7 +4,7 @@
 import type { SupportChatWriting } from '@erplora/ui/components';
 
 import type { WritingShape } from '../../../../base/frontend/lib/unsent-writing';
-import type { MessageKey } from './message-key';
+import type { MessageKey } from '../../../../base/frontend/lib/message-key';
 
 export type ChatWriting = SupportChatWriting & MessageKey;
 
