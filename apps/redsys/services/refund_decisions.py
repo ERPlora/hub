@@ -60,6 +60,12 @@ def _to_settle(data: SettleIn) -> tuple[Payment, Refund]:
     },
 )
 def retry(ctx: OperationContext, data: SettleIn) -> dict:
+    """Asks Redsys again, once, for one refund of an online payment that Redsys refused or did not answer, or that
+    stayed on its way for longer than two minutes.
+
+    When Redsys did not answer, the first request may have reached it, and the money would go back twice: Redsys's
+    portal shows whether it was made. A refund made or asked for less than two minutes ago is refused;
+    redsys.refund.mark_done settles one already made in the portal."""
     payment, refund = _to_settle(data)
     refund.status, refund.sent_at = Refund.Status.PENDING, timezone.now()
     refund.save(update_fields=["status", "sent_at"])
@@ -94,6 +100,11 @@ def retry(ctx: OperationContext, data: SettleIn) -> dict:
     },
 )
 def mark_done(ctx: OperationContext, data: SettleIn) -> dict:
+    """Settles as returned one refund of an online payment that Redsys did not make here but that is already made in
+    Redsys's portal: nothing is asked of Redsys.
+
+    Who settled it and when is kept, and once none is left its payment shows as refunded or partly refunded. A refund
+    already settled, or asked for less than two minutes ago, is refused."""
     payment, refund = _to_settle(data)
     refund.status, refund.resolved_at = Refund.Status.DONE, timezone.now()
     refund.resolved_by = acting_name(ctx)[:ACTOR_MAX_LENGTH]

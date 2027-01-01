@@ -16,6 +16,15 @@ from apps.redsys.models import Payment
 #: (``paid``), or the check was voided or joined with another (``closed``).
 Reason = Literal["off", "currency", "customer_required", "paid", "closed"]
 PaymentStatus = Literal[*Payment.Status.values]
+D_PAYMENT_STATUS = (
+    "`unconfirmed`: the customer went to Redsys's page and its confirmation has not arrived; `paid`: the check is "
+    "charged; `not_paid`: the bank did not authorise it, the customer cancelled or a person marked it not paid; "
+    "`refund_pending`: money of it is left to give back; `refunded` / `partly_refunded`: Redsys gave back all of it or "
+    "a part; `test`: made with Redsys's test environment on the production Hub, it charged nothing."
+)
+CENTS = "in euro cents, taxes included"
+D_STARTED_AT = "When the customer went to pay: ISO 8601, in UTC."
+EXAMPLE_PAYMENT_ID = "0193f2a4-6c1e-7b3d-9f20-4a8e1c5d7b92"
 #: A page of the Hub, never another site: where Redsys sends the customer back.
 HubPath = Annotated[str, StringConstraints(pattern=r"^/([^/\s]\S*)?$", max_length=200)]
 
@@ -80,6 +89,6 @@ class StatusIn(In):
 class StatusOut(Schema):
     id: UUID = Field(description="The payment.")
     order_id: UUID = Field(description="The check it pays, in Sales.")
-    status: PaymentStatus = Field(description="How it is going.")
-    amount: int = Field(description="What the customer pays, in cents.", json_schema_extra={"money": True})
-    started_at: datetime = Field(description="When the customer went to pay.")
+    status: PaymentStatus = Field(description=D_PAYMENT_STATUS)
+    amount: int = Field(description=f"What the customer pays, {CENTS}.", json_schema_extra={"money": True})
+    started_at: datetime = Field(description=D_STARTED_AT)

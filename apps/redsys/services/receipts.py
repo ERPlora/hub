@@ -49,6 +49,12 @@ ON_THIS_DEVICE = {"queued": False, "job_id": None, "printer": None, "waits_for_d
     ),
 )
 def print_receipt(ctx: OperationContext, data: PrintIn) -> dict:
+    """Prints the receipt of an online payment on the business's receipt printer: the original while it is pending, a
+    duplicate after.
+
+    The payment stops waiting for it. With on_device, the device printed it itself and it is only noted. A payment
+    without a sale is refused, and so is a print without a receipt printer or with the sale's fiscal document still
+    pending. It creates no fiscal document."""
     payment = with_sale(found(data.id, lock=True))
     printed = dict(ON_THIS_DEVICE)
     if not data.on_device:

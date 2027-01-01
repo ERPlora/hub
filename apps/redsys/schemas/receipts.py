@@ -6,7 +6,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
 from apps.redsys.schemas.listing import A_PAYMENT
-from apps.redsys.schemas.payments import In
+from apps.redsys.schemas.payments import EXAMPLE_PAYMENT_ID, In
 from apps.sale.schemas.sales import LetterheadOut, SaleOut
 
 
@@ -33,10 +33,15 @@ class ReceiptOut(Schema):
 
 
 class PrintIn(In):
-    id: UUID = Field(description="The online payment, as redsys.payment.list gives it.", json_schema_extra=A_PAYMENT)
+    id: UUID = Field(
+        description="The online payment, as redsys.payment.list gives it.",
+        json_schema_extra=A_PAYMENT,
+        examples=[EXAMPLE_PAYMENT_ID],
+    )
     on_device: bool = Field(
         False,
         title=gettext_noop("Printed on this device"),
         description="The device printed its document itself, as no receipt printer takes it: only noted.",
+        examples=[False],
     )
 
