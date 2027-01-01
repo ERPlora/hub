@@ -9,7 +9,7 @@ from django.db.models.functions import Concat
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, PermissionDenied
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.attendance.schemas import MemberRefIn, PersonOut
 from apps.staff.models import Member
@@ -111,7 +111,6 @@ def person_out(member: Member) -> dict:
     permission="attendance.clock",
     input=MemberRefIn,
     output=PersonOut,
-    ai=INTERNAL,
 )
 def check_clocked(ctx: OperationContext, data: MemberRefIn) -> dict:
     """The person a clock-in, a clock-out or a break is for, as the write finds them: checked before the assistant's

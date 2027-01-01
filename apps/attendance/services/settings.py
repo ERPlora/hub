@@ -23,24 +23,6 @@ REQUIRED_SETTINGS = ("require_location", "geofence_radius_m", "auto_close_after_
     input=SettingsIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "ask for the location when someone clocks in from their own phone",
-                "set the allowed radius to 500 metres",
-                "flag forgotten days after 10 hours",
-            ),
-            "es": (
-                "exige estar en el local para fichar desde el teléfono",
-                "cambia el radio permitido a 500 metros",
-                "cambia a 10 horas el aviso de jornada olvidada",
-            ),
-        },
-        "description": "Changes the time clock settings (only the fields sent): whether a personal device "
-        "must be within the workplace radius to clock in, the radius, the workplace coordinates and after "
-        "how many hours a forgotten day is flagged for review.",
-        "risk": "normal",
-    },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
     """Changes the time clock settings, only the fields sent: the location rule for personal devices, the radius, the
