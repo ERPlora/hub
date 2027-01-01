@@ -43,7 +43,6 @@ def test_chat_comes_after_clients_in_the_installed_apps():
 
 
 def test_the_assistant_does_what_the_team_does_on_its_screens():
-    assert "chat" in settings.LIVE_ASSISTANT_ASKS_REQUIRED
     assert sorted(op.name for op in registry.values() if op.app_label == "chat" and is_tool(op)) == [
         "chat.attachment.get",
         "chat.conversation.block",

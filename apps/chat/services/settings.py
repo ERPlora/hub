@@ -1,7 +1,7 @@
 """Changing the chat's settings: opening or closing it to customers, and its website button."""
 
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.chat import events
@@ -20,15 +20,6 @@ FIELDS = {"open": "is_open", "website_button": "website_button"}
     permission=MANAGE,
     input=SettingsIn,
     output=SettingsOut,
-    ai=AI(
-        description="Opens or closes to the visitors of the business's website the page where they reach the team, and shows "
-        "or hides its button. Closed, the team still answers whoever is waiting.",
-        does=("close",),
-        asks={
-            "en": ("close the website chat to customers", "put the chat button on the website"),
-            "es": ("cierra el chat de la web a los clientes", "pon el botón del chat en la web"),
-        },
-    ),
 )
 def settings_update(ctx: OperationContext, data: SettingsIn) -> dict:
     """Opens or closes the chat page to the visitors of the business's website, and shows or hides the chat button on

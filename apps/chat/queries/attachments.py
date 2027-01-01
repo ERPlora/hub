@@ -11,7 +11,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound, OperationError
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 
 from apps.chat.models import Attachment, Conversation
 from apps.chat.queries.conversations import REPLY, find_conversation
@@ -50,14 +50,13 @@ def handed(ctx: OperationContext, attachment: Attachment) -> dict:
     }
 
 
-# Not an assistant tool: a file of the conversation the page's key opens, brought for the chat page.
+# A file of the conversation the page's key opens, brought for the chat page.
 @operation(
     "chat.public.attachment",
     kind="query",
     permission=PUBLIC,
     input=PublicAttachmentIn,
     output=AttachmentOut,
-    ai=INTERNAL,
 )
 def public_attachment(ctx: OperationContext, data: PublicAttachmentIn) -> dict:
     with translation.override(ctx.language):
@@ -72,20 +71,6 @@ def public_attachment(ctx: OperationContext, data: PublicAttachmentIn) -> dict:
     permission=REPLY,
     input=AttachmentIn,
     output=AttachmentOut,
-    ai=AI(
-        description="A photo or a file a visitor of the business's website and the team sent each other, for the person "
-        "to keep. Reading what they said gives its id.",
-        asks={
-            "en": (
-                "fetch the photo Noelia sent in the website chat",
-                "give me the file from Noelia's website chat",
-            ),
-            "es": (
-                "bájame la foto que mandó Noelia por el chat de la web",
-                "pásame el archivo del chat de la web de Noelia",
-            ),
-        },
-    ),
 )
 def attachment_get(ctx: OperationContext, data: AttachmentIn) -> dict:
     """Brings one photo or file of a chat conversation's messages, in base64 with its name and type, for the person to

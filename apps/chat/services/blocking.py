@@ -2,6 +2,7 @@
 with who blocked it and when, and neither its conversations nor whoever gives it write on the chat page any more. The
 team still sees and answers the conversation."""
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -21,16 +22,7 @@ from apps.chat.schemas.conversations import ConversationOut
     permission=REPLY,
     input=ConversationRefIn,
     output=ConversationOut,
-    ai={
-        "description": "Blocks a visitor of the business's website, by their name or email: neither they nor whoever "
-        "gives their email reaches the team there again, until unblocked. What they said stays.",
-        "risk": "high",
-        "check": "chat.conversation.get",
-        "asks": {
-            "en": ("block Noelia in the website chat", "stop Noelia from writing in the website chat"),
-            "es": ("bloquea a Noelia en el chat de la web", "que Noelia no pueda escribir más en el chat de la web"),
-        },
-    },
+    confirm=Confirm(risk="high", check="chat.conversation.get"),
 )
 def block(ctx: OperationContext, data: ConversationRefIn) -> dict:
     """Blocks a chat conversation's customer by their email: neither they nor whoever gives that email can write on the
@@ -57,16 +49,7 @@ def block(ctx: OperationContext, data: ConversationRefIn) -> dict:
     permission=REPLY,
     input=ConversationRefIn,
     output=ConversationOut,
-    ai={
-        "description": "Unblocks a visitor of the business's website, by their name or email: they can reach the team "
-        "there again.",
-        "risk": "high",
-        "check": "chat.conversation.get",
-        "asks": {
-            "en": ("unblock Noelia in the website chat", "let Noelia write in the website chat again"),
-            "es": ("desbloquea a Noelia en el chat de la web", "deja que Noelia vuelva a escribir en el chat de la web"),
-        },
-    },
+    confirm=Confirm(risk="high", check="chat.conversation.get"),
 )
 def unblock(ctx: OperationContext, data: ConversationRefIn) -> dict:
     """Unblocks the email of a chat conversation's customer, named by the conversation's id or by their name or email,

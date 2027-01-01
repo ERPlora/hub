@@ -8,7 +8,7 @@ from uuid import UUID
 from django.db.models import Q, QuerySet
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.chat import events
@@ -34,14 +34,13 @@ def _join(ctx: OperationContext, rows: QuerySet, card_id: UUID | None) -> list[U
     return ids
 
 
-# Not an assistant tool: the system's reaction to customer.customer.created, updated and restored.
+# The system's reaction to customer.customer.created, updated and restored.
 @operation(
     "chat.conversation.claim_for_customer",
     kind="command",
     permission=RECEIVE,
     input=CardIn,
     output=ReactionOut,
-    ai=INTERNAL,
 )
 def claim_for_customer(ctx: OperationContext, data: CardIn) -> dict:
     # The card before its email's conversations.
@@ -52,14 +51,13 @@ def claim_for_customer(ctx: OperationContext, data: CardIn) -> dict:
     return {"count": len(_join(ctx, unclaimed, card.id))}
 
 
-# Not an assistant tool: the system's reaction to customer.customer.merged.
+# The system's reaction to customer.customer.merged.
 @operation(
     "chat.conversation.move_customer",
     kind="command",
     permission=RECEIVE,
     input=MergedIn,
     output=ReactionOut,
-    ai=INTERNAL,
 )
 def move_customer(ctx: OperationContext, data: MergedIn) -> dict:
     # The card that stays before the conversations that move to it; one deleted meanwhile takes nothing.
@@ -68,14 +66,13 @@ def move_customer(ctx: OperationContext, data: MergedIn) -> dict:
     return {"count": len(_join(ctx, Conversation.objects.filter(customer_id=data.absorbed_id), data.id))}
 
 
-# Not an assistant tool: the system's reaction to customer.customer.deleted.
+# The system's reaction to customer.customer.deleted.
 @operation(
     "chat.conversation.release_customer",
     kind="command",
     permission=RECEIVE,
     input=CardIn,
     output=ReactionOut,
-    ai=INTERNAL,
 )
 def release_customer(ctx: OperationContext, data: CardIn) -> dict:
     rows = Conversation.objects.filter(customer_id=data.id)
@@ -87,14 +84,13 @@ def release_customer(ctx: OperationContext, data: CardIn) -> dict:
     return {"count": len(released)}
 
 
-# Not an assistant tool: the system's reaction to customer.customer.erased.
+# The system's reaction to customer.customer.erased.
 @operation(
     "chat.conversation.erase_for_customer",
     kind="command",
     permission=RECEIVE,
     input=ErasedIn,
     output=ReactionOut,
-    ai=INTERNAL,
 )
 def erase_for_customer(ctx: OperationContext, data: ErasedIn) -> dict:
     # A file the store cannot delete fails the reaction, and the relay tries it again.
