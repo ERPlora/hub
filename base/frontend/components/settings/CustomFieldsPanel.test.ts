@@ -140,7 +140,7 @@ describe('CustomFieldsPanel', () => {
     m.net.refuseLive(() => new Response('Service unavailable', { status: 503 }));
     await m.clock.advance(150);
     await flush();
-    const table = m.wrapper.findComponent(DataTable as unknown as Component);
-    expect([table.props('loading'), typeof table.props('error')]).toEqual([false, 'string']);
+    const props = m.wrapper.findComponent(DataTable as unknown as Component).props() as Record<string, unknown>;
+    expect([props.loading, typeof props.error]).toEqual([false, 'string']);
   });
 });
