@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { expensePage, expenseRow } from '../__tests__/fixtures';
-import { flush, mountExpense } from '../__tests__/mount-expense';
+import { flush, mountExpense, onListDay } from '../__tests__/mount-expense';
 import ExpenseList from './ExpenseList.vue';
 
 const ROWS = Array.from({ length: 10 }, (_, n) => expenseRow({ id: `e${n + 51}` }));
@@ -33,6 +33,8 @@ const PERIODS: [string, Record<string, string>][] = [
 ];
 
 describe('ExpenseList under an expense', () => {
+  onListDay();
+
   it.each(PERIODS)('at «%s» it keeps its period and its second page, there and back and forward again', async (period, dates) => {
     const query = [period, 'page=2'].filter(Boolean).join('&');
     const s = await secondPage(query);
