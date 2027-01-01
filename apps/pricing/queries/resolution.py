@@ -275,4 +275,10 @@ def resolve_line(ctx: OperationContext, data: ResolveIn) -> dict:
     },
 )
 def resolve_price(ctx: OperationContext, data: ResolveIn) -> dict:
+    """Works out the price of one sale line without changing anything: catalog price, applied price, the price list it
+    comes from and the best automatic discount.
+
+    The article is a product (by its id, name or SKU) or a service (by its id or name); the customer, the quantity and
+    the moment are optional. Among the general list and the customer's group's lists the lowest price wins; amounts
+    are in cents of the list's currency."""
     return resolve_line(ctx, data)

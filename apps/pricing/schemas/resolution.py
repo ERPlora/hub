@@ -22,18 +22,23 @@ from apps.pricing.schemas.fields import (
 
 class ResolveIn(_ArticleFields):
     customer_id: UUID | None = Field(None, description="The customer's id (Customers); none for a sale without customer.")
-    customer: Said | None = Field(None, description="The customer's name, phone or email, when the id is not known.")
-    quantity: Quantity = Field(Decimal("1"), description="The quantity of the line, in the article's unit; 1 by default.")
+    customer: Said | None = Field(
+        None, description="The customer's name, phone or email, when the id is not known.", examples=["Bar La Esquina"]
+    )
+    quantity: Quantity = Field(
+        Decimal("1"), description="The quantity of the line, in the article's unit; 1 by default.", examples=[2]
+    )
     tax_included: bool = Field(
         True,
         description="Whether the sale's prices carry the tax (true by default, as a till's do): only the lists "
         "of that basis, or that follow the business, compete; prices of different bases are never compared.",
     )
     when: AwareDatetime | None = Field(
-        None, description="The moment of the sale, with its time zone; now by default. Its day decides the dates."
+        None, description="The moment of the sale, with its time zone; now by default. Its day decides the dates.",
+        examples=["2026-07-04T13:30:00+02:00"],
     )
     price_list_id: UUID | None = Field(None, description="Only this price list. " + D_LIST_ID)
-    price_list: Said | None = Field(None, description="Only this price list. " + D_LIST)
+    price_list: Said | None = Field(None, description="Only this price list. " + D_LIST, examples=["HOST-24"])
 
 
 class ResolveOut(Schema):

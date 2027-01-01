@@ -40,6 +40,10 @@ from base.text_search import contains_text
     },
 )
 def list_price_items(ctx: OperationContext, params: PriceItemListIn) -> dict:
+    """Lists the prices of one price list, or of one product or service across every list: the article, its catalog
+    price, the from quantity and the price in cents.
+
+    Searches by product name or SKU or by service name; filters by list, article or kind."""
     rows = live_items().select_related("price_list", "product")
     if params.price_list_id or params.price_list:
         rows = rows.filter(price_list=find_list(params.price_list_id, params.price_list))
@@ -82,6 +86,8 @@ def list_price_items(ctx: OperationContext, params: PriceItemListIn) -> dict:
     },
 )
 def get_price_item(ctx: OperationContext, data: PriceItemIdIn) -> dict:
+    """One price of a price list by its id: the article, its list and that list's currency, the from quantity and the
+    price in cents."""
     item = live_items().select_related("price_list", "product").filter(pk=data.id).first()
     if item is None:
         raise NotFound(str(ITEM_NOT_FOUND), code="pricing.price_item_not_found")
