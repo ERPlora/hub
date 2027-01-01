@@ -11,7 +11,7 @@ import { computed, shallowRef, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../../base/frontend/components/BusinessMoneyError.vue';
 import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-changes';
-import type { ServiceSaleOut } from '../../../../service/frontend/operations/catalog';
+import type { ServiceSaleOut } from '../../../../../frontend/generated/operation-types/service';
 import { useKeypadAmount } from '../../composables/pos/useKeypadAmount';
 import { useLocale } from '../../composables/useT';
 import { formatMoney, moneyDecimals } from '../../lib/format';

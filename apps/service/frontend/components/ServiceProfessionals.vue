@@ -25,7 +25,7 @@ import { useBackIfRefused } from '../../../../base/frontend/lib/saved-switch';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, type Money, useBusinessMoney } from '../lib/format';
 import { searchMembers } from '../lib/pickers';
-import type { AssignIn, AssignmentOut } from '../operations/assignments';
+import type { AssignIn, AssignmentOut } from '../../../../frontend/generated/operation-types/service';
 
 const props = defineProps<{
   serviceId: string;

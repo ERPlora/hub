@@ -8,7 +8,7 @@ import { describe, expect, it, onTestFinished } from 'vitest';
 import type { Component } from 'vue';
 
 import { layOutPhone } from '../../../../frontend/testing/table-box';
-import type { MovementOut } from '../operations/movements';
+import type { MovementOut } from '../../../../frontend/generated/operation-types/service';
 import { business, errorFrame, flush, type MountOptions, mountService, page, settle } from '../__tests__/mount-service';
 import { PACKAGE } from '../__tests__/package';
 import MovementsSheet from './MovementsSheet.vue';

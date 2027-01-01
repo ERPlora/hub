@@ -11,9 +11,7 @@ import { unsavedChangesIn } from '../../../../base/frontend/lib/system-back';
 import { click, flush, ionValue, mountOpen, mountService, reopen, settle } from '../__tests__/mount-service';
 import { grant } from '../__tests__/grant';
 import { pkg } from '../__tests__/package';
-import type { RedeemCheckOut } from '../operations/grant_checks';
-import type { GrantOut } from '../operations/grants';
-import type { PackageOut } from '../operations/packages';
+import type { GrantOut, PackageOut, RedeemCheckOut } from '../../../../frontend/generated/operation-types/service';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import GrantRedeemModal from './GrantRedeemModal.vue';
 

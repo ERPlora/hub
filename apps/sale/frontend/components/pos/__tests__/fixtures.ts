@@ -4,8 +4,8 @@ import type { SaleComboOut } from '../../../../../combo/frontend/operations';
 import type { CategoryOut } from '../../../../../inventory/frontend/operations/categories';
 import type { ProductOut } from '../../../../../inventory/frontend/operations/products';
 import { item as kitchenDish } from '../../../../../kitchen/frontend/__tests__/kitchen';
-import type { ItemOut, TicketOut } from '../../../../../kitchen/frontend/operations/tickets';
-import type { ServiceSaleOut } from '../../../../../service/frontend/operations/catalog';
+import type { ItemOut, TicketOut } from '../../../../../../frontend/generated/operation-types/kitchen';
+import type { ServiceSaleOut } from '../../../../../../frontend/generated/operation-types/service';
 import type { PreviewOut } from '../../../operations/checkout';
 import type { OrderLineOut, OrderOut, OrderRow } from '../../../operations/orders';
 import type { SettingsOut } from '../../../operations/settings';
@@ -57,6 +57,8 @@ export const service = (over: Partial<ServiceSaleOut> = {}): ServiceSaleOut => (
   tax_category_id: 't9',
   tax_category_key: 'service.generic',
   needs_tax_setup: false,
+  image: '',
+  image_url: '',
   ...over,
 });
 

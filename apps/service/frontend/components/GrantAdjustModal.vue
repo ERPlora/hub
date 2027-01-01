@@ -16,7 +16,7 @@ import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 import { useLocale, useT } from '../composables/useT';
 import { formatDate } from '../lib/format';
-import type { GrantOut } from '../operations/grants';
+import type { GrantOut } from '../../../../frontend/generated/operation-types/service';
 
 const props = defineProps<{ grant: GrantOut | null }>();
 const open = defineModel<boolean>('open', { default: false });

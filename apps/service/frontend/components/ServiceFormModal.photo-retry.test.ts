@@ -4,8 +4,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
-import type { ServiceOut } from '../operations/catalog';
-import type { SettingsOut } from '../operations/settings';
+import type { ServiceOut, SettingsOut } from '../../../../frontend/generated/operation-types/service';
 import { click, ionValue, mountOpen } from '../__tests__/mount-service';
 import { service } from '../__tests__/service';
 import ServiceFormModal from './ServiceFormModal.vue';
