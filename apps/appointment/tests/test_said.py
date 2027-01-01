@@ -88,7 +88,7 @@ def test_the_accountant_hears_nothing_from_any_of_them(read):
 def test_an_appointment_is_found_by_its_number_or_its_id_as_a_card_names_it(salon):
     made = make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "10:00"), number="APT-TEST-0001")
     answer = run("appointment.appointment.find", {"number": "apt-test-0001"})
-    assert (answer.id, answer.label) == (made.id, f"Lucía Pérez · {day_label(MONDAY, 'en')} · 10:00 · Ana López")
+    assert (answer.id, answer.label) == (made.id, f"Lucía Pérez · {day_label(MONDAY, 'en')} · 10:00\u202fAM · Ana López")
     assert run("appointment.appointment.find", {"id": str(made.id)}).id == made.id
     assert refused("appointment.appointment.find", {"number": "APT-TEST-9999"}) == "appointment.appointment_not_found"
 

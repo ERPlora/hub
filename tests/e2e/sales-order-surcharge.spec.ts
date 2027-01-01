@@ -3,7 +3,7 @@
 // without VAT come to 47,40 €. The order on screen and the window of the invoiced order say «IVA 21 % 9,95 €» and
 // «Recargo de equivalencia 5,2 % 2,46 €» in two rows, each to the cent as the invoice closes them, never a combined
 // 26,2 % of 12,42 €; «Entregar y facturar» charges the 59,81 € the order said, and the invoice comes out for them. Every
-// row carries the run's tag; the orders and the invoices go away after the file.
+// row carries the run's tag; the orders, the invoices, the hinges and their tax category go away after the file.
 // flow: SALES_ORDER-F04 SALES_ORDER-F06 SALES_ORDER-F09
 import { type BrowserContext, expect, type Locator, test } from '@playwright/test';
 
@@ -15,6 +15,7 @@ import {
   invoicingOrders,
   made,
   orderPanel,
+  ownTaxCategories,
   pickBar,
   savedOrderOf,
   searchTheRun,
@@ -28,6 +29,7 @@ import { A } from './stack';
 import { toastSaying } from './toast-helpers';
 
 invoicingOrders();
+ownTaxCategories();
 
 const TAXES = ['IVA 21 % 9,95 €', 'Recargo de equivalencia 5,2 % 2,46 €', 'Total 59,81 €'];
 
