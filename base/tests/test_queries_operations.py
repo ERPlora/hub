@@ -119,6 +119,10 @@ def test_the_words_of_an_operation_say_whether_it_is_dangerous_as_its_app_declar
     assert ask("base.operation.words", operation=operation)["risk"] == risk
 
 
+def test_the_words_of_an_operation_say_where_the_amounts_of_its_answer_are():
+    assert ask("base.operation.words", operation="service.service.list")["answer"]["rows.price"] == "money"
+
+
 ZONES = "online_order.manage_settings"
 
 

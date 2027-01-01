@@ -14,24 +14,25 @@ import type { Router } from 'vue-router';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import { type AskApproval, questionOf, withApproval } from './approval';
+import { answerTold, type AnswerWords, answerWords } from './assistant-answer';
 import { appsTold } from './assistant-apps';
 import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
 import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
 import { drawnCard } from './assistant-card-preview';
 import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-catalog';
+import { withoutDays } from './assistant-days';
 import { refusalOf, type RefusedFirst, WRITE_REFUSED } from './assistant-check';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
 import { findTool } from './assistant-find';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
-import { inBusinessTime } from './assistant-moments';
 import { ROLE_DENIED, roleReach } from './assistant-reach';
 import { readFile } from './assistant-read-file';
 import { cutResult } from './assistant-result-cut';
 import { Drafts } from './screen/drafts';
 import { screenTools } from './screen/tools';
 import type { Translate } from './translate';
-import { businessZoneNow } from './zone';
+import { businessNow, businessZoneNow } from './zone';
 
 /** The page the assistant works in: the session of the person and the router of the app, there once it has started. */
 export interface AssistantPage {
@@ -49,6 +50,8 @@ interface Asked {
   kind: RanOperation['kind'];
   app: string;
   app_name: string;
+  /** What its answer is told with. */
+  words?: Promise<AnswerWords | undefined>;
 }
 
 /** The client, for an operation whose name the model gives. */
@@ -139,11 +142,21 @@ async function called(client: LiveClient, asked: Asked, ask?: AskApproval) {
   try {
     const result = await withApproval(() => api.call(operation, input), ask ? { ask } : {});
     const file = readFile(result);
-    const told = inBusinessTime(file?.told ?? result, businessZoneNow(client));
-    return replied(asked, { operation, result: cutResult(told, input) }, { outcome: 'ok', handed: file?.handed });
+    const told = answerTold(file?.told ?? result, await asked.words, businessNow(client));
+    return replied(asked, { operation, ...told, result: cutResult(told.result, input) }, { outcome: 'ok', handed: file?.handed });
   } catch (error) {
     return questionOf(error) ? cancelled(asked) : failed(asked, error);
   }
+}
+
+/** What the model asked for of `operation`, a read or a write as the tool it used says. */
+function askedAs(operation: string, { input, kind }: { input?: unknown; kind: Asked['kind'] }, me: SessionMe | undefined): Asked {
+  if (!Object.hasOwn(OPERATION_ROUTES, operation)) throw new Error(`"${operation}" is not an operation of the index: nothing was done.`);
+  const actual = isQueryRoute(OPERATION_ROUTES[operation]) ? 'query' : 'command';
+  if (actual !== kind) throw new Error(actual === 'query' ? 'This operation reads: use hub_read.' : 'This operation writes: use hub_write.');
+  const app = operation.split('.')[0];
+  const app_name = app === 'base' ? 'ERPlora' : (me?.menu.find(({ id }) => id === app)?.label ?? app);
+  return { operation, input: withoutDays((input ?? {}) as Asked['input']), kind, app, app_name };
 }
 
 /** The sentence the person reads on the card, which every write needs. */
@@ -160,10 +173,11 @@ interface Writing {
   drafts: Drafts;
   t: Translate;
   ask?: AskApproval;
+  words: ReturnType<typeof answerWords>;
 }
 
 /** The write `asked`, once nothing is known against it and the person says yes to its card. */
-async function written(client: LiveClient, { asked, summary, confirm, files }: Pick<PageCall, 'confirm' | 'files'> & { asked: Asked; summary: string }, { attempts, drafts, t, ask }: Writing) {
+async function written(client: LiveClient, { asked, summary, confirm, files }: Pick<PageCall, 'confirm' | 'files'> & { asked: Asked; summary: string }, { attempts, drafts, t, ask, words }: Writing) {
   const again = attempts.sent(asked);
   const input = withAttachments(attempts.keyed(asked), files, attachedContent);
   const refusal = again ? undefined : await refusalOf(client, asked.operation, input);
@@ -177,7 +191,7 @@ async function written(client: LiveClient, { asked, summary, confirm, files }: P
     if (!again) attempts.unsent(asked);
     return 'refused' in card ? failed(asked, card.refused) : cancelled(asked);
   }
-  const reply = await called(client, { ...asked, input }, ask);
+  const reply = await called(client, { ...asked, input, words: words(client, asked.operation) }, ask);
   attempts.ended(asked, reply);
   if (reply.parts.ran?.outcome === 'ok') drafts.sent(asked.input);
   return reply;
@@ -194,27 +208,22 @@ function screenOf(router: () => Router) {
 /** The mode's part of `configureAssistant`; `ask` and `files` are a test's own. */
 export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
   const screen = screenOf(router);
-  const writing: Writing = { attempts: attemptKeys(), drafts: screen.drafts, t, ask };
+  const wordsOf = answerWords();
+  const writing: Writing = { attempts: attemptKeys(), drafts: screen.drafts, t, ask, words: wordsOf };
   const appsLines = appsTold();
   const reach = roleReach();
 
   const offered = () => operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label));
 
-  function askedOf(args: Record<string, unknown>, kind: Asked['kind']): Asked {
-    const operation = operationNamed(args.operation, offered());
-    if (!Object.hasOwn(OPERATION_ROUTES, operation)) throw new Error(`"${operation}" is not an operation of the index: nothing was done.`);
-    const actual = isQueryRoute(OPERATION_ROUTES[operation]) ? 'query' : 'command';
-    if (actual !== kind) throw new Error(actual === 'query' ? 'This operation reads: use hub_read.' : 'This operation writes: use hub_write.');
-    const app = operation.split('.')[0];
-    const app_name = app === 'base' ? 'ERPlora' : (me()?.menu.find(({ id }) => id === app)?.label ?? app);
-    return { operation, input: (args.input ?? {}) as Asked['input'], kind, app, app_name };
-  }
+  const askedOf = (args: Record<string, unknown>, kind: Asked['kind']) => askedAs(operationNamed(args.operation, offered()), { ...args, kind }, me());
 
   async function write(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
     const asked = askedOf(args, 'command');
     if (reach.denies(asked.operation)) return replied(asked, { error: ROLE_DENIED }, { outcome: 'refused' });
     return written(client, { asked, summary: summaryOf(args), confirm, files }, writing);
   }
+
+  const read = (client: LiveClient, asked: Asked) => called(client, { ...asked, words: wordsOf(client, asked.operation) }, ask);
 
   async function described(client: LiveClient, { app, operations }: Record<string, unknown>) {
     const named = (operations as unknown[] | undefined)?.map(String);
@@ -223,7 +232,7 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
 
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
     { ...DESCRIBE, ...(catalog ? { description: CONTRACTS_TOLD.tool } : {}), run: async (args) => described(client, args) },
-    { ...READ, run: async (args) => called(client, askedOf(args, 'query'), ask) },
+    { ...READ, run: async (args) => read(client, askedOf(args, 'query')) },
     { ...writeTool(t), run: async (args, _signal, call) => write(client, args, call) },
   ];
 
