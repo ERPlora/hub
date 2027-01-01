@@ -12,7 +12,6 @@ from live.ninja import ensure_api_parity
 from apps.flow.tests.test_api import get, post
 from apps.staff.api import router
 from apps.staff.models import Member, TimeOff
-from base.tests.routes import spa_routes
 from config.api import api
 
 from .conftest import HOST, HUB_DB, A, B, make_member, make_time_off
@@ -98,10 +97,6 @@ def test_openapi_publishes_the_operations_with_their_ids(client):
         if op["operationId"].startswith("staff.")
     }
     assert served == ROUTES
-
-
-def test_the_spas_route_map_names_every_staff_route():
-    assert spa_routes("staff.") == ROUTES
 
 
 # Authentication and permissions

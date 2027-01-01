@@ -15,16 +15,16 @@ from scripts.checks import swept
 
 ROOT = Path(__file__).resolve().parents[1]
 GUARDRAIL = "tests/test_guardrails_size.py"
-ROUTE_MAP = "base/tests/test_api.py"
+ROUTE_MAP = "base/tests/test_export_operation_routes.py"
 MIGRATIONS = "base/tests/test_migration_safety.py"
 CARD_READS = "base/tests/test_card_reads.py"
 SCREEN_NAMES = "base/tests/test_assistant_screen_names.py"
 SCREEN_QUOTES = "base/tests/test_assistant_screen_quotes.py"
 OPEN_BY_DEFAULT = "base/tests/test_assistant_open_by_default.py"
 #: The tests that hold a closed list of what every operation answers, says of itself to the assistant or opens to a
-#: screen, to an API key and to the assistant.
+#: screen, to an API key and to the assistant, and the one that the map of every route is the API's.
 OF_THE_OPERATIONS = {CARD_READS, SCREEN_NAMES, SCREEN_QUOTES, OPEN_BY_DEFAULT, "base/tests/test_api_actions.py",
-                     "base/tests/test_shapes.py", "base/tests/test_assistant_reads_whole.py"}
+                     "base/tests/test_shapes.py", "base/tests/test_assistant_reads_whole.py", ROUTE_MAP}
 QUOTES = "base/tests/test_locale_quotes.py"
 CATALOGS = {QUOTES, "base/tests/test_locale_plurals.py", "base/tests/test_po.py"}
 #: The server's files of a change to Sales that added a notice whose English text quoted with «…».
@@ -61,7 +61,7 @@ def repo(tmp_path):
         "base/tests/test_every_app.py": "from django.apps import apps\n\nALL = apps.get_app_configs()\n" + a_module_of(1),
         "base/tests/test_pages.py": "PAGE = 'frontend/App.vue'\n" + a_module_of(1), "frontend/App.vue": "",
         GUARDRAIL: a_module_of(1), "tests/test_affected_tests.py": a_module_of(1), "uv.lock": "",
-        ROUTE_MAP: a_module_of(1), "frontend/generated/operations.json": "{}", MIGRATIONS: a_module_of(1),
+        "frontend/generated/operations.json": "{}", MIGRATIONS: a_module_of(1),
         "apps/sale/migrations/0001_initial.py": "", "base/migrations/0001_initial.py": "",
         "apps/sale/frontend/pages/SalePage.vue": "", "apps/table/frontend/pages/FloorPage.vue": "",
         "apps/sales_order/apps.py": "class Config:\n    requires = []\n",
@@ -207,8 +207,8 @@ def test_a_base_that_is_not_there_turns_the_run_red_instead_of_choosing_nothing(
     assert "origin/gone" in done.stderr
 
 
-def test_a_branch_that_changes_the_map_of_every_route_runs_the_test_of_base_s_routes(repo):
-    chosen, log = select(repo, "frontend/generated/operations.json")
+def test_a_branch_that_changes_the_map_of_every_route_runs_the_test_that_it_is_the_api_s(repo):
+    chosen, log = select(with_the_tests_of_the_operations(repo), "frontend/generated/operations.json")
     assert chosen["paths"] == [ROUTE_MAP, GUARDRAIL]
     assert "no test is named after" not in log
 

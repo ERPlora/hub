@@ -560,7 +560,7 @@ def test_every_setting_that_points_outside_the_checkout_points_there_from_the_ho
 
 @needs_lent_frontend
 def test_a_change_to_a_json_file_alone_fails_on_the_vitest_tests_that_import_it(head_tree):
-    """As a new route in frontend/generated/operations.json that operation-routes.test.ts does not expect."""
+    """As a screen's locale that a Vitest test imports and pins."""
     commit(head_tree, {PROBE_JSON: '{ "answer": 42 }\n', "apps/demo/frontend/probe.test.ts": PROBE_JSON_TEST})
     (head_tree / PROBE_JSON).write_text('{ "answer": 41 }\n', encoding="utf-8")
     done = checks(head_tree, "fast", "HEAD", CHECKS_DEPENDENCIES_FROM=str(LENDER))

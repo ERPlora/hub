@@ -32,7 +32,7 @@ from base.models import Membership
 from base.tenancy.context import use_hub
 from base.tenancy.tests import hubs
 from base.tests.staff_named import named_only_in_staff
-from base.tests.routes import bound_routes, spa_routes
+from base.tests.routes import bound_routes
 
 HUB_DB = pytest.mark.django_db(databases=hubs.HUB_DATABASES)
 
@@ -443,12 +443,10 @@ KEY_ROUTES = {
 }
 
 
-def test_the_spas_route_map_names_every_route_of_the_keys():
+def test_base_api_binds_every_route_of_the_keys():
     from base.api.people import router
 
     assert KEY_ROUTES <= bound_routes(router)
-    mine = {op for _, _, op in KEY_ROUTES}
-    assert {route for route in spa_routes("base.") if route[2] in mine} == KEY_ROUTES
 
 
 @HUB_DB

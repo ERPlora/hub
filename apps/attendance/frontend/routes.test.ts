@@ -1,10 +1,8 @@
 // The attendance app's `routes.ts`: Clock in, Records and Settings → their pages, behind a session, and
 // nothing else (main.ts reads the default export; menu, permissions and active apps come from the server).
-// The op → route map of the SDK knows every attendance operation that has a route (api.py).
 import { describe, expect, it, vi } from 'vitest';
 
 import { menuPaths, routeChecks } from '../../../base/frontend/__tests__/app-routes';
-import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import routes from './routes';
 
 // The pages, stubbed: `routeChecks` checks which one each route loads (app-routes.ts says why).
@@ -25,28 +23,5 @@ describe('attendance routes.ts', () => {
 
   it('matches the navigation of apps.py, entry for entry', () => {
     expect(menuPaths('attendance')).toEqual(routes.map((r) => r.path));
-  });
-
-  it('binds the sixteen routed operations to apps/attendance/api.py: queries by GET, commands by POST', () => {
-    const attendance = Object.fromEntries(Object.entries(OPERATION_ROUTES).filter(([op]) => op.startsWith('attendance.')));
-    expect(attendance).toEqual({
-      'attendance.record.current': { method: 'get', path: '/api/attendance/current' },
-      'attendance.record.list': { method: 'get', path: '/api/attendance/records' },
-      'attendance.record.detail': { method: 'get', path: '/api/attendance/records/detail' },
-      'attendance.record.export': { method: 'get', path: '/api/attendance/records/export' },
-      'attendance.record.correct': { method: 'post', path: '/api/attendance/records/correct' },
-      'attendance.record.clock_in': { method: 'post', path: '/api/attendance/clock_in' },
-      'attendance.record.clock_out': { method: 'post', path: '/api/attendance/clock_out' },
-      'attendance.break.start': { method: 'post', path: '/api/attendance/breaks/start' },
-      'attendance.break.end': { method: 'post', path: '/api/attendance/breaks/end' },
-      'attendance.correction.list': { method: 'get', path: '/api/attendance/corrections' },
-      'attendance.presence.list': { method: 'get', path: '/api/attendance/presence' },
-      // The Home's «Clocked in now» (ATTENDANCE-F11): how many are in, for base's panel.
-      'attendance.presence.count': { method: 'get', path: '/api/attendance/presence/count' },
-      'attendance.person.list': { method: 'get', path: '/api/attendance/people' },
-      'attendance.person.detail': { method: 'get', path: '/api/attendance/people/detail' },
-      'attendance.settings.get': { method: 'get', path: '/api/attendance/settings' },
-      'attendance.settings.update': { method: 'post', path: '/api/attendance/settings' },
-    });
   });
 });
