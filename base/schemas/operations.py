@@ -3,8 +3,11 @@
 
 from typing import Any, Literal
 
+from django.utils.translation import gettext_noop
 from ninja import Schema
 from pydantic import ConfigDict, Field, Json
+
+from base.schemas.assistant import input_of
 
 
 class OperationIndexIn(Schema):
@@ -118,7 +121,9 @@ class OperationCheckIn(Schema):
     )
 
     operation: str = Field(max_length=100, description="The operation's name, as the index says it.")
-    input: dict[str, Any] = Field(description="The data the write would be called with.")
+    input: dict[str, Any] = Field(
+        title=gettext_noop("Data"), description="The data the write would be called with.", json_schema_extra=input_of("operation")
+    )
 
 
 class OperationRefusal(Schema):
