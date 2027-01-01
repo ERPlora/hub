@@ -9,6 +9,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { CustomerRow } from '../operations';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
 defineEmits<{ choose: [customer: CustomerRow] }>();
 
@@ -72,7 +73,7 @@ const columns = computed(() => [
       :page="table.page.value"
       :page-size="table.pageSize.value"
       :loading="pending"
-      :error="status === 'error' ? error?.message : undefined"
+      :error="readFailure(status, error, data !== undefined)?.message"
       :search-placeholder="$t('sales_order.customers.search')"
       :entity-label="{ one: $t('sales_order.customers.entity.one'), many: $t('sales_order.customers.entity.many') }"
       :labels="{ loadError: $t('sales_order.customers.loadError'), retry: $t('sales_order.retry') }"

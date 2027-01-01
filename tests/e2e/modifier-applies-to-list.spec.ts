@@ -117,6 +117,9 @@ for (const [index, size] of SIZES.entries()) {
     expect(made.status).toBe(201);
     const form = await openGroupForm(page, made.data.id);
     if (size.zoom !== 100) await interfaceSize(page, size.zoom);
+    // Ionic places the list where the field is as it opens: opened while the window still slides in, the window's
+    // last pixels carry the field's label up under the list.
+    await untilStill(page);
 
     await form.locator('[data-testid=modifier-group-form-products]').click();
     const popover = page.locator('ion-popover.select-popover:visible').last();
@@ -124,7 +127,7 @@ for (const [index, size] of SIZES.entries()) {
     await untilStill(page);
     const list = popover.locator('.popover-content');
     const shownList = await boxOf(list);
-        expect(shownList.top, 'the list starts inside the screen').toBeGreaterThanOrEqual(0);
+    expect(shownList.top, 'the list starts inside the screen').toBeGreaterThanOrEqual(0);
     expect(shownList.bottom, 'the list ends inside the screen').toBeLessThanOrEqual(size.height + 1);
     expect(await rowsShownWhole(popover), `the list shows at least ${FEWEST_ROWS} whole rows`).toBeGreaterThanOrEqual(FEWEST_ROWS);
     for (const button of ['cancel', 'submit']) {

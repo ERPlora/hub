@@ -1,5 +1,5 @@
 """A key of the caller's attempt at a write (``base/attempt_key.py``) is never a datum an automation is offered
-(FLOW-F11, FLOW-F37): neither in «Add information» of a step nor in «Fix a datum» of «Ask the assistant». It is made
+(FLOW-F11, FLOW-F37): neither in «Add information» of a step nor in «Fix a datum» of «Ask the agent». It is made
 once per write by whoever writes, so fixed in an automation every run after the first answers what the first one
 made and makes nothing, while the history says each one ended well. The catalog leaves it out by the mark its schema
 carries, as the assistant's card does (``live.assistant.is_attempt_key``), whatever its name and whichever action

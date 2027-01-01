@@ -259,7 +259,7 @@ from live.models import OutboxEvent
 from base import relay
 event = OutboxEvent.objects.get(pk=os.environ["FLOW_EVENT"])
 with transaction.atomic():
-    relay.deliver("flow", event)
+    relay.deliver(os.environ.get("RELAY_APP", "flow"), event)
 `;
 
 /** The newest `flow.run.parked` of the automation `flowId` in the outbox: what the worker hands flow's reaction. */
@@ -317,7 +317,7 @@ export async function saveGrantAndSwitchOn(page: Page): Promise<string> {
 export async function runNowAsksTheAssistant(page: Page): Promise<void> {
   await shown(page).locator('[data-testid=flow-editor-run]').click();
   await confirmDialog(page, 'Run it now?');
-  await expect(toastSaying(page, 'the assistant is on it')).toBeVisible();
+  await expect(toastSaying(page, 'the agent is on it')).toBeVisible();
 }
 
 /** The run of the history that says `status`, opened. */

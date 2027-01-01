@@ -17,7 +17,8 @@ import { login } from './login';
 import { psql } from './psql';
 import { capturedFitting } from './screen';
 import { A } from './stack';
-import { cutTexts, measureInOneFont } from './text-cut';
+import { measureInOneFont } from './one-font';
+import { cutTexts } from './text-cut';
 import { forgetWebsiteAnswer } from './website-helpers';
 
 test.describe.configure({ mode: 'serial' });

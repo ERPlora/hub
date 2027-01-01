@@ -24,6 +24,7 @@ from psycopg.conninfo import make_conninfo
 
 from apps.invoice.tests.conftest import catalog_of
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
+from apps.whatsapp_inbox.models.settings import Settings
 from base import catalog, hub_visits, worker
 from base.catalog.register_apps import RegisterResult
 from base.models import Membership
@@ -31,11 +32,15 @@ from base.services.sessions import ensure_hub_user
 from base.tenancy.context import current_alias, use_hub
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from base.tenancy.tests.concurrency import hub_staff, plan_with_room
+from base.tests.agent_turns import agent_at_work, written_catalog
 from base.tests.fake_gateway import gateway
 
 #: The marks, scopes and fixtures of the businesses' own databases, and the assistant's catalogue of a person of
 #: business A, that these tests take from here.
-__all__ = ["B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "catalog_of", "gateway", "hub_staff", "in_business_a", "plan_with_room"]
+__all__ = [
+    "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "agent_at_work", "catalog_of", "gateway", "hub_staff", "in_business_a",
+    "plan_with_room", "written_catalog",
+]
 
 #: The fixed «now» of every test: Thursday 15 October 2026, 10:00 UTC (12:00 in Madrid).
 NOW = dt.datetime(2026, 10, 15, 10, 0, tzinfo=dt.UTC)
@@ -249,6 +254,16 @@ def tick(monkeypatch):
         assert worker.run(stop, tick_seconds=0, wait=lambda _seconds: stop.set() or True, clock=lambda: at) == 0
 
     return run_once
+
+
+@pytest.fixture
+def by_hand(in_business_a):
+    """Business A answers its customers by hand: what they write is not handed to the agent."""
+    answers_by_hand()
+
+
+def answers_by_hand() -> None:
+    Settings.objects.update_or_create(singleton=True, defaults={"auto_reply": False})
 
 
 @pytest.fixture

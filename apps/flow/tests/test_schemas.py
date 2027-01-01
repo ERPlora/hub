@@ -377,7 +377,7 @@ ASSISTANT = {"id": "s1", "kind": "assistant", "prompt": "Answer {{input.name}} w
 
 
 def test_an_assistant_step_keeps_its_task_its_tools_how_it_changes_things_and_its_rounds():
-    # FLOW-F37: «Ask the assistant»
+    # FLOW-F37: «Ask the agent»
     # is a step; by default a change it wants waits for a person (old module's policy) and it has 6 rounds.
     kept = schemas.flows.CreateIn.model_validate({"steps": [ASSISTANT | {"tools": ["task.task.list", "task.task.create"]}]})
     step = kept.steps[0]

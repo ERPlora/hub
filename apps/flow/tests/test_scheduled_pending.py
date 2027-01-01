@@ -12,11 +12,13 @@ import datetime as dt
 
 import pytest
 from django.db.backends.base.base import BaseDatabaseWrapper
+from django.utils import timezone
 from live.context import system_context
 from live.models import OutboxEvent
 
 from apps.flow import events
 from apps.flow.models import Flow, FlowRun
+from apps.flow.queries import scheduled_pending
 from base import scheduler
 from base.models.scheduler import TaskSchedule
 
@@ -92,6 +94,25 @@ def test_the_first_run_whose_wait_or_whose_call_s_lease_runs_out():
     assert first(NEXT_RESUME) == later(25)
     waiting.delete()
     assert first(NEXT_RESUME) == later(40)
+
+
+@HUB_DB
+def test_only_a_step_for_the_agent_nobody_has_begun_waits_for_it():
+    flow = make_flow()
+
+    def in_minutes(minutes: int) -> dt.datetime:
+        return timezone.now() + dt.timedelta(minutes=minutes)
+
+    asks = {"steps": [{"id": "one", "kind": "assistant"}, {"id": "two", "kind": "http"}]}
+    assert scheduled_pending.agent_waiting_since() is None
+    make_run(flow, status=FlowRun.Status.CALLING, resume_at=in_minutes(-9), definition=asks, step_index=1)
+    make_run(flow, status=FlowRun.Status.CALLING, resume_at=in_minutes(9), definition=asks, step_index=0)
+    make_run(flow, status=FlowRun.Status.ASKING, resume_at=in_minutes(-9), definition=asks, step_index=0)
+    assert scheduled_pending.agent_waiting_since() is None
+
+    waits = make_run(flow, status=FlowRun.Status.CALLING, resume_at=in_minutes(-3), definition=asks, step_index=0)
+
+    assert scheduled_pending.agent_waiting_since() == waits.resume_at
 
 
 @HUB_DB

@@ -14,4 +14,5 @@ def test_each_query_and_its_events():
     assert queries == {
         "agent.assignment.list": {"agent.assignment.assigned", "agent.assignment.unassigned", HUB_STATE_APPLIED, *APP_EVENTS},
         "agent.plan.get": {HUB_STATE_APPLIED},
+        "agent.settings.get": {"agent.settings.updated"},
     }

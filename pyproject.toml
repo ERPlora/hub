@@ -34,6 +34,7 @@ dependencies = [
     "dnspython>=2.8",
     "publicsuffixlist>=1.0",
     "msal>=1.40",
+    "snowballstemmer>=3.1",
 ]
 
 [dependency-groups]
@@ -392,7 +393,6 @@ name = "apps.flow imports only itself, base, live and the apps it requires"
 type = "forbidden"
 source_modules = ["apps.flow"]
 forbidden_modules = [
-    "apps.agent",
     "apps.appointment", "apps.attendance", "apps.cash_register", "apps.chat", "apps.combo",
     "apps.customer", "apps.demo", "apps.email_inbox", "apps.expense", "apps.inventory", "apps.invoice", "apps.kitchen",
     "apps.modifier", "apps.online_booking", "apps.online_order", "apps.pricing", "apps.printing",
@@ -778,7 +778,6 @@ name = "apps.whatsapp_inbox imports only itself, base, live and the apps it requ
 type = "forbidden"
 source_modules = ["apps.whatsapp_inbox"]
 forbidden_modules = [
-    "apps.agent",
     "apps.appointment", "apps.attendance", "apps.cash_register", "apps.chat", "apps.combo",
     "apps.demo", "apps.email_inbox", "apps.expense", "apps.flow", "apps.inventory", "apps.invoice", "apps.kitchen",
     "apps.modifier", "apps.online_booking", "apps.online_order", "apps.pricing", "apps.printing",

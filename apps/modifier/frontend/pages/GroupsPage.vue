@@ -28,6 +28,7 @@ import GroupSheet from '../components/GroupSheet.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useT } from '../composables/useT';
 import type { GroupListIn, GroupOut, GroupSort } from '../operations';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const session = useSession();
 const t = useT();
@@ -172,7 +173,7 @@ function onAction({ actionId, row }: { actionId: string; row: GroupOut }): void 
       v-bind="paging"
       :entity-label="{ one: $t('modifier.groups.entity.one'), many: $t('modifier.groups.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('modifier.groups.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('modifier.groups.loadError') : undefined"
       :addable="canManage"
       :actions="actions"
       :search-placeholder="$t('modifier.groups.search')"

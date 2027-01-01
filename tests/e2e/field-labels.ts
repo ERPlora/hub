@@ -2,7 +2,7 @@
 import { expect, type Locator } from '@playwright/test';
 
 import { untilStill } from './still';
-import { inRoboto } from './text-cut';
+import { inRoboto } from './one-font';
 
 /** The fields of `form` whose label does not fit and is cut with «…» (none should be). */
 export async function cutLabels(form: Locator): Promise<string[]> {

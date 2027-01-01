@@ -17,10 +17,10 @@ from django.utils import timezone
 
 from apps.verifactu.models.records import Record
 from apps.verifactu.tests.test_fiscal_backlog import record
-from base import activation, hub_visits, metrics, scheduler, visit_readings
+from base import activation, agent_waits, hub_visits, metrics, scheduler, visit_readings
 from base.hub_visits import HubVisits
-from base.metrics import FISCAL_NAMESPACE, Emitter, FiscalBacklog, Metric
-from base.tenancy.context import use_hub
+from base.metrics import FISCAL_NAMESPACE, HUBS_NAMESPACE, Emitter, FiscalBacklog, Metric
+from base.tenancy.context import current, use_hub
 from base.tenancy.tests import hubs
 from base.tests.test_hub_visits import create_an_item, fresh, no_task_due_until_tomorrow, serve_until, transactions
 from base.tests.test_hub_visits_rest import HOUR, MINUTE, START, TICK, connections_made, hub_aliases, on_valkey
@@ -79,10 +79,39 @@ def test_a_metrics_pass_publishes_what_the_visits_read_and_enters_no_business(hu
         sent = metrics.emitter(lambda: True).publish(start + MINUTE)
 
     figures = {datum["MetricName"]: datum["Value"] for call in cloudwatch.calls for datum in call["MetricData"]}
-    assert sent == 5
+    assert sent == 6
     assert figures["OldestPendingAgeSeconds"] == pytest.approx(26 * 60, abs=1)
     assert figures["AppsActivationStuck"] == 2.0
     assert untouched(made, counted)
+
+
+@hub_db
+def test_the_oldest_turn_of_the_agent_that_waits_is_published_until_a_worker_begins_it(
+    hub_a, hub_b, worker_visits, cloudwatch, monkeypatch
+):
+    """What two businesses wait for, read at each visit; one that waits is visited again within seconds, so its age stops
+    as soon as its turn begins."""
+    start = timezone.now()
+    waits = {hub_a.slug: start - 3 * MINUTE, hub_b.slug: start - MINUTE}
+    monkeypatch.setattr(agent_waits, "since", lambda apps_on: waits[current().hub.slug])
+    handed = []
+    monkeypatch.setattr(agent_waits, "hand_out", lambda scope, apps_on: handed.append(scope.key))
+    at_rest(start, hub_a, hub_b)
+
+    def published(now) -> float:
+        cloudwatch.calls.clear()
+        metrics.emitter(lambda: True).publish(now)
+        data = [datum for call in cloudwatch.calls if call["Namespace"] == HUBS_NAMESPACE for datum in call["MetricData"]]
+        [datum] = [datum for datum in data if datum["MetricName"] == "AgentOldestPendingAgeSeconds"]
+        assert datum["Unit"] == "Seconds" and datum["Dimensions"] == [{"Name": "Environment", "Value": "prod"}]
+        return datum["Value"]
+
+    worker_visits.serve(start)
+    assert published(start) == pytest.approx(180, abs=1) and sorted(handed) == sorted(waits)
+
+    waits.update(dict.fromkeys(waits))
+    worker_visits.serve(start + agent_waits.AGAIN)
+    assert published(start + MINUTE) == 0.0
 
 
 @hub_db

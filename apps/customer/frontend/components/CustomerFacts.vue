@@ -91,7 +91,6 @@ const facts = computed(() => {
 .customer-facts dd {
   margin: 0 0 0.4rem;
   font-weight: 600;
-  overflow-wrap: anywhere;
   white-space: pre-line;
 }
 </style>

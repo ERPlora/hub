@@ -1,5 +1,5 @@
 // «Erase personal data» on the card (CUSTOMER-F16): «Erase personal data (GDPR)» says what it erases
-// and that it cannot be undone, asks the «Reason (kept in the audit)» and, confirmed, erases; then
+// and that it cannot be undone, asks the «Reason» and, confirmed, erases; then
 // «Personal data erased.». A refusal stays in the panel.
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput } from '@ionic/vue';
@@ -25,7 +25,7 @@ describe('ErasePanel', () => {
     expect(s.wrapper.text()).toContain(
       "This erases Ana García's personal data, their notes, their activity, their health data and their custom fields, and cannot be undone.",
     );
-    expect(s.wrapper.findComponent(IonInput).props('label')).toBe('Reason (kept in the audit)');
+    expect(s.wrapper.findComponent(IonInput).props('label')).toBe('Reason');
   });
 
   it('erases with the reason, says so and tells the card', async () => {
