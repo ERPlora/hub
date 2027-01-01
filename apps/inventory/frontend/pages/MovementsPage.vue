@@ -13,8 +13,8 @@ import { useT } from '../composables/useT';
 import { formatQuantity, formatShortDateTime, formatSignedQuantity } from '../lib/format';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
-import { readFailed } from '../../../../base/frontend/lib/live-read';
 type Row = OutputOf<'inventory.movement.list'>['rows'][number];
 type MovementType = Row['movement_type'];
 
@@ -139,7 +139,7 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
       v-bind="paging"
       :columns="columns"
       :loading="pending"
-      :error="readFailed(status, error, result !== undefined) ? error?.message : undefined"
+      :error="readFailure(status, error, result !== undefined)?.message"
       :search-placeholder="$t('inventory.movements.search')"
       :empty-message="table.filtered.value ? $t('inventory.movements.noMatches') : $t('inventory.movements.empty')"
       :labels="{ loadError: $t('inventory.movements.loadError'), retry: $t('inventory.live.retry') }"

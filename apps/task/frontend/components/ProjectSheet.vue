@@ -20,8 +20,8 @@ import { useSheetWaysOut, useUnsavedForm } from '../../../../base/frontend/lib/u
 import { useT } from '../composables/useT';
 import { STATUS_TONE } from '../lib/format';
 import type { ProjectPatchIn, TaskOut, TaskSort } from '../operations';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const props = defineProps<{ projectId: string }>();
 const open = defineModel<boolean>('open', { default: false });
 

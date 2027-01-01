@@ -18,8 +18,8 @@ import { useTaxName } from '../../../tax/frontend/composables/useTaxName';
 import { useLocale, useT } from '../composables/useT';
 import type { DepartmentListIn, DepartmentOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useListFailure } from '../../../../base/frontend/lib/live-read';
 
-import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('sale');
 
 const session = useSession();
@@ -35,8 +35,7 @@ const table = useServerTable({ operation: 'sale.department.list', sort: 'sort_or
 const paging = tablePaging(table);
 const { data: result, status, pending, error, refresh } = useLiveList('sale.department.list', () => table.query.value as DepartmentListIn, () => table.windows.value);
 
-const blocked = computed(() => blockingError(error.value));
-const tableError = computed(() => (readFailed(status.value, error.value, result.value !== undefined) ? error.value?.message : undefined));
+const { blocked, tableError } = useListFailure({ status, error, data: result }, blockingError);
 
 const columns = computed<DataTableColumn<DepartmentOut>[]>(() => [
   { key: 'name', label: t('sale.departments.columns.name'), sortable: true },

@@ -20,8 +20,8 @@ import { formatDate, formatMoney, formatPercent, useBusinessMoney } from '../lib
 import type { CommissionPeriod, CommissionReportIn, CommissionReportRow } from '../operations/commissions';
 import { useAddressChoice, useAddressDay } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('staff');
 
 type Choice = CommissionPeriod | 'custom';

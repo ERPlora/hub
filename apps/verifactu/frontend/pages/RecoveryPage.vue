@@ -35,8 +35,8 @@ import { refusal } from '../lib/refusal';
 import type { AeatRecordListIn, AeatRecordOut } from '../operations/aeat_records';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('verifactu');
 
 const HASH = /^[0-9a-fA-F]{64}$/;

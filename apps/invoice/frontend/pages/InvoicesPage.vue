@@ -36,8 +36,8 @@ import { SOURCE_CODES, STATUS_FILTERS, statusTone, TYPE_CODES } from '../lib/inv
 import { filterQuery, filtersInUse, reversedDates, TOTAL_ENDS } from '../lib/invoiceFilters';
 import type { InvoiceListIn, InvoiceRowOut } from '../operations/invoices';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('invoice');
 
 const session = useSession();

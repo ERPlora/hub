@@ -3,10 +3,9 @@
 // the first answer; a failed read says so, never the figures it had; `retry` asks again.
 import { type ApiError, type LiveStatus, useLive } from '@erplora/ui/sdk';
 import { computed, type Ref } from 'vue';
-
-import { readFailed } from '../../../../base/frontend/lib/live-read';
 import type { InvoiceFiltersIn } from '../operations/invoices';
 import type { RevenuePeriod } from '../operations/revenue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 interface Followed<T> {
   data: Readonly<Ref<T | undefined>>;

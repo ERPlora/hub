@@ -30,8 +30,8 @@ import { amountFilterErrors, formatDate, formatMoney, useBusinessMoney } from '.
 import { ENVIRONMENTS, environmentTone, INVOICE_TYPES, RECORD_TYPES, STATUSES, statusTone } from '../lib/record';
 import type { RecordListIn, RecordRowOut } from '../operations/records';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('verifactu');
 
 const router = useRouter();

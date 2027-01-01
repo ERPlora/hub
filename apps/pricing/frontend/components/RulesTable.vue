@@ -31,8 +31,8 @@ import type { RuleType, Status } from '../operations/fields';
 import type { RuleListIn, RuleOut, RuleScope } from '../operations/rules';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import RuleFormModal from './RuleFormModal.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const TYPES: readonly RuleType[] = ['percent', 'fixed', 'buy_x_get_y', 'tiered'];
 const SCOPES: readonly RuleScope[] = ['all', 'products', 'services', 'category', 'product', 'service'];
 

@@ -39,8 +39,8 @@ import { inboxWriting } from '../lib/writing';
 import type { ConversationListIn, ConversationOut, ConversationStatus } from '../operations/conversations';
 import { useAddressWindow } from '../../../../base/frontend/lib/address-window';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('whatsapp_inbox');
 
 const STATUSES: readonly ConversationStatus[] = ['open', 'pending', 'closed'];

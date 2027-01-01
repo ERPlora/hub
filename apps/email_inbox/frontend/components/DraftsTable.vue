@@ -25,8 +25,8 @@ import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useScheduledSend } from '../composables/useScheduledSend';
 import { listTime } from '../lib/time';
 import type { DraftRowOut } from '../operations/drafts';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const props = withDefaults(defineProps<{ zone: string | undefined; folder?: 'drafts' | 'scheduled' }>(), { folder: 'drafts' });
 const emit = defineEmits<{ open: [row: DraftRowOut] }>();
 

@@ -28,8 +28,8 @@ import { useLocale, useT } from '../composables/useT';
 import { formatDelta, useBusinessMoney } from '../lib/format';
 import type { GroupOut, OptionOut, OptionSort } from '../operations';
 import OptionFormModal from './OptionFormModal.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const props = defineProps<{
   /** The group as the list painted it: what the sheet shows until its own read arrives. */
   group: GroupOut;

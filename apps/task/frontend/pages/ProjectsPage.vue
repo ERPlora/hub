@@ -24,8 +24,8 @@ import ProjectSheet from '../components/ProjectSheet.vue';
 import { useT } from '../composables/useT';
 import type { ProjectListIn, ProjectOut, ProjectSort } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('task');
 
 const session = useSession();

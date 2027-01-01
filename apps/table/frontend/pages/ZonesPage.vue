@@ -27,8 +27,8 @@ import ZoneFormModal from '../components/ZoneFormModal.vue';
 import { useT } from '../composables/useT';
 import type { ZoneColor, ZoneListIn, ZoneOut } from '../operations/zones';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('table');
 
 const COLORS: readonly ZoneColor[] = ['primary', 'secondary', 'tertiary', 'success', 'warning', 'danger', 'medium'];

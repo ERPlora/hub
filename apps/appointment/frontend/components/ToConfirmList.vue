@@ -8,8 +8,8 @@ import { computed } from 'vue';
 import { useT } from '../composables/useT';
 import type { AppointmentRow } from '../operations/appointments';
 import AppointmentList from './AppointmentList.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 defineProps<{ canDelete: boolean }>();
 const emit = defineEmits<{ action: [event: { actionId: string; row: AppointmentRow }]; back: [] }>();
 

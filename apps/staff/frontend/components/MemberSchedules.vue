@@ -22,8 +22,8 @@ import { formatDate, hoursSummary } from '../lib/format';
 import type { ScheduleOut } from '../operations/schedules';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import ScheduleFormModal from './ScheduleFormModal.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const props = defineProps<{
   memberId: string;
 }>();

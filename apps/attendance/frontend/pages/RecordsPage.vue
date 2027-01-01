@@ -38,8 +38,8 @@ import { formatDay, formatHm, liveSeconds, monthBounds, monthLabel, recentMonths
 import type { RecordListIn, RecordOut, RecordStatus } from '../operations';
 import { useAddressValue } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('attendance');
 
 const STATUSES: readonly RecordStatus[] = ['open', 'closed', 'needs_review'];

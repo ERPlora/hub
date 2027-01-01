@@ -11,8 +11,8 @@ import { WEEKDAYS, weekdayKey } from '../lib/weekdays';
 import type { TimeSlotOut } from '../operations/slots';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import SlotFormModal from './SlotFormModal.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 /** The weekday a new slot starts on: the one of the day picked in Occupancy. */
 defineProps<{ weekday: number }>();
 

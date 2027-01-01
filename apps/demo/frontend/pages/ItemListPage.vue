@@ -15,8 +15,8 @@ import { useRouter } from 'vue-router';
 
 import ItemStats from '../components/ItemStats.vue';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
-import { readFailed } from '../../../../base/frontend/lib/live-read';
 type Row = OutputOf<'demo.item.list'>['rows'][number];
 type Sort = NonNullable<InputOf<'demo.item.list'>['sort']>;
 
@@ -89,7 +89,7 @@ const open = (row: Row) => router.push(`/demo/items/${row.id}`);
         v-bind="paging"
         :page-size-options="PAGE_SIZES"
         :loading="pending"
-        :error="readFailed(status, error, result !== undefined) ? error?.message : undefined"
+        :error="readFailure(status, error, result !== undefined)?.message"
         :addable="canManage"
         :search-placeholder="$t('demo.items.search')"
         :labels="{ add: $t('demo.items.new'), loadError: $t('demo.items.loadError'), retry: $t('demo.live.retry') }"

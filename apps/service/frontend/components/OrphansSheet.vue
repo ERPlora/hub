@@ -10,8 +10,8 @@ import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, useBusinessMoney } from '../lib/format';
 import type { OrphanOut } from '../operations/grants';
 import SheetModal from './SheetModal.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const open = defineModel<boolean>('open', { default: false });
 
 const t = useT();

@@ -9,8 +9,8 @@ import { computed } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { ExpenseFiltersInput, ExpenseListStatus } from '../operations/expense';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 type Key = 'spent' | 'unpaid' | 'overdue';
 
 const props = defineProps<{

@@ -21,8 +21,8 @@ import type { DeliveryZoneOut } from '../operations';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import DeliveryZoneFormModal from './DeliveryZoneFormModal.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 defineProps<{
   /** Whether «Orders ahead for delivery» is on in the settings form, saved or not. */
   deliveryOn: boolean;

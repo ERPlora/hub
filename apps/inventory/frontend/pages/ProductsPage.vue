@@ -40,8 +40,8 @@ import { useUnits } from '../composables/useUnits';
 import { amountFilterErrors, formatMoney, formatQuantity, perUnitPrice, useBusinessMoney } from '../lib/format';
 import { filterParams, filtersInUse, PRICE_ENDS, PRODUCT_STATUSES, type ProductStatus, quantityFilterErrors } from '../lib/productFilters';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 type Product = OutputOf<'inventory.product.list'>['rows'][number];
 
 const { t, locale } = useT();

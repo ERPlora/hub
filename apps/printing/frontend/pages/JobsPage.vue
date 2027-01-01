@@ -31,8 +31,8 @@ import type { JobStatus, Usage } from '../operations/fields';
 import type { JobListIn, JobOut } from '../operations/jobs';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('printing');
 
 const STATUSES: readonly JobStatus[] = ['pending', 'sent', 'done', 'failed', 'unknown', 'cancelled'];

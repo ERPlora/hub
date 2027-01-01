@@ -38,8 +38,8 @@ import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import type { MemberListIn, MemberOut, MemberRowOut } from '../operations/members';
 import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('staff');
 
 const session = useSession();

@@ -36,8 +36,8 @@ import type { TimeOffDetailOut, TimeOffListIn, TimeOffOut } from '../operations/
 import { useAddressValue } from '../../../../base/frontend/lib/address-choice';
 import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('staff');
 
 type View = 'all' | 'mine';

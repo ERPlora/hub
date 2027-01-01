@@ -28,8 +28,8 @@ import { describeOutcome, describeUpdate, type SeriesChange } from '../lib/outco
 import { sayOutcome } from '../lib/say-outcome';
 import type { Frequency, MaterializeOut, RecurringListIn, RecurringOut, RecurringUpdatedOut } from '../operations/series';
 import SeriesFormModal from './SeriesFormModal.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const props = withDefaults(
   defineProps<{
     canAdd: boolean;

@@ -36,8 +36,8 @@ import { useAddressChoice } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('table');
 
 type Segment = 'open' | 'closed' | 'all';

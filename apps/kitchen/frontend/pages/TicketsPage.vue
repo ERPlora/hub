@@ -33,8 +33,8 @@ import type { OrderType, Priority, TicketStatus } from '../operations/fields';
 import type { TicketListIn, TicketRowOut } from '../operations/tickets';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('kitchen');
 
 const STATUSES: readonly TicketStatus[] = ['pending', 'preparing', 'ready', 'served', 'cancelled'];

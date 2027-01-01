@@ -29,8 +29,8 @@ import { allowed, type InboxAction, inboxActions } from '../lib/actions';
 import type { BookingListIn, BookingOut, BookingRow, BookingSort, BookingStatus } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('online_booking');
 
 const STATUSES: readonly BookingStatus[] = ['pending', 'confirmed', 'in_progress', 'completed', 'cancelled', 'no_show'];

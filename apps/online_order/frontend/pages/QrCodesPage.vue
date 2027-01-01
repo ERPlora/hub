@@ -30,8 +30,8 @@ import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { qrCardsAsked, useQrCardsPdf } from '../../../../base/frontend/lib/qr-cards';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 /** Where the tables of the room are added. */
 const TABLES = '/table/tables';
 /** The read that gives the tables' cards to the window and the PDF. */

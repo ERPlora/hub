@@ -24,8 +24,8 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import type { ComboListIn, ComboOut, SupplyKind } from '../operations';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const session = useSession();
 const router = useRouter();
 const t = useT();

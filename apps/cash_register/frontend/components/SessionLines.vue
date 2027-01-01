@@ -12,8 +12,8 @@ import { formatSignedMoney, useBusinessMoney } from '../lib/money';
 import type { MovementListIn, MovementRow } from '../operations/movements';
 import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const props = defineProps<{
   /** Which lines: `{ session_id }` of a session, or `{ unassigned: true }`. */
   query: Pick<MovementListIn, 'session_id' | 'unassigned'>;

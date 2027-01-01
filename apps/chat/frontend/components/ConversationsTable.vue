@@ -23,8 +23,8 @@ import { listTime } from '../../../../base/frontend/lib/list-time';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import type { ConversationListIn, ConversationOut, ConversationStatus } from '../operations';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const props = defineProps<{ inWindow?: boolean }>();
 const emit = defineEmits<{ open: [id: string]; blocked: [blocked: boolean] }>();
 

@@ -46,8 +46,8 @@ import type { AppointmentOut, AppointmentRow } from '../operations/appointments'
 import type { BlockedTimeOut } from '../operations/blocked_times';
 import { useAddressChoice, useAddressDay } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 /** The zone until the settings say the business's. */
 const FALLBACK_ZONE = 'Europe/Madrid';
 const VIEWS: readonly AgendaView[] = ['list', 'staff', 'series'];

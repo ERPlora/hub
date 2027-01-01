@@ -30,8 +30,8 @@ import { amountFilterErrors, filterCents, formatMoney, useBusinessMoney } from '
 import type { PricingType, ServiceListIn, ServiceOut, ServiceStatus } from '../operations/catalog';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('service');
 
 const PRICING: readonly PricingType[] = ['fixed', 'hourly', 'from', 'variable', 'free'];

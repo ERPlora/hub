@@ -31,8 +31,8 @@ import { wording } from '../lib/refusal';
 import { formatDate, runStatusPill, stateWords } from '../lib/phrasing';
 import { RUN_STATUSES, type TriggerKind } from '../operations/fields';
 import type { FlowListIn, FlowOut, FlowState } from '../operations/flows';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 defineProps<{ /** Automations of the business, unfiltered. */ allTotal: number }>();
 const emit = defineEmits<{ open: [flow: FlowOut]; ready: [] }>();
 const phrasing = usePhrasing();

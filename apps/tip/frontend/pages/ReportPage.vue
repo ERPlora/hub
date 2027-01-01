@@ -25,8 +25,8 @@ import { usePeriod } from '../composables/usePeriod';
 import { dueCsv, dueFilename, lineName, REPORT_VIEWS, type ReportView, reportCsv, reportFilename, shiftText } from '../lib/report';
 import type { ReportBy, ReportIn, ReportRowOut } from '../operations';
 import type { PendingRowOut } from '../operations/pools';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 type Line = ReportRowOut & { key: string };
 type DueLine = PendingRowOut & { key: string };
 type Row = Line | DueLine;

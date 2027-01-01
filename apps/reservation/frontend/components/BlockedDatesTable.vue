@@ -10,8 +10,8 @@ import { formatShortDate, formatTime } from '../lib/clock';
 import type { BlockedDateOut } from '../operations/blocked_dates';
 import BlockedDateFormModal from './BlockedDateFormModal.vue';
 import PageNotices, { blockingError } from './PageNotices.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 /** The date a new block starts on: the day picked in Occupancy. */
 defineProps<{ day: string }>();
 

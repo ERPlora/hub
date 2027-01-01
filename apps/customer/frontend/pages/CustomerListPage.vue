@@ -36,8 +36,8 @@ import { withDescending } from '../lib/listSort';
 import { listLink } from '../../../../base/frontend/lib/list-link';
 import type { CustomerListIn, CustomerRow } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
-import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('customer');
 
 const router = useRouter();
@@ -207,7 +207,7 @@ function onAction(event: { actionId: string; row: CustomerRow }): void {
         :sort-dir="list.dir.value"
         :entity-label="{ one: $t('customer.list.entity.one'), many: $t('customer.list.entity.many') }"
         :loading="pending"
-        :error="readFailed(status, error, result !== undefined) ? error?.message : undefined"
+        :error="readFailure(status, error, result !== undefined)?.message"
         :addable="canManage"
         :actions="actions"
         :search-placeholder="$t(canContact ? 'customer.list.search' : 'customer.list.searchWithoutContact')"

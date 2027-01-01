@@ -19,8 +19,8 @@ import { hoursText } from '../lib/split';
 import type { PoolOut } from '../operations/pools';
 import type { PreviewLineOut, PreviewOut } from '../operations/split';
 import SplitDayBar from './SplitDayBar.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 type Amount = 'tips' | 'declared' | 'gives' | 'receives' | 'total';
 type Figure = 'tips' | 'declared' | 'unassigned';
 

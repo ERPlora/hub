@@ -15,8 +15,8 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useT } from '../composables/useT';
 import type { CategoryOut } from '../operations/categories';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('service');
 
 const session = useSession();

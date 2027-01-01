@@ -7,8 +7,8 @@ import { computed } from 'vue';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { OrderRow } from '../operations/orders';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const props = defineProps<{ customerId: string }>();
 
 const { t, locale } = useCustomerI18n();

@@ -16,8 +16,8 @@ import { useLocale, useT } from '../composables/useT';
 import { joinList } from '../lib/format';
 import type { StationOut } from '../operations/stations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('kitchen');
 
 const session = useSession();

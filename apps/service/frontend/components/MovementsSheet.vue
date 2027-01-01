@@ -12,8 +12,8 @@ import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import type { MovementKind, MovementOut } from '../operations/movements';
 import type { PackageOut } from '../operations/packages';
 import SheetModal from './SheetModal.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const props = defineProps<{ pkg: PackageOut }>();
 const open = defineModel<boolean>('open', { default: false });
 

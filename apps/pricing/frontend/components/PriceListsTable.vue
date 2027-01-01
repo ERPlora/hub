@@ -31,8 +31,8 @@ import type { PriceListListIn, PriceListOut, TaxBasis } from '../operations/pric
 import ListConfirm, { type ListAction } from './ListConfirm.vue';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import PriceListFormModal from './PriceListFormModal.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const BASES: readonly TaxBasis[] = ['business', 'included', 'excluded'];
 
 const session = useSession();

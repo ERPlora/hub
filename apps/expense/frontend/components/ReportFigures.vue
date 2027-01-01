@@ -11,8 +11,8 @@ import { ALL_DATES, type ExpensePeriodSelection } from '../lib/expensePeriod';
 import { EXPENSES_TONE, NO_DATA, REVIEW_QUEUE } from '../lib/report';
 import type { Balance } from '../operations/expense';
 import BankChargesCard from './BankChargesCard.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const props = defineProps<{ period: ExpensePeriodSelection; balance?: Balance; loading: boolean; failed: boolean; restricted?: boolean }>();
 const emit = defineEmits<{ retry: [] }>();
 

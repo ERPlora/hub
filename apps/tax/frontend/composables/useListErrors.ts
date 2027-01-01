@@ -3,9 +3,8 @@
 // other failure is the table's error state, with Retry.
 import type { ApiError, LiveStatus } from '@erplora/ui/sdk';
 import { computed, type Ref } from 'vue';
-
-import { readFailed } from '../../../../base/frontend/lib/live-read';
 import { blockingError } from '../components/PageNotices.vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 export function useListErrors(
   error: Readonly<Ref<ApiError | null | undefined>>,

@@ -24,8 +24,8 @@ import { listLink } from '../../../../base/frontend/lib/list-link';
 import type { FieldListIn, FieldRow } from '../operations/custom_fields';
 import type { CustomFieldType } from '../operations/fields';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
-import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('customer');
 
 const session = useSession();
@@ -127,7 +127,7 @@ const { actions, record, shown: editing, open: formOpen, show: edit, create, del
       :sort-dir="list.dir.value"
       :entity-label="{ one: $t('customer.fields.entity.one'), many: $t('customer.fields.entity.many') }"
       :loading="pending"
-      :error="readFailed(status, error, result !== undefined) ? error?.message : undefined"
+      :error="readFailure(status, error, result !== undefined)?.message"
       :addable="canConfigure"
       :actions="actions"
       :search-placeholder="$t('customer.fields.search')"

@@ -12,8 +12,8 @@ import { useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
 import type { RegisterOut } from '../operations/registers';
 import RegisterModal from './RegisterModal.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const props = defineProps<{ editable: boolean }>();
 
 const t = useT();

@@ -20,8 +20,8 @@ import { useBaseI18n } from '../lib/i18n';
 import type { ApprovalListQuery, ApprovalRow, ApprovalSort, ApprovalWay } from '../operations/approvals';
 import { whoDidIt } from '../lib/who-acted';
 import { useBusinessZone } from '../lib/zone';
-
 import { readFailed } from '../../../base/frontend/lib/live-read';
+
 const { t, locale } = useBaseI18n();
 const zone = useBusinessZone();
 const filters = ref<DataTableFilters>({});

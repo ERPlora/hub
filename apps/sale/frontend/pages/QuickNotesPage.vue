@@ -15,8 +15,8 @@ import { refusal } from '../lib/refusal';
 import { useT } from '../composables/useT';
 import type { QuickNoteListIn, QuickNoteOut } from '../operations/settings';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useListFailure } from '../../../../base/frontend/lib/live-read';
 
-import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('sale');
 
 const session = useSession();
@@ -29,8 +29,7 @@ const table = useServerTable({ operation: 'sale.quick_note.list', sort: 'sort_or
 const paging = tablePaging(table);
 const { data: result, status, pending, error, refresh } = useLiveList('sale.quick_note.list', () => table.query.value as QuickNoteListIn, () => table.windows.value);
 
-const blocked = computed(() => blockingError(error.value));
-const tableError = computed(() => (readFailed(status.value, error.value, result.value !== undefined) ? error.value?.message : undefined));
+const { blocked, tableError } = useListFailure({ status, error, data: result }, blockingError);
 
 const columns = computed<DataTableColumn<QuickNoteOut>[]>(() => [
   { key: 'text', label: t('sale.quickNotes.columns.text'), sortable: true },

@@ -23,9 +23,9 @@ import { formatDate } from '../lib/format';
 import { hoursSummary } from '../lib/intervals';
 import type { SpecialDayListIn, SpecialDayOut } from '../operations';
 import PageNotices, { blockingError } from './PageNotices.vue';
+import { useListFailure } from '../../../../base/frontend/lib/live-read';
 import SpecialDayFormModal from './SpecialDayFormModal.vue';
 
-import { readFailed } from '../../../../base/frontend/lib/live-read';
 const t = useT();
 const locale = useLocale();
 const { canAdd, canChange, canDelete, actions, record, editing, formOpen, openForm, onAction, deleting, deleteOpen, removal, remove } =
@@ -54,8 +54,7 @@ const {
   refresh,
 } = useLiveList('schedule.special_day.list', () => ({ ...filterParams(filters.value), ...table.query.value }) as SpecialDayListIn, () => table.windows.value);
 
-const blocked = computed(() => blockingError(error.value));
-const tableError = computed(() => (readFailed(status.value, error.value, result.value !== undefined) && !blocked.value ? error.value?.message : undefined));
+const { blocked, tableError } = useListFailure({ status, error, data: result }, blockingError);
 
 const columns = computed<DataTableColumn<SpecialDayOut>[]>(() => [
   {

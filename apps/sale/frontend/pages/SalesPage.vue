@@ -51,8 +51,8 @@ import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import { useAccess } from '../../../../base/frontend/lib/use-access';
 import { useBusinessClock, useWallNow } from '../../../../base/frontend/lib/zone';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('sale');
 
 const PERIOD_LABELS: Record<Period, string> = {

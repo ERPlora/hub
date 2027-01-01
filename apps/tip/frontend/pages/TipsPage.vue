@@ -36,8 +36,8 @@ import TipVoidModal from '../components/TipVoidModal.vue';
 import { usePeriod } from '../composables/usePeriod';
 import { teamFilter } from '../lib/team';
 import type { MethodType, TipListIn, TipOut, TipStatus } from '../operations';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
-import { readFailed } from '../../../../base/frontend/lib/live-read';
 const METHOD_TYPES: readonly MethodType[] = ['cash', 'card', 'transfer', 'other'];
 const STATUSES: readonly TipStatus[] = ['active', 'voided'];
 /** The longest search the list takes (`TipListIn.search`). */
@@ -77,7 +77,7 @@ const table = useServerTable({
 const paging = tablePaging(table);
 const { data: result, status, pending, error, refresh } = useLiveList('tip.tip.list', () => table.query.value as TipListIn, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
-const tableError = computed(() => (readFailed(status.value, error.value, result.value !== undefined) ? error.value?.message : undefined));
+const tableError = computed(() => readFailure(status.value, error.value, result.value !== undefined)?.message);
 
 const byMember = useSearchedFilter({
   value: () => filters.value.member_id,

@@ -40,8 +40,8 @@ import { taxBasisLabel } from '../lib/rules';
 import type { Kind } from '../operations/fields';
 import type { PriceItemListIn, PriceItemOut } from '../operations/prices';
 import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const KINDS: readonly Kind[] = ['product', 'service'];
 
 const props = defineProps<{ id: string }>();

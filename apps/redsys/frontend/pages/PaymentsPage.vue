@@ -33,8 +33,8 @@ import PaymentDetailModal from '../components/PaymentDetailModal.vue';
 import PaymentPrintJob from '../components/PaymentPrintJob.vue';
 import { type Decision, PAYMENT_STATUSES, type Settlement, settles, statusTone } from '../lib/payments';
 import type { PaymentListIn, PaymentRefundOut, PaymentRowOut, PaymentStatus } from '../operations/payments';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 /** The longest search the list takes (`PaymentListIn.search`). */
 const MAX_SEARCH = 100;
 

@@ -29,12 +29,11 @@ import AutoReplyCards from './AutoReplyCards.vue';
 import MessageSettings from './MessageSettings.vue';
 import NumberConnection from './NumberConnection.vue';
 import TemplateFormModal from './TemplateFormModal.vue';
-
-import { readFailed } from '../../../../base/frontend/lib/live-read';
 import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { TemplateListIn, TemplateOut } from '../operations/templates';
 import { rejectedText } from '../lib/verdict';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const t = useT();
 const session = useSession();

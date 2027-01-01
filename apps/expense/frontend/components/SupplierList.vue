@@ -7,8 +7,8 @@ import { computed } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import type { Supplier, SupplierSort } from '../operations/expense';
 import SupplierFormModal from './SupplierFormModal.vue';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
-import { readFailed } from '../../../../base/frontend/lib/live-read';
 const { t } = useBaseI18n();
 const session = useSession();
 const canManage = computed(() => session.can('expense.manage'));
@@ -55,7 +55,7 @@ const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expens
       :actions="actions"
       :row-clickable="canManage"
       :loading="!data && pending"
-      :error="readFailed(status, error, data !== undefined) ? error?.message : undefined"
+      :error="readFailure(status, error, data !== undefined)?.message"
       :search-placeholder="$t('expense.suppliers.search')"
       :labels="{ loadError: $t('expense.suppliers.loadError'), retry: $t('expense.live.retry') }"
       route-query

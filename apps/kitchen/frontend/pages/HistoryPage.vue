@@ -14,8 +14,8 @@ import { formatDateTime } from '../lib/format';
 import type { LogAction } from '../operations/fields';
 import type { LogOut, LogSort } from '../operations/history';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('kitchen');
 
 const ACTIONS: readonly LogAction[] = [

@@ -14,8 +14,8 @@ import { failureKey } from '../lib/system';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
 import type { FailedEvent } from '../operations/failed_events';
 import { useBusinessZone } from '../lib/zone';
-
 import { readFailed } from '../../../base/frontend/lib/live-read';
+
 const { t, locale } = useBaseI18n();
 const zone = useBusinessZone();
 const { confirm } = useConfirm();

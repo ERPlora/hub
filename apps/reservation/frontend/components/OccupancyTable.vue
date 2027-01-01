@@ -11,8 +11,8 @@ import { formatTime } from '../lib/clock';
 import { spansLine } from '../lib/states';
 import type { SlotLoadOut } from '../operations/availability';
 import PageNotices, { blockingError } from './PageNotices.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const props = defineProps<{ day: string }>();
 const emit = defineEmits<{ 'update:day': [day: string] }>();
 

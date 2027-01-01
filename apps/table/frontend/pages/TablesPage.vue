@@ -31,8 +31,8 @@ import type { TableOut } from '../operations/floor';
 import type { TableListIn } from '../operations/tables';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('table');
 
 const STATUSES: readonly ShownTableStatus[] = ['available', 'occupied', 'reserved', 'blocked', 'inactive'];

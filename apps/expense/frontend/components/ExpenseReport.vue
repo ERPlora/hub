@@ -18,8 +18,8 @@ import ReportRestricted from './ReportRestricted.vue';
 import ReportSection from './ReportSection.vue';
 import ReviewList from './ReviewList.vue';
 import UpcomingList from './UpcomingList.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const LIST = '/expense/expenses';
 const TO_REVIEW = { path: LIST, query: { status: 'to_review', period: ALL_DATES } };
 const UNPAID = { path: LIST, query: { status: 'unpaid', period: ALL_DATES } };

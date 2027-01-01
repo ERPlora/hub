@@ -31,8 +31,8 @@ import { CATEGORY_IMPORT_ALIASES, guessMapping, mapRow } from '../lib/import-map
 import { addReport, chunk, emptyReport, failRows, type ImportReport } from '../lib/import-report';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { type FileTable, readTableFile } from '../../../../base/frontend/lib/table-file';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
-import { readFailed } from '../../../../base/frontend/lib/live-read';
 type Category = OutputOf<'inventory.category.list'>['rows'][number];
 
 const { t } = useT();
@@ -181,7 +181,7 @@ async function importFile(file: File): Promise<void> {
       :actions="actions"
       :addable="canAdd"
       :loading="pending"
-      :error="readFailed(status, error, result !== undefined) ? error?.message : undefined"
+      :error="readFailure(status, error, result !== undefined)?.message"
       :search-placeholder="$t('inventory.categories.search')"
       :labels="{ add: $t('inventory.categories.new'), loadError: $t('inventory.categories.loadError'), retry: $t('inventory.live.retry') }"
       route-query

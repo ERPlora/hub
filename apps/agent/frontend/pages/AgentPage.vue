@@ -11,8 +11,8 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import AgentAssignments from '../components/AgentAssignments.vue';
 import AgentMissing from '../components/AgentMissing.vue';
 import AgentProhibitions from '../components/AgentProhibitions.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const { locale } = useBaseI18n();
 const { data: plan, status, refresh, error } = useLive('agent.plan.get', {});
 

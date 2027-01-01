@@ -16,8 +16,8 @@ import GrantAdjustModal from './GrantAdjustModal.vue';
 import GrantRedeemModal from './GrantRedeemModal.vue';
 import GrantVoidModal from './GrantVoidModal.vue';
 import SheetModal from './SheetModal.vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const props = defineProps<{ pkg: PackageOut }>();
 const open = defineModel<boolean>('open', { default: false });
 

@@ -2,7 +2,6 @@
 // may not see it), or `tableError`, the table's own error with «Retry» for any other failure.
 import type { UseLive } from '@erplora/ui/sdk';
 import { computed, type ComputedRef } from 'vue';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 export function useListBlock(

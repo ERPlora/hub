@@ -7,8 +7,8 @@ import type { RouteLocationRaw } from 'vue-router';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { ExpensePeriodSelection } from '../lib/expensePeriod';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const props = defineProps<{ period: ExpensePeriodSelection }>();
 
 const BANK = '/expense/bank';

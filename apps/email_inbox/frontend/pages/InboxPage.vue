@@ -37,8 +37,8 @@ import { useMovedNotice } from '../composables/useMovedNotice';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { ConversationOut } from '../operations/conversations';
 import type { DraftOut, DraftRowOut, DraftSentOut } from '../operations/drafts';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('email_inbox');
 const t = useT();
 const session = useSession();

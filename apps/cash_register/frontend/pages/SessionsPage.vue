@@ -40,8 +40,8 @@ import type { CountType } from '../operations/fields';
 import type { SessionListIn, SessionRow } from '../operations/sessions';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
 const tabs = useAppTabs('cash_register');
 
 const session = useSession();
