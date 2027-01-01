@@ -1,6 +1,6 @@
 // The values of a datum that is a list (WORKBOOK FLOW-F11): what each one is as the person fills it in, and as the action
 // takes it, a record in the datum that says it (`{ service: 'Cut' }`, `{ service_id: 'input.service_id' }`).
-import type { FieldOut, ItemOut } from '../operations/catalog';
+import type { FieldOut, ItemOut } from '../../../../frontend/generated/operation-types/flow';
 import { isId } from './paths';
 
 type Listed = Pick<FieldOut, 'type' | 'item'>;

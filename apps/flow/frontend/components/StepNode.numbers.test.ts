@@ -6,9 +6,8 @@
 // the decimal keyboard and never a number field, so a field added later is held to the same.
 import { describe, expect, it } from 'vitest';
 
-import { addStep, emptyDocument } from '../lib/document';
-import type { CatalogOut } from '../operations/catalog';
-import type { Step, StepKind } from '../operations/document';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
+import { addStep, emptyDocument, type Step, type StepKind } from '../lib/document';
 import { ionValue, mountFlow } from '../__tests__/mount-flow';
 import StepNode from './StepNode.vue';
 

@@ -3,31 +3,9 @@
 // server reads, the permissions the steps ask for and the server's 422 put next to its step. Pure.
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogOut } from '../operations/catalog';
-import type { Step } from '../operations/document';
-import type { FlowOut } from '../operations/flows';
-import {
-  addStep,
-  asCallText,
-  callChoices,
-  conditionRows,
-  dataChoices,
-  delayParts,
-  emptyDocument,
-  fieldErrors,
-  fromFlow,
-  missingGrants,
-  moveStep,
-  newStepId,
-  partsToValue,
-  removeStep,
-  replaceStep,
-  requiredGrants,
-  rowsToCondition,
-  secondsOf,
-  toPayload,
-  valueToParts,
-} from './document';
+import type { CatalogOut, FlowOut } from '../../../../frontend/generated/operation-types/flow';
+import { addStep, asCallText, callChoices, conditionRows, dataChoices, delayParts, emptyDocument, fieldErrors, fromFlow, missingGrants, moveStep, newStepId, partsToValue, removeStep, replaceStep, requiredGrants, rowsToCondition, secondsOf, toPayload, valueToParts, type Step } from './document';
+import { catalogOf } from '../__tests__/catalog';
 
 const CMD: Step = { id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Hi' } };
 
@@ -188,14 +166,14 @@ describe('the server says where it is wrong', () => {
 });
 
 describe('the data a step can insert', () => {
-  const catalog = {
+  const catalog = catalogOf({
     off_apps: [],
     events: [],
     actions: [
       { name: 'task.task.create', kind: 'command', app: 'task', app_name: 'Tasks', description: '', fields: [], outputs: ['id', 'number'] },
       { name: 'customer.customer.detail', kind: 'query', app: 'customer', app_name: 'Customers', description: '', fields: [], outputs: ['name', 'found', 'count'] },
     ],
-  } as CatalogOut;
+  });
 
   it('what the event brought (with its example) and what earlier actions and reads leave', () => {
     const steps: Step[] = [
@@ -219,9 +197,9 @@ describe('the data a step can insert', () => {
 
   it('what a step leaves inside an object, by its path, each right after its object (FLOW-F11, hub#963)', () => {
     // The catalog answers the paths the engine resolves (`step_data`), a list's insides never among them.
-    const find = { name: 'invoice.invoice.by_source', kind: 'query', app: 'invoice', app_name: 'Invoicing', description: '', fields: [], outputs: ['found', 'invoice', 'invoice.number', 'invoice.total_amount', 'sale_number'] };
+    const find = { name: 'invoice.invoice.by_source', kind: 'query' as const, app: 'invoice', app_name: 'Invoicing', description: '', fields: [], outputs: ['found', 'invoice', 'invoice.number', 'invoice.total_amount', 'sale_number'] };
     const steps: Step[] = [{ id: 's1', kind: 'query', operation: 'invoice.invoice.by_source', params: {}, result: 'first' }];
-    expect(dataChoices(steps, 1, null, { off_apps: [], events: [], actions: [find] } as CatalogOut)).toEqual([
+    expect(dataChoices(steps, 1, null, catalogOf({ actions: [find] }))).toEqual([
       { path: 'steps.s1.found', group: 's1', example: undefined },
       { path: 'steps.s1.invoice', group: 's1', example: undefined },
       { path: 'steps.s1.invoice.number', group: 's1', example: undefined },

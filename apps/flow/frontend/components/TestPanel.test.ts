@@ -4,8 +4,7 @@
 // document as it is, saved or not.
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogOut } from '../operations/catalog';
-import type { TestOut } from '../operations/dry_run';
+import type { CatalogOut, TestOut } from '../../../../frontend/generated/operation-types/flow';
 import { catalogNames, internalCodesIn, screenText } from '../__tests__/internal-codes';
 import { click, mountFlow, settle, whatsappReceived } from '../__tests__/mount-flow';
 import TestPanel from './TestPanel.vue';
@@ -21,18 +20,18 @@ const DOC = {
   trigger: { kind: 'event' as const, event: 'sale.sale.completed' },
   steps: [
     { id: 's1', kind: 'condition' as const, when: { 'input.total': { gte: 10000 } } },
-    { id: 's2', kind: 'delay' as const, seconds: 3600 },
+    { id: 's2', kind: 'delay' as const, seconds: 3600, pinned: [] },
     { id: 's3', kind: 'command' as const, operation: 'task.task.create', params: { title: 'Hi {{input.customer_name}}' } },
   ],
 };
 
 const ANSWER: TestOut = {
-  sample: { found: true, event: 'sale.sale.completed', at: '2026-10-15T10:00:00+02:00', payload: { total: 12500 }, amounts: { 'input.total': '€125.00' } },
+  sample: { found: true, event: 'sale.sale.completed', at: '2026-10-15T10:00:00+02:00', payload: { total: 12500 }, amounts: { 'input.total': '€125.00' }, kinds: {} },
   starts: true,
   trigger_failed: [],
   steps: [
-    { id: 's1', kind: 'condition', outcome: 'would_run', operation: '', params: {}, empty: [], unknown: [], errors: {}, failed: [], seconds: null },
-    { id: 's2', kind: 'delay', outcome: 'waits', operation: '', params: {}, empty: [], unknown: [], errors: {}, failed: [], seconds: 3600 },
+    { id: 's1', kind: 'condition', outcome: 'would_run', operation: '', params: {}, empty: [], unknown: [], errors: {}, failed: [], seconds: null, pinned: [] },
+    { id: 's2', kind: 'delay', outcome: 'waits', operation: '', params: {}, empty: [], unknown: [], errors: {}, failed: [], seconds: 3600, pinned: [] },
     {
       id: 's3',
       kind: 'command',
@@ -44,6 +43,7 @@ const ANSWER: TestOut = {
       errors: { priority: 'Input should be low, medium, high or urgent' },
       failed: [],
       seconds: null,
+      pinned: [],
     },
   ],
 };

@@ -21,7 +21,7 @@ import { useFirstAnswer } from '../composables/useFirstAnswer';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate } from '../lib/phrasing';
 import { wording } from '../lib/refusal';
-import type { QuestionOut } from '../operations/questions';
+import type { QuestionOut } from '../../../../frontend/generated/operation-types/flow';
 
 const props = defineProps<{ /** It is all the page shows: it says when there is nothing. */ alone?: boolean }>();
 const emit = defineEmits<{ ready: [] }>();

@@ -28,6 +28,7 @@ from apps.flow.schemas.steps import DraftStep, _steps
 from apps.flow.schemas.triggers import Trigger
 from base.schemas.assistant import IN_OWN_WORDS
 from base.who_acted import says_platform
+from base.written_as import WrittenAs
 
 
 class DraftListIn(PageIn):
@@ -76,7 +77,7 @@ class DraftRefIn(In):
 class DraftOut(Schema):
     id: UUID = Field(description="The draft's id.")
     name: str = Field(description="The name proposed for the automation.", examples=["Thank big sales"])
-    definition: dict[str, Any] = Field(
+    definition: Annotated[dict[str, Any], WrittenAs(DraftDefinitionIn)] = Field(
         description="The proposed automation: its `trigger` and its `steps`, as an automation writes them.",
         examples=[{"trigger": EG_EVENT_TRIGGER, "steps": [EG_TASK_STEP]}],
     )

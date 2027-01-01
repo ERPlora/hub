@@ -4,11 +4,12 @@ import { DateField, DateTimeField, TimeField } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { click, mountFlow, TASK_CATALOG, TASK_STEPS } from '../__tests__/mount-flow';
-import type { FieldOut } from '../operations/catalog';
+import type { FieldOut } from '../../../../frontend/generated/operation-types/flow';
 import { instantOf } from '../lib/moments';
 import ParamBox from './ParamBox.vue';
+import { fieldOf } from '../__tests__/catalog';
 
-const field = (given: Partial<FieldOut>): FieldOut => ({ name: 'due_date', type: 'date', required: false, description: '', choices: [], ...given });
+const field = (given: Partial<FieldOut>): FieldOut => fieldOf({ name: 'due_date', type: 'date', ...given });
 
 async function setup(given: Partial<FieldOut>, modelValue: unknown) {
   const m = await mountFlow(ParamBox, {

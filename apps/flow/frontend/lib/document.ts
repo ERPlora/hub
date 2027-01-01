@@ -6,10 +6,18 @@
 // `steps.s1.id`, which keeps its type) or text with `{{path}}` inside (always text). They are mirrored
 // because the editor applies them while the owner types.
 import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
-import type { CatalogOut } from '../operations/catalog';
-import type { Condition, Operator, Step, StepKind, Trigger } from '../operations/document';
-import type { FlowOut } from '../operations/flows';
+import type { CatalogOut, ClauseOut, CreateIn, FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { isPath } from './paths';
+
+export type Trigger = NonNullable<CreateIn['trigger']>;
+export type Step = FlowOut['steps'][number];
+export type StepKind = Step['kind'];
+export type HttpStep = Extract<Step, { kind: 'http' }>;
+export type AskStep = Extract<Step, { kind: 'ask' }>;
+export type AssistantStep = Extract<Step, { kind: 'assistant' }>;
+export type Operator = ClauseOut['op'];
+/** `{path: {operator: value}}`, every comparison at once. */
+export type Condition = Record<string, Partial<Record<Operator, unknown>>>;
 
 /** What the editor holds: the automation's name, its switch, its trigger and its steps. */
 export interface FlowDocument {

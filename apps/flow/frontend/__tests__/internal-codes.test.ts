@@ -1,11 +1,12 @@
 // The detector the tests of Automations share: what a screen must never show a person, and what it may.
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogOut } from '../operations/catalog';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
 import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from './internal-codes';
 import { saleCharged, whatsappReceived } from './mount-flow';
+import { catalogOf } from './catalog';
 
-const CATALOG = {
+const CATALOG = catalogOf({
   off_apps: [],
   events: [{ name: 'sale.sale.completed', app: 'sale', app_name: 'Sales' }],
   actions: [
@@ -22,7 +23,7 @@ const CATALOG = {
       ],
     },
   ],
-} as CatalogOut;
+});
 const NAMES = catalogNames(CATALOG);
 
 describe('internal codes on a screen of Automations', () => {

@@ -3,7 +3,7 @@ real event of the business, step by step, executing nothing."""
 
 import datetime as dt
 import json
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from ninja import Field, Schema
@@ -21,10 +21,12 @@ from apps.flow.schemas.fields import (
     EG_TASK_STEP,
     ActionName,
     In,
+    Operator,
 )
 from apps.flow.schemas.steps import Step
 from apps.flow.schemas.triggers import Trigger
 from base.schemas.assistant import AssistantFieldOut
+from base.written_as import WrittenAs
 
 
 class TestDocumentIn(In):
@@ -70,7 +72,7 @@ class SampleOut(Schema):
 
 class ClauseOut(Schema):
     path: str = Field(description="The datum compared, by its path (`input.total`).")
-    op: str = Field(description="How it is compared: eq, neq, in, exists, contains, gt, gte, lt or lte.")
+    op: Annotated[str, WrittenAs(Operator)] = Field(description="How it is compared: eq, neq, in, exists, contains, gt, gte, lt or lte.")
     value: Any = Field(description="What it is compared with.")
 
 

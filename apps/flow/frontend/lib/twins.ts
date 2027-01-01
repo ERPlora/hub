@@ -3,7 +3,7 @@
 // record by its id (`by_id`). Neither takes what the other does, so a step, and what an «Ask the agent» step fixes,
 // offer and paint the record once, by its words, and keep its value under the one that takes it: a datum of the
 // automation inserted alone that is an id, under the id; anything else, under the words (WORKBOOK FLOW-F11, FLOW-F37).
-import type { ItemOut } from '../operations/catalog';
+import type { ItemOut } from '../../../../frontend/generated/operation-types/flow';
 import { onlyData } from './lists';
 import { isId } from './paths';
 
@@ -11,9 +11,9 @@ import { isId } from './paths';
 interface Datum {
   name: string;
   required: boolean;
-  by_id?: string | null;
+  by_id: string | null;
   type: string;
-  item?: ItemOut | null;
+  item: ItemOut | null;
 }
 
 /** `{words: id}` of the records `fields` takes two ways. */

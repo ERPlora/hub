@@ -1,10 +1,11 @@
 // A record an action takes two ways, by its id or by its words, is offered and filled once (WORKBOOK FLOW-F11).
 import { describe, expect, it } from 'vitest';
 
-import type { FieldOut } from '../operations/catalog';
+import type { FieldOut } from '../../../../frontend/generated/operation-types/flow';
 import { entryName, offeredFields, paramsWith, unsetFields } from './twins';
+import { fieldOf } from '../__tests__/catalog';
 
-const field = (name: string, { required = false, type = 'string', by_id = null as string | null } = {}): FieldOut => ({ name, type, required, description: '', choices: [], by_id });
+const field = (name: string, { required = false, type = 'string', by_id = null as string | null } = {}): FieldOut => fieldOf({ name, type, required, by_id });
 
 // The catalog names, beside the words of a record, the datum that takes it by its id (`by_id`).
 const CREATE_TASK: FieldOut[] = [
@@ -57,9 +58,9 @@ describe('«Add information»', () => {
 describe('what cannot be typed', () => {
   it('is not offered: a list of rows with several data, or one with data inside; a list of values is (hub#4475)', () => {
     const quote = [
-      { ...field('lines', { type: 'array' }), item: { type: 'object', choices: [] } },
-      { ...field('services', { type: 'array' }), item: { type: 'object', choices: [], words: 'service', by_id: 'service_id' } },
-      { ...field('tags', { type: 'array' }), item: { type: 'string', choices: [] } },
+      fieldOf({ name: 'lines', type: 'array', item: { type: 'object', choices: [] } }),
+      fieldOf({ name: 'services', type: 'array', item: { type: 'object', choices: [], words: 'service', by_id: 'service_id' } }),
+      fieldOf({ name: 'tags', type: 'array', item: { type: 'string', choices: [] } }),
       field('repeat', { type: 'object' }),
     ];
     expect(names(offeredFields(quote, {}))).toEqual(['services', 'tags']);

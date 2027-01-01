@@ -17,13 +17,11 @@ import { useNotBrought } from '../composables/useNotBrought';
 import { usePhrasing } from '../composables/usePhrasing';
 import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { catalogOptions } from '../lib/catalogOptions';
-import { type DataChoice, delayParts, type DelayUnit, NOTIFY_OPERATION, secondsOf } from '../lib/document';
+import { type DataChoice, delayParts, type DelayUnit, NOTIFY_OPERATION, secondsOf, type Condition, type Step } from '../lib/document';
 import { blankOf } from '../lib/lists';
 import { actionLabel, describeCondition, describeDelay, describeStep, fieldLabel, type FlowWords, inWords, pathLabel } from '../lib/phrasing';
+import type { CatalogOut, FieldOut, FixedByAppOut } from '../../../../frontend/generated/operation-types/flow';
 import { entryName, offeredFields, paramsWith } from '../lib/twins';
-import type { CatalogOut, FieldOut } from '../operations/catalog';
-import type { Condition, Step } from '../operations/document';
-import type { FixedByAppOut } from '../operations/flows';
 import AskStepPanel from './AskStepPanel.vue';
 import AssistantStepPanel from './AssistantStepPanel.vue';
 import AssistantStepTitle from './AssistantStepTitle.vue';
@@ -120,7 +118,7 @@ const shownFields = computed<FieldOut[]>(() => {
   const fields = action.value?.fields ?? [];
   const shown = fields.filter((field) => field.required || field.name in params.value);
   for (const name of Object.keys(params.value)) {
-    if (!fields.some((field) => field.name === name)) shown.push({ name, type: 'string', required: false, description: '', choices: [] });
+    if (!fields.some((field) => field.name === name)) shown.push({ name, type: 'string', required: false, description: '', choices: [], by_id: null, item: null });
   }
   return shown;
 });
@@ -191,7 +189,7 @@ const summary = computed(() => {
   if (step.kind === 'condition') return '';
   const parts: string[] = [];
   const t = phrasing.value.t;
-  const clauses = describeCondition(step.run_if, words.value);
+  const clauses = describeCondition(step.run_if ?? undefined, words.value);
   if (clauses) parts.push(t('flow.steps.options.summaryRunIf', { clauses }));
   if ((step.kind === 'command' || step.kind === 'query' || step.kind === 'http' || step.kind === 'assistant') && step.on_error === 'continue') parts.push(t('flow.steps.options.summaryOnError'));
   return parts.join(' · ');

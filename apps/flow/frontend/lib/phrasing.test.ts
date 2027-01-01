@@ -7,10 +7,9 @@ import { TASK_LISTS, whatsappReceived } from '../__tests__/mount-flow';
 import { phrasingIn } from '../__tests__/phrasing';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { CatalogOut } from '../operations/catalog';
-import type { Step } from '../operations/document';
-import type { LogEntry } from '../operations/runs';
-import { dataChoices } from './document';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
+import type { LogEntry } from './history';
+import { dataChoices, type Step } from './document';
 import {
   actionLabel,
   describeClause,
@@ -25,11 +24,12 @@ import {
   statePill,
   type Phrasing,
 } from './phrasing';
+import { catalogOf } from '../__tests__/catalog';
 
 const phrasing = (locale: 'en' | 'es' = 'en'): Phrasing => phrasingIn(locale, 'Europe/Madrid');
 
 
-const CATALOG = {
+const CATALOG = catalogOf({
   off_apps: [],
   events: [
     { name: 'sale.sale.completed', app: 'sale', app_name: 'Sales' },
@@ -40,7 +40,7 @@ const CATALOG = {
     { name: 'reservation.waitlist.convert', kind: 'command', app: 'reservation', app_name: 'Reservations', description: '', fields: [], outputs: [] },
     { name: 'customer.customer.detail', kind: 'query', app: 'customer', app_name: 'Customers', description: '', fields: [], outputs: ['name'] },
   ],
-} as CatalogOut;
+});
 
 describe('events and actions in words', () => {
   it('every event and action of the Hub today has its phrase in Spanish, never English words', () => {

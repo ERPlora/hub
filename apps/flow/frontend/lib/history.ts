@@ -2,8 +2,10 @@
 // has inside the automation. A call to another system or a request to the assistant has its line while it goes on
 // («Calling api.example.com…»); once that step says how it went, only that is said. What the assistant answered is
 // handed over apart, as it wrote it, to be painted with its format as in its panel.
-import type { LogEntry } from '../operations/runs';
+import type { RunOut } from '../../../../frontend/generated/operation-types/flow';
 import { actionLabel, describeClause, describeDuration, describeStep, fieldLabel, type FlowWords, formatDate, quoted } from './phrasing';
+
+export type LogEntry = RunOut['log'][number];
 
 type Line = (entry: LogEntry, w: FlowWords) => string;
 
@@ -58,7 +60,7 @@ const LINES: Partial<Record<LogEntry['outcome'], Line>> = {
   assistant_answered: (_, w) => w.p.t('flow.history.log.assistantAnswered'),
   assistant_proposed: (entry, w) => w.p.t('flow.history.log.assistantProposed', { action: action(entry, w), date: until(entry, w) }),
   assistant_pinned_empty: (entry, w) =>
-    w.p.t('flow.history.log.assistantPinnedEmpty', { action: action(entry, w), fields: (entry.fields ?? []).map((name) => quoted(fieldLabel(name, w.p, entry.operation), w.p)).join(', ') }),
+    w.p.t('flow.history.log.assistantPinnedEmpty', { action: action(entry, w), fields: (entry.fields ?? []).map((name) => quoted(fieldLabel(name, w.p, entry.operation ?? undefined), w.p)).join(', ') }),
   skipped: (entry, w) => w.p.t('flow.history.log.skipped', { clauses: clauses(entry, w) }),
 };
 
