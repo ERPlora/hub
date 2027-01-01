@@ -96,7 +96,7 @@ export interface CountOut {
   /** Total counted, in cents. */
   total: number;
   /** The notes and coins counted: bills and coins, face value in major units → how many; empty when only a total was given. */
-  denominations: Record<string, unknown>;
+  denominations: Record<string, Record<string, number>>;
   /** Notes of the count. */
   notes: string;
   /** When it was counted, ISO 8601 with its zone. */

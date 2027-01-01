@@ -81,7 +81,7 @@ class CountOut(Schema):
     total: int = Field(
         description="Total counted, in cents.", json_schema_extra={"money": True}, examples=[48250]
     )
-    denominations: dict = Field(
+    denominations: dict[Literal["bills", "coins"], dict[str, int]] = Field(
         description="The notes and coins counted: bills and coins, face value in major units → how many; empty when "
         "only a total was given.",
         examples=[{"bills": {"50": 4, "20": 9, "10": 6, "5": 6}, "coins": {"2": 4, "1": 3, "0.50": 3}}],
