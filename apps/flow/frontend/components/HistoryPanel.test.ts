@@ -191,7 +191,7 @@ describe('HistoryPanel', () => {
     const m = await setup([asked]);
     await click(m.find('flow-run-toggle-r1').element);
     const steps = m.find('flow-run-steps-r1');
-    expect(steps.text()).toContain('The assistant answered:');
+    expect(steps.text()).toContain('The agent answered:');
     expect(steps.findAll('table th').map((cell) => cell.text())).toEqual(['Customer', 'Stage', 'Purchases']);
     expect(steps.findAll('table tbody tr')).toHaveLength(2);
     expect(steps.find('li li').text()).toBe('Write to Carmen first');
@@ -292,7 +292,7 @@ describe('HistoryPanel', () => {
     ['stopped', 'condition', 'stopped', 'Resumed: it finished, the condition was not met.'],
     ['waiting', 'delay', 'waiting', 'Resumed: it is waiting. See how it goes here.'],
     ['calling', 'http', 'calling', 'Resumed: it is calling another system. See how it goes here.'],
-    ['calling', 'assistant', 'thinking', 'Resumed: the assistant is on it. See how it goes here.'],
+    ['calling', 'assistant', 'thinking', 'Resumed: the agent is on it. See how it goes here.'],
     ['asking', 'ask', 'asking', 'Resumed: it is waiting for an answer in “Waiting for your answer”.'],
   ] as const)('a run resumed that is now %s at a %s step says so', async (status, kind, outcome, notice) => {
     toastSuccess.mockClear();

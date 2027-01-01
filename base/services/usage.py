@@ -13,6 +13,7 @@ from live.outbox import notify
 
 from base import events
 from base.models import Hub
+from base.models.sessions import SessionOwner
 from base.services.provisioning import SERVED_STATUSES, _control_transaction
 from control.models.usage import HubActivityDaily, HubUsageDaily, HubVisit, UsageRun
 
@@ -138,6 +139,16 @@ def people_seen(host: str, day: dt.date, last_seen: Mapping[str, dt.datetime]) -
             unique_fields=["host", "day", "saas_user_id"],
             update_fields=["last_seen_at"],
         )
+
+
+def sessions_seen(last_seen: Mapping[str, dt.datetime]) -> None:
+    """Note when each session, by its key, last had activity (``base.meter``): «Devices» reads it. A session that ended
+    meanwhile went with its note, and there is nothing to write; out of order by a pass, as :func:`people_seen`."""
+    with _control_transaction():
+        owners = list(SessionOwner.objects.filter(session_id__in=list(last_seen)))
+        for owner in owners:
+            owner.last_seen_at = last_seen[owner.session_id]
+        SessionOwner.objects.bulk_update(owners, ["last_seen_at"])
 
 
 def visits_forgotten(*, before: dt.date) -> int:

@@ -1,4 +1,4 @@
-"""The data an «Ask the assistant» step fixes (FLOW-F36): why they cannot be saved, and their values in a run."""
+"""The data an «Ask the agent» step fixes (FLOW-F36): why they cannot be saved, and their values in a run."""
 
 from typing import Any
 
@@ -11,14 +11,14 @@ from apps.flow.models import FlowRun
 from .catalog import action_fields, grantable_operations
 
 PINNED_NOT_A_TOOL = _(
-    "“%(name)s” has fixed data but the assistant may not use it: add it to what it may use or remove its fixed data."
+    "“%(name)s” has fixed data but the agent may not use it: add it to what it may use or remove its fixed data."
 )
 PINNED_NO_INPUT = _("“%(field)s” is no datum of “%(name)s”.")
 PINNED_EMPTY = _("Give “%(field)s” of “%(name)s” a value, or remove it.")
 
 
 def fixed_value(raw: Any, data: dict) -> Any:
-    """A datum an «Ask the assistant» step fixes, filled in with ``data`` as its prompt is; ``None`` when it is empty
+    """A datum an «Ask the agent» step fixes, filled in with ``data`` as its prompt is; ``None`` when it is empty
     (a path not found, a text with nothing in it, a list without values): then its tool is not used."""
     value = document.resolve(raw, data)
     return None if document.blank(value) else value
@@ -40,7 +40,7 @@ def pinned_values(run: FlowRun, step: dict, name: str) -> tuple[dict, list[str]]
 
 
 def pinned_problem(scope: Scope, tools: list[str], pinned: dict[str, dict[str, Any]]) -> str | None:
-    """Why the fixed data of an «Ask the assistant» step cannot be saved (the first reason), or ``None``: each is of a
+    """Why the fixed data of an «Ask the agent» step cannot be saved (the first reason), or ``None``: each is of a
     tool the step may use, names a datum that tool asks for and has a value."""
     said = phrasing.current()
     for name, fixed in pinned.items():

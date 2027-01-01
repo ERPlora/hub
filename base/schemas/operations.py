@@ -4,7 +4,7 @@
 from typing import Any, Literal
 
 from ninja import Schema
-from pydantic import Field, Json
+from pydantic import ConfigDict, Field, Json
 
 
 class OperationIndexIn(Schema):
@@ -110,6 +110,10 @@ class OperationWordsOut(Schema):
 
 class OperationCheckIn(Schema):
     """A write and the data it would run with."""
+
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"operation": "customer.tag.create", "input": {"name": "VIP"}}]}
+    )
 
     operation: str = Field(max_length=100, description="The operation's name, as the index says it.")
     input: dict[str, Any] = Field(description="The data the write would be called with.")

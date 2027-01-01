@@ -9,8 +9,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import Hidden, Operation, operation, registry
 
-from base import approvals
-from base.assistant import cards
+from base import approvals, cards
 from base.permissions import VIEW_HOME
 from base.schemas.operations import OperationCheckIn, OperationCheckOut
 
@@ -25,8 +24,8 @@ from base.schemas.operations import OperationCheckIn, OperationCheckOut
     ai=Hidden(reason="system"),
 )
 def check_operation(ctx: OperationContext, data: OperationCheckIn) -> dict:
-    """Why the write would refuse its data, as far as it is known before it runs: they do not fit its input, or a read
-    its app declares as its check refuses them, run as the person."""
+    """Says whether a write would be refused, without running it, and why. It is refused when its data do not fit what it
+    takes or when its app already knows it cannot be done: a record that is not there, a time that cannot be booked."""
     op = registry.get(data.operation)
     if op is None or op.kind != "command":
         raise NotFound(f'There is no write "{data.operation}".', code="base.operation_missing")

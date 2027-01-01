@@ -4,7 +4,7 @@
 // document as it is, saved or not, and the saved automation's permissions. It says what would come out
 // empty, what the action would refuse (the server validates the data against the action), where a
 // condition would stop it (that is the automation working), what depends on a step that has not run,
-// and what it is not allowed yet. A datum an «Ask the assistant» step fixes is said as the card of the change says it
+// and what it is not allowed yet. A datum an «Ask the agent» step fixes is said as the card of the change says it
 // (FLOW-F29, base's `fieldText`): a record by its name, an amount in the currency the server gives it, never an id.
 import { type AssistantField, fieldText, InlineFeedback } from '@erplora/ui/components';
 import { type ApiError, useLiveClient } from '@erplora/ui/sdk';
@@ -129,7 +129,7 @@ function refusal(step: TestStepOut, path: string, reason: string): string {
   return `${where.join(' › ')}: ${reason}`;
 }
 
-/** «Cancel a reservation › On behalf of the customer»: a datum an «Ask the assistant» step fixes. */
+/** «Cancel a reservation › On behalf of the customer»: a datum an «Ask the agent» step fixes. */
 const pinnedLabel = (row: PinnedOut): string => `${actionLabel(row.tool, props.catalog, phrasing.value)} › ${fieldLabel(row.field, phrasing.value, row.tool)}`;
 const pinnedIn = (step: TestStepOut, state: PinnedOut['state']): PinnedOut[] => (step.pinned ?? []).filter((row) => row.state === state);
 /** The fixed data that would be filled in, each in the card's words; one the card leaves out has no row. */

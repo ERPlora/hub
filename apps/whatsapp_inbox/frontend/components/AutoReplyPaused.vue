@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The automatic answer keeps quiet in the conversation because a person of the team has it (WHATSAPP_INBOX-F41): until
+// The agent keeps quiet in the conversation because a person of the team has it (WHATSAPP_INBOX-F41): until
 // when, and the button to resume it before. It goes away by itself at that time.
 import { InlineFeedback } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';

@@ -21,6 +21,7 @@ import { drawnCard } from './assistant-card-preview';
 import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-catalog';
 import { refusalOf, type RefusedFirst, WRITE_REFUSED } from './assistant-check';
 import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
+import { findTool } from './assistant-find';
 import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
 import { inBusinessTime } from './assistant-moments';
@@ -236,6 +237,6 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
       const said = { told: catalog ? CONTRACTS_TOLD.rule : undefined, person: await reach.told(client) };
       return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client), said), index, operations };
     },
-    tools: (client) => [...hubTools(client), ...screen.tools()],
+    tools: (client) => [...hubTools(client), ...(catalog ? [findTool(client)] : []), ...screen.tools()],
   };
 }

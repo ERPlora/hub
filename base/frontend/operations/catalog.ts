@@ -13,6 +13,16 @@ export interface OperationsDescribed {
   choose_from: string[];
 }
 
+/** `base.OperationFindOut`: the operations that fit best the words of a request. */
+export interface OperationsFound {
+  /** The contract of the best, by name. */
+  operations: Record<string, Record<string, unknown>>;
+  /** The tasks that fit best, each with what it calls, in order: `DEMO-F02 Add an item: demo.item.create`. */
+  tasks: string[];
+  /** Others that may fit, the best first, as `OperationsDescribed` lists its own. */
+  choose_from: string[];
+}
+
 /** `base.DatumWords`: a datum an operation takes as the screens say it; a list, by what each of its items is. */
 export interface DatumWords {
   /** Its name in the language of the person. */
@@ -56,6 +66,8 @@ declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.operation.index': { input: Record<string, never>; output: { index: string } };
     'base.operation.describe': { input: { app: string; operations?: string[] }; output: OperationsDescribed };
+    /** The same words in the two languages of the manuals, English and Spanish. */
+    'base.operation.find': { input: { english: string; spanish: string }; output: OperationsFound };
     /** `money`, the business's currency, which the card's amounts are said in unless a datum names another. */
     'base.operation.words': { input: { operation: string }; output: { risk: 'normal' | 'high'; fields: Record<string, DatumWords>; money: Money } };
     /** The name of the record a datum of `operation` names (`datum`, by its path), as the person reads it; `beside`, the

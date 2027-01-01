@@ -1,6 +1,6 @@
 """What the engine does the same way on two paths (WORKBOOK FLOW-F21, F23, F28, F36, F38).
 
-A run parks on a question alike when an «Ask someone first» step asks it and when an «Ask the assistant» step that asks
+A run parks on a question alike when an «Ask someone first» step asks it and when an «Ask the agent» step that asks
 first leaves a change waiting; it goes on alike when its wait is over and when someone says yes; and an event starts it
 alike whether its «Only when…» can be read or not. Each test pins down one path: what the run is left with and the
 events it records, with their data and in their order.
@@ -62,7 +62,7 @@ def test_a_change_the_assistant_asks_first_parks_the_run_on_its_question(clock):
     ran = run_now(flow)
     system = system_context(A)
     run("flow.run.claim_assistant", {"id": str(ran.id)}, system)
-    call = {"call_id": "call_1", "name": "task__task__create", "arguments": json.dumps({"title": "Call Ana"})}
+    call = {"call_id": "call_1", "name": "write", "arguments": json.dumps({"operation": "task.task.create", "input": {"title": "Call Ana"}})}
     run("flow.run.assistant_round", {"id": str(ran.id), "text": "I will leave a task.", "calls": [call]}, system)
     parked_on_its_question(ran, flow)
 

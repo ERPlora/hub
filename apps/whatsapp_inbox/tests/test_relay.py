@@ -7,13 +7,14 @@ the conversation follows the card. erplora.com's erasure door is the only thing 
 """
 
 import httpx
+import pytest
 import respx
 
 from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, ctx_for, receive, run, system
 from base.models.relay import EventDelivery
 
-pytestmark = HUB_DB_COMMITTED
+pytestmark = [HUB_DB_COMMITTED, pytest.mark.usefixtures("by_hand")]
 
 ERASE = "http://saas.test/internal/whatsapp/erase"
 

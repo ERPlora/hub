@@ -82,7 +82,7 @@ export interface AskStep {
   on_timeout: 'no' | 'stop' | 'continue';
   run_if?: Condition;
 }
-/** «Ask the assistant» (FLOW-F37): it does the task with nobody in front, with what the step names and was granted. */
+/** «Ask the agent» (FLOW-F37): it does the task with nobody in front, with what the step names and was granted. */
 export interface AssistantStep extends StepOptions {
   id: string;
   kind: 'assistant';

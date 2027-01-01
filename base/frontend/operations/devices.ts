@@ -23,6 +23,7 @@ export interface DeviceRow {
   current: boolean;
   in_use: boolean;
   session_until: string | null;
+  last_used_at: string;
   last_entry_at: string;
   last_user: string;
   created_at: string;

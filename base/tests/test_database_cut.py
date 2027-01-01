@@ -613,6 +613,7 @@ def test_every_routed_command_declares_whether_a_cut_may_repeat_it():
         "whatsapp_inbox.message.notify",
         "whatsapp_inbox.message.retry",
         "whatsapp_inbox.message.send",
+        "whatsapp_inbox.proposal.answer",
         "whatsapp_inbox.template.create",
         "whatsapp_inbox.template.delete",
         "whatsapp_inbox.template.retry",

@@ -298,8 +298,8 @@ describe('SettingsPage: making, changing and deleting templates (WHATSAPP_INBOX-
   });
 });
 
-describe('SettingsPage: «What do you use it for?» (WHATSAPP_INBOX-F14, F15)', () => {
-  it('offers the automatic answers between the number and the templates when Citas or Reservas is on', async () => {
+describe('SettingsPage: «Automatic answers» (WHATSAPP_INBOX-F14)', () => {
+  it('offers the automatic answers between the number and the templates', async () => {
     const session = { ...ADMIN, apps: [{ label: 'flow', state: 'on' as const }, { label: 'appointment', state: 'on' as const }] };
     const s = await setup({ session });
     const blocks = s.wrapper.findAll('.wa-settings__block').map((block) => block.attributes('data-testid'));
@@ -308,9 +308,9 @@ describe('SettingsPage: «What do you use it for?» (WHATSAPP_INBOX-F14, F15)', 
     expect(s.params('flow.recipe.list')).toEqual([{}]);
   });
 
-  it('a business with neither Citas nor Reservas sees no such block and asks nothing of Automatizaciones', async () => {
+  it('a business without Automatizaciones has them too, and asks nothing of it', async () => {
     const s = await setup();
-    expect(s.find('whatsapp-inbox-autoreply').exists()).toBe(false);
+    expect(s.find('whatsapp-inbox-autoreply').exists()).toBe(true);
     expect(s.params('flow.recipe.list')).toEqual([]);
   });
 });

@@ -7,8 +7,9 @@ from live.meta import all_live_app_configs
 from live.operations import Hidden, get, registry
 
 from base import approvals
-from base.assistant import card_reads
-from base.assistant.cards import check_of
+from base.cards import card_reads, check_of
+from base.operation_description import description_of
+from base.operations_told import _purpose
 from base.permissions import VIEW_HOME
 from base.services.operation_check import approved_as
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
@@ -46,6 +47,13 @@ def test_whoever_sees_the_home_asks_it_and_the_assistant_of_the_server_does_not(
     assert (op.permission, op.ai) == (get("base.operation.words").permission, Hidden(reason="system"))
     with pytest.raises(PermissionDenied):
         op(asking(frozenset({"sale.view"})), op.input(operation="x", input={}))
+
+
+def test_its_documentation_tells_it_whole_and_its_example_is_taken():
+    op = get(CHECK)
+    assert not _purpose(description_of(op)).endswith("…")
+    [example] = op.input.model_config["json_schema_extra"]["examples"]
+    assert check(**example) is None
 
 
 def test_only_a_write_is_checked():

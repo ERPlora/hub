@@ -10,12 +10,13 @@ from live.outbox import record_event
 
 from apps.flow import assistant_card, document, events, recipes
 from apps.flow.models import Draft, Flow, FlowRun, Question
-from apps.flow.queries.catalog import asked_first, grantable_operations, yes_permission
+from apps.flow.queries.catalog import asked_first, grantable_operations
 from apps.flow.queries.flows import flow_row, live_flows, resolve_flow
 from apps.flow.queries.problems import HIGH_RISK_CODE, operation_problem
 from apps.flow.queries.reads import MANAGE
 from apps.flow.schemas.fields import UNTITLED, DeletedOut
 from apps.flow.schemas.flows import CreateIn, DuplicateIn, EnabledIn, FlowOut, FlowRefIn, GrantIn, UpdateIn
+from base.acting_alone import yes_permission
 from base.attempts import attempt_of, saved_once
 
 from .attempts import COPY_REUSED, flow_before
