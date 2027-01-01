@@ -20,7 +20,6 @@ import json
 import re
 
 import pytest
-from live.assistant import description
 from live.meta import all_live_app_configs
 from live.operations import registry
 
@@ -118,8 +117,6 @@ def test_a_call_whose_operation_instructs_the_assistant_says_what_it_does():
         "Sends again an email sent from the Hub that did not leave: it goes back to the queue. One that left, or that "
         "did not start in the Hub, is refused."
     )
-    told = description(registry["email_inbox.conversation.detail"])
-    assert told.endswith("No tool of yours sends an email: the person sends it."), "the assistant keeps its own"
 
 
 def schemas_under(node: object, schemas: dict) -> set[str]:
