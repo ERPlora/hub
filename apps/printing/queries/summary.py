@@ -1,7 +1,7 @@
 """How printing is going, by function: its printers, its queue and what nobody is there to print."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.printing.models import PrintJob
 from apps.printing.schemas.devices import CoverageIn
@@ -21,26 +21,6 @@ from .waiting import UNKNOWN, coverage, queue_counts, signed_out_usages, silent_
     input=EmptyIn,
     output=JobSummaryOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "how is printing going?",
-                "is any print job stuck?",
-                "is the print queue healthy?",
-            ),
-            "es": (
-                "¿cómo va la cola de impresión?",
-                "¿hay alguna impresión atascada?",
-                "¿se están imprimiendo los pedidos de cocina?",
-            ),
-        },
-        "description": "How printing is going, by function (receipts, kitchen, bar, labels): its active printers, the "
-        "one chosen in the settings, how many jobs wait and since when, how many a device has, how many failed, how "
-        "many are unknown (nobody knows whether they printed: a person prints them again or cancels them), how "
-        "many have waited a minute with no device on to print them, how many have waited a minute on a printer that "
-        "is not responding and why, and whether the device set up for it lost its "
-        "session because someone entered on another device and the plan covers no more devices at a time."
-    },
 )
 def job_summary(ctx: OperationContext, data: EmptyIn) -> dict:
     """How printing is going by function (receipts, kitchen, bar, labels): its printers and its jobs waiting, sent,
@@ -95,7 +75,6 @@ def job_summary(ctx: OperationContext, data: EmptyIn) -> dict:
     permission="printing.view_settings",
     input=CoverageIn,
     output=UnknownCountOut,
-    ai=INTERNAL,
 )
 def count_unknown(ctx: OperationContext, params: CoverageIn) -> dict:
     return {"usage": params.usage, "count": PrintJob.objects.filter(UNKNOWN, usage=params.usage).count()}
@@ -108,7 +87,6 @@ def count_unknown(ctx: OperationContext, params: CoverageIn) -> dict:
     permission="printing.view_settings",
     input=CoverageIn,
     output=FailedCountOut,
-    ai=INTERNAL,
 )
 def count_failed(ctx: OperationContext, params: CoverageIn) -> dict:
     return {"usage": params.usage, "count": PrintJob.objects.filter(usage=params.usage, status=PrintJob.Status.FAILED).count()}

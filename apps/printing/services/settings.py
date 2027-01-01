@@ -2,6 +2,7 @@
 
 
 from django.db import IntegrityError
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import atomic, operation
 from live.outbox import record_event
@@ -34,27 +35,7 @@ def _locked_settings(ctx: OperationContext) -> Settings:
     input=SettingsPatchIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "print the receipt by itself when I charge",
-                "send the kitchen orders to Kitchen 2",
-                "print two copies of every receipt",
-            ),
-            "es": (
-                "que el ticket se imprima solo al cobrar",
-                "manda los pedidos de cocina a la impresora Cocina 2",
-                "imprime dos copias de cada ticket",
-                "que se abra el cajón al cobrar",
-            ),
-        },
-        "description": "Change how the business prints, field by field: print the receipt by itself at checkout, open the "
-        "drawer with it, print the business's logo on the receipts, bills and invoices, let devices without their own "
-        "receipt printer print the bill and the receipt (false: only a device with its own receipt printer prints them), receipt copies (1 to 3), and the printer of each function by its name («the kitchen orders go "
-        "to Kitchen 2»; null = the first active one of that function). What is not sent is kept.",
-        "risk": "normal",
-        "check": "printing.settings.check",
-    },
+    confirm=Confirm(check="printing.settings.check"),
 )
 def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
     """Changes the printing settings field by field; a field not sent keeps its value. It switches the receipt and the

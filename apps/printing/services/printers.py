@@ -8,6 +8,7 @@ from django.db import IntegrityError
 from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.operations import atomic, operation
@@ -115,27 +116,6 @@ def _refuse_taken_name() -> Conflict:
     input=PrinterIn,
     output=PrinterOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "add a new printer called Kitchen 2 on 192.168.1.50",
-                "add a receipt printer",
-                "connect a bluetooth printer for labels",
-            ),
-            "es": (
-                "añade una impresora nueva llamada Cocina 2 con la IP 192.168.1.50",
-                "da de alta una impresora de tickets para la caja",
-                "conecta una impresora bluetooth para etiquetas",
-            ),
-        },
-        "description": "Add a printer of the business: its name (Till, Kitchen), its connection (network with its IP and "
-        "port 9100, bluetooth with its MAC, usb with the name of the computer's print queue, or system for the "
-        "computer's A4 printer), the width of its roll (80 or 58 mm) and what it prints (receipt, kitchen, bar or "
-        "label). Its print profile, how the ERPlora app prints on it, comes as a new printer's (graphic mode with the "
-        "raster command, the cp858 character set with code table 19, cutting at the end) unless it is said: a character "
-        "set said without its table takes the generic table of that set. Two printers never share a name.",
-        "risk": "normal",
-    },
 )
 def create_printer(ctx: OperationContext, data: PrinterIn) -> dict:
     """Adds a printer of the business with its name, connection, paper width and function; two printers never share a
@@ -179,31 +159,7 @@ def create_printer(ctx: OperationContext, data: PrinterIn) -> dict:
     input=PrinterUpdateIn,
     output=PrinterOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "change the IP, the paper and the name of the Caja 2 printer",
-                "rename the Till printer to Front desk",
-                "switch the kitchen printer to 58 mm paper",
-                "deactivate the old bar printer",
-                "put the kitchen printer in text mode with the cp850 character set",
-            ),
-            "es": (
-                "cambia la IP, el papel y el nombre de la impresora Caja 2",
-                "renombra la impresora de la caja como Recepción",
-                "pon la impresora de cocina con papel de 58 mm",
-                "desactiva la impresora de la barra",
-                "pon la impresora de cocina en modo texto con el juego de caracteres cp850",
-            ),
-        },
-        "description": "Change a printer, named by its name or id: its name, connection, address, port, paper or "
-        "function, its print profile (print mode, graphic command, character set, code table, automatic cut), or "
-        "deactivate it (it takes no new jobs) and activate it again. What is not sent stays as it was, the code table "
-        "too when the character set changes: send both to change both. A printer is never deleted. A printer that "
-        "changes function stops being the chosen one of its old function.",
-        "risk": "normal",
-        "check": "printing.printer.find",
-    },
+    confirm=Confirm(check="printing.printer.find"),
 )
 def update_printer(ctx: OperationContext, data: PrinterUpdateIn) -> dict:
     """Changes a printer, named by its id or name: its name, connection, paper, function or print profile; or
@@ -254,14 +210,12 @@ def update_printer(ctx: OperationContext, data: PrinterUpdateIn) -> dict:
     permission="printing.manage_settings",
     input=PrinterSheetIn,
     output=PrinterSheetOut,
-    ai={
-        "description": "Not an assistant tool: «Set up my network printer» reads the photo of a WiFi printer's "
-        "configuration sheet with it (PRINTING-F27).",
-        "risk": "normal",
+    confirm=Confirm(
         # Done with the sheet's photo in hand, in the set-up window: never by an automation, which has neither.
-        "in_person": True,
-    },
+        in_person=True,
+    ),
     database=False,
+    not_for_models="system",
 )
 def read_sheet(ctx: OperationContext, data: PrinterSheetIn) -> dict:
     """Reads the photo of a WiFi printer's configuration sheet and answers the network the printer gives out, its key
