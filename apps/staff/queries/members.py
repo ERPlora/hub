@@ -242,7 +242,7 @@ def compensation(ctx: OperationContext, params: CompensationListIn) -> dict:
 )
 def member_stats(ctx: OperationContext, data: MemberStatsIn) -> dict:
     """Counts the team: staff members by status, how many are away today on approved time off and how many time-off
-    requests wait for an answer.
+    requests are unanswered.
 
     Terminated records are not counted."""
     counts = live_members().aggregate(

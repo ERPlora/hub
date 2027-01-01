@@ -48,7 +48,7 @@ def mark_paid(ctx: OperationContext, data: PaymentRefIn) -> dict:
     """Settles an unconfirmed online payment as paid, once its order shows authorised in Redsys's portal: it charges the
     table's check.
 
-    It charges it by «Online payment», as Redsys's confirmation does, with its fiscal document and its receipt; if
+    It charges it as paid online, as Redsys's confirmation does, with its fiscal document and its receipt; if
     the check can no longer be charged, the money is left to give back. A payment already confirmed or decided is
     refused; redsys.payment.mark_not_paid is the opposite."""
     payment = _undecided(ctx, data)

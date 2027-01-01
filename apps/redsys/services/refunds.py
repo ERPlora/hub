@@ -26,7 +26,7 @@ def _given_back(ctx: OperationContext, data: SaleBackIn) -> int:
     output=RequestOut,
 )
 def request(ctx: OperationContext, data: SaleBackIn) -> dict:
-    """Gives back to the card what a sale refunded or voided in Sales gave back by «Online payment»."""
+    """Gives back to the card what a sale refunded or voided in Sales gave back as paid online."""
     payment = Payment.objects.select_for_update().filter(sale_id=data.sale_id).first()
     if payment is None:
         return {"id": None}

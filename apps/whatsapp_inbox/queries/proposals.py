@@ -104,8 +104,8 @@ def _about(ctx: OperationContext, proposal: Proposal) -> str:
     output=ProposalsOut,
 )
 def list_proposals(ctx: OperationContext, data: ProposalListIn) -> dict:
-    """Lists the cancellations the customer of a WhatsApp conversation asked for that wait for the team's yes, the
-    oldest first. Each says what it does, whose booking it is and for when, until when it waits and whether the
+    """Lists the cancellations the customer of a WhatsApp conversation asked for that are waiting for the team's yes,
+    the oldest first. Each says what it does, whose booking it is and for when, until when it waits and whether the
     caller may say yes with whatsapp_inbox.proposal.answer."""
     rows = waiting(data.conversation_id, Proposal.Asks.TEAM).order_by("created_at", "id")
     return {"rows": [proposal_out(ctx, row) for row in rows]}

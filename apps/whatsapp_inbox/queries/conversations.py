@@ -228,8 +228,8 @@ _SORTS = {
 )
 def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dict:
     """Lists the business's WhatsApp conversations, latest activity first, by the customer's name or the number
-    written any way. It filters by status, by who has it (me, none or a person), by unread and by the customers who
-    wait for an answer."""
+    written any way. It filters by status, by who has it (me, none or a person), by unread and by the customers waiting
+    for an answer."""
     rows = with_shown_names(live_conversations().select_related("customer", "assigned_to"), "assigned_to")
     rows = _searched(ctx, rows, (params.search or "").strip())
     if params.status:
@@ -313,8 +313,8 @@ def conversation_by_phone(ctx: OperationContext, data: ByPhoneIn) -> dict:
     expose_api=True,
 )
 def conversation_summary(ctx: OperationContext, data: SummaryIn) -> dict:
-    """How the WhatsApp inbox stands, in figures: the open ones, those with unread messages and those that wait for
-    an answer from the business."""
+    """How the WhatsApp inbox stands, in figures: the open ones, those with unread messages and those waiting for an
+    answer from the business."""
     return live_conversations().aggregate(
         open=Count("id", filter=Q(status=Conversation.Status.OPEN)),
         unread_conversations=Count("id", filter=Q(unread_count__gt=0)),

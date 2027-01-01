@@ -81,8 +81,8 @@ def records_by_status(ctx: OperationContext, data: NoInput) -> RecordsByStatusOu
     output=ContingencySummaryOut,
 )
 def contingency_summary(ctx: OperationContext, data: NoInput) -> ContingencySummaryOut:
-    """Sums up the VeriFactu queue: how many records wait, how many are due now, and whether it is failing (ok, warning
-    or danger).
+    """Sums up the VeriFactu queue: how many records are waiting, how many are due now, and whether it is failing (ok,
+    warning or danger).
 
     The rejected are never in it: how many invoices are not in the AEAT yet is verifactu.stats.compliance_summary."""
     queued = Record.objects.filter(status__in=Record.UNSENT)
