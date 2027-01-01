@@ -40,6 +40,10 @@ from base.services.sessions import acting_hub_user
     },
 )
 def add_comment(ctx: OperationContext, data: CommentIn) -> dict:
+    """Adds a comment to the thread of a task the caller may change, signed by the caller; a comment cannot be edited and
+    goes only with its task.
+
+    The task is named by its id, number or title; a retry with the same ``attempt_key`` answers the comment it made."""
     author = acting_hub_user(ctx)
     caller = Caller(ctx)
     task = _changeable(caller, data.task_id, data.task)

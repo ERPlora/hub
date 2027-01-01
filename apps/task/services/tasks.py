@@ -109,6 +109,11 @@ def _record_created(ctx: OperationContext, task: Task) -> None:
     },
 )
 def create_task(ctx: OperationContext, data: TaskIn) -> dict:
+    """Creates a task for the team, born to do and numbered TSK-<day>-<NNNN>, optionally assigned, dated, tagged, in a
+    project or as a subtask of another task.
+
+    A subtask with no project of its own takes its parent's. The project, the parent and the assignee may be named by id
+    or in words; a retry with the same ``attempt_key`` answers the task it made."""
     # Who creates it signs it (made if their session came before their person): first, so the caller owns it.
     creator = acting_hub_user(ctx)
     caller = Caller(ctx)
@@ -163,6 +168,11 @@ def create_task(ctx: OperationContext, data: TaskIn) -> dict:
     },
 )
 def update_task(ctx: OperationContext, data: TaskPatchIn) -> dict:
+    """Changes a task's title, description, priority, due date, project or tags; only the fields sent change, and null
+    clears the due date or the project.
+
+    The status, the assignee and the comments have their own operations: ``task.task.set_status``, ``task.task.assign``
+    and ``task.comment.add``."""
     caller = Caller(ctx)
     sent = data.model_fields_set
     # The project it is moved to is held before the task, in the order its deletion takes them.
@@ -216,6 +226,10 @@ def update_task(ctx: OperationContext, data: TaskPatchIn) -> dict:
     },
 )
 def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
+    """Moves a task to any status: todo, in_progress, blocked, done or cancelled; done stamps when it was completed and
+    leaving done clears it.
+
+    Unlike ``task.task.complete`` it also reopens a closed task; the status it already has changes nothing."""
     caller = Caller(ctx)
     task = _changeable(caller, data.id, data.task)
     if task.status != data.status:
@@ -250,6 +264,8 @@ def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
     },
 )
 def complete_task(ctx: OperationContext, data: TaskRefIn) -> dict:
+    """Marks an open task as done and stamps when; a task already done or cancelled is refused with 409
+    ``task.task_already_closed`` and left as it was."""
     caller = Caller(ctx)
     task = _changeable(caller, data.id, data.task)
     if task.is_closed:
@@ -285,6 +301,8 @@ def complete_task(ctx: OperationContext, data: TaskRefIn) -> dict:
     },
 )
 def assign_task(ctx: OperationContext, data: AssignIn) -> dict:
+    """Assigns a task to one active staff member, by id, by name or to the caller (``to_me``), in place of whoever had
+    it; with no person given, nobody is assigned."""
     caller = Caller(ctx)
     if data.to_me:
         if caller.member is None:
@@ -330,6 +348,7 @@ def assign_task(ctx: OperationContext, data: AssignIn) -> dict:
     },
 )
 def delete_task(ctx: OperationContext, data: TaskRefIn) -> dict:
+    """Deletes a task for good, with every subtask under it and all their comments."""
     task = _locked(Caller(ctx), data.id, data.task)
     lock_tasks([task.pk])  # and its subtasks, before Django gathers what goes with it
     payload = {"id": str(task.pk), "number": task.number}
