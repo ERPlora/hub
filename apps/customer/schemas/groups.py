@@ -39,7 +39,7 @@ class GroupListIn(PageIn):
 
 class GroupIn(Schema):
     model_config = ConfigDict(
-        json_schema_extra={"examples": [{"name": "VIP", "description": "Regulars who book every week"}]}
+        json_schema_extra={"examples": [{"name": "VIP", "description": "They book every week"}]}
     )
 
     name: _text(100, 1) = Field(
