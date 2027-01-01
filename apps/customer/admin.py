@@ -2,11 +2,14 @@
 
 The Hub admin, only on ``hubs.erplora.com``, has full CRUD over a hub's tables; what each staff member may do is
 Django's own permissions. A change made here writes no event to the outbox: the screens see it on their next re-run. The
-«Delete» of a card, a group, a tag or a custom field locks it first (``lock_customers``, ``lock_rows``), as every write
+«Delete» of a card, a group or a tag locks it first (``lock_customers``, ``lock_rows``), as every write
 on it does.
 """
 
 from django.contrib import admin
+from django.utils.html import format_html_join
+from django.utils.safestring import mark_safe
+from django.utils.translation import gettext_lazy as _
 from live.operations import atomic
 
 from apps.customer.models import (
@@ -15,20 +18,19 @@ from apps.customer.models import (
     Customer,
     CustomerGroup,
     CustomerTag,
-    CustomField,
-    CustomFieldValue,
     HealthRecord,
     OrderLink,
     Purchase,
 )
 from apps.customer.services.writes import lock_customers, lock_rows
+from base.queries.custom_fields import values_by_name
 
 
 class LockedDeletion:
-    """«Delete» (the row's page and the list's «Delete selected») of a card, a group, a tag or a custom field
+    """«Delete» (the row's page and the list's «Delete selected») of a card, a group or a tag
     locks the rows before Django checks what protects them and gathers what goes with them. A write under way
-    holds a card while it adds to what hangs from it (a note, a purchase, a consent, a value, a group, its
-    health data, what a merge moves to it), and the groups, tags and fields it points the card at: the
+    holds a card while it adds to what hangs from it (a note, a purchase, a consent, a group, its
+    health data, what a merge moves to it), and the groups and tags it points the card at: the
     deletion waits for it and then takes what it added, instead of failing at its COMMIT; a write that comes
     second waits for the deletion and finds the row gone."""
 
@@ -45,12 +47,6 @@ class LockedDeletion:
     def response_action(self, request, queryset, *args, **kwargs):
         with atomic():
             return super().response_action(request, queryset, *args, **kwargs)
-
-
-class CustomFieldValueInline(admin.TabularInline):
-    model = CustomFieldValue
-    extra = 0
-    fields = ("field", "value")
 
 
 class PurchaseInline(admin.TabularInline):
@@ -87,7 +83,7 @@ class CustomerAdmin(LockedDeletion, admin.ModelAdmin):
     )
     list_filter = ("lifecycle_stage", "source", "is_active")
     search_fields = ("name", "email", "phone", "tax_id", "company_name")
-    readonly_fields = ("id", "created_at", "updated_at")
+    readonly_fields = ("id", "custom_values", "created_at", "updated_at")
     fields = (
         "id",
         "name",
@@ -112,13 +108,19 @@ class CustomerAdmin(LockedDeletion, admin.ModelAdmin):
         "last_purchase_at",
         "groups",
         "tags",
+        "custom_values",
         "created_at",
         "updated_at",
         "deleted_at",
         "merged_into",
         "erased_at",
     )
-    inlines = [CustomFieldValueInline, PurchaseInline, ConsentInline]
+    inlines = [PurchaseInline, ConsentInline]
+
+    @admin.display(description=_("Custom fields"))
+    def custom_values(self, customer: Customer) -> str:
+        """The values of the business's own fields, which only its operations write."""
+        return format_html_join(mark_safe("<br>"), "{}: {}", values_by_name(customer).items())
 
 
 @admin.register(CustomerGroup)
@@ -132,13 +134,6 @@ class CustomerGroupAdmin(LockedDeletion, admin.ModelAdmin):
 class CustomerTagAdmin(LockedDeletion, admin.ModelAdmin):
     list_display = ("name", "color", "is_active")
     list_filter = ("is_active",)
-    search_fields = ("name",)
-
-
-@admin.register(CustomField)
-class CustomFieldAdmin(LockedDeletion, admin.ModelAdmin):
-    list_display = ("name", "field_type", "is_required", "sort_order", "is_active")
-    list_filter = ("field_type", "is_required", "is_active")
     search_fields = ("name",)
 
 

@@ -15,7 +15,6 @@ from apps.customer.schemas.cards import (
     PhoneMatchOut,
 )
 from apps.customer.schemas.consent import ConsentHistoryIn, ConsentPage, ConsentStateIn, ConsentStateOut
-from apps.customer.schemas.custom_fields import FieldListIn, FieldPage
 from apps.customer.schemas.exports import CustomerExportIn, ExportOut
 from apps.customer.schemas.fields import CustomerRefIn
 from apps.customer.schemas.groups import GroupListIn, GroupPage
@@ -69,7 +68,6 @@ pytestmark = HUB_DB
         ),
         ("customer.group.list", "customer.view", GroupListIn, GroupPage, False),
         ("customer.tag.list", "customer.view", TagListIn, TagPage, False),
-        ("customer.field.list", "customer.view", FieldListIn, FieldPage, False),
         (
             "customer.activity.list",
             "customer.view",

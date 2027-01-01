@@ -12,10 +12,10 @@ from apps.customer.models import Customer
 from apps.customer.queries.cards import load_detail
 from apps.customer.queries.reads import find_customer
 from apps.customer.schemas.cards import CustomerCreateIn, CustomerDetailOut, CustomerPatchIn
-from apps.customer.services import assistant_cards
-from apps.customer.services.field_values import _apply_field_values, _validated_field_values
 from apps.customer.services.writes import _changes, _e164
 from base.attempts import attempt_of, done_before
+from base.custom_field_words import said_values
+from base.services.custom_values import hold_fields, set_values
 
 #: The fields a patch may clear by sending ``null``.
 NULLABLE = frozenset({"birthday", "anniversary"})
@@ -62,7 +62,7 @@ def _made_before(data: CustomerCreateIn) -> Customer | None:
 def create_customer(ctx: OperationContext, data: CustomerCreateIn) -> dict:
     already = _made_before(data)
     if already is not None:
-        return load_detail(already)
+        return load_detail(ctx, already)
     values = data.model_dump(exclude={"attempt_key"})
     values["phone"] = _e164(values["phone"], ctx)
     try:
@@ -73,9 +73,9 @@ def create_customer(ctx: OperationContext, data: CustomerCreateIn) -> dict:
         already = _made_before(data)
         if already is None:
             raise
-        return load_detail(already)
+        return load_detail(ctx, already)
     record_event(ctx, events.CUSTOMER_CREATED, {"id": str(customer.id)})
-    return load_detail(customer)
+    return load_detail(ctx, customer)
 
 
 @operation(
@@ -98,10 +98,12 @@ def create_customer(ctx: OperationContext, data: CustomerCreateIn) -> dict:
                 "pon que Carmen vive en Valencia",
             ),
         },
-        "summary": assistant_cards.field_values,
+        "summary": said_values,
     },
 )
 def update_customer(ctx: OperationContext, data: CustomerPatchIn) -> dict:
+    if data.field_values:
+        hold_fields(Customer, [item.field_id for item in data.field_values])
     customer = find_customer(ctx, data.id, data.customer, lock=True)
     sent = {
         field: value
@@ -112,16 +114,12 @@ def update_customer(ctx: OperationContext, data: CustomerPatchIn) -> dict:
     }
     if "phone" in sent:
         sent["phone"] = _e164(sent["phone"], ctx)
-    kept = (
-        _validated_field_values(customer, data.field_values)
-        if data.field_values is not None
-        else {}
-    )
     changes = _changes(customer, sent)
     for field, value in changes.items():
         setattr(customer, field, value)
-    values_changed = _apply_field_values(customer, kept)
-    if changes or values_changed:
+    if data.field_values is not None and set_values(ctx, customer, data.field_values):
+        changes["custom_data"] = customer.custom_data
+    if changes:
         customer.save(update_fields=[*changes, "updated_at"])
         record_event(ctx, events.CUSTOMER_UPDATED, {"id": str(customer.id)})
-    return load_detail(customer)
+    return load_detail(ctx, customer)

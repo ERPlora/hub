@@ -231,7 +231,7 @@ for (const { label, viewport } of SIZES) {
     const group = await made(business, '/customer/groups', { name: `VIP ${label} ${RUN}` });
     const tagName = `Regular ${label} ${RUN}`;
     const tag = await made(business, '/customer/tags', { name: tagName, color: 'success' });
-    const field = await made(business, '/customer/fields', { name: `Size ${label} ${RUN}` });
+    const field = await made(business, '/custom-fields', { entity: 'customer.customer', name: `Size ${label} ${RUN}` });
     const goneEmail = `gone-${label}-${RUN}@example.com`;
     const goneCard = await made(business, '/customer/customers', { name: `Gone ${label} ${RUN}`, email: goneEmail });
     await inA(business, '/customer/customers/set_groups', { id: card, group_ids: [group] });
@@ -322,7 +322,7 @@ for (const { label, viewport } of SIZES) {
     expect(psql(`select count(*) from inventory_productcategory where product_id = '${kept}'`)).toBe('0');
     // The second card gone from the business altogether, with what hung from it (a lost database, or the Hub admin's
     // «Delete»), and the tag deleted by Customers' own operation.
-    for (const table of ['customer_customer_groups', 'customer_customer_tags', 'customer_customfieldvalue']) {
+    for (const table of ['customer_customer_groups', 'customer_customer_tags']) {
       psql(`delete from ${table} where customer_id = '${goneCard}'`);
     }
     psql(`delete from customer_customer where id = '${goneCard}'`);
@@ -407,7 +407,7 @@ for (const { label, viewport } of SIZES) {
     expect(psql(`select count(*) from customer_customer_groups where customer_id = '${again}' and customergroup_id = '${group}'`)).toBe('1');
     expect(psql(`select count(*) from customer_customergroup where name = 'VIP ${label} ${RUN}'`)).toBe('1');
     expect(psql(`select t.name || '|' || t.color from customer_customer_tags m join customer_customertag t on t.id = m.customertag_id where m.customer_id = '${again}'`)).toBe(`${tagName}|success`);
-    expect(psql(`select value from customer_customfieldvalue where customer_id = '${again}' and field_id = '${field}'`)).toBe('M');
+    expect(psql(`select custom_data->>'${field}' from customer_customer where id = '${again}'`)).toBe('M');
     // And the same product is live again, by Inventory's restore, and no new one was made.
     expect(psql(`select id from inventory_product where sku = '${sku}' and not is_deleted`)).toBe(product);
     expect(psql(`select count(*) from inventory_product where sku = '${sku}'`)).toBe('1');

@@ -61,7 +61,7 @@ for (const size of FLEET_SIZES) {
 
   test(`CUSTOMER-F04: a customer's own number keeps its thousands, and asks which one «1.250» is, at ${label}`, async ({ browser }) => {
     await whileSignedInSpanish(browser, size, '/customer/customers', async (page, context) => {
-      const created = await api<{ id: string }>(context, A, 'POST', '/customer/fields', { name: e2eName('Superficie'), field_type: 'number' });
+      const created = await api<{ id: string }>(context, A, 'POST', '/custom-fields', { entity: 'customer.customer', name: e2eName('Superficie'), field_type: 'number' });
       expect(created.status).toBe(201);
       const card = await createCard(context, { name: e2eName('Estudio') });
       const stored = async () =>

@@ -71,7 +71,7 @@ function cleanUp(): void {
       'delete from sale_order where id in (select order_id from e2e_rsv_orders)',
       `delete from table_table where id in (${tables})`,
       `delete from table_zone where id in (${zones})`,
-      ...['customer_activity', 'customer_consent', 'customer_customer_groups', 'customer_customer_tags', 'customer_customfieldvalue', 'customer_orderlink', 'customer_purchase'].map(
+      ...['customer_activity', 'customer_consent', 'customer_customer_groups', 'customer_customer_tags', 'customer_orderlink', 'customer_purchase'].map(
         (table) => `delete from ${table} where customer_id in (${cards})`,
       ),
       `delete from customer_customer where id in (${cards})`,

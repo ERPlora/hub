@@ -28,8 +28,7 @@ export async function removeRows(context: BrowserContext): Promise<void> {
   psql(
     [
       `delete from tip_tip where sale_id in (select sale_id from sale_saleline where sku = '${SOLD.sku}')`,
-      `delete from customer_customfieldvalue where field_id in (select id from customer_customfield where name = '${FIELD.name}')`,
-      `delete from customer_customfield where name = '${FIELD.name}'`,
+      `delete from base_customfield where name = '${FIELD.name}'`,
       `delete from sale_department where name = '${SECTION}'`,
       `delete from task_task where title = '${TASK}'`,
     ].join('; '),

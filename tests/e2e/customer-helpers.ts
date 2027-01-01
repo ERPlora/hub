@@ -103,7 +103,7 @@ const quoted = (ids: Iterable<string>): string => [...ids].map((id) => `'${id.re
 
 /** The statements that delete the cards `cards` (a `select id …`) with the rows that hang from them. */
 export const cardDeletes = (cards: string): string[] => [
-  ...['customer_activity', 'customer_consent', 'customer_customer_groups', 'customer_customer_tags', 'customer_customfieldvalue', 'customer_healthrecord', 'customer_orderlink', 'customer_purchase'].map(
+  ...['customer_activity', 'customer_consent', 'customer_customer_groups', 'customer_customer_tags', 'customer_healthrecord', 'customer_orderlink', 'customer_purchase'].map(
     (table) => `delete from ${table} where customer_id in (${cards})`,
   ),
   `delete from customer_customer where id in (${cards})`,
@@ -117,7 +117,7 @@ export function cleanUp(): void {
     const list = quoted(ids);
     // The duplicates merged into them too (their `merged_into` points here).
     psql(`update customer_customer set merged_into_id = null where merged_into_id in (${list})`);
-    for (const table of ['customer_activity', 'customer_consent', 'customer_customer_groups', 'customer_customer_tags', 'customer_customfieldvalue', 'customer_healthrecord', 'customer_orderlink', 'customer_purchase']) {
+    for (const table of ['customer_activity', 'customer_consent', 'customer_customer_groups', 'customer_customer_tags', 'customer_healthrecord', 'customer_orderlink', 'customer_purchase']) {
       psql(`delete from ${table} where customer_id in (${list})`);
     }
     psql(`delete from customer_customer where id in (${list})`);
@@ -126,8 +126,7 @@ export function cleanUp(): void {
   psql(`delete from customer_customergroup where name like '${PREFIX}%'`);
   psql(`delete from customer_customer_tags where customertag_id in (select id from customer_customertag where name like '${PREFIX}%')`);
   psql(`delete from customer_customertag where name like '${PREFIX}%'`);
-  psql(`delete from customer_customfieldvalue where field_id in (select id from customer_customfield where name like '${PREFIX}%')`);
-  psql(`delete from customer_customfield where name like '${PREFIX}%'`);
+  psql(`delete from base_customfield where name like '${PREFIX}%'`);
   createdIds.clear();
 }
 
