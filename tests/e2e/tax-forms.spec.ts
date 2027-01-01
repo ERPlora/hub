@@ -209,7 +209,7 @@ for (const language of ['en', 'es'] as const) {
     const rule = await createRule(context, { country_code: 'ES', tax_category_key: 'e2e.photo_end', rate_pct: 10, valid_from: '2030-01-01' });
     await page.goto(`${A}/tax/rules`);
     await listReady(page, 'rules');
-    await searchFor(page, 'rules', 'e2e.photo_end');
+    await searchFor(page, 'rules', 'E2E photo end');
     await rowAction(page, 'tax-rules', rule.id, 'end');
     let dialog = await opened(page, 'tax-rule-end');
     keep(`rule-end-fields-${language}`, await fieldsOf(dialog));
