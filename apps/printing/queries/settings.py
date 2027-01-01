@@ -60,4 +60,7 @@ def settings_row(settings: Settings) -> dict:
     },
 )
 def get_settings(ctx: OperationContext, data: EmptyIn) -> dict:
+    """The printing settings of the business: receipt and cash drawer at checkout, logo, receipt copies and the printer
+    chosen for each function. Also whether a device without its own receipt printer may print the bill and the
+    receipt. The receipt's header and footer are not here: they are part of the sales settings."""
     return settings_row(current_settings())

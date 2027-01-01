@@ -136,6 +136,11 @@ def _new_job(ctx: OperationContext, **values) -> PrintJob:
     },
 )
 def create_job(ctx: OperationContext, data: JobCreateIn) -> dict:
+    """Puts a document in the print queue, where the device next to its printer prints it; the same job_key twice is one
+    job. The document is structured (a receipt, a kitchen order, a barcode label…) and goes to the printer of its
+    function or to a printer named by its id or name; an A4 job carries its whole page in html instead. An automatic
+    print at checkout follows the settings: with the receipt at checkout off, only the cash drawer opens or nothing
+    is queued (skipped)."""
     settings = current_settings()
     # Checked as it will print, with its logo: the cap is the paper's.
     document = _stamped(ctx, data, settings)
@@ -246,6 +251,11 @@ def _copies(data: JobCreateIn, settings) -> int:
     },
 )
 def test_printer(ctx: OperationContext, data: PrinterTestIn) -> dict:
+    """Prints a test page on a printer, named by its id or name, to check that it prints. The device next to it prints
+    the sheet with the printer's address and the time, or an A4 page on the system printer; waits_for_device gives
+    whether it waits in the queue for a device to print it. Printers print as an image: when the image prints wrong,
+    encoding_probe prints the lettered test instead (one line per character set, A to E), and the line that shows «€»
+    right gives the encoding and code_table to set the printer to text with (printing.printer.update)."""
     # Held until its test page is saved: a deletion waits for it.
     printer = find_printer(data.printer_id, data.printer, hold=True)
     if not printer.is_active:
@@ -315,6 +325,10 @@ def test_printer(ctx: OperationContext, data: PrinterTestIn) -> dict:
     },
 )
 def test_drawer(ctx: OperationContext, data: PrinterRefIn) -> dict:
+    """Opens the cash drawer connected to a receipt printer, named by its id or name, to test it; nothing prints. An
+    equipment test, not a cash movement: no amount, and it needs no open cash session nor records anything in it. Not
+    for the system printer, which has no drawer. waits_for_device gives whether it waits in the queue for a device to
+    open it."""
     # Held until its job is saved: a deletion waits for it.
     printer = find_printer(data.printer_id, data.printer, hold=True)
     if not printer.is_active:
