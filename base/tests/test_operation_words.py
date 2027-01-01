@@ -127,6 +127,13 @@ def test_an_answer_says_where_its_amounts_and_its_days_of_the_week_are_through_i
     assert answered_marks("schedule.settings.get") == {"week_starts_on": "iso_weekday"}
 
 
+def test_the_revenue_of_a_period_tells_its_sum_as_an_amount_as_well_as_its_parts():
+    """Asked for last year's revenue, the assistant once said 6,07 € for 606,91 € while its two parts came out right."""
+    marks = answered_marks("invoice.invoice.revenue")
+    summed = ("base", "tax", "total", "invoice_base", "ticket_base", "previous.base")
+    assert {path: marks.get(path) for path in summed} == dict.fromkeys(summed, "money")
+
+
 def test_an_answer_with_nothing_to_say_has_no_marks():
     assert answered_marks("base.operation.index") == {}
 
