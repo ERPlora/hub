@@ -6,8 +6,10 @@
 // reads its counters again by the clock). Its «Ver las impresoras» leads to Printing → Printers, whose kitchen card
 // says «Con errores» and what the device said, never «Listo» nor «Dispositivo apagado». With Printers open, the printer
 // comes back and the device prints both orders: the card says «Listo» and the bell quiets by themselves. The minute is
-// not waited for: `psql()` moves the orders back. In each of the three sizes, leaving a capture with the action center
-// open and one of the card. What it makes is «e2e Silent …», deleted before and after.
+// not waited for: `psql()` moves the orders back. And when an order uses its last attempt with the printer still off, it
+// is left «Fallido»: the bell says so at once, urgent, «Ver la cola» leads to the queue and printing it again there
+// quiets the row. In each of the three sizes, leaving a capture with the action center open and one of the card. What it
+// makes is «e2e Silent …», deleted before and after.
 import { type Browser, type BrowserContext, expect, test } from '@playwright/test';
 
 import { bellSays, bellTotal, featureNotice, noticeButton, serverCounter } from './action-center';
@@ -27,6 +29,7 @@ import {
   spanishOwner,
 } from './printing-helpers';
 import { psql } from './psql';
+import { rowAction } from './service-helpers';
 import { stamp } from './sale-helpers';
 import { capturedFitting } from './screen';
 import { A } from './stack';
@@ -35,6 +38,7 @@ test.describe.configure({ mode: 'serial' });
 
 const KEY = 'FIX-HUB-PRINTING-BELL-SILENT-WITH-PRINTER-OFF';
 const ROW = 'printing.stalled_kitchen';
+const FAILED_ROW = 'printing.failed_kitchen';
 const TAG = 'e2e Silent';
 const RUN = stamp();
 /** Longer than the bell's period (30 s) and a read: what the bell takes to notice by itself. */
@@ -149,6 +153,49 @@ FLOW_VIEWPORTS.forEach(({ label, width, height }) => {
       await bellSays(page, total, BY_THE_CLOCK);
       expect((await serverCounter(context, ROW))?.count).toBe(before?.count);
       expect(loads.length, 'without a reload').toBe(onThePrinters);
+    } finally {
+      await context.close();
+      psql(`delete from printing_printjob where printer_id = '${printer}'`);
+      forgetDevices(`${TAG} %`, { ids: [device] });
+    }
+  });
+});
+
+FLOW_VIEWPORTS.forEach(({ label, width, height }) => {
+  test(`PRINTING-F01: «Falló la impresión en «Cocina»» once the order used its last attempt — ${label}`, async ({ browser }) => {
+    const device = `${TAG} failing ${RUN} ${label}`;
+    const { context, page } = await watchedOwner(browser, { width, height });
+    try {
+      await setUpFromItself(context, device, `${TAG} Kitchen tablet ${RUN} ${label}`, printer);
+      const [total, before] = await Promise.all([bellTotal(context), serverCounter(context, FAILED_ROW)]);
+      const failed = (before?.count ?? 0) + 1;
+      const title = `Falló la impresión en «Cocina»: ${failed} ${failed === 1 ? 'trabajo no salió' : 'trabajos no salieron'}`;
+
+      // The device tries the order five times and the printer never answers: the last failure leaves it «Fallido».
+      const job = await order(context, `${TAG} ${RUN} ${label} failing`);
+      for (let attempt = 1; attempt <= 5; attempt += 1) {
+        const taken = await claim(context, printer, device);
+        expect(taken?.id).toBe(job);
+        await fail(context, taken!, 'printer_unreachable', device);
+      }
+      await bellSays(page, total + 1);
+      const row = await serverCounter(context, FAILED_ROW);
+      expect({ count: row?.count, severity: row?.severity, title: row?.title }).toEqual({ count: failed, severity: 'danger', title });
+
+      const featured = await featureNotice(page, /Falló la impresión en «Cocina»/);
+      await expect(featured.locator('h3')).toHaveText(title);
+      await capturedFitting(page, `${KEY}-failed-${label}`, label);
+
+      // «Ver la cola» leads to the queue, where printing it again quiets the row by itself; the printer is back on, and
+      // the device prints it.
+      await noticeButton(featured, 'Ver la cola').click();
+      await expect(page).toHaveURL(`${A}/printing/jobs`);
+      await rowAction(page, 'printing-jobs', job, 'retry');
+      const again = await claim(context, printer, device);
+      expect(again?.id).toBe(job);
+      await printed(context, again!, device);
+      await bellSays(page, total);
+      expect((await serverCounter(context, FAILED_ROW))?.count).toBe(before?.count);
     } finally {
       await context.close();
       psql(`delete from printing_printjob where printer_id = '${printer}'`);
