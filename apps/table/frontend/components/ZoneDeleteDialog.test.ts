@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { click, mountTable, settle } from '../__tests__/mount-table';
 import { zoneRow } from '../__tests__/tables';
-import type { ZoneOut } from '../operations/zones';
+import type { ZoneOut } from '../../../../frontend/generated/operation-types/table';
 import ZoneDeleteDialog from './ZoneDeleteDialog.vue';
 
 async function dialog(zone: ZoneOut, answers: Record<string, [number, unknown]> = {}, locale: 'en' | 'es' = 'en') {

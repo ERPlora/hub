@@ -30,8 +30,7 @@ import SessionDetailModal from '../components/SessionDetailModal.vue';
 import { useNow } from '../composables/useNow';
 import { useLocale, useT } from '../composables/useT';
 import { clockTime, durationMinutes, durationTone, formatMoney, recordMoney } from '../lib/format';
-import type { SessionListIn, SessionOut, SessionStatus } from '../operations/sessions';
-import type { SettingsOut } from '../operations/settings';
+import type { SessionListIn, SessionOut, SettingsOut } from '../../../../frontend/generated/operation-types/table';
 import { useAddressChoice } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
@@ -42,7 +41,7 @@ const tabs = useAppTabs('table');
 
 type Segment = 'open' | 'closed' | 'all';
 const SEGMENTS: readonly Segment[] = ['open', 'closed', 'all'];
-const STATUSES: readonly SessionStatus[] = ['open', 'closed', 'transferred', 'merged', 'parked'];
+const STATUSES: readonly SessionOut['status'][] = ['open', 'closed', 'transferred', 'merged', 'parked'];
 const FACTORY: SettingsOut = {
   prompt_guests_on_seat: true,
   timer_warning_minutes: 60,
@@ -67,14 +66,14 @@ const segment = useAddressChoice('view', SEGMENTS);
 const filters = ref<DataTableFilters>({});
 const query = computed<Partial<SessionListIn>>(() => {
   const f = filters.value;
-  const status = segment.value === 'all' ? (f.status as SessionStatus | undefined) : segment.value;
+  const status = segment.value === 'all' ? (f.status as SessionOut['status'] | undefined) : segment.value;
   return {
     ...(status ? { status } : {}),
     ...(f.zone_id ? { zone_id: f.zone_id } : {}),
     ...(f.waiter_id ? { waiter_id: f.waiter_id } : {}),
   };
 });
-const table = useServerTable({ operation: 'table.session.list', sort: '-opened_at', filters: () => query.value });
+const table = useServerTable<NonNullable<SessionListIn['sort']>>({ operation: 'table.session.list', sort: '-opened_at', filters: () => query.value });
 const paging = tablePaging(table);
 
 function onFilters(now: DataTableFilters): void {
