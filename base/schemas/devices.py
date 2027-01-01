@@ -71,10 +71,17 @@ class DeviceOut(Schema):
     )
     mode: Literal["shared", "personal"] = Field(description=MODE, examples=["shared"])
     current: bool = Field(description="The one the person who asks is using.")
-    in_use: bool = Field(description="It has a session open now.")
+    in_use: bool = Field(
+        description="Someone used it in the last 5 minutes, or it has the hub open and connected (a screen that only "
+        "looks, like Kitchen's), on a session still open."
+    )
     session_until: dt.datetime | None = Field(description="When its open session ends, if it has one.")
+    last_used_at: dt.datetime = Field(
+        title=gettext_noop("Last used"),
+        description="Its last activity or its last entry, whichever came later; also while its session is still open.",
+    )
     last_entry_at: dt.datetime = Field(
-        title=gettext_noop("Last used"), description="When someone last entered on it, ISO 8601 with its UTC offset."
+        title=gettext_noop("Last entry"), description="When someone last entered on it: with their account, a PIN or a badge."
     )
     last_user: str = Field(description="The name of whoever entered on it last.", examples=["Lucía Fernández"])
     created_at: dt.datetime = Field(description="When the hub first knew it.")
@@ -82,7 +89,7 @@ class DeviceOut(Schema):
 
 
 class DeviceListOut(Schema):
-    devices: list[DeviceOut] = Field(description="The last entered first.")
+    devices: list[DeviceOut] = Field(description="The last used first.")
     unused: int = Field(description="How many of them «Remove the unused» would remove.", examples=[2])
 
 
@@ -108,7 +115,7 @@ class DeviceByIdIn(Schema):
 
 
 class DeviceRemovalOut(Schema):
-    last_entry_at: dt.datetime = Field(title=gettext_noop("Last used"))
+    last_used_at: dt.datetime = Field(title=gettext_noop("Last used"))
     yours: str = Field(
         title=gettext_noop("It is the device you are using"),
         description="What removing it does to the person's session; empty when it is another device.",

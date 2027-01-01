@@ -168,6 +168,7 @@ describe('SettingsPage: a device name discarded on the way out', () => {
     current: true,
     in_use: true,
     session_until: null,
+    last_used_at: '2026-10-24T10:00:00Z',
     last_entry_at: '2026-10-24T10:00:00Z',
     last_user: 'Ana López',
     created_at: '2026-09-01T09:00:00Z',

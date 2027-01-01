@@ -1,5 +1,6 @@
 """The devices of the business: the one in use, the list and one device (``base.device.*``)."""
 
+import datetime as dt
 from typing import Any
 
 from django.db.models import Max, QuerySet
@@ -10,7 +11,7 @@ from live.context import OperationContext, Scope
 from live.errors import NotFound
 from live.operations import AI, INTERNAL, operation
 
-from base import access
+from base import access, meter
 from base.models import Hub
 from base.models.sessions import SessionOwner
 from base.models.access import TrustedDevice
@@ -128,8 +129,9 @@ def device_current(ctx: OperationContext, data: DeviceCurrentIn) -> dict[str, An
     output=DeviceListOut,
     ai=AI(
         description=(
-            "Lists the devices someone entered this hub from: name, browser, shared or personal, whether it has a "
-            "session open now and until when, who entered last and when, and which ones nobody used in 30 days."
+            "Lists the devices someone entered this hub from: name, browser, shared or personal, whether someone is "
+            "using it right now or when it was last used, until when its session stays open, who entered last and "
+            "when, and which ones nobody used in 30 days."
         ),
         asks={
             "en": (
@@ -142,11 +144,11 @@ def device_current(ctx: OperationContext, data: DeviceCurrentIn) -> dict[str, An
     ),
 )
 def device_list(ctx: OperationContext, data: DeviceListIn) -> dict[str, Any]:
-    """The business's devices, the last entered first. Each with its name, browser, mode, whether it has a session open,
+    """The business's devices, the last used first. Each with its name, browser, mode, whether it has a session open,
     who entered last and whether nobody used it in 30 days.
 
     Never a device's token, which is its proof. Also how many unused ones base.device.prune would remove."""
-    rows = _device_rows(ctx, list(TrustedDevice.objects.order_by("-last_entry_at")))
+    rows = sorted(_device_rows(ctx, list(TrustedDevice.objects.all())), key=lambda row: row["last_used_at"], reverse=True)
     return {"devices": rows, "unused": sum(row["unused"] for row in rows)}
 
 
@@ -183,14 +185,14 @@ def device_detail(ctx: OperationContext, data: DeviceByIdIn) -> dict[str, Any]:
     ai=INTERNAL,  # What «Remove this device» will do, on its assistant card.
 )
 def device_removal(ctx: OperationContext, data: DeviceByIdIn) -> dict[str, Any]:
-    """When the device was last used and, for the one in hand, what «Devices» warns before removing it."""
-    device = _registered(data.id)
-    here = device_of(ctx.request)
+    """When the device was last used, as «Devices» says it, and, for the one in hand, what «Devices» warns before
+    removing it."""
+    [row] = _device_rows(ctx, [_registered(data.id)])
     yours = ""
-    if here is not None and here.pk == device.pk:
+    if row["current"]:
         # Translators: it follows «It is the device you are using:» on the same line.
         yours = gettext("removing it will close your session and you will have to enter again.")
-    return {"last_entry_at": device.last_entry_at, "yours": yours}
+    return {"last_used_at": row["last_used_at"], "yours": yours}
 
 
 def _registered(device_id) -> TrustedDevice:
@@ -201,33 +203,47 @@ def _registered(device_id) -> TrustedDevice:
 
 
 def _device_rows(ctx: OperationContext, devices: list[TrustedDevice]) -> list[dict[str, Any]]:
-    """``devices`` as «Devices» lists them, with whether each has a session open now and until when."""
+    """``devices`` as «Devices» lists them: until when each has a session open, when it was last used and whether that
+    is now (:func:`_last_used`)."""
     now = timezone.now()
     here = device_of(ctx.request)
     last_user = last_users(ctx.scope, devices)
-    until = dict(
+    open_here = (
         SessionOwner.objects.filter(host=ctx.scope.key, device_id__in=[d.pk for d in devices], session__expire_date__gt=now)
         .values("device_id")
-        .annotate(until=Max("session__expire_date"))
-        .values_list("device_id", "until")
+        .annotate(until=Max("session__expire_date"), seen=Max("last_seen_at"))
+        .values_list("device_id", "until", "seen")
     )
-    return [
-        {
-            "id": device.pk,
-            "name": device.name,
-            "agent": device.agent,
-            "label": _label(device, here),
-            "mode": device.mode,
-            "current": here is not None and device.pk == here.pk,
-            "in_use": device.pk in until,
-            "session_until": until.get(device.pk),
-            "last_entry_at": device.last_entry_at,
-            "last_user": last_user[device.pk],
-            "created_at": device.created_at,
-            "unused": _unused(device, here, now),
-        }
-        for device in devices
-    ]
+    sessions = {device_id: (until, seen) for device_id, until, seen in open_here}
+    rows = []
+    for device in devices:
+        current = here is not None and device.pk == here.pk
+        until, seen = sessions.get(device.pk, (None, None))
+        last_used = _last_used(device, now if current else seen)
+        rows.append(
+            {
+                "id": device.pk,
+                "name": device.name,
+                "agent": device.agent,
+                "label": _label(device, here),
+                "mode": device.mode,
+                "current": current,
+                "in_use": until is not None and last_used >= now - meter.ACTIVE_NOW,
+                "session_until": until,
+                "last_used_at": last_used,
+                "last_entry_at": device.last_entry_at,
+                "last_user": last_user[device.pk],
+                "created_at": device.created_at,
+                "unused": _unused(device, here, now),
+            }
+        )
+    return rows
+
+
+def _last_used(device: TrustedDevice, seen: dt.datetime | None) -> dt.datetime:
+    """When ``device`` was last used: the last activity of its open sessions here (``seen``, ``base.meter``), or its
+    last entry when that came later or nothing was noted."""
+    return device.last_entry_at if seen is None else max(device.last_entry_at, seen)
 
 
 def last_users(scope: Scope, devices: list[TrustedDevice]) -> dict[Any, str]:

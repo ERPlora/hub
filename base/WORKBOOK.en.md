@@ -643,7 +643,7 @@ side to do yet. We are on it.".
 Involved: INVENTORY-F28, BASE-F24, BASE-F25, VERIFACTU-F01, TAX-F17, BASE-F14
 
 ### BASE-F02 See the business at a glance on coming in
-<!-- from WORKBOOK.md sha256:c6b4c12d29cf -->
+<!-- from WORKBOOK.md sha256:a71dcb948179 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary
@@ -656,8 +656,9 @@ Steps:
   3. For who administers the business, under the greeting, a row with how what the business needs to work is
      doing and "View system", which leads to System. Each app on that the person can see says its own in a coloured
      label: green what works, amber what needs fixing and grey what could not be checked. With Printing, "Printer
-     ready" if the device that prints the receipts gave signs in the last minute and a half, "Printer not connected"
-     if it is set up but does not answer, or "Printer not set up" if there is none; the last two with "Set up
+     ready" if the device that prints the receipts gave signs in the last minute and a half and its printer answers,
+     "Printer not connected" if it is set up but does not answer or its printer does not answer, or "Printer not set
+     up" if there is none; the last two with "Set up
      printing", which opens Printing. With the WhatsApp Inbox, "WhatsApp connected", "WhatsApp needs reconnecting" if
      WhatsApp asks for it, or "WhatsApp not connected" if no number is connected; the last two with "Connect
      WhatsApp", which opens the Inbox's settings. The row is checked again each time the person comes back to the
@@ -2531,7 +2532,7 @@ inactivity" without its minutes does not reach the card: it goes back to the ass
 Involved: BASE-F55, BASE-F59, BASE-F97, BASE-F98
 
 ### BASE-F68 See the devices someone has entered on
-<!-- from WORKBOOK.md sha256:f6341f73bf68 -->
+<!-- from WORKBOOK.md sha256:37bd6a79a4e0 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2544,6 +2545,11 @@ Steps:
      "Last entered: Ana", by the name the team knows them by today: their My profile name, else the one on their Staff
      record, else their account's and, without any, what goes before the @ of their email; also when they named
      themselves after entering. Never its identifier.
+     "In use right now" means someone used it in the last 5 minutes, the way System counts the people "Active now",
+     or it has the business open and connected even if nobody touches it (a screen that only looks, like Kitchen's),
+     and always the one you are using. The rest say when they were last used even if their session is still open: a
+     phone closed in the afternoon does not show as in use, so you can tell which one to remove. That moment is its
+     last activity or, if someone entered on it later, that entry; with no session open, its last entry.
   3. It updates by itself when someone changes, names or removes a device.
 In: the business's devices.
 Out: nothing saved.

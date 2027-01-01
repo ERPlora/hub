@@ -271,7 +271,7 @@ def device_rename(ctx: OperationContext, data: DeviceRenameIn) -> dict:
         risk="high",
         # Two devices without a name read the same («Chrome · Linux»): their last use tells them apart. The one in hand
         # is warned of as «Devices» does: removing it closes the person's session.
-        preview={"operation": "base.device.removal", "fields": ["last_entry_at", "yours"]},
+        preview={"operation": "base.device.removal", "fields": ["last_used_at", "yours"]},
         asks={
             "en": (
                 "we lost the terrace tablet, remove it",
