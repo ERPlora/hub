@@ -14,6 +14,7 @@ from apps.invoice.models import SERIES_CODE_MAX_LENGTH, SERIES_CODE_RE
 from apps.invoice.schemas.fields import (
     A_SERIES,
     DIRECTION,
+    EXAMPLE_SERIES_ID,
     NEXT_NUMBER,
     SEARCH,
     Direction,
@@ -76,17 +77,17 @@ class SeriesListIn(PageIn):
     """The numbering series."""
 
     search: str | None = Field(
-        None, max_length=120, description=SEARCH + " Code or name."
+        None, max_length=120, description=SEARCH + " Code or name.", examples=["FACT"]
     )
     code: str | None = Field(
-        None, max_length=SERIES_CODE_MAX_LENGTH, description="Only this code."
+        None, max_length=SERIES_CODE_MAX_LENGTH, description="Only this code.", examples=["FACT"]
     )
-    invoice_type: InvoiceTypeCode | None = Field(None, description="Only this type.")
-    year: int | None = Field(None, ge=2000, le=2999, description="Only this year.")
+    invoice_type: InvoiceTypeCode | None = Field(None, description="Only this type.", examples=["F1"])
+    year: int | None = Field(None, ge=2000, le=2999, description="Only this year.", examples=[2026])
     is_active: bool | None = Field(
-        None, description="True: active ones only; false: inactive ones only."
+        None, description="True: active ones only; false: inactive ones only.", examples=[True]
     )
-    is_default: bool | None = Field(None, description="True: the default ones only.")
+    is_default: bool | None = Field(None, description="True: the default ones only.", examples=[True])
     sort: Literal[
         "code",
         "name",
@@ -96,37 +97,39 @@ class SeriesListIn(PageIn):
         "prefix",
         "is_active",
         "is_default",
-    ] = Field("year", description="Column to sort by.")
-    dir: Direction = Field("desc", description=DIRECTION)
+    ] = Field("year", description="Column to sort by.", examples=["year"])
+    dir: Direction = Field("desc", description=DIRECTION, examples=["desc"])
 
 
 class SeriesCreateIn(Schema):
     code: SeriesCode = Field(
-        description="Code of the series: capitals, digits, hyphen, underscore (TICKET, FACT, RECT…)."
+        description="Code of the series: capitals, digits, hyphen, underscore (TICKET, FACT, RECT…).", examples=["CAT"]
     )
-    name: _text(120) = Field("", description="Name of the series.")
+    name: _text(120) = Field("", description="Name of the series.", examples=["Catering invoices"])
     invoice_type: InvoiceTypeCode = Field(
-        description="Type of the documents it numbers: F1, F2, F3 or R1–R5."
+        description="Type of the documents it numbers: F1, F2, F3 or R1–R5.", examples=["F1"]
     )
-    year: int = Field(ge=2000, le=2999, description="Year it numbers.")
+    year: int = Field(ge=2000, le=2999, description="Year it numbers.", examples=[2026])
     prefix: _text(20) = Field(
-        "", description="Text before the number; empty = the code."
+        "", description="Text before the number; empty = the code.", examples=["CAT"]
     )
     format: str = Field(
         "",
         max_length=fiscal.FORMAT_MAX_LENGTH,
         description="Number template with {prefix}, {code}, {year}, {seq} or {seq:01d}…{seq:09d}; empty = "
         "PREFIX-YYYY-NNNNNN.",
+        examples=["{prefix}-{year}-{seq:04d}"],
     )
     next_number: int = Field(
         1,
         ge=1,
         title=NEXT_NUMBER,
         description="The number its first document takes (to continue another system).",
+        examples=[1],
     )
-    is_active: bool = Field(True, description="Offered when issuing by hand.")
+    is_active: bool = Field(True, description="Offered when issuing by hand.", examples=[True])
     is_default: bool = Field(
-        False, description="The series a manual invoice proposes; one per year."
+        False, description="The series a manual invoice proposes; one per year.", examples=[False]
     )
 
     @field_validator("format")
@@ -141,24 +144,26 @@ class SeriesCreateIn(Schema):
 
 
 class SeriesUpdateIn(Schema):
-    series_id: UUID = Field(description="Id of the series.", json_schema_extra=A_SERIES)
-    name: _text(120) | None = Field(None, description="New name.")
+    series_id: UUID = Field(description="Id of the series.", json_schema_extra=A_SERIES, examples=[EXAMPLE_SERIES_ID])
+    name: _text(120) | None = Field(None, description="New name.", examples=["Catering invoices"])
     prefix: _text(20) | None = Field(
-        None, description="New prefix (only while the series has numbered nothing); empty = the code."
+        None, description="New prefix (only while the series has numbered nothing); empty = the code.", examples=["CAT"]
     )
     format: str | None = Field(
         None,
         max_length=fiscal.FORMAT_MAX_LENGTH,
         description="New number template (only while the series has numbered nothing); empty = PREFIX-YYYY-NNNNNN.",
+        examples=["{prefix}-{year}-{seq:04d}"],
     )
     next_number: int | None = Field(
         None,
         ge=1,
         title=NEXT_NUMBER,
         description="New first number (only while the series has numbered nothing).",
+        examples=[318],
     )
-    is_active: bool | None = Field(None, description="Offered when issuing by hand.")
-    is_default: bool | None = Field(None, description="The default series of its year.")
+    is_active: bool | None = Field(None, description="Offered when issuing by hand.", examples=[False])
+    is_default: bool | None = Field(None, description="The default series of its year.", examples=[True])
 
     @field_validator("format")
     @classmethod
@@ -172,15 +177,19 @@ class SeriesUpdateIn(Schema):
 
 
 class SeriesPeekIn(Schema):
-    series_id: UUID | None = Field(None, description="Id of the series.")
+    series_id: UUID | None = Field(None, description="Id of the series.", examples=[EXAMPLE_SERIES_ID])
     code: Annotated[
         _text(SERIES_CODE_MAX_LENGTH) | None, BeforeValidator(_blank_to_none)
-    ] = Field(None, description="Code of the series instead of its id.", json_schema_extra={"name_of": "series_id"})
+    ] = Field(
+        None, description="Code of the series instead of its id.", json_schema_extra={"name_of": "series_id"},
+        examples=["FACT"]
+    )
     year: int | None = Field(
         None,
         ge=2000,
         le=2999,
         description="Year of the series named by code; default this year.",
+        examples=[2026],
     )
 
     @model_validator(mode="after")
@@ -202,19 +211,25 @@ class SeriesPreviewIn(Schema):
 
 
 class SeriesOut(Schema):
-    id: UUID
-    code: str
-    name: str
-    display_name: str
-    invoice_type: str
-    year: int
-    prefix: str
-    format: str
-    current_number: int
+    id: UUID = Field(description="Id of the series.")
+    code: str = Field(description="Code of the series (FACT, TICKET, RECT…).")
+    name: str = Field(description="Its name as kept.")
+    display_name: str = Field(
+        description="Its name in the reader's language: a series created on its own reads translated."
+    )
+    invoice_type: str = Field(description="Type of the documents it numbers: F1, F2, F3 or R1–R5.")
+    year: int = Field(description="Year it numbers.")
+    prefix: str = Field(description="Text before the number.")
+    format: str = Field(
+        description="Number template with {prefix}, {code}, {year} and {seq}; empty = PREFIX-YYYY-NNNNNN."
+    )
+    current_number: int = Field(description="The last number it handed out in its year; 0 before its first document.")
     next_number: str = Field(description="The number its next document will carry.")
-    format_locked: bool
-    is_active: bool
-    is_default: bool
+    format_locked: bool = Field(
+        description="Whether its prefix, format and next number are frozen because it has numbered a document."
+    )
+    is_active: bool = Field(description="Whether it is offered when issuing by hand.")
+    is_default: bool = Field(description="Whether it is the series a manual invoice proposes in its year.")
 
 
 class SeriesDetailOut(SeriesOut):
@@ -227,12 +242,16 @@ class SeriesDetailOut(SeriesOut):
 
 
 class SeriesPeekOut(Schema):
-    series_id: UUID
-    code: str
-    year: int
-    next_sequence: int
-    next_number: str
-    format_locked: bool
+    series_id: UUID = Field(description="Id of the series.")
+    code: str = Field(description="Code of the series.")
+    year: int = Field(description="Year of the series.")
+    next_sequence: int = Field(description="The number within the series its next document will take.")
+    next_number: str = Field(
+        description="The number its next document will carry, written with its format; NOT reserved."
+    )
+    format_locked: bool = Field(
+        description="Whether its prefix, format and next number are frozen because it has numbered a document."
+    )
 
 
 SeriesPage = Page[SeriesOut]

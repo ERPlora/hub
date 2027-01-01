@@ -16,8 +16,8 @@ from apps.tax.queries.resolution import resolve_tax
     output=CategoryRatesOut,
 )
 def category_rates(ctx: OperationContext, params: CategoryRatesIn) -> dict:
-    """The rate and the equivalence surcharge that tax categories, by their keys, give an item of an invoice on its date:
-    today's without one, and none where no tax rule applies that day."""
+    """The rate and the equivalence surcharge that tax categories, by their keys, give an item of an invoice on its
+    date. Without a date, today's; none where no tax rule applies that day."""
     return {"rates": [_rate(key, resolve_tax(category_key=key, on=params.date)) for key in params.categories]}
 
 

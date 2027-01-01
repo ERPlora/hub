@@ -176,6 +176,10 @@ def _queue(ctx: OperationContext, data: EmailRequestIn, **document) -> dict:
     },
 )
 def send_email(ctx: OperationContext, data: SendEmailIn) -> dict:
+    """Email one invoice with its PDF, really and once per call; invoice.email.list then says whether it left. From
+    ERPlora's address it goes only to one of the business's people (the recipient given, or whoever asks), who forwards
+    it; from an address of the business's own, to the address given or the one on the customer's card. The invoice does
+    not change."""
     return _queue(ctx, data, invoice=find_invoice(ctx, data.invoice_id, data.number))
 
 
@@ -209,6 +213,10 @@ def send_email(ctx: OperationContext, data: SendEmailIn) -> dict:
     },
 )
 def send_quote_email(ctx: OperationContext, data: SendQuoteEmailIn) -> dict:
+    """Email one quote with its PDF, really and once per call; invoice.quote_email.list then says whether it left. From
+    ERPlora's address it goes only to one of the business's people (the recipient given, or whoever asks), who forwards
+    it; from an address of the business's own, to the address given or the one on the customer's card. A draft quote
+    becomes pending, as sent."""
     quote = find_quote(data.quote_id, data.number, lock=True)
     asked = _queue(ctx, data, quote=quote)
     mark_draft_sent(ctx, quote)

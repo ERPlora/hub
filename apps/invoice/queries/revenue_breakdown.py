@@ -110,6 +110,9 @@ def _customers(own: QuerySet[Invoice], documents: QuerySet[Invoice]) -> list[dic
     },
 )
 def revenue_breakdown(ctx: OperationContext, params: RevenueIn) -> dict:
+    """How the business's income of a period is split, before tax, rectifying invoices taken off. It gives the last
+    twelve months up to it, the taxable base by tax rate and the five customers with the most income; amounts in cents.
+    invoice.invoice.revenue gives the period's totals."""
     period = resolve(params.period, business_today())
     own = INVOICES.counted(ctx)
     documents = counted(own, period.start, period.up_to)

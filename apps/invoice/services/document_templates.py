@@ -82,6 +82,8 @@ def _keep(ctx: OperationContext, template: DocumentTemplate, changes: dict) -> d
     },
 )
 def create_template(ctx: OperationContext, data: TemplateCreateIn) -> dict:
+    """Make a new template of quotes and invoices, with its name. If said, its colour (#rrggbb), the free blocks and
+    footer note new documents start with, and whether new documents start from it (only one does)."""
     return _keep(ctx, DocumentTemplate(created_by=actor(ctx)), _sent(data))
 
 
@@ -110,6 +112,8 @@ def create_template(ctx: OperationContext, data: TemplateCreateIn) -> dict:
     },
 )
 def update_template(ctx: OperationContext, data: TemplateUpdateIn) -> dict:
+    """Change a template of quotes and invoices, only in what is sent. That is its name, colour (#rrggbb), the free
+    blocks and footer note new documents start with, and whether new documents start from it (only one does)."""
     template = find_template(data.template_id, lock=True)
     changes = {field: value for field, value in _sent(data).items() if getattr(template, field) != value}
     if not changes:
@@ -141,6 +145,8 @@ def update_template(ctx: OperationContext, data: TemplateUpdateIn) -> dict:
     },
 )
 def delete_template(ctx: OperationContext, data: TemplateRefIn) -> dict:
+    """Delete a template of quotes and invoices for good. The documents already made keep what they say and take the
+    logo and colour of the template for new documents."""
     template = find_template(data.template_id, lock=True)
     gone = {"id": template.id, "name": template.name}
     if not template.is_default:

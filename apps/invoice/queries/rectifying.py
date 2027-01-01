@@ -162,6 +162,9 @@ def rectification_figures(
 def rectification_preview(
     ctx: OperationContext, params: RectificationPreviewIn
 ) -> dict:
+    """Preview the rectifying invoice that rectifying an invoice would issue now, without issuing it or taking a number.
+    For that reason and type it gives the invoice it rectifies, its type, series, next number, date and amounts in
+    negative. When the invoice cannot be rectified it says why; invoice.invoice.rectify issues it."""
     original = find_invoice(ctx, params.invoice_id, params.number)
     today = business_today()
     left_over = rectifiable(original, today)

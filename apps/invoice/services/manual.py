@@ -104,6 +104,10 @@ def _follows_the_last(series: InvoiceSeries, issue_date: dt.date) -> None:
     },
 )
 def create(ctx: OperationContext, data: InvoiceCreateIn) -> dict:
+    """Issue an invoice by hand, numbered in its series. A full invoice (F1) needs the customer's name, tax ID and
+    address; a ticket series issues a simplified one (F2). Its rows are items (unit price without VAT, in cents),
+    sections and notes, and the server computes the VAT, closed once per rate. It is dated today unless issue_date says
+    an earlier day; once issued it is never edited, only corrected with a rectifying invoice."""
     already = issued_before(data)
     if already is not None:
         return _detail(ctx, already)

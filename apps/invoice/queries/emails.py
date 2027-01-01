@@ -199,6 +199,8 @@ def sender_address(ctx: OperationContext, send_from: str, app: str) -> str:
     },
 )
 def list_emails(ctx: OperationContext, params: EmailListIn) -> dict:
+    """List the emails one invoice was sent in, newest first: to which address, when, whether each left and, if not,
+    why. It also gives the email on the customer's card and whom it may go to from ERPlora's address."""
     invoice = find_invoice(ctx, params.invoice_id, params.number)
     with translation.override(ctx.language):
         return {
@@ -233,6 +235,9 @@ def list_emails(ctx: OperationContext, params: EmailListIn) -> dict:
     },
 )
 def list_quote_emails(ctx: OperationContext, params: QuoteEmailListIn) -> dict:
+    """List the emails one quote was sent in, newest first: to which address, when, whether the mail server took each
+    one and, if not, why. It also gives the email on the customer's card and whom it may go to from ERPlora's address.
+    """
     quote = find_quote(params.quote_id, params.number)
     with translation.override(ctx.language):
         return {

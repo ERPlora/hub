@@ -89,6 +89,10 @@ def _queued_job(ctx: OperationContext, request: dict):
     },
 )
 def print_invoice(ctx: OperationContext, data: DocumentIn) -> dict:
+    """Print an invoice's A4 page, by its id or number, on the system printer, with its VeriFactu QR. Each call prints
+    one, in the reader's language, and duplicate marks it as a copy. With no system printer for it, or its VeriFactu
+    record unreadable, it fails and nothing is printed; waits_for_device says it is queued until a device prints it. It
+    issues nothing."""
     invoice = find_invoice(ctx, data.invoice_id, data.number)
     qr = qr_of(ctx, invoice)
     with translation.override(ctx.language):

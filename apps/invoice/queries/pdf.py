@@ -71,6 +71,8 @@ def file_name(number: str) -> str:
     },
 )
 def invoice_pdf(ctx: OperationContext, params: DocumentIn) -> dict:
+    """Write the PDF file of one invoice, by its id or number, for the person to keep: its A4 page with its VeriFactu
+    QR. duplicate marks it as a copy."""
     invoice = find_invoice(ctx, params.invoice_id, params.number)
     content = printed(ctx, invoice, duplicate=params.duplicate)
     return {

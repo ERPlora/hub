@@ -89,6 +89,9 @@ TEXT, DAY, AMOUNT, PERCENT = "text", "day", "amount", "percent"
     },
 )
 def export_invoices(ctx: OperationContext, params: InvoiceExportIn) -> dict:
+    """Write an Excel file of the issued invoices for the accountant, with the invoice list's search and filters,
+    cancelled and rectifying ones included. One row per invoice and tax rate: number, date, customer, tax ID, taxable
+    base, rate, tax and any equivalence surcharge and IRPF withholding."""
     listed = filter_invoices(ctx, params)
     invoices = list(
         listed.select_related("substitutes")

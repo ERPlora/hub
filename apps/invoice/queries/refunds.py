@@ -47,6 +47,8 @@ REFUND_GET = "sale.refund.get"
     },
 )
 def get_refund(ctx: OperationContext, params: RefundGetIn) -> dict:
+    """Name a refund of the Sales app by its id: the sale it gives back, what it gave back and the number of its
+    rectifying invoice, if issued."""
     as_platform = replace(ctx, permissions=ctx.permissions | {get(REFUND_GET).permission})
     try:
         refund = call(as_platform, REFUND_GET, {"refund_id": params.refund_id})
