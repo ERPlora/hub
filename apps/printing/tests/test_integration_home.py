@@ -325,13 +325,43 @@ def switch_on(till, spare):
     run("printing.printer.update", {"printer_id": str(till.id), "is_active": True})
 
 
+def silence_the_till(till, spare):
+    # The device on the till takes a receipt and the till does not answer: the receipt goes back to the queue.
+    register(till)
+    enqueue(printer=str(till.id), job_key="sale:silent")
+    take(till)
+    answer("printing.job.fail", PrintJob.objects.get(printer=till.id).id, error="printer_unreachable")
+
+
+def print_it_at_last(till, spare):
+    # The till answers again: the device prints the receipt that waited on it.
+    job = PrintJob.objects.get(printer=till.id)
+    take(till)
+    answer("printing.job.complete", job.id, attempt=2)
+
+
+def try_again_on_the_silent_till(till, spare):
+    silence_the_till(till, spare)
+    PrintJob.objects.filter(printer=till.id).update(created_at=F("created_at") - dt.timedelta(minutes=2))
+    take(till)
+
+
+def cut_it_halfway(till, spare):
+    # The till stops halfway through the paper: nobody knows whether it came out, and a person decides.
+    job = PrintJob.objects.get(printer=till.id)
+    answer("printing.job.fail", job.id, attempt=2, error="print_outcome_unknown", delivery="unknown")
+
+
 #: Each event of the counters' ``refresh_on`` → (what comes before, the change of the number that records it). A retry
 #: and a job back from a device that never answered record ``queued`` too; a claim changes it only when it sets the
-#: device up (``registered`` or ``updated``).
+#: device up (``registered`` or ``updated``). With a printer that does not answer, a print (it answers again) and a job
+#: its device had left unknown change it too.
 CHANGES = {
     "printing.job.queued": (nothing, queue_one),
     "printing.job.cancelled": (nothing, cancel_one),
     "printing.job.failed": (hold_one_and_move_away, fail_it),
+    "printing.job.printed": (silence_the_till, print_it_at_last),
+    "printing.job.outcome_unknown": (try_again_on_the_silent_till, cut_it_halfway),
     "printing.device.registered": (nothing, set_up),
     "printing.device.updated": (set_up_the_till, move_it),
     "printing.device.retired": (set_up_the_spare, retire_it),

@@ -114,10 +114,18 @@ def test_the_queue_forgets_its_finished_jobs_at_most_once_an_hour_and_only_when_
 #: and a printer switched off, on, or to another function or connection. Never a printer just added (no device
 #: reaches it yet).
 COVERAGE = [E.PRINTER_UPDATED, *E.DEVICE_EVENTS]
-#: What changes how many jobs wait that no device set up here can print: a job queued (a new one, a retry, one back
-#: from a device that did not answer or that failed it, one moved off a printer), cancelled, and what decides who
-#: reaches its printer.
-UNATTENDED = [E.JOB_QUEUED, E.JOB_FAILED, E.JOB_CANCELLED, E.PRINTER_UPDATED, *E.DEVICE_EVENTS]
+#: What changes how many jobs wait that nothing prints: a job queued (a new one, a retry, one back from a device that did
+#: not answer or that failed it, one moved off a printer), cancelled, printed (its printer answers again) or left
+#: unknown (no longer tried on a printer that does not answer), and what decides who reaches its printer.
+UNATTENDED = [
+    E.JOB_QUEUED,
+    E.JOB_FAILED,
+    E.JOB_CANCELLED,
+    E.JOB_PRINTED,
+    E.JOB_OUTCOME_UNKNOWN,
+    E.PRINTER_UPDATED,
+    *E.DEVICE_EVENTS,
+]
 #: What changes how many jobs of a function nobody knows whether they came out: one left unknown, and one printed again,
 #: cancelled, confirmed late by its device or forgotten by the prune.
 UNKNOWN = [E.JOB_OUTCOME_UNKNOWN, E.JOB_RETRIED, E.JOB_CANCELLED, E.JOB_PRINTED, E.JOB_PRUNED]

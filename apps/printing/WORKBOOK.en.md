@@ -296,7 +296,7 @@ the window without saving. With the window as it opened, Back closes it without 
 | PRINTING-F28 | Set up an Epson WiFi printer straight out of the box | common | not done — done following Epson's documentation, yet to be tried with a printer |
 
 ### PRINTING-F01 See how printing is going
-<!-- from WORKBOOK.md sha256:ec3cd5ef672c -->
+<!-- from WORKBOOK.md sha256:976da8b1534b -->
 Status: done
 Actor: administrator, manager; the employee, only on the Home
 Screen: Home, Printers, Queue
@@ -342,8 +342,9 @@ Out: nothing saved. What depends on the clock (how long it has been waiting, the
 30 s, without waiting for another change or reloading; "All
 clear" requires nothing waiting, sent without confirmation, failed or unknown. The screens refresh on their own when a job is queued, sent, printed, fails,
 is retried or is cancelled. The Home step and the bell rows change on their own, without
-reloading, when a job is queued, fails or is cancelled, when a
-device is set up, changed or retired and when a printer changes; the "Check the paper" ones, when a job is left
+reloading, when a job is queued, fails or is cancelled (the bell rows also when one is printed or left "Unknown": with a
+printer that did not answer, that changes what waits), when a device is set up, changed or retired and when a printer
+changes; the "Check the paper" ones, when a job is left
 "Unknown" and when it is printed again, cancelled, confirmed late or forgotten (PRINTING-F20); what the clock moves (a job that
 reaches the minute, a device that stops giving signs or comes back) is picked up on its own every 30 s by the bell
 and by the role's card while something is waiting (a read that fails keeps the last one). The row goes away on its own

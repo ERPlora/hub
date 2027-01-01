@@ -338,8 +338,9 @@ Sale: nada guardado. Lo que depende del reloj (cuánto lleva esperando, el aviso
 30 s, sin esperar a otro cambio ni recargar; «Todo al
 día» exige que no haya nada en cola, enviado sin confirmar, fallido ni desconocido. Las pantallas se refrescan solas al encolarse, enviarse, imprimirse, fallar,
 reintentarse o cancelarse un trabajo. El paso del Inicio y las filas de la campana cambian solos, sin
-recargar, al encolarse, fallar o cancelarse un trabajo, al darse de alta, cambiarse o retirarse un
-dispositivo y al cambiar una impresora; las de «Revisa el papel», al quedar un trabajo «Desconocido» y al
+recargar, al encolarse, fallar o cancelarse un trabajo (las filas de la campana, también al imprimirse o quedar
+«Desconocido»: con una impresora que no contestaba, eso cambia lo que espera), al darse de alta, cambiarse o retirarse
+un dispositivo y al cambiar una impresora; las de «Revisa el papel», al quedar un trabajo «Desconocido» y al
 reimprimirse, cancelarse, confirmarse tarde u olvidarse (PRINTING-F20); lo que mueve el reloj (un trabajo que cumple el minuto, un dispositivo
 que deja de dar señales o vuelve) lo recogen solas cada 30 s la campana y la tarjeta de la
 función mientras hay algo en cola (una lectura que falla deja lo último). La fila se va sola
