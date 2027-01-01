@@ -303,7 +303,7 @@ papel en ningún negocio.
   uno que lo contenga; el primero que encaja decide; los cambiados más recientemente primero) y lo bloquea en las
   escrituras. Es el patrón de los menús (`combo.find_combo`) y las tareas (`task.resolve_task`). El nombre viaja como
   `called` y no como `item`: el turno sube 1 punto a cada herramienta que toma un dato que la frase nombra
-  (`live.assistant.relevant`), e «item»/«elemento» nombran también las cosas de Carrito y Tarifas. Las tres escrituras declaran `check: demo.item.detail` (`base.cards.checked`): antes de dibujar la
+  (`live.assistant.relevant`), e «item»/«elemento» nombran también las cosas de Carrito y Tarifas. Las tres escrituras declaran `confirm=Confirm(check="demo.item.detail")` (`base.cards.checked`): antes de dibujar la
   tarjeta, el turno busca el elemento como lo hará la escritura, y un nombre que encaja con varios o con ninguno
   vuelve al modelo en lugar de una tarjeta que fallaría tras el sí.
 - La tarjeta de confirmación del asistente (BASE-F97, hub#670) nombra el elemento que una escritura señala por su id
