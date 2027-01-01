@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import StringConstraints
 
@@ -89,12 +90,15 @@ class CategoryGetIn(Schema):
 class CategoryIn(Schema):
     key: NewCategoryKey = Field(
         description="The key products and services link to; lowercase, starting with a letter; letters, digits, "
-        "dots and underscores (product.books). It never changes."
+        "dots and underscores (product.books). It never changes.",
+        examples=["restaurant.food"],
     )
-    name: Name = Field(description="The name shown.")
+    name: Name = Field(description="The name shown.", examples=[gettext_noop("general VAT")])
     description: Description = Field("", description="An optional description.")
     is_system: bool = Field(
-        False, description="Mark it as a factory category (shown as «System»)."
+        False,
+        description="Mark it as a factory category (shown as «System»).",
+        json_schema_extra={"form": False},
     )
 
 

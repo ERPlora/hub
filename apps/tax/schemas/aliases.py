@@ -3,6 +3,7 @@
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import BeforeValidator, StringConstraints
 
@@ -24,7 +25,8 @@ AliasText = Annotated[
     str, StringConstraints(min_length=1, max_length=200), BeforeValidator(_normalized)
 ]
 
-AliasSource = Literal[*TaxAlias.Source.values]
+#: The default first: a form offers the values in this order.
+AliasSource = Literal[*sorted(TaxAlias.Source.values, key=lambda value: value != TaxAlias.Source.LEARNED)]
 
 
 class AliasListIn(PageIn):
@@ -56,7 +58,7 @@ class AliasResolveIn(Schema):
 
 class AliasIn(Schema):
     alias: AliasText = Field(
-        description="The outside text; kept lowercase with single spaces."
+        description="The outside text; kept lowercase with single spaces.", examples=[gettext_noop("food")]
     )
     tax_category_key: CategoryRef = Field(title=CATEGORY, description=CATEGORY_REF, json_schema_extra=A_TAX_CATEGORY)
     source: AliasSource = Field(

@@ -367,3 +367,9 @@ msgstr "Regla"
 msgctxt "tax rate set by"
 msgid "No rule: 0 %"
 msgstr "Sin regla: 0 %"
+
+msgid "general VAT"
+msgstr "IVA general"
+
+msgid "food"
+msgstr "comida"

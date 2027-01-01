@@ -8,10 +8,12 @@ from base import services
 from base.api.assistant import MAX_ASSISTANT_TURN_BODY
 from base.queries import operation_search, operations, role_reach
 from base.request_body import accept_body_up_to
+from base.revalidated import revalidated
 from base.schemas.operation_search import OperationFindIn
 from base.schemas.operations import (
     OperationCheckIn,
     OperationDescribeIn,
+    OperationFormIn,
     OperationNameIn,
     OperationPreviewIn,
     OperationWordsIn,
@@ -38,6 +40,12 @@ async def operation_find(request, params: Query[OperationFindIn]):
 @bind(router, "base.operation.words", "/operations/words")
 async def operation_words(request, params: Query[OperationWordsIn]):
     return await run_operation(request, operations.operation_words_get, params)
+
+
+# The form changes only with a release: the browser keeps it and asks again whether it changed (304 if not).
+@bind(router, "base.operation.form", "/operations/form")
+async def operation_form(request, params: Query[OperationFormIn]):
+    return revalidated(request, await run_operation(request, operations.operation_form_get, params))
 
 
 @bind(router, "base.operation.name", "/operations/name")

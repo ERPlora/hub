@@ -20,6 +20,7 @@ OPERATION_ROUTES = {
     ("GET", "/operations/describe", "base.operation.describe"),
     ("GET", "/operations/find", "base.operation.find"),
     ("GET", "/operations/words", "base.operation.words"),
+    ("GET", "/operations/form", "base.operation.form"),
     ("GET", "/operations/name", "base.operation.name"),
     ("POST", "/operations/check", "base.operation.check"),
     ("GET", "/operations/reach", "base.operation.reach"),
@@ -121,3 +122,34 @@ def test_an_owner_reads_what_a_dangerous_write_will_do_over_http_and_why_it_cann
         409,
         "That device is no longer registered here. Refresh the list.",
     )
+
+
+@HUB_DB
+def test_an_employee_reads_the_form_of_an_operation_in_their_language_and_a_stranger_nothing(client, make_user):
+    asked = "/api/operations/form?operation=tax.alias.create"
+    assert client.get(asked, HTTP_HOST=HOST).status_code in (401, 403)
+
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+    client.cookies["django_language"] = "es"
+    form = client.get(asked, HTTP_HOST=HOST)
+
+    assert form.status_code == 200
+    assert [field["label"] for field in form.json()["fields"]] == ["Alias", "Categoría", "Origen"]
+    missing = client.get("/api/operations/form?operation=nothing.at.all", HTTP_HOST=HOST)
+    assert (missing.status_code, missing.json()["error"]["code"]) == (404, "base.operation_missing")
+
+
+@HUB_DB
+def test_the_browser_keeps_the_form_and_asks_again_only_whether_it_changed(client, make_user):
+    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
+    asked = "/api/operations/form?operation=tax.alias.create"
+    first = client.get(asked, HTTP_HOST=HOST)
+    tag = first.headers["ETag"]
+
+    again = client.get(asked, HTTP_HOST=HOST, HTTP_IF_NONE_MATCH=tag)
+    client.cookies["django_language"] = "es"
+    in_spanish = client.get(asked, HTTP_HOST=HOST, HTTP_IF_NONE_MATCH=tag)
+
+    assert (first.headers["Cache-Control"], again.headers["Cache-Control"]) == ("private, no-cache", "private, no-cache")
+    assert (again.status_code, again.content, again.headers["ETag"]) == (304, b"", tag)
+    assert (in_spanish.status_code, in_spanish.headers["ETag"] != tag) == (200, True)
