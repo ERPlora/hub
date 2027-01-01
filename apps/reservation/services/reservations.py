@@ -119,11 +119,12 @@ def create_reservation(ctx: OperationContext, data: ReservationIn) -> dict:
     customer card, or a name and a phone. Optionally the table, how long it is kept, the source and notes. Every
     reservation needs the guest's phone unless the restaurant turned that off (require_phone of
     reservation.settings.get), and an email only when it turned that on (require_email); those of the customer card
-    count. Without one that is needed the booking is refused. A guest booking by themselves (source online or
-    whatsapp) is also held to the party size, the notice and the days ahead of the settings. The status in the
-    answer says where it stands: confirmed when the book confirms by itself (auto_confirm), otherwise pending, still
-    to be confirmed by the restaurant. reservation.availability.day gives the slots with room; somebody already on
-    the waitlist is booked with reservation.waitlist.convert."""
+    count. When neither the request nor the card gives one that is needed, it has to be asked for before booking:
+    without it the booking is refused. A guest booking by themselves (source online or whatsapp) is also held to the
+    party size, the notice and the days ahead of the settings. The status in the answer says where it stands:
+    confirmed when the book confirms by itself (auto_confirm), otherwise pending, still to be confirmed by the
+    restaurant. reservation.availability.day gives the slots with room; somebody already on the waitlist is booked
+    with reservation.waitlist.convert."""
     typed = typed_phone(ctx, data.guest_phone)
     settings = lock_book()
     if (already := reservation_before(data)) is not None:
