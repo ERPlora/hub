@@ -8,15 +8,11 @@ const ISSUE = 'hub#5554';
 
 export const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
   es: [],
-  en: [{ screen: '/verifactu/config', size: '375', kind: 'split-word', text: '24-72', issue: ISSUE }],
+  en: [],
 };
 
 /** The same for the screens of text-fits-records.ts, walked in Spanish. */
 export const DECLARED_SHEETS: readonly DeclaredCut[] = [];
-
-/** The same for the screen of one record: the number in the events of a VeriFactu record. Whether it breaks depends on the
- *  time written before it, so at no size nor language is it sure to show. */
-export const DECLARED_RECORDS: readonly DeclaredWindow[] = [{ window: 'a record of VeriFactu', kind: 'split-word', box: 'li', issue: ISSUE }];
 
 /** The same for the windows of the lists: the sample row of «Columns» fits every column of its list in 600 px. Its values
  *  end in «…», and where there are many, a heading breaks inside; which ones depends on what the first row says. */
