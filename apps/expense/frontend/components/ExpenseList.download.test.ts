@@ -8,7 +8,7 @@ import type { Component } from 'vue';
 
 import { filtersSaid } from '../../../../base/frontend/__tests__/list-download';
 import { expensePage, expenseRow } from '../__tests__/fixtures';
-import { flush, mountExpense } from '../__tests__/mount-expense';
+import { flush, mountExpense, onListDay } from '../__tests__/mount-expense';
 import ExpenseList from './ExpenseList.vue';
 
 async function setup(path: string, answers = {}) {
@@ -20,6 +20,8 @@ async function setup(path: string, answers = {}) {
 }
 
 describe('ExpenseList: «Download»', () => {
+  onListDay();
+
   it('downloads the expenses of the period with the filters, the search and the order the list has set', async () => {
     const s = await setup('/expense/expenses?status=to_review&search=luz');
     expect(listQueryOf(s.wrapper)).toEqual({
