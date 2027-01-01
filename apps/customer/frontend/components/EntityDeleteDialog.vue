@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// «Delete» of a group, a tag or a custom field (CUSTOMER-F27–F29), in the shared ConfirmDialog (the
+// «Delete» of a group or a tag (CUSTOMER-F27, F28), in the shared ConfirmDialog (the
 // product asked in an alert dialog): the question carries the consequence; confirmed, it deletes and
 // says «Group {name} deleted»; the live table loses the row. A refusal stays in the dialog.
 // `v-model:target` holds what is asked about.
@@ -8,7 +8,6 @@ import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
-import { withApproval } from '../../../../base/frontend/lib/approval';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 
 interface Target {
@@ -17,9 +16,9 @@ interface Target {
 }
 
 const target = defineModel<Target | null>('target', { default: null });
-const props = defineProps<{ kind: 'groups' | 'tags' | 'fields' }>();
+const props = defineProps<{ kind: 'groups' | 'tags' }>();
 
-const OPERATIONS = { groups: 'customer.group.delete', tags: 'customer.tag.delete', fields: 'customer.field.delete' } as const;
+const OPERATIONS = { groups: 'customer.group.delete', tags: 'customer.tag.delete' } as const;
 
 const { t } = useCustomerI18n();
 const { run: remove, pending, error } = useCommand(OPERATIONS[props.kind]);
@@ -43,8 +42,7 @@ async function confirm(): Promise<void> {
   const what = target.value;
   if (!what) return;
   try {
-    // A custom field's: a manager's PIN lets an employee delete it (BASE-F84); a group's or a tag's is never asked.
-    await withApproval(() => remove({ id: what.id }));
+    await remove({ id: what.id });
   } catch {
     return; // the dialog shows the refusal.
   }
