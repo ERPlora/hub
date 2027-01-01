@@ -54,7 +54,7 @@ import { useVoidLine } from '../composables/pos/useVoidLine';
 import { useWordsOf } from '../composables/pos/useWordsOf';
 import { useT } from '../composables/useT';
 import type { SaleComboOut } from '../../../combo/frontend/operations';
-import type { ProductOut } from '../../../inventory/frontend/operations/products';
+import type { ProductOut } from '../../../../frontend/generated/operation-types/inventory';
 import type { TargetGroupOut } from '../../../modifier/frontend/operations';
 import type { ServiceSaleOut } from '../../../service/frontend/operations/catalog';
 import type { ComboChoiceIn, OrderLineOut, OrderOut, OrderRow, PreviewOut, SaleOut } from '../../../../frontend/generated/operation-types/sale';

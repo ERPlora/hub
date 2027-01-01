@@ -1,8 +1,7 @@
 // Fixtures of the till's tests: what the server answers (a product of Inventory, an open check with its
 // lines, a preview, the till settings, a page) and the browser's localStorage the test environment lacks.
 import type { SaleComboOut } from '../../../../../combo/frontend/operations';
-import type { CategoryOut } from '../../../../../inventory/frontend/operations/categories';
-import type { ProductOut } from '../../../../../inventory/frontend/operations/products';
+import type { CategoryOut, ProductOut } from '../../../../../../frontend/generated/operation-types/inventory';
 import { item as kitchenDish } from '../../../../../kitchen/frontend/__tests__/kitchen';
 import type { ItemOut, TicketOut } from '../../../../../kitchen/frontend/operations/tickets';
 import type { ServiceSaleOut } from '../../../../../service/frontend/operations/catalog';
@@ -23,16 +22,20 @@ export const product = (over: Partial<ProductOut> = {}): ProductOut => ({
   unit: 'ud',
   price_quantity: '1.000',
   pricing_unit: 'ud',
+  box_weight: null,
   tax_category_id: 't1',
   tax_category_key: 'food',
   needs_tax_setup: false,
   track_stock: null,
   tracks_stock: false,
   is_active: true,
+  is_sold_out: false,
   show_on_website: true,
   status: 'active',
   category_ids: [],
   allergens: [],
+  image: '',
+  image_url: '',
   created_at: '2026-10-01T10:00:00Z',
   updated_at: '2026-10-01T10:00:00Z',
   ...over,

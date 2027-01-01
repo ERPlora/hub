@@ -21,8 +21,7 @@ import { computed, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import type { SaleComboOut } from '../../../../combo/frontend/operations';
-import type { CategoryOut } from '../../../../inventory/frontend/operations/categories';
-import type { ProductOut } from '../../../../inventory/frontend/operations/products';
+import type { CategoryOut, ProductOut } from '../../../../../frontend/generated/operation-types/inventory';
 import type { ServiceOut, ServiceSaleOut } from '../../../../service/frontend/operations/catalog';
 import { useLoadMoreList } from '../../composables/useLoadMoreList';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';

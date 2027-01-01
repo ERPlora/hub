@@ -21,7 +21,7 @@
 // A new product whose answer is lost on its way says that it could not be confirmed, and «Save» again is the same attempt,
 // which the server answers with the product it had created.
 import { AllergenSelect, FormModal, missingOf, MoneyInput, parseMoney } from '@erplora/ui/components';
-import { type OutputOf, useCommand } from '@erplora/ui/sdk';
+import { useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonCheckbox, IonInput, IonNote, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
@@ -44,8 +44,9 @@ import ProductCategoriesField from './ProductCategoriesField.vue';
 import ProductUnitFields from './ProductUnitFields.vue';
 import QuantityInput from './QuantityInput.vue';
 import TaxCategorySelect from './TaxCategorySelect.vue';
+import type { ProductDetailOut, ProductListRow, ProductOut } from '../../../../frontend/generated/operation-types/inventory';
 
-type Product = OutputOf<'inventory.product.list'>['rows'][number];
+type Product = ProductOut & Partial<Pick<ProductListRow, 'field_values'> & Pick<ProductDetailOut, 'custom_fields'>>;
 
 /** The threshold a product gets when the field is left empty (WORKBOOK INVENTORY-F01). */
 const DEFAULT_THRESHOLD = '10';

@@ -7,7 +7,7 @@ import { useScrollEdges } from '@erplora/ui/components';
 import { IonButton, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, useTemplateRef } from 'vue';
 
-import type { CategoryOut } from '../../../../inventory/frontend/operations/categories';
+import type { CategoryOut } from '../../../../../frontend/generated/operation-types/inventory';
 import { useT } from '../../composables/useT';
 import { SERVICES } from './till';
 
