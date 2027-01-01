@@ -279,7 +279,7 @@
     "functions": [
       {
         "name": "public_document",
-        "complexity": 21
+        "complexity": 17
       }
     ]
   },
