@@ -156,8 +156,8 @@ def test_declarations(name, input, output):
 
 
 def test_the_assistant_reads_the_setup_status():
-    """The assistant gets the same document as a tool; it never takes on a step «not available»."""
-    assert "not available" in description_of(get("base.setup.status"))
+    """The assistant gets the same document as a tool; it never takes on an unavailable step."""
+    assert "A step that is not the person's task comes as unavailable" in description_of(get("base.setup.status"))
 
 
 # --- base.setup.status: the platform's steps (base.apps, base.team) ----------------------------------------

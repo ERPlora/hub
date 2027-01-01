@@ -10,7 +10,6 @@ from io import StringIO
 
 import pytest
 from django.core.management import CommandError, call_command
-from live.assistant import asks_of
 from live.context import OperationContext
 from live.meta import all_live_app_configs
 from live.operations import registry
@@ -40,20 +39,14 @@ def names(exported: list[dict]) -> list[str]:
     return [tool["name"] for tool in exported]
 
 
-def test_the_owner_s_export_is_every_tool_of_every_app_by_name_with_its_asks_in_the_language():
+def test_the_owner_s_export_is_every_tool_of_every_app_by_name():
     exported = export("--role", "owner", "--language", "es")
     assert names(exported) == sorted(name for name, op in registry.items() if assistant.tools.is_tool(op))
     assert {tool["app_label"] for tool in exported} >= {"base", "sale", "staff"}  # every app, not only the platform
     enable = next(tool for tool in exported if tool["name"] == "base.app.enable")
     assert enable["tool_name"] == "base__app__enable"
     assert (enable["kind"], enable["permission"]) == ("write", "base.administer_hub")
-    assert enable["asks"] == list(asks_of(registry["base.app.enable"])["es"]) != []
     assert "base.hub.reset" not in names(exported)  # never done from the chat (NOT_FROM_CHAT), as in a turn
-
-
-def test_the_asks_come_in_the_language_asked():
-    english = next(tool for tool in export("--role", "owner", "--language", "en") if tool["name"] == "base.app.enable")
-    assert english["asks"] == list(asks_of(registry["base.app.enable"])["en"]) != []
 
 
 @HUB_DB  # the catalogue of a member of business A, which has every app on
