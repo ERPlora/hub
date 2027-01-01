@@ -7,6 +7,7 @@ file, not a screen.
 from live.live_registry import live
 
 from apps.customer import events as E
+from base.events import CUSTOM_FIELD_EVENTS
 
 #: A card that leaves the lists (deleted, merged into another or erased) or comes back to them (restored, CUSTOMER-F33).
 CARD_IN_OR_OUT = [E.CUSTOMER_DELETED, E.CUSTOMER_MERGED, E.CUSTOMER_ERASED, E.CUSTOMER_RESTORED]
@@ -32,9 +33,7 @@ live(
         *PURCHASES,
         E.GROUP_DELETED,
         E.TAG_DELETED,
-        E.FIELD_CREATED,
-        E.FIELD_UPDATED,
-        E.FIELD_DELETED,
+        *CUSTOM_FIELD_EVENTS,
     ],
 )
 live(
@@ -61,7 +60,6 @@ live(
         *CARD_IN_OR_OUT,
     ],
 )
-live("customer.field.list", on=[E.FIELD_CREATED, E.FIELD_UPDATED, E.FIELD_DELETED])
 live(
     "customer.activity.list",
     on=[E.NOTE_ADDED, E.ACTIVITY_RECORDED, *CONSENT, *PURCHASES, *HEALTH, *CARD_IN_OR_OUT],

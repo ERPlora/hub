@@ -12,6 +12,7 @@ from live.operations import get
 
 from apps.reports.models import Block, Report
 from base import assistant
+from base import cards
 from base.assistant import handed_files
 
 from .conftest import CALCULATED_AT, HUB_DB, IMAGE, TABLE, ctx_for, person_ctx, run, saved
@@ -45,7 +46,7 @@ def block(report: Report, position: int = 1, request: str = "Top products", **fi
 
 def card(name: str, arguments: dict, ctx=None, language: str = "en") -> list[tuple]:
     """What the card of ``name`` says, a (label, value) each."""
-    drawn = assistant.cards.card(get(name), arguments, language, ctx or ctx_for(language=language))
+    drawn = cards.card(get(name), arguments, language, ctx or ctx_for(language=language))
     return [(field["label"], field["value"]) for field in drawn["fields"]]
 
 
@@ -150,7 +151,7 @@ def test_all_the_dates_are_said_by_their_name():
 
 @pytest.mark.parametrize("name", ["reports.report.delete", "reports.block.delete"])
 def test_deleting_what_is_gone_draws_no_card(name):
-    refused = assistant.cards.checked(ctx_for(), get(name), {"id": A_MISSING_ID})
+    refused = cards.checked(ctx_for(), get(name), {"id": A_MISSING_ID})
     assert (refused.outcome, refused.code) == ("error", "not_found")
 
 

@@ -10,7 +10,7 @@ from live.operations import get
 
 from apps.printing.models import PrintJob
 from apps.printing.tests.conftest import HUB_DB, RECEIPT, A, age, ctx_for, enqueue, printer, run
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
 from base.tests.test_services_assistant import call
 
@@ -71,7 +71,7 @@ NONE = [
 
 
 def shown(write: str, arguments: dict, language: str, person: OperationContext | None = None) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, person or ctx_for(language=language))
+    card = cards.card(get(write), arguments, language, person or ctx_for(language=language))
     return {field["name"]: field["value"] for field in card["fields"]}
 
 
@@ -132,7 +132,7 @@ def test_whoever_may_retry_and_cancel_jobs_is_not_refused_their_card(shop):
     """The check asks no more than the write: a role that only manages the queue sees the card of a retry."""
     jobs_only = OperationContext(scope=A, actor="supervisor", permissions=frozenset({"printing.manage_jobs"}), language="es")
     for write in ("printing.job.retry", "printing.job.cancel"):
-        assert assistant.cards.preview(jobs_only, get(write), {"reference": "T-000123"}) == (None, None), write
+        assert cards.preview(jobs_only, get(write), {"reference": "T-000123"}) == (None, None), write
 
 
 def test_whoever_may_do_each_write_without_seeing_printing_gets_its_card_with_what_it_found(shop):
@@ -140,7 +140,7 @@ def test_whoever_may_do_each_write_without_seeing_printing_gets_its_card_with_wh
     unseeing = frozenset(ctx_for().permissions) - {"printing.view_settings"}
     person = OperationContext(scope=A, actor="supervisor", permissions=unseeing, language="es")
     for write, arguments, expected in found_cases(shop, "es"):
-        assert assistant.cards.preview(person, get(write), arguments) == (None, None), write
+        assert cards.preview(person, get(write), arguments) == (None, None), write
         said = shown(write, arguments, "es", person)
         assert {name: said.get(name) for name in expected} == expected, write
 

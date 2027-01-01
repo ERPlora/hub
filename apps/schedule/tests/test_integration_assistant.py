@@ -1,6 +1,6 @@
 """The assistant's confirmation card names each datum of a write of Schedules by a name of the app's own (base's half is
 hub#258): in Spanish, never by the title pydantic makes up from the field («Intervals», «Special Days»), nor by a word
-another app's catalog happens to lend. The card is base's (``base.assistant.cards.card``); the names are schedule's: the
+another app's catalog happens to lend. The card is base's (``base.cards.card``); the names are schedule's: the
 titles of its schemas and the ``verbose_name`` of its models, with their Spanish in its catalog, as its screens (the
 week's hours, the special days and the temporary changes) say them."""
 
@@ -14,6 +14,7 @@ from live import assistant as shared
 from live.operations import get, registry
 
 from base import assistant
+from base import cards
 from base.tests.test_assistant import named_by_the_screen, technical_names
 
 APP = Path(apps.get_app_config("schedule").path)
@@ -45,7 +46,7 @@ def labels(card: dict) -> list[str]:
 def named(monkeypatch):
     """Every record a write names by its id comes out named, as a person who may read it sees it: this test is about
     what the card calls each datum, and a record nobody names is left out of it (hub#675)."""
-    monkeypatch.setattr(assistant.cards, "_reference", lambda value, prop, words: "Navidad")
+    monkeypatch.setattr(cards, "_reference", lambda value, prop, words: "Navidad")
 
 
 def schedule_writes() -> list:
@@ -82,7 +83,7 @@ def test_no_datum_of_a_write_of_schedule_borrows_its_name_from_another_apps_cata
     borrowed: dict[str, list[str]] = {}
     for op in schedule_writes():
         props = shared.input_schema(op).get("properties", {})
-        for field in assistant.cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
+        for field in cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
             datum = field["name"]
             if datum not in screen and not named_by_schedule(op, datum, props[datum].get("title")):
                 borrowed.setdefault(op.name, []).append(datum)
@@ -95,8 +96,8 @@ def test_the_card_names_the_intervals_as_the_hours_form():
     assert set(WITH_INTERVALS) <= set(TOOLS)
     for name in WITH_INTERVALS:
         op = get(name)
-        assert labels(assistant.cards.card(op, {"intervals": []}, "es")) == [SCREENS["intervals"]["legend"]], name
-        assert labels(assistant.cards.card(op, {"intervals": []}, "en")) == [SCREENS_EN["intervals"]["legend"]], name
+        assert labels(cards.card(op, {"intervals": []}, "es")) == [SCREENS["intervals"]["legend"]], name
+        assert labels(cards.card(op, {"intervals": []}, "en")) == [SCREENS_EN["intervals"]["legend"]], name
 
 
 @pytest.mark.parametrize(
@@ -114,7 +115,7 @@ def test_the_card_names_the_record_of_a_write_as_its_list_calls_one(named, write
     op = get(write)
     for screens, language in ((SCREENS, "es"), (SCREENS_EN, "en")):
         one = screens[list_]["entity"]["one"]
-        assert labels(assistant.cards.card(op, {"id": "0192f0b2-3333-7000-8000-000000000003"}, language)) == [
+        assert labels(cards.card(op, {"id": "0192f0b2-3333-7000-8000-000000000003"}, language)) == [
             one[:1].upper() + one[1:]
         ], (write, language)
 
@@ -122,13 +123,13 @@ def test_the_card_names_the_record_of_a_write_as_its_list_calls_one(named, write
 def test_the_card_names_the_special_days_of_a_bulk_as_their_tab():
     bulk = get("schedule.special_day.bulk_create")
     arguments = {"special_days": [{"date": "2026-12-25", "name": "Navidad"}]}
-    assert labels(assistant.cards.card(bulk, arguments, "es")) == [SCREENS["specialDays"]["heading"]]
-    assert labels(assistant.cards.card(bulk, arguments, "en")) == [SCREENS_EN["specialDays"]["heading"]]
+    assert labels(cards.card(bulk, arguments, "es")) == [SCREENS["specialDays"]["heading"]]
+    assert labels(cards.card(bulk, arguments, "en")) == [SCREENS_EN["specialDays"]["heading"]]
 
 
 @pytest.mark.parametrize(("language", "friday"), [("es", "Viernes"), ("en", "Friday")])
 def test_the_card_names_the_day_a_write_sets_as_the_weeks_hours_do(language, friday):
     """SCHEDULE-F02 asked to the assistant: «Cambiar en Horarios: Viernes · Sí», never «4 · Sí»: whoever confirms sees
     which day changes, said as the week's hours say it."""
-    card = assistant.cards.card(get("schedule.week.set_day"), {"weekday": 4, "is_closed": True}, language)
+    card = cards.card(get("schedule.week.set_day"), {"weekday": 4, "is_closed": True}, language)
     assert card["fields"][0]["value"] == friday

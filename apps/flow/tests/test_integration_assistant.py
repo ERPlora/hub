@@ -1,6 +1,6 @@
 """The assistant's card names every datum a write of Automations sends (base's half is hub#258): in Spanish, by the name
 the Automations screens give it, never by the title pydantic makes up from the field («Actor», «Draft Id», «Event Id»).
-The card is base's (``base.assistant.cards.card``); the names are flow's: the titles of its schemas and the ``verbose_name``
+The card is base's (``base.cards.card``); the names are flow's: the titles of its schemas and the ``verbose_name``
 of its models, with their Spanish in its catalog. Where the editor already has words for the datum
 (``flow.fields.<name>``, ``frontend/locale/{en,es}.json``), the card says the same.
 
@@ -22,6 +22,7 @@ from live.operations import get, registry
 from apps.flow.queries.reads import SYSTEM
 from apps.flow.tests.conftest import HUB_DB, ctx_for, make_draft, make_flow, make_run
 from base import assistant
+from base import cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant import named_by_the_screen
 from base.tests.test_assistant_card_values_references import AN_ID
@@ -94,7 +95,7 @@ def test_no_datum_of_a_write_of_flow_reaches_a_spanish_card_by_its_technical_nam
     for name in TOOLS:
         op = get(name)
         props = shared.input_schema(op).get("properties", {})
-        for field in assistant.cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
+        for field in cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
             datum = field["name"]
             if datum not in screen and not named_by_flow(op, datum, props[datum].get("title")):
                 technical.setdefault(name, []).append(datum)
@@ -104,19 +105,19 @@ def test_no_datum_of_a_write_of_flow_reaches_a_spanish_card_by_its_technical_nam
 def test_the_card_names_who_caused_an_event_as_the_editor():
     """An event an automation reacts to: who caused it is «Quién lo hizo», as the editor's «Which data?» says it."""
     react = get("flow.run.react")
-    assert labels(assistant.cards.card(react, {"actor": "x"}, "es")) == [SCREENS["fields"]["actor"]] == ["Quién lo hizo"]
-    assert labels(assistant.cards.card(react, {"actor": "x"}, "en")) == [SCREENS_EN["fields"]["actor"]]
+    assert labels(cards.card(react, {"actor": "x"}, "es")) == [SCREENS["fields"]["actor"]] == ["Quién lo hizo"]
+    assert labels(cards.card(react, {"actor": "x"}, "en")) == [SCREENS_EN["fields"]["actor"]]
 
 
 def test_the_card_names_the_event_an_automation_reacts_to():
     arguments = {"event_id": "x", "event": "sale.sale.completed", "payload": {"total": 1}}
     react = get("flow.run.react")
-    assert labels(assistant.cards.card(react, arguments, "es")) == [
+    assert labels(cards.card(react, arguments, "es")) == [
         "Referencia de lo que pasó",
         "Qué pasó",
         SCREENS["picker"]["input"],
     ]
-    assert labels(assistant.cards.card(react, arguments, "en")) == [
+    assert labels(cards.card(react, arguments, "en")) == [
         "Reference of what happened",
         "What happened",
         SCREENS_EN["picker"]["input"],
@@ -126,8 +127,8 @@ def test_the_card_names_the_event_an_automation_reacts_to():
 def test_the_card_names_how_it_starts_and_the_draft_as_the_list():
     for name in ("flow.flow.create", "flow.flow.update"):
         arguments = {"trigger": {"kind": "manual"}}
-        assert labels(assistant.cards.card(get(name), arguments, "es")) == [SCREENS["list"]["filterTrigger"]]
-        assert labels(assistant.cards.card(get(name), arguments, "en")) == [SCREENS_EN["list"]["filterTrigger"]]
+        assert labels(cards.card(get(name), arguments, "es")) == [SCREENS["list"]["filterTrigger"]]
+        assert labels(cards.card(get(name), arguments, "en")) == [SCREENS_EN["list"]["filterTrigger"]]
 
 @HUB_DB
 def test_the_card_names_the_draft_an_automation_is_created_from_as_the_list():
@@ -137,28 +138,28 @@ def test_the_card_names_the_draft_an_automation_is_created_from_as_the_list():
     draft = make_draft()
     create = get("flow.flow.create")
     for language, screens in (("es", SCREENS), ("en", SCREENS_EN)):
-        card = assistant.cards.card(create, {"draft_id": str(draft.id)}, language, ctx=ctx_for(language=language))
+        card = cards.card(create, {"draft_id": str(draft.id)}, language, ctx=ctx_for(language=language))
         assert said(card) == [(screens["drafts"]["badge"], "Call who did not come")], language
 
 
 def test_the_card_names_what_an_automation_may_do_as_its_permissions_tab():
     grant = get("flow.flow.grant")
     arguments = {"operations": ["sale.sale.void"]}
-    assert labels(assistant.cards.card(grant, arguments, "es")) == [SCREENS["editor"]["tabs"]["permissions"]]
-    assert labels(assistant.cards.card(grant, arguments, "en")) == [SCREENS_EN["editor"]["tabs"]["permissions"]]
+    assert labels(cards.card(grant, arguments, "es")) == [SCREENS["editor"]["tabs"]["permissions"]]
+    assert labels(cards.card(grant, arguments, "en")) == [SCREENS_EN["editor"]["tabs"]["permissions"]]
 
 
 def test_the_card_names_the_answer_to_a_question():
     """«Waiting for your answer» asks yes or no: the card says the person's answer, «Respuesta: Sí»."""
     answer = get("flow.question.answer")
-    assert labels(assistant.cards.card(answer, {"approve": True}, "es")) == ["Respuesta"]
-    assert labels(assistant.cards.card(answer, {"approve": True}, "en")) == ["Answer"]
+    assert labels(cards.card(answer, {"approve": True}, "es")) == ["Respuesta"]
+    assert labels(cards.card(answer, {"approve": True}, "en")) == ["Answer"]
 
 
 def test_the_card_names_a_secrets_value_as_the_secrets_screen():
     secret = get("flow.secret.set")
-    assert labels(assistant.cards.card(secret, {"value": "x"}, "es")) == [SCREENS["secrets"]["value"]]
-    assert labels(assistant.cards.card(secret, {"value": "x"}, "en")) == [SCREENS_EN["secrets"]["value"]]
+    assert labels(cards.card(secret, {"value": "x"}, "es")) == [SCREENS["secrets"]["value"]]
+    assert labels(cards.card(secret, {"value": "x"}, "en")) == [SCREENS_EN["secrets"]["value"]]
 
 
 def test_the_card_names_how_a_call_ended_with_the_words_of_its_step():
@@ -166,13 +167,13 @@ def test_the_card_names_how_a_call_ended_with_the_words_of_its_step():
     editor does, and what went wrong as the history's technical text."""
     record = get("flow.run.record_call")
     arguments = {"kind": "ok", "body": "x", "truncated": False, "detail": "x"}
-    assert labels(assistant.cards.card(record, arguments, "es")) == [
+    assert labels(cards.card(record, arguments, "es")) == [
         "Cómo terminó",
         SCREENS["fields"]["body"],
         SCREENS["fields"]["truncated"],
         "Texto técnico",
     ]
-    assert labels(assistant.cards.card(record, arguments, "en")) == [
+    assert labels(cards.card(record, arguments, "en")) == [
         "How it ended",
         SCREENS_EN["fields"]["body"],
         SCREENS_EN["fields"]["truncated"],
@@ -234,7 +235,7 @@ def by_an_id(card: dict) -> bool:
 
 
 def card_for(name: str, arguments: dict, language: str, ctx=None) -> dict:
-    return assistant.cards.card(get(name), arguments, language, ctx=ctx or ctx_for(language=language))
+    return cards.card(get(name), arguments, language, ctx=ctx or ctx_for(language=language))
 
 
 # FLOW-F03 «Encender o pausar», asked to the assistant: the card says which automation, by its name.

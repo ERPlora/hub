@@ -12,7 +12,7 @@ from live.operations import get
 from apps.staff.models import Member
 from apps.task.models import Comment, Project, Task
 from apps.task.tests.conftest import HUB_DB, ctx_for, make_member, make_project, make_task
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
 from base.tests.test_services_assistant import call
 
@@ -72,7 +72,7 @@ SEVERAL = {"task": "task.ambiguous_task", "project": "task.ambiguous_project", "
 
 
 def shown(write: str, arguments: dict, language: str) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, as_admin(language))
+    card = cards.card(get(write), arguments, language, as_admin(language))
     return {field["name"]: field["value"] for field in card["fields"]}
 
 

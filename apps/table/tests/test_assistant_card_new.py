@@ -9,13 +9,13 @@ from django.apps import apps
 from live.operations import get
 
 from apps.table.tests.conftest import HUB_DB, ctx_for, make_zone
-from base import assistant
+from base import cards
 
 pytestmark = HUB_DB
 
 
 def its_data(sent: dict, language: str) -> list[tuple[str, object]]:
-    card = assistant.cards.card(get("table.table.create"), sent, language, ctx_for(language=language))
+    card = cards.card(get("table.table.create"), sent, language, ctx_for(language=language))
     return [(field["name"], field["value"]) for field in card["fields"]]
 
 

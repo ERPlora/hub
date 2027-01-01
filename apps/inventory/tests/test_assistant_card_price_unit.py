@@ -8,7 +8,7 @@ from live.operations import get
 
 from apps.inventory.models import Product
 from apps.inventory.tests.conftest import HUB_DB, ctx_for, ctx_with
-from base import assistant
+from base import cards
 from base.tenancy.context import use_hub
 
 pytestmark = HUB_DB
@@ -17,7 +17,7 @@ UPDATE = "inventory.product.update"
 
 
 def shown(arguments: dict, datum: str = "price", language: str = "es", ctx=None) -> dict:
-    card = assistant.cards.card(get(UPDATE), arguments, language, ctx or ctx_for())
+    card = cards.card(get(UPDATE), arguments, language, ctx or ctx_for())
     return next(field for field in card["fields"] if field["name"] == datum)
 
 
@@ -78,7 +78,7 @@ def test_nothing_is_read_for_whoever_may_neither_read_nor_change_the_product():
 
 def test_an_automations_card_reads_nothing():
     """Without a person at hand (the card of an automation's step) no product is read for anybody."""
-    card = assistant.cards.card(get(UPDATE), {"id": str(prawns().id), "price": 5000}, "es")
+    card = cards.card(get(UPDATE), {"id": str(prawns().id), "price": 5000}, "es")
     assert "titled" not in next(field for field in card["fields"] if field["name"] == "price")
 
 

@@ -6,18 +6,17 @@
 // their tasks are deleted however the test ends.
 import { expect, test } from '@playwright/test';
 
-import { capture } from './captures';
-import { deleteFlowsNamed, expectInWords, manualFlow, openRun, ownerOnAutomations, workerCalls } from './flow-helpers';
+import { deleteFlowsNamed, historyReads, manualFlow, ownerOnAutomations, type RunRead, workerCalls } from './flow-helpers';
 import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
 import { psql } from './psql';
-import { noHorizontalScroll, VIEWPORTS } from './schedule-helpers';
+import { VIEWPORTS } from './schedule-helpers';
 import { A } from './stack';
 
 const KEY = 'FIX-HUB-FLOW-FAILED-CALL-CARRIED-ON';
 const TAG = 'E2E FlowCallCarriedOn';
 const HOST = 'qa-carried-on.invalid';
-const READ = [
+const READ: RunRead[] = [
   {
     language: 'en',
     status: 'Finished well',
@@ -48,16 +47,7 @@ for (const viewport of VIEWPORTS) {
       const flowId = await manualFlow(context, name, [call, task], [`http:https://${HOST}`, 'task.task.create']);
       expect((await api(context, A, 'POST', '/flow/flows/run', { id: flowId })).status).toBe(200);
       workerCalls(flowId);
-
-      for (const { language, status, steps } of READ) {
-        await context.addCookies([{ name: 'django_language', value: language, domain: new URL(A).hostname, path: '/' }]);
-        await page.goto(`${A}/flow/automations/${flowId}?tab=history`);
-        const ran = await openRun(page, status);
-        await expect(ran.locator('[data-testid^=flow-run-steps-] li')).toHaveText(steps);
-        await expectInWords(page, context);
-        await noHorizontalScroll(page, viewport.label);
-        await capture(page, `${KEY}-${language}-${viewport.label}`);
-      }
+      await historyReads({ context, page, key: KEY, label: viewport.label }, flowId, READ);
       await saveSessionForTheSweep(context);
     } finally {
       await context.close();

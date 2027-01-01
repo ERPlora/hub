@@ -1,12 +1,13 @@
 """Whether the chat of the assistant runs on the server in this environment (``base/assistant/server_chat.py``). Off
 (``ASSISTANT_SERVER_CHAT_ENABLED``), the chat's turn is refused before it reaches erplora.com, while the assistant that
-works from the browser and the work nobody watches in the chat (``base.assistant.once``) go on as before."""
+works from the browser and the work nobody watches in the chat (``base.ai.once``) go on as before."""
 
 import pytest
 from live.errors import OperationError
 from live.operations import get
 
-from base.assistant import once, server_chat
+from base.assistant import server_chat
+from base.ai import once
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.assistant_context import ctx
 from base.tests.fake_gateway import gateway

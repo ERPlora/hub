@@ -6,7 +6,7 @@ import datetime as dt
 
 from live.context import OperationContext
 
-from base.assistant import on_behalf
+from base.ai import on_behalf
 from base.models.inbox import AutoReplyPause
 from base.permissions import is_a_person
 

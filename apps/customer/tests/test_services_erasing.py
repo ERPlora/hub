@@ -9,8 +9,6 @@ from apps.customer import events
 from apps.customer.models import (
     Activity,
     Consent,
-    CustomField,
-    CustomFieldValue,
     CustomerGroup,
     CustomerTag,
     OrderLink,
@@ -19,7 +17,7 @@ from apps.customer.models import (
 from apps.customer.schemas.erasing import EraseIn, ErasedOut
 from apps.customer.schemas.merging import MergeIn
 
-from .conftest import HUB_DB, NOW, card, clear_outbox, outbox, run
+from .conftest import HUB_DB, NOW, card, clear_outbox, custom_field, keep, outbox, run
 
 pytestmark = HUB_DB
 
@@ -52,9 +50,7 @@ def erasable(db):
     )
     ana.groups.add(CustomerGroup.objects.create(name="VIP"))
     ana.tags.add(CustomerTag.objects.create(name="Moroso"))
-    CustomFieldValue.objects.create(
-        customer=ana, field=CustomField.objects.create(name="Allergies"), value="Latex"
-    )
+    keep(ana, custom_field(name="Allergies"), "Latex")
     Activity.objects.create(customer=ana, kind="note_added", text="Pregnant")
     Consent.objects.create(
         customer=ana,
@@ -107,7 +103,7 @@ def test_erase_replaces_the_personal_data_and_keeps_what_the_law_keeps(erasable)
         ana.total_spent,
         ana.last_purchase_at,
     ) == ("vip", "whatsapp", 2, 1500, NOW)
-    assert (ana.groups.count(), ana.tags.count(), ana.field_values.count()) == (0, 0, 0)
+    assert (ana.groups.count(), ana.tags.count(), len(ana.custom_data)) == (0, 0, 0)
     assert (ana.purchases.count(), ana.orders.count()) == (1, 1)
     consent = ana.consents.get()
     assert (consent.contact_point, consent.evidence, consent.reason, consent.state) == (
@@ -178,11 +174,9 @@ def test_erasing_a_card_erases_the_duplicates_merged_into_it():
         tax_id="12345678Z",
         notes="Allergic",
     )
-    hair = CustomField.objects.create(name="Hair")
-    CustomFieldValue.objects.create(customer=survivor, field=hair, value="Short")
-    CustomFieldValue.objects.create(
-        customer=absorbed, field=hair, value="Long"
-    )  # clashes: stays behind
+    hair = custom_field(name="Hair")
+    keep(survivor, hair, "Short")
+    keep(absorbed, hair, "Long")  # clashes: stays behind
     run("customer.customer.merge", MergeIn(id=survivor.id, absorbed_id=absorbed.id))
     clear_outbox()
 
@@ -193,7 +187,7 @@ def test_erasing_a_card_erases_the_duplicates_merged_into_it():
         absorbed.phone,
         absorbed.tax_id,
         absorbed.notes,
-        absorbed.field_values.count(),
+        len(absorbed.custom_data),
     ) == ("", "", "", 0)
     assert list(absorbed.activity.values_list("kind", "text")) == [
         ("erased", "GDPR request")

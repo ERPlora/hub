@@ -99,7 +99,7 @@ automatic from that search, with "Set up my network printer". On each row, "Test
 drawer" opens the drawer connected to it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:362415f17991 -->
+<!-- from WORKBOOK.md sha256:fb85d251770e -->
 Menu **Printing → Printers**. Title "Printing". Two areas, in this order:
 
 - **Print queue**: one card for each role that has a printer or jobs
@@ -115,7 +115,9 @@ Menu **Printing → Printers**. Title "Printing". Two areas, in this order:
   that prints it is not responding: switch it on and open the ERPlora app on it."; if it is not off but lost its
   session because someone entered on another device and the plan covers no more at a time, "Session closed" shows
   with "The device that prints it lost its session when someone entered on another one: your plan covers no more
-  devices at a time. Enter on it again, or add devices to your plan.". A
+  devices at a time. Enter on it again, or add devices to your plan.". If the device is on but the printer does not
+  answer (switched off or off the network) and some job has already waited a minute, "With errors" shows with what
+  the device said: "The printer does not answer. Check that it is on and connected.". A
   role with jobs waiting more than a minute and no active printer raises the orange warning
   "3 print jobs for Kitchen have been waiting 3 min. No active printer has this
   role: add one below or give this role to one of them." ("1 print job … has been waiting …" if there is one). With
@@ -294,7 +296,7 @@ the window without saving. With the window as it opened, Back closes it without 
 | PRINTING-F28 | Set up an Epson WiFi printer straight out of the box | common | not done — done following Epson's documentation, yet to be tried with a printer |
 
 ### PRINTING-F01 See how printing is going
-<!-- from WORKBOOK.md sha256:caf09a5741ae -->
+<!-- from WORKBOOK.md sha256:954809ed2eba -->
 Status: done
 Actor: administrator, manager; the employee, only on the Home
 Screen: Home, Printers, Queue
@@ -304,26 +306,36 @@ Steps:
    prints your customers' receipts, so the first sale comes out on paper."), "Recommended", to
    whoever manages the printers. "Set up" leads to **Printing → Devices**; the
    step is "Done" as soon as that device is set up, switched on or not.
-2. If a role has jobs that have been waiting a minute or more and no switched-on device can take
-   them out (none set up reaches its printer, or they wait for a printer and none reaches one of its role,
-   or the one that reaches it has given no sign for 90 s: it is off or without the ERPlora app open), the bell of
+2. If a role has jobs that have been waiting a minute or more and nothing takes them out (no device set up reaches
+   its printer, or they wait for a printer and none reaches one of its role, or the one that reaches it has given no
+   sign for 90 s: it is off or without the ERPlora app open; or the device is on but its printer does not answer: it
+   is switched off or off the network), the bell of
    everybody who sees Printing shows one row per role: "Nothing is printing “Receipt”" (or "Kitchen", "Bar",
    "Label") with how many are waiting, urgent for "Kitchen" and "Bar" (an order that does not come out on paper is a
    dish or a drink nobody makes) and a warning for "Receipt" and "Label", with "They will not come out until a device
-   with the ERPlora app open can print them.". "See the printers" opens **Printing → Printers**, where the card of that
+   with the ERPlora app open can print them." or, if the device is on but the printer does not answer, with what the
+   device said ("The printer does not answer. Check that it is on and connected."), the same as that role's card. "See
+   the printers" opens **Printing → Printers**, where the card of that
    role says why: "No device" and "No device set up here prints it: set one up in
    Devices.", "Device off" and "The device that prints it is not responding: switch it on and open the
    ERPlora app on it.", "Session closed" and "The device that prints it lost its session when someone entered on
    another one: your plan covers no more devices at a time. Enter on it again, or add devices to your plan." when it
    is not off but its session was closed because someone entered on another device and the plan covers no more at
-   a time (the Free one covers one), or "Waiting, no printer" if it has no active printer.
+   a time (the Free one covers one), "With errors" and what the device said ("The printer does not answer. Check
+   that it is on and connected.") when the device is on but the printer does not answer, or "Waiting, no printer" if
+   it has no active printer. While the device tries again with the printer still off, the row stays: it does not
+   come and go with each attempt.
 3. If a job of a role is left "Unknown" (the printer cut off halfway, or the device did not answer in time, and
    nobody knows whether the paper came out), the bell of everybody who sees Printing shows one row per role: "Check
    the paper of “Kitchen”" (or "Receipt", "Bar", "Label") with how many, urgent for "Kitchen" and "Bar" (an order
    that did not come out is a dish nobody makes) and a warning for "Receipt" and "Label", with "Nobody knows whether
    it came out: check the printer, then print it again or discard it in the queue.". "See the queue" opens
    **Printing → Queue**, where it is decided. The row goes away on its own as soon as none of that role is still
-   "Unknown": it is printed again, cancelled, or the device confirms late that it did come out.
+   "Unknown": it is printed again, cancelled, or the device confirms late that it did come out. If a "Kitchen" or "Bar"
+   order uses its last attempt (the printer stayed silent) and is left "Failed", the bell shows "Printing failed in
+   “Kitchen”" (or "Bar") with how many, urgent, with "It will not come out by itself: print it again or discard it in the
+   queue." and "See the queue"; the row goes away on its own as soon as none is still "Failed": it is printed again or
+   cancelled.
 4. Open **Printing → Printers**: the role cards say whether each one has a printer and which one
    prints it, how many are waiting and since when.
 5. Open **Printing → Queue** to see each job with its status, its attempts and its last
@@ -336,16 +348,20 @@ Out: nothing saved. What depends on the clock (how long it has been waiting, the
 30 s, without waiting for another change or reloading; "All
 clear" requires nothing waiting, sent without confirmation, failed or unknown. The screens refresh on their own when a job is queued, sent, printed, fails,
 is retried or is cancelled. The Home step and the bell rows change on their own, without
-reloading, when a job is queued, fails or is cancelled, when a
-device is set up, changed or retired and when a printer changes; the "Check the paper" ones, when a job is left
+reloading, when a job is queued, fails or is cancelled (the bell rows also when one is printed or left "Unknown": with a
+printer that did not answer, that changes what waits), when a device is set up, changed or retired and when a printer
+changes; the "Check the paper" ones, when a job is left
 "Unknown" and when it is printed again, cancelled, confirmed late or forgotten (PRINTING-F20); what the clock moves (a job that
 reaches the minute, a device that stops giving signs or comes back) is picked up on its own every 30 s by the bell
 and by the role's card while something is waiting (a read that fails keeps the last one). The row goes away on its own
-when a switched-on device can take out what is waiting (there is no "mark as read").
+when a switched-on device can take out what is waiting through a printer that answers (the printer prints again) or
+the queue of that role empties (there is no "mark as read").
 If it fails: "Could not read the print queue." with "Retry"; "All clear" is not drawn when
 the read fails. A device that is set up but switched off does make the bell ring, once the minute has passed: the Home
 step stays "Done" (being set up is enough), but nobody is printing. A job that has waited less than a
-minute does not make it ring (a device that restarts is not an alarm).
+minute does not make it ring (a device that restarts is not an alarm). The same with the device on and its printer
+off: the ERPlora app says it does not answer, the job goes back to the queue and, once the minute has passed, the same
+row rings, urgent for "Kitchen" and "Bar".
 Involved: PRINTING-F14, PRINTING-F18, CASH_REGISTER-F08, BASE-F01, BASE-F57
 
 ### PRINTING-F02 Find a network printer without typing its address
@@ -864,7 +880,7 @@ time.
 Involved: PRINTING-F01, PRINTING-F14
 
 ### PRINTING-F21 See in System who prints and where to get the ERPlora app
-<!-- from WORKBOOK.md sha256:7fcf6431459b -->
+<!-- from WORKBOOK.md sha256:cfda298711ef -->
 Status: done
 Actor: owner, administrator
 Screen: System · Usage and plan
@@ -875,8 +891,10 @@ Steps:
    there is no card: a business that does not print sees none of this.
 2. Below, whether the receipt printer answers right now, with the same read and the same colours as the Home's row
    (BASE-F02): "Printer ready — Receipts print by themselves when you charge.", in green; "Printer not connected —
-   The device that prints the receipts does not answer: turn it on and open the ERPlora app on it." or "Printer not
-   set up — No device set up here prints the receipts yet.", in amber. While it checks, a grey line.
+   The device that prints the receipts does not answer: turn it on and open the ERPlora app on it.", "Printer not
+   connected" with what the device said ("The printer does not answer. Check that it is on and connected.") if the
+   device is on but the receipt printer has not answered since its last attempt, or "Printer not set up — No device
+   set up here prints the receipts yet.", in amber. While it checks, a grey line.
 3. "Set up printing" opens **Printing → Printers** (PRINTING-F01).
 4. In a browser, below, "Download the ERPlora app" with "The ERPlora app is what talks to your printers, the cash
    drawer and the scanners. Choose your system to continue." and one button per system: **Windows** (the one that
@@ -1170,7 +1188,7 @@ Involved: PRINTING-F03, PRINTING-F27, HUB_APP-F37 (ERPlora/app)
 The other apps and the assistant use Printing through these operations, by their name; never its tables.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:a666bce2f080 -->
+<!-- from WORKBOOK.md sha256:a656c54db342 -->
 
 | What it gives | Who may | Flows | Service |
 |---|---|---|---|
@@ -1183,10 +1201,11 @@ The other apps and the assistant use Printing through these operations, by their
 | The state of a printer (by id or name) | view | F19 | `printing.printer.status` |
 | The queue, from the most recent to the oldest, with search by document, filters (status, role, printer) and pages | view | F01, F14 | `printing.job.list` |
 | A queue job by id or by its document's number (the most recent one), with its title as the queue puts it | view | F14, F16 | `printing.job.get` |
-| The queue summary per role, with the printer each one comes out of, how many jobs no device set up can take out, how many have waited a minute without a switched-on device and how many are "Unknown" | view | F01, F22 | `printing.job.summary` |
+| The queue summary per role, with the printer each one comes out of, how many jobs no device set up can take out, how many have waited a minute without a switched-on device, how many have waited a minute with a printer that does not answer and why, and how many are "Unknown" | view | F01, F22 | `printing.job.summary` |
 | How many jobs of a role are "Unknown" (the bell's "Check the paper of “…”"; no route and no assistant: the summary says the same) | view | F01 | `printing.job.count_unknown` |
-| Whether a role has a set-up device that prints it, switched on or not (the Home step), and how many of its jobs have waited a minute or more in the queue without a switched-on device to take them out (the bell) | view | F01 | `printing.device.coverage` |
-| Whether a role's station answers right now: ready (a set-up device that prints it gave signs in the last 90 s), not connected (set up, but silent) or not set up (none); for the Home's health row and the "Your printer" card | view | F21 | `printing.device.health` |
+| How many jobs of a role are "Failed" (the bell's "Printing failed in “…”" of Kitchen and Bar; no route and no assistant: the summary says the same) | view | F01 | `printing.job.count_failed` |
+| Whether a role has a set-up device that prints it, switched on or not (the Home step), and how many of its jobs have waited a minute or more in the queue with nothing taking them out: without a switched-on device or with its printer not answering (the bell) | view | F01 | `printing.device.coverage` |
+| Whether a role's station answers right now: ready (a set-up device that prints it gave signs in the last 90 s and its printer answers), not connected (set up, but silent, or its printer does not answer, with what the device said) or not set up (none); for the Home's health row and the "Your printer" card | view | F21 | `printing.device.health` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:4570f44b8b09 -->
@@ -1244,7 +1263,7 @@ Nothing (`requires = []`). It reads nobody's models: whoever prints sends the do
 it reads the business's logo for the paper (`base.queries.business_logo.print_logo`, PRINTING-F24).
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:e629ed38bb23 -->
+<!-- from WORKBOOK.md sha256:a528b09e72b6 -->
 
 | App | What for | Service |
 |---|---|---|
@@ -1256,6 +1275,7 @@ it reads the business's logo for the paper (`base.queries.business_logo.print_lo
 | `base` (`/ws/print`) | Hand out and confirm jobs | `printing.job.claim`, `printing.job.complete`, `printing.job.fail` |
 | `base` (Home and bell) | "Set up your printer" and "Nothing is printing “…”" | `printing.device.coverage` |
 | `base` (bell) | "Check the paper of “…”" | `printing.job.count_unknown` |
+| `base` (bell) | "Printing failed in “…”" (Kitchen and Bar) | `printing.job.count_failed` |
 | `base` (the Home's health row) | "Printer ready", "Printer not connected" or "Printer not set up" | `printing.device.health` |
 
 ### Who may do what

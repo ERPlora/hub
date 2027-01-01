@@ -74,6 +74,8 @@ OPERATIONS = {
     "reservation.customer.erase",
     "reservation.reservation.mark_seated",
     "reservation.reservation.check",
+    "reservation.reservation.check_change",
+    "reservation.waitlist.check_convert",
     "reservation.reservation.named",
     "reservation.reservation.find",
     "reservation.waitlist.find",
@@ -86,6 +88,8 @@ OPERATIONS = {
 #: What only the assistant's card reads before it is shown: no tool, no route (``ai=INTERNAL``).
 INTERNAL_READS = {
     "reservation.reservation.check",
+    "reservation.reservation.check_change",
+    "reservation.waitlist.check_convert",
     "reservation.reservation.named",
     "reservation.reservation.find",
     "reservation.waitlist.find",
@@ -100,7 +104,9 @@ CHECKED = {
     "reservation.reservation.create": (
         "reservation.reservation.check", "reservation.reservation.customer", "reservation.reservation.table"
     ),
-    "reservation.reservation.update": ("reservation.reservation.find", "reservation.reservation.new_table"),
+    "reservation.reservation.update": (
+        "reservation.reservation.find", "reservation.reservation.new_table", "reservation.reservation.check_change"
+    ),
     "reservation.reservation.confirm": "reservation.reservation.named",
     "reservation.reservation.seat": "reservation.reservation.named",
     "reservation.reservation.complete": "reservation.reservation.named",
@@ -109,7 +115,7 @@ CHECKED = {
     "reservation.reservation.delete": "reservation.reservation.named",
     "reservation.waitlist.create": "reservation.waitlist.customer",
     "reservation.waitlist.update": "reservation.waitlist.find",
-    "reservation.waitlist.convert": "reservation.waitlist.find",
+    "reservation.waitlist.convert": ("reservation.waitlist.find", "reservation.waitlist.check_convert"),
     "reservation.waitlist.delete": "reservation.waitlist.find",
 }
 

@@ -8,7 +8,7 @@ from live.operations import get
 from apps.invoice.models import Issuer
 from apps.invoice.tests.conftest import HUB_DB, run
 from apps.tax.choices import COUNTRY_CODES
-from base import assistant
+from base import cards
 
 ISSUER = {
     "legal_name": "Bar QA Asistente SL",
@@ -23,7 +23,7 @@ ISSUER = {
 
 def card_lines(arguments: dict, language: str) -> list[str]:
     """Each datum of the card as the person reads it: «<its name>: <its value>»."""
-    card = assistant.cards.card(get("invoice.issuer.update"), arguments, language)
+    card = cards.card(get("invoice.issuer.update"), arguments, language)
     return [f"{field['label']}: {field['value']}" for field in card["fields"]]
 
 

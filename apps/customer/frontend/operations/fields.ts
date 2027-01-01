@@ -18,8 +18,6 @@ export type CustomerSource = 'walk_in' | 'website' | 'phone' | 'referral' | 'soc
 
 export type PreferredChannel = 'none' | 'email' | 'sms' | 'whatsapp' | 'phone';
 
-export type CustomFieldType = 'text' | 'number' | 'date' | 'boolean' | 'select' | 'textarea';
-
 export type ConsentChannel = 'email' | 'sms' | 'whatsapp' | 'phone' | 'postal';
 
 export type ConsentSource = 'counter' | 'web_form' | 'phone' | 'email' | 'import' | 'receipt';

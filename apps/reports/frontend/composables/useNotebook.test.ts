@@ -74,6 +74,27 @@ describe('useNotebook', () => {
     expect(m.notebook.report.value?.blocks[0].result?.outputs).toEqual([{ type: 'text', text: 'Asked again' }]);
   });
 
+  it("follows the period a request made the report's: its other blocks are calculated again, not the one that asked", async () => {
+    const saved = { ...report(), blocks: [block('b1'), { ...block('b2'), position: 2 }] };
+    const m = await setup(saved);
+    const before = m.sent().length;
+    const december = { period: 'custom', period_from: '2026-12-01', period_to: '2026-12-31' } as const;
+    expect(m.notebook.followPeriod(december, 'b2')).toBe(1);
+    await flush();
+    expect(m.notebook.report.value).toMatchObject(december);
+    const again = m.sent().slice(before).filter((call) => call.path === '/api/reports/blocks/recalculate');
+    expect(again.map((call) => call.body)).toEqual([{ id: 'b1' }]);
+  });
+
+  it('leaves the report as it was when the request counted its own period', async () => {
+    const m = await setup();
+    const before = m.sent().length;
+    expect(m.notebook.followPeriod({ period: 'this_month', period_from: null, period_to: null }, 'b2')).toBe(0);
+    await flush();
+    expect(m.notebook.report.value?.period).toBe('this_month');
+    expect(m.sent().slice(before)).toEqual([]);
+  });
+
   it('keeps a block-level recalculation error and can retry it', async () => {
     const m = await setup();
     m.answerBy({ '/api/reports/blocks/recalculate': [503, { error: { code: 'busy', message: 'Busy' } }] });

@@ -11,6 +11,7 @@ from live.operations import Operation, get, registry
 from ninja import Schema
 
 from base import assistant
+from base import cards
 from base.tests.test_assistant import named_actions, named_operations, verb
 
 
@@ -19,7 +20,7 @@ class NothingIn(Schema):
 
 
 def action(op: Operation) -> str:
-    return assistant.cards.card(op, {}, "en")["action"]
+    return cards.card(op, {}, "en")["action"]
 
 
 def writes() -> list[Operation]:

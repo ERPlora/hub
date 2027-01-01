@@ -231,7 +231,7 @@ for (const { label, viewport } of SIZES) {
     const group = await made(business, '/customer/groups', { name: `VIP ${label} ${RUN}` });
     const tagName = `Regular ${label} ${RUN}`;
     const tag = await made(business, '/customer/tags', { name: tagName, color: 'success' });
-    const field = await made(business, '/customer/fields', { name: `Size ${label} ${RUN}` });
+    const field = await made(business, '/custom-fields', { entity: 'customer.customer', name: `Size ${label} ${RUN}` });
     const goneEmail = `gone-${label}-${RUN}@example.com`;
     const goneCard = await made(business, '/customer/customers', { name: `Gone ${label} ${RUN}`, email: goneEmail });
     await inA(business, '/customer/customers/set_groups', { id: card, group_ids: [group] });

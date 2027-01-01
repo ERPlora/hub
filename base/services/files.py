@@ -18,7 +18,7 @@ from live.operations import get, operation
 from live.outbox import record_event
 
 from base import events, files, queries
-from base.assistant.cards import FILES
+from base.cards import FILES
 from base.operations import hub_id
 from base.schemas.files import (
     FileDeletedOut,
@@ -32,7 +32,7 @@ from base.schemas.files import (
 )
 
 # Each ``ai=`` is a dict: AI has no ``check``, the read run before the card (``base.queries.file_checks``), nor
-# ``summary``, the card's own words (``base.assistant.cards``).
+# ``summary``, the card's own words (``base.cards``).
 UPLOAD_FILES = "base.upload_files"
 DELETE_FILES = "base.delete_files"
 

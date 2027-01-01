@@ -91,6 +91,32 @@ describe('BookingResult', () => {
     expect(s.inDoc('ob-preview-again')).not.toBeNull();
   });
 
+  it.each([
+    ['en', 'Confirmed'],
+    ['es', 'Confirmada'],
+  ] as const)('once the business confirms a pending booking, seeing it only says it is confirmed (%s)', async (locale, words) => {
+    const waiting = { ...BOOKED, status: 'pending', message: 'We have received your booking. The business will confirm it shortly.' } as BookedOut;
+    const s = await mountOnlineBooking(BookingResult, {
+      props: { booked: waiting, seen: null, pending: false, error: '', token: waiting.token },
+      locale,
+    });
+    expect(s.inDoc('ob-preview-booked')?.textContent).toContain(waiting.message);
+    await s.wrapper.setProps({ seen: { ...CANCELLED, status: 'confirmed', can_cancel: true } as PublicBookingOut });
+    expect(s.inDoc('ob-preview-booked')).toBeNull();
+    expect(s.wrapper.text()).not.toContain(waiting.message);
+    expect(s.inDoc('ob-preview-status')?.textContent).toContain(words);
+    expect(s.inDoc('ob-preview-status')?.textContent).toContain('APT-1');
+  });
+
+  it('a pending booking seen while still pending keeps what it was told', async () => {
+    const waiting = { ...BOOKED, status: 'pending', message: 'We have received your booking. The business will confirm it shortly.' } as BookedOut;
+    const s = await mountOnlineBooking(BookingResult, {
+      props: { booked: waiting, seen: null, pending: false, error: '', token: waiting.token },
+    });
+    await s.wrapper.setProps({ seen: { ...CANCELLED, status: 'pending', can_cancel: true } as PublicBookingOut });
+    expect(s.inDoc('ob-preview-booked')?.textContent).toContain(waiting.message);
+  });
+
   it('a booking past its time to cancel keeps its confirmation, with Cancel off', async () => {
     const s = await setup();
     await s.wrapper.setProps({ seen: { ...CANCELLED, status: 'confirmed' } as PublicBookingOut });
