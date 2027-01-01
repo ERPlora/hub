@@ -57,6 +57,14 @@ A_CHECK_LINE = names("sale.record.get", by="line_id")
 #: The type of a round is the ticket's: the card says it by its label («Para llevar»), never by its code.
 OF_ORDER_TYPE = {"choices_of": "order_type"}
 
+# The records the schemas' examples point at: one restaurant's ticket, dishes, station, product, category and check.
+EXAMPLE_TICKET_ID = "0193a5c2-7e41-7b3a-9d2e-4f6a8b1c2d3e"
+EXAMPLE_DISH_IDS = ["0193a5c2-7e42-7c4b-8e3f-5a7b9c2d3e4f", "0193a5c2-7e43-7d5c-a04a-6b8c0d3e4f5a"]
+EXAMPLE_STATION_ID = "0193a5b0-1c2d-7e3f-8a4b-5c6d7e8f9a0b"
+EXAMPLE_PRODUCT_ID = "0193a4f0-2b3c-7d4e-9f5a-6b7c8d9e0f1a"
+EXAMPLE_CATEGORY_ID = "0193a4e8-3c4d-7e5f-8a6b-7c8d9e0f1a2b"
+EXAMPLE_CHECK_ID = "0193a5c1-4d5e-7f6a-9b7c-8d9e0f1a2b3c"
+
 TicketStatus = Literal["pending", "preparing", "ready", "served", "cancelled"]
 ItemStatus = Literal["pending", "preparing", "ready", "served", "cancelled", "voided"]
 OrderType = Literal["dine_in", "takeaway", "delivery"]
@@ -166,12 +174,15 @@ class DeletedOut(Schema):
 
 
 class TicketRefIn(In):
-    ticket_id: UUID | None = Field(None, description="The ticket's id.", json_schema_extra=A_TICKET)
+    ticket_id: UUID | None = Field(
+        None, description="The kitchen ticket's id.", json_schema_extra=A_TICKET, examples=[EXAMPLE_TICKET_ID]
+    )
     ticket: Said | None = Field(
         None,
         description="The ticket as a person says it: its number («12», «#0012», «20261014-0012») or its label "
         "(«Table 4»), when its id is not known.",
         json_schema_extra=A_TICKET_SAID,
+        examples=["12", "Table 4"],
     )
 
     @model_validator(mode="after")
@@ -192,11 +203,14 @@ class _StationNamed(In):
 
 
 class StationRefIn(_StationNamed):
-    station_id: UUID | None = Field(None, description="The station's id.", json_schema_extra=A_STATION)
+    station_id: UUID | None = Field(
+        None, description="The kitchen station's id.", json_schema_extra=A_STATION, examples=[EXAMPLE_STATION_ID]
+    )
     station: Said | None = Field(
         None,
         description="The station's name («grill»), when its id is not known.",
         json_schema_extra=A_STATION_SAID,
+        examples=["Grill"],
     )
 
 
@@ -208,5 +222,6 @@ StationScope = Annotated[
         description="Only one station: its id or its name («grill»), or «none» for the dishes with no "
         "station. Without it, every station (the pass).",
         json_schema_extra=A_SCOPE_SAID,
+        examples=["Grill", "none"],
     ),
 ]

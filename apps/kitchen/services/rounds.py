@@ -88,6 +88,10 @@ def _enrich(  # noqa: PLR0913
     },
 )
 def send(ctx: OperationContext, data: TicketSendIn) -> dict:
+    """Sends what is pending on an open check of Sales to the kitchen as a new round, normal or rush.
+
+    Sales marks the lines sent, and the kitchen opens the ticket and prints it on its stations' printers; a round with
+    nothing to cook is refused and nothing is marked sent."""
     fire = get("sale.order.fire")
     fired = fire(
         ctx,

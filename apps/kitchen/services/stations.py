@@ -93,6 +93,12 @@ def _name_taken() -> Conflict:
     },
 )
 def create_station(ctx: OperationContext, data: StationIn) -> dict:
+    """Creates a kitchen station (grill, bar, desserts) with its colour, whether it goes to the screen, to paper or
+    both, and its printer.
+
+    The kitchen or bar function prints it on the active printer of that function; printer_name only for one of the
+    business's printers, by its name as Printing lists it. A new station gets nothing until products or categories are
+    routed to it (kitchen.routing.replace): whatever has no route goes to no station."""
     _name_free(data.name)
     fields = data.model_dump() | {"printer_name": station_printer(ctx, data.printer_name)}
     station = Station(**fields, created_by=actor(ctx), updated_by=actor(ctx))
@@ -127,6 +133,10 @@ def create_station(ctx: OperationContext, data: StationIn) -> dict:
     },
 )
 def update_station(ctx: OperationContext, data: StationPatchIn) -> dict:
+    """Changes a kitchen station, named by its id or its name, with only the fields sent: name, colour, destination,
+    printer, place or switched on.
+
+    A station switched off takes no new dishes: they go by their category, or to no station."""
     # What was sent keeps the station it went to: the rounds not saved yet are saved first.
     begin(ctx)
     station = locked_station(data)
@@ -169,6 +179,9 @@ def update_station(ctx: OperationContext, data: StationPatchIn) -> dict:
     },
 )
 def delete_station(ctx: OperationContext, data: StationRefIn) -> dict:
+    """Deletes a kitchen station: it leaves the lists, and the tickets already sent keep its name.
+
+    Refused while products or categories are routed to it or it has dishes to cook."""
     settings = begin(ctx)
     station = locked_station(data)
     routed = product_routes(station=station).exists() or category_routes(station=station).exists()

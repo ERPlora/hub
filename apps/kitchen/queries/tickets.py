@@ -132,6 +132,11 @@ def _final_row(ticket: Ticket) -> dict:
     },
 )
 def list_tickets(ctx: OperationContext, params: TicketListIn) -> dict:
+    """Lists the kitchen tickets, newest first, searching their number or label and filtering by status, type or
+    priority.
+
+    Each row says when the ticket was received, started, ready and served, so the kitchen's times can be measured by
+    day, hour or type."""
     field_name = params.sort.lstrip("-")
     descending = params.sort.startswith("-")
     in_flight = [
@@ -195,6 +200,10 @@ NOTICES_WINDOW = dt.timedelta(hours=24)
     },
 )
 def notices(ctx: OperationContext, params: NoticesIn) -> dict:
+    """Returns the newest kitchen tickets with where they go, their dishes and waiter: what a device announces as a new
+    ticket.
+
+    A round the till has just sent is included before the kitchen saves it, with the same id it keeps afterwards."""
     since = params.since or timezone.now() - NOTICES_WINDOW
     settings = current_settings()
     saved = Ticket.objects.filter(is_deleted=False, received_at__gte=since).prefetch_related("items")
@@ -309,6 +318,8 @@ def find_ticket_view(ref: TicketRefIn, settings: KitchenSettings) -> TicketView:
     },
 )
 def get_ticket(ctx: OperationContext, params: TicketRefIn) -> dict:
+    """Returns one kitchen ticket with its dishes and their state, by its id, its number («12») or its label
+    («Table 4»)."""
     return ticket_out(find_ticket_view(params, current_settings()))
 
 
@@ -367,6 +378,9 @@ def get_item(ctx: OperationContext, params: ItemRefIn) -> dict:
     },
 )
 def tickets_of_order(ctx: OperationContext, params: ByOrderIn) -> dict:
+    """Returns the kitchen tickets of a check of Sales, the newest round first, with their dishes and their state.
+
+    The rounds of a check merged into it come too."""
     settings = current_settings()
     checks = joined_checks(params.order_id)
     lines = OrderLine.objects.filter(order_id__in=checks).values("id")

@@ -124,6 +124,9 @@ def _route_to(ctx: OperationContext, station: Station, product: Product | None, 
     },
 )
 def set_route(ctx: OperationContext, data: RoutingSetIn) -> dict:
+    """Sends one product or one category of the catalogue to a station, replacing where it went before.
+
+    Only the rounds sent from then on follow it; a station switched off is refused."""
     # Only the rounds sent from now on follow it: the ones not saved yet are saved first.
     begin(ctx)
     station = find_station(data.station_id, data.station)
@@ -160,6 +163,7 @@ def set_route(ctx: OperationContext, data: RoutingSetIn) -> dict:
     },
 )
 def clear_route(ctx: OperationContext, data: RoutingClearIn) -> dict:
+    """Takes away the station of one product or one category: from then on it goes by its category, or to no station."""
     begin(ctx)
     product, category = _target(data)
     # Locked, not held: taking a route away names nothing, and the Hub admin's «Delete» of its product or
@@ -225,6 +229,11 @@ def _take_away(ctx: OperationContext, station: Station, kind: str, target_id) ->
     },
 )
 def replace_routing(ctx: OperationContext, data: RoutingReplaceIn) -> dict:
+    """Sets everything a station receives at once: exactly the categories and products listed go to it.
+
+    What it had and is not listed stops going to it (it goes by its category, or to no station), and what went to
+    another station moves to it. Both lists go in full, by the ids Inventory gives them. Only the rounds sent from now
+    on follow it. A station switched off takes nothing new."""
     # Only the rounds sent from now on follow it: the ones not saved yet are saved first.
     begin(ctx)
     station = locked_station(data)

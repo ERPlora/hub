@@ -98,6 +98,10 @@ def _chips(views: list[TicketView], stations: dict[UUID, Station], scope) -> lis
     },
 )
 def board(ctx: OperationContext, params: BoardIn) -> dict:
+    """Returns the kitchen display: the tickets being cooked (rush first, then VIP, then the oldest) and those waiting
+    at the pass, with their dishes.
+
+    For every station or only one; it also tells which tickets are not served yet."""
     scope = find_scope(params.station)
     views = [
         view for view in in_flight_views(current_settings()) if view.status in IN_FLIGHT
@@ -146,6 +150,8 @@ def board(ctx: OperationContext, params: BoardIn) -> dict:
     },
 )
 def all_day(ctx: OperationContext, params: AllDayIn) -> dict:
+    """Adds up what is left to cook per dish and station across every ticket being cooked, most first, for every station
+    or only one."""
     scope = find_scope(params.station)
     stations = station_map()
     totals: dict[tuple, Decimal] = defaultdict(Decimal)
