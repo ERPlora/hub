@@ -27,7 +27,7 @@ import QuoteNumberingModal from '../components/QuoteNumberingModal.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, moneyOf } from '../lib/format';
 import { QUOTE_STATUS_FILTERS, quoteFilterQuery, quoteTone } from '../lib/quote';
-import type { QuoteListIn, QuoteRowOut } from '../operations/quotes';
+import type { QuoteListIn, QuoteRowOut } from '../../../../frontend/generated/operation-types/invoice';
 import { readFailure } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('invoice');

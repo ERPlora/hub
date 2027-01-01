@@ -1057,48 +1057,83 @@ export interface TagRow {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** Records an entry of another app in a customer's activity history (a visit, a booking), with that app's own key, title and data. What the team writes about the customer is a note: customer.note.add. */
     'customer.activity.add': { input: ActivityIn; output: ActivityRow };
+    /** Lists a customer's activity history, newest first: notes, purchases, voids, consent decisions, merges and other apps' entries. */
     'customer.activity.list': { input: ActivityListIn; output: Page_ActivityRow_ };
+    /** Records that a customer said yes to be contacted for a purpose, marketing by default, on a channel: email, SMS, WhatsApp, phone or post. Only after the customer said it. It is a new fact with its evidence: the business's own consent sentence and its version, where and when, the customer's address on that channel at that moment and who wrote it down. The permission to keep health data is another one: customer.health.grant. */
     'customer.consent.grant': { input: ConsentGrantIn; output: ConsentRow };
+    /** Every consent decision of a customer, newest first: what was decided, for which purpose and channel, where it was said, after which words and who wrote it down. */
     'customer.consent.history': { input: ConsentHistoryIn; output: Page_ConsentRow_ };
+    /** Whether a customer agreed to be sent marketing (offers, news) by email, SMS, WhatsApp, phone or post, as it stands now. One row per purpose and channel, granted or withdrawn; the last decision wins. It is read before writing to anybody. */
     'customer.consent.state': { input: ConsentStateIn; output: ConsentStateOut };
+    /** Records that a customer no longer wants to be contacted for a purpose on a channel: email, SMS, WhatsApp, phone or post. It is a new fact, in force at once; the consent it revokes is kept in the history. The reason is optional. */
     'customer.consent.withdraw': { input: ConsentWithdrawIn; output: ConsentRow };
+    /** Finds the customers who have a phone number, however it was typed: with spaces, dashes, + or 00, or the bare digits WhatsApp sends. A number without prefix is read in the business's country; the same digits in another country are another person, and an unreadable number matches nobody. */
     'customer.customer.by_phone': { input: ByPhoneIn; output: PhoneMatchOut };
+    /** Creates a new customer's card; only the name is required. The phone is saved in international format (+34600111222), a number without prefix read in the business's country; one that is not a phone of its country is refused. */
     'customer.customer.create': { input: CustomerCreateIn; output: CustomerDetailOut };
-    /** A card by its ``id`` or by its name (or a part of it), phone or email (``customer``); the id wins. */
+    /** Deletes a customer's card: it leaves every list, the till and the phone lookup, but its data, purchases and orders are kept. Repeating it on a card already gone answers well. Erasing the personal data for good is customer.customer.erase. */
     'customer.customer.delete': { input: CustomerRefIn; output: DeletedOut };
-    /** A card by its ``id`` or by its name (or a part of it), phone or email (``customer``); the id wins. */
+    /** A customer's whole card, by its id or by its name, phone or email: contact and tax details, birthday and anniversary, groups, tags, custom fields and consent. Its purchases are in customer.purchase.list and its history in customer.activity.list. */
     'customer.customer.detail': { input: CustomerRefIn; output: CustomerDetailOut };
+    /** Erases a customer's personal data for good (GDPR): contact, tax and address data, notes, activity, custom values and memberships. The card keeps its id and figures, one audit entry says who, when and why, and the purchases and orders stay. It cannot be undone; repeating it changes nothing. */
     'customer.customer.erase': { input: EraseIn; output: ErasedOut };
+    /** Exports every customer that matches the search and the filters as a CSV file, with contact details, stage, figures, groups and tags. It hands out personal data. To read them, use customer.customer.list. */
     'customer.customer.export': { input: CustomerExportIn; output: ExportOut };
+    /** Creates customers in bulk from up to 50 rows of a CSV file. Each row is checked on its own: the bad ones are skipped with their reason and the rest are created, without consent. */
     'customer.customer.import': { input: ImportIn; output: ImportOut };
+    /** Lists the business's customers, with a search over name, email, phone, tax id and company. It filters by stage, source, active or not, purchases, spend, last purchase and the day of their birthday. */
     'customer.customer.list': { input: CustomerListIn; output: Page_CustomerListRow_ };
-    /** ``id``/``customer`` is the card that stays; ``absorbed_id``/``absorbed`` the duplicate. */
+    /** Merges two cards of the same customer: customer is the card that stays and absorbed the duplicate that goes into it. The one that stays keeps its data and fills only its empty fields; notes are appended and figures summed; activity, custom values, groups, tags, purchases, orders and consent move to it, and the duplicate is retired. It cannot be undone. */
     'customer.customer.merge': { input: MergeIn; output: CustomerDetailOut };
+    /** Sets the groups a customer is in, by id or by name. They replace the ones the customer had; with none, the customer leaves them all. */
     'customer.customer.set_groups': { input: SetGroupsIn; output: CustomerDetailOut };
+    /** Sets the tags of a customer, by id or by name. They replace the ones the customer had; with none, all are taken off. */
     'customer.customer.set_tags': { input: SetTagsIn; output: CustomerDetailOut };
+    /** The figures of the business's customers: how many, how many active, how many VIP and the revenue. */
     'customer.customer.stats': { input: Record<string, never>; output: CustomerStatsOut };
-    /** Only the fields sent change; ``null`` leaves a field as it is (and clears a date). */
+    /** Changes a customer's card, by its id or its name, phone or email. Only the fields sent change. With field_values it changes the custom fields too, in the same write: the required ones must end up filled and each value must match its type, or nothing is saved. */
     'customer.customer.update': { input: CustomerPatchIn; output: CustomerDetailOut };
+    /** Creates a customer group, with a name unique among the active groups, a description, a color and its order. */
     'customer.group.create': { input: GroupIn; output: GroupRow };
+    /** Deletes a customer group, by its id or name; the customers in it lose it and their cards stay. */
     'customer.group.delete': { input: GroupRefIn; output: DeletedOut };
+    /** One customer group, by its id or its name: its description, its color, its order and whether it is active. */
     'customer.group.detail': { input: GroupRefIn; output: GroupRow };
+    /** Lists the customer groups, active and inactive, with how many customers are in each. */
     'customer.group.list': { input: GroupListIn; output: Page_GroupRow_ };
+    /** Changes a customer group, by its id or current name: its name, description, color, order and whether it is active. Who is in it is changed on each card, with customer.customer.set_groups. */
     'customer.group.update': { input: GroupPatchIn; output: GroupRow };
+    /** A customer's health and allergies data, and whether the customer gave permission to keep them: allergies and the last sensitivity (patch) test. */
     'customer.health.detail': { input: HealthDetailIn; output: HealthOut };
+    /** Records that a customer gave explicit permission to keep their health data, with the exact words that were read out. Without it customer.health.update is refused. */
     'customer.health.grant': { input: HealthGrantIn; output: HealthOut };
+    /** Saves a customer's health and allergies data: the allergies and the day and result of the last sensitivity (patch) test. The three are replaced by what is sent. It is refused without the customer's permission (customer.health.grant), with a test day still to come and with a result without its day. */
     'customer.health.update': { input: HealthIn; output: HealthOut };
+    /** Records that a customer withdrew the permission to keep their health data, and deletes those data in the same step. */
     'customer.health.withdraw': { input: HealthWithdrawIn; output: HealthOut };
+    /** Adds a note to a customer's card, shown at the top of its activity with who wrote it and when. Never for allergies, sensitivity tests or other health data: those go only in the health block of the card (customer.health.update), with the customer's explicit permission. */
     'customer.note.add': { input: NoteIn; output: ActivityRow };
+    /** The customer linked to an open order of Sales, if any. */
     'customer.order.customer': { input: OrderIn; output: OrderCustomerOut };
+    /** Puts an open order, such as a table's check, in a customer's name. An order has one customer at most: a new one replaces the one it had, and with none given the customer is taken off. */
     'customer.order.link': { input: OrderLinkIn; output: OrderCustomerOut };
+    /** Lists the orders linked to a customer, newest first, each as Sales names it: its table or title while open, the number of its sale once charged. It has no amounts: those are in customer.purchase.list. */
     'customer.order.list': { input: OrderListIn; output: Page_OrderRow_ };
+    /** The customers whose purchase count or spend do not agree with their purchase history, as an audit of the figures. Empty means that all agree. */
     'customer.purchase.divergences': { input: DivergencesIn; output: Page_DivergenceRow_ };
+    /** The purchase history of a customer: each sale with its amount, currency and status (paid, voided or refunded). It filters by status and by days; the voided ones are kept. */
     'customer.purchase.list': { input: PurchaseListIn; output: Page_PurchaseRow_ };
+    /** Creates a customer tag, with a name unique among the active tags and a color. */
     'customer.tag.create': { input: TagIn; output: TagRow };
+    /** Deletes a customer tag, by its id or name; the customers that had it lose it and their cards stay. */
     'customer.tag.delete': { input: TagRefIn; output: DeletedOut };
+    /** One customer tag, by its id or its name: its color and whether it is active. */
     'customer.tag.detail': { input: TagRefIn; output: TagRow };
+    /** Lists the customer tags, active and inactive, with how many customers have each. */
     'customer.tag.list': { input: TagListIn; output: Page_TagRow_ };
+    /** Changes a customer tag, by its id or current name: its name, its color and whether it is active. Who has it is changed on each card, with customer.customer.set_tags. */
     'customer.tag.update': { input: TagPatchIn; output: TagRow };
   }
 }

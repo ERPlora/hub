@@ -54,6 +54,7 @@ from apps.invoice.schemas.fields import (
     _text,
 )
 from apps.invoice.withholding import RATES
+from apps.tax.choices import OPERATION_CLASSES
 from base.attempt_key import AttemptIn
 from base.schemas.assistant import A_PAGE, IN_OWN_WORDS
 from base.who_acted import says_platform
@@ -69,6 +70,10 @@ VERIFACTU_STATUS = (
 #: What the list's status filter takes: the statuses an invoice keeps, and those past their due date.
 StatusFilter = Literal[*Invoice.Status.values, "pending", "overdue"]
 SourceType = Literal[*Invoice.Source.values]
+InvoiceStatus = Literal[*Invoice.Status.values]
+#: Its source as it is read: «platform» for one erplora.com issued, whatever source it keeps (``queries.platform_reading``).
+ShownSource = Literal[*Invoice.Source.values, "platform"]
+Qualification = Literal[*(code for code, _label in OPERATION_CLASSES)]
 WithholdingRate = Literal[*RATES]
 
 
@@ -304,8 +309,9 @@ class MarkPaidIn(InvoiceRefIn):
 class BreakdownOut(Schema):
     tax: str = Field(description="Tax family: vat, igic, ipsi…")
     regime: str = Field(description="AEAT regime key (01 general).")
-    qualification: str = Field(
-        description="subject, subject_reverse, exempt, not_subject, not_subject_location."
+    qualification: Qualification = Field(
+        description="subject, subject_reverse, exempt, not_subject, not_subject_location.",
+        json_schema_extra={"choices_of": "tax.operation_class"},
     )
     exempt_reason: str = Field(
         description="AEAT exemption cause (E1…E6) of an exempt key."
@@ -334,8 +340,8 @@ class InvoiceLineOut(DocumentLineOut):
 class InvoiceLinkOut(Schema):
     id: UUID = Field(description="Id of the linked invoice.")
     number: str = Field(description="Its number as printed, such as RECT-2026-000003.")
-    invoice_type: str = Field(description="Its type: F1, F2 (ticket), F3 or R1–R5.")
-    status: str = Field(description="issued (not paid yet), paid or cancelled (rectified in full).")
+    invoice_type: InvoiceTypeCode = Field(description="Its type: F1, F2 (ticket), F3 or R1–R5.")
+    status: InvoiceStatus = Field(description="issued (not paid yet), paid or cancelled (rectified in full).")
     issue_date: dt.date = Field(description="Its issue date (YYYY-MM-DD).")
     total_amount: int = Field(
         description="Its total with tax, in cents; negative on a rectifying invoice.", json_schema_extra={"money": True}
@@ -346,7 +352,7 @@ class InvoiceLinkOut(Schema):
 class InvoiceRowOut(DocumentAmountsOut):
     id: UUID = Field(description="Id of the invoice.")
     number: str = Field(description="Its number as printed, such as FACT-2026-000045.")
-    invoice_type: str = Field(description="F1 invoice, F2 ticket, F3 invoice replacing a ticket, R1–R5 rectifying.")
+    invoice_type: InvoiceTypeCode = Field(description="F1 invoice, F2 ticket, F3 invoice replacing a ticket, R1–R5 rectifying.")
     series_code: str = Field(description="Code of the series that numbered it (FACT, TICKET, RECT…).")
     year: int = Field(description="Year of the series that numbered it.")
     issue_date: dt.date = Field(description="Its issue date (YYYY-MM-DD).")
@@ -354,10 +360,11 @@ class InvoiceRowOut(DocumentAmountsOut):
     issued_at: dt.datetime = Field(description="When it was issued: date and time, ISO 8601 with its UTC offset.")
     customer_name: str = Field(description="Recipient's name or company name; empty on a ticket without one.")
     customer_tax_id: str = Field(description="Recipient's tax ID; empty on a ticket without one.")
-    status: str = Field(description="issued (not paid yet), paid or cancelled (rectified in full).")
-    source_type: str = Field(
+    status: InvoiceStatus = Field(description="issued (not paid yet), paid or cancelled (rectified in full).")
+    source_type: ShownSource = Field(
         description="How it was born: sale, manual, substitution, rectification, refund, void, or platform (issued by "
-        "erplora.com)."
+        "erplora.com).",
+        json_schema_extra={"choices_of": "invoice_shown_source"},
     )
     rectifies_id: UUID | None = Field(description="Id of the invoice it rectifies; none if it rectifies none.")
     rectifies_number: str = Field(description="Number of the invoice it rectifies; empty if it rectifies none.")

@@ -12,12 +12,11 @@ import { computed, watch } from 'vue';
 
 import { useT } from '../composables/useT';
 import { invalidMarks } from '../lib/refusal';
-import type { InvoiceType } from '../operations/fields';
-import type { SeriesOut } from '../operations/series';
+import type { InvoiceRowOut, SeriesOut } from '../../../../frontend/generated/operation-types/invoice';
 
 withDefaults(defineProps<{ errorText?: string }>(), { errorText: '' });
 const code = defineModel<string>({ required: true });
-const invoiceType = defineModel<InvoiceType | undefined>('invoiceType');
+const invoiceType = defineModel<InvoiceRowOut['invoice_type'] | undefined>('invoiceType');
 
 const t = useT();
 const { data } = useLive('invoice.series.list', () => ({ sort: 'year' as const, dir: 'desc' as const, limit: 100, offset: 0 }));
@@ -25,11 +24,11 @@ const { data } = useLive('invoice.series.list', () => ({ sort: 'year' as const, 
 interface Option {
   value: string;
   label: string;
-  type: InvoiceType;
+  type: InvoiceRowOut['invoice_type'];
   isDefault: boolean;
 }
 
-const FALLBACK: readonly { code: string; type: InvoiceType }[] = [
+const FALLBACK: readonly { code: string; type: InvoiceRowOut['invoice_type'] }[] = [
   { code: 'FACT', type: 'F1' },
   { code: 'TICKET', type: 'F2' },
 ];

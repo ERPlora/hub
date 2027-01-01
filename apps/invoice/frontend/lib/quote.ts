@@ -3,12 +3,12 @@
 import { type DataTableFilters, moneyFieldText, type StatusPillTone } from '@erplora/ui/components';
 
 import type { DraftLine } from '../components/lines';
-import type { QuoteLineOut, QuoteListIn, QuoteRowOut, ShownQuoteStatus } from '../operations/quotes';
+import type { QuoteLineOut, QuoteListIn, QuoteRowOut } from '../../../../frontend/generated/operation-types/invoice';
 import { type Money, typedRate } from './format';
 
-export const QUOTE_STATUS_FILTERS: readonly ShownQuoteStatus[] = ['draft', 'pending', 'expired', 'accepted', 'rejected', 'partially_invoiced', 'invoiced'];
+export const QUOTE_STATUS_FILTERS: readonly QuoteRowOut['shown_status'][] = ['draft', 'pending', 'expired', 'accepted', 'rejected', 'partially_invoiced', 'invoiced'];
 
-const TONES: Record<ShownQuoteStatus, StatusPillTone> = {
+const TONES: Record<QuoteRowOut['shown_status'], StatusPillTone> = {
   draft: 'neutral',
   pending: 'info',
   expired: 'warning',
@@ -19,11 +19,11 @@ const TONES: Record<ShownQuoteStatus, StatusPillTone> = {
 };
 
 /** The status a person reads: a pending quote past its validity says expired. */
-export function quoteStatus(quote: Pick<QuoteRowOut, 'status' | 'expired'>): ShownQuoteStatus {
+export function quoteStatus(quote: Pick<QuoteRowOut, 'status' | 'expired'>): QuoteRowOut['shown_status'] {
   return quote.expired ? 'expired' : quote.status;
 }
 
-export function quoteTone(status: ShownQuoteStatus): StatusPillTone {
+export function quoteTone(status: QuoteRowOut['shown_status']): StatusPillTone {
   return TONES[status] ?? 'neutral';
 }
 
@@ -71,7 +71,7 @@ export function reversedQuoteDates(values: DataTableFilters): boolean {
 /** What the list query takes from the table's funnel: the status and the days. */
 export function quoteFilterQuery(values: DataTableFilters): Partial<QuoteListIn> {
   const query: Partial<QuoteListIn> = {};
-  if (QUOTE_STATUS_FILTERS.includes(values.status as ShownQuoteStatus)) query.status = values.status as ShownQuoteStatus;
+  if (QUOTE_STATUS_FILTERS.includes(values.status as QuoteRowOut['shown_status'])) query.status = values.status as QuoteRowOut['shown_status'];
   if (reversedQuoteDates(values)) return query;
   const from = (values.date_from ?? '').trim();
   const to = (values.date_to ?? '').trim();

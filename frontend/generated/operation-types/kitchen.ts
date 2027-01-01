@@ -12,13 +12,13 @@ export interface AllDayOut {
 }
 
 export interface AllDayRowOut {
-  /** Inventory's product, if it is one. */
+  /** The id of its product in Inventory, if it is one. */
   product_id: string | null;
   /** The dish. */
   name: string;
   /** Its unit. */
   unit: string;
-  /** Its station; none = «No station». */
+  /** Its station's id; none = «No station». */
   station_id: string | null;
   /** The station's name. */
   station_name: string;
@@ -47,27 +47,27 @@ export interface BoardOut {
 }
 
 export interface ByOrderIn {
-  /** The check of Sales. */
+  /** The id of the check of Sales. */
   order_id: string;
 }
 
 export interface CatalogEntry {
-  /** The category's or the product's id. */
+  /** The category's or the product's id in Inventory. */
   id: string;
   /** Its name. */
   name: string;
-  /** The station it goes to today; none: no station of its own. */
+  /** The id of the station it goes to today; none: no station of its own. */
   station_id: string | null;
   /** That station's name. */
   station_name: string | null;
 }
 
 export interface CatalogProduct {
-  /** The category's or the product's id. */
+  /** The category's or the product's id in Inventory. */
   id: string;
   /** Its name. */
   name: string;
-  /** The station it goes to today; none: no station of its own. */
+  /** The id of the station it goes to today; none: no station of its own. */
   station_id: string | null;
   /** That station's name. */
   station_name: string | null;
@@ -81,11 +81,11 @@ export interface DeletedOut {
 }
 
 export interface ItemBumpIn {
-  /** The ticket's id. */
+  /** The kitchen ticket's id. */
   ticket_id?: string | null;
   /** The ticket as a person says it: its number («12», «#0012», «20261014-0012») or its label («Table 4»), when its id is not known. */
   ticket?: string | null;
-  /** The dishes; empty: every dish of the ticket in the station's scope. */
+  /** The dishes, by the ids their ticket gives them; empty: every dish of the ticket in the station's scope. */
   item_ids?: string[];
   /** Only one station: its id or its name («grill»), or «none» for the dishes with no station. Without it, every station (the pass). */
   station?: string | null;
@@ -96,7 +96,7 @@ export interface ItemOut {
   id: string;
   /** Its place in the ticket. */
   position: number;
-  /** Inventory's product, if it is one. */
+  /** The id of its product in Inventory, if it is one. */
   product_id: string | null;
   /** What to cook. */
   name: string;
@@ -122,11 +122,11 @@ export interface ItemOut {
   destination: 'both' | 'display' | 'printer';
   /** The printer function it prints on: kitchen or bar. */
   printer_usage: 'kitchen' | 'bar';
-  /** pending, preparing, ready, served, cancelled or voided. */
+  /** pending (not started), preparing (being cooked), ready (done), served (out of the pass), cancelled (its ticket was cancelled) or voided (the till took it off the check). */
   status: 'pending' | 'preparing' | 'ready' | 'served' | 'cancelled' | 'voided';
   /** Why the till voided it. */
   void_reason: string;
-  /** When it was marked ready. */
+  /** When it was marked ready (ISO 8601, in UTC). */
   ready_at: string | null;
   /** The customer's allergy: the allergens, by their codes and in the order of the list, the person it is for must not eat; none if no allergy was marked. */
   allergy: ('gluten' | 'crustaceans' | 'egg' | 'fish' | 'peanut' | 'soy' | 'milk' | 'tree_nuts' | 'celery' | 'mustard' | 'sesame' | 'sulphites' | 'lupin' | 'molluscs')[];
@@ -135,11 +135,11 @@ export interface ItemOut {
 }
 
 export interface ItemRecallIn {
-  /** The ticket's id. */
+  /** The kitchen ticket's id. */
   ticket_id?: string | null;
   /** The ticket as a person says it: its number («12», «#0012», «20261014-0012») or its label («Table 4»), when its id is not known. */
   ticket?: string | null;
-  /** The dishes; empty: every dish of the ticket in the station's scope. */
+  /** The dishes, by the ids their ticket gives them; empty: every dish of the ticket in the station's scope. */
   item_ids?: string[];
   /** Only one station: its id or its name («grill»), or «none» for the dishes with no station. Without it, every station (the pass). */
   station?: string | null;
@@ -154,11 +154,11 @@ export interface LogListIn {
   search?: string | null;
   /** Only this action. */
   action?: 'received' | 'created' | 'started' | 'ready' | 'item_ready' | 'item_recalled' | 'item_voided' | 'served' | 'recalled' | 'cancelled' | 'rushed' | 'unrushed' | 'reprinted' | 'deleted' | null;
-  /** Only the history of this ticket. */
+  /** Only the history of this kitchen ticket, by its id. */
   ticket_id?: string | null;
-  /** From this day (the business's), included. */
+  /** From this day (YYYY-MM-DD, in the business's time zone), included. */
   date_from?: string | null;
-  /** Up to this day (the business's), included. */
+  /** Up to this day (YYYY-MM-DD, in the business's time zone), included. */
   date_to?: string | null;
   /** Order; a leading '-' reverses it. */
   sort?: 'created_at' | '-created_at' | 'action' | '-action';
@@ -169,7 +169,7 @@ export interface LogOut {
   id: string;
   /** What happened. */
   action: 'received' | 'created' | 'started' | 'ready' | 'item_ready' | 'item_recalled' | 'item_voided' | 'served' | 'recalled' | 'cancelled' | 'rushed' | 'unrushed' | 'reprinted' | 'deleted';
-  /** The ticket. */
+  /** The kitchen ticket's id. */
   ticket_id: string;
   /** The ticket's number. */
   ticket_number: string;
@@ -185,18 +185,18 @@ export interface LogOut {
   who: string;
   /** Its notes (a reason). */
   notes: string;
-  /** When. */
+  /** When it happened (ISO 8601, in UTC). */
   created_at: string;
 }
 
 export interface ManualItemIn {
-  /** A product of the catalogue. */
+  /** The id of a product of the catalogue (Inventory). */
   product_id?: string | null;
   /** A product of the catalogue by its name. */
   product?: string | null;
   /** What to cook, when it is not a product of the catalogue. */
   name?: string;
-  /** How many. */
+  /** How many (up to three decimals). */
   quantity?: number | string;
   /** A note for the cook. */
   notes?: string;
@@ -205,7 +205,7 @@ export interface ManualItemIn {
 export interface NoticeOut {
   /** The ticket's id, the same before and after the relay saves it. */
   id: string;
-  /** When the ticket was received. */
+  /** When the ticket was received (ISO 8601, in UTC). */
   at: string;
   /** The ticket's number, YYYYMMDD-NNNN. */
   number: string;
@@ -218,7 +218,7 @@ export interface NoticeOut {
 }
 
 export interface NoticesIn {
-  /** Only tickets received from this instant on; empty = the last 24 hours. */
+  /** Only tickets received from this instant on (ISO 8601 with its UTC offset); empty = the last 24 hours. */
   since?: string | null;
   /** How many notices, the newest first (1 to 50). */
   limit?: number;
@@ -274,13 +274,13 @@ export interface Page_TicketRowOut_ {
 }
 
 export interface RouteOut {
-  /** A product or a category. */
+  /** What is routed: a product or a category of Inventory. */
   kind: 'product' | 'category';
-  /** The product's or the category's id. */
+  /** The product's or the category's id in Inventory. */
   target_id: string;
   /** Its name. */
   target_name: string;
-  /** The station it goes to. */
+  /** The id of the station it goes to. */
   station_id: string;
   /** The station's name. */
   station_name: string;
@@ -294,11 +294,11 @@ export interface RoutingCatalogOut {
 }
 
 export interface RoutingClearIn {
-  /** A product of Inventory. */
+  /** The id of a product of Inventory. */
   product_id?: string | null;
   /** A product of Inventory by its name. */
   product?: string | null;
-  /** A category of Inventory. */
+  /** The id of a category of Inventory. */
   category_id?: string | null;
   /** A category of Inventory by its name. */
   category?: string | null;
@@ -318,26 +318,26 @@ export interface RoutingListIn {
 }
 
 export interface RoutingReplaceIn {
-  /** The station. */
+  /** The station's id. */
   station_id?: string | null;
   /** The station by its name. */
   station?: string | null;
-  /** Every category of Inventory that goes to it, in full: one not listed stops going to it. */
+  /** The ids of every category of Inventory that goes to it, in full: one not listed stops going to it. */
   category_ids: string[];
-  /** Every product of Inventory that goes to it whatever its category, in full: one not listed stops going to it. */
+  /** The ids of every product of Inventory that goes to it whatever its category, in full: one not listed stops going to it. */
   product_ids: string[];
 }
 
 export interface RoutingSetIn {
-  /** A product of Inventory. */
+  /** The id of a product of Inventory. */
   product_id?: string | null;
   /** A product of Inventory by its name. */
   product?: string | null;
-  /** A category of Inventory. */
+  /** The id of a category of Inventory. */
   category_id?: string | null;
   /** A category of Inventory by its name. */
   category?: string | null;
-  /** The station it goes to. */
+  /** The id of the station it goes to. */
   station_id?: string | null;
   /** The station by its name. */
   station?: string | null;
@@ -356,15 +356,15 @@ export interface SettingsOut {
   sound_enabled: boolean;
   /** Volume, 0 to 100. */
   sound_volume: number;
-  /** chime, bell or buzzer. */
+  /** The tone it rings with: chime, bell or buzzer. */
   sound_tone: 'chime' | 'bell' | 'buzzer';
   /** Prints the pass when a ticket is ready. */
   print_pass: boolean;
   /** False: the kitchen cooks from paper and charging serves the rounds. */
   works_from_screen: boolean;
-  /** The type a ticket made by hand starts with. */
+  /** The type a ticket made by hand starts with: dine_in, takeaway or delivery. */
   default_order_type: 'dine_in' | 'takeaway' | 'delivery';
-  /** The business's time zone (dates of the History, the ticket's day). */
+  /** The business's time zone, an IANA name (dates of the History, the ticket's day). */
   timezone: string;
 }
 
@@ -381,18 +381,18 @@ export interface SettingsPatchIn {
   sound_enabled?: boolean | null;
   /** Volume, 0 to 100. */
   sound_volume?: number | null;
-  /** chime, bell or buzzer. */
+  /** The tone it rings with: chime, bell or buzzer. */
   sound_tone?: 'chime' | 'bell' | 'buzzer' | null;
   /** Print the pass when a ticket is ready. */
   print_pass?: boolean | null;
   /** False if nobody marks anything on the screen. */
   works_from_screen?: boolean | null;
-  /** The type a ticket made by hand starts with. */
+  /** The type a ticket made by hand starts with: dine_in, takeaway or delivery. */
   default_order_type?: 'dine_in' | 'takeaway' | 'delivery' | null;
 }
 
 export interface StationChipOut {
-  /** The station; none = «No station». */
+  /** The station's id; none = «No station». */
   id: string | null;
   /** Its name. */
   name: string;
@@ -405,7 +405,7 @@ export interface StationIn {
   name: string;
   /** Its colour, #RRGGBB. */
   color?: string;
-  /** both (screen and paper), display or printer. */
+  /** both (screen and paper), display (screen only) or printer (paper only). */
   destination?: 'both' | 'display' | 'printer';
   /** The printer function: kitchen or bar. */
   printer_usage?: 'kitchen' | 'bar';
@@ -458,7 +458,7 @@ export interface StationOut {
 }
 
 export interface StationPatchIn {
-  /** The station's id. */
+  /** The kitchen station's id. */
   station_id?: string | null;
   /** The station's name («grill»), when its id is not known. */
   station?: string | null;
@@ -466,9 +466,9 @@ export interface StationPatchIn {
   name?: string | null;
   /** Its colour, #RRGGBB. */
   color?: string | null;
-  /** both, display or printer. */
+  /** both (screen and paper), display (screen only) or printer (paper only). */
   destination?: 'both' | 'display' | 'printer' | null;
-  /** kitchen or bar. */
+  /** The printer function: kitchen or bar. */
   printer_usage?: 'kitchen' | 'bar' | null;
   /** One of the business's printers, by its name as Printing lists it; empty: the active printer of its function. */
   printer_name?: string | null;
@@ -489,14 +489,14 @@ export interface StationPrintersOut {
 }
 
 export interface StationRefIn {
-  /** The station's id. */
+  /** The kitchen station's id. */
   station_id?: string | null;
   /** The station's name («grill»), when its id is not known. */
   station?: string | null;
 }
 
 export interface TicketCancelIn {
-  /** The ticket's id. */
+  /** The kitchen ticket's id. */
   ticket_id?: string | null;
   /** The ticket as a person says it: its number («12», «#0012», «20261014-0012») or its label («Table 4»), when its id is not known. */
   ticket?: string | null;
@@ -524,11 +524,11 @@ export interface TicketListIn {
   offset?: number;
   /** Part of the number or of the label. */
   search?: string | null;
-  /** Only tickets of this status. */
+  /** Only tickets of this status: pending, preparing, ready (at the pass), served or cancelled. */
   status?: 'pending' | 'preparing' | 'ready' | 'served' | 'cancelled' | null;
-  /** Only tickets of this type. */
+  /** Only tickets of this type: dine_in, takeaway or delivery. */
   order_type?: 'dine_in' | 'takeaway' | 'delivery' | null;
-  /** Only tickets of this priority. */
+  /** Only tickets of this priority: normal, rush or vip. */
   priority?: 'normal' | 'rush' | 'vip' | null;
   /** Order: a field, «-» first for descending. */
   sort?: 'received_at' | '-received_at' | 'number' | '-number' | 'status' | '-status' | 'total' | '-total';
@@ -545,11 +545,11 @@ export interface TicketOut {
   label: string;
   /** How the board heads its card: where it goes, or else its type, and its short number (Table 4 · #0012). */
   heading: string;
-  /** dine_in, takeaway or delivery. */
+  /** dine_in (eat in), takeaway or delivery. */
   order_type: 'dine_in' | 'takeaway' | 'delivery';
-  /** normal, rush or vip. */
+  /** normal; rush (urgent: first on the board); or vip (sent as VIP by the till: after the rush ones, and a rush does not change it). */
   priority: 'normal' | 'rush' | 'vip';
-  /** pending, preparing, ready, served or cancelled. */
+  /** pending (received, not started), preparing (being cooked), ready (waiting at the pass), served (out of the pass) or cancelled. */
   status: 'pending' | 'preparing' | 'ready' | 'served' | 'cancelled';
   /** The round of its check (1 the first). */
   round_no: number;
@@ -559,21 +559,21 @@ export interface TicketOut {
   online: boolean;
   /** Notes of the whole ticket. */
   notes: string;
-  /** The check of Sales it came from; none for one made by hand. */
+  /** The id of the check of Sales it came from; none for one made by hand. */
   order_id: string | null;
-  /** When it was sent (the card's clock counts from here). */
+  /** When it was sent (ISO 8601, in UTC); the card's clock counts from here. */
   received_at: string;
-  /** When the kitchen started it. */
+  /** When the kitchen started it (ISO 8601, in UTC). */
   started_at: string | null;
-  /** When it was ready. */
+  /** When it was ready (ISO 8601, in UTC). */
   ready_at: string | null;
-  /** When it was served. */
+  /** When it was served (ISO 8601, in UTC). */
   served_at: string | null;
-  /** When it was cancelled. */
+  /** When it was cancelled (ISO 8601, in UTC). */
   cancelled_at: string | null;
   /** How many times it was rushed. */
   rush_count: number;
-  /** Informative total in cents (the kitchen never charges). */
+  /** Informative total of its dishes in cents of the business's currency, at the till's prices (with or without VAT, as the business enters them); the kitchen never charges. */
   total: number;
   /** False for a round of Sales the kitchen shows but has not saved yet. */
   saved: boolean;
@@ -584,7 +584,7 @@ export interface TicketOut {
 }
 
 export interface TicketRefIn {
-  /** The ticket's id. */
+  /** The kitchen ticket's id. */
   ticket_id?: string | null;
   /** The ticket as a person says it: its number («12», «#0012», «20261014-0012») or its label («Table 4»), when its id is not known. */
   ticket?: string | null;
@@ -601,11 +601,11 @@ export interface TicketReprintOut {
   label: string;
   /** How the board heads its card: where it goes, or else its type, and its short number (Table 4 · #0012). */
   heading: string;
-  /** dine_in, takeaway or delivery. */
+  /** dine_in (eat in), takeaway or delivery. */
   order_type: 'dine_in' | 'takeaway' | 'delivery';
-  /** normal, rush or vip. */
+  /** normal; rush (urgent: first on the board); or vip (sent as VIP by the till: after the rush ones, and a rush does not change it). */
   priority: 'normal' | 'rush' | 'vip';
-  /** pending, preparing, ready, served or cancelled. */
+  /** pending (received, not started), preparing (being cooked), ready (waiting at the pass), served (out of the pass) or cancelled. */
   status: 'pending' | 'preparing' | 'ready' | 'served' | 'cancelled';
   /** The round of its check (1 the first). */
   round_no: number;
@@ -615,21 +615,21 @@ export interface TicketReprintOut {
   online: boolean;
   /** Notes of the whole ticket. */
   notes: string;
-  /** The check of Sales it came from; none for one made by hand. */
+  /** The id of the check of Sales it came from; none for one made by hand. */
   order_id: string | null;
-  /** When it was sent (the card's clock counts from here). */
+  /** When it was sent (ISO 8601, in UTC); the card's clock counts from here. */
   received_at: string;
-  /** When the kitchen started it. */
+  /** When the kitchen started it (ISO 8601, in UTC). */
   started_at: string | null;
-  /** When it was ready. */
+  /** When it was ready (ISO 8601, in UTC). */
   ready_at: string | null;
-  /** When it was served. */
+  /** When it was served (ISO 8601, in UTC). */
   served_at: string | null;
-  /** When it was cancelled. */
+  /** When it was cancelled (ISO 8601, in UTC). */
   cancelled_at: string | null;
   /** How many times it was rushed. */
   rush_count: number;
-  /** Informative total in cents (the kitchen never charges). */
+  /** Informative total of its dishes in cents of the business's currency, at the till's prices (with or without VAT, as the business enters them); the kitchen never charges. */
   total: number;
   /** False for a round of Sales the kitchen shows but has not saved yet. */
   saved: boolean;
@@ -652,34 +652,34 @@ export interface TicketRowOut {
   short_number: string;
   /** Where it goes. */
   label: string;
-  /** dine_in, takeaway or delivery. */
+  /** dine_in (eat in), takeaway or delivery. */
   order_type: 'dine_in' | 'takeaway' | 'delivery';
-  /** normal, rush or vip. */
+  /** normal, rush (urgent) or vip. */
   priority: 'normal' | 'rush' | 'vip';
-  /** pending, preparing, ready, served or cancelled. */
+  /** pending (received, not started), preparing (being cooked), ready (waiting at the pass), served (out of the pass) or cancelled. */
   status: 'pending' | 'preparing' | 'ready' | 'served' | 'cancelled';
   /** The round of its check. */
   round_no: number;
   /** How many dishes still count (not voided nor cancelled). */
   items_count: number;
-  /** Informative total in cents. */
+  /** Informative total in cents of the business's currency, at the till's prices. */
   total: number;
-  /** When it was sent. */
+  /** When it was sent (ISO 8601, in UTC). */
   received_at: string;
-  /** When the kitchen started it. */
+  /** When the kitchen started it (ISO 8601, in UTC). */
   started_at: string | null;
-  /** When it was ready. */
+  /** When it was ready (ISO 8601, in UTC). */
   ready_at: string | null;
-  /** When it was served. */
+  /** When it was served (ISO 8601, in UTC). */
   served_at: string | null;
-  /** The check of Sales it came from. */
+  /** The id of the check of Sales it came from; none for one made by hand. */
   order_id: string | null;
   /** False for a round the kitchen has not saved yet. */
   saved: boolean;
 }
 
 export interface TicketRushIn {
-  /** The ticket's id. */
+  /** The kitchen ticket's id. */
   ticket_id?: string | null;
   /** The ticket as a person says it: its number («12», «#0012», «20261014-0012») or its label («Table 4»), when its id is not known. */
   ticket?: string | null;
@@ -688,13 +688,13 @@ export interface TicketRushIn {
 }
 
 export interface TicketSendIn {
-  /** The open check whose pending lines go to the kitchen. */
+  /** The id of the open check of Sales whose pending lines go to the kitchen. */
   order_id: string;
   /** What the kitchen reads as the check's name (Table 4); empty: the check's title. */
   label?: string;
-  /** dine_in, takeaway or delivery. */
+  /** dine_in (eat in), takeaway or delivery. */
   channel?: 'dine_in' | 'takeaway' | 'delivery';
-  /** rush sends it urgent. */
+  /** normal, or rush to send it urgent. */
   priority?: 'normal' | 'rush';
   /** Who attends the check as the till names it («Atiende»); empty: who sends it. */
   waiter?: string;
@@ -707,69 +707,69 @@ export interface TicketsOut {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    /** **How to call it:** ```js client.api.call('kitchen.item.bump', {...}) ``` With an API key: `POST /kitchen/items/bump` **In the manual:** - A menu of the day on the ticket (`KITCHEN-F06`) - Mark dishes ready (`KITCHEN-F11`) */
+    /** Marks dishes of a kitchen ticket ready: some by their ids, or every dish of the ticket on one station. The first one starts the ticket, and with nothing left to do the ticket goes to the pass; a dish already ready stays as it is. */
     'kitchen.item.bump': { input: ItemBumpIn; output: TicketOut };
-    /** **How to call it:** ```js client.api.call('kitchen.item.recall', {...}) ``` With an API key: `POST /kitchen/items/recall` **In the manual:** - Recall what was marked by mistake (`KITCHEN-F12`) */
+    /** Brings back dishes marked ready by mistake: some by their ids, or every dish of the ticket on one station. A ticket at the pass goes back to preparing; a dish still to do stays as it is. */
     'kitchen.item.recall': { input: ItemRecallIn; output: TicketOut };
-    /** **How to call it:** ```js client.api.call('kitchen.log.list', {...}) ``` With an API key: `GET /kitchen/log` **In the manual:** - Look up the kitchen history (`KITCHEN-F25`) */
+    /** Lists the kitchen's history, newest first: what happened to each ticket and dish, who did it and when. It searches the ticket's number or the notes and filters by action, by ticket and by days. */
     'kitchen.log.list': { input: LogListIn; output: Page_LogOut_ };
-    /** What a station's window offers in its two selections: every live category and product of Inventory, each with the station it goes to today. The model reads the routing from its list, so it is no tool of the assistant. **How to call it:** ```js client.api.call('kitchen.routing.catalog', {}) ``` With an API key: `GET /kitchen/routing/catalog` **In the manual:** - Send products and categories to a station (and remove them) (`KITCHEN-F04`) */
+    /** Returns every live category and product of Inventory, A to Z, each with the station it goes to today: what a station's routing can choose from. */
     'kitchen.routing.catalog': { input: Record<string, never>; output: RoutingCatalogOut };
-    /** **How to call it:** ```js client.api.call('kitchen.routing.clear', {...}) ``` With an API key: `POST /kitchen/routing/clear` **In the manual:** - Send products and categories to a station (and remove them) (`KITCHEN-F04`) */
+    /** Takes away the station of one product or one category: from then on it goes by its category, or to no station. */
     'kitchen.routing.clear': { input: RoutingClearIn; output: RouteOut };
-    /** **How to call it:** ```js client.api.call('kitchen.routing.list', {...}) ``` With an API key: `GET /kitchen/routing` **In the manual:** - Send products and categories to a station (and remove them) (`KITCHEN-F04`) */
+    /** Lists which products and categories go to which station, for every station or one, searching by the product's or the category's name. */
     'kitchen.routing.list': { input: RoutingListIn; output: Page_RouteOut_ };
-    /** Sets everything a station receives at once: exactly the categories and products listed go to it; what it had and is not listed stops going to it (it goes by its category, or to no station), and what went to another station moves to it. Both lists go in full, by the ids Inventory gives them. Only the rounds sent from now on follow it. A station switched off takes nothing new. **How to call it:** ```js client.api.call('kitchen.routing.replace', {...}) ``` With an API key: `POST /kitchen/routing/replace` **In the manual:** - Send products and categories to a station (and remove them) (`KITCHEN-F04`) */
+    /** Sets everything a station receives at once: exactly the categories and products listed go to it. What it had and is not listed stops going to it (it goes by its category, or to no station), and what went to another station moves to it. Both lists go in full, by the ids Inventory gives them. Only the rounds sent from now on follow it. A station switched off takes nothing new. */
     'kitchen.routing.replace': { input: RoutingReplaceIn; output: StationOut };
-    /** **How to call it:** ```js client.api.call('kitchen.routing.set', {...}) ``` With an API key: `POST /kitchen/routing` **In the manual:** - Send products and categories to a station (and remove them) (`KITCHEN-F04`) */
+    /** Sends one product or one category of the catalogue to a station, replacing where it went before. Only the rounds sent from then on follow it; a station switched off is refused. */
     'kitchen.routing.set': { input: RoutingSetIn; output: RouteOut };
-    /** **How to call it:** ```js client.api.call('kitchen.settings.get', {}) ``` With an API key: `GET /kitchen/settings` **In the manual:** - Adjust the kitchen display (`KITCHEN-F26`) */
+    /** Returns the kitchen display settings: the clock and its amber and red minutes, the sound, the pass on paper, working from the screen and the default type. */
     'kitchen.settings.get': { input: Record<string, never>; output: SettingsOut };
-    /** **How to call it:** ```js client.api.call('kitchen.settings.update', {...}) ``` With an API key: `POST /kitchen/settings` **In the manual:** - Adjust the kitchen display (`KITCHEN-F26`) */
+    /** Changes the kitchen display settings, only the fields sent: the clock and its amber and red minutes, the sound, the pass on paper and the default type. It also sets whether the kitchen works from the screen or from paper. */
     'kitchen.settings.update': { input: SettingsPatchIn; output: SettingsOut };
-    /** Creates a kitchen station (grill, bar, desserts) with its colour, whether it goes to the screen, to paper or both, and its printer: the kitchen or bar function prints it on the active printer of that function; printer_name only for one of the business's printers, by its name as Printing lists it. A new station gets nothing until products or categories are routed to it (kitchen.routing.replace): whatever has no route goes to no station. **How to call it:** ```js client.api.call('kitchen.station.create', {...}) ``` With an API key: `POST /kitchen/stations` **In the manual:** - Create a station (`KITCHEN-F01`) - Edit, rename or switch off a station (`KITCHEN-F02`) - Delete a station (`KITCHEN-F03`) */
+    /** Creates a kitchen station (grill, bar, desserts) with its colour, whether it goes to the screen, to paper or both, and its printer. The kitchen or bar function prints it on the active printer of that function; printer_name only for one of the business's printers, by its name as Printing lists it. A new station gets nothing until products or categories are routed to it (kitchen.routing.replace): whatever has no route goes to no station. */
     'kitchen.station.create': { input: StationIn; output: StationOut };
-    /** **How to call it:** ```js client.api.call('kitchen.station.delete', {...}) ``` With an API key: `POST /kitchen/stations/delete` **In the manual:** - Create a station (`KITCHEN-F01`) - Edit, rename or switch off a station (`KITCHEN-F02`) - Delete a station (`KITCHEN-F03`) */
+    /** Deletes a kitchen station: it leaves the lists, and the tickets already sent keep its name. Refused while products or categories are routed to it or it has dishes to cook. */
     'kitchen.station.delete': { input: StationRefIn; output: DeletedOut };
-    /** One station by its id or its name, for the assistant's card (``schemas.A_STATION``) and for a link to a station's window, which reads it by its id; the model reads the stations from their list, so it is no tool of the assistant. **How to call it:** ```js client.api.call('kitchen.station.get', {...}) ``` With an API key: `GET /kitchen/stations/detail` **In the manual:** - Edit, rename or switch off a station (`KITCHEN-F02`) - Delete a station (`KITCHEN-F03`) - Send products and categories to a station (and remove them) (`KITCHEN-F04`) */
+    /** Returns one kitchen station by its id or its name, with its destination, printer, dishes in progress and what is routed to it. */
     'kitchen.station.get': { input: StationRefIn; output: StationOut };
-    /** **How to call it:** ```js client.api.call('kitchen.station.list', {...}) ``` With an API key: `GET /kitchen/stations` **In the manual:** - Create a station (`KITCHEN-F01`) - Edit, rename or switch off a station (`KITCHEN-F02`) - Delete a station (`KITCHEN-F03`) - Send products and categories to a station (and remove them) (`KITCHEN-F04`) */
+    /** Lists the kitchen stations (grill, bar…) with their destination, printer, dishes in progress and what is routed to them, searching by name. */
     'kitchen.station.list': { input: StationListIn; output: Page_StationOut_ };
-    /** The printers a station's dialog offers. Given a printer's name, the refusal of one the business does not have: the check of a station's writes before the assistant's card. **How to call it:** ```js client.api.call('kitchen.station.printers', {...}) ``` With an API key: `GET /kitchen/stations/printers` */
+    /** Lists the printers a kitchen station can name: the active receipt printers of Printing, A to Z. Given a printer's name, it refuses one the business does not have; while Printing is off the list is empty and any name is kept. */
     'kitchen.station.printers': { input: StationPrintersIn; output: StationPrintersOut };
-    /** **How to call it:** ```js client.api.call('kitchen.station.update', {...}) ``` With an API key: `POST /kitchen/stations/update` **In the manual:** - Create a station (`KITCHEN-F01`) - Edit, rename or switch off a station (`KITCHEN-F02`) - Delete a station (`KITCHEN-F03`) */
+    /** Changes a kitchen station, named by its id or its name, with only the fields sent: name, colour, destination, printer, place or switched on. A station switched off takes no new dishes: they go by their category, or to no station. */
     'kitchen.station.update': { input: StationPatchIn; output: StationOut };
-    /** **How to call it:** ```js client.api.call('kitchen.ticket.all_day', {...}) ``` With an API key: `GET /kitchen/all_day` **In the manual:** - See how much is left to cook (`KITCHEN-F15`) */
+    /** Adds up what is left to cook per dish and station across every ticket being cooked, most first, for every station or only one. */
     'kitchen.ticket.all_day': { input: AllDayIn; output: AllDayOut };
-    /** **How to call it:** ```js client.api.call('kitchen.ticket.board', {...}) ``` With an API key: `GET /kitchen/board` **In the manual:** - A menu of the day on the ticket (`KITCHEN-F06`) - Notes on each dish (`KITCHEN-F07`) - See the kitchen board (`KITCHEN-F10`) - Serve what is ready (`KITCHEN-F13`) - Give Cash register the tickets still under way (`KITCHEN-F31`) - Highlight the customer's allergy on the card and on paper (`KITCHEN-F32`) */
+    /** Returns the kitchen display: the tickets being cooked (rush first, then VIP, then the oldest) and those waiting at the pass, with their dishes. For every station or only one; it also tells which tickets are not served yet. */
     'kitchen.ticket.board': { input: BoardIn; output: BoardOut };
-    /** **How to call it:** ```js client.api.call('kitchen.ticket.by_order', {...}) ``` With an API key: `GET /kitchen/tickets/by_order` **In the manual:** - Follow the check's tickets from the till (`KITCHEN-F19`) */
+    /** Returns the kitchen tickets of a check of Sales, the newest round first, with their dishes and their state. The rounds of a check merged into it come too. */
     'kitchen.ticket.by_order': { input: ByOrderIn; output: TicketsOut };
-    /** **How to call it:** ```js client.api.call('kitchen.ticket.cancel', {...}) ``` With an API key: `POST /kitchen/tickets/cancel` **In the manual:** - Cancel a ticket (`KITCHEN-F22`) */
+    /** Cancels a kitchen ticket still on the line, with an optional reason: it leaves the display and, if it went to paper, a void slip prints. The check in the till does not change. */
     'kitchen.ticket.cancel': { input: TicketCancelIn; output: TicketOut };
-    /** **How to call it:** ```js client.api.call('kitchen.ticket.create', {...}) ``` With an API key: `POST /kitchen/tickets` **In the manual:** - Create a ticket by hand (`KITCHEN-F23`) */
+    /** Makes a kitchen ticket by hand, with no check behind it (a staff meal, a dish to remake), and sends each dish to its station. Its dishes are products of the catalogue, by id or by name, or free text; without a type it takes the settings' default. */
     'kitchen.ticket.create': { input: TicketCreateIn; output: TicketOut };
-    /** **How to call it:** ```js client.api.call('kitchen.ticket.delete', {...}) ``` With an API key: `POST /kitchen/tickets/delete` **In the manual:** - Delete a ticket (`KITCHEN-F24`) */
+    /** Deletes a kitchen ticket made by hand that is still pending or already cancelled; a ticket from a check is cancelled instead. Deleting it again by its id changes nothing. */
     'kitchen.ticket.delete': { input: TicketRefIn; output: DeletedOut };
-    /** **How to call it:** ```js client.api.call('kitchen.ticket.get', {...}) ``` With an API key: `GET /kitchen/tickets/detail` **In the manual:** - Move a ticket from the Tickets list (`KITCHEN-F21`) - Highlight the customer's allergy on the card and on paper (`KITCHEN-F32`) */
+    /** Returns one kitchen ticket with its dishes and their state, by its id, its number («12») or its label («Table 4»). */
     'kitchen.ticket.get': { input: TicketRefIn; output: TicketOut };
-    /** **How to call it:** ```js client.api.call('kitchen.ticket.list', {...}) ``` With an API key: `GET /kitchen/tickets` **In the manual:** - Move a ticket from the Tickets list (`KITCHEN-F21`) - Highlight the customer's allergy on the card and on paper (`KITCHEN-F32`) */
+    /** Lists the kitchen tickets, newest first, searching their number or label and filtering by status, type or priority. Each row says when the ticket was received, started, ready and served, so the kitchen's times can be measured by day, hour or type. */
     'kitchen.ticket.list': { input: TicketListIn; output: Page_TicketRowOut_ };
-    /** **How to call it:** ```js client.api.call('kitchen.ticket.notices', {...}) ``` With an API key: `GET /kitchen/tickets/notices` **In the manual:** - Receive the round the till sends (`KITCHEN-F05`) - Ring when a ticket arrives (`KITCHEN-F16`) */
+    /** Returns the newest kitchen tickets with where they go, their dishes and waiter: what a device announces as a new ticket. A round the till has just sent is included before the kitchen saves it, with the same id it keeps afterwards. */
     'kitchen.ticket.notices': { input: NoticesIn; output: NoticesOut };
-    /** **How to call it:** ```js client.api.call('kitchen.ticket.ready', {...}) ``` With an API key: `POST /kitchen/tickets/ready` **In the manual:** - Move a ticket from the Tickets list (`KITCHEN-F21`) */
+    /** Marks a whole kitchen ticket ready, every dish still to do included, so it goes to the pass. With the pass on paper in the settings, it prints the pass. */
     'kitchen.ticket.ready': { input: TicketRefIn; output: TicketOut };
-    /** **How to call it:** ```js client.api.call('kitchen.ticket.recall', {...}) ``` With an API key: `POST /kitchen/tickets/recall` **In the manual:** - Move a ticket from the Tickets list (`KITCHEN-F21`) */
+    /** Recalls a ticket marked ready by mistake: it leaves the pass and goes back to preparing with its ready dishes. */
     'kitchen.ticket.recall': { input: TicketRefIn; output: TicketOut };
-    /** Prints a kitchen ticket again, as a copy, on its stations' printers. waits_for_device tells whether it waits in the queue for a device to print it. **How to call it:** ```js client.api.call('kitchen.ticket.reprint', {...}) ``` With an API key: `POST /kitchen/tickets/reprint` **In the manual:** - Reprint a ticket (`KITCHEN-F09`) */
+    /** Prints a kitchen ticket again, as a copy, on its stations' printers. waits_for_device tells whether the copy waits in the queue for a device to print it. A cancelled ticket, or one whose stations are screen only, is refused. */
     'kitchen.ticket.reprint': { input: TicketRefIn; output: TicketReprintOut };
-    /** **How to call it:** ```js client.api.call('kitchen.ticket.send', {...}) ``` With an API key: `POST /kitchen/tickets/send` **In the manual:** - A menu of the day on the ticket (`KITCHEN-F06`) - Notes on each dish (`KITCHEN-F07`) - Send the round from the till, normal or rush (`KITCHEN-F18`) - Highlight the customer's allergy on the card and on paper (`KITCHEN-F32`) */
+    /** Sends what is pending on an open check of Sales to the kitchen as a new round, normal or rush. Sales marks the lines sent, and the kitchen opens the ticket and prints it on its stations' printers; a round with nothing to cook is refused and nothing is marked sent. */
     'kitchen.ticket.send': { input: TicketSendIn; output: TicketOut };
-    /** **How to call it:** ```js client.api.call('kitchen.ticket.serve', {...}) ``` With an API key: `POST /kitchen/tickets/serve` **In the manual:** - Serve what is ready (`KITCHEN-F13`) */
+    /** Marks a ticket waiting at the pass as served: it and its ready dishes leave the pass. */
     'kitchen.ticket.serve': { input: TicketRefIn; output: TicketOut };
-    /** **How to call it:** ```js client.api.call('kitchen.ticket.set_rush', {...}) ``` With an API key: `POST /kitchen/tickets/set_rush` **In the manual:** - Mark a round rush from the kitchen display (`KITCHEN-F14`) - Mark a round rush from the till (`KITCHEN-F20`) */
+    /** Rushes a ticket being cooked, or takes the rush away: a rush goes to the front of every display and prints a notice for the dishes still to do. A VIP ticket keeps its priority: a rush is refused. */
     'kitchen.ticket.set_rush': { input: TicketRushIn; output: TicketOut };
-    /** **How to call it:** ```js client.api.call('kitchen.ticket.start', {...}) ``` With an API key: `POST /kitchen/tickets/start` **In the manual:** - Move a ticket from the Tickets list (`KITCHEN-F21`) */
+    /** Starts cooking a kitchen ticket: it and its pending dishes go to preparing. */
     'kitchen.ticket.start': { input: TicketRefIn; output: TicketOut };
   }
 }

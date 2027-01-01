@@ -21,7 +21,7 @@ import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, type Money, moneyOf } from '../lib/format';
 import { type Recipient, recipientFrom, recipientPayload } from '../lib/recipient';
 import { refusal } from '../lib/refusal';
-import type { PublicTicketOut } from '../operations/public';
+import type { PublicTicketOut } from '../../../../frontend/generated/operation-types/invoice';
 
 /** A code that will never open a ticket here: trying again changes nothing. */
 const FINAL_REFUSALS = new Set(['invoice.code_not_found', 'invoice.code_expired']);

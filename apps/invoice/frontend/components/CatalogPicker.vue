@@ -15,7 +15,7 @@ import { useLocale, useT } from '../composables/useT';
 import { catalogLine, catalogOption } from '../lib/catalog';
 import type { Money } from '../lib/format';
 import type { SheetReads } from '../lib/sheetReads';
-import type { CatalogItemOut, CatalogSource } from '../operations/catalog';
+import type { CatalogItemOut } from '../../../../frontend/generated/operation-types/invoice';
 import type { NewLine } from './lines';
 
 const props = defineProps<{ money: Money; read: SheetReads['catalog'] }>();
@@ -26,7 +26,7 @@ const locale = useLocale();
 const client = useLiveClient();
 const products = useAppOn('inventory', 'inventory.view_product');
 const services = useAppOn('service', 'service.view_service');
-const sources = shallowRef<CatalogSource[] | null>(null);
+const sources = shallowRef<CatalogItemOut['source'][] | null>(null);
 const offered = computed(() => (products.value || services.value) && sources.value?.length !== 0);
 const open = shallowRef(false);
 const chosen = shallowRef<ComboOption | null>(null);

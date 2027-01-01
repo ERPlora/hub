@@ -52,8 +52,11 @@ export interface AppointmentListIn {
 }
 
 export interface AppointmentOut {
+  /** The appointment's id. */
   id: string;
+  /** Its number (APT-20261019-0004). */
   number: string;
+  /** The customer's card id (Customers). */
   customer_id: string;
   /** Empty when the customer's data was erased. */
   customer_name: string;
@@ -63,37 +66,53 @@ export interface AppointmentOut {
   staff_name: string;
   /** On the business's clock. */
   start: string;
+  /** When it ends, at the business's time. */
   end: string;
+  /** How many minutes it lasts. */
   duration_minutes: number;
+  /** pending (to confirm), confirmed, in_progress, completed, cancelled or no_show. */
   status: 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
   /** Its status as the screens name it, in the language of the request. */
   status_label: string;
+  /** How it was booked: counter or phone (the team), online or whatsapp (the customer). */
   source: 'counter' | 'phone' | 'online' | 'whatsapp';
+  /** Its services, in order. */
   services: LineOut[];
   /** The services' names, joined. */
   service_names: string;
   /** The sum of its services' prices, in cents. */
   total: number;
+  /** Whether the customer booked it herself. */
   booked_by_customer: boolean;
   /** The sale that charged it; empty = not charged. */
   sale_id: string | null;
   /** The check open in the till (Sales) to charge it; empty = none. Charging again goes back to it. */
   order_id: string | null;
+  /** The repeating appointment it belongs to; empty = none. */
   recurring_id: string | null;
   /** How the repeating appointment it comes from stands: active, paused, finished (no dates left) or deleted (it no longer exists: only its appointments are kept); empty = it comes from none. */
   recurring_state: 'active' | 'paused' | 'finished' | 'deleted' | null;
+  /** The date of the repeating appointment it was booked for; empty = it does not repeat. */
   occurrence_date: string | null;
   /** Phone, in international format. */
   customer_phone: string | null;
   /** Email. */
   customer_email: string | null;
+  /** Notes the customer may see. */
   notes: string;
+  /** Notes for the team only. */
   internal_notes: string;
+  /** When it was cancelled; empty = it was not. */
   cancelled_at: string | null;
+  /** Why it was cancelled, if said. */
   cancellation_reason: string;
+  /** Whether the customer cancelled it herself. */
   cancelled_by_customer: boolean;
+  /** When it was charged at the till; empty = not charged. */
   charged_at: string | null;
+  /** When it was booked. */
   created_at: string;
+  /** When it last changed. */
   updated_at: string;
   /** Its day ready to say, in the caller's language on the business's clock (e.g. martes, 5 de marzo de 2030). */
   start_date_label: string;
@@ -125,8 +144,11 @@ export interface AppointmentRefIn {
 
 /** An appointment as the agenda lists it: no contact and no notes. */
 export interface AppointmentRow {
+  /** The appointment's id. */
   id: string;
+  /** Its number (APT-20261019-0004). */
   number: string;
+  /** The customer's card id (Customers). */
   customer_id: string;
   /** Empty when the customer's data was erased. */
   customer_name: string;
@@ -136,29 +158,38 @@ export interface AppointmentRow {
   staff_name: string;
   /** On the business's clock. */
   start: string;
+  /** When it ends, at the business's time. */
   end: string;
+  /** How many minutes it lasts. */
   duration_minutes: number;
+  /** pending (to confirm), confirmed, in_progress, completed, cancelled or no_show. */
   status: 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
   /** Its status as the screens name it, in the language of the request. */
   status_label: string;
+  /** How it was booked: counter or phone (the team), online or whatsapp (the customer). */
   source: 'counter' | 'phone' | 'online' | 'whatsapp';
+  /** Its services, in order. */
   services: LineOut[];
   /** The services' names, joined. */
   service_names: string;
   /** The sum of its services' prices, in cents. */
   total: number;
+  /** Whether the customer booked it herself. */
   booked_by_customer: boolean;
   /** The sale that charged it; empty = not charged. */
   sale_id: string | null;
   /** The check open in the till (Sales) to charge it; empty = none. Charging again goes back to it. */
   order_id: string | null;
+  /** The repeating appointment it belongs to; empty = none. */
   recurring_id: string | null;
   /** How the repeating appointment it comes from stands: active, paused, finished (no dates left) or deleted (it no longer exists: only its appointments are kept); empty = it comes from none. */
   recurring_state: 'active' | 'paused' | 'finished' | 'deleted' | null;
+  /** The date of the repeating appointment it was booked for; empty = it does not repeat. */
   occurrence_date: string | null;
 }
 
 export interface AppointmentsOut {
+  /** The appointments booked, by their start. */
   rows: AppointmentOut[];
 }
 
@@ -206,14 +237,23 @@ export interface BlockedTimeListIn {
 }
 
 export interface BlockedTimeOut {
+  /** The blocked period's id. */
   id: string;
+  /** What it is (e.g. Training, Holiday). */
   title: string;
+  /** Its type: break, lunch, meeting, maintenance, holiday, vacation or other. */
   block_type: 'holiday' | 'vacation' | 'break' | 'lunch' | 'meeting' | 'maintenance' | 'other';
+  /** When it starts, at the business's time. */
   start: string;
+  /** When it ends, at the business's time. */
   end: string;
+  /** Whether it takes whole days. */
   all_day: boolean;
+  /** The professional it blocks; empty = the whole business. */
   staff_id: string | null;
+  /** The professional's name; empty = the whole business. */
   staff_name: string;
+  /** Why, if said. */
   reason: string;
   /** Its repetition; empty when the block is one. */
   series_id: string | null;
@@ -240,19 +280,24 @@ export interface BlockedTimeRepeatIn {
 }
 
 export interface BlockedTimeRepeatOut {
+  /** daily, weekly, biweekly (every two weeks) or monthly. */
   frequency: 'daily' | 'weekly' | 'biweekly' | 'monthly';
+  /** Its last day (included). */
   until: string;
 }
 
 export interface BlockedTimeUpdateIn {
   /** The blocked period's id. */
   id: string;
+  /** The new title (e.g. Training, Holiday). */
   title?: string | null;
+  /** The new type: break, lunch, meeting, maintenance, holiday, vacation or other. */
   block_type?: 'holiday' | 'vacation' | 'break' | 'lunch' | 'meeting' | 'maintenance' | 'other' | null;
   /** When it starts: the business's wall-clock date and time (2026-10-19 10:00), or an instant with its zone. */
   start?: string | null;
   /** When it ends (a whole day: its last day). */
   end?: string | null;
+  /** True: whole days, from the start's day to the end's day. */
   all_day?: boolean | null;
   /** Only this professional; empty = the whole business. */
   staff_id?: string | null;
@@ -293,6 +338,7 @@ export interface BulkDeleteIn {
 }
 
 export interface BulkDeletedOut {
+  /** The ids of the appointments deleted. */
   deleted: string[];
 }
 
@@ -312,6 +358,7 @@ export interface CancelIn {
 }
 
 export interface ChargeOut {
+  /** The appointment's id. */
   appointment_id: string;
   /** The check opened in the till (Sales). */
   order_id: string;
@@ -339,19 +386,26 @@ export interface CheckIn {
 }
 
 export interface CheckOut {
+  /** Whether the time can be booked. */
   available: boolean;
   /** Why not: invalid_start, in_past, too_soon, too_far, outside_schedule, outside_staff_hours, blocked or overlap. */
   code: string | null;
+  /** Why not, in the person's language; empty when it can. */
   message: string;
   /** The professional's appointments it overlaps. */
   conflicts: ConflictOut[];
 }
 
 export interface ConflictOut {
+  /** The appointment's id. */
   id: string;
+  /** Its number (APT-20261019-0004). */
   number: string;
+  /** The customer's name. */
   customer_name: string;
+  /** When it starts, at the business's time. */
   start: string;
+  /** When it ends. */
   end: string;
 }
 
@@ -363,12 +417,14 @@ export interface CountForServiceIn {
 }
 
 export interface CountOut {
+  /** How many appointments. */
   count: number;
   /** The first one's start; empty when there is none. */
   earliest: string | null;
 }
 
 export interface DeletedOut {
+  /** The id of what was deleted. */
   id: string;
 }
 
@@ -397,16 +453,23 @@ export interface HistoryIn {
 }
 
 export interface HistoryOut {
+  /** The entry's id. */
   id: string;
+  /** What happened to the appointment. */
   action: 'created' | 'confirmed' | 'started' | 'completed' | 'cancelled' | 'no_show' | 'rescheduled' | 'staff_changed' | 'service_changed' | 'unassigned' | 'charged' | 'uncharged' | 'deleted' | 'restored';
+  /** When it happened. */
   at: string;
   /** Who did it: a person's name, an API key's or the platform's own mark. */
   actor: string;
+  /** Whether the customer did it herself. */
   by_customer: boolean;
   /** No person did it (actor): the platform (the system, an automation, a recovery). */
   by_platform: boolean;
+  /** Why, if said. */
   reason: string;
+  /** What it had before, only what changed. */
   old_value: Record<string, unknown>;
+  /** What it has since, only what changed. */
   new_value: Record<string, unknown>;
 }
 
@@ -422,8 +485,11 @@ export interface HistoryPage {
 }
 
 export interface LaneOut {
+  /** The professional's id. */
   staff_id: string;
+  /** The professional's name. */
   name: string;
+  /** Their colour in the agenda. */
   color: string;
   /** False: no longer bookable (kept while it has appointments). */
   takes_bookings: boolean;
@@ -437,6 +503,7 @@ export interface LanesIn {
 }
 
 export interface LanesOut {
+  /** The professionals, in the order of the agenda. */
   rows: LaneOut[];
   /** Appointments without a professional in the range. */
   unassigned: number;
@@ -444,15 +511,18 @@ export interface LanesOut {
   own_staff_id: string | null;
   /** False: the caller sees their own agenda only. */
   sees_everyone: boolean;
+  /** The business's time zone (IANA). */
   timezone: string;
 }
 
 export interface LineOut {
+  /** The service's id. */
   service_id: string;
   /** The service's name when it was booked. */
   name: string;
   /** Its price when it was booked, in cents. */
   price: number;
+  /** How many minutes it lasts. */
   duration_minutes: number;
 }
 
@@ -466,13 +536,17 @@ export interface MaterializeIn {
 }
 
 export interface MaterializeOut {
+  /** The repeating appointment. */
   recurring: RecurringOut;
+  /** How many appointments this run booked. */
   booked: number;
   /** The first date this run booked; empty when it booked none. */
   first_booked: string | null;
   /** The last date this run booked; empty when it booked none. */
   last_booked: string | null;
+  /** How many dates of the window were booked before. */
   already_booked: number;
+  /** The dates that did not fit, each with its reason. */
   skipped: SkippedOut[];
   /** Run again from this date to book the rest of the window. */
   next_from: string | null;
@@ -487,12 +561,17 @@ export interface NoticeOut {
   kind: 'booked' | 'cancelled';
   /** When she did it. */
   at: string;
+  /** The appointment's id. */
   id: string;
+  /** Its number (APT-20261019-0004). */
   number: string;
   /** Empty once the customer's data was erased. */
   customer_name: string;
+  /** Its services, by name. */
   service_names: string;
+  /** The professional's name; empty = nobody yet. */
   staff_name: string;
+  /** When it starts, at the business's time. */
   start: string;
   /** Its day ready to say, in the caller's language. */
   start_date_label: string;
@@ -549,29 +628,46 @@ export interface RecurringCreateIn {
 }
 
 export interface RecurringDeletedOut {
+  /** The repeating appointment's id. */
   id: string;
 }
 
 export interface RecurringDetailOut {
+  /** The repeating appointment's id. */
   id: string;
+  /** The customer's card id (Customers). */
   customer_id: string;
+  /** The customer's name. */
   customer_name: string;
+  /** The professional's id; empty = nobody yet. */
   staff_id: string | null;
   /** Empty while it has no professional. */
   staff_name: string;
+  /** Its services, in order. */
   services: RecurringLineOut[];
+  /** Its services, by name. */
   service_names: string;
+  /** daily, weekly, biweekly (every two weeks) or monthly. */
   frequency: 'daily' | 'weekly' | 'biweekly' | 'monthly';
+  /** The weekday it falls on, Monday = 0; empty when it is not weekly nor biweekly. */
   day_of_week: 0 | 1 | 2 | 3 | 4 | 5 | 6 | null;
+  /** The time each appointment starts, at the business's time. */
   time: string;
+  /** How many minutes each appointment lasts. */
   duration_minutes: number;
+  /** From when it repeats. */
   start_date: string;
+  /** Its last possible date (included); empty = no end. */
   end_date: string | null;
+  /** How many appointments in all; empty = no limit. */
   max_occurrences: number | null;
   /** When it ends, in the reader's words («After 6 appointments», its last day, «No end»). */
   ends: string;
+  /** Whether it books new dates; false = paused. */
   is_active: boolean;
+  /** The repeating appointment it came from, when one was changed from a date on. */
   split_from_id: string | null;
+  /** When it was created. */
   created_at: string;
   /** Its next date from today; empty when it has none left. */
   next_date: string | null;
@@ -595,7 +691,9 @@ export interface RecurringGetIn {
 }
 
 export interface RecurringLineOut {
+  /** The service's id. */
   service_id: string;
+  /** The service's name. */
   name: string;
 }
 
@@ -617,25 +715,41 @@ export interface RecurringListIn {
 }
 
 export interface RecurringOut {
+  /** The repeating appointment's id. */
   id: string;
+  /** The customer's card id (Customers). */
   customer_id: string;
+  /** The customer's name. */
   customer_name: string;
+  /** The professional's id; empty = nobody yet. */
   staff_id: string | null;
   /** Empty while it has no professional. */
   staff_name: string;
+  /** Its services, in order. */
   services: RecurringLineOut[];
+  /** Its services, by name. */
   service_names: string;
+  /** daily, weekly, biweekly (every two weeks) or monthly. */
   frequency: 'daily' | 'weekly' | 'biweekly' | 'monthly';
+  /** The weekday it falls on, Monday = 0; empty when it is not weekly nor biweekly. */
   day_of_week: 0 | 1 | 2 | 3 | 4 | 5 | 6 | null;
+  /** The time each appointment starts, at the business's time. */
   time: string;
+  /** How many minutes each appointment lasts. */
   duration_minutes: number;
+  /** From when it repeats. */
   start_date: string;
+  /** Its last possible date (included); empty = no end. */
   end_date: string | null;
+  /** How many appointments in all; empty = no limit. */
   max_occurrences: number | null;
   /** When it ends, in the reader's words («After 6 appointments», its last day, «No end»). */
   ends: string;
+  /** Whether it books new dates; false = paused. */
   is_active: boolean;
+  /** The repeating appointment it came from, when one was changed from a date on. */
   split_from_id: string | null;
+  /** When it was created. */
   created_at: string;
 }
 
@@ -685,6 +799,7 @@ export interface RecurringUpdateIn {
 export interface RecurringUpdatedOut {
   /** The series from the date on (a new one when it was split). */
   recurring: RecurringOut;
+  /** How many booked appointments moved. */
   moved: number;
   /** Appointments that no longer fall on the pattern. */
   cancelled: number;
@@ -766,28 +881,45 @@ export interface SettingsIn {
 }
 
 export interface SettingsOut {
+  /** Minutes of a booking whose services have no length. */
   default_duration: number;
+  /** Minutes ahead the customer must book; the front desk may book for now. */
   min_booking_notice: number;
+  /** Days ahead one may book; 0 = no limit. */
   max_advance_booking: number;
+  /** True: the front desk is warned of an overlap and may book anyway; false: never. */
   allow_overlapping: boolean;
+  /** Whether the customer may cancel her own appointment. */
   allow_customer_cancellation: boolean;
+  /** Hours before the start until which the customer may cancel. */
   cancellation_notice_hours: number;
+  /** The hour the calendar starts at (0 to 23). */
   calendar_start_hour: number;
+  /** The hour the calendar ends at. */
   calendar_end_hour: number;
+  /** Minutes between one free time and the next. */
   slot_interval: number;
+  /** Whether the customer's own bookings are born confirmed; false: pending, to review. */
   auto_confirm_online: boolean;
+  /** Whether charging an appointment at the till offers to book the next one. */
   offer_rebooking: boolean;
+  /** The business's time zone (IANA). */
   timezone: string;
 }
 
 export interface SkippedOut {
+  /** The date that was not booked. */
   occurrence_date: string;
+  /** The reason, as a code. */
   code: string;
+  /** The reason, in the person's language. */
   message: string;
 }
 
 export interface SlotOut {
+  /** When the appointment would start, at the business's time. */
   start: string;
+  /** When it would end. */
   end: string;
   /** Inside the minimum notice: only the front desk is offered it. */
   within_notice: boolean;
@@ -815,11 +947,15 @@ export interface SlotsIn {
 }
 
 export interface SlotsOut {
+  /** The business day. */
   date: string;
+  /** The business's time zone (IANA). */
   timezone: string;
+  /** How many minutes the appointment would last. */
   duration_minutes: number;
   /** The spans of the day the professional works, inside the calendar's hours: the opening hours, their shift and their time off; blocked time and appointments do not cut them. Empty: they do not work that day. Without a professional chosen, the business's opening hours. */
   windows: WindowOut[];
+  /** The free times, in order; none = the day has no room. */
   slots: SlotOut[];
 }
 
@@ -851,8 +987,11 @@ export interface UpdateIn {
 }
 
 export interface VisitOut {
+  /** The appointment's id. */
   id: string;
+  /** Its number (APT-20261019-0004). */
   number: string;
+  /** The customer's card id (Customers). */
   customer_id: string;
   /** Empty when the customer's data was erased. */
   customer_name: string;
@@ -862,27 +1001,37 @@ export interface VisitOut {
   staff_name: string;
   /** On the business's clock. */
   start: string;
+  /** When it ends, at the business's time. */
   end: string;
+  /** How many minutes it lasts. */
   duration_minutes: number;
+  /** pending (to confirm), confirmed, in_progress, completed, cancelled or no_show. */
   status: 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
   /** Its status as the screens name it, in the language of the request. */
   status_label: string;
+  /** How it was booked: counter or phone (the team), online or whatsapp (the customer). */
   source: 'counter' | 'phone' | 'online' | 'whatsapp';
+  /** Its services, in order. */
   services: LineOut[];
   /** The services' names, joined. */
   service_names: string;
   /** The sum of its services' prices, in cents. */
   total: number;
+  /** Whether the customer booked it herself. */
   booked_by_customer: boolean;
   /** The sale that charged it; empty = not charged. */
   sale_id: string | null;
   /** The check open in the till (Sales) to charge it; empty = none. Charging again goes back to it. */
   order_id: string | null;
+  /** The repeating appointment it belongs to; empty = none. */
   recurring_id: string | null;
   /** How the repeating appointment it comes from stands: active, paused, finished (no dates left) or deleted (it no longer exists: only its appointments are kept); empty = it comes from none. */
   recurring_state: 'active' | 'paused' | 'finished' | 'deleted' | null;
+  /** The date of the repeating appointment it was booked for; empty = it does not repeat. */
   occurrence_date: string | null;
+  /** Notes the customer may see. */
   notes: string;
+  /** Notes for the team only. */
   internal_notes: string;
 }
 
@@ -898,84 +1047,86 @@ export interface VisitPage {
 }
 
 export interface WindowOut {
+  /** From. */
   start: string;
+  /** To. */
   end: string;
 }
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    /** **How to call it:** ```js client.api.call('appointment.agenda.lanes', {...}) ``` With an API key: `GET /appointment/lanes` **In the manual:** - Book an appointment from the agenda (`APPOINTMENT-F01`) - Move an appointment or change its professional or services (`APPOINTMENT-F04`) - A professional leaves with upcoming appointments (`APPOINTMENT-F25`) - See the week's agenda (`APPOINTMENT-F27`) */
+    /** The professionals of the agenda for some business days: the bookable team, then whoever no longer takes bookings but still has appointments then. It also counts the pending or confirmed appointments, not yet charged, that have no professional. The appointments themselves are in appointment.appointment.list. */
     'appointment.agenda.lanes': { input: LanesIn; output: LanesOut };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.bulk_create', {...}) ``` With an API key: `POST /appointment/appointments/bulk_create` **In the manual:** - Book several appointments at once (voucher or course) (`APPOINTMENT-F21`) */
+    /** Books several times at once (1 to 50) for the same customer, services and professional, such as the sessions of a voucher or a course. All or none: the first time that does not fit refuses the whole batch with its reason. For one time use appointment.appointment.create; for a visit that repeats every week or month, appointment.recurring.create. */
     'appointment.appointment.bulk_create': { input: BulkCreateIn; output: AppointmentsOut };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.bulk_delete', {...}) ``` With an API key: `POST /appointment/appointments/bulk_delete` **In the manual:** - Delete an appointment (`APPOINTMENT-F11`) */
+    /** Deletes several appointments at once, all or none, under the same rules as appointment.appointment.delete. To free the time and keep the record, cancel them instead. */
     'appointment.appointment.bulk_delete': { input: BulkDeleteIn; output: BulkDeletedOut };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.cancel', {...}) ``` With an API key: `POST /appointment/appointments/cancel` **In the manual:** - Cancel an appointment from the agenda (`APPOINTMENT-F05`) - The customer cancels or moves their own appointment (`APPOINTMENT-F06`) - Choose the slot by writing instead of tapping (`WHATSAPP_INBOX-F19`) - The customer asks for an appointment on WhatsApp (`WHATSAPP_INBOX-F21`) - The customer cancels or moves her appointment on WhatsApp (`WHATSAPP_INBOX-F22`) */
+    /** Cancels an appointment and frees its time; the record stays, with an optional reason in its history. A pending, confirmed or no-show one can be cancelled, never a charged one. When the customer herself cancels, on_behalf_of_customer goes true with the customer: it must be hers and the business's cancellation policy applies. */
     'appointment.appointment.cancel': { input: CancelIn; output: AppointmentOut };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.charge', {...}) ``` With an API key: `POST /appointment/appointments/charge` **In the manual:** - Charge the appointment at the till (`APPOINTMENT-F17`) */
+    /** Opens a check in Sales to charge an appointment at the till, in the customer's name, with a line per service at the price booked. It takes no payment: the check is charged in Sales, which marks the appointment charged and completed. While that check is open, charging again goes back to it; if one part of it is voided, charging again opens a check with that part only. */
     'appointment.appointment.charge': { input: AppointmentRefIn; output: ChargeOut };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.complete', {...}) ``` With an API key: `POST /appointment/appointments/complete` **In the manual:** - Confirm a pending appointment (`APPOINTMENT-F03`) - Start the service (`APPOINTMENT-F07`) - Complete the appointment (`APPOINTMENT-F08`) */
+    /** Marks an appointment in progress (or confirmed) as completed: the service is done. It charges nothing; charging an appointment also completes it. */
     'appointment.appointment.complete': { input: AppointmentRefIn; output: AppointmentOut };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.confirm', {...}) ``` With an API key: `POST /appointment/appointments/confirm` **In the manual:** - Confirm a pending appointment (`APPOINTMENT-F03`) - Start the service (`APPOINTMENT-F07`) - Complete the appointment (`APPOINTMENT-F08`) */
+    /** Confirms a pending appointment, such as a booking the customer made herself that waits for review. */
     'appointment.appointment.confirm': { input: AppointmentRefIn; output: AppointmentOut };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.count_active_for_service', {...}) ``` With an API key: `GET /appointment/appointments/count_for_service` **In the manual:** - A service is archived with appointments or series that use it (`APPOINTMENT-F26`) */
+    /** How many upcoming appointments (pending or confirmed) carry a service, and when the first one is. It is what to warn about before archiving the service. */
     'appointment.appointment.count_active_for_service': { input: CountForServiceIn; output: CountOut };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.count_to_confirm', {}) ``` With an API key: `GET /appointment/appointments/count_to_confirm` **In the manual:** - Confirm a pending appointment (`APPOINTMENT-F03`) - Appointment booked by the customer (`APPOINTMENT-F18`) */
+    /** How many upcoming appointments are still pending, waiting for the business to confirm them. */
     'appointment.appointment.count_to_confirm': { input: Record<string, never>; output: CountOut };
-    /** Books an appointment: a customer (by name, phone or email), one or more services (by name) and a professional (by name) at a wall-clock time of the business. Names, prices and lengths are frozen from the catalog. It is refused with its reason when the business is shut, the professional does not work then or is off, the time is blocked, or too far ahead; and when it overlaps another appointment of the professional, unless confirm_overlap is true. source is online or whatsapp when the customer books herself. **How to call it:** ```js client.api.call('appointment.appointment.create', {...}) ``` With an API key: `POST /appointment/appointments` **In the manual:** - Book an appointment from the agenda (`APPOINTMENT-F01`) - Appointment booked by the customer (`APPOINTMENT-F18`) - Choose the slot by writing instead of tapping (`WHATSAPP_INBOX-F19`) - The customer asks for an appointment on WhatsApp (`WHATSAPP_INBOX-F21`) - The customer cancels or moves her appointment on WhatsApp (`WHATSAPP_INBOX-F22`) */
+    /** Books an appointment for a customer, one or more services and a professional, each by name or id, at a time of the business's clock. Names, prices and lengths are frozen from the catalog. It is refused with its reason when the business is shut, the professional does not work then or is off, the time is blocked or too far ahead; and when it overlaps another appointment of the professional, unless confirm_overlap is true. source is online or whatsapp when the customer books herself. The free times are in appointment.availability.slots. */
     'appointment.appointment.create': { input: AppointmentCreateIn; output: AppointmentOut };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.delete', {...}) ``` With an API key: `POST /appointment/appointments/delete` **In the manual:** - Delete an appointment (`APPOINTMENT-F11`) */
+    /** Deletes an appointment from the agenda: it is archived, not destroyed. It must be pending, confirmed, cancelled or no-show, and not charged. Cancelling keeps the record in sight and is usually what is wanted. */
     'appointment.appointment.delete': { input: AppointmentRefIn; output: DeletedOut };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.get', {...}) ``` With an API key: `GET /appointment/appointments/detail` **In the manual:** - Move an appointment or change its professional or services (`APPOINTMENT-F04`) - See an appointment's history (`APPOINTMENT-F10`) - Change the notes or the contact details of an appointment (`APPOINTMENT-F22`) - Choose the slot by writing instead of tapping (`WHATSAPP_INBOX-F19`) - The customer asks for an appointment on WhatsApp (`WHATSAPP_INBOX-F21`) - The customer cancels or moves her appointment on WhatsApp (`WHATSAPP_INBOX-F22`) */
+    /** One appointment, by its id or its number (APT-…), with the customer's contact, its services, its notes and its charge. */
     'appointment.appointment.get': { input: AppointmentRefIn; output: AppointmentOut };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.history', {...}) ``` With an API key: `GET /appointment/appointments/history` **In the manual:** - See an appointment's history (`APPOINTMENT-F10`) */
+    /** The history of one appointment: every change, when, who did it (or that the customer asked) and what changed (time, professional, service, status, charge). */
     'appointment.appointment.history': { input: HistoryIn; output: HistoryPage };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.list', {...}) ``` With an API key: `GET /appointment/appointments` **In the manual:** - Book an appointment from the agenda (`APPOINTMENT-F01`) - See which times are still free (`APPOINTMENT-F02`) - Confirm a pending appointment (`APPOINTMENT-F03`) - Move an appointment or change its professional or services (`APPOINTMENT-F04`) - Cancel an appointment from the agenda (`APPOINTMENT-F05`) - The customer cancels or moves their own appointment (`APPOINTMENT-F06`) - Start the service (`APPOINTMENT-F07`) - Complete the appointment (`APPOINTMENT-F08`) - Mark that the customer did not show up (`APPOINTMENT-F09`) - See an appointment's history (`APPOINTMENT-F10`) - Delete an appointment (`APPOINTMENT-F11`) - See the week's agenda (`APPOINTMENT-F27`) */
+    /** Lists the appointments of one business day or a range of days: customer, services, professional, status and whether they are charged. It filters by professional, status, customer or a search text. Contact details and notes are in appointment.appointment.get; all the appointments of one customer, in appointment.appointment.list_for_customer. */
     'appointment.appointment.list': { input: AppointmentListIn; output: AppointmentPage };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.list_for_customer', {...}) ``` With an API key: `GET /appointment/appointments/for_customer` **In the manual:** - See a customer's appointments on their card (`APPOINTMENT-F20`) - Choose the slot by writing instead of tapping (`WHATSAPP_INBOX-F19`) - The customer asks for an appointment on WhatsApp (`WHATSAPP_INBOX-F21`) - The customer cancels or moves her appointment on WhatsApp (`WHATSAPP_INBOX-F22`) */
+    /** A customer's appointments, the newest first, or only the ones still to come (upcoming), the next one first. Each has its services, professional, status and the visit's notes (the internal one may hold a colour formula). It needs no dates. */
     'appointment.appointment.list_for_customer': { input: ForCustomerIn; output: VisitPage };
     'appointment.appointment.list_to_confirm': { input: PageIn; output: AppointmentPage };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.mark_no_show', {...}) ``` With an API key: `POST /appointment/appointments/mark_no_show` **In the manual:** - Mark that the customer did not show up (`APPOINTMENT-F09`) */
+    /** Records that the customer did not show up, once the appointment's time has passed. It must be pending or confirmed, and not charged. */
     'appointment.appointment.mark_no_show': { input: AppointmentRefIn; output: AppointmentOut };
-    /** The customer's own bookings and cancellations since ``data.since`` (the front desk's are not told: who gave or cancelled it knows), of the agenda the caller sees, the newest first. **How to call it:** ```js client.api.call('appointment.appointment.notices', {...}) ``` With an API key: `GET /appointment/appointments/notices` **In the manual:** - Get the system notice of a new or cancelled appointment (`APPOINTMENT-F28`) */
+    /** What customers booked or cancelled by themselves since a moment, the newest first. What the front desk did is not in it. Without since, the last 24 hours. */
     'appointment.appointment.notices': { input: NoticesIn; output: NoticesOut };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.reschedule', {...}) ``` With an API key: `POST /appointment/appointments/reschedule` **In the manual:** - Move an appointment or change its professional or services (`APPOINTMENT-F04`) - The customer cancels or moves their own appointment (`APPOINTMENT-F06`) - Choose the slot by writing instead of tapping (`WHATSAPP_INBOX-F19`) - The customer asks for an appointment on WhatsApp (`WHATSAPP_INBOX-F21`) - The customer cancels or moves her appointment on WhatsApp (`WHATSAPP_INBOX-F22`) */
+    /** Moves an appointment to another time, or changes its length, its professional or its services. Only a pending or confirmed one, not charged, moves, and it is judged like a new booking. When the customer herself asks, on_behalf_of_customer goes true with the customer: it must be hers and keep the minimum notice. For its notes or contact use appointment.appointment.update. */
     'appointment.appointment.reschedule': { input: RescheduleIn; output: AppointmentOut };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.start', {...}) ``` With an API key: `POST /appointment/appointments/start` **In the manual:** - Confirm a pending appointment (`APPOINTMENT-F03`) - Start the service (`APPOINTMENT-F07`) - Complete the appointment (`APPOINTMENT-F08`) */
+    /** Starts a pending or confirmed appointment: the customer arrived and the service begins. */
     'appointment.appointment.start': { input: AppointmentRefIn; output: AppointmentOut };
-    /** **How to call it:** ```js client.api.call('appointment.appointment.update', {...}) ``` With an API key: `POST /appointment/appointments/update` **In the manual:** - Change the notes or the contact details of an appointment (`APPOINTMENT-F22`) */
+    /** Edits the notes, the customer's phone or email of an appointment, or its time, length, professional or services. Only what is sent changes. The notes change in any state; the phone is saved with its country code; the time, length, professional and services are judged like a move. */
     'appointment.appointment.update': { input: UpdateIn; output: AppointmentOut };
-    /** **How to call it:** ```js client.api.call('appointment.availability.check', {...}) ``` With an API key: `GET /appointment/availability/check` **In the manual:** - See which times are still free (`APPOINTMENT-F02`) */
+    /** Whether one given time can be booked, for a professional or for the business alone, and why not. The reasons: invalid_start, in_past, too_soon, too_far, outside_schedule (the business is shut), outside_staff_hours (the professional does not work then or is off), blocked and overlap (with the appointments it overlaps). They are the rules a booking applies. To find a free time use appointment.availability.slots. */
     'appointment.availability.check': { input: CheckIn; output: CheckOut };
-    /** **How to call it:** ```js client.api.call('appointment.availability.slots', {...}) ``` With an API key: `GET /appointment/availability/slots` **In the manual:** - See which times are still free (`APPOINTMENT-F02`) - Appointment booked by the customer (`APPOINTMENT-F18`) - Choose the slot by writing instead of tapping (`WHATSAPP_INBOX-F19`) - The customer asks for an appointment on WhatsApp (`WHATSAPP_INBOX-F21`) - The customer cancels or moves her appointment on WhatsApp (`WHATSAPP_INBOX-F22`) */
+    /** The free times of a business day to book some services (or a length), with one professional or with anybody who does them. Each time says which professionals are free, and the day says the spans the professional works (empty: not that day; without a professional, the opening hours). It crosses the opening hours, each professional's shift and time off, the blocked time and the appointments already booked, each with the buffer its services leave. for_customer is true when the customer books herself: the minimum notice applies. */
     'appointment.availability.slots': { input: SlotsIn; output: SlotsOut };
-    /** **How to call it:** ```js client.api.call('appointment.blocked_time.create', {...}) ``` With an API key: `POST /appointment/blocked_times` **In the manual:** - Block time in the agenda (`APPOINTMENT-F16`) */
+    /** Blocks a period of the agenda so nobody can book it: a break, a lunch, a meeting, a training or a holiday. It is for the whole business or for one professional, between two times or whole days (all_day), once or repeated. */
     'appointment.blocked_time.create': { input: BlockedTimeCreateIn; output: BlockedTimeOut };
-    /** Removes a blocked period, whose id appointment.blocked_time.list gives: its time can be booked again. A period that repeats goes from the day chosen on when the scope is «following». **How to call it:** ```js client.api.call('appointment.blocked_time.delete', {...}) ``` With an API key: `POST /appointment/blocked_times/delete` **In the manual:** - Block time in the agenda (`APPOINTMENT-F16`) */
+    /** Removes a blocked period, whose id appointment.blocked_time.list gives: its time can be booked again. Of one that repeats, one date goes, or that one and all that follow it when the scope is following. */
     'appointment.blocked_time.delete': { input: BlockedTimeDeleteIn; output: DeletedOut };
-    /** **How to call it:** ```js client.api.call('appointment.blocked_time.list', {...}) ``` With an API key: `GET /appointment/blocked_times` **In the manual:** - Block time in the agenda (`APPOINTMENT-F16`) */
+    /** Lists the blocked periods (holidays, a professional's break, a meeting) that touch some business days. */
     'appointment.blocked_time.list': { input: BlockedTimeListIn; output: BlockedTimePage };
-    /** **How to call it:** ```js client.api.call('appointment.blocked_time.update', {...}) ``` With an API key: `POST /appointment/blocked_times/update` **In the manual:** - Block time in the agenda (`APPOINTMENT-F16`) */
+    /** Changes a blocked period: its title, type, times or whole days, professional or reason. Only what is sent changes. One that repeats changes on that date alone (scope one) or from it on (scope following). */
     'appointment.blocked_time.update': { input: BlockedTimeUpdateIn; output: BlockedTimeOut };
-    /** **How to call it:** ```js client.api.call('appointment.recurring.activate', {...}) ``` With an API key: `POST /appointment/recurring/activate` **In the manual:** - Pause, reactivate or delete a series (`APPOINTMENT-F15`) */
+    /** Turns a paused repeating appointment on again. It books nothing by itself: appointment.recurring.materialize books its dates. */
     'appointment.recurring.activate': { input: RecurringRefIn; output: RecurringOut };
-    /** **How to call it:** ```js client.api.call('appointment.recurring.create', {...}) ``` With an API key: `POST /appointment/recurring` **In the manual:** - Create a repeating appointment (`APPOINTMENT-F12`) - Book the appointments of a series (`APPOINTMENT-F13`) */
+    /** Creates an appointment that repeats every day, week, two weeks or month for a customer, and books the dates of the booking window at once. It starts on a date and goes on until another one, for a number of appointments or with no end. The dates that did not fit come with their reason. first_booked and last_booked are the first and last dates booked (empty when none was); to is only the end of the booking window, never the last date of the repeating appointment. */
     'appointment.recurring.create': { input: RecurringCreateIn; output: MaterializeOut };
-    /** **How to call it:** ```js client.api.call('appointment.recurring.deactivate', {...}) ``` With an API key: `POST /appointment/recurring/deactivate` **In the manual:** - Pause, reactivate or delete a series (`APPOINTMENT-F15`) */
+    /** Pauses a repeating appointment: it stops booking dates, and the appointments already booked stay. */
     'appointment.recurring.deactivate': { input: RecurringRefIn; output: RecurringOut };
-    /** **How to call it:** ```js client.api.call('appointment.recurring.delete', {...}) ``` With an API key: `POST /appointment/recurring/delete` **In the manual:** - Pause, reactivate or delete a series (`APPOINTMENT-F15`) */
+    /** Deletes a repeating appointment; the appointments it already booked stay in the agenda. To stop it for a while, use appointment.recurring.deactivate. */
     'appointment.recurring.delete': { input: RecurringRefIn; output: RecurringDeletedOut };
-    /** **How to call it:** ```js client.api.call('appointment.recurring.get', {...}) ``` With an API key: `GET /appointment/recurring/detail` **In the manual:** - Edit a series from this appointment on (`APPOINTMENT-F14`) */
+    /** One repeating appointment, by its id, with its rule and its next date. With from_date it also says how many booked appointments an edit from that date would change, and how many it would leave alone: charged, with their check open at the till, or already started. */
     'appointment.recurring.get': { input: RecurringGetIn; output: RecurringDetailOut };
-    /** **How to call it:** ```js client.api.call('appointment.recurring.list', {...}) ``` With an API key: `GET /appointment/recurring` **In the manual:** - Create a repeating appointment (`APPOINTMENT-F12`) - Book the appointments of a series (`APPOINTMENT-F13`) - Edit a series from this appointment on (`APPOINTMENT-F14`) - Pause, reactivate or delete a series (`APPOINTMENT-F15`) */
+    /** Lists the repeating appointments with their customer, services, professional, rule and whether they are active. It filters by a name, by active or paused, by repetition and by professional. */
     'appointment.recurring.list': { input: RecurringListIn; output: RecurringPage };
-    /** **How to call it:** ```js client.api.call('appointment.recurring.materialize', {...}) ``` With an API key: `POST /appointment/recurring/materialize` **In the manual:** - Book the appointments of a series (`APPOINTMENT-F13`) */
+    /** Books the dates of a repeating appointment that are not booked yet, within the booking window. At most 50 a run: run it again from next_from until there is none. A date that does not fit is skipped and comes with its reason; a date cancelled by hand is never booked again. first_booked and last_booked are the first and last dates booked; to is only the end of the booking window. */
     'appointment.recurring.materialize': { input: MaterializeIn; output: MaterializeOut };
-    /** **How to call it:** ```js client.api.call('appointment.recurring.update', {...}) ``` With an API key: `POST /appointment/recurring/update` **In the manual:** - Edit a series from this appointment on (`APPOINTMENT-F14`) */
+    /** Changes a repeating appointment from one of its dates on: its time, length, repetition, weekday, professional or services. Before that date nothing changes. moves_to takes that date to another day, and the rest follow it. The booked ones that still fit the pattern move and the others are cancelled; the ones charged, with their check open, in progress or completed are left alone. What does not fit comes with its reason, and next_from is the date appointment.recurring.materialize goes on from. */
     'appointment.recurring.update': { input: RecurringUpdateIn; output: RecurringUpdatedOut };
-    /** **How to call it:** ```js client.api.call('appointment.settings.get', {}) ``` With an API key: `GET /appointment/settings` **In the manual:** - Adjust the booking rules (`APPOINTMENT-F19`) - Decide whether WhatsApp bookings confirm by themselves (`WHATSAPP_INBOX-F16`) */
+    /** The booking rules of Appointments, and the business's time zone: default length, minimum notice, maximum advance and overlaps. Also the customer's cancellation policy, the hours the calendar shows, the minutes between free times and whether the customer's own bookings are confirmed by themselves. */
     'appointment.settings.get': { input: Record<string, never>; output: SettingsOut };
-    /** **How to call it:** ```js client.api.call('appointment.settings.update', {...}) ``` With an API key: `POST /appointment/settings` **In the manual:** - Adjust the booking rules (`APPOINTMENT-F19`) - Decide whether WhatsApp bookings confirm by themselves (`WHATSAPP_INBOX-F16`) */
+    /** Changes the booking rules of Appointments, such as the minimum notice or whether the customer's own bookings are confirmed by themselves. Only what is sent changes. */
     'appointment.settings.update': { input: SettingsIn; output: SettingsOut };
   }
 }

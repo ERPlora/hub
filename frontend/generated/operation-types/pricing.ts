@@ -626,35 +626,49 @@ export interface TierOut {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    /** One record of another app a price list, a price or a rule points at, by its id: exactly one. */
+    /** Names the service, category or customer group that a price list, a price or a rule points at, from its id. The name is the one the service, the category or the customer group has in its own app. */
     'pricing.catalog.get': { input: CatalogRefIn; output: CatalogRecordOut };
-    /** The price of a line: the product (by its name or SKU) or the service (by its name) and, when known, the customer (name, phone or email), the quantity and the moment. It answers the catalog price, the price that applies and the price list it comes from (the general list or the customer's group's; the lowest wins), the automatic discount of the best rule and the total, in cents. It changes nothing. */
+    /** Works out the price of one sale line without changing anything: catalog price, applied price, the price list it comes from and the best automatic discount. The article is a product (by its id, name or SKU) or a service (by its id or name); the customer (by its id, name, phone or email), the quantity and the moment are optional. Among the general list and the customer's group's lists the lowest price wins. It also answers the total of the line; amounts are in cents of the list's currency. */
     'pricing.price.resolve': { input: ResolveIn; output: ResolveOut };
+    /** Adds the price a price list charges for a product or a service, in cents, from a minimum quantity on (1 by default). The same article again with a higher minimum quantity gives a volume price. The list is named by its id, code or name; the article by its id, name or SKU. */
     'pricing.price_item.add': { input: PriceItemIn; output: PriceItemOut };
+    /** One price of a price list by its id: the article, its list and that list's currency, the from quantity and the price in cents. */
     'pricing.price_item.get': { input: PriceItemIdIn; output: PriceItemDetailOut };
+    /** Lists the prices of one price list, or of one product or service across every list: the article, its catalog price, the from quantity and the price in cents. Searches by product name or SKU or by service name; filters by list, article or kind. */
     'pricing.price_item.list': { input: PriceItemListIn; output: Page_PriceItemOut_ };
-    /** Removes a price from a price list: by its id, or by the list (code or name), the product (SKU or name) or the service (name) and its from quantity (1 if not given). It answers what the article costs on that list now, read after removing it: price_now in cents, from the list price_now_list or, when that is null, the catalog's (price_now null: not known). */
+    /** Removes one price from a price list and answers what the article costs on that list afterwards (from the list or, failing that, the catalog's). The price is named by its id, or by the list (code or name), the product (SKU or name) or the service (name) and its from quantity (1 if not given). The answer is read after removing it: price_now in cents, from the list price_now_list or, when that is null, the catalog's (price_now null: not known). */
     'pricing.price_item.remove': { input: PriceItemRefIn; output: PriceRemovedOut };
-    /** Changes only the fields sent. */
+    /** Changes one price of a price list, named by its id: its price in cents or its from quantity; only the fields sent change. */
     'pricing.price_item.update': { input: PriceItemPatchIn; output: PriceItemOut };
+    /** Brings a deactivated price list back, named by its id, code or name, so it prices new sales again. */
     'pricing.price_list.activate': { input: PriceListRefIn; output: PriceListOut };
-    /** Without a currency, the list is in the business's (its country's); the general one, only in that one. */
+    /** Creates an empty price list: code and name and, optionally, currency, tax basis, customer group, first and last day and whether it is the general list. Its prices are added afterwards, one by one. Without a currency, the list is in the business's (its country's); the general one, only in that one. */
     'pricing.price_list.create': { input: PriceListIn; output: PriceListOut };
+    /** Deactivates a price list, named by its id, code or name, so it no longer prices new sales; its prices are kept and it can be activated again. The general list cannot. */
     'pricing.price_list.deactivate': { input: PriceListRefIn; output: PriceListOut };
-    /** Its prices go with it (the database's cascade); no other app points at a list: a sale keeps its own price. */
+    /** Deletes a price list for good, with all its prices; its code is free again and sales already made keep their own price. The general list cannot be deleted. To stop applying a list and keep it, it is deactivated instead. */
     'pricing.price_list.delete': { input: PriceListRefIn; output: PriceListDeletedOut };
+    /** One price list, active or not, by its id, code or name: currency, tax basis, customer group, dates, whether it is the general list and how many prices it has. */
     'pricing.price_list.get': { input: PriceListRefIn; output: PriceListOut };
+    /** Lists the price lists, the active ones by default: code, name, currency, tax basis, customer group, dates, general or not and how many prices it has. Searches by code or name; filters by currency, customer group, tax basis and status. */
     'pricing.price_list.list': { input: PriceListListIn; output: Page_PriceListOut_ };
+    /** Makes a price list the general one, for every customer, and the previous general list stops being so; with is_default false it takes the mark off. Only an active list without a customer group can be the general one. */
     'pricing.price_list.set_default': { input: PriceListDefaultIn; output: PriceListOut };
-    /** Changes only the fields sent; ``null`` empties the group, the tax basis or a day. */
+    /** Changes a price list named by its id, code or name: only the fields sent (code, name, currency, tax basis, customer group, first and last day). null takes the customer group, the tax basis or a day off. The general list cannot get a customer group. */
     'pricing.price_list.update': { input: PriceListPatchIn; output: PriceListOut };
+    /** Brings a deactivated discount rule back, named by its id, code or name, so it applies to new sales again. */
     'pricing.rule.activate': { input: RuleRefIn; output: RuleOut };
+    /** Creates an automatic discount rule for sale lines: its type and value (percent, amount per unit, buy X get Y or tiers by quantity), scope and conditions. The conditions are optional: a customer group, a minimum quantity, a first and last day and a priority. A line gets only the rule that takes the most off it. */
     'pricing.rule.create': { input: RuleIn; output: RuleOut };
+    /** Deactivates a discount rule, named by its id, code or name, so it takes nothing off new sales; it can be activated again and past sales do not change. */
     'pricing.rule.deactivate': { input: RuleRefIn; output: RuleOut };
+    /** Deletes a discount rule for good, named by its id, code or name; its code is free again and sales already made do not change. To stop it for a while and keep it, it is deactivated instead. */
     'pricing.rule.delete': { input: RuleRefIn; output: RuleDeletedOut };
+    /** One automatic discount rule, active or not, by its id, its code or its name: its type and value, what it applies to and its conditions. */
     'pricing.rule.get': { input: RuleRefIn; output: RuleOut };
+    /** Lists the automatic discount rules, the active ones by default: type and value, what each applies to, customer group, minimum quantity, dates and priority. A rule is the discount a product, a service or a category gets by itself on every sale, without anyone applying it. Searches by code or name; filters by type, scope, customer group and status. */
     'pricing.rule.list': { input: RuleListIn; output: Page_RuleOut_ };
-    /** Changes only the fields sent; ``null`` empties the group, the minimum quantity or a day. */
+    /** Changes a discount rule named by its id, code or name: only the fields sent; a new type needs its value and a new scope what it applies to. null takes the customer group, the minimum quantity or a day off. */
     'pricing.rule.update': { input: RulePatchIn; output: RuleOut };
   }
 }

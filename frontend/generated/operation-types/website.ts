@@ -2,6 +2,7 @@
 import type {} from '@erplora/ui/sdk';
 
 export interface BaseImageUploadIn {
+  /** The image's file name. */
   filename: string;
   /** image/jpeg, image/png or image/webp. */
   content_type: 'image/jpeg' | 'image/png' | 'image/webp';
@@ -43,20 +44,22 @@ export interface AboutSectionGiven {
 export interface CatalogGroupOut {
   /** The category; empty = items without one. */
   name: string;
+  /** Its items, in the catalog's order. */
   items: CatalogItemOut[];
 }
 
 export interface CatalogItemOut {
   /** Its allergens, by their codes, in the order of the list. */
   allergens: ('gluten' | 'crustaceans' | 'egg' | 'fish' | 'peanut' | 'soy' | 'milk' | 'tree_nuts' | 'celery' | 'mustard' | 'sesame' | 'sulphites' | 'lupin' | 'molluscs')[];
+  /** The product's or the service's name. */
   name: string;
-  /** In cents, what the customer pays; none = no price shown. */
+  /** What the customer pays, in cents of the business's currency, tax included; none = no price shown. */
   price: number | null;
-  /** fixed, from, hourly, free or none. */
+  /** fixed, from (a minimum), hourly, free or none. */
   price_kind: 'fixed' | 'from' | 'hourly' | 'free' | 'none';
-  /** A service's duration. */
+  /** A service's length, in minutes; none for a product. */
   minutes: number | null;
-  /** The price as the page prints it, in the visitor's language. */
+  /** The price as printed, in the visitor's language. */
   price_label: string;
   /** A product's description; empty for a service. */
   description: string;
@@ -67,8 +70,11 @@ export interface CatalogItemOut {
 }
 
 export interface CatalogOut {
+  /** inventory or service; none = no catalog. */
   source: 'inventory' | 'service' | null;
+  /** False: the page shows no price. */
   show_prices: boolean;
+  /** By category, in their order; the items without one, last. */
   groups: CatalogGroupOut[];
 }
 
@@ -109,7 +115,9 @@ export interface CategoriesOut {
 }
 
 export interface CategoryOut {
+  /** The category's id in Inventory or Services. */
   id: string;
+  /** The category's name. */
   name: string;
 }
 
@@ -262,11 +270,17 @@ export interface HeroSectionGiven {
 }
 
 export interface ImageOut {
+  /** The image's id, which the draft's content names it by. */
   id: string;
+  /** Where the hub's address serves it. */
   url: string;
+  /** image/jpeg, image/png or image/webp. */
   content_type: 'image/jpeg' | 'image/png' | 'image/webp';
+  /** In pixels. */
   width: number;
+  /** In pixels. */
   height: number;
+  /** The file's size, in bytes. */
   size: number;
 }
 
@@ -291,7 +305,7 @@ export interface ImageRefGiven {
 }
 
 export interface Interval {
-  /** HH:MM. */
+  /** HH:MM, on the business's clock. */
   opens: string;
   /** HH:MM; earlier than opens = after midnight. */
   closes: string;
@@ -325,17 +339,24 @@ export interface PreviewOut {
 }
 
 export interface PublicSiteOut {
+  /** The published version visitors see. */
   version: number;
+  /** When it was last published (ISO 8601, UTC); none = never. */
   published_at: string | null;
+  /** classic, modern, minimal or bold. */
   template: 'classic' | 'modern' | 'minimal' | 'bold';
+  /** The page's colours (a palette) and its mode. */
   theme: Theme;
   /** What visitors see; a hidden section comes empty. */
   content: Content;
 }
 
 export interface PublicationOut {
+  /** The version published last; 0 = never. */
   published_version: number;
+  /** When it was last published (ISO 8601, UTC); none = never. */
   published_at: string | null;
+  /** True: visitors see it at the hub's address; false: offline. */
   is_live: boolean;
 }
 
@@ -347,10 +368,13 @@ export interface QrIn {
 }
 
 export interface ReviewOut {
+  /** The author's name on Google. */
   author: string;
   /** The author's profile on Google Maps; empty = none. */
   author_uri: string;
+  /** The author's initial, for the avatar. */
   initial: string;
+  /** Five: on, half or off. */
   stars: ('on' | 'half' | 'off')[];
   /** «5 out of 5 stars», in the visitor's language. */
   stars_label: string;
@@ -371,6 +395,7 @@ export interface ReviewsOut {
   rating_label: string;
   /** Five stars, rounded to the nearest half. */
   stars: ('on' | 'half' | 'off')[];
+  /** The rating in words, in the visitor's language. */
   stars_label: string;
   /** «128 reviews on Google», in the visitor's language. */
   count_label: string;
@@ -403,7 +428,9 @@ export interface ReviewsSectionGiven {
 export interface ReviewsStatusOut {
   /** empty (no place), waiting (Google not asked yet), failed (Google's last answer was a failure), unavailable (this server cannot ask Google) or ready. */
   state: 'empty' | 'unavailable' | 'waiting' | 'failed' | 'ready';
+  /** Google's rating, 1 to 5; none = not read. */
   rating: number | null;
+  /** How many reviews Google counts for the place. */
   count: number;
   /** When Google answered what is shown. */
   fetched_at: string | null;
@@ -419,16 +446,21 @@ export interface SaveIn {
 }
 
 export interface SiteOut {
+  /** classic, modern, minimal or bold. */
   template: 'classic' | 'modern' | 'minimal' | 'bold';
+  /** The draft's colours (a palette) and its mode. */
   theme: Theme;
+  /** The draft's content, section by section. */
   content: Content;
   /** 0 = never published. */
   published_version: number;
+  /** When it was last published (ISO 8601, UTC); none = never. */
   published_at: string | null;
   /** True: visitors see the published version on the hub's address. */
   is_live: boolean;
   /** True: the draft differs from what is published. */
   has_changes: boolean;
+  /** When the draft was last saved (ISO 8601, UTC); none = never. */
   updated_at: string | null;
   /** The hub's public address, where the site is. */
   public_url: string;
@@ -494,16 +526,27 @@ export interface TopbarSectionGiven {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** The categories the website's catalog may show: those of Inventory's products or of Services' services, as the source asks, in their order. A source whose app is off in the business answers none. website.site.save takes their ids in the catalog's category_ids. */
     'website.catalog.categories': { input: CategoriesIn; output: CategoriesOut };
+    /** Uploads an image for the website (JPEG, PNG or WebP in base64, up to 5 MB and 8000 pixels a side) and answers the id the draft's content names it by. The same image again is the same file and the same id; a new one past the plan's storage space is refused with 409. */
     'website.image.upload': { input: BaseImageUploadIn; output: ImageOut };
+    /** The published website's catalog as visitors see it now, with no session: its products or services by category, priced in the business's currency with tax. Read live and kept a minute, with its labels and allergens in the visitor's language. It answers 404 while the website is not published and online; past 60 reads a minute from one visitor, 429. */
     'website.public.catalog': { input: Record<string, never>; output: CatalogOut };
+    /** The Google rating and reviews the published website shows, with no session, as the Hub keeps them: a read never asks Google. Their texts come in the visitor's language; available is false when there is nothing to show. It answers 404 while the website is not published and online; past 60 reads a minute from one visitor, 429. */
     'website.public.reviews': { input: Record<string, never>; output: ReviewsOut };
+    /** What visitors see of the published website, with no session: its version, template, theme and content, each hidden section empty. It answers 404 while the website is off in the business or is not published and online; past 60 reads a minute from one visitor, 429. */
     'website.public.site': { input: Record<string, never>; output: PublicSiteOut };
+    /** The QR of the business's public address, or of that address right at its catalog, as a PNG (to print) or an SVG (to scale) file to download. A client that accepts only JSON gets the file in base64, with its name and the address it opens. */
     'website.qr.get': { input: QrIn; output: BaseQrOut };
+    /** The website's draft (template, theme and each section's content) and where it stands: the version published, whether it is online and unpublished changes. It also says the business's public address and whether Google's reviews of the draft's place are there. The draft comes whole, as website.site.save takes it back. */
     'website.site.get': { input: Record<string, never>; output: SiteOut };
+    /** The draft rendered as visitors would see the public page, as HTML for the editor's frame, with the catalog and the other apps' links of this moment. Its links are not followed and search engines do not index it; what is published is read with website.public.site. */
     'website.site.preview': { input: Record<string, never>; output: PreviewOut };
+    /** Publishes the website's draft as a new version: whoever opens the business's address sees it from now on, with a copy of the catalog as it is now. Later changes to the draft do not touch what is published until it is published again; website.site.unpublish takes it offline. */
     'website.site.publish': { input: Record<string, never>; output: PublicationOut };
+    /** Saves the website's whole draft (template, theme and every section's content), which replaces the one kept; visitors see it only once it is published. Read it first with website.site.get and send it all back: a section left out goes back to empty. Images are ids of uploads (website.image.upload), whose addresses the server writes. */
     'website.site.save': { input: SaveIn; output: SiteOut };
+    /** Takes the website offline: the business's address leads to the team's sign-in again, and nothing is lost. Publishing again goes on with the next version; a website already offline stays as it is. */
     'website.site.unpublish': { input: Record<string, never>; output: PublicationOut };
   }
 }

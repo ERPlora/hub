@@ -28,7 +28,7 @@ export interface CountOut {
 export interface DecidedOut {
   /** The online payment. */
   id: string;
-  /** How it is now. */
+  /** How it is now. `unconfirmed`: the customer went to Redsys's page and its confirmation has not arrived; `paid`: the check is charged; `not_paid`: the bank did not authorise it, the customer cancelled or a person marked it not paid; `refund_pending`: money of it is left to give back; `refunded` / `partly_refunded`: Redsys gave back all of it or a part; `test`: made with Redsys's test environment on the production Hub, it charged nothing. */
   status: 'unconfirmed' | 'paid' | 'not_paid' | 'refund_pending' | 'refunded' | 'partly_refunded' | 'test';
 }
 
@@ -40,7 +40,7 @@ export interface KeyIn {
 export interface PaymentListIn {
   /** Words of the check's title or of the order number. */
   search?: string | null;
-  /** Only the payments in this status. */
+  /** Only the payments in this status. `unconfirmed`: the customer went to Redsys's page and its confirmation has not arrived; `paid`: the check is charged; `not_paid`: the bank did not authorise it, the customer cancelled or a person marked it not paid; `refund_pending`: money of it is left to give back; `refunded` / `partly_refunded`: Redsys gave back all of it or a part; `test`: made with Redsys's test environment on the production Hub, it charged nothing. */
   status?: 'unconfirmed' | 'paid' | 'not_paid' | 'refund_pending' | 'refunded' | 'partly_refunded' | 'test' | null;
   /** How many payments to return (1 to 100). */
   limit?: number;
@@ -55,23 +55,23 @@ export interface PaymentListIn {
 export interface PaymentOut {
   /** The online payment. */
   id: string;
-  /** When the customer went to pay. */
+  /** When the customer went to pay: ISO 8601, in UTC. */
   created_at: string;
   /** The check's title in Sales, «Mesa 4». */
   title: string;
-  /** What the customer paid, in cents. */
+  /** What the customer paid, in euro cents, taxes included. */
   amount: number;
-  /** What Redsys has given back of it, in cents. */
+  /** What Redsys has given back of it, in euro cents, taxes included. */
   refunded: number;
-  /** The number the payment has in Redsys's portal. */
+  /** The number the payment has in Redsys's portal: the year, the month and a counter, 12 digits. */
   order_number: string;
-  /** How it is. */
+  /** `unconfirmed`: the customer went to Redsys's page and its confirmation has not arrived; `paid`: the check is charged; `not_paid`: the bank did not authorise it, the customer cancelled or a person marked it not paid; `refund_pending`: money of it is left to give back; `refunded` / `partly_refunded`: Redsys gave back all of it or a part; `test`: made with Redsys's test environment on the production Hub, it charged nothing. */
   status: 'unconfirmed' | 'paid' | 'not_paid' | 'refund_pending' | 'refunded' | 'partly_refunded' | 'test';
   /** Whether its receipt is left to print. */
   receipt_pending: boolean;
   /** What the customer paid, line by line, before the check's discount. */
   lines: CheckLineOut[];
-  /** What the check's discount took off the lines, in cents. */
+  /** What the check's discount took off the lines, in euro cents, taxes included. */
   discount: number;
   /** The bank's authorisation code; empty without one. */
   authorization_code: string;
@@ -85,7 +85,7 @@ export interface PaymentOut {
   decided_by: string;
   /** No person did it (decided_by): the platform (the system, an automation, a recovery). */
   decided_by_platform: boolean;
-  /** When it was decided by hand. */
+  /** When it was decided by hand: ISO 8601, in UTC; none before. */
   decided_at: string | null;
 }
 
@@ -108,42 +108,42 @@ export interface PaymentRefIn {
 export interface PaymentRefundOut {
   /** The refund. */
   id: string;
-  /** What it gives back, in cents. */
+  /** What it gives back, in euro cents, taxes included. */
   amount: number;
-  /** Why the money goes back. */
+  /** Why the money goes back. `rejected`: Redsys authorised the payment but Sales could not charge the check, so all of it goes back; `refunded`: the sale was refunded in Sales by «Online payment»; `voided`: the sale was voided in Sales. */
   reason: 'rejected' | 'refunded' | 'voided';
-  /** How it is. */
+  /** `pending`: to ask Redsys for; `sending`: Redsys is being asked; `done`: Redsys gave it back, or a person marked it returned; `failed`: Redsys refused it or did not answer, and a person settles it. */
   status: 'pending' | 'sending' | 'done' | 'failed';
-  /** What Redsys answered; empty when it did not answer. */
+  /** What Redsys answered: 0900 when it gave the money back, another response or an error such as SIS0057; empty when it did not answer. */
   response_code: string;
-  /** When it was asked for. */
+  /** When it was asked for: ISO 8601, in UTC. */
   created_at: string;
   /** Who settled it by hand; empty: nobody. */
   resolved_by: string;
   /** No person did it (resolved_by): the platform (the system, an automation, a recovery). */
   resolved_by_platform: boolean;
-  /** When it was settled. */
+  /** When it was settled by hand: ISO 8601, in UTC; none before. */
   resolved_at: string | null;
 }
 
 export interface PaymentRowOut {
   /** The online payment. */
   id: string;
-  /** When the customer went to pay. */
+  /** When the customer went to pay: ISO 8601, in UTC. */
   created_at: string;
   /** The check's title in Sales, «Mesa 4». */
   title: string;
-  /** What the customer paid, in cents. */
+  /** What the customer paid, in euro cents, taxes included. */
   amount: number;
-  /** What Redsys has given back of it, in cents. */
+  /** What Redsys has given back of it, in euro cents, taxes included. */
   refunded: number;
-  /** The number the payment has in Redsys's portal. */
+  /** The number the payment has in Redsys's portal: the year, the month and a counter, 12 digits. */
   order_number: string;
-  /** How it is. */
+  /** `unconfirmed`: the customer went to Redsys's page and its confirmation has not arrived; `paid`: the check is charged; `not_paid`: the bank did not authorise it, the customer cancelled or a person marked it not paid; `refund_pending`: money of it is left to give back; `refunded` / `partly_refunded`: Redsys gave back all of it or a part; `test`: made with Redsys's test environment on the production Hub, it charged nothing. */
   status: 'unconfirmed' | 'paid' | 'not_paid' | 'refund_pending' | 'refunded' | 'partly_refunded' | 'test';
   /** Whether its receipt is left to print. */
   receipt_pending: boolean;
-  /** The sale that charged it; none before it is charged. */
+  /** The sale in Sales that charged it; none before it is charged. */
   sale_id: string | null;
   /** Its receipt: left to print or printed; none before it is charged. */
   receipt: 'pending' | 'printed' | null;
@@ -197,21 +197,21 @@ export interface ReceiptSettingsOut {
 export interface RefundOut {
   /** The refund. */
   id: string;
-  /** What it gives back, in cents. */
+  /** What it gives back, in euro cents, taxes included. */
   amount: number;
-  /** Why the money goes back. */
+  /** Why the money goes back. `rejected`: Redsys authorised the payment but Sales could not charge the check, so all of it goes back; `refunded`: the sale was refunded in Sales by «Online payment»; `voided`: the sale was voided in Sales. */
   reason: 'rejected' | 'refunded' | 'voided';
-  /** How it is. */
+  /** `pending`: to ask Redsys for; `sending`: Redsys is being asked; `done`: Redsys gave it back, or a person marked it returned; `failed`: Redsys refused it or did not answer, and a person settles it. */
   status: 'pending' | 'sending' | 'done' | 'failed';
-  /** What Redsys answered; empty when it did not answer. */
+  /** What Redsys answered: 0900 when it gave the money back, another response or an error such as SIS0057; empty when it did not answer. */
   response_code: string;
-  /** When it was asked for. */
+  /** When it was asked for: ISO 8601, in UTC. */
   created_at: string;
   /** Who settled it by hand; empty: nobody. */
   resolved_by: string;
   /** No person did it (resolved_by): the platform (the system, an automation, a recovery). */
   resolved_by_platform: boolean;
-  /** When it was settled. */
+  /** When it was settled by hand: ISO 8601, in UTC; none before. */
   resolved_at: string | null;
   /** Its online payment. */
   payment_id: string;
@@ -259,9 +259,9 @@ export interface SettleIn {
 }
 
 export interface SettledOut {
-  /** The online payment. */
+  /** The refund's online payment. */
   id: string;
-  /** How it is now. */
+  /** How the payment is now. `unconfirmed`: the customer went to Redsys's page and its confirmation has not arrived; `paid`: the check is charged; `not_paid`: the bank did not authorise it, the customer cancelled or a person marked it not paid; `refund_pending`: money of it is left to give back; `refunded` / `partly_refunded`: Redsys gave back all of it or a part; `test`: made with Redsys's test environment on the production Hub, it charged nothing. */
   status: 'unconfirmed' | 'paid' | 'not_paid' | 'refund_pending' | 'refunded' | 'partly_refunded' | 'test';
 }
 
@@ -522,22 +522,33 @@ export interface SaleSalePaymentOut {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** Counts the online payments whose receipt is left to print, the number the notice centre shows; the payments themselves are in redsys.payment.list. */
     'redsys.payment.count_to_print': { input: Record<string, never>; output: ToPrintOut };
+    /** Reads one online payment by its id, in full: its lines, the check's discount, the bank's authorisation code, the environment, its sale in Sales and its refunds. Also who decided it by hand and when, and whether the caller may open its sale. The payments are listed by redsys.payment.list. */
     'redsys.payment.get': { input: PaymentRefIn; output: PaymentOut };
+    /** Lists the online payments customers made or started from their table's QR, newest first, searched by check or order number and filtered by status. A page at a time. Each row has when, the check («Mesa 4»), the amount and what was given back, the order number in Redsys's portal, the status and whether its receipt is left to print. One payment in full is redsys.payment.get. */
     'redsys.payment.list': { input: PaymentListIn; output: PaymentPage };
+    /** Settles an unconfirmed online payment as not paid, when its order is not in Redsys's portal or shows declined there: the table's check stays as it was. No person can take it back; only a later confirmation from Redsys changes it. A payment already confirmed or decided is refused; redsys.payment.mark_paid is the opposite. */
     'redsys.payment.mark_not_paid': { input: PaymentRefIn; output: DecidedOut };
+    /** Settles an unconfirmed online payment as paid, once its order shows authorised in Redsys's portal: it charges the table's check. It charges it by «Online payment», as Redsys's confirmation does, with its fiscal document and its receipt; if the check can no longer be charged, the money is left to give back. A payment already confirmed or decided is refused; redsys.payment.mark_not_paid is the opposite. */
     'redsys.payment.mark_paid': { input: PaymentRefIn; output: DecidedOut };
-    /** Prints the receipt of an online payment from a table's QR, by its id from redsys.payment.list, on the business's receipt device: the original while it is still pending, a duplicate after. Without a receipt device, or with its fiscal document still pending, it fails with the reason and nothing is queued. waits_for_device tells whether it waits in the queue for a device to print it. It creates no fiscal document. */
+    /** Prints the receipt of an online payment on the business's receipt printer: the original while it is pending, a duplicate after. The payment stops waiting for it. With on_device, the device printed it itself and it is only noted. A payment without a sale is refused, and so is a print without a receipt printer or with the sale's fiscal document still pending. It creates no fiscal document. */
     'redsys.payment.print_receipt': { input: PrintIn; output: SalePaperOut };
+    /** Reads the document of an online payment's sale for the device to print it itself, with the QR of its VeriFactu record. It brings the sale, the letterhead and the footer of Sales' settings. It prints and marks nothing: redsys.payment.print_receipt prints it on the receipt printer, or notes that the device printed it. A payment without a sale is refused. */
     'redsys.payment.receipt': { input: PaymentRefIn; output: ReceiptOut };
+    /** Counts the refunds of online payments left to a person: those Redsys refused or did not answer, and those on their way for longer than two minutes. None is asked again by itself; each is settled with redsys.refund.retry or redsys.refund.mark_done. */
     'redsys.refund.count_pending': { input: Record<string, never>; output: CountOut };
+    /** Reads one refund of an online payment by its id: its amount, why and how it is, what Redsys answered, and its payment's check and order number. A payment may have several refunds; redsys.payment.get lists them with their payment. */
     'redsys.refund.get': { input: SettleIn; output: RefundOut };
+    /** Settles as returned one refund of an online payment that Redsys did not make here but that is already made in Redsys's portal: nothing is asked of Redsys. Who settled it and when is kept, and once none is left its payment shows as refunded or partly refunded. A refund already settled, or asked for less than two minutes ago, is refused. */
     'redsys.refund.mark_done': { input: SettleIn; output: SettledOut };
-    /** Asks Redsys again, once, for one refund of an online payment that Redsys refused or did not answer, by its id from the refunds of redsys.payment.get. When Redsys did not answer, the first request may have reached it: the money goes back twice if it was already made, which Redsys's portal shows. A refund made or on its way is refused. */
+    /** Asks Redsys again, once, for one refund of an online payment that Redsys refused or did not answer, or that stayed on its way for longer than two minutes. When Redsys did not answer, the first request may have reached it, and the money would go back twice: Redsys's portal shows whether it was made. A refund made or asked for less than two minutes ago is refused; redsys.refund.mark_done settles one already made in the portal. */
     'redsys.refund.retry': { input: SettleIn; output: SettledOut };
+    /** Reads the Redsys settings, the bank's online terminal customers pay their table's check with: merchant code, terminal and test or live environment. It also says whether customers pay from their table's page, whether the details are complete to charge and whether a secret key is saved, never the key itself. redsys.settings.update changes them. */
     'redsys.settings.get': { input: Record<string, never>; output: SettingsOut };
+    /** Saves, sealed, the secret key the business signs its Redsys payments with, replacing the one saved before; it is never shown again. It answers with the settings, which say only whether a key is saved. The rest of the settings change with redsys.settings.update. */
     'redsys.settings.set_key': { input: KeyIn; output: SettingsOut };
-    /** Changes the Redsys settings, the bank's online terminal customers pay their table's check with: the merchant code, the terminal, the test or live environment, and whether customers pay their check by card from their table's page. Only what is sent changes. The secret key is not among them: it is typed in Redsys › Settings. */
+    /** Changes the Redsys settings: the merchant code, the terminal, the test or live environment and whether customers pay their table's check by card. Only the fields sent change. The live environment is refused outside the production Hub, and paying from the table without the merchant code, the terminal and the key. The secret key is saved apart, with redsys.settings.set_key. */
     'redsys.settings.update': { input: SettingsIn; output: SettingsOut };
   }
 }

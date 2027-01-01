@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { RENOVATIONS } from '../__tests__/template';
+import { RENOVATIONS, RENOVATIONS_SENT } from '../__tests__/template';
 import { useSheetTexts } from './useSheetTexts';
 
 const titles = (texts: ReturnType<typeof useSheetTexts>) => texts.blocks.value.map((block) => (block.kind === 'lines' ? 'lines' : block.title));
@@ -25,10 +25,10 @@ describe('useSheetTexts', () => {
   it('sends its footnote trimmed, none once removed, its blocks, and the template chosen', () => {
     const texts = useSheetTexts();
     texts.write({ ...RENOVATIONS, notes: ' Thank you ' });
-    expect(texts.payload()).toEqual({ notes: 'Thank you', blocks: RENOVATIONS.blocks });
+    expect(texts.payload()).toEqual({ notes: 'Thank you', blocks: RENOVATIONS_SENT });
     texts.noteShown.value = false;
     texts.templateId.value = 't2';
-    expect(texts.payload()).toEqual({ template_id: 't2', notes: '', blocks: RENOVATIONS.blocks });
+    expect(texts.payload()).toEqual({ template_id: 't2', notes: '', blocks: RENOVATIONS_SENT });
   });
 
   it('tells each of its changes apart', () => {

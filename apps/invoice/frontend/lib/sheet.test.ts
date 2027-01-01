@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import type { DocumentBlockOut } from '../operations/fields';
+import type { BlockOut } from '../../../../frontend/generated/operation-types/invoice';
 import { splitBlocks } from './sheet';
 
-const OBJECT: DocumentBlockOut = { kind: 'text', title: 'Object', body: 'Renovating the kitchen' };
-const SCOPE: DocumentBlockOut = { kind: 'text', title: 'Not included', body: 'Materials' };
-const ANNEX: DocumentBlockOut = { kind: 'annex', title: 'Plans', body: 'Floor 1\nFloor 2' };
-const LINES: DocumentBlockOut = { kind: 'lines' };
+const OBJECT: BlockOut = { kind: 'text', title: 'Object', body: 'Renovating the kitchen' };
+const SCOPE: BlockOut = { kind: 'text', title: 'Not included', body: 'Materials' };
+const ANNEX: BlockOut = { kind: 'annex', title: 'Plans', body: 'Floor 1\nFloor 2' };
+const LINES: BlockOut = { kind: 'lines', title: '', body: '' };
 
 describe('splitBlocks', () => {
   it('puts the blocks before the mark above the table and the ones after it under the totals', () => {

@@ -10,24 +10,24 @@ export interface BlockedDateDetailOut {
   reason: string;
   /** True when the whole day is blocked. */
   is_full_day: boolean;
-  /** From what time, when only some hours are blocked. */
+  /** From what time, on the business's clock; empty when the whole day is blocked. */
   blocked_from: string | null;
-  /** Until what time (included). */
+  /** Until what time, on the business's clock (included); empty when the whole day is blocked. */
   blocked_until: string | null;
   /** The words it is named by, in the caller's language, as the book's screens say it: «15 oct 2026 · 13:00–16:00». */
   label: string;
 }
 
 export interface BlockedDateIn {
-  /** The day, YYYY-MM-DD. */
+  /** The day, YYYY-MM-DD on the business's calendar. */
   date: string;
   /** Why: a holiday, a closure, a private event. */
   reason?: string;
   /** True blocks the whole day; false, only the hours given. */
   is_full_day?: boolean;
-  /** From, HH:MM, when only some hours are blocked. */
+  /** From, HH:MM on the business's clock, when only some hours are blocked. */
   blocked_from?: string | null;
-  /** Until, HH:MM (included), when only some hours are blocked. */
+  /** Until, HH:MM on the business's clock (included), when only some hours are blocked. */
   blocked_until?: string | null;
 }
 
@@ -55,9 +55,9 @@ export interface BlockedDateOut {
   reason: string;
   /** True when the whole day is blocked. */
   is_full_day: boolean;
-  /** From what time, when only some hours are blocked. */
+  /** From what time, on the business's clock; empty when the whole day is blocked. */
   blocked_from: string | null;
-  /** Until what time (included). */
+  /** Until what time, on the business's clock (included); empty when the whole day is blocked. */
   blocked_until: string | null;
 }
 
@@ -84,7 +84,7 @@ export interface CancelIn {
   id?: string | null;
   /** The guest's name (or phone, for whoever sees it), when the id is not known («Ana», «600 111 222»). */
   guest?: string | null;
-  /** The reservation's day, YYYY-MM-DD, to tell it apart when the guest has several. */
+  /** The reservation's day, YYYY-MM-DD on the business's calendar, to tell it apart when the guest has several; empty = from today on. */
   day?: string | null;
   /** Why it is cancelled (optional). */
   reason?: string;
@@ -109,7 +109,7 @@ export interface DayOut {
   date: string;
   /** The business's today. */
   today: string;
-  /** The business's time zone. */
+  /** The business's time zone, by its IANA name (Europe/Madrid): every time here is on its clock. */
   timezone: string;
   /** True when the whole day is blocked. */
   closed: boolean;
@@ -145,11 +145,11 @@ export interface FreeTableOut {
   capacity: number;
   /** True when the party fits its seats. */
   fits: boolean;
-  /** True when no live reservation holds it at that time. */
+  /** True when no pending, confirmed or seated reservation holds it at that time. */
   free: boolean;
-  /** When the reservation that holds it starts. */
+  /** When the reservation that holds it starts, on the business's clock; empty when it is free. */
   taken_from: string | null;
-  /** When it ends. */
+  /** When it ends, on the business's clock; empty when it is free. */
   taken_until: string | null;
 }
 
@@ -166,7 +166,7 @@ export interface ReleasedOut {
 export interface ReservationDetailOut {
   /** The reservation's id. */
   id: string;
-  /** The guest's customer card. */
+  /** The guest's customer card (an id of Customers); empty without one. */
   customer_id: string | null;
   /** The guest's name; empty once the customer's data was erased. */
   guest_name: string;
@@ -174,7 +174,7 @@ export interface ReservationDetailOut {
   guest_phone: string | null;
   /** Email. */
   guest_email: string | null;
-  /** The day. */
+  /** The day, on the business's calendar. */
   date: string;
   /** The time, on the business's clock. */
   time: string;
@@ -188,13 +188,13 @@ export interface ReservationDetailOut {
   duration_minutes: number;
   /** How many guests come. */
   party_size: number;
-  /** The table, if it has one. */
+  /** The table (an id of Tables); empty without one. */
   table_id: string | null;
   /** The table as it is read: «5 (Terrace)»; empty without one. */
   table_label: string;
   /** The table's seats. */
   table_capacity: number | null;
-  /** pending, confirmed, seated, completed, cancelled or no_show. */
+  /** Where it stands: pending (taken, still to be confirmed by the restaurant), confirmed, seated (the party is at the table), completed (the party left), cancelled or no_show (the party did not come). The last three never change again. */
   status: 'pending' | 'confirmed' | 'seated' | 'completed' | 'cancelled' | 'no_show';
   /** How it was booked. */
   source: 'phone' | 'in_person' | 'waitlist' | 'whatsapp' | 'online';
@@ -206,23 +206,23 @@ export interface ReservationDetailOut {
   internal_notes: string;
   /** Why it was cancelled («unconfirmed» = released unconfirmed). */
   cancellation_reason: string;
-  /** When it was confirmed. */
+  /** The instant (with its UTC offset) it was confirmed; empty if never. */
   confirmed_at: string | null;
-  /** When it was seated. */
+  /** The instant (with its UTC offset) it was seated; empty if never. */
   seated_at: string | null;
-  /** When it was completed. */
+  /** The instant (with its UTC offset) it was completed; empty if never. */
   completed_at: string | null;
-  /** When it was cancelled. */
+  /** The instant (with its UTC offset) it was cancelled; empty if never. */
   cancelled_at: string | null;
-  /** When it was marked a no-show. */
+  /** The instant (with its UTC offset) it was marked a no-show; empty if never. */
   no_show_at: string | null;
   /** The check of Tables its party was seated with. */
   table_session_id: string | null;
   /** The waitlist entry it was converted from. */
   waitlist_entry_id: string | null;
-  /** When it was taken. */
+  /** The instant (with its UTC offset) it was taken. */
   created_at: string;
-  /** When it last changed. */
+  /** The instant (with its UTC offset) it last changed. */
   updated_at: string;
   /** The words it is named by, in the caller's language, as the book's screens say it: «Ana García · 15 oct 2026 · 21:00». */
   label: string;
@@ -237,7 +237,7 @@ export interface ReservationIn {
   customer?: string | null;
   /** The guest's name as the staff say it at the door; empty takes the customer card's. */
   guest_name?: string;
-  /** The guest's phone as typed; with no customer chosen, the live card with this number is used, or one is created with the guest's name. Alone, it names the guest by that card; with none, ask the guest's name (a guest booking herself online or by WhatsApp is booked under her phone). Needed unless the restaurant turned it off, when no customer card with a phone is chosen: ask for it. */
+  /** The guest's phone as typed; with no customer chosen, the live card with this number is used, or one is created with the guest's name. Alone, it names the guest by that card; with none, the guest's name is needed too (a guest booking herself online or by WhatsApp is booked under her phone). Needed unless the restaurant turned it off, when no customer card with a phone is chosen: without it the booking is refused. */
   guest_phone?: string;
   /** The guest's email. */
   guest_email?: string;
@@ -261,7 +261,7 @@ export interface ReservationIn {
   notes?: string;
   /** The restaurant's own notes, never shown to the guest. */
   internal_notes?: string;
-  /** True books a slot already full, knowingly: after a reservation.no_capacity refusal of a booking by phone or in person, ask and send it again with this. Never for online or WhatsApp bookings. */
+  /** True books a slot already full, knowingly: a booking by phone or in person refused with reservation.no_capacity is sent again with it to book it anyway. Never for online or WhatsApp bookings: a full slot still refuses them. */
   overbook?: boolean;
 }
 
@@ -272,11 +272,11 @@ export interface ReservationListIn {
   offset?: number;
   /** Part of the guest's name (or phone or email, for whoever sees them): searches the whole book. */
   search?: string | null;
-  /** First day, YYYY-MM-DD (included). */
+  /** First day, YYYY-MM-DD on the business's calendar (included). */
   date_from?: string | null;
-  /** Last day, YYYY-MM-DD (included). */
+  /** Last day, YYYY-MM-DD on the business's calendar (included). */
   date_to?: string | null;
-  /** Only the reservations in this status. */
+  /** Only the reservations in this status: pending (not confirmed yet), confirmed, seated, completed, cancelled or no_show. */
   status?: 'pending' | 'confirmed' | 'seated' | 'completed' | 'cancelled' | 'no_show' | null;
   /** True: only the ones still to come that can be changed or cancelled: pending or confirmed, and not past their time by more than the book's no-show window. */
   upcoming?: boolean;
@@ -288,7 +288,7 @@ export interface ReservationListIn {
   guest_name?: string | null;
   /** Part of the guest's phone (the column filter). */
   guest_phone?: string | null;
-  /** Part of the time, e.g. «21» (the column filter). */
+  /** Part of the time as HH:MM on the business's clock, e.g. «21» (the column filter). */
   time?: string | null;
   /** At least this many guests. */
   party_size_from?: number | null;
@@ -301,7 +301,7 @@ export interface ReservationListIn {
 export interface ReservationOut {
   /** The reservation's id. */
   id: string;
-  /** The guest's customer card. */
+  /** The guest's customer card (an id of Customers); empty without one. */
   customer_id: string | null;
   /** The guest's name; empty once the customer's data was erased. */
   guest_name: string;
@@ -309,7 +309,7 @@ export interface ReservationOut {
   guest_phone: string | null;
   /** Email. */
   guest_email: string | null;
-  /** The day. */
+  /** The day, on the business's calendar. */
   date: string;
   /** The time, on the business's clock. */
   time: string;
@@ -323,13 +323,13 @@ export interface ReservationOut {
   duration_minutes: number;
   /** How many guests come. */
   party_size: number;
-  /** The table, if it has one. */
+  /** The table (an id of Tables); empty without one. */
   table_id: string | null;
   /** The table as it is read: «5 (Terrace)»; empty without one. */
   table_label: string;
   /** The table's seats. */
   table_capacity: number | null;
-  /** pending, confirmed, seated, completed, cancelled or no_show. */
+  /** Where it stands: pending (taken, still to be confirmed by the restaurant), confirmed, seated (the party is at the table), completed (the party left), cancelled or no_show (the party did not come). The last three never change again. */
   status: 'pending' | 'confirmed' | 'seated' | 'completed' | 'cancelled' | 'no_show';
   /** How it was booked. */
   source: 'phone' | 'in_person' | 'waitlist' | 'whatsapp' | 'online';
@@ -341,23 +341,23 @@ export interface ReservationOut {
   internal_notes: string;
   /** Why it was cancelled («unconfirmed» = released unconfirmed). */
   cancellation_reason: string;
-  /** When it was confirmed. */
+  /** The instant (with its UTC offset) it was confirmed; empty if never. */
   confirmed_at: string | null;
-  /** When it was seated. */
+  /** The instant (with its UTC offset) it was seated; empty if never. */
   seated_at: string | null;
-  /** When it was completed. */
+  /** The instant (with its UTC offset) it was completed; empty if never. */
   completed_at: string | null;
-  /** When it was cancelled. */
+  /** The instant (with its UTC offset) it was cancelled; empty if never. */
   cancelled_at: string | null;
-  /** When it was marked a no-show. */
+  /** The instant (with its UTC offset) it was marked a no-show; empty if never. */
   no_show_at: string | null;
   /** The check of Tables its party was seated with. */
   table_session_id: string | null;
   /** The waitlist entry it was converted from. */
   waitlist_entry_id: string | null;
-  /** When it was taken. */
+  /** The instant (with its UTC offset) it was taken. */
   created_at: string;
-  /** When it last changed. */
+  /** The instant (with its UTC offset) it last changed. */
   updated_at: string;
 }
 
@@ -377,17 +377,17 @@ export interface ReservationPatchIn {
   id?: string | null;
   /** The guest's name (or phone, for whoever sees it), when the id is not known («Ana», «600 111 222»). */
   guest?: string | null;
-  /** The reservation's day, YYYY-MM-DD, to tell it apart when the guest has several. */
+  /** The reservation's day, YYYY-MM-DD on the business's calendar, to tell it apart when the guest has several; empty = from today on. */
   day?: string | null;
   /** The guest's new name. */
   guest_name?: string | null;
-  /** The guest's new phone. */
+  /** The guest's new phone; without a country prefix it is read as one of the business's country. */
   guest_phone?: string | null;
   /** The guest's new email. */
   guest_email?: string | null;
-  /** The new day, YYYY-MM-DD. */
+  /** The new day, YYYY-MM-DD on the business's calendar. */
   date?: string | null;
-  /** The new time, HH:MM. */
+  /** The new time, HH:MM on the business's clock. */
   time?: string | null;
   /** The new number of guests. */
   party_size?: number | null;
@@ -405,7 +405,7 @@ export interface ReservationPatchIn {
   notes?: string | null;
   /** The restaurant's new internal notes. */
   internal_notes?: string | null;
-  /** True books a slot already full, knowingly: after a reservation.no_capacity refusal of a booking by phone or in person, ask and send it again with this. Never for online or WhatsApp bookings. */
+  /** True books a slot already full, knowingly: a booking by phone or in person refused with reservation.no_capacity is sent again with it to book it anyway. Never for online or WhatsApp bookings: a full slot still refuses them. */
   overbook?: boolean;
   /** Only for a channel acting for the guest herself (WhatsApp): her customer card. The reservation must be hers; the table, the internal notes and booking anyway stay the restaurant's, and her own booking rules apply. */
   on_behalf_of?: string | null;
@@ -416,14 +416,14 @@ export interface ReservationRefIn {
   id?: string | null;
   /** The guest's name (or phone, for whoever sees it), when the id is not known («Ana», «600 111 222»). */
   guest?: string | null;
-  /** The reservation's day, YYYY-MM-DD, to tell it apart when the guest has several. */
+  /** The reservation's day, YYYY-MM-DD on the business's calendar, to tell it apart when the guest has several; empty = from today on. */
   day?: string | null;
 }
 
 export interface ReservationSeatedOut {
   /** The reservation's id. */
   id: string;
-  /** The guest's customer card. */
+  /** The guest's customer card (an id of Customers); empty without one. */
   customer_id: string | null;
   /** The guest's name; empty once the customer's data was erased. */
   guest_name: string;
@@ -431,7 +431,7 @@ export interface ReservationSeatedOut {
   guest_phone: string | null;
   /** Email. */
   guest_email: string | null;
-  /** The day. */
+  /** The day, on the business's calendar. */
   date: string;
   /** The time, on the business's clock. */
   time: string;
@@ -445,13 +445,13 @@ export interface ReservationSeatedOut {
   duration_minutes: number;
   /** How many guests come. */
   party_size: number;
-  /** The table, if it has one. */
+  /** The table (an id of Tables); empty without one. */
   table_id: string | null;
   /** The table as it is read: «5 (Terrace)»; empty without one. */
   table_label: string;
   /** The table's seats. */
   table_capacity: number | null;
-  /** pending, confirmed, seated, completed, cancelled or no_show. */
+  /** Where it stands: pending (taken, still to be confirmed by the restaurant), confirmed, seated (the party is at the table), completed (the party left), cancelled or no_show (the party did not come). The last three never change again. */
   status: 'pending' | 'confirmed' | 'seated' | 'completed' | 'cancelled' | 'no_show';
   /** How it was booked. */
   source: 'phone' | 'in_person' | 'waitlist' | 'whatsapp' | 'online';
@@ -463,32 +463,32 @@ export interface ReservationSeatedOut {
   internal_notes: string;
   /** Why it was cancelled («unconfirmed» = released unconfirmed). */
   cancellation_reason: string;
-  /** When it was confirmed. */
+  /** The instant (with its UTC offset) it was confirmed; empty if never. */
   confirmed_at: string | null;
-  /** When it was seated. */
+  /** The instant (with its UTC offset) it was seated; empty if never. */
   seated_at: string | null;
-  /** When it was completed. */
+  /** The instant (with its UTC offset) it was completed; empty if never. */
   completed_at: string | null;
-  /** When it was cancelled. */
+  /** The instant (with its UTC offset) it was cancelled; empty if never. */
   cancelled_at: string | null;
-  /** When it was marked a no-show. */
+  /** The instant (with its UTC offset) it was marked a no-show; empty if never. */
   no_show_at: string | null;
   /** The check of Tables its party was seated with. */
   table_session_id: string | null;
   /** The waitlist entry it was converted from. */
   waitlist_entry_id: string | null;
-  /** When it was taken. */
+  /** The instant (with its UTC offset) it was taken. */
   created_at: string;
-  /** When it last changed. */
+  /** The instant (with its UTC offset) it last changed. */
   updated_at: string;
   /** Whether the party's check is open at the reservation's table; false without a table, or when the party had already sat down from the floor plan and left. */
   check_open: boolean;
 }
 
 export interface SettingsIn {
-  /** The fewest guests a reservation takes. */
+  /** The fewest guests a guest booking herself (online, WhatsApp) may book for; the staff are not bound. */
   min_party_size?: number | null;
-  /** The most guests a reservation takes. */
+  /** The most guests a guest booking herself (online, WhatsApp) may book for; the staff are not bound. */
   max_party_size?: number | null;
   /** Hours of notice a guest booking herself (online, WhatsApp) must give. */
   min_advance_hours?: number | null;
@@ -496,7 +496,7 @@ export interface SettingsIn {
   max_advance_days?: number | null;
   /** How long a reservation keeps its table. */
   default_duration_minutes?: number | null;
-  /** True: every new reservation is born confirmed. */
+  /** True: every new reservation is born confirmed; false: it is born pending until somebody confirms it. */
   auto_confirm?: boolean | null;
   /** True: every reservation needs a phone. */
   require_phone?: boolean | null;
@@ -507,9 +507,9 @@ export interface SettingsIn {
 }
 
 export interface SettingsOut {
-  /** The fewest guests a reservation takes. */
+  /** The fewest guests a guest booking herself (online, WhatsApp) may book for; the staff are not bound. */
   min_party_size: number;
-  /** The most guests a reservation takes. */
+  /** The most guests a guest booking herself (online, WhatsApp) may book for; the staff are not bound. */
   max_party_size: number;
   /** Hours of notice for the guest booking herself. */
   min_advance_hours: number;
@@ -517,7 +517,7 @@ export interface SettingsOut {
   max_advance_days: number;
   /** How long a reservation keeps its table. */
   default_duration_minutes: number;
-  /** Every new reservation is born confirmed. */
+  /** True: every new reservation is born confirmed; false: it is born pending until somebody confirms it. */
   auto_confirm: boolean;
   /** Every reservation needs a phone. */
   require_phone: boolean;
@@ -525,16 +525,16 @@ export interface SettingsOut {
   require_email: boolean;
   /** Minutes after its time an unconfirmed reservation is released. */
   no_show_window_minutes: number;
-  /** The business's time zone. */
+  /** The business's time zone, by its IANA name (Europe/Madrid): every day and time of the book is on its clock. */
   timezone: string;
 }
 
 export interface SlotLoadOut {
   /** The slot's id. */
   id: string;
-  /** The slot starts. */
+  /** The slot starts, on the business's clock. */
   start_time: string;
-  /** The slot ends (excluded). */
+  /** The slot ends, on the business's clock (excluded). */
   end_time: string;
   /** How many reservations fit. */
   max_reservations: number;
@@ -560,9 +560,9 @@ export interface SpanOut {
 }
 
 export interface TablesIn {
-  /** The day, YYYY-MM-DD. */
+  /** The day, YYYY-MM-DD on the business's calendar. */
   date: string;
-  /** The time, HH:MM. */
+  /** The time the party comes, HH:MM on the business's clock. */
   time: string;
   /** How long, in minutes; empty = the book's default. */
   duration_minutes?: number | null;
@@ -579,9 +579,9 @@ export interface TimeSlotDetailOut {
   id: string;
   /** 0 = Monday … 6 = Sunday. */
   day_of_week: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  /** From. */
+  /** From, on the business's clock. */
   start_time: string;
-  /** To (excluded). */
+  /** To, on the business's clock (excluded). */
   end_time: string;
   /** How many reservations fit. */
   max_reservations: number;
@@ -594,9 +594,9 @@ export interface TimeSlotDetailOut {
 export interface TimeSlotIn {
   /** The weekday: 0 = Monday … 6 = Sunday. */
   day_of_week: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  /** From, HH:MM. */
+  /** From, HH:MM on the business's clock. */
   start_time: string;
-  /** To, HH:MM (excluded), the same day. */
+  /** To, HH:MM on the business's clock (excluded), the same day. */
   end_time: string;
   /** How many reservations fit in it. */
   max_reservations?: number;
@@ -620,9 +620,9 @@ export interface TimeSlotOut {
   id: string;
   /** 0 = Monday … 6 = Sunday. */
   day_of_week: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  /** From. */
+  /** From, on the business's clock. */
   start_time: string;
-  /** To (excluded). */
+  /** To, on the business's clock (excluded). */
   end_time: string;
   /** How many reservations fit. */
   max_reservations: number;
@@ -664,7 +664,7 @@ export interface WaitlistConvertIn {
 export interface WaitlistDetailOut {
   /** The entry's id. */
   id: string;
-  /** The guest's customer card. */
+  /** The guest's customer card (an id of Customers); empty without one. */
   customer_id: string | null;
   /** The guest's name; empty once the customer's data was erased. */
   guest_name: string;
@@ -672,9 +672,9 @@ export interface WaitlistDetailOut {
   guest_phone: string | null;
   /** Email. */
   guest_email: string | null;
-  /** The day they want. */
+  /** The day they want, on the business's calendar. */
   date: string;
-  /** The time they would like. */
+  /** The time they would like, on the business's clock. */
   preferred_time: string;
   /** How many guests. */
   party_size: number;
@@ -682,13 +682,13 @@ export interface WaitlistDetailOut {
   notes: string;
   /** True once the guest has been called. */
   is_contacted: boolean;
-  /** When. */
+  /** The instant (with its UTC offset) the guest was marked as called; empty if not. */
   contacted_at: string | null;
-  /** True once it became a reservation. */
+  /** True once it became a reservation; false while the guest still waits. */
   is_converted: boolean;
-  /** The reservation it became. */
+  /** The id of the reservation it became; empty while waiting. */
   reservation_id: string | null;
-  /** When it was written down. */
+  /** The instant (with its UTC offset) it was written down. */
   created_at: string;
   /** The words it is named by, in the caller's language, as the book's screens say it: «Luis Pérez · 15 oct 2026 · 21:00». */
   label: string;
@@ -707,13 +707,13 @@ export interface WaitlistIn {
   guest_phone?: string;
   /** The guest's email. */
   guest_email?: string;
-  /** The day they want, YYYY-MM-DD. */
+  /** The day they want, YYYY-MM-DD on the business's calendar. */
   date: string;
-  /** The time they would like, HH:MM. */
+  /** The time they would like, HH:MM on the business's clock. */
   preferred_time: string;
   /** How many guests. */
   party_size: number;
-  /** Notes. */
+  /** Notes of the entry; the reservation it becomes keeps them as the guest's notes. */
   notes?: string;
 }
 
@@ -724,9 +724,9 @@ export interface WaitlistListIn {
   offset?: number;
   /** Part of the guest's name (or phone or email, for whoever sees them). */
   search?: string | null;
-  /** From this day (included). */
+  /** From this day, YYYY-MM-DD on the business's calendar (included). */
   date_from?: string | null;
-  /** Until this day (included). */
+  /** Until this day, YYYY-MM-DD on the business's calendar (included). */
   date_to?: string | null;
   /** Only the contacted (true) or not contacted (false). */
   is_contacted?: boolean | null;
@@ -743,7 +743,7 @@ export interface WaitlistListIn {
 export interface WaitlistOut {
   /** The entry's id. */
   id: string;
-  /** The guest's customer card. */
+  /** The guest's customer card (an id of Customers); empty without one. */
   customer_id: string | null;
   /** The guest's name; empty once the customer's data was erased. */
   guest_name: string;
@@ -751,9 +751,9 @@ export interface WaitlistOut {
   guest_phone: string | null;
   /** Email. */
   guest_email: string | null;
-  /** The day they want. */
+  /** The day they want, on the business's calendar. */
   date: string;
-  /** The time they would like. */
+  /** The time they would like, on the business's clock. */
   preferred_time: string;
   /** How many guests. */
   party_size: number;
@@ -761,13 +761,13 @@ export interface WaitlistOut {
   notes: string;
   /** True once the guest has been called. */
   is_contacted: boolean;
-  /** When. */
+  /** The instant (with its UTC offset) the guest was marked as called; empty if not. */
   contacted_at: string | null;
-  /** True once it became a reservation. */
+  /** True once it became a reservation; false while the guest still waits. */
   is_converted: boolean;
-  /** The reservation it became. */
+  /** The id of the reservation it became; empty while waiting. */
   reservation_id: string | null;
-  /** When it was written down. */
+  /** The instant (with its UTC offset) it was written down. */
   created_at: string;
 }
 
@@ -806,63 +806,63 @@ export interface WaitlistRefIn {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    /** **How to call it:** ```js client.api.call('reservation.availability.day', {...}) ``` With an API key: `GET /reservation/availability/day` **In the manual:** - Check how much is left free on a day (`RESERVATION-F05`) - Reservation that comes in through WhatsApp (`RESERVATION-F17`) - Choose the slot by writing instead of tapping (`WHATSAPP_INBOX-F19`) - The guest asks for a table on WhatsApp (`WHATSAPP_INBOX-F24`) - The guest cancels or changes their table on WhatsApp (`WHATSAPP_INBOX-F25`) */
+    /** How a service day of the reservation book looks (today if no date): its covers and reservations, and what is left in each slot. It says whether the day is blocked, the business's opening hours and, of each slot, its reservations, its guests, its maximum and whether it is full or outside the opening hours. It counts exactly what booking checks. No slots means that no reservations are taken that day. Times are the business's wall clock. For which tables are free, use reservation.availability.tables. */
     'reservation.availability.day': { input: DayIn; output: DayOut };
-    /** **How to call it:** ```js client.api.call('reservation.availability.tables', {...}) ``` With an API key: `GET /reservation/availability/tables` **In the manual:** - Reservation that comes in through WhatsApp (`RESERVATION-F17`) - Pick a free table for the reservation (`RESERVATION-F23`) - Choose the slot by writing instead of tapping (`WHATSAPP_INBOX-F19`) - The guest asks for a table on WhatsApp (`WHATSAPP_INBOX-F24`) - The guest cancels or changes their table on WhatsApp (`WHATSAPP_INBOX-F25`) */
+    /** The tables for a day, a time and a party: whether each one is free then and whether the party fits its seats, free and fitting first. A table is free when no pending, confirmed or seated reservation overlaps the stay; who sits there now without a reservation does not count. Whether the book takes the reservation at all (a blocked day, a full slot) is in reservation.availability.day. */
     'reservation.availability.tables': { input: TablesIn; output: FreeTablesOut };
-    /** **How to call it:** ```js client.api.call('reservation.blocked_date.create', {...}) ``` With an API key: `POST /reservation/blocked_dates` **In the manual:** - Block a day or some hours (`RESERVATION-F02`) */
+    /** Blocks a day for reservations (a holiday, a closure, a private event), the whole day or only some hours. The reservations it already had stay. */
     'reservation.blocked_date.create': { input: BlockedDateIn; output: BlockedDateOut };
-    /** **How to call it:** ```js client.api.call('reservation.blocked_date.delete', {...}) ``` With an API key: `POST /reservation/blocked_dates/delete` **In the manual:** - Block a day or some hours (`RESERVATION-F02`) */
+    /** Unblocks a blocked date, by its id or by its day when it is blocked once: reservations are taken again. One known by its reason (the Christmas closure) is found in reservation.blocked_date.list. */
     'reservation.blocked_date.delete': { input: BlockedDateRefIn; output: DeletedOut };
-    /** **How to call it:** ```js client.api.call('reservation.blocked_date.get', {...}) ``` With an API key: `GET /reservation/blocked_dates/detail` **In the manual:** - Block a day or some hours (`RESERVATION-F02`) */
+    /** One blocked date, a day or some hours of it when the book takes no reservations, with its reason. It goes by its id, or by its day when it is blocked once; one known by its reason is found in reservation.blocked_date.list. */
     'reservation.blocked_date.get': { input: BlockedDateRefIn; output: BlockedDateDetailOut };
-    /** **How to call it:** ```js client.api.call('reservation.blocked_date.list', {...}) ``` With an API key: `GET /reservation/blocked_dates` **In the manual:** - Block a day or some hours (`RESERVATION-F02`) */
+    /** Lists the days, or the hours of a day, when the book takes no reservations, with their reason, by date. */
     'reservation.blocked_date.list': { input: BlockedDateListIn; output: BlockedDatePage };
-    /** **How to call it:** ```js client.api.call('reservation.reservation.cancel', {...}) ``` With an API key: `POST /reservation/reservations/cancel` **In the manual:** - Cancel a reservation (`RESERVATION-F09`) - Change or cancel the reservation through WhatsApp (`RESERVATION-F18`) - Choose the slot by writing instead of tapping (`WHATSAPP_INBOX-F19`) - The guest asks for a table on WhatsApp (`WHATSAPP_INBOX-F24`) - The guest cancels or changes their table on WhatsApp (`WHATSAPP_INBOX-F25`) */
+    /** Cancels a pending or confirmed reservation, with an optional reason: its place and its table are freed. It stays in the book as cancelled, a status that never changes again. For a channel that acts for the guest, on_behalf_of (a customer card) finds only that customer's reservations. It goes by its id, or by its guest and day. */
     'reservation.reservation.cancel': { input: CancelIn; output: ReservationOut };
-    /** **How to call it:** ```js client.api.call('reservation.reservation.complete', {...}) ``` With an API key: `POST /reservation/reservations/complete` **In the manual:** - Confirm a reservation (`RESERVATION-F07`) - Mark that they did not show up (`RESERVATION-F10`) - Seat the reservation (`RESERVATION-F11`) - Complete the reservation (`RESERVATION-F12`) */
+    /** Completes a seated reservation when the party leaves. It goes by its id, or by its guest and day. */
     'reservation.reservation.complete': { input: ReservationRefIn; output: ReservationOut };
-    /** **How to call it:** ```js client.api.call('reservation.reservation.confirm', {...}) ``` With an API key: `POST /reservation/reservations/confirm` **In the manual:** - Confirm a reservation (`RESERVATION-F07`) - Mark that they did not show up (`RESERVATION-F10`) - Seat the reservation (`RESERVATION-F11`) - Complete the reservation (`RESERVATION-F12`) */
+    /** Confirms a pending reservation. With a table, the floor plan shows it reserved from an hour before. It goes by its id, or by its guest and day. */
     'reservation.reservation.confirm': { input: ReservationRefIn; output: ReservationOut };
-    /** Take a reservation: the guest (a customer card, or a name and phone), the day, the time and how many come. Optionally the table, how long it is kept, the source and notes. Every reservation needs the guest's phone unless the restaurant turned that off (require_phone of reservation.settings.get), and an email only when it turned that on (require_email); those of the chosen customer card count. When neither the request nor the card gives one that is needed, ask the guest's before offering the booking: without it the booking is refused. **How to call it:** ```js client.api.call('reservation.reservation.create', {...}) ``` With an API key: `POST /reservation/reservations` **In the manual:** - Take a reservation by hand (phone or counter) (`RESERVATION-F06`) - Reservation that comes in through WhatsApp (`RESERVATION-F17`) - Choose the slot by writing instead of tapping (`WHATSAPP_INBOX-F19`) - The guest asks for a table on WhatsApp (`WHATSAPP_INBOX-F24`) - The guest cancels or changes their table on WhatsApp (`WHATSAPP_INBOX-F25`) */
+    /** Books a table of the restaurant for a guest: who, the day, the time and how many come. The guest is a customer card, or a name and a phone. Optionally the table, how long it is kept, the source and notes. Every reservation needs the guest's phone unless the restaurant turned that off (require_phone of reservation.settings.get), and an email only when it turned that on (require_email); those of the customer card count. When neither the request nor the card gives one that is needed, it has to be asked for before booking: without it the booking is refused. A guest booking by themselves (source online or whatsapp) is also held to the party size, the notice and the days ahead of the settings. The status in the answer says where it stands: confirmed when the book confirms by itself (auto_confirm), otherwise pending, still to be confirmed by the restaurant. reservation.availability.day gives the slots with room; somebody already on the waitlist is booked with reservation.waitlist.convert. */
     'reservation.reservation.create': { input: ReservationIn; output: ReservationOut };
-    /** Deletes a reservation from the book for good (by id, or by its guest and day); its table is freed. Cancelling it (reservation.reservation.cancel) keeps it in the book with its reason. **How to call it:** ```js client.api.call('reservation.reservation.delete', {...}) ``` With an API key: `POST /reservation/reservations/delete` **In the manual:** - Delete a reservation (`RESERVATION-F20`) */
+    /** Deletes a reservation from the book for good, by its id or by its guest and day; its table is freed. Cancelling it (reservation.reservation.cancel) keeps it in the book with its reason. */
     'reservation.reservation.delete': { input: ReservationRefIn; output: DeletedOut };
-    /** **How to call it:** ```js client.api.call('reservation.reservation.get', {...}) ``` With an API key: `GET /reservation/reservations/detail` **In the manual:** - Change a reservation (day, time, guests, table) (`RESERVATION-F08`) - Tell through WhatsApp when the restaurant confirms (`RESERVATION-F19`) - Choose the slot by writing instead of tapping (`WHATSAPP_INBOX-F19`) - The guest asks for a table on WhatsApp (`WHATSAPP_INBOX-F24`) - The guest cancels or changes their table on WhatsApp (`WHATSAPP_INBOX-F25`) */
+    /** One reservation with all its detail, by its id or by its guest's name or phone and its day. Without a day, it looks among the guest's reservations from today on; when several fit, it is refused with the list of them, and the day tells them apart. */
     'reservation.reservation.get': { input: ReservationRefIn; output: ReservationDetailOut };
-    /** **How to call it:** ```js client.api.call('reservation.reservation.list', {...}) ``` With an API key: `GET /reservation/reservations` **In the manual:** - Check how much is left free on a day (`RESERVATION-F05`) - Take a reservation by hand (phone or counter) (`RESERVATION-F06`) - Confirm a reservation (`RESERVATION-F07`) - Change a reservation (day, time, guests, table) (`RESERVATION-F08`) - Cancel a reservation (`RESERVATION-F09`) - Mark that they did not show up (`RESERVATION-F10`) - Seat the reservation (`RESERVATION-F11`) - Complete the reservation (`RESERVATION-F12`) - Reservation that comes in through WhatsApp (`RESERVATION-F17`) - Change or cancel the reservation through WhatsApp (`RESERVATION-F18`) - Choose the slot by writing instead of tapping (`WHATSAPP_INBOX-F19`) - The guest asks for a table on WhatsApp (`WHATSAPP_INBOX-F24`) - The guest cancels or changes their table on WhatsApp (`WHATSAPP_INBOX-F25`) */
+    /** Lists the reservations of some days or, with search (a guest's name, phone or email), of the whole book, in calendar order. It filters by status, table, customer, party size and time, or only the ones still to come (upcoming). */
     'reservation.reservation.list': { input: ReservationListIn; output: ReservationPage };
-    /** **How to call it:** ```js client.api.call('reservation.reservation.no_show', {...}) ``` With an API key: `POST /reservation/reservations/no_show` **In the manual:** - Confirm a reservation (`RESERVATION-F07`) - Mark that they did not show up (`RESERVATION-F10`) - Seat the reservation (`RESERVATION-F11`) - Complete the reservation (`RESERVATION-F12`) */
+    /** Marks a pending or confirmed reservation as a no-show: the party did not come, and its place and its table are freed. It goes by its id, or by its guest and day. */
     'reservation.reservation.no_show': { input: ReservationRefIn; output: ReservationOut };
-    /** **How to call it:** ```js client.api.call('reservation.reservation.release_unconfirmed', {}) ``` With an API key: `POST /reservation/reservations/release_unconfirmed` **In the manual:** - Release the pending reservations nobody confirmed (`RESERVATION-F13`) */
+    /** Cancels the pending reservations nobody confirmed whose time passed longer ago than the book's window, and frees their place. Their cancellation reason is then unconfirmed. The window is 15 minutes unless the settings say another. It also runs by itself after each window ends; running it by hand is safe. */
     'reservation.reservation.release_unconfirmed': { input: Record<string, never>; output: ReleasedOut };
-    /** **How to call it:** ```js client.api.call('reservation.reservation.seat', {...}) ``` With an API key: `POST /reservation/reservations/seat` **In the manual:** - Confirm a reservation (`RESERVATION-F07`) - Mark that they did not show up (`RESERVATION-F10`) - Seat the reservation (`RESERVATION-F11`) - Complete the reservation (`RESERVATION-F12`) */
+    /** Seats a pending or confirmed reservation when the party arrives: if its table is free, its check opens in Sales with its guests and customer. A table that is taken is refused: it has to be freed, or the reservation moved first. When this party was already seated from the floor plan, even if it has paid and left, only the reservation is marked and no check opens. It goes by its id, or by its guest and day. */
     'reservation.reservation.seat': { input: ReservationRefIn; output: ReservationSeatedOut };
-    /** **How to call it:** ```js client.api.call('reservation.reservation.update', {...}) ``` With an API key: `POST /reservation/reservations/update` **In the manual:** - Change a reservation (day, time, guests, table) (`RESERVATION-F08`) - Change or cancel the reservation through WhatsApp (`RESERVATION-F18`) - Choose the slot by writing instead of tapping (`WHATSAPP_INBOX-F19`) - The guest asks for a table on WhatsApp (`WHATSAPP_INBOX-F24`) - The guest cancels or changes their table on WhatsApp (`WHATSAPP_INBOX-F25`) */
+    /** Changes a reservation: its day, time, guests, duration, table, the guest's name, phone or email, or its notes. Only what is sent changes, and the change passes the same checks as booking; no_table leaves it without a table. Its status stays as it was. For a channel that acts for the guest, on_behalf_of (a customer card) finds only that customer's reservations. Once seated, completed, cancelled or not shown, only its notes change. It goes by its id, or by its guest and day. */
     'reservation.reservation.update': { input: ReservationPatchIn; output: ReservationOut };
-    /** **How to call it:** ```js client.api.call('reservation.settings.get', {}) ``` With an API key: `GET /reservation/settings` **In the manual:** - Adjust the booking rules (`RESERVATION-F03`) - Choose whether reservations confirm themselves (`RESERVATION-F04`) - Decide whether WhatsApp bookings confirm by themselves (`WHATSAPP_INBOX-F16`) */
+    /** The rules of the reservation book, and the business's time zone: guests per reservation, notice, days ahead and default duration. Also whether reservations are confirmed by themselves, whether a phone or an email is required and when an unconfirmed one is released. */
     'reservation.settings.get': { input: Record<string, never>; output: SettingsOut };
-    /** **How to call it:** ```js client.api.call('reservation.settings.update', {...}) ``` With an API key: `POST /reservation/settings` **In the manual:** - Adjust the booking rules (`RESERVATION-F03`) - Choose whether reservations confirm themselves (`RESERVATION-F04`) - Decide whether WhatsApp bookings confirm by themselves (`WHATSAPP_INBOX-F16`) */
+    /** Changes the rules of the reservation book, such as the most guests, the notice online guests give or whether a phone is required. Only what is sent changes. */
     'reservation.settings.update': { input: SettingsIn; output: SettingsOut };
-    /** **How to call it:** ```js client.api.call('reservation.time_slot.create', {...}) ``` With an API key: `POST /reservation/time_slots` **In the manual:** - Create and remove time slots (`RESERVATION-F01`) */
+    /** Creates a slot the book takes reservations in: a weekday, from and to, how many reservations fit and, optionally, how many guests. Slots of a day never overlap. */
     'reservation.time_slot.create': { input: TimeSlotIn; output: TimeSlotOut };
-    /** **How to call it:** ```js client.api.call('reservation.time_slot.delete', {...}) ``` With an API key: `POST /reservation/time_slots/delete` **In the manual:** - Create and remove time slots (`RESERVATION-F01`) */
+    /** Removes a slot of the book, by its id or by its weekday and start: no more reservations are taken in it, and the ones it had stay. */
     'reservation.time_slot.delete': { input: TimeSlotRefIn; output: DeletedOut };
-    /** **How to call it:** ```js client.api.call('reservation.time_slot.get', {...}) ``` With an API key: `GET /reservation/time_slots/detail` **In the manual:** - Create and remove time slots (`RESERVATION-F01`) */
+    /** One slot the book takes reservations in, by its id or by its weekday and its start. */
     'reservation.time_slot.get': { input: TimeSlotRefIn; output: TimeSlotDetailOut };
-    /** **How to call it:** ```js client.api.call('reservation.time_slot.list', {...}) ``` With an API key: `GET /reservation/time_slots` **In the manual:** - Create and remove time slots (`RESERVATION-F01`) */
+    /** Lists the slots the book takes reservations in, by weekday and start: from, to and the most reservations and guests of each. What is left of them on a given day is in reservation.availability.day. */
     'reservation.time_slot.list': { input: TimeSlotListIn; output: TimeSlotPage };
-    /** **How to call it:** ```js client.api.call('reservation.waitlist.convert', {...}) ``` With an API key: `POST /reservation/waitlist/convert` **In the manual:** - Put someone on the waitlist (`RESERVATION-F14`) - Mark as contacted or remove from the waitlist (`RESERVATION-F15`) - Convert a waitlist entry into a reservation (`RESERVATION-F16`) */
+    /** Turns a waitlist entry into a reservation with its own data: guest, day, preferred time, guests and notes, with the default duration. It only checks the blocked days, the opening hours and a slot with room; the entry is marked converted. The reservation is born confirmed when the book confirms by itself (auto_confirm), otherwise pending. It goes by its id, or by its guest's name or phone. */
     'reservation.waitlist.convert': { input: WaitlistConvertIn; output: ConvertedOut };
-    /** **How to call it:** ```js client.api.call('reservation.waitlist.create', {...}) ``` With an API key: `POST /reservation/waitlist` **In the manual:** - Put someone on the waitlist (`RESERVATION-F14`) - Mark as contacted or remove from the waitlist (`RESERVATION-F15`) - Convert a waitlist entry into a reservation (`RESERVATION-F16`) - Choose the slot by writing instead of tapping (`WHATSAPP_INBOX-F19`) - The guest asks for a table on WhatsApp (`WHATSAPP_INBOX-F24`) - The guest cancels or changes their table on WhatsApp (`WHATSAPP_INBOX-F25`) */
+    /** Writes somebody on the waitlist for a day, around a time and for a number of guests. It keeps no table nor place: that is a reservation. The guest is a customer card, or a name; with a phone, the card with that phone or a new one. */
     'reservation.waitlist.create': { input: WaitlistIn; output: WaitlistOut };
-    /** **How to call it:** ```js client.api.call('reservation.waitlist.delete', {...}) ``` With an API key: `POST /reservation/waitlist/delete` **In the manual:** - Put someone on the waitlist (`RESERVATION-F14`) - Mark as contacted or remove from the waitlist (`RESERVATION-F15`) - Convert a waitlist entry into a reservation (`RESERVATION-F16`) */
+    /** Takes somebody off the waitlist, by the entry's id or by their name or phone. */
     'reservation.waitlist.delete': { input: WaitlistRefIn; output: DeletedOut };
-    /** **How to call it:** ```js client.api.call('reservation.waitlist.get', {...}) ``` With an API key: `GET /reservation/waitlist/detail` **In the manual:** - Put someone on the waitlist (`RESERVATION-F14`) - Mark as contacted or remove from the waitlist (`RESERVATION-F15`) - Convert a waitlist entry into a reservation (`RESERVATION-F16`) */
+    /** One waitlist entry, by its id or by its guest's name or phone (and its day, when they wait for several). Among several, the ones still waiting go first. */
     'reservation.waitlist.get': { input: WaitlistRefIn; output: WaitlistDetailOut };
-    /** **How to call it:** ```js client.api.call('reservation.waitlist.list', {...}) ``` With an API key: `GET /reservation/waitlist` **In the manual:** - Put someone on the waitlist (`RESERVATION-F14`) - Mark as contacted or remove from the waitlist (`RESERVATION-F15`) - Convert a waitlist entry into a reservation (`RESERVATION-F16`) */
+    /** Lists the waitlist in the order people were written down: who, for how many, whether they were contacted and whether they got a reservation. */
     'reservation.waitlist.list': { input: WaitlistListIn; output: WaitlistPage };
-    /** **How to call it:** ```js client.api.call('reservation.waitlist.update', {...}) ``` With an API key: `POST /reservation/waitlist/update` **In the manual:** - Put someone on the waitlist (`RESERVATION-F14`) - Mark as contacted or remove from the waitlist (`RESERVATION-F15`) - Convert a waitlist entry into a reservation (`RESERVATION-F16`) */
+    /** Marks a waitlist entry as contacted (or not) and changes its notes. It goes by its id, or by its guest's name or phone. */
     'reservation.waitlist.update': { input: WaitlistPatchIn; output: WaitlistOut };
   }
 }

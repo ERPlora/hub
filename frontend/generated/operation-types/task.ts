@@ -38,39 +38,55 @@ export interface CommentListIn {
 }
 
 export interface CommentOut {
+  /** The comment's id. */
   id: string;
+  /** Id of the task the comment is on. */
   task_id: string;
+  /** What the comment says. */
   text: string;
+  /** Id of the business's user who wrote it; null when it is not known. */
   author_id: string | null;
+  /** Name of the person who wrote it, as the Hub shows people; null when it is not known. */
   author_name: string | null;
+  /** When it was written (ISO 8601 date and time, in UTC). */
   created_at: string;
 }
 
 export interface DeletedOut {
+  /** Id of the task or the project that was deleted. */
   id: string;
 }
 
 export interface Page_CommentOut_ {
+  /** The rows of this page, in the list's order. */
   rows: CommentOut[];
   /** Rows that match, over all pages. */
   total: number;
+  /** How many rows a page holds, as asked. */
   limit: number;
+  /** How many rows were skipped before this page, as asked. */
   offset: number;
 }
 
 export interface Page_ProjectOut_ {
+  /** The rows of this page, in the list's order. */
   rows: ProjectOut[];
   /** Rows that match, over all pages. */
   total: number;
+  /** How many rows a page holds, as asked. */
   limit: number;
+  /** How many rows were skipped before this page, as asked. */
   offset: number;
 }
 
 export interface Page_TaskOut_ {
+  /** The rows of this page, in the list's order. */
   rows: TaskOut[];
   /** Rows that match, over all pages. */
   total: number;
+  /** How many rows a page holds, as asked. */
   limit: number;
+  /** How many rows were skipped before this page, as asked. */
   offset: number;
 }
 
@@ -109,16 +125,27 @@ export interface ProjectListIn {
 }
 
 export interface ProjectOut {
+  /** The project's id. */
   id: string;
+  /** Short code of the project, unique in the business whatever its case; it never changes. */
   code: string;
+  /** Name of the project. */
   name: string;
+  /** Colour of the project, as #RRGGBB; empty for none. */
   color: string;
+  /** false: taken out of use (its tasks stay); true: in use. */
   is_active: boolean;
+  /** Id of the staff member (Staff app) who owns it; null for none. */
   owner_id: string | null;
+  /** Full name of the owner; null for none. */
   owner_name: string | null;
+  /** How many of its tasks the caller sees. */
   task_count: number;
+  /** How many of those are open: to do, in progress or blocked. */
   open_task_count: number;
+  /** When it was created (ISO 8601 date and time, in UTC). */
   created_at: string;
+  /** When it last changed (ISO 8601 date and time, in UTC). */
   updated_at: string;
 }
 
@@ -230,17 +257,17 @@ export interface TaskListIn {
   top_level?: boolean | null;
   /** Keep the tasks with this tag. */
   tag?: string | null;
-  /** Keep the tasks due on or after this day. */
+  /** Keep the tasks due on or after this day (YYYY-MM-DD; a date and time counts as its day in the business's time zone). */
   due_from?: string | null;
-  /** Keep the tasks due on or before this day. */
+  /** Keep the tasks due on or before this day (YYYY-MM-DD; a date and time counts as its day in the business's time zone). */
   due_to?: string | null;
-  /** Keep the tasks completed on or after this day. */
+  /** Keep the tasks completed on or after this day (YYYY-MM-DD; a date and time counts as its day in the business's time zone). */
   completed_from?: string | null;
-  /** Keep the tasks completed on or before this day. */
+  /** Keep the tasks completed on or before this day (YYYY-MM-DD; a date and time counts as its day in the business's time zone). */
   completed_to?: string | null;
-  /** Keep the tasks created on or after this day. */
+  /** Keep the tasks created on or after this day (YYYY-MM-DD; a date and time counts as its day in the business's time zone). */
   created_from?: string | null;
-  /** Keep the tasks created on or before this day. */
+  /** Keep the tasks created on or before this day (YYYY-MM-DD; a date and time counts as its day in the business's time zone). */
   created_to?: string | null;
   /** Column to sort by; a leading '-' sorts descending. */
   sort?: 'number' | '-number' | 'title' | '-title' | 'status' | '-status' | 'priority' | '-priority' | 'due_date' | '-due_date' | 'completed_at' | '-completed_at' | 'created_at' | '-created_at' | 'project_name' | '-project_name' | 'assignee_name' | '-assignee_name' | 'id' | '-id';
@@ -258,28 +285,51 @@ export interface TaskMineIn {
 }
 
 export interface TaskOut {
+  /** The task's id. */
   id: string;
+  /** The task's number, unique in the business: TSK-, the day it was created (YYYYMMDD, the business's calendar) and its order on that day (TSK-20270104-0003). */
   number: string;
+  /** What has to be done, in a short sentence. */
   title: string;
+  /** Details of the task; empty when it has none. */
   description: string;
+  /** todo: not started; in_progress: someone is on it; blocked: waiting on something; done: finished (completed_at says when); cancelled: it will not be done. Done and cancelled are the closed ones. */
   status: 'todo' | 'in_progress' | 'blocked' | 'done' | 'cancelled';
+  /** Priority: low, medium, high or urgent. */
   priority: 'low' | 'medium' | 'high' | 'urgent';
+  /** Id of the project the task belongs to; null when it has none. */
   project_id: string | null;
+  /** Name of that project; null when the task has none. */
   project_name: string | null;
+  /** Colour of that project, as #RRGGBB or empty when it has none; null when the task has no project. */
   project_color: string | null;
+  /** Id of the task this one is a subtask of; null for a top-level task. */
   parent_id: string | null;
+  /** Number of the parent task; null for a top-level task or when the caller does not see the parent. */
   parent_number: string | null;
+  /** Title of the parent task; null for a top-level task or when the caller does not see the parent. */
   parent_title: string | null;
+  /** Id of the staff member (Staff app) who will do it; null when nobody is assigned. */
   assigned_to_id: string | null;
+  /** Full name of that staff member (Ana López); null when nobody is assigned. */
   assignee_name: string | null;
+  /** Id of the business's user who created the task; null when it is not known. */
   created_by_id: string | null;
+  /** Name of the person who created the task, as the Hub shows people; null when it is not known. */
   created_by_name: string | null;
+  /** The day it is due (YYYY-MM-DD, the business's calendar); null for none. */
   due_date: string | null;
+  /** When it was marked done (ISO 8601 date and time, in UTC); null unless the status is done. */
   completed_at: string | null;
+  /** Free labels of the task, in the order they were given. */
   tags: string[];
+  /** How many of its subtasks the caller sees. */
   subtask_count: number;
+  /** How many comments its thread has. */
   comment_count: number;
+  /** When it was created (ISO 8601 date and time, in UTC). */
   created_at: string;
+  /** When it last changed (ISO 8601 date and time, in UTC). */
   updated_at: string;
   /** Whether the caller may change this task. */
   can_change: boolean;
@@ -316,26 +366,39 @@ export interface TaskRefIn {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** Adds a comment to the thread of a task the caller may change, signed by the caller; a comment cannot be edited and goes only with its task. The task is named by its id, number or title; a retry with the same ``attempt_key`` answers the comment it made. */
     'task.comment.add': { input: CommentIn; output: CommentOut };
+    /** Lists the comments of one task (named by its id, number or title), the newest first, with who wrote each one. */
     'task.comment.list': { input: CommentListIn; output: Page_CommentOut_ };
+    /** Creates a project to group related tasks, with a code no other project has (whatever its case), a name and an optional colour and owner. A code already taken is refused with 409 ``task.project_exists``; the owner may be named by id or by name. */
     'task.project.create': { input: ProjectIn; output: ProjectOut };
+    /** Deletes a project for good; its tasks stay, without a project. */
     'task.project.delete': { input: ProjectRefIn; output: DeletedOut };
+    /** Returns one task project, named by its id, its code or its name, with its owner and how many of its tasks (and open ones) the caller sees. */
     'task.project.detail': { input: ProjectRefIn; output: ProjectOut };
+    /** Lists the task projects with their code, colour, owner, whether they are active and how many of their tasks (and open ones) the caller sees. Filters by text, code, name, colour, active or owner, and sorts by any column. */
     'task.project.list': { input: ProjectListIn; output: Page_ProjectOut_ };
-    /** Only the fields sent are changed; the code never changes (it is the project's key). */
+    /** Changes a project's name, colour or owner, or takes it out of use (``is_active`` false) and back; only the fields sent change and the code never does. */
     'task.project.update': { input: ProjectPatchIn; output: ProjectOut };
-    /** One person (by id, by name or the caller); nobody unassigns the task. */
+    /** Assigns a task to one active staff member, by id, by name or to the caller (``to_me``), in place of whoever had it; with no person given, nobody is assigned. */
     'task.task.assign': { input: AssignIn; output: TaskOut };
+    /** Marks an open task as done and stamps when; a task already done or cancelled is refused with 409 ``task.task_already_closed`` and left as it was. */
     'task.task.complete': { input: TaskRefIn; output: TaskOut };
+    /** Creates a task for the team, born to do and numbered TSK-<day>-<NNNN>, optionally assigned, dated, tagged, in a project or as a subtask of another task. A subtask with no project of its own takes its parent's. The project, the parent and the assignee may be named by id or in words; a retry with the same ``attempt_key`` answers the task it made. */
     'task.task.create': { input: TaskIn; output: TaskOut };
+    /** Deletes a task for good, with every subtask under it and all their comments. */
     'task.task.delete': { input: TaskRefIn; output: DeletedOut };
+    /** Returns one task the caller sees, named by its id, its number (TSK-20270104-0003) or its title, with its project, parent, assignee and counts. A title matches exactly before partly, and an open task before a closed one; when several fit, it answers 409 ``task.ambiguous_task`` naming them. */
     'task.task.detail': { input: TaskRefIn; output: TaskOut };
+    /** Lists the team's tasks a page at a time, with their status, priority, due date, assignee and project; an employee gets only their own. An employee's own are the ones assigned to them or created by them. Filters by text, status, priority, open or overdue, project, assignee or nobody, tag, parent and due, completed or created days, and sorts by any column. For the caller's own open to-do list, ``task.task.mine``. */
     'task.task.list': { input: TaskListIn; output: Page_TaskOut_ };
+    /** Lists the caller's own open tasks (assigned to their staff record), the soonest due first and the undated ones last. Unlike ``task.task.list`` it leaves out closed tasks and the ones the caller only created; ``due_within_days`` keeps only the ones due within that many days of the business's today. */
     'task.task.mine': { input: TaskMineIn; output: Page_TaskOut_ };
+    /** Moves a task to any status: todo, in_progress, blocked, done or cancelled; done stamps when it was completed and leaving done clears it. Unlike ``task.task.complete`` it also reopens a closed task; the status it already has changes nothing. */
     'task.task.set_status': { input: SetStatusIn; output: TaskOut };
-    /** The subtasks of the task named by ``id`` or ``task``. */
+    /** Lists the subtasks of one task (named by its id, number or title) that the caller sees, in the order they were added. */
     'task.task.subtasks': { input: SubtaskListIn; output: Page_TaskOut_ };
-    /** Only the fields sent are changed. ``null`` clears ``due_date`` and ``project_id``. */
+    /** Changes a task's title, description, priority, due date, project or tags; only the fields sent change, and null clears the due date or the project. The status, the assignee and the comments have their own operations: ``task.task.set_status``, ``task.task.assign`` and ``task.comment.add``. */
     'task.task.update': { input: TaskPatchIn; output: TaskOut };
   }
 }

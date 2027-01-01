@@ -653,7 +653,7 @@ export interface SettingsOut {
   bar_printer_id: string | null;
   /** The printer of the labels; none = the first active one. */
   label_printer_id: string | null;
-  /** When they were last saved; none = the factory values. */
+  /** When they were last saved (ISO 8601, in UTC); none = the factory values. */
   updated_at: string | null;
 }
 
@@ -714,36 +714,57 @@ export type PydanticJsonValue = unknown;
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'printing.device.can_print_receipts': { input: Record<string, never>; output: ReceiptsHereOut };
-    /** The Home's «Set up your printer» (``configured`` of the receipts) and the bell's «Nothing is printing» (``count``): a device off and a printer that does not answer leave the same paper unprinted, and ring the same row. */
+    /** Whether a function (receipt, kitchen, bar or label) has a device set up to print it, and how many jobs are stuck. A job is stuck once it has waited a minute or more with no device on, or only through printers that do not answer; body says why when only the printer is silent. The set-up device counts whether it is on now or not; printing.device.health gives instead whether the station answers right now. */
     'printing.device.coverage': { input: CoverageIn; output: CoverageOut };
+    /** One device set up to print, by its registration id: its name, the printers it reaches, who set it up and when it last gave news. The registration id is the one printing.device.list gives; a retired device is not found. */
     'printing.device.detail': { input: DeviceRefIn; output: DeviceOut };
+    /** Whether the station of a function (receipt, kitchen, bar or label) answers right now. ok: a device set up to print it on receipt paper gave news in the last 90 seconds; no_signal: one is set up but quiet (the ERPlora app is closed or the device is off); not_configured: none is set up. */
     'printing.device.health': { input: CoverageIn; output: DeviceHealthOut };
+    /** Lists the devices set up to print, by name, with the printers each one reaches, who set it up and when it last gave news. Retired devices are left out, and a device's own id is never shown. */
     'printing.device.list': { input: DeviceListIn; output: Page_DeviceOut_ };
+    /** Sets up the device that calls (its X-Device-Id header) to print, with its name and the printers it reaches. From then on it prints their jobs whoever is signed in on it. Only from the device itself; setting up a retired device again brings it back. */
     'printing.device.register': { input: DeviceRegisterIn; output: DeviceOut };
+    /** Retires a device that prints (a till replaced or lost), by its registration id: it takes, confirms and fails no more jobs. Printing from it does not set it up again, and the jobs it had in hand are left unknown when their time to answer runs out. Only setting it up again from the device itself brings it back. */
     'printing.device.retire': { input: DeviceRefIn; output: DeviceOut };
+    /** Renames a device that prints or changes the printers it reaches, by its registration id (as printing.device.list gives it). Every printer must be an active one of the business. It can be done from any device. */
     'printing.device.update': { input: DeviceUpdateIn; output: DeviceOut };
+    /** Cancels a print job that is queued, failed, unknown or sent with no answer, named by its id or its document's number, with an optional reason. It never prints and stays in the queue with who cancelled it, when and why; the content of its document is erased. A job that is printing or has printed is not cancelled. */
     'printing.job.cancel': { input: JobCancelIn; output: JobOut };
+    /** For the device that prints, not for a person: takes the oldest queued job of the printers the device reaches. It may also take a job with no printer yet that one of them can print. The job is marked sent for 90 seconds; without an answer by then nobody knows whether it printed, and it is left unknown for a person to decide. */
     'printing.job.claim': { input: JobClaimIn; output: JobClaimOut };
+    /** For the device that prints, not for a person: confirms that a job came out on paper, with the device and the hand-out (attempt) it answers. Confirming twice is one confirmation; a late confirmation from the device that took the job is taken even if the job was left unknown or went back to the queue, since the paper did come out. Another device is refused. */
     'printing.job.complete': { input: JobCompleteIn; output: JobAckOut };
+    /** Puts a document in the print queue, where the device next to its printer prints it; the same job_key twice is one job. The document is structured (a receipt, a kitchen order, a barcode label…) and goes to the printer of its function or to a printer named by its id or name; an A4 job carries its whole page in html instead. An automatic print at checkout follows the settings: with the receipt at checkout off, only the cash drawer opens or nothing is queued (skipped). */
     'printing.job.create': { input: JobCreateIn; output: JobCreateOut };
+    /** For the device that prints, not for a person: reports that a job did not come out, with the device's error. With nothing sent to the printer (delivery not_sent) the job goes back to the queue, and fails after its fifth hand-out; with part of it sent (delivery unknown) nobody knows whether it printed, and it is left unknown for a person. Another device or another hand-out is refused. */
     'printing.job.fail': { input: JobFailIn; output: JobAckOut };
+    /** One print job, named by its id or by its document's number (T-000123: its newest job), titled as the queue titles it. It comes with its state, printer, attempts, last error and who retried or cancelled it. */
     'printing.job.get': { input: JobRefIn; output: JobOut };
+    /** Lists the print queue, newest first by default: each job's document and number, function, printer, state, attempts, last error and who retried or cancelled it. Filter by state, function or printer, and search by the document's number (T-000123). */
     'printing.job.list': { input: JobListIn; output: Page_JobOut_ };
-    /** Sends a queued, failed or unknown print job (or a sent one with no answer) back to the queue, named by its id or the number of its document: its attempts start again, and if its printer is no longer active it goes to the printer of its function now. An unknown job may have printed: sending it again may print it twice. */
+    /** Sends a queued, failed or unknown print job, or a sent one with no answer, back to the queue, named by its id or its document's number. Its attempts start again, and if its printer is no longer active it goes to the printer of its function now. An unknown job may have printed: sending it again may print it twice. */
     'printing.job.retry': { input: JobRefIn; output: JobOut };
+    /** How printing is going by function (receipts, kitchen, bar, labels): its printers and its jobs waiting, sent, failed and unknown. The totals of every function come too. Each function also gives the printer chosen in the settings, where its next job goes, how many jobs have waited a minute or more with no device on to print them, and whether its device lost its session to the plan's limit of devices at a time. */
     'printing.job.summary': { input: Record<string, never>; output: JobSummaryOut };
+    /** Adds a printer of the business with its name, connection, paper width and function; two printers never share a name. The connection is network (IP, port 9100 by default), bluetooth (MAC), usb (the computer's print queue) or system (the computer's A4 printer). Its print profile, how the ERPlora app prints on it, defaults to graphic mode with the raster command, the cp858 character set with code table 19 and cutting at the end; a character set sent without its code table takes the generic table of that set. */
     'printing.printer.create': { input: PrinterIn; output: PrinterOut };
+    /** One printer, named by its id or its name, with its connection, print profile and state. printing.printer.status adds its queue counts and whether it is the chosen printer of its function. */
     'printing.printer.get': { input: PrinterRefIn; output: PrinterOut };
+    /** Lists the business's printers by name, with their connection, address, paper, function, whether they are active and their state. Search by name or address; filter by function, connection or active. For one printer with its queue counts, see printing.printer.status. */
     'printing.printer.list': { input: PrinterListIn; output: Page_PrinterOut_ };
-    /** The network, key and address a WiFi printer's sheet says, read from its photo while the person waits: with no database open, and nothing of it kept. */
+    /** Reads the photo of a WiFi printer's configuration sheet and answers the network the printer gives out, its key and its address. Used while setting up a network printer, to check those data before saving it; nothing of the photo is kept, and failure gives why the sheet was not read. */
     'printing.printer.read_sheet': { input: PrinterSheetIn; output: PrinterSheetOut };
+    /** How a printer is doing, named by its id or name: its state and its jobs waiting, sent, failed and unknown. It also gives when its oldest waiting job was queued, when it last printed, its last error and whether it is the chosen printer of its function. An unknown job is one nobody knows whether it printed. */
     'printing.printer.status': { input: PrinterRefIn; output: PrinterStatusOut };
-    /** Prints a test page on a printer, named by its name or id: the device next to it prints the sheet with the printer's address and the time, or an A4 page on the system printer. waits_for_device tells whether it waits in the queue for a device to print it. Printers print as an image; when the image prints wrong, encoding_probe prints the lettered test instead (one line per character set, A to E) and the answer lists the lines: the line that shows «€» right gives the encoding and code_table to set the printer to text with (printing.printer.update). */
+    /** Prints a test page on a printer, named by its id or name, to check that it prints. The device next to it prints the sheet with the printer's address and the time, or an A4 page on the system printer; waits_for_device gives whether it waits in the queue for a device to print it. Printers print as an image: when the image prints wrong, encoding_probe prints the lettered test instead (one line per character set, A to E), and the line that shows «€» right gives the encoding and code_table to set the printer to text with (printing.printer.update). */
     'printing.printer.test': { input: PrinterTestIn; output: PrinterTestOut };
-    /** Tests the cash drawer connected to a receipt printer, named by its name or id: the device next to it opens the drawer and prints nothing. An equipment test, not a cash movement: no amount, no open cash session, nothing in the Cash Register session. Not for the system printer, which has no drawer. waits_for_device tells whether it waits in the queue for a device to open it. */
+    /** Opens the cash drawer connected to a receipt printer, named by its id or name, to test it; nothing prints. An equipment test, not a cash movement: no amount, and it needs no open cash session nor records anything in it. Not for the system printer, which has no drawer. waits_for_device gives whether it waits in the queue for a device to open it. */
     'printing.printer.test_drawer': { input: PrinterRefIn; output: PrinterTestOut };
+    /** Changes a printer, named by its id or name: its name, connection, paper, function or print profile; or deactivates it and activates it again. What is not sent stays as it was, the code table too when the character set changes: send both to change both. A printer is never deleted: a deactivated one takes no new jobs. One that changes function stops being the chosen printer of its old function, and the waiting jobs it can no longer print go to the printer of their function. */
     'printing.printer.update': { input: PrinterUpdateIn; output: PrinterOut };
+    /** The printing settings of the business: receipt and cash drawer at checkout, logo, receipt copies and the printer chosen for each function. Also whether a device without its own receipt printer may print the bill and the receipt. The receipt's header and footer are not here: they are part of the sales settings. */
     'printing.settings.get': { input: Record<string, never>; output: SettingsOut };
+    /** Changes the printing settings field by field; a field not sent keeps its value. It switches the receipt and the cash drawer at checkout and the logo on or off, sets the receipt copies (1 to 3), lets any device print the bill and the receipt or only one with its own receipt printer, and chooses the printer of each function by its id or name (null: the first active one of that function). */
     'printing.settings.update': { input: SettingsPatchIn; output: SettingsOut };
   }
 }

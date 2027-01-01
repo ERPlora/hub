@@ -528,27 +528,43 @@ export interface TargetOut {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** Reads an Inventory category by its id, or finds it by its name, as the list of what a modifier group applies to names it. */
     'modifier.category.get': { input: CategoryRefIn; output: CategoryRefOut };
+    /** Creates a modifier group (sauces, doneness, extras…) with how many options must be chosen and whether one may repeat. It starts empty: modifier.option.create adds its options and modifier.link.attach applies it. */
     'modifier.group.create': { input: GroupIn; output: GroupOut };
+    /** Deletes a modifier group, by its id or its name, with all its options. Its products and categories stay in the catalog, and lines already ordered keep their copy. */
     'modifier.group.delete': { input: GroupRefIn; output: DeletedOut };
+    /** The modifier groups and options the till asks for a product, by its id, SKU or name: its own and those of its categories. The choice is then checked with modifier.selection.resolve. */
     'modifier.group.for_target': { input: TargetIn; output: TargetOut };
+    /** Reads one modifier group, by its id or its name, with its rule: minimum and maximum choices and whether an option may repeat. */
     'modifier.group.get': { input: GroupRefIn; output: GroupOut };
+    /** Lists the modifier groups, a page at a time, with their rule, how many options they have and how many products and categories they apply to. Filters by name and by required or optional. */
     'modifier.group.list': { input: GroupListIn; output: Page_GroupOut_ };
-    /** Only the fields sent are changed; ``null`` leaves one as it is. */
+    /** Changes a modifier group, by its id or its name, only in what is sent: its name, kitchen name, minimum and maximum choices, repeats and order. */
     'modifier.group.update': { input: GroupPatchIn; output: GroupOut };
+    /** Applies a modifier group, by its id or name, to one product (by id, SKU or name) or one category (by id or name), so the till asks for it when that is sold. */
     'modifier.link.attach': { input: LinkIn; output: LinkOut };
     /** Every category and product Inventory has not deleted, by name, each marked when the group applies to it: what the group form's «Applies to» offers. No pages: the form lists them all. */
     'modifier.link.catalog': { input: LinkCatalogIn; output: LinkCatalogOut };
+    /** Stops applying a modifier group to a product or a category, by the link's id or by the group and the product or category. It can be applied again later. */
     'modifier.link.detach': { input: LinkRefIn; output: DeletedOut };
+    /** Reads one link between a modifier group and a product or category, by the link's id or by the group and what it applies to. A link to something deleted is not found. */
     'modifier.link.get': { input: LinkRefIn; output: LinkDetailOut };
+    /** Lists what modifier groups apply to, a page at a time: the products and categories of a group, or the groups of a product or of a category. */
     'modifier.link.list': { input: LinkListIn; output: Page_LinkOut_ };
+    /** Sets at once every category and product a modifier group applies to, by id. What is left out stops asking for the group; empty lists apply it to nothing. */
     'modifier.link.replace': { input: LinkReplaceIn; output: GroupOut };
+    /** Adds an option to a modifier group, by its id or name, with its supplement in cents (negative is a discount, 0 is free). It may take its own tax category, come chosen by default and add allergens. */
     'modifier.option.create': { input: OptionIn; output: OptionOut };
+    /** Deletes an option of a modifier group, by its id or its name, and its group when two groups share that name. Lines already ordered keep their copy. */
     'modifier.option.delete': { input: OptionRefIn; output: DeletedOut };
+    /** Reads one option of a modifier group, by its id or its name (and its group when two groups share that name), with its supplement in cents and its group. */
     'modifier.option.get': { input: OptionRefIn; output: OptionDetailOut };
+    /** Lists the options of a modifier group, or of every group, a page at a time, with their supplement in cents. Each says its own tax category, if any, and whether it comes chosen by default. */
     'modifier.option.list': { input: OptionListIn; output: Page_OptionOut_ };
-    /** Only the fields sent are changed; ``null`` leaves one as it is; ``tax_category_key: ""`` clears it. */
+    /** Changes an option, by its id or its name, only in what is sent: name, supplement in cents, own tax category, default choice, order or allergens. An empty tax category gives it back the dish's. */
     'modifier.option.update': { input: OptionPatchIn; output: OptionOut };
+    /** Checks and values the options chosen for a product: each is offered with it and every group's minimum, maximum and repeats hold. It answers each option's price in cents and the kitchen text. */
     'modifier.selection.resolve': { input: ResolveIn; output: ResolveOut };
   }
 }

@@ -45,18 +45,22 @@ export interface BaseRecordNameOut {
 }
 
 export interface AdjustCheckOut {
+  /** The voucher sold's id. */
   id: string;
   /** It has a limit of sessions to add to or take from. */
   can_add_uses: boolean;
   /** It has an expiry to extend. */
   can_extend: boolean;
+  /** Sessions left; null = unlimited. */
   uses_left: number | null;
+  /** When it expires (ISO 8601, with its time zone); null = never. */
   expires_at: string | null;
+  /** already_voided when it cannot be adjusted any more; empty otherwise. */
   reason: '' | 'already_voided';
 }
 
 export interface AdjustIn {
-  /** The id of the record. */
+  /** The voucher sold's id, from service.grant.list. */
   id: string;
   /** A key of the caller's own for THIS attempt (a new one per write, the same on a retry): asking again with it answers what the first try made and makes nothing else. */
   attempt_key?: string | null;
@@ -95,14 +99,23 @@ export interface AssignIn {
 }
 
 export interface AssignmentDetailOut {
+  /** The assignment's id. */
   id: string;
+  /** The service's id. */
   service_id: string;
+  /** The service's name. */
   service_name: string;
+  /** The professional's id (Staff). */
   member_id: string;
+  /** The professional's full name. */
   member_name: string;
+  /** Their own duration in minutes; null = the service's. */
   custom_duration: number | null;
+  /** Their own price in cents; null = the service's. */
   custom_price: number | null;
+  /** Whether it is their main service. */
   is_primary: boolean;
+  /** Whether the assignment is on: an assignment switched off is not eligible. */
   is_active: boolean;
   /** What it lasts with this professional: their own duration or the service's. */
   duration: number;
@@ -117,25 +130,34 @@ export interface AssignmentListIn {
   limit?: number;
   /** How many rows to skip, to read the next pages. */
   offset?: number;
-  /** Only the professionals of this service. */
+  /** Only the professionals of this service, by its id. */
   service_id?: string | null;
   /** Only the professionals of the service with this name. */
   service?: string | null;
-  /** Only the services of this professional. */
+  /** Only the services of this professional (Staff), by their id. */
   member_id?: string | null;
   /** Only the services of the professional with this name. */
   member?: string | null;
 }
 
 export interface AssignmentOut {
+  /** The assignment's id. */
   id: string;
+  /** The service's id. */
   service_id: string;
+  /** The service's name. */
   service_name: string;
+  /** The professional's id (Staff). */
   member_id: string;
+  /** The professional's full name. */
   member_name: string;
+  /** Their own duration in minutes; null = the service's. */
   custom_duration: number | null;
+  /** Their own price in cents; null = the service's. */
   custom_price: number | null;
+  /** Whether it is their main service. */
   is_primary: boolean;
+  /** Whether the assignment is on: an assignment switched off is not eligible. */
   is_active: boolean;
   /** What it lasts with this professional: their own duration or the service's. */
   duration: number;
@@ -145,7 +167,7 @@ export interface AssignmentOut {
 
 /** Only the fields sent change; ``null`` removes an own duration or price. */
 export interface AssignmentPatchIn {
-  /** The id of the record. */
+  /** The assignment's id, from service.assignment.list. */
   id: string;
   /** Own duration in minutes; null = the service's. */
   custom_duration?: number | null;
@@ -158,12 +180,12 @@ export interface AssignmentPatchIn {
 }
 
 export interface AssignmentRefIn {
-  /** The id of the record. */
+  /** The assignment's id, from service.assignment.list. */
   id: string;
 }
 
 export interface ByIdIn {
-  /** The id of the record. */
+  /** The id of the record: of the voucher sold on the reads and checks of a voucher, of the assignment on the read of an assignment. */
   id: string;
 }
 
@@ -200,24 +222,34 @@ export interface CategoryListIn {
   offset?: number;
   /** Part of the name. */
   search?: string | null;
-  /** Only the categories inside this one. */
+  /** Only the categories inside this one, by its id. */
   parent_id?: string | null;
   /** Order (by order, then name); a leading '-' reverses it. */
   sort?: 'sort_order' | '-sort_order' | 'name' | '-name' | 'parent_name' | '-parent_name' | 'service_count' | '-service_count';
 }
 
 export interface CategoryOut {
+  /** The category's id. */
   id: string;
+  /** The category's name. */
   name: string;
+  /** Free description; empty for none. */
   description: string;
+  /** The id of the category it is inside; null = a root category. */
   parent_id: string | null;
+  /** The name of the category it is inside; null = a root category. */
   parent_name: string | null;
+  /** An Iconify icon name (ion:cut-outline); empty for none. */
   icon: string;
+  /** A colour #rrggbb; empty for none. */
   color: string;
+  /** Order in the lists (lowest first). */
   sort_order: number;
   /** Offered services in it. */
   service_count: number;
+  /** When it was created (ISO 8601, with its time zone). */
   created_at: string;
+  /** When it last changed (ISO 8601, with its time zone). */
   updated_at: string;
 }
 
@@ -235,11 +267,11 @@ export interface CategoryPatchIn {
   parent_id?: string | null;
   /** New parent by name. */
   parent?: string | null;
-  /** New icon. */
+  /** New icon: an Iconify icon name, or empty. */
   icon?: string | null;
-  /** New colour. */
+  /** New colour #rrggbb, or empty. */
   color?: string | null;
-  /** New order. */
+  /** New order in the lists (lowest first). */
   sort_order?: number | null;
 }
 
@@ -251,6 +283,7 @@ export interface CategoryRefIn {
 }
 
 export interface DeletedOut {
+  /** The id of the record removed or deleted. */
   id: string;
 }
 
@@ -266,31 +299,50 @@ export interface EligibleIn {
 }
 
 export interface EligibleOut {
+  /** The professional's id (Staff). */
   member_id: string;
+  /** The professional's full name. */
   full_name: string;
+  /** The professional's colour in the diary, #rrggbb; empty for none. */
   color: string;
+  /** Their own duration in minutes; null = the service's. */
   custom_duration: number | null;
+  /** Their own price in cents; null = the service's. */
   custom_price: number | null;
+  /** Whether it is their main service. */
   is_primary: boolean;
+  /** What it lasts with this professional, in minutes. */
   duration: number;
+  /** What it costs with this professional, in cents. */
   price: number;
 }
 
 export interface GrantDetailOut {
+  /** The voucher sold's id. */
   id: string;
+  /** The id of the voucher of the catalog it was sold from. */
   package_id: string;
+  /** The name of the voucher of the catalog it was sold from. */
   package_name: string;
+  /** The id of its owner (Customers). */
   customer_id: string;
   /** The customer's name; null when the card is gone or may not be read. */
   customer_name: string | null;
   /** When the customer's card was deleted or erased. */
   customer_deleted_at: string | null;
+  /** When it was bought (ISO 8601, with its time zone). */
   granted_at: string;
+  /** manual (granted by hand) or sale (sold at the till). */
   source: 'manual' | 'sale';
+  /** The id of the sale that charged it (Sales); null = none said. */
   sale_id: string | null;
+  /** Amount paid for it, VAT included, in cents (minor units of the business's currency). */
   amount: number;
+  /** Taxable base of that amount, in cents. */
   net_amount: number;
+  /** VAT of that amount, in cents. */
   tax_amount: number;
+  /** A free note; empty for none. */
   note: string;
   /** Sessions in all: the ones sold plus the adjustments; null = unlimited. */
   max_uses: number | null;
@@ -300,18 +352,23 @@ export interface GrantDetailOut {
   uses_removed: number;
   /** Days its expiry was extended. */
   days_added: number;
-  /** Sessions spent. */
+  /** Sessions spent or held now. */
   used: number;
   /** Sessions left; null = unlimited. */
   remaining: number | null;
   /** When it expires; null = never. */
   expires_at: string | null;
+  /** Whether it is past its expiry. */
   is_expired: boolean;
+  /** active or voided. */
   status: 'active' | 'voided';
+  /** When it was voided (ISO 8601, with its time zone); null = not voided. */
   voided_at: string | null;
+  /** Who voided it; empty when it is not voided. */
   voided_by: string;
   /** No person did it (voided_by): the platform (the system, an automation, a recovery). */
   voided_by_platform: boolean;
+  /** Why it was voided, in the operator's words; empty when it is not voided. */
   void_reason: string;
   /** Live and never used: it can be voided. */
   can_void: boolean;
@@ -351,11 +408,11 @@ export interface GrantListIn {
   limit?: number;
   /** How many rows to skip, to read the next pages. */
   offset?: number;
-  /** Only the sales of this package. */
+  /** Only the sales of this package, by its id. */
   package_id?: string | null;
   /** Only the sales of the package with this name. */
   package?: string | null;
-  /** Only the vouchers of this customer. */
+  /** Only the vouchers of this customer (Customers), by their id. */
   customer_id?: string | null;
   /** Only the vouchers of the customer with this name, phone or email. */
   customer?: string | null;
@@ -366,20 +423,31 @@ export interface GrantListIn {
 }
 
 export interface GrantOut {
+  /** The voucher sold's id. */
   id: string;
+  /** The id of the voucher of the catalog it was sold from. */
   package_id: string;
+  /** The name of the voucher of the catalog it was sold from. */
   package_name: string;
+  /** The id of its owner (Customers). */
   customer_id: string;
   /** The customer's name; null when the card is gone or may not be read. */
   customer_name: string | null;
   /** When the customer's card was deleted or erased. */
   customer_deleted_at: string | null;
+  /** When it was bought (ISO 8601, with its time zone). */
   granted_at: string;
+  /** manual (granted by hand) or sale (sold at the till). */
   source: 'manual' | 'sale';
+  /** The id of the sale that charged it (Sales); null = none said. */
   sale_id: string | null;
+  /** Amount paid for it, VAT included, in cents (minor units of the business's currency). */
   amount: number;
+  /** Taxable base of that amount, in cents. */
   net_amount: number;
+  /** VAT of that amount, in cents. */
   tax_amount: number;
+  /** A free note; empty for none. */
   note: string;
   /** Sessions in all: the ones sold plus the adjustments; null = unlimited. */
   max_uses: number | null;
@@ -389,18 +457,23 @@ export interface GrantOut {
   uses_removed: number;
   /** Days its expiry was extended. */
   days_added: number;
-  /** Sessions spent. */
+  /** Sessions spent or held now. */
   used: number;
   /** Sessions left; null = unlimited. */
   remaining: number | null;
   /** When it expires; null = never. */
   expires_at: string | null;
+  /** Whether it is past its expiry. */
   is_expired: boolean;
+  /** active or voided. */
   status: 'active' | 'voided';
+  /** When it was voided (ISO 8601, with its time zone); null = not voided. */
   voided_at: string | null;
+  /** Who voided it; empty when it is not voided. */
   voided_by: string;
   /** No person did it (voided_by): the platform (the system, an automation, a recovery). */
   voided_by_platform: boolean;
+  /** Why it was voided, in the operator's words; empty when it is not voided. */
   void_reason: string;
   /** Live and never used: it can be voided. */
   can_void: boolean;
@@ -409,7 +482,7 @@ export interface GrantOut {
 }
 
 export interface GrantSaleIn {
-  /** The id of the record. */
+  /** The voucher sold's id, from service.grant.list. */
   id: string;
   /** The sale that charged it (Sales): from now on its sessions count for whoever does them. */
   sale_id?: string | null;
@@ -418,20 +491,31 @@ export interface GrantSaleIn {
 }
 
 export interface ListedGrantOut {
+  /** The voucher sold's id. */
   id: string;
+  /** The id of the voucher of the catalog it was sold from. */
   package_id: string;
+  /** The name of the voucher of the catalog it was sold from. */
   package_name: string;
+  /** The id of its owner (Customers). */
   customer_id: string;
   /** The customer's name; null when the card is gone or may not be read. */
   customer_name: string | null;
   /** When the customer's card was deleted or erased. */
   customer_deleted_at: string | null;
+  /** When it was bought (ISO 8601, with its time zone). */
   granted_at: string;
+  /** manual (granted by hand) or sale (sold at the till). */
   source: 'manual' | 'sale';
+  /** The id of the sale that charged it (Sales); null = none said. */
   sale_id: string | null;
+  /** Amount paid for it, VAT included, in cents (minor units of the business's currency). */
   amount: number;
+  /** Taxable base of that amount, in cents. */
   net_amount: number;
+  /** VAT of that amount, in cents. */
   tax_amount: number;
+  /** A free note; empty for none. */
   note: string;
   /** Sessions in all: the ones sold plus the adjustments; null = unlimited. */
   max_uses: number | null;
@@ -441,18 +525,23 @@ export interface ListedGrantOut {
   uses_removed: number;
   /** Days its expiry was extended. */
   days_added: number;
-  /** Sessions spent. */
+  /** Sessions spent or held now. */
   used: number;
   /** Sessions left; null = unlimited. */
   remaining: number | null;
   /** When it expires; null = never. */
   expires_at: string | null;
+  /** Whether it is past its expiry. */
   is_expired: boolean;
+  /** active or voided. */
   status: 'active' | 'voided';
+  /** When it was voided (ISO 8601, with its time zone); null = not voided. */
   voided_at: string | null;
+  /** Who voided it; empty when it is not voided. */
   voided_by: string;
   /** No person did it (voided_by): the platform (the system, an automation, a recovery). */
   voided_by_platform: boolean;
+  /** Why it was voided, in the operator's words; empty when it is not voided. */
   void_reason: string;
   /** Live and never used: it can be voided. */
   can_void: boolean;
@@ -474,42 +563,66 @@ export interface MovementListIn {
 }
 
 export interface MovementOut {
+  /** The movement's id: a session's or an adjustment's. */
   id: string;
   /** held (a session reserved at the till), consumed (a session spent), released, expired, returned (given back by a refund or a void), adjusted (a courtesy) or corrected (sessions taken). */
   kind: 'held' | 'consumed' | 'released' | 'expired' | 'returned' | 'adjusted' | 'corrected';
+  /** When it happened (ISO 8601, with its time zone). */
   at: string;
+  /** The id of the voucher sold it belongs to. */
   grant_id: string;
+  /** The id of the voucher's owner (Customers). */
   customer_id: string;
+  /** The owner's name; null when the card is gone or may not be read. */
   customer_name: string | null;
+  /** The id of the service the session paid; null = none said. */
   service_id: string | null;
+  /** The name of the service the session paid; null = none said. */
   service_name: string | null;
   /** The professional who did a session: the one said when it was spent outside the till, or who served its line of the sale (the check's when the line says nobody); null = nobody said (and on an adjustment). */
   member_id: string | null;
+  /** The full name of that professional; null = nobody said. */
   member_name: string | null;
+  /** The id of the sale the session belongs to (Sales); null = none. */
   sale_id: string | null;
   /** The number Sales names the sale by (e.g. 20261123-0003); null when the reader cannot read that sale (Sales off, or a sale not theirs to see). */
   sale_number: string | null;
+  /** The id of the appointment the session was spent on (Appointments); null = none. */
   appointment_id: string | null;
   /** A session held for a line of a check and spent when the sale was charged; false = one spent outside the till, whose actor is who spent it and whose note says why (and on an adjustment). */
   at_till: boolean;
+  /** The note of a session spent outside the till; empty for none and on an adjustment. */
   note: string;
+  /** Who did it, as the Hub names the person who acted. */
   actor: string;
   /** No person did it (actor): the platform (the system, an automation, a recovery). */
   by_platform: boolean;
+  /** Sessions it moves: -1 for a session held or consumed, 0 for one released, expired or returned, and on an adjustment the sessions added (positive) or taken (negative). */
   uses_delta: number;
+  /** On an adjustment, days the expiry moved later; else 0. */
   days_delta: number;
+  /** Why: on an adjustment, in the operator's words; on a returned session, as the refund or the void says it; else empty. */
   reason: string;
 }
 
 export interface OrphanOut {
+  /** The voucher sold's id. */
   id: string;
+  /** The id of the voucher of the catalog it was sold from. */
   package_id: string;
+  /** The name of the voucher of the catalog it was sold from. */
   package_name: string;
+  /** The reference of the deleted or erased customer card (Customers). */
   customer_id: string;
+  /** When the customer's card was deleted or erased (ISO 8601, with its time zone). */
   customer_deleted_at: string;
+  /** When it was bought (ISO 8601, with its time zone). */
   granted_at: string;
+  /** Amount paid for it, VAT included, in cents (minor units of the business's currency). */
   amount: number;
+  /** Sessions left; null = unlimited. */
   remaining: number | null;
+  /** Whether it is past its expiry. */
   is_expired: boolean;
 }
 
@@ -541,11 +654,17 @@ export interface PackageIn {
 }
 
 export interface PackageItemOut {
+  /** The line's id. */
   id: string;
+  /** The id of the service it covers. */
   service_id: string;
+  /** The name of the service it covers. */
   service_name: string;
+  /** That service's price now, in cents (minor units of the business's currency). */
   service_price: number;
+  /** Sessions of that service the voucher includes. */
   sessions: number;
+  /** Order of the line in the voucher (lowest first). */
   sort_order: number;
 }
 
@@ -574,26 +693,43 @@ export interface PackageListIn {
 }
 
 export interface PackageOut {
+  /** The voucher's id. */
   id: string;
+  /** The voucher's name. */
   name: string;
+  /** Free description; empty for none. */
   description: string;
+  /** percentage or fixed (an amount off). */
   discount_type: 'percentage' | 'fixed';
+  /** Percent off in basis points (1050 = 10.50 %); 0 for none. */
   discount_percent_bp: number;
+  /** Amount off in cents (minor units of the business's currency); 0 for none. */
   discount_amount: number;
   /** Its discount as the list shows it («10%», «€5.00»); empty for none. */
   discount: string;
+  /** Closed price in cents (minor units of the business's currency); null = the sum of its lines minus the discount. */
   fixed_price: number | null;
+  /** Days it can be spent from each purchase; null = never expires. */
   validity_days: number | null;
+  /** Sessions it grants in all; null = unlimited. */
   max_uses: number | null;
+  /** Whether it is sold. */
   is_active: boolean;
+  /** Whether it is highlighted. */
   is_featured: boolean;
+  /** Order in the lists (lowest first). */
   sort_order: number;
+  /** active (sold), archived (not sold any more) or deleted (out of the catalog). */
   status: 'active' | 'archived' | 'deleted';
+  /** How many lines it has. */
   item_count: number;
+  /** Its lines: the services it covers, each once. */
   items: PackageItemOut[];
   /** How many times it was sold (voided included). */
   grant_count: number;
+  /** When it was created (ISO 8601, with its time zone). */
   created_at: string;
+  /** When it last changed (ISO 8601, with its time zone). */
   updated_at: string;
 }
 
@@ -766,7 +902,7 @@ export interface RecordRefIn {
 }
 
 export interface RedeemCheckIn {
-  /** The id of the record. */
+  /** The voucher sold's id, from service.grant.list. */
   id: string;
   /** The service to perform, by id. */
   service_id?: string | null;
@@ -775,14 +911,18 @@ export interface RedeemCheckIn {
 }
 
 export interface RedeemCheckOut {
+  /** The voucher sold's id. */
   id: string;
+  /** Whether a session can be spent now. */
   redeemable: boolean;
+  /** Why not: voided, expired, no_uses_left or does_not_cover_service (the service given is not covered); empty when it can. */
   reason: '' | 'voided' | 'expired' | 'no_uses_left' | 'does_not_cover_service';
+  /** Sessions left; null = unlimited. */
   remaining: number | null;
 }
 
 export interface RedeemIn {
-  /** The id of the record. */
+  /** The voucher sold's id, from service.grant.list. */
   id: string;
   /** A key of the caller's own for THIS attempt (a new one per write, the same on a retry): asking again with it answers what the first try made and makes nothing else. */
   attempt_key?: string | null;
@@ -803,20 +943,26 @@ export interface RedeemIn {
 }
 
 export interface RedemptionOut {
+  /** The session's id. */
   id: string;
+  /** The id of the voucher sold it was spent from. */
   grant_id: string;
+  /** The id of the service performed; null = none said. */
   service_id: string | null;
+  /** The name of the service performed; null = none said. */
   service_name: string | null;
   /** The professional who did it; null = nobody said. */
   member_id: string | null;
+  /** The full name of the professional who did it; null = nobody said. */
   member_name: string | null;
+  /** When it was spent (ISO 8601, with its time zone). */
   redeemed_at: string;
   /** Sessions left after this one; null = unlimited. */
   remaining: number | null;
 }
 
 export interface ServiceBulkIn {
-  /** The services to create (up to 500): all of them or none, each one as service.create takes it. */
+  /** The services to create (up to 500): all of them or none, each one as service.service.create takes it. */
   services: ServiceIn[];
 }
 
@@ -873,42 +1019,71 @@ export interface ServiceCreateIn {
 
 /** One service, with the business's own fields. */
 export interface ServiceDetailOut {
+  /** The service's id. */
   id: string;
+  /** The service's name, as the diary, the till and the ticket show it. */
   name: string;
+  /** Free description; empty for none. */
   description: string;
+  /** A one-line description; empty for none. */
   short_description: string;
+  /** Its service category's id; null = no category. */
   category_id: string | null;
+  /** Its service category's name; null = no category. */
   category_name: string | null;
+  /** fixed (its price), hourly, from or variable (the till asks the amount, the price is a suggestion) or free. */
   pricing_type: 'fixed' | 'hourly' | 'from' | 'variable' | 'free';
+  /** Price in cents (minor units of the business's currency); Sales charges it with or without VAT, as its setting «Prices include VAT» says. */
   price: number;
+  /** Lowest price of a 'from' or 'variable' service, in cents; null = none. */
   min_price: number | null;
+  /** Highest price of a 'from' or 'variable' service, in cents; null = none. */
   max_price: number | null;
   /** Internal cost in cents; null for whoever does not see the costs. */
   cost: number | null;
+  /** Duration in minutes. */
   duration_minutes: number;
+  /** Minutes the professional is kept free after each appointment of it, to clean or get ready. */
   buffer_after: number;
+  /** How many customers one slot serves. */
   max_capacity: number;
+  /** Whether the diary may book it. */
   is_bookable: boolean;
+  /** Whether a booking of it waits for confirmation. */
   requires_confirmation: boolean;
+  /** Whether it may be booked online. */
   allow_online_booking: boolean;
+  /** Order in the lists (lowest first). */
   sort_order: number;
+  /** Whether it is highlighted. */
   is_featured: boolean;
+  /** Its own code; empty for none. */
   sku: string;
+  /** Its barcode; empty for none. */
   barcode: string;
+  /** Internal notes; empty for none. */
   notes: string;
+  /** Its tax category's id (Taxes app); null = none yet, so it cannot be charged. */
   tax_category_id: string | null;
+  /** Its tax category's key (Taxes app), such as «service.generic»; null = none yet. */
   tax_category_key: string | null;
+  /** Its tax category's name, as Taxes shows it; null = none yet. */
   tax_category_name: string | null;
   /** No live tax category: it cannot be charged until it has one. */
   needs_tax_setup: boolean;
+  /** active (offered, with a tax category), unconfigured (offered, no tax category: cannot be charged) or archived (no longer offered). */
   status: 'active' | 'unconfigured' | 'archived';
+  /** False once it is archived. */
   is_active: boolean;
+  /** When it was archived (ISO 8601, with its time zone); null = offered. */
   archived_at: string | null;
   /** Its image: catalog:<folder>/<name> of the shared library, file:<name> of a photo of its own, or empty. */
   image: string;
   /** Where the Hub serves its image; empty: it has none (show its initials). */
   image_url: string;
+  /** When it was created (ISO 8601, with its time zone). */
   created_at: string;
+  /** When it last changed (ISO 8601, with its time zone). */
   updated_at: string;
   /** The active custom fields with its values. */
   custom_fields: BaseCustomFieldValueOut[];
@@ -1042,84 +1217,142 @@ export interface ServiceListIn {
 
 /** A service as the list shows it, with its custom fields for the download. */
 export interface ServiceListRow {
+  /** The service's id. */
   id: string;
+  /** The service's name, as the diary, the till and the ticket show it. */
   name: string;
+  /** Free description; empty for none. */
   description: string;
+  /** A one-line description; empty for none. */
   short_description: string;
+  /** Its service category's id; null = no category. */
   category_id: string | null;
+  /** Its service category's name; null = no category. */
   category_name: string | null;
+  /** fixed (its price), hourly, from or variable (the till asks the amount, the price is a suggestion) or free. */
   pricing_type: 'fixed' | 'hourly' | 'from' | 'variable' | 'free';
+  /** Price in cents (minor units of the business's currency); Sales charges it with or without VAT, as its setting «Prices include VAT» says. */
   price: number;
+  /** Lowest price of a 'from' or 'variable' service, in cents; null = none. */
   min_price: number | null;
+  /** Highest price of a 'from' or 'variable' service, in cents; null = none. */
   max_price: number | null;
   /** Internal cost in cents; null for whoever does not see the costs. */
   cost: number | null;
+  /** Duration in minutes. */
   duration_minutes: number;
+  /** Minutes the professional is kept free after each appointment of it, to clean or get ready. */
   buffer_after: number;
+  /** How many customers one slot serves. */
   max_capacity: number;
+  /** Whether the diary may book it. */
   is_bookable: boolean;
+  /** Whether a booking of it waits for confirmation. */
   requires_confirmation: boolean;
+  /** Whether it may be booked online. */
   allow_online_booking: boolean;
+  /** Order in the lists (lowest first). */
   sort_order: number;
+  /** Whether it is highlighted. */
   is_featured: boolean;
+  /** Its own code; empty for none. */
   sku: string;
+  /** Its barcode; empty for none. */
   barcode: string;
+  /** Internal notes; empty for none. */
   notes: string;
+  /** Its tax category's id (Taxes app); null = none yet, so it cannot be charged. */
   tax_category_id: string | null;
+  /** Its tax category's key (Taxes app), such as «service.generic»; null = none yet. */
   tax_category_key: string | null;
+  /** Its tax category's name, as Taxes shows it; null = none yet. */
   tax_category_name: string | null;
   /** No live tax category: it cannot be charged until it has one. */
   needs_tax_setup: boolean;
+  /** active (offered, with a tax category), unconfigured (offered, no tax category: cannot be charged) or archived (no longer offered). */
   status: 'active' | 'unconfigured' | 'archived';
+  /** False once it is archived. */
   is_active: boolean;
+  /** When it was archived (ISO 8601, with its time zone); null = offered. */
   archived_at: string | null;
   /** Its image: catalog:<folder>/<name> of the shared library, file:<name> of a photo of its own, or empty. */
   image: string;
   /** Where the Hub serves its image; empty: it has none (show its initials). */
   image_url: string;
+  /** When it was created (ISO 8601, with its time zone). */
   created_at: string;
+  /** When it last changed (ISO 8601, with its time zone). */
   updated_at: string;
   /** Its value in each active custom field that has one, by the field's id. */
   field_values: Record<string, string>;
 }
 
 export interface ServiceOut {
+  /** The service's id. */
   id: string;
+  /** The service's name, as the diary, the till and the ticket show it. */
   name: string;
+  /** Free description; empty for none. */
   description: string;
+  /** A one-line description; empty for none. */
   short_description: string;
+  /** Its service category's id; null = no category. */
   category_id: string | null;
+  /** Its service category's name; null = no category. */
   category_name: string | null;
+  /** fixed (its price), hourly, from or variable (the till asks the amount, the price is a suggestion) or free. */
   pricing_type: 'fixed' | 'hourly' | 'from' | 'variable' | 'free';
+  /** Price in cents (minor units of the business's currency); Sales charges it with or without VAT, as its setting «Prices include VAT» says. */
   price: number;
+  /** Lowest price of a 'from' or 'variable' service, in cents; null = none. */
   min_price: number | null;
+  /** Highest price of a 'from' or 'variable' service, in cents; null = none. */
   max_price: number | null;
   /** Internal cost in cents; null for whoever does not see the costs. */
   cost: number | null;
+  /** Duration in minutes. */
   duration_minutes: number;
+  /** Minutes the professional is kept free after each appointment of it, to clean or get ready. */
   buffer_after: number;
+  /** How many customers one slot serves. */
   max_capacity: number;
+  /** Whether the diary may book it. */
   is_bookable: boolean;
+  /** Whether a booking of it waits for confirmation. */
   requires_confirmation: boolean;
+  /** Whether it may be booked online. */
   allow_online_booking: boolean;
+  /** Order in the lists (lowest first). */
   sort_order: number;
+  /** Whether it is highlighted. */
   is_featured: boolean;
+  /** Its own code; empty for none. */
   sku: string;
+  /** Its barcode; empty for none. */
   barcode: string;
+  /** Internal notes; empty for none. */
   notes: string;
+  /** Its tax category's id (Taxes app); null = none yet, so it cannot be charged. */
   tax_category_id: string | null;
+  /** Its tax category's key (Taxes app), such as «service.generic»; null = none yet. */
   tax_category_key: string | null;
+  /** Its tax category's name, as Taxes shows it; null = none yet. */
   tax_category_name: string | null;
   /** No live tax category: it cannot be charged until it has one. */
   needs_tax_setup: boolean;
+  /** active (offered, with a tax category), unconfigured (offered, no tax category: cannot be charged) or archived (no longer offered). */
   status: 'active' | 'unconfigured' | 'archived';
+  /** False once it is archived. */
   is_active: boolean;
+  /** When it was archived (ISO 8601, with its time zone); null = offered. */
   archived_at: string | null;
   /** Its image: catalog:<folder>/<name> of the shared library, file:<name> of a photo of its own, or empty. */
   image: string;
   /** Where the Hub serves its image; empty: it has none (show its initials). */
   image_url: string;
+  /** When it was created (ISO 8601, with its time zone). */
   created_at: string;
+  /** When it last changed (ISO 8601, with its time zone). */
   updated_at: string;
 }
 
@@ -1186,20 +1419,35 @@ export interface ServiceRefIn {
 
 /** What the till, the diary and WhatsApp read of an offered service. */
 export interface ServiceSaleOut {
+  /** The service's id. */
   id: string;
+  /** The service's name, as the diary, the till and the ticket show it. */
   name: string;
+  /** fixed (its price), hourly, from or variable (the till asks the amount, the price is a suggestion) or free. */
   pricing_type: 'fixed' | 'hourly' | 'from' | 'variable' | 'free';
+  /** Price in cents (minor units of the business's currency); Sales charges it with or without VAT, as its setting «Prices include VAT» says. */
   price: number;
+  /** Lowest price of a 'from' or 'variable' service, in cents; null = none. */
   min_price: number | null;
+  /** Highest price of a 'from' or 'variable' service, in cents; null = none. */
   max_price: number | null;
+  /** Duration in minutes. */
   duration_minutes: number;
+  /** Minutes the professional is kept free after each appointment of it, to clean or get ready. */
   buffer_after: number;
+  /** Whether the diary may book it. */
   is_bookable: boolean;
+  /** Whether it may be booked online. */
   allow_online_booking: boolean;
+  /** Its service category's id; null = no category. */
   category_id: string | null;
+  /** Its service category's name; null = no category. */
   category_name: string | null;
+  /** Its tax category's id (Taxes app); null = none yet, so it cannot be charged. */
   tax_category_id: string | null;
+  /** Its tax category's key (Taxes app), such as «service.generic»; null = none yet. */
   tax_category_key: string | null;
+  /** No live tax category: it cannot be charged until it has one. */
   needs_tax_setup: boolean;
   /** Its image: catalog:<folder>/<name> of the shared library, file:<name> of a photo of its own, or empty. */
   image: string;
@@ -1215,15 +1463,25 @@ export interface ServicesOut {
 }
 
 export interface SessionDetailOut {
+  /** The session's id. */
   id: string;
+  /** The id of the voucher sold it comes from. */
   grant_id: string;
+  /** The id of the voucher of the catalog that voucher was sold from. */
   package_id: string;
+  /** The name of the voucher of the catalog that voucher was sold from. */
   package_name: string;
+  /** The id of the voucher's owner (Customers). */
   customer_id: string;
+  /** The id of the service it pays; null = none said. */
   service_id: string | null;
+  /** held (reserved for a line of an open check), consumed (spent), released (let go before the sale was charged), expired (held past its deadline) or returned (given back by a refund or a void). */
   status: 'held' | 'consumed' | 'released' | 'expired' | 'returned';
+  /** The id of the line of the open check (Sales) it pays; null = spent outside the till. */
   order_line_id: string | null;
+  /** Until when it stays held (ISO 8601, with its time zone); null when it is not held. */
   hold_until: string | null;
+  /** The id of the sale it was spent in (Sales); null = none. */
   sale_id: string | null;
   /** Sessions the voucher has left now; null = unlimited. */
   remaining: number | null;
@@ -1236,7 +1494,7 @@ export interface SessionDetailOut {
 }
 
 export interface SessionRefIn {
-  /** The session of the voucher. */
+  /** The id of the session of a voucher sold. */
   id: string;
 }
 
@@ -1257,22 +1515,34 @@ export interface SettingsIn {
 }
 
 export interface SettingsOut {
+  /** Duration a new service takes, in minutes. */
   default_duration: number;
+  /** Buffer after each appointment that a new service takes, in minutes. */
   default_buffer_time: number;
+  /** The id of the tax category (Taxes app) a new service takes; null = none. */
   default_tax_category_id: string | null;
+  /** The key of the tax category a new service takes, such as «service.generic»; null = none. */
   default_tax_category_key: string | null;
+  /** The name of the tax category a new service takes, as Taxes shows it; null = none. */
   default_tax_category_name: string | null;
+  /** Whether the public booking page shows prices. */
   show_prices: boolean;
+  /** Whether the public booking page shows durations. */
   show_duration: boolean;
+  /** Whether a new service may be booked online. */
   allow_online_booking: boolean;
+  /** When the settings last changed (ISO 8601, with its time zone); null = never saved. */
   updated_at: string | null;
 }
 
 export interface TenderOptionOut {
   /** The voucher sold (the purchase) that would pay. */
   grant_id: string;
+  /** The id of the voucher of the catalog it was sold from. */
   package_id: string;
+  /** The name of the voucher of the catalog it was sold from. */
   package_name: string;
+  /** When it was bought (ISO 8601, with its time zone). */
   granted_at: string;
   /** Sessions it gives, adjustments included; null = unlimited. */
   max_uses: number | null;
@@ -1282,11 +1552,13 @@ export interface TenderOptionOut {
   remaining_before: number | null;
   /** Sessions left after this one; null = unlimited. */
   remaining_after: number | null;
+  /** Whether it has no limit of sessions. */
   is_unlimited: boolean;
+  /** When it expires (ISO 8601, with its time zone); null = never. */
   expires_at: string | null;
   /** The one the till spends first. */
   is_default: boolean;
-  /** Why it goes first; empty on the others. */
+  /** Why it goes first: only_option, finite_before_unlimited, expires_first, already_started, fewest_sessions_left, oldest_voucher or stable_order; empty on the others. */
   default_reason: '' | 'only_option' | 'finite_before_unlimited' | 'expires_first' | 'already_started' | 'fewest_sessions_left' | 'oldest_voucher' | 'stable_order';
   /** How many vouchers can pay this line. */
   candidate_count: number;
@@ -1297,7 +1569,7 @@ export interface TenderOptionsIn {
   limit?: number;
   /** How many rows to skip, to read the next pages. */
   offset?: number;
-  /** The customer whose vouchers pay the line, by id. */
+  /** The customer whose vouchers pay the line, by id (Customers). */
   customer_id?: string | null;
   /** The customer, by name or phone, when the id is not known. */
   customer?: string | null;
@@ -1308,14 +1580,18 @@ export interface TenderOptionsIn {
 }
 
 export interface VoidCheckOut {
+  /** The voucher sold's id. */
   id: string;
+  /** Whether it can be voided now. */
   voidable: boolean;
+  /** Why not: already_voided, or in_use (a session was spent or is held); empty when it can. */
   reason: '' | 'already_voided' | 'in_use';
+  /** Sessions spent or held now. */
   used: number;
 }
 
 export interface VoidIn {
-  /** The id of the record. */
+  /** The voucher sold's id, from service.grant.list. */
   id: string;
   /** Why it is voided, in the operator's words; it stays on its record. */
   reason: string;
@@ -1323,95 +1599,95 @@ export interface VoidIn {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    /** Assigning someone who already has the service changes their own duration and price. **How to call it:** ```js client.api.call('service.assignment.assign', {...}) ``` With an API key: `POST /service/assignments/assign` **In the manual:** - Assign a professional to a service (`SERVICE-F31`) */
+    /** Assigns a professional of Staff to a service, with their own duration and price if they have them. Assigning someone who already performs the service changes their own duration and price instead of adding another assignment. */
     'service.assignment.assign': { input: AssignIn; output: AssignmentOut };
-    /** **How to call it:** ```js client.api.call('service.assignment.eligible', {...}) ``` With an API key: `GET /service/assignments/eligible` **In the manual:** - Know who can perform a service (`SERVICE-F33`) */
+    /** Who may perform a service: the active, bookable professionals with an active assignment to it, with their own duration and price, main service first. An empty list means nobody was assigned to it, and Appointments then lets the whole bookable team do it. */
     'service.assignment.eligible': { input: EligibleIn; output: Page_EligibleOut_ };
-    /** **How to call it:** ```js client.api.call('service.assignment.get', {...}) ``` With an API key: `GET /service/assignments/detail` **In the manual:** - Change or remove a professional from a service (`SERVICE-F32`) */
+    /** One professional's assignment to a service, by its id: the service, the professional, their own duration and price if any, and whether it is active. The assignment's id comes from service.assignment.list, by the service or the professional. */
     'service.assignment.get': { input: ByIdIn; output: AssignmentDetailOut };
-    /** **How to call it:** ```js client.api.call('service.assignment.list', {...}) ``` With an API key: `GET /service/assignments` **In the manual:** - Assign a professional to a service (`SERVICE-F31`) - Change or remove a professional from a service (`SERVICE-F32`) */
+    /** Lists who performs each service: the professionals of a service, or the services of a professional, with their own duration and price, main service first. */
     'service.assignment.list': { input: AssignmentListIn; output: Page_AssignmentOut_ };
-    /** **How to call it:** ```js client.api.call('service.assignment.remove', {...}) ``` With an API key: `POST /service/assignments/remove` **In the manual:** - Change or remove a professional from a service (`SERVICE-F32`) */
+    /** Removes a professional from a service: they no longer perform it. The assignment's id comes from service.assignment.list, by the service or the professional. */
     'service.assignment.remove': { input: AssignmentRefIn; output: DeletedOut };
-    /** Only the fields sent change; ``null`` removes an own duration or price. **How to call it:** ```js client.api.call('service.assignment.update', {...}) ``` With an API key: `POST /service/assignments/update` **In the manual:** - Change or remove a professional from a service (`SERVICE-F32`) */
+    /** Changes a professional's assignment to a service: their own duration or price, whether it is their main service, or whether the assignment is on. Only the fields sent change; null on the duration or the price goes back to the service's. The assignment's id comes from service.assignment.list. */
     'service.assignment.update': { input: AssignmentPatchIn; output: AssignmentOut };
-    /** **How to call it:** ```js client.api.call('service.catalog.status', {}) ``` With an API key: `GET /service/catalog/status` **In the manual:** - Add a service (`SERVICE-F01`) */
+    /** How many services are offered, how many of them can be charged and how many still need a tax category before they can be. */
     'service.catalog.status': { input: Record<string, never>; output: CatalogStatusOut };
-    /** **How to call it:** ```js client.api.call('service.category.create', {...}) ``` With an API key: `POST /service/categories` **In the manual:** - Create and edit categories (`SERVICE-F07`) */
+    /** Creates a service category, at the root or inside another one; its name is unique among the live categories, ignoring case. */
     'service.category.create': { input: CategoryIn; output: CategoryOut };
-    /** **How to call it:** ```js client.api.call('service.category.delete', {...}) ``` With an API key: `POST /service/categories/delete` **In the manual:** - Delete a category (`SERVICE-F08`) */
+    /** Deletes a service category: its services stay, without a category, its subcategories move up to its parent, and its name is free again. */
     'service.category.delete': { input: CategoryRefIn; output: DeletedOut };
-    /** **How to call it:** ```js client.api.call('service.category.get', {...}) ``` With an API key: `GET /service/categories/detail` **In the manual:** - Create and edit categories (`SERVICE-F07`) */
+    /** One service category, named by its id or its name, with its parent and how many offered services it has. */
     'service.category.get': { input: CategoryRefIn; output: CategoryOut };
-    /** **How to call it:** ```js client.api.call('service.category.list', {...}) ``` With an API key: `GET /service/categories` **In the manual:** - Create and edit categories (`SERVICE-F07`) - Delete a category (`SERVICE-F08`) */
+    /** Lists the service categories in their order, with their parent and how many offered services each one has, filtered by name or by parent. */
     'service.category.list': { input: CategoryListIn; output: Page_CategoryOut_ };
-    /** Only the fields sent change; ``parent_id: null`` makes it a root category. **How to call it:** ```js client.api.call('service.category.update', {...}) ``` With an API key: `POST /service/categories/update` **In the manual:** - Create and edit categories (`SERVICE-F07`) */
+    /** Changes a service category, named by its id or its name: only the fields sent change, and a null parent makes it a root category. */
     'service.category.update': { input: CategoryPatchIn; output: CategoryOut };
-    /** **How to call it:** ```js client.api.call('service.grant.adjust', {...}) ``` With an API key: `POST /service/grants/adjust` **In the manual:** - Give sessions, extend the expiry or correct the balance (`SERVICE-F18`) */
+    /** Adjusts a voucher sold, with the reason: gives sessions or a later expiry as a courtesy, or takes sessions to correct its balance. It never takes more sessions than are left, and the adjustment stays among the voucher's movements. */
     'service.grant.adjust': { input: AdjustIn; output: GrantOut };
-    /** **How to call it:** ```js client.api.call('service.grant.adjust_check', {...}) ``` With an API key: `GET /service/grants/adjust_check` **In the manual:** - Give sessions, extend the expiry or correct the balance (`SERVICE-F18`) */
+    /** What can be adjusted on a voucher sold: its sessions, if it has a limit, and its expiry, if it has one; a voided voucher cannot be adjusted. It changes nothing: service.grant.adjust adjusts it. */
     'service.grant.adjust_check': { input: ByIdIn; output: AdjustCheckOut };
-    /** Grants (sells) a voucher of the catalog to a customer (by name or phone), with the amount paid and the sale that charged it (and its line, if the sale charged several): its uses and validity are frozen and its expiry counts from the purchase. Without the sale that charged it at the till, its sessions count for nobody's commission. **How to call it:** ```js client.api.call('service.grant.create', {...}) ``` With an API key: `POST /service/grants` **In the manual:** - Sell a voucher to a customer (`SERVICE-F14`) */
+    /** Sells a voucher of the catalog to a customer, with the amount paid and the sale that charged it; its terms are frozen and its expiry counts from the purchase. The customer is named by id, name, phone or email, and the sale's line is only needed when the sale charged several. Without the sale that charged it at the till, its sessions count for nobody's commission. */
     'service.grant.create': { input: GrantIn; output: GrantOut };
-    /** **How to call it:** ```js client.api.call('service.grant.get', {...}) ``` With an API key: `GET /service/grants/detail` **In the manual:** - Void a voucher sold by mistake (`SERVICE-F17`) - Give sessions, extend the expiry or correct the balance (`SERVICE-F18`) - Spend a session outside the checkout (`SERVICE-F21`) - Pay a line with a voucher (`SERVICE-F22`) */
+    /** One voucher sold, by its id: its package, its owner, the day it was sold, its balance of sessions, its expiry and whether it was voided. The voucher's id comes from service.grant.list, by its owner's name or phone, or by its package. */
     'service.grant.get': { input: ByIdIn; output: GrantDetailOut };
-    /** Links a voucher granted without its sale to the sale (and the line, if it charged several) that charged it: from now on its sessions count for whoever does them, the ones already done stay at 0, and that much of the line stops counting for the seller, on the day of that sale. The voucher's id comes from service.grant.list (by its owner's name or phone, or its package). **How to call it:** ```js client.api.call('service.grant.link', {...}) ``` With an API key: `POST /service/grants/link` **In the manual:** - Say later which sale charged a voucher (`SERVICE-F36`) */
+    /** Links a voucher sold without its sale to the sale that charged it, and to its line when the sale charged several. From now on its sessions count for whoever does them, the ones already done stay at 0, and that much of the line stops counting for the seller, on the day of that sale. The voucher's id comes from service.grant.list (by its owner's name or phone, or its package). */
     'service.grant.link': { input: GrantSaleIn; output: GrantOut };
-    /** **How to call it:** ```js client.api.call('service.grant.list', {...}) ``` With an API key: `GET /service/grants` **In the manual:** - Look up a customer's vouchers (`SERVICE-F15`) - See who has bought a voucher (`SERVICE-F16`) */
+    /** Lists the vouchers sold, most recent first, with the sessions used and left, the expiry and whether each one was voided. Filters by package, by customer (id, name, phone or email) or by status. */
     'service.grant.list': { input: GrantListIn; output: Page_ListedGrantOut_ };
-    /** **How to call it:** ```js client.api.call('service.grant.list_orphans', {...}) ``` With an API key: `GET /service/grants/orphans` **In the manual:** - Rescue the vouchers with no customer (`SERVICE-F30`) */
+    /** Lists the live vouchers whose customer card was deleted or erased, most recent first, with what is left and the customer's reference, without personal data. */
     'service.grant.list_orphans': { input: PageIn; output: Page_OrphanOut_ };
-    /** **How to call it:** ```js client.api.call('service.grant.redeem', {...}) ``` With an API key: `POST /service/grants/redeem` **In the manual:** - Spend a session outside the checkout (`SERVICE-F21`) */
+    /** Spends one session of a voucher sold outside the till, optionally on a service it covers, with the professional who did it and its appointment or sale. The session's value counts in that professional's production and commission; without one, it counts for nobody. It is refused when the voucher is voided, expired or has no sessions left. */
     'service.grant.redeem': { input: RedeemIn; output: RedemptionOut };
-    /** **How to call it:** ```js client.api.call('service.grant.redeem_check', {...}) ``` With an API key: `GET /service/grants/redeem_check` **In the manual:** - Spend a session outside the checkout (`SERVICE-F21`) */
+    /** Whether a session of a voucher sold can be spent now, optionally on a service, and if not, why: voided, expired, no sessions left or the service not covered. It changes nothing: service.grant.redeem spends it. */
     'service.grant.redeem_check': { input: RedeemCheckIn; output: RedeemCheckOut };
-    /** **How to call it:** ```js client.api.call('service.grant.tender_options', {...}) ``` With an API key: `GET /service/grants/tender_options` **In the manual:** - Pay a line with a voucher (`SERVICE-F22`) */
+    /** The vouchers of a customer that can pay a line of a service at the till now: they cover the service, have sessions left and have not expired. The first one is the one the till spends first, with the reason: counted sessions before unlimited, then the one expiring first, the one already started, the one with fewest sessions left, the one bought first. */
     'service.grant.tender_options': { input: TenderOptionsIn; output: Page_TenderOptionOut_ };
-    /** **How to call it:** ```js client.api.call('service.grant.void', {...}) ``` With an API key: `POST /service/grants/void` **In the manual:** - Void a voucher sold by mistake (`SERVICE-F17`) */
+    /** Voids a voucher sold by mistake, with the reason; only a voucher never used can be voided. It can no longer be spent and stays as a record. No money moves: a refund is made in Sales. */
     'service.grant.void': { input: VoidIn; output: GrantOut };
-    /** **How to call it:** ```js client.api.call('service.grant.void_check', {...}) ``` With an API key: `GET /service/grants/void_check` **In the manual:** - Void a voucher sold by mistake (`SERVICE-F17`) */
+    /** Whether a voucher sold can be voided now and, if not, why: already voided, or already in use. It changes nothing: service.grant.void voids it. */
     'service.grant.void_check': { input: ByIdIn; output: VoidCheckOut };
-    /** **How to call it:** ```js client.api.call('service.movement.list', {...}) ``` With an API key: `GET /service/movements` **In the manual:** - See a voucher's movements (`SERVICE-F19`) */
+    /** Lists the movements of a voucher of the catalog, most recent first: every session and every courtesy or correction, of every customer, with who and why. The voucher of the catalog is named by its id or its name, deleted ones included. */
     'service.movement.list': { input: MovementListIn; output: Page_MovementOut_ };
-    /** **How to call it:** ```js client.api.call('service.package.create', {...}) ``` With an API key: `POST /service/packages` **In the manual:** - Create a voucher (`SERVICE-F12`) */
+    /** Creates a voucher of the catalog: the services it covers, each once with its sessions, and its uses, validity, discount and closed price. Without a uses limit it is unlimited, without a validity it never expires, and without a closed price it costs the sum of its lines minus the discount. Its validity counts in days from each purchase. */
     'service.package.create': { input: PackageIn; output: PackageOut };
-    /** **How to call it:** ```js client.api.call('service.package.delete', {...}) ``` With an API key: `POST /service/packages/delete` **In the manual:** - Edit or delete a voucher (`SERVICE-F13`) */
+    /** Deletes a voucher from the catalog: it can no longer be sold, while the ones already sold are still spent, adjusted and voided as before. */
     'service.package.delete': { input: PackageRefIn; output: DeletedOut };
-    /** **How to call it:** ```js client.api.call('service.package.get', {...}) ``` With an API key: `GET /service/packages/detail` **In the manual:** - Edit or delete a voucher (`SERVICE-F13`) */
+    /** One voucher of the catalog with its lines, discount, closed price, uses and validity, named by its id or its name, deleted ones included. */
     'service.package.get': { input: PackageRefIn; output: PackageOut };
-    /** **How to call it:** ```js client.api.call('service.package.list', {...}) ``` With an API key: `GET /service/packages` **In the manual:** - Create a voucher (`SERVICE-F12`) - Edit or delete a voucher (`SERVICE-F13`) */
+    /** Lists the vouchers of the catalog with their lines, discount, closed price, uses and validity, filtered by name or status. Without a status it lists the active and the archived ones; status=deleted lists the deleted ones somebody bought. */
     'service.package.list': { input: PackageListIn; output: Page_PackageOut_ };
-    /** Only the fields sent change; ``null`` removes the closed price, the validity or the uses limit. The lines are never changed: delete the package and create a new one. **How to call it:** ```js client.api.call('service.package.update', {...}) ``` With an API key: `POST /service/packages/update` **In the manual:** - Edit or delete a voucher (`SERVICE-F13`) */
+    /** Changes a voucher of the catalog, named by its id or its name: only the fields sent change, and null removes its closed price, validity or uses limit. Its lines never change, and the vouchers already sold keep their terms. */
     'service.package.update': { input: PackagePatchIn; output: PackageOut };
-    /** One record of Sales or Appointments a write of Services names, by its id: exactly one (``service.record.get``). **How to call it:** ```js client.api.call('service.record.get', {...}) ``` With an API key: `GET /service/records/name` **In the manual:** - Sell a voucher to a customer (`SERVICE-F14`) - Spend a session outside the checkout (`SERVICE-F21`) - Pay a line with a voucher (`SERVICE-F22`) - Mark the sessions as spent when charging (`SERVICE-F24`) - Give the session back when the sale is refunded (`SERVICE-F26`) - Give the session back when the sale is voided (`SERVICE-F27`) */
+    /** The name of one record of Sales or Appointments that a voucher or one of its sessions refers to, given by exactly one id. A sale is named by its number, a line of a sale or of an open check by what it charges, an appointment as Appointments names it, and a refund or a voided sale by its sale. It answers 409 when that app is off. */
     'service.record.get': { input: RecordRefIn; output: BaseRecordNameOut };
-    /** **How to call it:** ```js client.api.call('service.service.archive', {...}) ``` With an API key: `POST /service/services/archive` **In the manual:** - Archive a service (`SERVICE-F04`) */
+    /** Archives a service: it is no longer offered nor bookable, while its history, the appointments already booked and the vouchers that include it are kept. Archiving an archived service changes nothing; service.service.restore brings it back. */
     'service.service.archive': { input: ServiceRefIn; output: ServiceOut };
-    /** **How to call it:** ```js client.api.call('service.service.bulk_create', {...}) ``` With an API key: `POST /service/services/bulk_create` **In the manual:** - Add many services in one go (`SERVICE-F06`) */
+    /** Creates up to 500 services at once, all of them or none: a line that cannot be created says why under its own field, and then nothing is created. Each line takes the same data and the same defaults from the settings as creating one service. */
     'service.service.bulk_create': { input: ServiceBulkIn; output: ServicesOut };
-    /** Create a service of the catalog at its price. What it does not say takes the settings (service.settings.get): its duration, buffer after, online booking and tax category. Every service needs a tax category: when neither the request nor the settings (default_tax_category_key) give one, it is refused. Then, before offering it, give it the tax category the business's other services share (tax_category_key of service.service.list), or ask which one when they have none or differ. **How to call it:** ```js client.api.call('service.service.create', {...}) ``` With an API key: `POST /service/services` **In the manual:** - Add a service (`SERVICE-F01`) - Give a service an open price (`SERVICE-F03`) - Fill in the business's own fields on a service and search by them (`SERVICE-F37`) */
+    /** Create a service of the catalog at its price. What it does not say takes the settings (service.settings.get): its duration, buffer after, online booking and tax category. Every service needs a tax category: when neither the request nor the settings (default_tax_category_key) give one, it is refused, so it is settled first: the one the business's other services share (tax_category_key of service.service.list) or, when they have none or differ, the one the business chooses. */
     'service.service.create': { input: ServiceCreateIn; output: ServiceDetailOut };
-    /** **How to call it:** ```js client.api.call('service.service.get', {...}) ``` With an API key: `GET /service/services/detail` **In the manual:** - Edit a service (`SERVICE-F02`) - Give the catalogue to Appointments, Sales, Online booking and Price Lists (`SERVICE-F10`) - Fill in the business's own fields on a service and search by them (`SERVICE-F37`) */
+    /** One service of the catalog with all its data and its custom fields, named by its id or by its name among the offered ones (an archived one only by its id). */
     'service.service.get': { input: ServiceRefIn; output: ServiceDetailOut };
-    /** **How to call it:** ```js client.api.call('service.service.list', {...}) ``` With an API key: `GET /service/services` **In the manual:** - Add a service (`SERVICE-F01`) - Edit a service (`SERVICE-F02`) - Give a service an open price (`SERVICE-F03`) - Archive a service (`SERVICE-F04`) - See and restore the archived services (`SERVICE-F05`) - Fill in the business's own fields on a service and search by them (`SERVICE-F37`) */
+    /** Lists the services of the catalog with their category, pricing, price, duration, status and custom fields. It filters by text, category, pricing, price, duration or custom fields. Without a status it lists every offered service; status=archived lists the archived ones, and status=unconfigured the offered ones without a tax category, which cannot be charged yet. */
     'service.service.list': { input: ServiceListIn; output: Page_ServiceListRow_ };
-    /** **How to call it:** ```js client.api.call('service.service.list_for_sale', {...}) ``` With an API key: `GET /service/services/for_sale` **In the manual:** - Sell a service at the till (`SERVICE-F09`) - Give the catalogue to Appointments, Sales, Online booking and Price Lists (`SERVICE-F10`) - The customer asks about the business on WhatsApp (`WHATSAPP_INBOX-F43`) - The customer asks for the menu or the prices on WhatsApp (`WHATSAPP_INBOX-F44`) */
+    /** The catalog to sell and to book: the offered services with their pricing, price, duration, category and tax category, filtered by name or category. needs_tax_setup marks the ones that cannot be charged yet. Unlike service.service.list, it carries only what a sale or a booking needs and never lists an archived service. */
     'service.service.list_for_sale': { input: ServiceForSaleIn; output: Page_ServiceSaleOut_ };
-    /** An archived service, to bring it back: by its name it is found among the archived ones. **How to call it:** ```js client.api.call('service.service.restore', {...}) ``` With an API key: `POST /service/services/restore` **In the manual:** - See and restore the archived services (`SERVICE-F05`) */
+    /** Restores an archived service, named by its id or by its name among the archived ones: it is offered and bookable again. Restoring a service that is not archived changes nothing. */
     'service.service.restore': { input: ArchivedServiceRefIn; output: ServiceOut };
-    /** SERVICE-F34: an image of the library or none; anything else (a photo of its own too, which only its upload writes) is refused before anything changes. The photo of its own it let go is deleted once this is saved. **How to call it:** ```js client.api.call('service.service.set_image', {...}) ``` With an API key: `POST /service/services/image` **In the manual:** - Choose a service's image from the library (`SERVICE-F34`) */
+    /** Sets the image a service shows: one of ERPlora's shared library by its reference (catalog:<folder>/<name>), or empty to show none. The service is named by its id or its name. Anything else, a photo of its own included (only its upload writes one), is refused before anything changes; the photo of its own it had is deleted once this is saved. */
     'service.service.set_image': { input: ServiceImageIn; output: ServiceOut };
-    /** Proposes images of ERPlora's shared image library for a service's photo, named by its id or its name: the best matches for its name first, each with its title and its reference (catalog:<folder>/<name>). It sets none: service.service.set_image does, with the reference chosen. **How to call it:** ```js client.api.call('service.service.suggest_image', {...}) ``` With an API key: `GET /service/services/image/suggest` **In the manual:** - Choose a service's image from the library (`SERVICE-F34`) */
+    /** Proposes images of ERPlora's shared image library for a service's photo, the best matches for its name first, each with its title and its reference. The service is named by its id or its name, and the library is searched by that name in either of its languages. It sets none: service.service.set_image sets the one chosen, by its reference (catalog:<folder>/<name>). */
     'service.service.suggest_image': { input: ServiceImageSuggestIn; output: ServiceImageSuggestOut };
-    /** Only the fields sent change. ``null`` empties the category and the minimum and maximum prices. Archiving and restoring are their own operations: ``is_active`` is not a field. **How to call it:** ```js client.api.call('service.service.update', {...}) ``` With an API key: `POST /service/services/update` **In the manual:** - Edit a service (`SERVICE-F02`) - Give a service an open price (`SERVICE-F03`) - Fill in the business's own fields on a service and search by them (`SERVICE-F37`) */
+    /** Changes a service, named by its id or its name: only the fields sent change, and null empties its category or its minimum and maximum prices. Its tax category can be changed, never emptied. Archiving and restoring are their own operations. */
     'service.service.update': { input: ServicePatchIn; output: ServiceDetailOut };
-    /** Keeps a photo of the service, a JPG, PNG or WebP of 2 MB at most, as its image. **How to call it:** ```js client.api.call('service.service.upload_image', {...}) ``` With an API key: `POST /service/services/image/upload` **In the manual:** - Upload the service's own photo (`SERVICE-F35`) */
+    /** Keeps a photo of the service, a JPG, PNG or WebP of 2 MB at most, as its image. The photo is stored as a 512 × 512 WebP of its own, within the plan's storage space, and replaces the image the service had; a photo of its own it had is deleted once this is saved. */
     'service.service.upload_image': { input: ServiceImageUploadIn; output: ServiceOut };
-    /** **How to call it:** ```js client.api.call('service.session.get', {...}) ``` With an API key: `GET /service/sessions/detail` **In the manual:** - Release the session if the line or the check goes away (`SERVICE-F23`) - Mark the sessions as spent when charging (`SERVICE-F24`) - Give the session back when the sale is refunded (`SERVICE-F26`) - Give the session back when the sale is voided (`SERVICE-F27`) */
+    /** One session of a voucher sold, by its id: its voucher, its owner, the service it pays and its status (held, consumed, released, expired or returned). The session a line of an open check holds is that line's voucher_session_id, as sale.order.get gives it. */
     'service.session.get': { input: SessionRefIn; output: SessionDetailOut };
-    /** **How to call it:** ```js client.api.call('service.settings.get', {}) ``` With an API key: `GET /service/settings` **In the manual:** - Change the Services settings (`SERVICE-F11`) */
+    /** The service settings: the duration, buffer, tax category and online booking a new service takes, and whether the public booking page shows prices and durations. */
     'service.settings.get': { input: Record<string, never>; output: SettingsOut };
-    /** Only the fields sent change. **How to call it:** ```js client.api.call('service.settings.update', {...}) ``` With an API key: `POST /service/settings` **In the manual:** - Change the Services settings (`SERVICE-F11`) */
+    /** Saves the service settings; only the fields sent change. The duration, buffer, online booking and tax category are what a new service takes when it does not set them; show_prices and show_duration decide what the public booking page shows. */
     'service.settings.update': { input: SettingsIn; output: SettingsOut };
   }
 }

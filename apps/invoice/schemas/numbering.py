@@ -7,7 +7,7 @@ from uuid import UUID
 from ninja import Field, Schema
 
 from apps.invoice.models import SERIES_CODE_MAX_LENGTH
-from apps.invoice.schemas.fields import SEARCH, Page, PageIn
+from apps.invoice.schemas.fields import SEARCH, InvoiceTypeCode, Page, PageIn
 
 
 class NumberingStatusIn(Schema):
@@ -57,7 +57,7 @@ class AllocationOut(Schema):
     sequence: int = Field(description="The number within its series and year.")
     number: str = Field(description="The number as written on the document, such as FACT-2026-000045.")
     invoice_id: UUID = Field(description="Id of the invoice that carries it.")
-    invoice_type: str = Field(description="Type of that invoice: F1, F2 (ticket), F3 or R1–R5.")
+    invoice_type: InvoiceTypeCode = Field(description="Type of that invoice: F1, F2 (ticket), F3 or R1–R5.")
     issued_at: dt.datetime = Field(
         description="When that invoice was issued: date and time, ISO 8601 with its UTC offset."
     )

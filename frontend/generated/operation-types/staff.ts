@@ -27,8 +27,11 @@ export interface BaseCustomFieldValueOut {
 
 /** An approved absence covering the day, without its type or reason. */
 export interface AbsenceOut {
+  /** true: the absence takes the whole day. */
   is_full_day: boolean;
+  /** From what time a part-day absence runs (HH:MM:SS), in the business's local time. Null for a whole day. */
   start_time: string | null;
+  /** Until what time a part-day absence runs (HH:MM:SS), in the business's local time. Null for a whole day. */
   end_time: string | null;
 }
 
@@ -51,6 +54,7 @@ export interface AccountOut {
 }
 
 export interface AvailabilityDayOut {
+  /** The day (YYYY-MM-DD), in the business's calendar. */
   date: string;
   /** The schedule that governs the day; null = none (do not refuse on shifts). */
   schedule_id: string | null;
@@ -74,7 +78,9 @@ export interface AvailabilityIn {
 }
 
 export interface AvailabilityOut {
+  /** The staff member's id (their staff record). */
   member_id: string;
+  /** One entry per day of the range, in order. */
   days: AvailabilityDayOut[];
 }
 
@@ -84,7 +90,9 @@ export interface BulkCreateIn {
 }
 
 export interface BulkCreatedOut {
+  /** The ids of the records created, in the order of their rows. */
   created: string[];
+  /** The rows left out, each with its position and reason. */
   skipped: BulkSkippedOut[];
 }
 
@@ -122,7 +130,7 @@ export interface BulkSkippedOut {
 }
 
 export interface ByIdIn {
-  /** The id. */
+  /** The record's id: the role's, the schedule's or the time-off request's, as the operation's name says. */
   id: string;
 }
 
@@ -132,8 +140,11 @@ export interface CommissionOut {
   id: string;
   /** The business user's id; null when the record has none. */
   user_id: string | null;
+  /** First name and last name(s). */
   full_name: string;
+  /** Id of the record's role; null when it has none. */
   role_id: string | null;
+  /** Name of the record's role; null when it has none. */
   role_name: string | null;
   /** Commission, in percent: commission = gross x rate / 100. */
   commission_rate: string;
@@ -149,15 +160,15 @@ export interface CommissionReportIn {
 }
 
 export interface CommissionReportOut {
-  /** The period's first business day. */
+  /** The period's first business day (YYYY-MM-DD). */
   date_from: string;
-  /** The period's last business day. */
+  /** The period's last business day (YYYY-MM-DD). */
   date_to: string;
   /** False when the business has no Sales: there is nothing to work a commission out from. */
   sales_available: boolean;
   /** Everyone who can earn a commission (active or on leave), also without sales, and whoever sold in the period though inactive or terminated, by name. */
   rows: CommissionReportRow[];
-  /** What the rows sold, in cents. */
+  /** What the rows sold, in cents, taxes included. */
   total_sold: number;
   /** The rows' commissions added up, in cents. */
   total_commission: number;
@@ -166,13 +177,15 @@ export interface CommissionReportOut {
 export interface CommissionReportRow {
   /** The staff record's id. */
   member_id: string;
+  /** First name and last name(s). */
   full_name: string;
+  /** Name of the record's role; null when it has none. */
   role_name: string | null;
   /** active or on_leave (who can earn a commission); inactive or terminated when they sold in the period. */
   status: 'active' | 'inactive' | 'on_leave' | 'terminated';
   /** Commission, in percent. */
   commission_rate: string;
-  /** What they sold in the period, refunds and the vouchers they sold taken off and the value of the voucher sessions they did added, in cents. */
+  /** What they sold in the period, refunds and the vouchers they sold taken off and the value of the voucher sessions they did added, in cents of the business's currency, taxes included. */
   sold: number;
   /** sold x rate / 100, in cents, rounded half up once. */
   commission: number;
@@ -205,7 +218,7 @@ export interface CompensationListIn {
   email?: string | null;
   /** Keep the records whose phone contains this. */
   phone?: string | null;
-  /** Keep the records in this status. */
+  /** Keep the records in this status. active: works in the business; on_leave: away on leave for a while; inactive: deactivated, no longer bookable, with nothing deleted. */
   status?: 'active' | 'inactive' | 'on_leave' | null;
   /** Keep the records with this role (by id). */
   role_id?: string | null;
@@ -213,9 +226,9 @@ export interface CompensationListIn {
   role_name?: string | null;
   /** Keep only the bookable (true) or the not bookable (false). */
   is_bookable?: boolean | null;
-  /** Keep the records hired on or after this date. */
+  /** Keep the records hired on or after this date (YYYY-MM-DD). */
   hire_date_from?: string | null;
-  /** Keep the records hired on or before this date. */
+  /** Keep the records hired on or before this date (YYYY-MM-DD). */
   hire_date_to?: string | null;
   /** Keep the records with this colour (#RRGGBB). */
   color?: string | null;
@@ -223,18 +236,24 @@ export interface CompensationListIn {
   user_id?: string | null;
   /** Column to sort by; a leading '-' sorts descending. */
   sort?: 'name' | '-name' | 'first_name' | '-first_name' | 'last_name' | '-last_name' | 'role_name' | '-role_name' | 'status' | '-status' | 'is_bookable' | '-is_bookable' | 'hire_date' | '-hire_date' | 'color' | '-color' | 'user_id' | '-user_id' | 'id' | '-id';
-  /** Only this staff member. */
+  /** Only this staff member, by id. */
   id?: string | null;
 }
 
 export interface CompensationOut {
+  /** The staff member's id (their staff record). A sale names its professional by it. */
   id: string;
+  /** The business user the record hangs from; null when none. */
   user_id: string | null;
+  /** First name and last name(s). */
   full_name: string;
+  /** Id of the record's role; null when it has none. */
   role_id: string | null;
+  /** Name of the record's role; null when it has none. */
   role_name: string | null;
+  /** active: works in the business; on_leave: away on leave for a while; inactive: deactivated, no longer bookable, with nothing deleted. */
   status: 'active' | 'inactive' | 'on_leave';
-  /** Hourly rate in cents. */
+  /** Hourly rate in cents of the business's currency. */
   hourly_rate: number;
   /** Commission, in percent. */
   commission_rate: string;
@@ -248,7 +267,9 @@ export interface CurrentMemberOut {
 }
 
 export interface CurrentMemberRecordOut {
+  /** The staff member's id (their staff record). */
   id: string;
+  /** First name and last name(s). */
   full_name: string;
 }
 
@@ -271,18 +292,25 @@ export interface DayIn {
 export interface DayOut {
   /** 0 Monday … 6 Sunday. */
   weekday: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  /** Start of the working day (HH:MM:SS), in the business's local time. */
   start_time: string;
+  /** End of the working day (HH:MM:SS), in the business's local time. */
   end_time: string;
+  /** Start of the break (HH:MM:SS), in the business's local time. Null without a break. */
   break_start: string | null;
+  /** End of the break (HH:MM:SS), in the business's local time. Null without a break. */
   break_end: string | null;
 }
 
 export interface DeletedOut {
+  /** The id of the record deleted. */
   id: string;
 }
 
 export interface IntervalOut {
+  /** Start of the stretch (HH:MM:SS), in the business's local time. */
   start: string;
+  /** End of the stretch (HH:MM:SS), in the business's local time. */
   end: string;
 }
 
@@ -305,7 +333,7 @@ export interface MemberCreateIn {
   user_id?: string | null;
   /** Hire date (YYYY-MM-DD). */
   hire_date?: string | null;
-  /** Status the record is born with; active by default. */
+  /** Status the record is born with; active by default. active: works in the business; on_leave: away on leave for a while; inactive: deactivated, no longer bookable, with nothing deleted. */
   status?: 'active' | 'inactive' | 'on_leave';
   /** Whether the person takes appointments. */
   is_bookable?: boolean;
@@ -336,26 +364,41 @@ export interface MemberDetailIn {
 
 /** A record as whoever works with the team reads it; one's own (``MemberMineOut``) has no custom fields. */
 export interface MemberDetailOut {
+  /** The staff member's id (their staff record). */
   id: string;
+  /** First name. */
   first_name: string;
+  /** Last name(s). */
   last_name: string;
+  /** First name and last name(s). */
   full_name: string;
   /** Email address; empty for none, and null for whoever does not see the team's contact details. */
   email: string | null;
   /** Phone number, as written; empty for none, and null for whoever does not see the team's contact details. */
   phone: string | null;
+  /** The business's own employee number; empty for none. */
   employee_number: string;
+  /** Id of the record's role; null when it has none. */
   role_id: string | null;
+  /** Name of the record's role; null when it has none. */
   role_name: string | null;
   /** The business user the record hangs from, if any. */
   user_id: string | null;
+  /** active: works in the business; on_leave: away on leave for a while; inactive: deactivated, no longer bookable, with nothing deleted. */
   status: 'active' | 'inactive' | 'on_leave';
+  /** Whether the person takes appointments. */
   is_bookable: boolean;
+  /** Hire date (YYYY-MM-DD); null when not known. */
   hire_date: string | null;
+  /** Colour of the person in the agenda, as #RRGGBB; empty for none. */
   color: string;
+  /** Specialties, as free text. */
   specialties: string;
+  /** Short biography. */
   bio: string;
+  /** When the record was created (ISO 8601 date and time, with its time zone). */
   created_at: string;
+  /** When the record last changed (ISO 8601 date and time, with its time zone). */
   updated_at: string;
   /** The active custom fields with its values; none for whoever does not manage the records. */
   custom_fields: BaseCustomFieldValueOut[];
@@ -378,7 +421,7 @@ export interface MemberListIn {
   email?: string | null;
   /** Keep the records whose phone contains this. */
   phone?: string | null;
-  /** Keep the records in this status. */
+  /** Keep the records in this status. active: works in the business; on_leave: away on leave for a while; inactive: deactivated, no longer bookable, with nothing deleted. */
   status?: 'active' | 'inactive' | 'on_leave' | null;
   /** Keep the records with this role (by id). */
   role_id?: string | null;
@@ -386,9 +429,9 @@ export interface MemberListIn {
   role_name?: string | null;
   /** Keep only the bookable (true) or the not bookable (false). */
   is_bookable?: boolean | null;
-  /** Keep the records hired on or after this date. */
+  /** Keep the records hired on or after this date (YYYY-MM-DD). */
   hire_date_from?: string | null;
-  /** Keep the records hired on or before this date. */
+  /** Keep the records hired on or before this date (YYYY-MM-DD). */
   hire_date_to?: string | null;
   /** Keep the records with this colour (#RRGGBB). */
   color?: string | null;
@@ -399,28 +442,43 @@ export interface MemberListIn {
 }
 
 export interface MemberMineOut {
+  /** The staff member's id (their staff record). */
   id: string;
+  /** First name. */
   first_name: string;
+  /** Last name(s). */
   last_name: string;
+  /** First name and last name(s). */
   full_name: string;
   /** Email address; empty for none. */
   email: string;
   /** Phone number, as written; empty for none. */
   phone: string;
+  /** The business's own employee number; empty for none. */
   employee_number: string;
+  /** Id of the record's role; null when it has none. */
   role_id: string | null;
+  /** Name of the record's role; null when it has none. */
   role_name: string | null;
   /** The business user the record hangs from, if any. */
   user_id: string | null;
+  /** active: works in the business; on_leave: away on leave for a while; inactive: deactivated, no longer bookable, with nothing deleted. */
   status: 'active' | 'inactive' | 'on_leave';
+  /** Whether the person takes appointments. */
   is_bookable: boolean;
+  /** Hire date (YYYY-MM-DD); null when not known. */
   hire_date: string | null;
+  /** Colour of the person in the agenda, as #RRGGBB; empty for none. */
   color: string;
+  /** Specialties, as free text. */
   specialties: string;
+  /** Short biography. */
   bio: string;
+  /** When the record was created (ISO 8601 date and time, with its time zone). */
   created_at: string;
+  /** When the record last changed (ISO 8601 date and time, with its time zone). */
   updated_at: string;
-  /** Hourly rate in cents. */
+  /** Hourly rate in cents of the business's currency. */
   hourly_rate: number;
   /** Commission, in percent. */
   commission_rate: string;
@@ -450,7 +508,7 @@ export interface MemberPatchIn {
   user_id?: string | null;
   /** Hire date (YYYY-MM-DD). Send null to clear it. */
   hire_date?: string | null;
-  /** New status: active, on_leave or inactive (inactive refuses live time off). */
+  /** New status; inactive is refused while the person has pending or approved time off that has not ended. active: works in the business; on_leave: away on leave for a while; inactive: deactivated, no longer bookable, with nothing deleted. */
   status?: 'active' | 'inactive' | 'on_leave' | null;
   /** Whether the person takes appointments. */
   is_bookable?: boolean | null;
@@ -479,34 +537,48 @@ export interface MemberRefIn {
 
 /** A row of the directory, with the pay its «Rate/h» column shows to whoever may see it. */
 export interface MemberRowOut {
+  /** The staff member's id (their staff record). */
   id: string;
+  /** First name. */
   first_name: string;
+  /** Last name(s). */
   last_name: string;
+  /** First name and last name(s). */
   full_name: string;
   /** Email address; empty for none, and null for whoever does not see the team's contact details. */
   email: string | null;
   /** Phone number, as written; empty for none, and null for whoever does not see the team's contact details. */
   phone: string | null;
+  /** The business's own employee number; empty for none. */
   employee_number: string;
+  /** Id of the record's role; null when it has none. */
   role_id: string | null;
+  /** Name of the record's role; null when it has none. */
   role_name: string | null;
   /** The business user the record hangs from, if any. */
   user_id: string | null;
+  /** active: works in the business; on_leave: away on leave for a while; inactive: deactivated, no longer bookable, with nothing deleted. */
   status: 'active' | 'inactive' | 'on_leave';
+  /** Whether the person takes appointments. */
   is_bookable: boolean;
+  /** Hire date (YYYY-MM-DD); null when not known. */
   hire_date: string | null;
+  /** Colour of the person in the agenda, as #RRGGBB; empty for none. */
   color: string;
   /** Its value in each active custom field that has one, by the field's id. */
   field_values: Record<string, string>;
-  /** Hourly rate in cents; only to whoever sees the pay. */
+  /** Hourly rate in cents of the business's currency; only to whoever sees the pay. */
   hourly_rate: number | null;
 }
 
 export interface MemberStatsOut {
   /** Records that are not terminated. */
   total: number;
+  /** Records in status active. */
   active: number;
+  /** Records in status on_leave. */
   on_leave: number;
+  /** Records in status inactive. */
   inactive: number;
   /** People with approved time off covering today. */
   absent_today: number;
@@ -527,66 +599,90 @@ export interface MyTimeOffIn {
 }
 
 export interface Page_AccountOut_ {
+  /** The rows of this page. */
   rows: AccountOut[];
   /** Rows that match, over all pages. */
   total: number;
+  /** How many rows a page holds, as asked. */
   limit: number;
+  /** How many rows come before this page. */
   offset: number;
 }
 
 export interface Page_CommissionOut_ {
+  /** The rows of this page. */
   rows: CommissionOut[];
   /** Rows that match, over all pages. */
   total: number;
+  /** How many rows a page holds, as asked. */
   limit: number;
+  /** How many rows come before this page. */
   offset: number;
 }
 
 export interface Page_CompensationOut_ {
+  /** The rows of this page. */
   rows: CompensationOut[];
   /** Rows that match, over all pages. */
   total: number;
+  /** How many rows a page holds, as asked. */
   limit: number;
+  /** How many rows come before this page. */
   offset: number;
 }
 
 export interface Page_MemberRowOut_ {
+  /** The rows of this page. */
   rows: MemberRowOut[];
   /** Rows that match, over all pages. */
   total: number;
+  /** How many rows a page holds, as asked. */
   limit: number;
+  /** How many rows come before this page. */
   offset: number;
 }
 
 export interface Page_RoleOut_ {
+  /** The rows of this page. */
   rows: RoleOut[];
   /** Rows that match, over all pages. */
   total: number;
+  /** How many rows a page holds, as asked. */
   limit: number;
+  /** How many rows come before this page. */
   offset: number;
 }
 
 export interface Page_ScheduleOut_ {
+  /** The rows of this page. */
   rows: ScheduleOut[];
   /** Rows that match, over all pages. */
   total: number;
+  /** How many rows a page holds, as asked. */
   limit: number;
+  /** How many rows come before this page. */
   offset: number;
 }
 
 export interface Page_TimeOffDetailOut_ {
+  /** The rows of this page. */
   rows: TimeOffDetailOut[];
   /** Rows that match, over all pages. */
   total: number;
+  /** How many rows a page holds, as asked. */
   limit: number;
+  /** How many rows come before this page. */
   offset: number;
 }
 
 export interface Page_TimeOffOut_ {
+  /** The rows of this page. */
   rows: TimeOffOut[];
   /** Rows that match, over all pages. */
   total: number;
+  /** How many rows a page holds, as asked. */
   limit: number;
+  /** How many rows come before this page. */
   offset: number;
 }
 
@@ -621,11 +717,17 @@ export interface RoleListIn {
 }
 
 export interface RoleOut {
+  /** The role's id. */
   id: string;
+  /** Name of the role. */
   name: string;
+  /** What the role does; empty for none. */
   description: string;
+  /** Colour as #RRGGBB; empty for none. */
   color: string;
+  /** Position among the roles (0 first). */
   order: number;
+  /** false when the role is retired: it is no longer offered. */
   is_active: boolean;
   /** Active people with this role. */
   member_count: number;
@@ -648,12 +750,19 @@ export interface RolePatchIn {
 }
 
 export interface ScheduleDetailOut {
+  /** The schedule's id. */
   id: string;
+  /** The id of the staff member it belongs to. */
   member_id: string;
+  /** Name of the schedule. */
   name: string;
+  /** Whether it is the person's usual schedule (only one is). */
   is_default: boolean;
+  /** First day it applies (YYYY-MM-DD); null = always. */
   effective_from: string | null;
+  /** Last day it applies (YYYY-MM-DD); null = no end. */
   effective_until: string | null;
+  /** false: it never governs a day's availability. */
   is_active: boolean;
   /** The working days; a weekday missing is a day off. */
   days: DayOut[];
@@ -692,12 +801,19 @@ export interface ScheduleListIn {
 }
 
 export interface ScheduleOut {
+  /** The schedule's id. */
   id: string;
+  /** The id of the staff member it belongs to. */
   member_id: string;
+  /** Name of the schedule. */
   name: string;
+  /** Whether it is the person's usual schedule (only one is). */
   is_default: boolean;
+  /** First day it applies (YYYY-MM-DD); null = always. */
   effective_from: string | null;
+  /** Last day it applies (YYYY-MM-DD); null = no end. */
   effective_until: string | null;
+  /** false: it never governs a day's availability. */
   is_active: boolean;
   /** The working days; a weekday missing is a day off. */
   days: DayOut[];
@@ -716,9 +832,9 @@ export interface ScheduleUpdateIn {
   name?: string | null;
   /** Whether it becomes (or stops being) the usual schedule. */
   is_default?: boolean | null;
-  /** First day it applies; null = always. */
+  /** First day it applies (YYYY-MM-DD); null = always. */
   effective_from?: string | null;
-  /** Last day it applies; null = no end. */
+  /** Last day it applies (YYYY-MM-DD); null = no end. */
   effective_until?: string | null;
   /** The week: one entry per weekday, at least one working day; a weekday not sent is a day off. */
   days: DayIn[];
@@ -742,10 +858,11 @@ export interface SettingsIn {
 }
 
 export interface SettingsOut {
-  /** HH:MM. */
+  /** Working day starts (HH:MM), in the business's local time. */
   default_work_start: string;
-  /** HH:MM. */
+  /** Working day ends (HH:MM), in the business's local time. */
   default_work_end: string;
+  /** Break duration, in minutes. */
   default_break_duration: number;
 }
 
@@ -762,29 +879,46 @@ export interface TerminateIn {
 }
 
 export interface TerminatedOut {
+  /** The staff member's id (their staff record). */
   id: string;
+  /** Their last working day (YYYY-MM-DD), in the business's calendar. */
   termination_date: string;
 }
 
 export interface TimeOffDetailOut {
+  /** The time-off request's id. */
   id: string;
+  /** The id of the staff member who is away. */
   member_id: string;
+  /** Their first name and last name(s). */
   member_name: string;
+  /** vacation, sick (sick leave), personal, training or other. */
   leave_type: 'vacation' | 'sick' | 'personal' | 'training' | 'other';
   /** The type in the caller's language (e.g. Vacation). */
   leave_type_label: string;
+  /** First day off (YYYY-MM-DD). */
   start_date: string;
+  /** Last day off (YYYY-MM-DD). */
   end_date: string;
+  /** true: whole days; false: only the hours below, on each day. */
   is_full_day: boolean;
+  /** From what time, on each day (HH:MM:SS), in the business's local time. Null for whole days. */
   start_time: string | null;
+  /** Until what time, on each day (HH:MM:SS), in the business's local time. Null for whole days. */
   end_time: string | null;
+  /** pending: waits for an answer; approved: its hours leave the availability; rejected; cancelled: withdrawn, for good. */
   status: 'pending' | 'approved' | 'rejected' | 'cancelled';
   /** The business user who approved it. */
   approved_by_id: string | null;
+  /** When it was approved (ISO 8601 date and time, with its time zone). Null when it never was. */
   approved_at: string | null;
+  /** Why; private, only for managers and the person. */
   reason: string;
+  /** Notes; private, only for managers and the person. */
   notes: string;
+  /** Name of the business user who approved it; null when nobody did. */
   approved_by_name: string | null;
+  /** When it was asked for (ISO 8601 date and time, with its time zone). */
   created_at: string;
 }
 
@@ -818,47 +952,58 @@ export interface TimeOffListIn {
   offset?: number;
   /** Text to look for in the person's name. */
   search?: string | null;
-  /** Only this staff member's time off. */
+  /** Only this staff member's time off, by their id. */
   member_id?: string | null;
-  /** pending, approved, rejected or cancelled. */
+  /** Only the time off in this status. pending: waits for an answer; approved: its hours leave the availability; rejected; cancelled: withdrawn, for good. */
   status?: 'pending' | 'approved' | 'rejected' | 'cancelled' | null;
-  /** vacation, sick, personal, training or other. */
+  /** Only the time off of this type: vacation, sick (sick leave), personal, training or other. */
   leave_type?: 'vacation' | 'sick' | 'personal' | 'training' | 'other' | null;
   /** Only whole days (true) or only part days (false). */
   is_full_day?: boolean | null;
   /** Only the time off approved by this business user. */
   approved_by_id?: string | null;
-  /** Only the time off that reaches this day or later. */
+  /** Only the time off that reaches this day or later (YYYY-MM-DD). */
   date_from?: string | null;
-  /** Only the time off that starts on this day or earlier. */
+  /** Only the time off that starts on this day or earlier (YYYY-MM-DD). */
   date_to?: string | null;
-  /** Only the time off starting on or after this day. */
+  /** Only the time off starting on or after this day (YYYY-MM-DD). */
   start_date_from?: string | null;
-  /** Only the time off starting on or before this day. */
+  /** Only the time off starting on or before this day (YYYY-MM-DD). */
   start_date_to?: string | null;
-  /** Only the time off ending on or after this day. */
+  /** Only the time off ending on or after this day (YYYY-MM-DD). */
   end_date_from?: string | null;
-  /** Only the time off ending on or before this day. */
+  /** Only the time off ending on or before this day (YYYY-MM-DD). */
   end_date_to?: string | null;
   /** Column to sort by; a leading '-' sorts descending. */
   sort?: 'start_date' | '-start_date' | 'end_date' | '-end_date' | 'member_name' | '-member_name' | 'leave_type' | '-leave_type' | 'status' | '-status' | 'is_full_day' | '-is_full_day' | 'approved_at' | '-approved_at' | 'id' | '-id';
 }
 
 export interface TimeOffOut {
+  /** The time-off request's id. */
   id: string;
+  /** The id of the staff member who is away. */
   member_id: string;
+  /** Their first name and last name(s). */
   member_name: string;
+  /** vacation, sick (sick leave), personal, training or other. */
   leave_type: 'vacation' | 'sick' | 'personal' | 'training' | 'other';
   /** The type in the caller's language (e.g. Vacation). */
   leave_type_label: string;
+  /** First day off (YYYY-MM-DD). */
   start_date: string;
+  /** Last day off (YYYY-MM-DD). */
   end_date: string;
+  /** true: whole days; false: only the hours below, on each day. */
   is_full_day: boolean;
+  /** From what time, on each day (HH:MM:SS), in the business's local time. Null for whole days. */
   start_time: string | null;
+  /** Until what time, on each day (HH:MM:SS), in the business's local time. Null for whole days. */
   end_time: string | null;
+  /** pending: waits for an answer; approved: its hours leave the availability; rejected; cancelled: withdrawn, for good. */
   status: 'pending' | 'approved' | 'rejected' | 'cancelled';
   /** The business user who approved it. */
   approved_by_id: string | null;
+  /** When it was approved (ISO 8601 date and time, with its time zone). Null when it never was. */
   approved_at: string | null;
 }
 
@@ -896,77 +1041,77 @@ export interface TodayIn {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    /** STAFF-F03: the accounts a record can hang from, by the name the rest of the Hub calls each person. **How to call it:** ```js client.api.call('staff.account.list', {...}) ``` With an API key: `GET /staff/accounts` **In the manual:** - Link the record to an account of the business (`STAFF-F03`) */
+    /** Lists the user accounts with access to this business that a staff record can be linked to, each by the name the rest of the Hub shows for that person. Accounts that have not signed in to the business yet are listed too. The user_id of each is what staff.member.create and staff.member.update take; the search looks into the name and the email. */
     'staff.account.list': { input: AccountListIn; output: Page_AccountOut_ };
-    /** Per day: the governing schedule, its shifts, the approved absences and what is left (STAFF-F16). It knows nothing about appointments: it answers «when could this person work»; the caller intersects it with the rest. ``schedule_id`` null means no schedule governs that day. **How to call it:** ```js client.api.call('staff.availability.for_member', {...}) ``` With an API key: `GET /staff/availability` **In the manual:** - Know when a professional can work (`STAFF-F16`) */
+    /** Returns, day by day over a date range, when one staff member can work: the shifts of the schedule that governs each day minus their approved time off. It knows nothing about appointments: whoever books intersects it with them. A day no active schedule governs has schedule_id null and no shifts. At most 731 days per call. */
     'staff.availability.for_member': { input: AvailabilityIn; output: AvailabilityOut };
-    /** The commission each professional earned in a period of business days: today by default, yesterday, this week, this month or two given days. Per person: what they sold (refunds and the vouchers they sold taken off, the value of the voucher sessions they did added), their rate and their commission, in cents, and the totals. Lists everyone who can earn a commission, also without sales, and whoever sold in the period though no longer active; whoever lacks the team's pay or the business's totals gets only their own line. Without Sales in the business, sales_available is false and nobody is listed. **How to call it:** ```js client.api.call('staff.commission.report', {...}) ``` With an API key: `GET /staff/commissions/report` **In the manual:** - Give each professional's rate and commission (`STAFF-F21`) */
+    /** Works out the commission each professional earned in a period of business days, with what they sold, their rate and the totals, in cents. The period is today by default, yesterday, this week, this month or two chosen days. What they sold is their sales with taxes, refunds and the vouchers they sold taken off, plus the value of the voucher sessions they did; each commission is rounded half up once per person. Everyone who can earn a commission is listed, also without sales, and so is whoever sold in the period though no longer active; a sale with no professional counts for nobody. Whoever may not see the team's pay gets only their own line. Without Sales in the business, sales_available is false and nobody is listed. */
     'staff.commission.report': { input: CommissionReportIn; output: CommissionReportOut };
-    /** **How to call it:** ```js client.api.call('staff.commission.summary', {...}) ``` With an API key: `GET /staff/commissions` **In the manual:** - Give each professional's rate and commission (`STAFF-F21`) */
+    /** Lists the commission rate of each staff member who can earn one (active or on leave), with their record id and the id of the user their record is linked to. The search looks into the name. What each one earned in a period is staff.commission.report. */
     'staff.commission.summary': { input: CommissionSummaryIn; output: Page_CommissionOut_ };
-    /** STAFF-F07: tolerant per row, never silent; one «record created» per record that went in. **How to call it:** ```js client.api.call('staff.member.bulk_create', {...}) ``` With an API key: `POST /staff/members/bulk_create` **In the manual:** - Add several professionals at once (`STAFF-F07`) */
+    /** Adds several staff members at once (1 to 100 rows), each one active; a row with a problem is skipped with its reason and the rest go in. A row is skipped for a blank name, an invalid email or hire date, a negative hourly rate or a role the business does not have. An hourly rate above 0 in any row needs permission to see the team's pay. One person with every detail is staff.member.create. */
     'staff.member.bulk_create': { input: BulkCreateIn; output: BulkCreatedOut };
-    /** Pay and HR notes of each record, with both ids a person's sales can carry (STAFF-F21). Same filters, sort and pages as the directory: a screen reads the pay of exactly the rows it shows. **How to call it:** ```js client.api.call('staff.member.compensation', {...}) ``` With an API key: `GET /staff/members/compensation` **In the manual:** - Give each professional's rate and commission (`STAFF-F21`) */
+    /** Lists the pay of the staff members: hourly rate, commission rate and private HR notes, with the record id and the user id a person's sales can carry. It takes the same filters, sort and pages as staff.member.list, so a screen reads the pay of exactly the rows it shows; id narrows it to one person. */
     'staff.member.compensation': { input: CompensationListIn; output: Page_CompensationOut_ };
-    /** Adds a staff member (a person who works in the business). Their role is one of the business's active roles, which staff.role.list gives: with a role the business does not have it is refused and nothing is created. **How to call it:** ```js client.api.call('staff.member.create', {...}) ``` With an API key: `POST /staff/members` **In the manual:** - Add a professional (`STAFF-F01`) - Link the record to an account of the business (`STAFF-F03`) - Fill in the business's own fields on a record and search by them (`STAFF-F25`) */
+    /** Adds one staff member, a person who works in the business, active unless another status is sent, with the values of its custom fields. Their role is one of the business's active roles, from staff.role.list. A role the business does not have, or an account without access to the business or already linked to another record, is refused and nothing is created. The hourly rate, the commission and the HR notes need permission to see the team's pay. The same attempt_key sent again returns the record it created. Several people at once is staff.member.bulk_create. */
     'staff.member.create': { input: MemberCreateIn; output: MemberDetailOut };
-    /** **How to call it:** ```js client.api.call('staff.member.current', {}) ``` With an API key: `GET /staff/members/current` **In the manual:** - Attribute the check or a line to whoever serves (`SALE-F16`) */
+    /** Returns the id and the name of the staff record linked to the signed-in user, or null without one; never their pay or contact details. It needs no Staff permission, so a cashier who does not see the team still sells under her own name. The whole record with its pay is staff.member.mine. */
     'staff.member.current': { input: Record<string, never>; output: CurrentMemberOut };
-    /** STAFF-F05: refused when already inactive or with time off that has not ended yet. **How to call it:** ```js client.api.call('staff.member.deactivate', {...}) ``` With an API key: `POST /staff/members/deactivate` **In the manual:** - Deactivate a professional (`STAFF-F05`) */
+    /** Deactivates one staff member, named by id or by name, without deleting anything: their status becomes inactive and they stop taking appointments. Refused when they are already inactive or have pending or approved time off that has not ended. It is for a stretch away from the business; leaving it for good is staff.member.terminate. */
     'staff.member.deactivate': { input: MemberRefIn; output: MemberDetailOut };
-    /** **How to call it:** ```js client.api.call('staff.member.detail', {...}) ``` With an API key: `GET /staff/members/detail` **In the manual:** - Edit a professional's record (`STAFF-F02`) - Fill in the business's own fields on a record and search by them (`STAFF-F25`) */
+    /** Returns one staff member's record, named by id or by name, never with their pay. It has their contact details, role, status, whether they take appointments, hire date, specialties, biography and custom fields. The email and phone come only to whoever may see the team's contact details, and the custom fields only to whoever manages the records. The pay is staff.member.compensation. */
     'staff.member.detail': { input: MemberDetailIn; output: MemberDetailOut };
-    /** The directory with the old table's filters and sorts; its hourly rate only to whoever sees the pay (STAFF-F09). **How to call it:** ```js client.api.call('staff.member.list', {...}) ``` With an API key: `GET /staff/members` **In the manual:** - Add a professional (`STAFF-F01`) - Edit a professional's record (`STAFF-F02`) - Give the team to other apps (`STAFF-F09`) */
+    /** Lists the staff members (the team directory) with their status, role and contact details, filtered (also by custom fields) and sorted, in pages of up to 100. The hourly rate comes only to whoever may see the team's pay, and the email and phone only to whoever may see the team's contact details. Terminated records are never listed; the pay sheet is staff.member.compensation. */
     'staff.member.list': { input: MemberListIn; output: Page_MemberRowOut_ };
-    /** **How to call it:** ```js client.api.call('staff.member.mine', {}) ``` With an API key: `GET /staff/members/mine` **In the manual:** - See my own record and my time off (`STAFF-F08`) */
+    /** Returns the signed-in user's own staff record, with their own contact details, hourly rate and commission; member is null when the user has no record. The team's records are staff.member.detail; the id and name alone, staff.member.current. */
     'staff.member.mine': { input: Record<string, never>; output: MineOut };
-    /** Head count by status, who is away today and how many requests wait (STAFF-F20, STAFF-F23). **How to call it:** ```js client.api.call('staff.member.stats', {}) ``` With an API key: `GET /staff/members/stats` **In the manual:** - See the figures of the staff and by role (`STAFF-F23`) */
+    /** Counts the team: staff members by status, how many are away today on approved time off and how many time-off requests wait for an answer. Terminated records are not counted. */
     'staff.member.stats': { input: Record<string, never>; output: MemberStatsOut };
-    /** STAFF-F06: the only road to ``terminated``; irreversible, and it frees the linked user. **How to call it:** ```js client.api.call('staff.member.terminate', {...}) ``` With an API key: `POST /staff/members/terminate` **In the manual:** - Terminate a professional (`STAFF-F06`) */
+    /** Ends a staff member's job for good, named by id or by name, and frees their linked user. It stamps their last day (today by default, never a later day) and the reason. It cannot be undone: the record leaves the team and stops taking appointments. A stretch away from the business is staff.member.deactivate. */
     'staff.member.terminate': { input: TerminateIn; output: TerminatedOut };
-    /** STAFF-F02: only what was sent; ``null`` clears the role, the user and the hire date. **How to call it:** ```js client.api.call('staff.member.update', {...}) ``` With an API key: `POST /staff/members/update` **In the manual:** - Edit a professional's record (`STAFF-F02`) - Link the record to an account of the business (`STAFF-F03`) - Fill in the business's own fields on a record and search by them (`STAFF-F25`) */
+    /** Changes the details of one staff member, or the values of its custom fields, named by id or by name; only the fields sent change. null clears the role, the linked user and the hire date. A role the business does not have, or an account without access or already linked to another record, is refused; the pay needs permission to see the team's pay, and the status inactive is refused while they have time off that has not ended. */
     'staff.member.update': { input: MemberPatchIn; output: MemberDetailOut };
-    /** **How to call it:** ```js client.api.call('staff.role.create', {...}) ``` With an API key: `POST /staff/roles` **In the manual:** - Create, edit and retire a role (`STAFF-F04`) */
+    /** Creates a role of the business: a label such as stylist or waiter that groups the staff and grants no permission. Its name is unique in the business: a name another role has is refused. */
     'staff.role.create': { input: RoleIn; output: RoleOut };
-    /** **How to call it:** ```js client.api.call('staff.role.detail', {...}) ``` With an API key: `GET /staff/roles/detail` **In the manual:** - Add a professional (`STAFF-F01`) - Edit a professional's record (`STAFF-F02`) - Create, edit and retire a role (`STAFF-F04`) - Add several professionals at once (`STAFF-F07`) */
+    /** Returns one role by its id, also a retired one: its name, description, colour, position and how many active people hold it. A role is found by its name with staff.role.list. */
     'staff.role.detail': { input: ByIdIn; output: RoleOut };
-    /** **How to call it:** ```js client.api.call('staff.role.list', {...}) ``` With an API key: `GET /staff/roles` **In the manual:** - Create, edit and retire a role (`STAFF-F04`) - See the figures of the staff and by role (`STAFF-F23`) */
+    /** Lists the roles of the business (labels such as stylist or waiter; they grant no permission) with how many active people hold each, filtered and sorted. Active and retired roles are listed unless is_active picks one of them. */
     'staff.role.list': { input: RoleListIn; output: Page_RoleOut_ };
-    /** Only the fields sent are changed; ``null`` leaves a field as it is. **How to call it:** ```js client.api.call('staff.role.update', {...}) ``` With an API key: `POST /staff/roles/update` **In the manual:** - Create, edit and retire a role (`STAFF-F04`) */
+    /** Changes one role, named by its id: its name, description, colour or position; is_active false retires it so it is no longer offered and true brings it back. Only the fields sent change; null leaves a field as it is. A name another role has is refused. */
     'staff.role.update': { input: RolePatchIn; output: RoleOut };
-    /** STAFF-F13: a new default schedule demotes the member's others in the same transaction. **How to call it:** ```js client.api.call('staff.schedule.create', {...}) ``` With an API key: `POST /staff/schedules` **In the manual:** - Create a professional's weekly schedule (`STAFF-F13`) */
+    /** Creates a weekly work schedule for one staff member, named by id or by name, with the hours and break of each working day. A day sent without hours takes the business's default working day. A new usual (default) schedule makes the person's other schedules non-default. The same attempt_key sent again returns the schedule it created. */
     'staff.schedule.create': { input: ScheduleIn; output: ScheduleOut };
-    /** STAFF-F15: deleting the default one does not make another one the default. **How to call it:** ```js client.api.call('staff.schedule.delete', {...}) ``` With an API key: `POST /staff/schedules/delete` **In the manual:** - Activate, deactivate or delete a schedule (`STAFF-F15`) */
+    /** Deletes one work schedule, named by its id, with its working hours: they stop counting for availability. Deleting the usual (default) schedule does not make another one the default. */
     'staff.schedule.delete': { input: ScheduleRefIn; output: DeletedOut };
-    /** **How to call it:** ```js client.api.call('staff.schedule.detail', {...}) ``` With an API key: `GET /staff/schedules/detail` **In the manual:** - Edit a schedule (`STAFF-F14`) - Activate, deactivate or delete a schedule (`STAFF-F15`) */
+    /** Returns one work schedule by its id: whose it is, its validity, whether it is active and the usual one, and its working hours and break for every weekday. A person's schedules are listed by staff.schedule.list. */
     'staff.schedule.detail': { input: ByIdIn; output: ScheduleDetailOut };
-    /** A member's schedules, the default first, each with its week (STAFF-F13–F15). **How to call it:** ```js client.api.call('staff.schedule.list', {...}) ``` With an API key: `GET /staff/schedules` **In the manual:** - Create a professional's weekly schedule (`STAFF-F13`) - Edit a schedule (`STAFF-F14`) - Activate, deactivate or delete a schedule (`STAFF-F15`) */
+    /** Lists the work schedules of one staff member, named by id or by name, the usual (default) one first, each with its working hours and break for every weekday. */
     'staff.schedule.list': { input: ScheduleListIn; output: Page_ScheduleOut_ };
-    /** STAFF-F15; no change, no event. **How to call it:** ```js client.api.call('staff.schedule.set_active', {...}) ``` With an API key: `POST /staff/schedules/set_active` **In the manual:** - Activate, deactivate or delete a schedule (`STAFF-F15`) */
+    /** Activates or deactivates one work schedule, named by its id, without deleting it; an inactive schedule never governs a day's availability. Sending the state it already has changes nothing. */
     'staff.schedule.set_active': { input: SetActiveIn; output: ScheduleOut };
-    /** STAFF-F14: what is not sent is kept, ``null`` clears a date, and the week is replaced. **How to call it:** ```js client.api.call('staff.schedule.update', {...}) ``` With an API key: `POST /staff/schedules/update` **In the manual:** - Edit a schedule (`STAFF-F14`) */
+    /** Edits one work schedule, named by its id: its name, its validity and whether it is the usual one, and replaces its whole week of working hours. A field not sent keeps its value and null clears a validity date; the week is always sent whole. Making it the usual schedule makes the person's others non-default. */
     'staff.schedule.update': { input: ScheduleUpdateIn; output: ScheduleOut };
-    /** The saved settings, or the defaults while the business has saved none (STAFF-F22). **How to call it:** ```js client.api.call('staff.settings.get', {}) ``` With an API key: `GET /staff/settings` **In the manual:** - Change the Staff settings (`STAFF-F22`) */
+    /** Returns the default working day that a new schedule proposes: its start and end time (HH:MM) and its break in minutes. While the business has saved none, the defaults. */
     'staff.settings.get': { input: Record<string, never>; output: SettingsOut };
-    /** STAFF-F22: the first save creates the row; hours are stored without seconds. The resulting day must be a schedule's day: a problem goes under the field that caused it (a start sent alone that falls after the saved end, under the start). **How to call it:** ```js client.api.call('staff.settings.update', {...}) ``` With an API key: `POST /staff/settings` **In the manual:** - Change the Staff settings (`STAFF-F22`) */
+    /** Changes the default working day that a new schedule proposes (start, end and break); only the fields sent change. The resulting day must still hold: the start before the end and the break shorter than the day. A problem is reported under the field that caused it, also when it clashes with a saved value. */
     'staff.settings.update': { input: SettingsIn; output: SettingsOut };
-    /** STAFF-F18: refused over another approved absence of the same person; stamps who and when. **How to call it:** ```js client.api.call('staff.time_off.approve', {...}) ``` With an API key: `POST /staff/time_off/approve` **In the manual:** - Approve or reject time off (`STAFF-F18`) */
+    /** Approves one pending time-off request, named by its id, and records who approved it and when: its hours leave the person's availability. Refused when it is no longer pending or overlaps another approved absence of the same person. */
     'staff.time_off.approve': { input: TimeOffRefIn; output: TimeOffDetailOut };
-    /** STAFF-F19: final; keeps who approved it. Judged on the locked row: a request approved while the employee was cancelling it is refused. **How to call it:** ```js client.api.call('staff.time_off.cancel', {...}) ``` With an API key: `POST /staff/time_off/cancel` **In the manual:** - Cancel time off (`STAFF-F19`) */
+    /** Cancels one pending or approved time-off request, named by its id; it is final and keeps who approved it. Without permission to manage time off, a person may only withdraw their own pending request, so one approved while they were withdrawing it is refused. */
     'staff.time_off.cancel': { input: TimeOffRefIn; output: TimeOffDetailOut };
-    /** STAFF-F17: for any record that is not terminated; never over another pending or approved one. **How to call it:** ```js client.api.call('staff.time_off.create', {...}) ``` With an API key: `POST /staff/time_off` **In the manual:** - Register time off (`STAFF-F17`) */
+    /** Registers a time-off request for one staff member, named by id or by name; it starts pending. Its type is vacation, sick leave, personal, training or other, as whole days or the same hours on each day. Refused for a terminated record and over another pending or approved absence of the same person. The signed-in user's own request is staff.time_off.request. */
     'staff.time_off.create': { input: TimeOffIn; output: TimeOffDetailOut };
-    /** Someone else's, to whoever reads only their own, is the same 404 as one that does not exist. **How to call it:** ```js client.api.call('staff.time_off.detail', {...}) ``` With an API key: `GET /staff/time_off/detail` **In the manual:** - See my own record and my time off (`STAFF-F08`) - Approve or reject time off (`STAFF-F18`) */
+    /** Returns one time-off request by its id, with its reason, notes and who approved it. Whoever may see only their own time off gets not found for someone else's, as for one that does not exist. */
     'staff.time_off.detail': { input: ByIdIn; output: TimeOffDetailOut };
-    /** **How to call it:** ```js client.api.call('staff.time_off.list', {...}) ``` With an API key: `GET /staff/time_off` **In the manual:** - Register time off (`STAFF-F17`) - Approve or reject time off (`STAFF-F18`) - Cancel time off (`STAFF-F19`) */
+    /** Lists the staff's time-off requests, without their reason, filtered by person, status, type or dates. Sorted and in pages of up to 100; the latest start first by default. Who is away today is staff.time_off.today; the signed-in user's own requests, staff.time_off.mine. */
     'staff.time_off.list': { input: TimeOffListIn; output: Page_TimeOffOut_ };
-    /** The caller's own time off; empty without a linked record (STAFF-F08). **How to call it:** ```js client.api.call('staff.time_off.mine', {...}) ``` With an API key: `GET /staff/time_off/mine` **In the manual:** - See my own record and my time off (`STAFF-F08`) */
+    /** Lists the signed-in user's own time-off requests, the latest start first, with the reason, notes and approver of each; empty when the user has no staff record. */
     'staff.time_off.mine': { input: MyTimeOffIn; output: Page_TimeOffDetailOut_ };
-    /** STAFF-F18. **How to call it:** ```js client.api.call('staff.time_off.reject', {...}) ``` With an API key: `POST /staff/time_off/reject` **In the manual:** - Approve or reject time off (`STAFF-F18`) */
+    /** Rejects one pending time-off request, named by its id. Refused when it is no longer pending. */
     'staff.time_off.reject': { input: TimeOffRefIn; output: TimeOffDetailOut };
-    /** STAFF-F24: the caller's own record, by their linked user. **How to call it:** ```js client.api.call('staff.time_off.request', {...}) ``` With an API key: `POST /staff/time_off/request` **In the manual:** - Ask for my own time off (`STAFF-F24`) */
+    /** Asks for time off for the signed-in user, on their own staff record: whole days or the same hours on each day; it starts pending. Refused when the user has no staff record, and over another pending or approved absence of theirs. Someone else's is staff.time_off.create. */
     'staff.time_off.request': { input: TimeOffRequestIn; output: TimeOffDetailOut };
-    /** Approved time off covering today: whole days first, then by name (STAFF-F20). **How to call it:** ```js client.api.call('staff.time_off.today', {...}) ``` With an API key: `GET /staff/time_off/today` **In the manual:** - See who is away today (`STAFF-F20`) */
+    /** Lists the approved time off covering today in the business's calendar, that is who is away today: whole days first, then by name. */
     'staff.time_off.today': { input: TodayIn; output: Page_TimeOffOut_ };
   }
 }

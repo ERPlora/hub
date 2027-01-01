@@ -10,7 +10,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { type Ref, shallowRef } from 'vue';
 
 import { refusal } from '../lib/refusal';
-import type { InvoiceRowOut } from '../operations/invoices';
+import type { InvoiceRowOut } from '../../../../frontend/generated/operation-types/invoice';
 import { useT } from './useT';
 
 export interface MarkPaid {
