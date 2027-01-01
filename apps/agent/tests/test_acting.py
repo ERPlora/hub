@@ -89,6 +89,14 @@ def test_without_replies_in_the_plan_it_does_nothing(assigned):
 
 
 @HUB_DB
+def test_it_works_for_an_app_while_the_plan_has_it_and_nobody_removed_it(assigned):
+    assert acting.works_in(A, "flow")
+    assert not acting.works_in(A, "customer")  # gives it no work
+    with_replies(0)
+    assert not acting.works_in(A, "flow")
+
+
+@HUB_DB
 def test_a_demo_has_no_agent(assigned):
     Hub.objects.filter(slug=A.key).update(is_demo=True)
     assert refused().code == "agent.not_in_plan"

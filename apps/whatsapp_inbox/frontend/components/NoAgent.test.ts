@@ -36,7 +36,7 @@ describe('NoAgent', () => {
   it('says that the plan has none and leads the owner to the plans', async () => {
     const page = await mount({ plan: { included: false, missing: 'plan' } }, { locale: 'es' });
     expect(page.find(NOTICE).text()).toContain('No hay agente para contestar solo');
-    expect(page.find(NOTICE).text()).toContain('Tu plan no lo incluye.');
+    expect(page.find(NOTICE).text()).toContain('Tu plan no lo incluye. Quien escribe no recibe ninguna respuesta automática');
     expect(page.find('whatsapp-inbox-no-agent-plans').attributes('href')).toBe('https://erplora.com/plans');
   });
 
@@ -54,13 +54,13 @@ describe('NoAgent', () => {
 
   it('removed from WhatsApp, leads to where it is put back', async () => {
     const page = await mount({ app: { assigned: false } });
-    expect(page.find(NOTICE).text()).toContain('You removed it from WhatsApp.');
+    expect(page.find(NOTICE).text()).toContain('You removed it from WhatsApp. Whoever writes gets no automatic answer');
     expect(page.find('whatsapp-inbox-no-agent-open').exists()).toBe(true);
   });
 
   it('says that its answers of the month are spent, with the plans', async () => {
     const page = await mount({ spent: true });
-    expect(page.find(NOTICE).text()).toContain('It has no replies left to answer with this month.');
+    expect(page.find(NOTICE).text()).toContain('It has no replies left to answer with this month. Whoever writes gets an apology');
     expect(page.find('whatsapp-inbox-no-agent-plans').exists()).toBe(true);
   });
 });

@@ -183,7 +183,7 @@ def conversation_detail(ctx: OperationContext, row: Conversation) -> dict:
         "window_expires_at": row.window_expires_at(),
         "can_send": blocked is None,
         "send_blocked": blocked,
-        "auto_reply_paused_until": paused_until(row),
+        "auto_reply_paused_until": paused_until(ctx, row),
     }
 
 

@@ -321,7 +321,8 @@
         "demo": "A demo has no agent.",
         "removed": "You removed it from WhatsApp.",
         "spent": "It has no replies left to answer with this month.",
-        "what": "Whoever writes gets an apology and their conversation is left as “Needs attention”.",
+        "apology": "Whoever writes gets an apology and their conversation is left as “Needs attention”.",
+        "byHand": "Whoever writes gets no automatic answer: your team answers them.",
         "seePlans": "See plans",
         "openAgent": "Open the agent"
       },

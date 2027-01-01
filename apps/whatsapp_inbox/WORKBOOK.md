@@ -511,7 +511,8 @@ Pasos:
    por WhatsApp al cliente cuando se confirma su reserva** encienden y ponen en pausa esa automatización.
 4. Si ahora no hay agente que conteste, lo dice: «No hay agente para contestar solo», con el motivo (tu plan no lo incluye,
    las demos no tienen, lo has quitado de WhatsApp o ha gastado sus respuestas del mes) y el camino: **Ver planes** para el
-   propietario en la web, o **Abrir el agente**.
+   propietario en la web, o **Abrir el agente**. Sin agente, el interruptor encendido no hace nada: quien escribe no recibe
+   ninguna respuesta automática (F20).
 Entra: el plan y las respuestas del agente, que dice erplora.com, y si está asignado a WhatsApp (AGENT-F01).
 Sale: el ajuste guardado al momento. Un negocio que ya usaba la bandeja contestando a mano sigue a mano hasta que lo
 encienda; uno que tenía encendida una de las antiguas automatizaciones de respuesta sigue contestando solo, sin ellas.
@@ -552,8 +553,8 @@ Pasos:
 2. Desde ese momento solo contesta tu equipo: quien escribe no recibe nada automático y cuenta entre los que esperan
    respuesta. Lo que el agente tuviera a medias tampoco sale.
 Entra: el interruptor.
-Sale: el ajuste guardado. Quitar el agente de WhatsApp en su pantalla (AGENT-F02) no es lo mismo: ahí quien escribe
-recibe la disculpa y su conversación queda «Necesita atención» (F20).
+Sale: el ajuste guardado. Quitar el agente de WhatsApp en su pantalla (AGENT-F02) deja lo mismo: quien
+escribe no recibe nada automático (F20).
 Si falla: «No se pudo guardar el cambio. Inténtalo otra vez.» y el interruptor vuelve a como estaba.
 Implicados: AGENT-F02, WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F20
 
@@ -577,10 +578,12 @@ Estado: hecho
 Actor: sistema
 Pantalla: WhatsApp: chat del cliente; Bandeja de entrada
 Pasos:
-1. Si no hay agente (el plan no lo incluye, es una demo o lo has quitado de WhatsApp), ha gastado sus respuestas del mes, o
-   falla o no llega a entregar su mensaje (también con la reserva ya hecha), el cliente recibe un texto fijo: «Perdona,
-   ahora mismo no puedo contestarte. Alguien del equipo te escribirá por aquí en cuanto pueda.».
-2. Su conversación queda marcada «Necesita atención», que se ve junto a su nombre en la bandeja, y la campana la
+1. Si no hay agente (el plan no lo incluye, es una demo o lo has quitado de WhatsApp), el cliente no recibe nada: su mensaje
+   queda en la bandeja como cualquier otro, sin la marca, y cuenta entre los que esperan respuesta. Lo sabe el negocio,
+   que lo lee en **Ajustes** (F14).
+2. Con agente, si ha gastado sus respuestas del mes, o falla o no llega a entregar su mensaje (también con la reserva ya
+   hecha), el cliente recibe un texto fijo: «Perdona, ahora mismo no puedo contestarte. Alguien del equipo te escribirá por
+   aquí en cuanto pueda.». Su conversación queda marcada «Necesita atención», que se ve junto a su nombre en la bandeja, y la campana la
    cuenta entre los clientes que esperan respuesta.
 3. Desde ahí el agente se calla en esa conversación: lo que siga escribiendo el cliente lo contesta tu equipo, sin repetir
    la disculpa.
@@ -592,7 +595,8 @@ Pasos:
 6. Dos mensajes seguidos del mismo cliente se contestan en orden y nunca a la vez: si escribe otra vez mientras el agente
    prepara la respuesta, la lee y la contesta después.
 Entra: lo que contestó el agente.
-Sale: una disculpa (o lo que el agente sí sabe) y la marca de atención (`whatsapp_inbox.conversation.flagged`).
+Sale: una disculpa (o lo que el agente sí sabe) y la marca de atención (`whatsapp_inbox.conversation.flagged`); sin agente,
+nada.
 Si falla: si WhatsApp no deja escribirle, queda la marca y el mensaje sigue sin leer en la bandeja.
 Implicados: AGENT-F02, AGENT-F03, WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F43
 
@@ -1915,7 +1919,8 @@ reserva el agente.
 ### El agente contesta
 
 - **De qué se entera.** `message.received` tiene una reacción de esta misma app (`agent_turn.hear`, en `events.py`): con
-  un mensaje escrito y en directo del cliente, sin una persona en la conversación ni la marca «Necesita atención», lo
+  un mensaje escrito y en directo del cliente, con el agente trabajando aquí (`acting.works_in`) y sin una persona en la
+  conversación ni la marca «Necesita atención», lo
   apunta en `AgentTurn` y, tras el COMMIT, lo atiende `services/agent_turns.py::attend` en los hilos del agente
   (`apps.agent.turn.after_commit`).
 - **Un turno a la vez.** `agent_turn.claim` bloquea la fila de la conversación un instante y reserva el turno 10 minutos

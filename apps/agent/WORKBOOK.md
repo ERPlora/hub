@@ -167,7 +167,7 @@ Si falla: sin el agente en el plan, sin asignar a esa app o con las respuestas d
 tampoco cuando solo queda una: nunca la da en Normal por su cuenta. Si erplora.com
 no contesta, lo intenta tres veces sin repetir nada del negocio; si no termina en 12 vueltas, se para. La app que le dio la
 tarea dice por qué: en Automatizaciones, en su Historial (FLOW-F38); en WhatsApp, en los ajustes de la bandeja, y el
-cliente recibe una disculpa (WHATSAPP_INBOX-F20).
+cliente recibe una disculpa, salvo que no haya agente: entonces no recibe nada (WHATSAPP_INBOX-F20).
 Implicados: AGENT-F01, AGENT-F05, AGENT-F07, FLOW-F38, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F20
 
 ### AGENT-F07 Elegir cuánto piensa

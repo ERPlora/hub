@@ -110,12 +110,12 @@ def wake(ctx: OperationContext, conversation_id: UUID) -> None:
     output=HeardOut,
     ai={
         "description": "System only (the reaction to a message received): hands the agent what a customer just wrote, "
-        "unless the business answers by hand or a person has the conversation.",
+        "unless the business answers by hand, has no agent here or a person has the conversation.",
         "risk": "normal",
     },
 )
 def hear(ctx: OperationContext, data: HearIn) -> dict:
-    if data.auto_reply_paused or not answers_by_itself():
+    if data.auto_reply_paused or not answers_by_itself() or not acting.works_in(ctx.scope, APP):
         return {"heard": False}
     message = _written().filter(pk=data.id).first()
     if message is None or message.conversation.needs_attention:
@@ -168,7 +168,7 @@ def claim(ctx: OperationContext, data: TurnRefIn) -> dict:
         return {"claimed": False}
     message = _written().filter(conversation_id=turn.conversation_id).order_by("-created_at", "-id").first()
     turn.heard = turn.answering = message.id if message else turn.heard
-    if message is None or not _may_write(turn, message.conversation):
+    if message is None or not _may_write(ctx, turn, message.conversation):
         _end(turn)
         return {"claimed": False}
     turn.attempts += 1
@@ -194,10 +194,10 @@ def _taken(turn: AgentTurn) -> bool:
     return turn.lease_until is not None and turn.lease_until > timezone.now()
 
 
-def _may_write(turn: AgentTurn, conversation: Conversation) -> bool:
-    """Whether it may write in the conversation: always to tell what the team said yes to; otherwise, while nobody of the
-    team has it nor has to look at it."""
-    return turn.telling_id is not None or _may_answer(conversation)
+def _may_write(ctx: OperationContext, turn: AgentTurn, conversation: Conversation) -> bool:
+    """Whether it may write in the conversation: never without the agent here; always to tell what the team said yes to;
+    otherwise, while nobody of the team has it nor has to look at it."""
+    return acting.works_in(ctx.scope, APP) and (turn.telling_id is not None or _may_answer(conversation))
 
 
 def _may_answer(conversation: Conversation) -> bool:
@@ -205,12 +205,11 @@ def _may_answer(conversation: Conversation) -> bool:
 
 
 def _task(ctx: OperationContext, turn: AgentTurn) -> Task | None:
-    """What the agent works on in ``turn``; ``None`` when it does not work here (``acting.must_work_in``) or this image
-    has no catalogue of operations. To tell what the team decided, it needs no operation."""
+    """What the agent works on in ``turn``; ``None`` when this image has no catalogue of operations. To tell what the
+    team decided, it needs no operation."""
     language, active = business_language(ctx), active_apps(ctx.scope)
     names = [] if turn.telling_id else rules.offered(active)
     try:
-        acting.must_work_in(ctx.scope, APP, language)
         contracts = operations_told.current().contracts(names)
     except OperationError:
         return None
@@ -271,7 +270,7 @@ def do_round(ctx: OperationContext, data: RoundIn) -> dict:
     if turn is None:
         return {"go_on": False}
     task = _task(ctx, turn)
-    if message is None or task is None or not _may_write(turn, message.conversation):
+    if message is None or task is None or not _may_write(ctx, turn, message.conversation):
         _end(turn)
         return {"go_on": False}
     calls = [Call(call.id, call.name, call.arguments) for call in data.calls]
@@ -294,7 +293,8 @@ def do_round(ctx: OperationContext, data: RoundIn) -> dict:
     output=FinishedOut,
     ai={
         "description": "System only: ends the agent's turn: sends the customer its answer, or the apology when it gave "
-        "none, and leaves the conversation needing attention when it could not answer.",
+        "none, and leaves the conversation needing attention when it could not answer; nothing when the business turns "
+        "out to have no agent.",
         "risk": "normal",
     },
 )
@@ -302,7 +302,9 @@ def finish(ctx: OperationContext, data: FinishIn) -> dict:
     turn = _held(data.conversation_id, data.lease)
     if turn is None:
         return {"sent": False}
-    if data.failure or not data.text.strip():
+    if data.failure in acting.NO_AGENT:
+        sent = False  # the business knows from its settings; its customer hears nothing of it
+    elif data.failure or not data.text.strip():
         sent = _apologise(ctx, turn)
     else:
         sent = _sent(ctx, turn, data.text, data.also.get(words.CATALOG, ""))

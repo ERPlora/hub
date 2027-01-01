@@ -163,7 +163,7 @@ the app is off or if it is something it never does.
 Involved: AGENT-F01, AGENT-F04, AGENT-F06
 
 ### AGENT-F06 Do the task an app gives it
-<!-- from WORKBOOK.md sha256:1afa97027227 -->
+<!-- from WORKBOOK.md sha256:9a6d4891aba5 -->
 Status: done
 Actor: system
 Screen: none (it is seen in the app that gives it the task)
@@ -179,7 +179,7 @@ If it fails: without the agent in the plan, not assigned to that app or with the
 nor when a single one is left: it never gives it as a Normal one by itself.
 If erplora.com does not answer, it tries three times without repeating anything of the business; if it does not finish in 12
 turns, it stops. The app that gave it the task says why: in Automations, in its History (FLOW-F38); on WhatsApp, in the inbox's
-settings, and the customer gets an apology (WHATSAPP_INBOX-F20).
+settings, and the customer gets an apology, unless there is no agent: then they get nothing (WHATSAPP_INBOX-F20).
 Involved: AGENT-F01, AGENT-F05, AGENT-F07, FLOW-F38, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F20
 
 ### AGENT-F07 Choose how much it thinks

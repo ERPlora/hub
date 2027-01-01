@@ -510,7 +510,7 @@ If it fails: the notice is retried; repeating it changes nothing.
 Involved: Customers
 
 ### WHATSAPP_INBOX-F14 Let the agent answer your customers
-<!-- from WORKBOOK.md sha256:55e9e01bd398 -->
+<!-- from WORKBOOK.md sha256:a6140938552f -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
@@ -524,7 +524,8 @@ Steps:
    customer by WhatsApp when their reservation is confirmed** turn that automation on and pause it.
 4. When there is no agent to answer now, it says so: "There is no agent to answer by itself", with the reason (your plan
    does not include it, a demo has none, you removed it from WhatsApp or it has no replies left to answer with this month) and the
-   way: **See plans** for the owner on the web, or **Open the agent**.
+   way: **See plans** for the owner on the web, or **Open the agent**. Without the agent, the switch on does nothing:
+   whoever writes gets no automatic answer.
 In: the agent's plan and answers, which erplora.com says, and whether it is assigned to WhatsApp.
 Out: the setting saved at once. A business that already used the inbox answering by hand goes on by hand until it turns it
 on; one that had one of the old answering automations on goes on answering by itself, without them.
@@ -559,7 +560,7 @@ Involved: APPOINTMENT-F18, APPOINTMENT-F19, RESERVATION-F04, WHATSAPP_INBOX-F14,
 WHATSAPP_INBOX-F26
 
 ### WHATSAPP_INBOX-F17 Stop answering by itself
-<!-- from WORKBOOK.md sha256:ccdaa63fb04e -->
+<!-- from WORKBOOK.md sha256:4b7aee192804 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings
@@ -567,8 +568,8 @@ Steps:
 1. In **Settings → Automatic answers**, turn **The agent answers your customers** off.
 2. From then on only your team answers: whoever writes gets nothing automatic and counts among those waiting for an answer. What the agent had half done does not go out either.
 In: the switch.
-Out: the setting saved. Removing the agent from WhatsApp on its own screen is not the same: there, whoever writes
-gets the apology and their conversation is left "Needs attention".
+Out: the setting saved. Removing the agent from WhatsApp on its own screen leaves it the same: whoever writes
+gets nothing automatic.
 If it fails: "Could not save the change. Try again." and the switch goes back to how it was.
 Involved: AGENT-F02, WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F20
 
@@ -588,15 +589,17 @@ If it fails: without a list from the last 24 hours, or if what was written does 
 Involved: APPOINTMENT-F02, RESERVATION-F05, WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F38
 
 ### WHATSAPP_INBOX-F20 When the agent cannot answer
-<!-- from WORKBOOK.md sha256:77cf8135c401 -->
+<!-- from WORKBOOK.md sha256:73792d8de75e -->
 Status: done
 Actor: system
 Screen: WhatsApp: the customer's chat; Inbox
 Steps:
-1. If there is no agent (the plan does not include it, it is a demo or you removed it from WhatsApp), it has used up its
-   answers of the month, or it fails or never hands over its message (also with the booking already made), the customer gets
-   a fixed text: "Sorry, I cannot answer you right now. Someone from the team will write to you here as soon as they can.".
-2. Their conversation is marked "Needs attention", shown beside their name in the inbox, and the bell counts it among the
+1. If there is no agent (the plan does not include it, it is a demo or you removed it from WhatsApp), the customer gets
+   nothing: their message stays in the inbox like any other, without the mark, and counts among those waiting for an
+   answer. The business is the one who knows: it reads it in **Settings**.
+2. With the agent, if it has used up its answers of the month, or it fails or never hands over its message (also with the
+   booking already made), the customer gets a fixed text: "Sorry, I cannot answer you right now. Someone from the team will
+   write to you here as soon as they can.". Their conversation is marked "Needs attention", shown beside their name in the inbox, and the bell counts it among the
    customers waiting for an answer.
 3. From there the agent keeps quiet in that conversation: what the customer goes on writing is for your team to answer, and
    the apology is not repeated.
@@ -608,7 +611,8 @@ Steps:
 6. Two messages in a row from the same customer are answered in order and never at once: if they write again while the agent
    prepares its answer, it reads that and answers it next.
 In: what the agent answered.
-Out: an apology (or what the agent does know) and the attention mark (`whatsapp_inbox.conversation.flagged`).
+Out: an apology (or what the agent does know) and the attention mark (`whatsapp_inbox.conversation.flagged`); without the
+agent, nothing.
 If it fails: when WhatsApp does not let the business write, the mark stays and the message stays unread in the inbox.
 Involved: AGENT-F02, AGENT-F03, WHATSAPP_INBOX-F09, WHATSAPP_INBOX-F14, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F43
 

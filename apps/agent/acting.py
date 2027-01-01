@@ -3,6 +3,7 @@
 
 from typing import Any
 
+from django.conf import settings
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.assistant import ToolOutcome, error_content
@@ -28,6 +29,9 @@ NOT_IN_PLAN = _("This business has no agent: its plan does not include it.")
 NOT_ASSIGNED = _("The agent is not assigned to %(app)s.")
 UNKNOWN = _("The agent has no operation “%(name)s”.")
 PROHIBITED = _("The agent never does this: %(title)s. %(reason)s")
+
+#: Why a business has no agent for an app (``must_work_in``), or erplora.com's word for a plan without it.
+NO_AGENT = frozenset({AppInactive.code, "agent.not_in_plan", "agent.not_assigned", "agent.not_included"})
 
 
 class AgentNotInPlan(OperationError):
@@ -85,6 +89,15 @@ def must_work_in(scope: Scope, app: str, language: str) -> None:
             raise AgentNotInPlan(str(NOT_IN_PLAN))
         if not is_assigned(app):
             raise PermissionDenied(str(NOT_ASSIGNED) % {"app": app_name(app)}, code="agent.not_assigned")
+
+
+def works_in(scope: Scope, app: str) -> bool:
+    """Whether the business has the agent and it works for ``app``."""
+    try:
+        must_work_in(scope, app, settings.LANGUAGE_CODE)
+    except OperationError:
+        return False
+    return True
 
 
 def _must_be_allowed(name: str) -> None:

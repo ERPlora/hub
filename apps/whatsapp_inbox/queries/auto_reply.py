@@ -3,6 +3,9 @@ are nobody's (WHATSAPP_INBOX-F41)."""
 
 import datetime as dt
 
+from live.context import OperationContext
+
+from apps.agent import acting
 from apps.whatsapp_inbox import clock
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.queries.settings import answers_by_itself
@@ -11,9 +14,12 @@ from apps.whatsapp_inbox.queries.settings import answers_by_itself
 AT_ONCE = dt.timedelta(seconds=15)
 
 
-def paused_until(row: Conversation) -> dt.datetime | None:
-    """Until when the agent keeps quiet in ``row``; ``None`` when it does not, or the business has it off."""
-    return row.auto_reply_paused_until if row.auto_reply_paused(clock.now()) and answers_by_itself() else None
+def paused_until(ctx: OperationContext, row: Conversation) -> dt.datetime | None:
+    """Until when the agent keeps quiet in ``row``; ``None`` when it does not, or it answers nobody: the business has it
+    off, or has no agent here."""
+    if row.auto_reply_paused(clock.now()) and answers_by_itself() and acting.works_in(ctx.scope, "whatsapp_inbox"):
+        return row.auto_reply_paused_until
+    return None
 
 
 def left_at_once(message: Message) -> bool:

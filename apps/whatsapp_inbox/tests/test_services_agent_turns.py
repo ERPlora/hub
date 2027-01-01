@@ -121,21 +121,65 @@ def test_a_business_that_turned_it_off_answers_by_hand(gateway, tick):
 # ── It cannot ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 
-@pytest.mark.parametrize("why", ["plan", "removed"])
-def test_without_the_agent_they_get_the_apology_and_the_conversation_needs_attention(gateway, tick, in_business_a, why):
-    connect()
+def take_the_agent_away(business, why: str) -> None:
     if why == "plan":
-        put_to_work(in_business_a, replies=0)
+        put_to_work(business, replies=0)
     else:
         remove_the_agent()
+
+
+@pytest.mark.parametrize("why", ["plan", "removed"])
+def test_without_the_agent_the_customer_gets_nothing_and_the_team_answers(gateway, tick, in_business_a, why):
+    connect()
+    take_the_agent_away(in_business_a, why)
     door_takes(gateway, 1)
     writes("Hola")
 
     tick()
 
-    assert outbound() == [SORRY]
-    assert needs_attention()
-    assert gateway.sent(CHAT) == []
+    assert outbound() == [] and gateway.sent(CHAT) == [] and gateway.sent(SEND) == []
+    assert not needs_attention()
+    waits = run("whatsapp_inbox.conversation.count_awaiting_reply", {}, ctx_for("hub_owner"))
+    assert waits.count == 1  # as any message nobody has answered
+
+
+@pytest.mark.parametrize("why", ["plan", "removed"])
+def test_what_waited_when_the_agent_was_taken_away_ends_in_silence(gateway, in_business_a, why):
+    connect()
+    writes("Hola")
+    conversation = _heard()
+    take_the_agent_away(in_business_a, why)
+    door_takes(gateway, 1)
+
+    agent_turns.attend(A, conversation.id)
+
+    assert outbound() == [] and not needs_attention()
+    AgentTurn.objects.update(updated_at=timezone.now() - dt.timedelta(hours=1))
+    assert system("whatsapp_inbox.agent_turn.resume").count == 0
+
+
+@pytest.mark.parametrize("code", ["agent.not_included", "agent.not_in_plan", "agent.not_assigned"])
+def test_a_plan_that_turns_out_without_the_agent_leaves_no_apology(gateway, tick, code):
+    """erplora.com counts the plan: it may have changed since its last photo."""
+    connect()
+    door_takes(gateway, 2)
+    gateway.reply(CHAT, status=403, json={"error": {"code": code, "message": "x", "retriable": False}})
+    writes("Hola")
+
+    tick()
+
+    assert outbound() == [THANKS] and not needs_attention()
+
+
+def test_an_agent_that_fails_leaves_the_apology(gateway, tick):
+    connect()
+    door_takes(gateway, 2)
+    gateway.reply(CHAT, status=404, json={})
+    writes("Hola")
+
+    tick()
+
+    assert outbound() == [THANKS, SORRY] and needs_attention()
 
 
 def test_removed_from_automations_it_still_answers_here(gateway, tick):

@@ -38,7 +38,7 @@ const buys = computed(() => offered.value && (why.value === 'plan' || why.value 
     data-testid="whatsapp-inbox-no-agent"
     :heading="$t('whatsapp_inbox.autoReplies.noAgent.heading')"
   >
-    {{ $t(`whatsapp_inbox.autoReplies.noAgent.${why}`) }} {{ $t('whatsapp_inbox.autoReplies.noAgent.what') }}
+    {{ $t(`whatsapp_inbox.autoReplies.noAgent.${why}`) }} {{ $t(`whatsapp_inbox.autoReplies.noAgent.${why === 'spent' ? 'apology' : 'byHand'}`) }}
     <template
       v-if="buys || why === 'removed'"
       #actions
