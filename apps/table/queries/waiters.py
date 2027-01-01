@@ -32,6 +32,8 @@ from apps.table.schemas.waiters import WaiterListIn, WaiterPage
     },
 )
 def list_waiters(ctx: OperationContext, params: WaiterListIn) -> dict:
+    """Lists the people who have opened checks of the room, by name: the waiters the list of table checks filters by
+    (its waiter_id)."""
     rows = (
         TableSession.objects.filter(is_deleted=False)
         .exclude(waiter_id="")

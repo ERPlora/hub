@@ -77,6 +77,9 @@ def _merge_target(data: SessionMergeIn, source: TableSession) -> TableSession:
     },
 )
 def merge_session(ctx: OperationContext, data: SessionMergeIn) -> dict:
+    """Joins a table's open check into another open check, at another table or the other check of a split table: its
+    lines move to that check in Sales. The guests add up on the check that stays, and the joined check's table frees if
+    nothing else sits there."""
     source = _open_session(data, lock=False)
     target = _merge_target(data, source)
     # Both checks locked at once, always in the same order (two crossed merges never deadlock), and
@@ -160,6 +163,9 @@ def merge_session(ctx: OperationContext, data: SessionMergeIn) -> dict:
     },
 )
 def split_session(ctx: OperationContext, data: SessionSplitIn) -> dict:
+    """Splits a table's check in two so each part pays apart: a second check opens at the same table with the lines
+    named (none: a blank check). Unlike sale.order.split or sale.order.open, both checks stay at the table; the answer
+    carries both."""
     session = _open_session(data)
     now = timezone.now()
     # Splitting seats nobody new: the new check stays at the check's own table, blocked or inactive too.

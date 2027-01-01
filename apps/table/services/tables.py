@@ -127,6 +127,9 @@ def _save_new(table: Table) -> None:
     },
 )
 def create_table(ctx: OperationContext, data: TableIn) -> dict:
+    """Adds one table to a zone, named by the zone's id or name; square and for 4 unless told otherwise. Without a
+    number it takes the zone's first free one and without a position the first free spot of the plan;
+    table.table.bulk_create adds many at once."""
     before = partial(table_before, data)
     already = before()
     if already is not None:
@@ -180,6 +183,9 @@ def create_table(ctx: OperationContext, data: TableIn) -> dict:
     },
 )
 def bulk_create_tables(ctx: OperationContext, data: TableBulkIn) -> dict:
+    """Creates up to 100 tables in one zone at once, numbered from a first number with an optional prefix (T1…T12), with
+    their seats and shape. They go in the first free spots of the plan; if any of the numbers is taken, none is
+    created."""
     zone = find_zone(data.zone_id, data.zone, lock=True)
     numbers = [
         f"{data.prefix}{data.start_number + index}" for index in range(data.count)
@@ -238,6 +244,8 @@ def bulk_create_tables(ctx: OperationContext, data: TableBulkIn) -> dict:
     },
 )
 def update_table(ctx: OperationContext, data: TablePatchIn) -> dict:
+    """Changes a table, named by its id or its number: its number, name, seats, shape, zone, whether it is blocked (out
+    of service) or active. Only the fields sent change; its place on the plan changes with table.table.move."""
     table = find_table(data.id, data.table, data.zone, lock=True)
     zone = table.zone
     if data.move_to_zone_id is not None or data.move_to_zone:
@@ -282,6 +290,8 @@ def update_table(ctx: OperationContext, data: TablePatchIn) -> dict:
     },
 )
 def move_table(ctx: OperationContext, data: TableMoveIn) -> dict:
+    """Places a table on its zone's floor plan, in pixels from the top-left corner, and optionally resizes its box. Its
+    number, seats and zone change with table.table.update."""
     table = find_table(data.id, None, lock=True)
     table.position_x, table.position_y = data.position_x, data.position_y
     if data.width is not None:
@@ -320,6 +330,8 @@ def move_table(ctx: OperationContext, data: TableMoveIn) -> dict:
     },
 )
 def delete_table(ctx: OperationContext, data: TableRefIn) -> dict:
+    """Deletes a table, named by its id or its number: it leaves the plan and the lists, its holds are released and its
+    history of checks stays. A table with an open check is refused."""
     table = find_table(data.id, data.table, data.zone, lock=True)
     settle(TableSession.objects.filter(table=table))
     if live_sessions().filter(table=table).exists():

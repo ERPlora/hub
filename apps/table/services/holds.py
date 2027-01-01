@@ -72,6 +72,9 @@ def _hold_event(ctx: OperationContext, name: str, hold: Hold) -> None:
     },
 )
 def place_hold(ctx: OperationContext, data: HoldPlaceIn) -> dict:
+    """Sets a table aside by hand for a party, from one moment to another with their time zone; from an hour before, the
+    table shows Reserved with the name. Sending the same source_ref again changes that hold instead of making
+    another."""
     table = find_table(data.table_id, data.table, data.zone)
     if not in_use(table):
         raise Conflict(str(TABLE_NOT_IN_USE), code="table.table_not_available")
@@ -121,6 +124,8 @@ def place_hold(ctx: OperationContext, data: HoldPlaceIn) -> dict:
     },
 )
 def release_hold(ctx: OperationContext, data: HoldReleaseIn) -> dict:
+    """Releases a table set aside, by the hold's reference and source: the hold ends and the name it painted on the
+    table is forgotten. table.hold.list gives the references of those set aside by hand."""
     hold = (
         Hold.objects.select_for_update()
         .filter(source=data.source, source_ref=data.source_ref, status=Hold.Status.HELD)

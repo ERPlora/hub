@@ -88,6 +88,9 @@ def _on_day(day: dt.date) -> dict:
     },
 )
 def list_holds(ctx: OperationContext, params: HoldListIn) -> dict:
+    """Lists the tables set aside by hand and not released yet, today's and later ones: which table, when, for whom and
+    the reference table.hold.release takes. Filters by table, zone, name and day; a hold kept for a reservation of
+    Reservations is not listed (table.hold.by_reservation gives it)."""
     holds = (
         held()
         .select_related("table__zone")
@@ -131,6 +134,8 @@ def list_holds(ctx: OperationContext, params: HoldListIn) -> dict:
     },
 )
 def hold_by_reservation(ctx: OperationContext, params: HoldByReservationIn) -> dict:
+    """Returns the hold a reservation of Reservations keeps on its table while it holds it: the table, its time window
+    and the name it paints on the table."""
     hold = (
         Hold.objects.filter(
             source=Hold.Source.RESERVATION,
@@ -162,8 +167,8 @@ def hold_label(hold: Hold, language: str) -> str:
     ai=Hidden(reason="system"),
 )
 def find_hold(ctx: OperationContext, params: HoldRefIn) -> dict:
-    """The hold still on that a release takes by its reference, named as its card names it: the release checks it before
-    its card, so one no longer there draws none."""
+    """Finds a hold still on by its reference and source, named by its table with its zone, whom it is for and when. One
+    already released, spent or expired is not found."""
     hold = (
         held()
         .select_related("table__zone")

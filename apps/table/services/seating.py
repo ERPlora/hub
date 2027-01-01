@@ -74,6 +74,10 @@ BILL_OPEN = _(
     },
 )
 def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
+    """Seats a party at a free or reserved table and opens its check in Sales, titled with the table; unlike
+    sale.order.open, the table holds the check. Without guests_count it takes the reservation's guests or else the
+    table's seats, and order_id brings an open or parked check of Sales to the table instead of a new one; at a table
+    its reservations show as Reserved, reservation_id says whose party it is and walk_in that it has none."""
     if data.order_id is not None and (parked := _parked_holding(data.order_id)) is not None:
         return _reseat(ctx, parked, data)
     now = timezone.now()
@@ -137,6 +141,8 @@ def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
     },
 )
 def close_session(ctx: OperationContext, data: SessionCloseIn) -> dict:
+    """Closes a table's check by hand and frees the table when nothing else sits there. A check with lines still open in
+    Sales is refused until they are charged, moved or deleted; an empty check is voided in Sales."""
     session = _open_session(data)
     if data.order_id is not None and data.order_id != session.order_id:
         raise Conflict(str(BILL_MISMATCH), code="table.session_bill_mismatch")
@@ -197,6 +203,10 @@ def close_session(ctx: OperationContext, data: SessionCloseIn) -> dict:
     },
 )
 def transfer_session(ctx: OperationContext, data: SessionTransferIn) -> dict:
+    """Moves a table's check to another free or reserved table with its check of Sales (retitled), guests, waiter and
+    notes. The old table frees if nothing else sits there, and renaming the check with sale.order.set_label moves
+    nobody; at a table its reservations show as Reserved, reservation_id says whose party it is and walk_in that it has
+    none."""
     source = _open_session(data)
     now = timezone.now()
     target = _seatable_table(data.to_table_id, data.to_table, data.to_zone)

@@ -15,6 +15,7 @@ from apps.table.schemas.fields import (
     A_SEAT_SAID,
     A_SEAT_ZONE_SAID,
     A_TABLE,
+    EXAMPLE_RESERVATION_ID,
     HOLD,
     MAX_GUESTS,
     SAY_WHICH_TABLE,
@@ -48,27 +49,38 @@ def _aware(value: dt.datetime | None) -> dt.datetime | None:
 
 class HoldPlaceIn(In):
     table_id: UUID | None = Field(None, description="The table to hold.", json_schema_extra=A_TABLE)
-    table: Said | None = Field(None, description="The number of the table to hold.", json_schema_extra=A_SEAT_SAID)
+    table: Said | None = Field(
+        None, description="The number of the table to hold.", json_schema_extra=A_SEAT_SAID, examples=["6"]
+    )
     zone: Said | None = Field(
-        None, description="Its zone, when the same number is in several zones.", json_schema_extra=A_SEAT_ZONE_SAID
+        None,
+        description="Its zone, when the same number is in several zones.",
+        json_schema_extra=A_SEAT_ZONE_SAID,
+        examples=["Terrace"],
     )
     # A key the caller makes up, as an attempt's: the assistant's card leaves it out (which table, when and for whom say
     # what is held); the write gets it as sent.
     source_ref: _text(100, 1) = Field(
         description="A reference of this hold: asking again with it changes the same hold.",
         json_schema_extra={"attempt_key": True},
+        examples=["pedro-2027-01-02-2100"],
     )
-    held_from: dt.datetime = Field(description="When it starts, with its time zone.")
-    held_until: dt.datetime = Field(description="When it ends, with its time zone.")
+    held_from: dt.datetime = Field(
+        description="When it starts, with its time zone.", examples=["2027-01-02T21:00:00+01:00"]
+    )
+    held_until: dt.datetime = Field(
+        description="When it ends, with its time zone.", examples=["2027-01-02T23:00:00+01:00"]
+    )
     party_size: int = Field(
         0,
         ge=0,
         le=MAX_GUESTS,
         description="Guests expected (0 = not said).",
         json_schema_extra=not_said(0),
+        examples=[4],
     )
     label: _text(200) = Field(
-        "", description="The name painted on the table, e.g. Pedro."
+        "", description="The name painted on the table, e.g. Pedro.", examples=["Pedro"]
     )
 
     @field_validator("held_from", "held_until")
@@ -85,26 +97,37 @@ class HoldPlaceIn(In):
 
 
 class HoldByReservationIn(In):
-    reservation_id: UUID = Field(description="The reservation of Reservations whose hold of a table is wanted.")
+    reservation_id: UUID = Field(
+        description="The reservation of Reservations whose hold of a table is wanted.",
+        examples=[EXAMPLE_RESERVATION_ID],
+    )
 
 
 class HoldRefIn(In):
-    source_ref: _text(100, 1) = Field(description="The hold's reference.")
+    source_ref: _text(100, 1) = Field(description="The hold's reference.", examples=["pedro-2027-01-02-2100"])
     source: HoldSource = Field(
-        "manual", description="Who held it: manual (by hand) or reservation."
+        "manual", description="Who held it: manual (by hand) or reservation.", examples=["manual"]
     )
 
 
 class HoldReleaseIn(HoldRefIn):
     # The key the hold was set aside with, which no person can judge: the card says the hold it names instead.
-    source_ref: _text(100, 1) = Field(description="The hold's reference.", title=HOLD, json_schema_extra=A_HOLD)
+    source_ref: _text(100, 1) = Field(
+        description="The hold's reference.", title=HOLD, json_schema_extra=A_HOLD, examples=["pedro-2027-01-02-2100"]
+    )
 
 
 class HoldListIn(PageIn):
-    table: Said | None = Field(None, description="Only the ones of the table with this number.")
-    zone: Said | None = Field(None, description="Only the ones of this zone's tables, by its name.")
-    label: Said | None = Field(None, description="Only the ones whose name painted on the table contains this.")
-    day: dt.date | None = Field(None, description="Only the ones on at some time of this day of the business.")
+    table: Said | None = Field(None, description="Only the ones of the table with this number.", examples=["6"])
+    zone: Said | None = Field(
+        None, description="Only the ones of this zone's tables, by its name.", examples=["Terrace"]
+    )
+    label: Said | None = Field(
+        None, description="Only the ones whose name painted on the table contains this.", examples=["Pedro"]
+    )
+    day: dt.date | None = Field(
+        None, description="Only the ones on at some time of this day of the business.", examples=["2027-01-02"]
+    )
 
 
 class HoldFoundOut(Schema):

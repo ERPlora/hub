@@ -83,6 +83,9 @@ def zones_now(now: dt.datetime, scope: Scope):
     },
 )
 def list_zones(ctx: OperationContext, params: ZoneListIn) -> dict:
+    """Lists the zones of the room (dining room, terrace, bar…) with how many tables each has in use and how many are
+    free right now. Filters by name, colour and whether the zone is active; ordered by their place unless sorted
+    otherwise."""
     zones = zones_now(timezone.now(), ctx.scope)
     for text in (params.search, params.name):
         if text and text.strip():
@@ -116,4 +119,6 @@ def list_zones(ctx: OperationContext, params: ZoneListIn) -> dict:
     },
 )
 def get_zone(ctx: OperationContext, params: ZoneRefIn) -> dict:
+    """Returns one zone of the room, by its id or its name, with how many tables it has in use and how many of them are
+    free right now."""
     return zone_rows([find_zone(params.id, params.zone, rows=zones_now(timezone.now(), ctx.scope))])[0]

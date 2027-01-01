@@ -6,7 +6,7 @@ from apps.table.schemas.fields import Page, PageIn
 
 class WaiterListIn(PageIn):
     search: str | None = Field(
-        None, max_length=128, description="Part of the person's name."
+        None, max_length=128, description="Part of the person's name.", examples=["Marta"]
     )
 
 
