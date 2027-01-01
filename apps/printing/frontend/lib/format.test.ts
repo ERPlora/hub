@@ -6,8 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { JobOut } from '../operations/jobs';
-import type { PrinterOut } from '../operations/printers';
+import type { JobOut, PrinterOut } from '../../../../frontend/generated/operation-types/printing';
 import { JOB_TONE, jobDetail, jobFlags, jobTitle, printerAddress, printerName, printerPaper, printerState, STATE_TONE, waited } from './format';
 
 const i18n = createShellI18n({ locale: 'en', messages: { en, es } });

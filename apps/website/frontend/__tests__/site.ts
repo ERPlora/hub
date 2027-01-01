@@ -1,6 +1,6 @@
 // A site as `website.site.get` answers it for a hub that saved a name and a title and never published: what the
 // editor's tests start from.
-import type { SiteOut } from '../operations';
+import type { SiteOut } from '../../../../frontend/generated/operation-types/website';
 
 export const SITE: SiteOut = {
   template: 'classic',

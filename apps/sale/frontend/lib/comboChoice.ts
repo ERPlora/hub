@@ -6,7 +6,7 @@
 // the server and the browser only sends the choices. A dish picked whose product has groups of Modifiers asks them
 // right there (SALE-F42), with the options sheet's rules: each dish keeps its own choice of options, a dish picked twice
 // carries the same ones each time, and a dish whose choice has not been touched yet opens with its defaults.
-import type { SaleComboOut, SaleGroupOut, SaleOptionOut } from '../../../combo/frontend/operations';
+import type { SaleComboOut, SaleGroupOut, SaleOptionOut } from '../../../../frontend/generated/operation-types/combo';
 import type { ComboChoiceIn } from '../operations/lines';
 import { addedCents, type Choice, type ChoiceGroup, chosenIds, initialChoice, missingGroup } from './modifierChoice';
 

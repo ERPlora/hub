@@ -24,14 +24,13 @@ import { useBusinessMoney } from '../lib/format';
 import { type Money, quantityFieldText, readDecimal, sentQuantity } from '../lib/format';
 import { searchCategories, searchGroups, searchProducts, searchServices } from '../lib/pickers';
 import { groupName } from '../lib/rules';
-import type { RuleType } from '../operations/fields';
-import type { RuleIn, RuleOut, RuleScope } from '../operations/rules';
+import type { RuleIn, RuleOut } from '../../../../frontend/generated/operation-types/pricing';
 import RuleTierRow from './RuleTierRow.vue';
 
-const TYPES: readonly RuleType[] = ['percent', 'fixed', 'buy_x_get_y', 'tiered'];
-const SCOPES: readonly RuleScope[] = ['all', 'products', 'services', 'category', 'product', 'service'];
+const TYPES: readonly RuleOut['rule_type'][] = ['percent', 'fixed', 'buy_x_get_y', 'tiered'];
+const SCOPES: readonly RuleOut['applies_to'][] = ['all', 'products', 'services', 'category', 'product', 'service'];
 /** The scopes that name one target, and the field of its id. */
-const TARGETS: Partial<Record<RuleScope, 'category_id' | 'product_id' | 'service_id'>> = {
+const TARGETS: Partial<Record<RuleOut['applies_to'], 'category_id' | 'product_id' | 'service_id'>> = {
   category: 'category_id',
   product: 'product_id',
   service: 'service_id',
@@ -49,13 +48,13 @@ interface TierForm {
 interface Form {
   code: string;
   name: string;
-  type: RuleType;
+  type: RuleOut['rule_type'];
   percent: string;
   amount: string;
   buy: string;
   get: string;
   tiers: TierForm[];
-  scope: RuleScope;
+  scope: RuleOut['applies_to'];
   target: ComboOption | null;
   group: ComboOption | null;
   minQuantity: string;
@@ -117,7 +116,7 @@ function blank(): Form {
 }
 
 function fromRule(rule: RuleOut): Form {
-  const names: Partial<Record<RuleScope, [string | null, string | null]>> = {
+  const names: Partial<Record<RuleOut['applies_to'], [string | null, string | null]>> = {
     category: [rule.category_id, rule.category_name],
     product: [rule.product_id, rule.product_name],
     service: [rule.service_id, rule.service_name],
@@ -225,7 +224,7 @@ const missing = computed(() => {
   return missingOf({ code: f.code, name: f.name, ...valuesOf(f), ...(target ? { [target]: f.target } : {}) });
 });
 
-function setScope(scope: RuleScope): void {
+function setScope(scope: RuleOut['applies_to']): void {
   if (scope !== form.value.scope) form.value = { ...form.value, scope, target: null };
 }
 
@@ -340,7 +339,7 @@ const canDismiss = useUnsavedFormOnOpen(
           mode="md"
           interface="popover"
           :error-text="fieldErrors.rule_type"
-          @ion-change="form = { ...form, type: $event.detail.value as RuleType }"
+          @ion-change="form = { ...form, type: $event.detail.value as RuleOut['rule_type'] }"
         >
           <ion-select-option
             v-for="type in TYPES"
@@ -444,7 +443,7 @@ const canDismiss = useUnsavedFormOnOpen(
           mode="md"
           interface="popover"
           :error-text="fieldErrors.applies_to"
-          @ion-change="setScope($event.detail.value as RuleScope)"
+          @ion-change="setScope($event.detail.value as RuleOut['applies_to'])"
         >
           <ion-select-option
             v-for="scope in scopes"

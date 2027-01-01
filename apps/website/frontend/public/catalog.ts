@@ -7,7 +7,7 @@
 // published catalog. The editor's preview (`data-ep-preview`) is never refreshed: it shows the draft's own catalog. Nor
 // is a page on the business's own domain (`data-ep-static`), where `/api` is not: the server read its catalog when it
 // painted it.
-import type { CatalogOut } from '../operations';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/website';
 
 export const CATALOG_URL = '/api/website/public/catalog';
 

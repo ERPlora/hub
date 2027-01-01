@@ -9,7 +9,7 @@ import { clearLayout, columnHeaders, layOutBox, offeredRowActions, openRow, pres
 import { describe, expect, it, onTestFinished } from 'vitest';
 import type { Component } from 'vue';
 
-import type { GroupOut, OptionOut } from '../operations';
+import type { GroupOut, OptionOut } from '../../../../frontend/generated/operation-types/modifier';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 import { business, click, EMPLOYEE, errorFrame, flush, mountModifier, page, POLISH, settle } from '../__tests__/mount-modifier';

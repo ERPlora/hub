@@ -9,7 +9,7 @@ import QrCardsWindow from '../../../../base/frontend/components/QrCardsWindow.vu
 import QrShareActions from '../../../../base/frontend/components/QrShareActions.vue';
 import { MENU_VIEW } from '../__tests__/menu-view';
 import { EMPLOYEE, ionChecked, mountCombo, settle } from '../__tests__/mount-combo';
-import type { ComboViewOut } from '../operations-public';
+import type { ComboViewOut } from '../../../../frontend/generated/operation-types/combo';
 import PublishSwitch from './PublishSwitch.vue';
 
 // The way out of the Hub: in the installed app a `_blank` link opens nothing, so the page's address goes by

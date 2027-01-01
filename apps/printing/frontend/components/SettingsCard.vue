@@ -21,8 +21,7 @@ import { RouterLink } from 'vue-router';
 import { useT } from '../composables/useT';
 import { printerName } from '../lib/format';
 import { refusal } from '../lib/refusal';
-import type { Usage } from '../operations/fields';
-import type { SettingsOut } from '../operations/settings';
+import type { PrinterOut, SettingsOut } from '../../../../frontend/generated/operation-types/printing';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 defineProps<{
@@ -31,7 +30,7 @@ defineProps<{
 }>();
 
 type SwitchKey = 'print_receipt_on_sale' | 'open_drawer_on_sale' | 'print_logo' | 'any_device_prints_receipts';
-type PrinterKey = `${Usage}_printer`;
+type PrinterKey = `${PrinterOut['usage']}_printer`;
 /** What the card holds: a role's printer is its id, or `''` for automatic. */
 type Fields = Record<SwitchKey, boolean> & { receipt_copies: number } & Record<PrinterKey, string>;
 
@@ -39,8 +38,8 @@ const SWITCHES: readonly SwitchKey[] = ['print_receipt_on_sale', 'open_drawer_on
 /** The switches that say a line more under their name. */
 const HINTED: ReadonlySet<SwitchKey> = new Set(['print_logo', 'any_device_prints_receipts']);
 const COPIES = [1, 2, 3] as const;
-const USAGES: readonly Usage[] = ['receipt', 'kitchen', 'bar', 'label'];
-const printerKey = (usage: Usage): PrinterKey => `${usage}_printer`;
+const USAGES: readonly PrinterOut['usage'][] = ['receipt', 'kitchen', 'bar', 'label'];
+const printerKey = (usage: PrinterOut['usage']): PrinterKey => `${usage}_printer`;
 /** Automatic is `null` on the server. */
 const AUTOMATIC = { value: (id: string) => id || null };
 
@@ -74,12 +73,12 @@ function toForm(now: SettingsOut): Fields {
 }
 
 /** A role's active printers, and the saved one while it is switched off: picking it again is no change to save. */
-function optionsFor(usage: Usage) {
+function optionsFor(usage: PrinterOut['usage']) {
   const saved = live.data.value?.[`${usage}_printer_id`];
   return (printers.data.value?.rows ?? []).filter((p) => p.usage === usage && (p.is_active || p.id === saved));
 }
 
-function helperFor(usage: Usage): string | undefined {
+function helperFor(usage: PrinterOut['usage']): string | undefined {
   const picked = form.value?.[printerKey(usage)];
   const chosenOff = optionsFor(usage).some((p) => !p.is_active && p.id === picked);
   const lines = [chosenOff && t('printing.settings.chosenInactive'), usage === 'receipt' && t('printing.settings.receiptPerDevice')];

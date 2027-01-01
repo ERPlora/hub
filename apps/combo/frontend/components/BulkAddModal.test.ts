@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { choice } from '../__tests__/menu-view';
 import { business, click, ionChecked, ionValue, mountCombo, page, POLISH, settle } from '../__tests__/mount-combo';
-import type { GroupOut } from '../operations';
+import type { GroupOut } from '../../../../frontend/generated/operation-types/combo';
 import BulkAddModal from './BulkAddModal.vue';
 
 /** What the shared `syncSearchbarInputName` was asked to name, written down at each call: the searchbar it

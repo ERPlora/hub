@@ -19,7 +19,7 @@ import {
 } from '../__tests__/mount-website';
 import PALETTES from '../../palettes.json';
 import { SITE } from '../__tests__/site';
-import type { SiteOut } from '../operations';
+import type { SiteOut } from '../../../../frontend/generated/operation-types/website';
 import en from '../locale/en.json';
 import GalleryEditor from '../components/GalleryEditor.vue';
 import ReviewsEditor from '../components/ReviewsEditor.vue';

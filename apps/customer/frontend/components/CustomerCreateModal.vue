@@ -14,7 +14,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { blankCustomer, createInput } from '../lib/customerForm';
 import { useCustomerCreate } from '../lib/useCustomerCreate';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { CustomerDetailOut } from '../operations/cards';
+import type { CustomerDetailOut } from '../../../../frontend/generated/operation-types/customer';
 import CustomerForm from './CustomerForm.vue';
 
 const open = defineModel<boolean>('open', { default: false });

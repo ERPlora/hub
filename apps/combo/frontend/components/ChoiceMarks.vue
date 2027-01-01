@@ -4,10 +4,10 @@
 import { StatusPill } from '@erplora/ui/components';
 
 import { useT } from '../composables/useT';
-import type { OptionOut, OptionStatus } from '../operations';
+import type { OptionOut } from '../../../../frontend/generated/operation-types/combo';
 
 /** Sold out, here or in Inventory (INVENTORY-F29): it comes back, a warning; the rest needs fixing. */
-const SOLD_OUT: ReadonlySet<OptionStatus> = new Set(['sold_out', 'product_sold_out']);
+const SOLD_OUT: ReadonlySet<OptionOut['status']> = new Set(['sold_out', 'product_sold_out']);
 
 defineProps<{ choice: OptionOut }>();
 
