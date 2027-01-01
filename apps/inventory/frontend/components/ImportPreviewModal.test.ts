@@ -188,3 +188,21 @@ describe('ImportPreviewModal: Android Back with unsaved changes (hub#1046, BASE-
     });
   });
 });
+
+describe('ImportPreviewModal: the custom fields of the business', () => {
+  const WEIGHT = { field_id: 'w', name: 'Peso', field_type: 'number' as const, options: [], is_required: false, sort_order: 0, value: '' };
+
+  it('offers them after the product’s own and says the one a column goes to', async () => {
+    const s = await setup({ customFields: [WEIGHT], mapping: ['name', 'sku', 'field:w'] });
+    const [, , notes] = document.querySelectorAll<Control>('[data-testid="inventory-import-column"]');
+    expect(notes.value).toBe('field:w');
+    expect([...notes.querySelectorAll('ion-select-option')].at(-1)?.textContent?.trim()).toBe('Peso');
+    expect(s.el('inventory-import-preview-table')?.querySelectorAll('th')[2].textContent?.trim()).toBe('Peso');
+    const [name] = document.querySelectorAll<Control>('[data-testid="inventory-import-column"]');
+    name.value = 'field:w';
+    name.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'field:w' } }));
+    await flush();
+    expect(s.wrapper.emitted('setMapping')).toEqual([[0, 'field:w']]);
+  });
+});
+
