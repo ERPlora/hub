@@ -162,13 +162,11 @@ def _held_open(now: dt.datetime) -> dict[str, dt.datetime]:
     from live.broker import broker
     from live.context import Scope
 
-    from base.tenancy.context import HUB_SCOPE_KIND
-
     with _lock:
         hosts = list(_hosts)
     held = {}
     for host in hosts:
-        for stream in broker.streams_for(Scope(HUB_SCOPE_KIND, host).channel):
+        for stream in broker.streams_for(Scope("host", host).channel):
             key = getattr(getattr(stream.ctx.request, "session", None), "session_key", None)
             if key:
                 held[key] = now

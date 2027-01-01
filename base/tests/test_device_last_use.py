@@ -290,6 +290,7 @@ class TestAnOpenLiveConnection:
         now = opened_a_while_ago(clock, screen)
         live_streams.append(connection_on(screen.session_id))
         meter.flush()
+        meter.flush()  # whatever a pass noted for the next one is written by now
         assert HubVisit.objects.get(host=A, saas_user_id="7").last_seen_at == now - SIX_MINUTES
 
 
