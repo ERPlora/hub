@@ -3,8 +3,9 @@
 // does not answer (what the ERPlora app says, `printer_unreachable`), so the order goes back to the queue and another
 // waits behind it. Once they have waited a minute, the owner of hub `a`, in Spanish, gets the same row as with the
 // device off, «Nadie está imprimiendo «Cocina»: 2 trabajos esperando», urgent, with no event and no reload (the bell
-// reads its counters again by the clock). Its «Ver las impresoras» leads to Printing → Printers, whose kitchen card
-// says «Con errores» and what the device said, never «Listo» nor «Dispositivo apagado». With Printers open, the printer
+// reads its counters again by the clock), saying what the device said of the printer instead of «open the ERPlora
+// app». Its «Ver las impresoras» leads to Printing → Printers, whose kitchen card says «Con errores» and the same
+// words, never «Listo» nor «Dispositivo apagado». With Printers open, the printer
 // comes back and the device prints both orders: the card says «Listo» and the bell quiets by themselves. The minute is
 // not waited for: `psql()` moves the orders back. And when an order uses its last attempt with the printer still off, it
 // is left «Fallido»: the bell says so at once, urgent, «Ver la cola» leads to the queue and printing it again there
@@ -120,10 +121,13 @@ FLOW_VIEWPORTS.forEach(({ label, width, height }) => {
       await bellSays(page, total + 2, BY_THE_CLOCK);
       expect(loads.length, 'without a reload').toBe(onTheHome);
       const row = await serverCounter(context, ROW);
-      expect({ count: row?.count, severity: row?.severity, title: row?.title }).toEqual({ count: waiting, severity: 'danger', title });
+      expect({ count: row?.count, severity: row?.severity, title: row?.title, body: row?.body }).toEqual({ count: waiting, severity: 'danger', title, body: SILENT });
 
       const featured = await featureNotice(page, STALLED);
       await expect(featured.locator('h3')).toHaveText(title);
+      // The reason is the printer's, as on the card, never «open the ERPlora app», the reason of a device off.
+      await expect(featured).toContainText(SILENT);
+      await expect(featured).not.toContainText('app de ERPlora abierta');
       const printers = noticeButton(featured, 'Ver las impresoras');
       await expect(printers).toBeVisible();
       await capturedFitting(page, `${KEY}-${label}`, label);

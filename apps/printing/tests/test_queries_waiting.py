@@ -262,3 +262,19 @@ def test_a_silent_printer_of_another_business_rings_that_business_only(hub_b):
         Printer.objects.update(last_failed_at=timezone.now(), last_error="printer_unreachable")
         assert coverage("kitchen", ctx=b) == (True, 1)
     assert coverage("kitchen") == (False, 0)
+
+
+def test_the_bell_says_the_printer_does_not_answer_instead_of_asking_to_open_the_app():
+    # The device is on: «until a device with the ERPlora app open can print them» is the other case's reason.
+    kitchen_printer_silent()
+    PrintJob.objects.filter(PENDING).update(created_at=F("created_at") - dt.timedelta(minutes=2))
+    out = run("printing.device.coverage", {"usage": "kitchen"})
+    assert (out.count, out.body) == (2, "The printer does not answer. Check that it is on and connected.")
+
+
+def test_with_the_device_off_the_bell_keeps_its_own_sentence():
+    reaches(printer("Till"), seen=dt.timedelta(minutes=5))
+    Printer.objects.update(last_failed_at=timezone.now(), last_error="printer_unreachable")
+    queued_ago(65)
+    out = run("printing.device.coverage", {"usage": "receipt"})
+    assert (out.count, out.body) == (1, None)

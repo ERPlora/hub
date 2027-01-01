@@ -263,6 +263,21 @@ def test_without_a_permission_of_printing_there_is_no_row():
     assert bell(who_sees_the_home_only) == {}
 
 
+@HUB_DB
+def test_with_the_printer_silent_the_row_says_so_in_the_persons_language():
+    # The device took the kitchen order and the printer did not answer: the row says what the kitchen card says.
+    kitchen = printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    register(kitchen)
+    queued = enqueue("kitchen_order", {"items": [{"name": "Soup", "quantity": 1}]}, job_key="kitchen:silent").job
+    take(kitchen)
+    answer("printing.job.fail", queued.id, error="printer_unreachable")
+    row = bell(ctx_for("hub_employee", language="es"))["printing.stalled_kitchen"]
+    assert (row["title"], row["body"]) == (
+        "Nadie está imprimiendo «Cocina»: 1 trabajo esperando",
+        "La impresora no contesta. Comprueba que está encendida y conectada.",
+    )
+
+
 # ── What refreshes it: every change of the number records one of its events ──────────────────────────────────────
 
 

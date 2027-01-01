@@ -4905,7 +4905,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`severity`: `danger`, `warning` o `info`), el titular (`title`), la frase con la consecuencia (`body`) y el texto del
   botón (`action_label`), textos traducibles rellenados con `%(count)d` y `%(label)s` (el plural, con
   `ngettext_lazy(…, "count")`), y `due`, el campo de la primera fila de su consulta con el plazo (Citas declara
-  `earliest`, el comienzo de la cita pendiente más próxima). `base/bell.py` es el único sitio de los valores por
+  `earliest`, el comienzo de la cita pendiente más próxima). Una fila que sabe por qué esta vez trae su propia frase en
+  `body`, ya en el idioma de la persona, y manda sobre la declarada (Impresión dice así que la impresora no contesta, en
+  vez de pedir que se abra la app de ERPlora). `base/bell.py` es el único sitio de los valores por
   defecto (atención, «{etiqueta} ({número})», sin frase, «Abrir» y el icono de la campana) y de los dos contadores
   de la plataforma (`FAILED_EVENTS`, urgente, y `PLAN_LIMITS`); `base.bell.counters` los devuelve en el idioma de la
   persona, y un plazo que no es una fecha y hora ISO deja el contador fuera, como un número que no es entero.

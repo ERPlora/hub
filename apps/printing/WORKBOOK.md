@@ -309,7 +309,9 @@ Pasos:
    los que ven Impresión enseña una fila por función: «Nadie está imprimiendo «Recibo»» (o «Cocina», «Barra»,
    «Etiqueta») con cuántos esperan, urgente para «Cocina» y «Barra» (un pedido que no sale en papel es un plato o
    una bebida que nadie prepara) y de atención para «Recibo» y «Etiqueta», con «No saldrán hasta que un dispositivo
-   con la app de ERPlora abierta pueda imprimirlos.». «Ver las impresoras» abre **Impresión → Impresoras**, donde la
+   con la app de ERPlora abierta pueda imprimirlos.» o, si el dispositivo está encendido pero la impresora no contesta,
+   con lo que dijo el dispositivo («La impresora no contesta. Comprueba que está encendida y conectada.»), lo mismo que
+   la tarjeta de esa función. «Ver las impresoras» abre **Impresión → Impresoras**, donde la
    tarjeta de esa
    función dice por qué: «Sin dispositivo» y «Ningún dispositivo dado de alta lo imprime: dalo de alta en
    Dispositivos.», «Dispositivo apagado» y «El dispositivo que lo imprime no responde: enciéndelo y abre en él

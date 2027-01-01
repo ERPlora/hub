@@ -95,6 +95,10 @@ class CoverageOut(Schema):
         "device seen in the last 90 s, they wait for a printer of their function and paper that none reaches, or the "
         "device is on but their printer does not answer (switched off, off the network)."
     )
+    body: str | None = Field(
+        description="Why they do not come out when the device is on but their printer does not answer: what the device "
+        "said, in the reader's language (the bell says it instead of asking to open the ERPlora app). Null otherwise."
+    )
 
 
 class DeviceGetIn(Closed):

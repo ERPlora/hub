@@ -296,7 +296,7 @@ the window without saving. With the window as it opened, Back closes it without 
 | PRINTING-F28 | Set up an Epson WiFi printer straight out of the box | common | not done — done following Epson's documentation, yet to be tried with a printer |
 
 ### PRINTING-F01 See how printing is going
-<!-- from WORKBOOK.md sha256:e0f8ac27d6f4 -->
+<!-- from WORKBOOK.md sha256:954809ed2eba -->
 Status: done
 Actor: administrator, manager; the employee, only on the Home
 Screen: Home, Printers, Queue
@@ -313,7 +313,9 @@ Steps:
    everybody who sees Printing shows one row per role: "Nothing is printing “Receipt”" (or "Kitchen", "Bar",
    "Label") with how many are waiting, urgent for "Kitchen" and "Bar" (an order that does not come out on paper is a
    dish or a drink nobody makes) and a warning for "Receipt" and "Label", with "They will not come out until a device
-   with the ERPlora app open can print them.". "See the printers" opens **Printing → Printers**, where the card of that
+   with the ERPlora app open can print them." or, if the device is on but the printer does not answer, with what the
+   device said ("The printer does not answer. Check that it is on and connected."), the same as that role's card. "See
+   the printers" opens **Printing → Printers**, where the card of that
    role says why: "No device" and "No device set up here prints it: set one up in
    Devices.", "Device off" and "The device that prints it is not responding: switch it on and open the
    ERPlora app on it.", "Session closed" and "The device that prints it lost its session when someone entered on

@@ -22,7 +22,7 @@ from apps.printing.schemas.fields import Page
 from base.queries.devices import ended_by_the_device_limit
 
 from .device_reads import active_devices, device_row, find_device, this_device_key
-from .waiting import coverage, stalled
+from .waiting import coverage, silent_printer_errors, stalled_by_cause
 
 #: The printers of a device, by name, read with it.
 _BY_NAME = Prefetch("printers", queryset=Printer.objects.order_by(Lower("name"), "id"))
@@ -134,8 +134,12 @@ def get_device(ctx: OperationContext, params: DeviceGetIn) -> dict:
 def device_coverage(ctx: OperationContext, params: CoverageIn) -> dict:
     """The Home's «Set up your printer» (``configured`` of the receipts) and the bell's «Nothing is printing» (``count``):
     a device off and a printer that does not answer leave the same paper unprinted, and ring the same row."""
-    configured, _unattended = coverage([params.usage])[params.usage]
-    return {"usage": params.usage, "configured": configured, "count": stalled([params.usage])[params.usage]}
+    usage = params.usage
+    configured, _unattended = coverage([usage])[usage]
+    stuck = stalled_by_cause([usage])[usage]
+    only_the_printer = stuck.printer_silent and not stuck.device_off
+    body = silent_printer_errors([usage]).get(usage) if only_the_printer else None
+    return {"usage": usage, "configured": configured, "count": sum(stuck), "body": body}
 
 
 @operation(
