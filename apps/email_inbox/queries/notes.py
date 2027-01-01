@@ -70,6 +70,7 @@ def reachable_note(ctx: OperationContext, note_id: UUID, *, lock: bool = False) 
     },
 )
 def list_notes(ctx: OperationContext, params: NoteListIn) -> dict:
+    """Lists the internal notes of an email conversation, newest first: what the team wrote about it."""
     conversation = find_conversation(ctx, params.id, params.conversation)
     rows = Note.objects.filter(conversation=conversation).order_by("-created_at", "-id")
     me = actor_id(ctx)

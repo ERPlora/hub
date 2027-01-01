@@ -105,6 +105,10 @@ def record_sync(ctx: OperationContext, data: RecordSyncIn) -> dict:
     },
 )
 def refresh(ctx: OperationContext, data: RefreshIn) -> dict:
+    """Reads now the email accounts of the caller whose next reading was still to come, instead of at their time.
+
+    Opening the inbox calls it; an account being read already is left as it is.
+    """
     now = timezone.now()
     waiting = accounts_of(ctx).filter(sync_due_at__gt=now).filter(
         Q(sync_claimed_until__isnull=True) | Q(sync_claimed_until__lte=now)

@@ -220,6 +220,11 @@ def _locked_or_left(ctx: OperationContext, draft_id, *, own_out_of_reach: bool =
     ai=NOT_A_TOOL,
 )
 def send_draft(ctx: OperationContext, data: DraftSendIn) -> dict:
+    """Sends one of the caller's drafts with ten seconds to take it back: it leaves when they are over.
+
+    It is checked as any email first, and a version changed since is refused. Within those seconds
+    email_inbox.draft.cancel_send takes it back, and email_inbox.draft.send_now sends it at once.
+    """
     draft = reachable_draft(ctx, data.id, lock=True)
     if draft is None:
         raise gone()
@@ -254,6 +259,11 @@ def send_draft(ctx: OperationContext, data: DraftSendIn) -> dict:
     ai=NOT_A_TOOL,
 )
 def cancel_send(ctx: OperationContext, data: DraftRefIn) -> dict:
+    """Takes back an email on its way or scheduled: it is a draft again, to change it or send it again.
+
+    One that already left is refused. A scheduled reply stays scheduled while another reply of its conversation is
+    being written or on its way.
+    """
     found = _locked_or_left(ctx, data.id)
     if isinstance(found, Message):
         raise Conflict(str(ALREADY_SENT), code=ALREADY_SENT_CODE)
@@ -291,9 +301,11 @@ def _unscheduled(ctx: OperationContext, draft: Draft) -> None:
     ai=NOT_A_TOOL,
 )
 def send_now(ctx: OperationContext, data: DraftSendIn) -> dict:
-    """Into the sending queue now, the send of ``data.version``, or a scheduled one at once; one on its way that cannot
-    leave is a draft again, and the answer says why, once (a scheduled one stays as it was). A send that is no longer the
-    current one (taken back, sent again, scheduled or moved since) is left as it is, with nothing to say."""
+    """Puts an email on its way, or a scheduled one, into the sending queue now, without waiting for its time.
+
+    If it cannot leave, the answer says why: one on its way is a draft again, a scheduled one stays as it was. A send
+    whose version is no longer the current one (taken back, sent again, scheduled or moved since) is left as it is.
+    """
     found = _locked_or_left(ctx, data.id, own_out_of_reach=True)
     if isinstance(found, Message):
         return _left(found)
@@ -408,8 +420,10 @@ def _unsent(ctx: OperationContext, draft: Draft, message: Message) -> None:
     ai=NOT_A_TOOL,
 )
 def schedule(ctx: OperationContext, data: DraftScheduleIn) -> dict:
-    """Leave the draft (or a scheduled one, or one not sent) to go at ``data.send_at``, checked as any email first; it
-    no longer counts as its conversation's reply. A time to come only."""
+    """Schedules a draft, a scheduled email or one not sent to leave at a time to come, checked first as any email.
+
+    It no longer counts as its conversation's reply in progress; a version changed since is refused.
+    """
     if data.send_at <= timezone.now():
         raise InvalidPayload(str(IN_THE_PAST), fields={"send_at": str(IN_THE_PAST)})
     found = _locked_or_left(ctx, data.id)

@@ -66,8 +66,13 @@ def _move(ctx: OperationContext, message: Message, leaving: Conversation, to: Co
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
 )
 def move_to_new(ctx: OperationContext, data: MessageRefIn) -> dict:
-    """The card of its other side is locked first, as the reading of a mailbox locks it before its emails and their
-    conversations: neither waits for the other."""
+    """Moves an email out of its conversation into a new one of the same account, for another matter in the same thread.
+
+    The new conversation is open and unassigned, with the email's sender, subject and customer card. The only email of a
+    conversation is refused, and the mailbox does not change.
+    """
+    # The card of its other side is locked first, as the reading of a mailbox locks it before its emails and their
+    # conversations: neither waits for the other.
     name, address = _other_side(access.message(ctx, data.id))
     card = lock_card_with_email(address)
     message = access.message(ctx, data.id, lock=True)
@@ -96,7 +101,10 @@ def move_to_new(ctx: OperationContext, data: MessageRefIn) -> dict:
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
 )
 def move_back(ctx: OperationContext, data: MoveBackIn) -> dict:
-    """«Undo» of moving it: back in the conversation it came from, which must be of its account."""
+    """Undoes moving an email to a new conversation: it goes back to the one it came from, of its same account.
+
+    The conversation it leaves goes out of the inbox once it has no emails left.
+    """
     message = access.message(ctx, data.id, lock=True)
     target = access.conversation(ctx, data.conversation_id)
     if target.account_id != message.account_id:

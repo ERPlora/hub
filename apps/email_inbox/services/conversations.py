@@ -63,6 +63,7 @@ def _told(ctx: OperationContext, name: str, conversation: Conversation, **more) 
     },
 )
 def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """Clears the unread emails of an email conversation for the whole team, as read. The mailbox does not change."""
     conversation = find_conversation(ctx, data.id, data.conversation, lock=True)
     if conversation.unread_count:
         conversation.unread_count = 0
@@ -100,6 +101,11 @@ def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
     },
 )
 def assign(ctx: OperationContext, data: AssignIn) -> dict:
+    """Assigns an email conversation to a person of the team with access to its account, to the caller or to nobody.
+
+    Without the permission to assign, one only takes a free conversation or lets one's own go; with
+    only_if_unassigned it is refused instead of taken from somebody else.
+    """
     conversation = find_conversation(ctx, data.id, data.conversation, lock=True)
     person = assignee(ctx, assignee_id=data.assignee_id, reference=data.assignee, unassign=data.unassign)
     if person is not None:
@@ -140,6 +146,10 @@ def assign(ctx: OperationContext, data: AssignIn) -> dict:
     },
 )
 def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
+    """Marks an email conversation open, pending (until the other side answers) or closed (done).
+
+    A new email from the other side opens it again.
+    """
     conversation = find_conversation(ctx, data.id, data.conversation, lock=True)
     if conversation.status != data.status:
         conversation.status = data.status
@@ -189,6 +199,10 @@ def _sender(conversation: Conversation) -> str:
     },
 )
 def move(ctx: OperationContext, data: MoveIn) -> dict:
+    """Moves an email conversation to important or other.
+
+    With always, the sender's next emails to that account go to the same view. The mailbox does not change.
+    """
     conversation = find_conversation(ctx, data.id, data.conversation, lock=True)
     if data.always:
         SenderRule.objects.update_or_create(
@@ -249,6 +263,10 @@ def _created_card(ctx: OperationContext, conversation: Conversation) -> Customer
     },
 )
 def link_customer(ctx: OperationContext, data: LinkCustomerIn) -> dict:
+    """Joins an email conversation to a customer card, found by its id or by its name, phone or email, or takes it off.
+
+    With create, it makes the card from the sender's name and address and joins it.
+    """
     # The card is locked before the conversation, as Customers' writes and the admin's «Delete» lock it.
     chosen = None if data.unlink or data.create else find_customer(ctx, data.customer_id, data.customer, lock=True)
     conversation = find_conversation(ctx, data.id, data.conversation, lock=True)

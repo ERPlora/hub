@@ -223,6 +223,11 @@ def _existing(ctx: OperationContext, data: DraftSaveIn, person) -> Draft | None:
     ai=NOT_A_TOOL,
 )
 def save_draft(ctx: OperationContext, data: DraftSaveIn) -> dict:
+    """Saves a draft as it is written: a reply in a conversation or a new email, also a forward, with its files.
+
+    The first save of a send_key creates it; each later one starts from the version it read, and one changed since is
+    refused instead of written over. Only its author changes it, and only while it is a draft.
+    """
     person = acting_hub_user(ctx)
     draft = _existing(ctx, data, person)
     created = draft is None
@@ -249,6 +254,10 @@ def save_draft(ctx: OperationContext, data: DraftSaveIn) -> dict:
     ai=NOT_A_TOOL,
 )
 def discard_draft(ctx: OperationContext, data: DraftRefIn) -> dict:
+    """Throws away one of the caller's drafts for good.
+
+    One on its way or scheduled is refused until it is taken back.
+    """
     draft = reachable_draft(ctx, data.id, lock=True)
     if draft is None:
         raise gone()
@@ -269,8 +278,11 @@ def discard_draft(ctx: OperationContext, data: DraftRefIn) -> dict:
     ai=NOT_A_TOOL,
 )
 def take_draft(ctx: OperationContext, data: DraftRefIn) -> dict:
-    """Somebody else's reply being written, or a scheduled email whose author is gone or no longer reaches its
-    account (which keeps its state and its time), becomes the caller's."""
+    """Takes a draft over for the caller: somebody else's reply being written, or a scheduled email left without its
+    author.
+
+    A scheduled email whose author is gone or no longer reaches its account keeps its state and its time.
+    """
     draft = reachable_draft(ctx, data.id, lock=True)
     if draft is None:
         raise gone()

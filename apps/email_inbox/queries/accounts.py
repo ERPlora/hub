@@ -118,6 +118,12 @@ def _row(account: Account, unread: int) -> dict:
     },
 )
 def list_accounts(ctx: OperationContext, data: EmailAccountListIn) -> dict:
+    """Lists the business's email accounts the caller has access to, each with its unread conversations and its state.
+
+    The state says whether it is connected, reading its last 30 days, has its password refused by its server or gets
+    no answer from it. With settings, every account of the business, with who sees it and its servers (only for who configures
+    the inbox).
+    """
     if data.settings:
         require(ctx, CONFIGURE)
         accounts = list(with_shown_names(Account.objects.select_related("connected_by"), "connected_by"))
@@ -190,6 +196,10 @@ def senders(ctx: OperationContext, data: EmailAccountSendersIn) -> dict:
     },
 )
 def list_agents(ctx: OperationContext, data: EmailAgentListIn) -> dict:
+    """Lists who of the team has access to an email account: the people a conversation of it can be assigned to.
+
+    Without an account, the whole team, to choose who sees one (only for who configures the inbox). Searchable by name.
+    """
     roles = team_roles(ctx)
     people = team(roles)
     if data.account_id is None:

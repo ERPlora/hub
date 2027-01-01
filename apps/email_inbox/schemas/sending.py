@@ -59,10 +59,15 @@ def weighing_at_most(limit: int) -> AfterValidator:
 
 class AttachmentIn(Schema):
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)] = Field(
-        description="The file's name, as the other side sees it (presupuesto.pdf)."
+        description="The file's name, as the other side sees it (presupuesto.pdf).", examples=["christmas-menu.pdf"]
     )
-    content_type: str = Field("application/octet-stream", max_length=255, description="Its type (application/pdf).")
-    data: Base64Data = Field(description="The file, in base64.")
+    content_type: str = Field(
+        "application/octet-stream",
+        max_length=255,
+        description="Its type (application/pdf).",
+        examples=["application/pdf"],
+    )
+    data: Base64Data = Field(description="The file, in base64.", examples=["JVBERi0xLjcK"])
 
 
 def refused(model: str, field: str, message: str, value: object) -> ValidationError:
@@ -77,32 +82,45 @@ class SendIn(Schema):
         None,
         title=CONVERSATION,
         description="The conversation to reply in. Leave it out to write a new email from account_id.",
+        examples=["01a2cf4a-3acd-742a-bf1a-bc0d7c361c63"],
     )
     account_id: UUID | None = Field(
         None,
         title=gettext_noop("Send from"),
         description="The account to write a new email from, which starts a conversation of its own.",
+        examples=["01a2cf4a-3acc-746e-a3ea-4f49a79af87d"],
     )
     to: list[Address] = Field(
         default_factory=list,
         title=gettext_noop("Send to"),
         description="Who it goes to. A reply without it goes to the address the email it answers asks for (its "
         "Reply-To, else whoever sent it).",
+        examples=[["ana.garcia@gmail.com"]],
     )
-    cc: list[Address] = Field(default_factory=list, title=gettext_noop("Cc"), description="Copied, if anyone.")
+    cc: list[Address] = Field(
+        default_factory=list,
+        title=gettext_noop("Cc"),
+        description="Copied, if anyone.",
+        examples=[["eventos@labrasa.es"]],
+    )
     subject: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = Field(
         "",
         title=gettext_noop("Email subject"),
         description="The subject of a new email. A reply keeps the subject of the email it answers, with one «Re:».",
+        examples=["Christmas dinner for 12"],
     )
     text: str = Field(
         "",
         max_length=100_000,
         title=gettext_noop("Text"),
         description="What it says. In a reply, the email it answers goes quoted below, as a mail program leaves it.",
+        examples=["Hello Ana, we have kept a table for 12 on 20 December at 21:00. The Christmas menu is attached."],
     )
     attachments: Annotated[list[AttachmentIn], weighing_at_most(MAX_ATTACHMENTS)] = Field(
-        default_factory=list, title=gettext_noop("Attachments"), description="The files it carries, 25 MB at most."
+        default_factory=list,
+        title=gettext_noop("Attachments"),
+        description="The files it carries, 25 MB at most.",
+        examples=[[{"name": "christmas-menu.pdf", "content_type": "application/pdf", "data": "JVBERi0xLjcK"}]],
     )
     send_key: UUID = Field(
         description="A key of the caller's own for THIS email (a new UUID per email, the same on a retry): sending "
@@ -125,6 +143,7 @@ class RetryIn(Schema):
     id: UUID = Field(
         title=gettext_noop("Email"),
         description="The email that did not leave, sent from the Hub.",
+        examples=["01a2cf4a-3acd-742a-bf1a-bc0faaf7ca6e"],
     )
 
 
