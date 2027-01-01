@@ -4,7 +4,7 @@ Used by the card of a person's weekly schedule and by the card of the business's
 
 import pytest
 
-from base.assistant.card_week import week_lines
+from base.cards.card_week import week_lines
 
 THIN = " "
 

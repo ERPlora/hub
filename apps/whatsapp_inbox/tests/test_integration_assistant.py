@@ -1,6 +1,6 @@
 """The assistant's confirmation card names each datum of a write of the WhatsApp inbox by a name of the app's own
 (base's half is hub#258): in Spanish, never by the title pydantic makes up from the field («Assignee», «Business Id»),
-nor by a word another app's catalog happens to lend. The card is base's (``base.assistant.cards.card``); the names are
+nor by a word another app's catalog happens to lend. The card is base's (``base.cards.card``); the names are
 whatsapp_inbox's: the titles of its schemas and the ``verbose_name`` of its models, with their Spanish in its catalog,
 as its screens (the inbox, the conversation, the templates, the quick replies and the channel's settings) say them."""
 
@@ -18,6 +18,7 @@ from apps.whatsapp_inbox.tests.conftest import HUB_DB, ctx_for
 from apps.whatsapp_inbox.tests.test_template_header_file import PDF, upload
 from apps.whatsapp_inbox.tests.test_template_header_file import hub_files  # noqa: F401 - fixture
 from base import assistant
+from base import cards
 from base.tests.test_assistant import named_by_the_screen, technical_names
 
 APP = Path(apps.get_app_config("whatsapp_inbox").path)
@@ -37,7 +38,7 @@ def labels(card: dict) -> list[str]:
 def named(monkeypatch):
     """Every record a write names by its id comes out named, as a person who may read it sees it: this test is about
     what the card calls each datum, and a record nobody names is left out of it (hub#571)."""
-    monkeypatch.setattr(assistant.cards, "_reference", lambda value, prop, words: "Ana")
+    monkeypatch.setattr(cards, "_reference", lambda value, prop, words: "Ana")
 
 
 def whatsapp_inbox_writes() -> list:
@@ -78,7 +79,7 @@ def test_no_datum_of_a_write_of_whatsapp_inbox_borrows_its_name_from_another_app
     borrowed: dict[str, list[str]] = {}
     for op in whatsapp_inbox_writes():
         props = shared.input_schema(op).get("properties", {})
-        for field in assistant.cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
+        for field in cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
             datum = field["name"]
             if datum not in screen and not named_by_whatsapp_inbox(op, datum, props[datum].get("title")):
                 borrowed.setdefault(op.name, []).append(datum)
@@ -93,13 +94,13 @@ def test_the_card_names_the_assignee_as_the_conversation_screen(make_user):
     ana = make_user("ana", first_name="Ana", last_name="López")
     ctx = ctx_for("hub_employee", actor=ana)
     for arguments in ({"assignee": "Ana"}, {"assignee_id": str(ana.person.id)}):
-        es, en = assistant.cards.card(assign, arguments, "es", ctx), assistant.cards.card(assign, arguments, "en", ctx)
+        es, en = cards.card(assign, arguments, "es", ctx), cards.card(assign, arguments, "en", ctx)
         assert labels(es) == [ASSIGNEE["assignedTo"]]
         assert labels(en) == [ASSIGNEE_EN["assignedTo"]]
-    assert [field["value"] for field in assistant.cards.card(assign, {"assignee_id": str(ana.person.id)}, "es", ctx)["fields"]] == [
+    assert [field["value"] for field in cards.card(assign, {"assignee_id": str(ana.person.id)}, "es", ctx)["fields"]] == [
         "Ana López"
     ]
-    unassign = assistant.cards.card(assign, {"unassign": True}, "es")
+    unassign = cards.card(assign, {"unassign": True}, "es")
     assert labels(unassign) == [ASSIGNEE["unassign"]]
 
 
@@ -107,16 +108,16 @@ def test_the_card_names_the_customer_card_actions_as_the_conversation_screen():
     link = get("whatsapp_inbox.conversation.link_customer")
     conversation, conversation_en = SCREENS["conversation"], SCREENS_EN["conversation"]
     arguments = {"create": True, "unlink": True}
-    assert labels(assistant.cards.card(link, arguments, "es")) == [conversation["createCard"], conversation["unlink"]]
-    assert labels(assistant.cards.card(link, arguments, "en")) == [conversation_en["createCard"], conversation_en["unlink"]]
+    assert labels(cards.card(link, arguments, "es")) == [conversation["createCard"], conversation["unlink"]]
+    assert labels(cards.card(link, arguments, "en")) == [conversation_en["createCard"], conversation_en["unlink"]]
 
 
 def test_the_card_names_a_template_as_the_composer():
     """To the inbox's customer or from an automation, the same word: «Template», as the composer's button."""
     template = {"name": "cita_recordatorio", "language": "es"}
     for name in ("whatsapp_inbox.message.send", "whatsapp_inbox.message.notify"):
-        assert labels(assistant.cards.card(get(name), {"template": template}, "es")) == [SCREENS["composer"]["template"]]
-        assert labels(assistant.cards.card(get(name), {"template": template}, "en")) == [SCREENS_EN["composer"]["template"]]
+        assert labels(cards.card(get(name), {"template": template}, "es")) == [SCREENS["composer"]["template"]]
+        assert labels(cards.card(get(name), {"template": template}, "en")) == [SCREENS_EN["composer"]["template"]]
 
 
 # ── A real card: the header's file by its name, the attempt key never ──
@@ -147,7 +148,7 @@ def test_the_card_of_a_template_names_its_headers_file_and_never_its_message_key
     kept = upload(PDF, "DOCUMENT", "carta.pdf")
     who = ctx_for("hub_employee", language=language)
 
-    card = assistant.cards.card(get("whatsapp_inbox.message.send"), sending(kept.id, key), language, ctx=who)
+    card = cards.card(get("whatsapp_inbox.message.send"), sending(kept.id, key), language, ctx=who)
 
     template = {"name": "carta_del_dia", "language": "es", "header_sample": "carta.pdf"}
     assert values(card) == {"to": "+34600111222", "template": template}
@@ -162,7 +163,7 @@ def test_the_card_of_a_template_to_review_names_its_headers_file_and_never_its_s
     kept = upload(PDF, "DOCUMENT", "carta.pdf")
     arguments = {"header_format": "DOCUMENT", "header_sample": str(kept.id), "body": "Hola", "submit_key": key}
 
-    shown = values(assistant.cards.card(get(name), arguments, "es", ctx=ctx_for(language="es")))
+    shown = values(cards.card(get(name), arguments, "es", ctx=ctx_for(language="es")))
 
     assert shown["header_sample"] == "carta.pdf"
     assert "submit_key" not in shown
@@ -176,7 +177,7 @@ def test_a_file_of_another_business_is_never_named_nor_shown_by_its_id(hub_a, hu
     with use_hub(hub_b):
         theirs = upload(PDF, "DOCUMENT", "de-b.pdf", ctx=ctx_for(scope=Scope("host", hub_b.slug)))
     with use_hub(hub_a):
-        card = assistant.cards.card(get("whatsapp_inbox.message.send"), sending(theirs.id, KEYS[0]), "es", ctx=ctx_for("hub_employee", scope=Scope("host", hub_a.slug)))
+        card = cards.card(get("whatsapp_inbox.message.send"), sending(theirs.id, KEYS[0]), "es", ctx=ctx_for("hub_employee", scope=Scope("host", hub_a.slug)))
 
     assert values(card)["template"] == {"name": "carta_del_dia", "language": "es"}
     assert not AN_ID.search(json.dumps(card, ensure_ascii=False))
@@ -188,6 +189,6 @@ def test_an_automations_card_never_shows_the_message_key(key):
     template = {"name": "carta_del_dia", "header_sample": KEYS[0]}
     arguments = {"phone": "+34600111222", "template": template, "client_message_id": key}
 
-    shown = values(assistant.cards.card(get("whatsapp_inbox.message.notify"), arguments, "es"))
+    shown = values(cards.card(get("whatsapp_inbox.message.notify"), arguments, "es"))
 
     assert shown == {"phone": "+34600111222", "template": {"name": "carta_del_dia"}}

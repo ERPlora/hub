@@ -13,8 +13,8 @@ from live.assistant import NAMED
 from live.operations import get
 
 from apps.schedule.tests.conftest import HUB_DB, ctx_for
-from base import assistant
-from base.assistant.card_period import period
+from base import cards
+from base.cards.card_period import period
 
 THIN = " "
 NARROW = " "
@@ -37,7 +37,7 @@ NOON_TO_HALF_ELEVEN = [{"open_time": "12:00", "close_time": "23:30"}]
 
 def drawn(write: str, arguments: dict, language: str) -> list[dict]:
     ctx = dataclasses.replace(ctx_for(), language=language)
-    return assistant.cards.card(get(write), arguments, language, ctx)["fields"]
+    return cards.card(get(write), arguments, language, ctx)["fields"]
 
 
 def line(write: str, arguments: dict, language: str = "en") -> list[tuple]:
@@ -162,7 +162,7 @@ def test_a_special_day_open_24_hours_says_so(language):
 def test_an_automations_card_says_the_days_by_the_mark_of_their_name():
     """With nobody at hand (an automation's card) no summary runs: the name the person wrote still names each day."""
     days = [{"date": "2027-01-01", "name": "Año Nuevo"}]
-    card = assistant.cards.card(get("schedule.special_day.bulk_create"), {"special_days": days}, "es")
+    card = cards.card(get("schedule.special_day.bulk_create"), {"special_days": days}, "es")
     special = next(field for field in card["fields"] if field["name"] == "special_days")
     assert (special["value"], special.get(NAMED)) == ([{"date": "1 ene 2027", "name": "Año Nuevo"}], True)
 

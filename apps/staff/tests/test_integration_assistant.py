@@ -1,6 +1,6 @@
 """The assistant's card for a write of staff (base's half is hub#258): in Spanish, every datum it sends by the name the
 Personal screens give it, never by the title pydantic makes up from the field («Days», «Members»). The card is base's
-(``base.assistant.cards.card``); the names are staff's: the titles of its schemas and the ``verbose_name`` of its models, with
+(``base.cards.card``); the names are staff's: the titles of its schemas and the ``verbose_name`` of its models, with
 their Spanish in its catalog."""
 
 import datetime as dt
@@ -15,6 +15,7 @@ from live.operations import get, registry
 
 from apps.staff.models import Member
 from base import assistant
+from base import cards
 from base.tests.test_assistant import named_by_the_screen
 
 from .conftest import HUB_DB, ctx_for, make_member, make_role
@@ -45,7 +46,7 @@ def test_no_datum_of_a_write_of_staff_reaches_a_spanish_card_by_its_technical_na
     technical: dict[str, list[str]] = {}
     for op in writes:
         props = op.input.model_json_schema().get("properties", {})
-        for field in assistant.cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
+        for field in cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
             name, label = field["name"], field["label"]
             if name in SPELLED_ALIKE:
                 assert label == SPELLED_ALIKE[name], (op.name, name)
@@ -57,8 +58,8 @@ def test_no_datum_of_a_write_of_staff_reaches_a_spanish_card_by_its_technical_na
 def test_the_card_names_a_schedules_week_as_its_form_does():
     week = [{"weekday": 0, "start_time": "09:00", "end_time": "17:00"}]
     for name in ("staff.schedule.create", "staff.schedule.update"):
-        assert labels(assistant.cards.card(get(name), {"days": week}, "es")) == [SCREENS["schedules"]["form"]["week"]]
-        assert labels(assistant.cards.card(get(name), {"days": week}, "en")) == ["Week"]
+        assert labels(cards.card(get(name), {"days": week}, "es")) == [SCREENS["schedules"]["form"]["week"]]
+        assert labels(cards.card(get(name), {"days": week}, "en")) == ["Week"]
 
 
 @pytest.mark.parametrize(("language", "friday"), [("es", "Viernes"), ("en", "Friday")])
@@ -66,21 +67,21 @@ def test_the_card_names_each_working_day_of_a_schedule_never_its_number(language
     """A schedule's week asked to the assistant says each working day as the schedule form does («Viernes»), never «4»."""
     week = [{"weekday": 4, "start_time": "09:00", "end_time": "14:00"}]
     for name in ("staff.schedule.create", "staff.schedule.update"):
-        (days,) = assistant.cards.card(get(name), {"days": week}, language)["fields"]
+        (days,) = cards.card(get(name), {"days": week}, language)["fields"]
         assert [day["weekday"] for day in days["value"]] == [friday], name
 
 
 def test_the_card_names_the_people_of_a_batch_as_the_directory_does():
-    batch = assistant.cards.card(get("staff.member.bulk_create"), {"members": [{"first_name": "Ana", "last_name": "Gil"}]}, "es")
+    batch = cards.card(get("staff.member.bulk_create"), {"members": [{"first_name": "Ana", "last_name": "Gil"}]}, "es")
     assert labels(batch) == ["Miembros del personal"]
-    english = assistant.cards.card(get("staff.member.bulk_create"), {"members": [{"first_name": "Ana"}]}, "en")
+    english = cards.card(get("staff.member.bulk_create"), {"members": [{"first_name": "Ana"}]}, "en")
     assert labels(english) == ["Staff members"]
 
 
 def test_the_card_names_a_members_bio_and_colour_as_the_record_does():
     arguments = {"first_name": "Ana", "color": "#AABBCC", "bio": "Colorista."}
     record = SCREENS["members"]["form"]
-    assert labels(assistant.cards.card(get("staff.member.create"), arguments, "es")) == [
+    assert labels(cards.card(get("staff.member.create"), arguments, "es")) == [
         record["firstName"],
         record["color"],
         record["bio"],
@@ -92,7 +93,7 @@ def test_the_card_paints_a_members_hourly_rate_as_money():
     (the platform reads «in cents» so), and the card paints it as money in that currency with its decimals, never as
     the bare figure («1250» for 12,50 zł)."""
     for name in ("staff.member.create", "staff.member.update"):
-        card = assistant.cards.card(get(name), {"first_name": "Ana", "hourly_rate": 1250}, "es")
+        card = cards.card(get(name), {"first_name": "Ana", "hourly_rate": 1250}, "es")
         rate = next(field for field in card["fields"] if field["name"] == "hourly_rate")
         assert (name, rate["kind"], rate["value"]) == (name, "money", 1250)
 
@@ -102,9 +103,9 @@ def test_the_card_names_the_hourly_rate_as_the_record_does_without_naming_cents(
     not always the cent (groszy in Poland, whole yen in Japan): its name is the record's, «Tarifa por hora», never
     «Tarifa por hora (céntimos)» beside «12,50 zł»."""
     for name in ("staff.member.create", "staff.member.update"):
-        spanish = assistant.cards.card(get(name), {"first_name": "Ana", "hourly_rate": 1250}, "es")
+        spanish = cards.card(get(name), {"first_name": "Ana", "hourly_rate": 1250}, "es")
         assert [f["label"] for f in spanish["fields"] if f["name"] == "hourly_rate"] == [SCREENS["members"]["form"]["hourlyRate"]]
-        english = assistant.cards.card(get(name), {"first_name": "Ana", "hourly_rate": 1250}, "en")
+        english = cards.card(get(name), {"first_name": "Ana", "hourly_rate": 1250}, "en")
         assert [f["label"] for f in english["fields"] if f["name"] == "hourly_rate"] == ["Hourly rate"]
 
 
@@ -151,7 +152,7 @@ def test_a_new_member_tells_the_model_where_the_roles_are_and_checks_its_role_be
     (``staff.account.check``) before its card."""
     create = get("staff.member.create")
     assert "staff.role.list" in shared.description(create)
-    assert assistant.cards.check_of(create) == ("staff.role.resolve", "staff.account.check")
+    assert cards.check_of(create) == ("staff.role.resolve", "staff.account.check")
     resolve = get("staff.role.resolve")
     assert (resolve.kind, assistant.tools.is_tool(resolve), resolve.permission) == ("query", False, create.permission)
 

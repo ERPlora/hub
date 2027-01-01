@@ -136,7 +136,7 @@ def _picked(ctx: OperationContext, choice: ComboChoiceIn, line: ComboLineFields)
 
 
 def _each(say: Callable[[OperationContext, Any], str]) -> Callable[[OperationContext, list], list[str] | None]:
-    """Who says a list of lines (``base.assistant.card_items``): each line by ``say``; ``None`` when a record of one
+    """Who says a list of lines (``base.cards.card_items``): each line by ``say``; ``None`` when a record of one
     cannot be read, and then the card counts them."""
 
     def said(ctx: OperationContext, sent: list) -> list[str] | None:

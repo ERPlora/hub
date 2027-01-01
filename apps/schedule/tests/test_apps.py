@@ -11,7 +11,7 @@ from live.operations import INTERNAL, registry
 from apps.schedule import events
 from apps.schedule import queries, services  # noqa: F401  (importing them registers the operations)
 from base import home
-from base.assistant.cards import check_of
+from base.cards import check_of
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
 from base.tests.shell_icons import shell_icon_registry

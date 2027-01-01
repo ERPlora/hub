@@ -17,7 +17,7 @@ from apps.invoice.schemas.quotes import A_QUOTE_CUSTOMER_SAID, A_QUOTE_SAID
 from apps.invoice.tests.conftest import HUB_DB, A, ctx_for, ctx_with, run
 from apps.invoice.tests.manual import LINE, manual
 from apps.invoice.tests.quoted import WORK, make_quote
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, unless_marked, yes_to_its_card
 from base.tests.test_services_assistant import call
 
@@ -124,7 +124,7 @@ UNLESS_SAID = {
 
 
 def card_of(write: str, arguments: dict, language: str) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx_for(language=language))
+    card = cards.card(get(write), arguments, language, ctx_for(language=language))
     return {field["name"]: field["value"] for field in card["fields"]}
 
 
@@ -161,7 +161,7 @@ def test_whoever_may_issue_and_quote_without_seeing_invoices_or_quotes_passes_ea
     for write, arguments, expected in found_cases(office):
         if write == "invoice.invoice.print":
             continue
-        assert assistant.cards.checked(person, get(write), arguments) is None, write
+        assert cards.checked(person, get(write), arguments) is None, write
         plan = turn_as(person, call(write, arguments))
         assert (plan["confirm"] or {}).get("operation") == write, (write, plan["executed"])
         shown = {field["name"]: field["value"] for field in plan["confirm"]["fields"]}
