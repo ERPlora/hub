@@ -2,7 +2,7 @@
 
 from django.db.models import QuerySet
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.customer.models import CustomerTag
 from apps.customer.queries.reads import _customer_count, _ordered, page
@@ -21,13 +21,6 @@ def _tags() -> QuerySet:
     permission="customer.view",
     input=TagListIn,
     output=TagPage,
-    ai=AI(
-        "Lists the customer tags with how many customers have each, active and inactive.",
-        asks={
-            "en": ("which tags do we have?", "how many clients are tagged vegan?"),
-            "es": ("¿qué etiquetas usamos?", "¿cuántos clientes llevan la etiqueta habitual?"),
-        },
-    ),
 )
 def list_tags(ctx: OperationContext, params: TagListIn) -> dict:
     """Lists the customer tags, active and inactive, with how many customers have each."""

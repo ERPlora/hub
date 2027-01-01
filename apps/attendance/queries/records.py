@@ -39,23 +39,6 @@ def day_name(record: Record) -> str:
     input=EmptyIn,
     output=CurrentOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "how long have I worked today?",
-                "am I clocked in right now?",
-                "show me my working day so far",
-            ),
-            "es": (
-                "¿cuántas horas llevo hoy?",
-                "¿estoy fichado ahora?",
-                "enséñame mi jornada de hoy",
-            ),
-        },
-        "description": "Your working day today («my day», «am I clocked in?»): your staff record, whether "
-        "you are clocked in or on a break and since when, today's worked and break time and your last "
-        "ten days."
-    },
 )
 def current(ctx: OperationContext, params: EmptyIn) -> dict:
     """The caller's own working day today: whether they are clocked in or on a break and since when, and today's worked
@@ -117,22 +100,6 @@ def current(ctx: OperationContext, params: EmptyIn) -> dict:
     input=RecordListIn,
     output=RecordPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "list this week's clock-ins",
-                "show Luis's working days in October",
-                "which days did Carmen clock in this month?",
-            ),
-            "es": (
-                "¿qué fichajes hay de esta semana?",
-                "muéstrame las jornadas de Luis en octubre",
-                "¿qué días ha fichado Carmen este mes?",
-            ),
-        },
-        "description": "Lists working days (clock-in, clock-out, breaks, worked time, status) with filters "
-        "by person (id or name), dates and status, «mine» for your own; an employee only sees their own."
-    },
 )
 def list_records(ctx: OperationContext, params: RecordListIn) -> dict:
     """Lists working days with their clock-in, clock-out, breaks, worked time and status, filtered by person, business
@@ -157,22 +124,6 @@ def list_records(ctx: OperationContext, params: RecordListIn) -> dict:
     input=RecordRefIn,
     output=RecordDetailOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "show me Nuria's working day on Monday with its breaks",
-                "where did Pedro clock in from yesterday?",
-                "who clocked Marta's day today?",
-            ),
-            "es": (
-                "enséñame la jornada de Nuria del lunes con sus pausas",
-                "¿desde dónde fichó Pedro ayer?",
-                "¿quién fichó hoy por Marta?",
-            ),
-        },
-        "description": "One working day with its breaks, where it was clocked from and who clocked it; "
-        "someone else's only for whoever sees the team or corrects days."
-    },
 )
 def record_detail(ctx: OperationContext, params: RecordRefIn) -> dict:
     """One working day by its id, with its breaks, where it was clocked from and who clocked it.

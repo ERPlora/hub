@@ -10,9 +10,10 @@ from uuid import UUID
 
 from django.db.models import Exists, Min, OuterRef, Q, QuerySet
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.email_inbox import composing
 from apps.email_inbox.models import AccountAccess, Conversation, Draft, Message
@@ -180,14 +181,15 @@ def _row(ctx: OperationContext, draft: Draft) -> dict:
     }
 
 
-# Not an assistant tool: «Drafts» and «Scheduled» of the inbox's page.
+# «Drafts» and «Scheduled» of the inbox's page.
 @operation(
     "email_inbox.draft.list",
     kind="query",
     permission="email_inbox.reply",
     input=DraftListIn,
     output=DraftPage,
-    ai={"description": "Not an assistant tool: the inbox's «Drafts» and «Scheduled», the person's own.", "risk": "high"},
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def list_drafts(ctx: OperationContext, params: DraftListIn) -> dict:
     """Lists the caller's drafts, latest saved first, or with scheduled their scheduled emails, the soonest first.
@@ -215,7 +217,8 @@ def list_drafts(ctx: OperationContext, params: DraftListIn) -> dict:
     permission="email_inbox.reply",
     input=DraftRefIn,
     output=DraftOut,
-    ai={"description": "Not an assistant tool: the page of a new email reads its draft back.", "risk": "high"},
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def get_draft(ctx: OperationContext, params: DraftRefIn) -> dict:
     """Reads a draft back, with its recipients, its text and its files, to go on writing it or to see a scheduled email.
@@ -235,7 +238,8 @@ def get_draft(ctx: OperationContext, params: DraftRefIn) -> dict:
     permission="email_inbox.view",
     input=ForConversationIn,
     output=ForConversationOut,
-    ai={"description": "Not an assistant tool: the composer of a conversation reads its draft.", "risk": "high"},
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def for_conversation(ctx: OperationContext, params: ForConversationIn) -> dict:
     """Reads what is being written in an email conversation: the reply in progress, whoever writes it, and its scheduled
@@ -256,14 +260,13 @@ def for_conversation(ctx: OperationContext, params: ForConversationIn) -> dict:
     }
 
 
-# Not an assistant tool: the scheduler asks it.
+# The scheduler asks it.
 @operation(
     "email_inbox.draft.next_due",
     kind="query",
     permission=RECEIVE,
     input=DueIn,
     output=PendingOut,
-    ai=INTERNAL,
 )
 def next_due(ctx: OperationContext, data: DueIn) -> dict:
     """When the first draft on its way or scheduled leaves (``email_inbox.draft.send_due``); none when none is."""

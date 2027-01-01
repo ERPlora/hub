@@ -2,6 +2,7 @@
 at once."""
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
@@ -106,22 +107,7 @@ def _route_to(ctx: OperationContext, station: Station, product: Product | None, 
     input=RoutingSetIn,
     output=RouteOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "drinks go to the grill station",
-                "send the desserts to the pastry station from now on",
-            ),
-            "es": (
-                "que las bebidas vayan a la estación Barra",
-                "enruta los postres a la estación Postres",
-            ),
-        },
-        "description": "Send a product or a category of the catalogue to a station («drinks go to the bar»), "
-        "replacing where it went before. Only the rounds sent from now on follow it.",
-        "risk": "normal",
-        "check": ("kitchen.station.get", "kitchen.routing.product", "kitchen.routing.category"),
-    },
+    confirm=Confirm(check=("kitchen.station.get", "kitchen.routing.product", "kitchen.routing.category")),
 )
 def set_route(ctx: OperationContext, data: RoutingSetIn) -> dict:
     """Sends one product or one category of the catalogue to a station, replacing where it went before.
@@ -143,24 +129,7 @@ def set_route(ctx: OperationContext, data: RoutingSetIn) -> dict:
     input=RoutingClearIn,
     output=RouteOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "stop sending the coffee to the grill station",
-                "remove the routing of the desserts",
-                "delete the rule that sends the salads to the cold station",
-            ),
-            "es": (
-                "quita el enrutado de los postres",
-                "quita el enrutado del café, que vaya con su familia",
-                "borra la regla que manda las ensaladas a la estación de fríos",
-            ),
-        },
-        "description": "Take away where a product or a category goes: from now on it goes by its category, or to no "
-        "station.",
-        "risk": "normal",
-        "check": ("kitchen.routing.product", "kitchen.routing.category"),
-    },
+    confirm=Confirm(check=("kitchen.routing.product", "kitchen.routing.category")),
 )
 def clear_route(ctx: OperationContext, data: RoutingClearIn) -> dict:
     """Takes away the station of one product or one category: from then on it goes by its category, or to no station."""
@@ -208,25 +177,7 @@ def _take_away(ctx: OperationContext, station: Station, kind: str, target_id) ->
     input=RoutingReplaceIn,
     output=StationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "the grill station gets only the burgers and the fish, nothing else",
-                "set everything the bar receives: only drinks and coffees",
-            ),
-            "es": (
-                "la Plancha recibe solo las hamburguesas y los pescados, nada más",
-                "que la Barra reciba solo bebidas y cafés",
-            ),
-        },
-        "description": "Set everything a station receives at once («the grill gets only burgers and fish»): exactly the "
-        "categories and products listed go to it; what it had and is not listed stops going to it (it goes by its "
-        "category, or to no station), and what went to another station moves to it. Say both lists in full, by the "
-        "ids Inventory gives them; for a single product or category, route that one alone. Only the rounds sent from "
-        "now on follow it. A station switched off takes nothing new.",
-        "risk": "normal",
-        "check": "kitchen.station.get",
-    },
+    confirm=Confirm(check="kitchen.station.get"),
 )
 def replace_routing(ctx: OperationContext, data: RoutingReplaceIn) -> dict:
     """Sets everything a station receives at once: exactly the categories and products listed go to it.

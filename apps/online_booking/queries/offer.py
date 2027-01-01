@@ -94,19 +94,6 @@ def terms_as_shown(ctx: OperationContext, services: list[Service], member: Membe
     permission=PUBLIC,
     input=PublicServicesIn,
     output=PublicServicePage,
-    ai={
-        "asks": {
-            "en": (
-                "which services can customers book by themselves?",
-                "what can someone pick when booking through my link, and at what price?",
-            ),
-            "es": (
-                "¿qué servicios se pueden reservar desde internet?",
-                "¿qué tratamientos ofrece la web de reservas y cuánto valen?",
-            ),
-        },
-        "description": "The services the public booking page offers, with price and duration when shown."
-    },
 )
 def public_services(ctx: OperationContext, params: PublicServicesIn) -> dict:
     """The services the public booking page offers, by category, with what the customer pays and how long each lasts
@@ -159,19 +146,6 @@ def public_services(ctx: OperationContext, params: PublicServicesIn) -> dict:
     permission=PUBLIC,
     input=PublicSlotsIn,
     output=PublicSlotsOut,
-    ai={
-        "asks": {
-            "en": (
-                "which free times can customers pick by themselves on Saturday?",
-                "when could anyone book a manicure through my link this week?",
-            ),
-            "es": (
-                "¿qué huecos libres ve cualquiera que reserve por la web el sábado?",
-                "¿a qué horas puede coger cualquiera una manicura por internet el jueves?",
-            ),
-        },
-        "description": "The free times of a day for the services chosen on the public booking page."
-    },
 )
 def public_slots(ctx: OperationContext, data: PublicSlotsIn) -> dict:
     """The free times of one business day for the services chosen on the public booking page, with the professional

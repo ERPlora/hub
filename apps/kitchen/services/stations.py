@@ -3,6 +3,7 @@
 from django.db import IntegrityError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import atomic, operation
@@ -70,27 +71,8 @@ def _name_taken() -> Conflict:
     input=StationIn,
     output=StationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "add a desserts station",
-                "create a pastry station that prints on paper",
-            ),
-            "es": (
-                "crea la estación Postres",
-                "añade una estación de barra que imprima en papel",
-            ),
-        },
-        "description": "Create a kitchen station (grill, bar, desserts) with its colour, whether it goes to the "
-        "screen, to paper or both, and its printer: the kitchen or bar function prints it on the active printer of "
-        "that function; printer_name only for one of the business's printers, by its name as Printing lists it "
-        "(«the kitchen printer» is the function: leave printer_name empty). A new station gets nothing until "
-        "products or categories are routed to it: whatever has no route goes to no station. So after creating one, "
-        "say that nothing goes to it yet and offer to route the products or categories it should get.",
-        "risk": "normal",
-        # A printer the business does not have is refused before the card, with the ones it has.
-        "check": "kitchen.station.printers",
-    },
+    # A printer the business does not have is refused before the card, with the ones it has.
+    confirm=Confirm(check="kitchen.station.printers"),
 )
 def create_station(ctx: OperationContext, data: StationIn) -> dict:
     """Creates a kitchen station (grill, bar, desserts) with its colour, whether it goes to the screen, to paper or
@@ -114,23 +96,7 @@ def create_station(ctx: OperationContext, data: StationIn) -> dict:
     input=StationPatchIn,
     output=StationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "rename the grill station to Barbecue",
-                "make the desserts station screen only",
-            ),
-            "es": (
-                "deja la estación Barra solo en pantalla",
-                "cambia el nombre de la estación de postres",
-            ),
-        },
-        "description": "Change a station, named by its id or its name: its name, colour, destination, printer "
-        "(printer_name, one of the business's printers by its name as Printing lists it, or empty for the printer of "
-        "its function), position, or switch it off (new dishes then go by their category, or to no station).",
-        "risk": "normal",
-        "check": ("kitchen.station.get", "kitchen.station.printers"),
-    },
+    confirm=Confirm(check=("kitchen.station.get", "kitchen.station.printers")),
 )
 def update_station(ctx: OperationContext, data: StationPatchIn) -> dict:
     """Changes a kitchen station, named by its id or its name, with only the fields sent: name, colour, destination,
@@ -161,22 +127,7 @@ def update_station(ctx: OperationContext, data: StationPatchIn) -> dict:
     input=StationRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "delete the desserts station",
-                "remove the old pastry station",
-            ),
-            "es": (
-                "elimina la estación de postres",
-                "borra la estación Barra, ya no la usamos",
-            ),
-        },
-        "description": "Delete a station (it leaves the lists; the tickets already sent keep its name). Refused while "
-        "products or categories are routed to it or it has dishes to cook.",
-        "risk": "high",
-        "check": "kitchen.station.get",
-    },
+    confirm=Confirm(risk="high", check="kitchen.station.get"),
 )
 def delete_station(ctx: OperationContext, data: StationRefIn) -> dict:
     """Deletes a kitchen station: it leaves the lists, and the tickets already sent keep its name.

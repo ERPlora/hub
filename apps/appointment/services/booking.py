@@ -3,6 +3,7 @@
 from dataclasses import replace
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -30,27 +31,10 @@ BATCH_AT = _("%(time)s: %(reason)s")
     input=AppointmentCreateIn,
     output=AppointmentOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "make an appointment for Lucía on Friday at 5 pm with Inés for a colour",
-                "put Julia down for an appointment tomorrow at 10",
-            ),
-            "es": (
-                "dale cita a Lucía el viernes a las 17:00 para un tinte con Inés",
-                "crea una cita para Julia mañana a las 10:00",
-            ),
-        },
-        "description": "Book an appointment: a customer (by name, phone or email), one or more services (by name) and a "
-        "professional (by name) at a wall-clock time of the business (e.g. tomorrow at 10:00 with Ana for a haircut). "
-        "Names, prices and lengths are frozen from the catalog. It is refused with its reason when the business is "
-        "shut, the professional does not work then or is off, the time is blocked, or too far ahead; when it overlaps "
-        "another appointment of the professional, ask the person and send confirm_overlap=true to book anyway. "
-        "source=online or whatsapp when the customer books herself.",
-        "risk": "normal",
-        "check": ("appointment.customer.find", "appointment.staff.find", "appointment.service.find_all"),
-        "summary": assistant_cards.booking,
-    },
+    confirm=Confirm(
+        check=("appointment.customer.find", "appointment.staff.find", "appointment.service.find_all"),
+        summary=assistant_cards.booking,
+    ),
 )
 def create_appointment(ctx: OperationContext, data: AppointmentCreateIn) -> dict:
     """Books an appointment for a customer, one or more services and a professional, each by name or id, at a time
@@ -92,23 +76,7 @@ def create_appointment(ctx: OperationContext, data: AppointmentCreateIn) -> dict
     input=BulkCreateIn,
     output=AppointmentsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "book Carmen's five sessions every Monday at 4 pm in one go",
-                "make three appointments for Julia at once, all or none",
-            ),
-            "es": (
-                "dale de golpe a Carmen sus cinco sesiones, los lunes a las 16:00",
-                "mete tres citas a Julia a la vez, todas o ninguna",
-            ),
-        },
-        "description": "Book several times at once (1 to 50) for the same customer, services and professional (a "
-        "voucher's sessions, a course). All or none: the first time that does not fit refuses the whole batch with "
-        "its reason.",
-        "risk": "normal",
-        "check": ("appointment.customer.find", "appointment.staff.find", "appointment.service.find_all"),
-    },
+    confirm=Confirm(check=("appointment.customer.find", "appointment.staff.find", "appointment.service.find_all")),
 )
 def bulk_create(ctx: OperationContext, data: BulkCreateIn) -> dict:
     """Books several times at once (1 to 50) for the same customer, services and professional, such as the sessions

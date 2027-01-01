@@ -7,6 +7,7 @@ from django.db import IntegrityError
 from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import atomic, operation
@@ -146,23 +147,7 @@ def _already_open() -> Conflict:
     input=SessionOpenIn,
     output=SessionRow,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "open the till with a 150 € float",
-                "start the bar shift with 200 euros",
-            ),
-            "es": (
-                "abre la caja con 100 € de fondo",
-                "empieza el turno de la barra con 200 euros",
-            ),
-        },
-        "description": "Open the cash session (the shift of the drawer) with its opening float in cents and, if the business "
-        "has several drawers, the drawer by its name. One session open at a time; the system numbers it "
-        "(S-AAMMDD-NNNN). A session forgotten past the daily cut-off is closed by itself first.",
-        "risk": "high",
-        "check": "cash_register.session.drawer",
-    },
+    confirm=Confirm(risk="high", check="cash_register.session.drawer"),
 )
 def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
     """Opens the cash session (the shift of the drawer) with its opening float in cents and its drawer, by id or
@@ -219,32 +204,16 @@ def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
     input=SessionCloseIn,
     output=SessionRow,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "close the till with 250 € counted",
-                "end the till shift, I counted 310 euros",
-            ),
-            "es": (
-                "cierra la caja con 250 € contados",
-                "termina el turno de caja, he contado 310 euros",
-            ),
-        },
-        "description": "Close a cash session (the open one unless its number is said) with the cash counted in the drawer, "
-        "in cents, and closing notes: the expected cash, the counted one and their difference (negative = short) are "
-        "frozen for good. The count is required unless the settings say otherwise. A closed session is never reopened. "
-        "Read cash_register.session.closing_summary first with the same count; then, in the same answer where you tell "
-        "the person its summary, call this tool naming the session by the number it gave: do not stop at the summary "
-        "nor wait for a yes in the chat, its card is where the person confirms.",
-        "risk": "high",
-        "check": "cash_register.session.find",
-        # Its card shows what closing gives, not only the session and the count it sends; a blind count's expected
-        # stays hidden from whoever may not see it (BASE-F98).
-        "preview": {
+    # Its card shows what closing gives, not only the session and the count it sends; a blind count's expected
+    # stays hidden from whoever may not see it (BASE-F98).
+    confirm=Confirm(
+        risk="high",
+        check="cash_register.session.find",
+        preview={
             "operation": "cash_register.session.closing_summary",
             "fields": ["number", "register_name", "expected_balance", "difference"],
         },
-    },
+    ),
 )
 def close_session(ctx: OperationContext, data: SessionCloseIn) -> dict:
     """Closes a cash session (the open one unless its number is given) with the cash counted in the drawer, in cents,
@@ -277,23 +246,7 @@ def close_session(ctx: OperationContext, data: SessionCloseIn) -> dict:
     input=EmptyIn,
     output=AutoCloseOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "run the till's daily auto-close now",
-                "close the forgotten sessions from earlier days",
-                "close the till shifts still open past the cut-off hour",
-            ),
-            "es": (
-                "lanza ya el cierre automático de la caja",
-                "cierra las sesiones olvidadas de días anteriores",
-                "cierra los turnos de caja que siguen abiertos tras la hora de corte",
-            ),
-        },
-        "description": "The daily auto-close (the system runs it at the cut-off): when it is on, close at the cut-off hour, "
-        "without a count, every session still open from before the last cut-off. Nothing is due: nothing happens.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def auto_close(ctx: OperationContext, data: EmptyIn) -> dict:
     """Runs the daily auto-close now: with it on, every session still open from before the last cut-off closes at

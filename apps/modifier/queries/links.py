@@ -6,7 +6,7 @@ from django.db.models import Exists, OuterRef, Q, Value
 from django.db.models.functions import Coalesce, Lower
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.inventory.models import Category, Product
 from apps.inventory.queries.reads import find_category, find_product
@@ -36,20 +36,6 @@ LIVE_LINK = Q(product__isnull=False, product__is_deleted=False) | Q(
     input=LinkListIn,
     output=Page[LinkOut],
     expose_api=True,
-    ai={
-        "description": "List what modifier groups apply to: the products and categories of a group, or the groups "
-        "of a product or of a category.",
-        "asks": {
-            "en": (
-                "which dishes ask for the doneness?",
-                "what products is the Sauces group on?",
-            ),
-            "es": (
-                "¿a qué platos se les pregunta el punto de la carne?",
-                "¿qué productos llevan el grupo Salsas?",
-            ),
-        },
-    },
 )
 def list_links(ctx: OperationContext, params: LinkListIn) -> dict:
     """Lists what modifier groups apply to, a page at a time: the products and categories of a group, or the groups of a
@@ -76,20 +62,6 @@ def list_links(ctx: OperationContext, params: LinkListIn) -> dict:
     input=LinkRefIn,
     output=LinkDetailOut,
     expose_api=True,
-    ai={
-        "description": "Get one link between a modifier group and what it applies to: by the link's id, or by the "
-        "group and the product (id, SKU or name) or category (id or name). One to something deleted is not there.",
-        "asks": {
-            "en": (
-                "does the Margherita pizza carry the Sauces group?",
-                "is Extras attached to the fries?",
-            ),
-            "es": (
-                "¿tiene la Pizza margarita enganchado el grupo Salsas?",
-                "¿qué asignación hay entre el grupo Extras y las patatas bravas?",
-            ),
-        },
-    },
 )
 def get_link(ctx: OperationContext, data: LinkRefIn) -> dict:
     """Reads one link between a modifier group and a product or category, by the link's id or by the group and what it
@@ -115,7 +87,7 @@ def get_link(ctx: OperationContext, data: LinkRefIn) -> dict:
     permission="modifier.view",
     input=LinkCatalogIn,
     output=LinkCatalogOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def link_catalog(ctx: OperationContext, data: LinkCatalogIn) -> dict:
     """Every category and product Inventory has not deleted, by name, each marked when the group applies to it: what

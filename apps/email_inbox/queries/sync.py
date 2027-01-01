@@ -35,12 +35,10 @@ UNREACHABLE = "unreachable"
     permission=RECEIVE,
     input=SyncIn,
     output=PendingOut,
-    ai={
-        "description": "Not an assistant tool: for the scheduler, when the first account is due to be read "
-        "(email_inbox.account.sync); none when no account is to be read."
-    },
 )
 def next_sync(ctx: OperationContext, data: SyncIn) -> dict:
+    """For the scheduler: when the first account is due to be read (email_inbox.account.sync); none when no account is
+    to be read."""
     free_at = Greatest("sync_due_at", Coalesce("sync_claimed_until", "sync_due_at"))
     first = Account.objects.filter(sync_due_at__isnull=False).aggregate(at=Min(free_at))["at"]
     return {"at": first}

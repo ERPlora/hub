@@ -7,7 +7,7 @@ from django.utils.translation import gettext, pgettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import OperationError
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.online_order.schemas.qr_cards import MAX_CARDS, TableQrCardsIn
 from base.catalog_groups import every_row
@@ -50,7 +50,6 @@ def tables_cards(ctx: OperationContext, table_ids=None) -> QrCardsOut:
     input=TableQrCardsIn,
     output=QrCardsOut,
     expose_api=False,
-    ai=INTERNAL,
 )
 def tables_qr_cards(ctx: OperationContext, params: TableQrCardsIn) -> QrCardsOut:
     """The source the window of the cards names; the assistant hands the PDF instead."""
@@ -64,21 +63,6 @@ def tables_qr_cards(ctx: OperationContext, params: TableQrCardsIn) -> QrCardsOut
     input=TableQrCardsIn,
     output=QrCardsFileOut,
     expose_api=True,
-    ai={
-        "description": "One A4 PDF file with the QR card of each table, to print and cut out: what scanning does, "
-        "the table's QR, its number and its zone, in the floor plan's order. Only the tables given by id, or every "
-        "table; a table without a QR yet has no card.",
-        "asks": {
-            "en": (
-                "prepare the tables' QR codes for printing",
-                "I need every table's QR code to print them",
-            ),
-            "es": (
-                "bájame los códigos QR de las mesas",
-                "necesito los códigos QR de todas las mesas para imprimirlos",
-            ),
-        },
-    },
 )
 def tables_qr_pdf(ctx: OperationContext, params: TableQrCardsIn) -> dict:
     """One A4 PDF file with the QR card of each table, to print and cut out. A card says what scanning does and

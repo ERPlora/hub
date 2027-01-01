@@ -6,6 +6,7 @@ lines added at once never share a position).
 
 from django.db.models import Max
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -26,21 +27,6 @@ ITEM_DONE = _("This item is closed: open it to add lines.")
     permission="demo.manage",
     input=ItemIn,
     output=ItemDetailOut,
-    ai={
-        "description": "Creates a demo item with its name (up to 120 characters) and, if given, its status (`open` "
-        "or `done`) and a note.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "create a demo item called Autumn trial",
-                "add a new item to Demo named Trial 2 with the note «call the technician»",
-            ),
-            "es": (
-                "crea el elemento «Ensayo de otoño» en la app Demo",
-                "nuevo elemento de demo: Ensayo 2, con la nota «llamar al técnico»",
-            ),
-        },
-    },
 )
 def create_item(ctx: OperationContext, data: ItemIn) -> Item | None:
     """Creates a demo item with its name and, if given, its status (open when not sent) and a note.
@@ -58,22 +44,7 @@ def create_item(ctx: OperationContext, data: ItemIn) -> Item | None:
     permission="demo.manage",
     input=ItemPatchIn,
     output=ItemDetailOut,
-    ai={
-        "description": "Changes a demo item, by its id or its name, only in what is sent: its name, its status "
-        "(`done` closes it to new lines, `open` reopens it) or its note.",
-        "risk": "normal",
-        "check": "demo.item.detail",
-        "asks": {
-            "en": (
-                "rename the demo item Trial 2 to «Winter trial»",
-                "set the status of the demo item Autumn trial to done",
-            ),
-            "es": (
-                "cambia el nombre del elemento «Ensayo 2» de Demo a «Ensayo de invierno»",
-                "da por hecho el elemento Ensayo de otoño de la demo y pon en su nota «visto»",
-            ),
-        },
-    },
+    confirm=Confirm(check="demo.item.detail"),
 )
 def update_item(ctx: OperationContext, data: ItemPatchIn) -> Item | None:
     """Changes a demo item, found by its id or its name, only in the fields sent: its name, its status or its note.
@@ -98,21 +69,7 @@ def update_item(ctx: OperationContext, data: ItemPatchIn) -> Item | None:
     permission="demo.manage",
     input=ItemRefIn,
     output=DeletedOut,
-    ai={
-        "description": "Deletes a demo item, by its id or its name, together with all its lines. It cannot be undone.",
-        "risk": "high",
-        "check": "demo.item.detail",
-        "asks": {
-            "en": (
-                "delete the demo item Trial 2 and its lines",
-                "remove Autumn trial from Demo for good",
-            ),
-            "es": (
-                "borra el elemento «Ensayo 2» de Demo con sus líneas",
-                "quita de la demo el elemento Ensayo de otoño para siempre",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="demo.item.detail"),
 )
 def delete_item(ctx: OperationContext, data: ItemRefIn) -> dict:
     """Deletes a demo item, found by its id or its name, together with all its lines; it cannot be undone.
@@ -132,22 +89,7 @@ def delete_item(ctx: OperationContext, data: ItemRefIn) -> dict:
     permission="demo.manage",
     input=LineIn,
     output=ItemDetailOut,
-    ai={
-        "description": "Adds a line (a text and a quantity above zero) at the end of an open demo item, by its id or "
-        "its name; the same client_line_id sent again does not add it twice.",
-        "risk": "normal",
-        "check": "demo.item.detail",
-        "asks": {
-            "en": (
-                "add a line «screws» with quantity 3 to the demo item Trial 2",
-                "put a line «new cables», 4 of them, on Autumn trial in Demo",
-            ),
-            "es": (
-                "añade una línea «tornillos» con cantidad 3 al elemento Ensayo 2 de Demo",
-                "mete en el elemento Ensayo de otoño una línea «cables nuevos» con cantidad 4",
-            ),
-        },
-    },
+    confirm=Confirm(check="demo.item.detail"),
 )
 def add_line(ctx: OperationContext, data: LineIn) -> Item | None:
     """Adds a line, a text and a quantity above zero, at the end of an open demo item found by its id or its name.

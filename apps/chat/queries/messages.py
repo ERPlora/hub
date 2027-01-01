@@ -5,7 +5,7 @@ from uuid import UUID
 
 from django.db.models import Prefetch, Q
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.chat.models import PREVIEW_LENGTH, Attachment, Conversation, Message
 from apps.chat.queries.conversations import REPLY, find_conversation
@@ -54,21 +54,6 @@ def messages_page(conversation: Conversation, before: UUID | None, limit: int, o
     permission=REPLY,
     input=MessagesIn,
     output=MessagesOut,
-    ai=AI(
-        description="The chat of a visitor of the business's website with the team, whole, by the visitor's name or "
-        "email, oldest first: each text with its author, when it was sent, and its photos and files. Reading it "
-        "here does not mark it as read.",
-        asks={
-            "en": (
-                "what did Noelia write in the website chat?",
-                "read me Noelia's website chat",
-            ),
-            "es": (
-                "¿qué ha escrito Noelia en el chat de la web?",
-                "léeme el chat de la web de Noelia",
-            ),
-        },
-    ),
 )
 def message_list(ctx: OperationContext, data: MessagesIn) -> dict:
     """Reads the messages of one chat conversation, oldest first: each with its author, when it was written, its text

@@ -5,6 +5,7 @@ from typing import NotRequired, TypedDict, Unpack
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 from live.operations import operation
@@ -170,29 +171,14 @@ def _move(ctx: OperationContext, appointment: Appointment, **asked: Unpack[Asked
     input=RescheduleIn,
     output=AppointmentOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "move Sara's appointment to Thursday at 11",
-                "push Clara's 5 pm appointment back an hour",
-            ),
-            "es": (
-                "pasa la cita de Sara al jueves a las 11:00",
-                "retrasa una hora la cita de las 17:00 de Clara",
-            ),
-        },
-        "description": "Move an appointment (by its number or id) to another wall-clock time, change its length, hand "
-        "it to another professional (by name) or change its services; only pending or confirmed, uncharged ones move. "
-        "Judged like a new booking. on_behalf_of_customer=true (with the customer) when she asks herself: it must be "
-        "hers and keep the notice.",
-        "risk": "normal",
-        "check": (
+    confirm=Confirm(
+        check=(
             "appointment.appointment.find",
             "appointment.customer.asking",
             "appointment.staff.find",
             "appointment.service.find_all",
         ),
-    },
+    ),
 )
 def reschedule(ctx: OperationContext, data: RescheduleIn) -> dict:
     """Moves an appointment to another time, or changes its length, its professional or its services. Only a pending
@@ -224,23 +210,7 @@ def reschedule(ctx: OperationContext, data: RescheduleIn) -> dict:
     input=UpdateIn,
     output=AppointmentOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "add to Lucía's appointment that she is allergic to ammonia",
-                "fix the phone number on Julia's appointment",
-            ),
-            "es": (
-                "cambia las notas de la cita de Lucía: es alérgica al amoniaco",
-                "corrige el teléfono de la cita de Julia",
-            ),
-        },
-        "description": "Edit an appointment: only what is sent changes — its notes (the visit's notes, e.g. the colour "
-        "formula, in any state), the customer's phone (saved as +34…) or email on it, and, judged like a move, its "
-        "time, length, professional or services.",
-        "risk": "normal",
-        "check": ("appointment.appointment.find", "appointment.staff.find", "appointment.service.find_all"),
-    },
+    confirm=Confirm(check=("appointment.appointment.find", "appointment.staff.find", "appointment.service.find_all")),
 )
 def update_appointment(ctx: OperationContext, data: UpdateIn) -> dict:
     """Edits the notes, the customer's phone or email of an appointment, or its time, length, professional or

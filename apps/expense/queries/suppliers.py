@@ -35,14 +35,6 @@ SUPPLIER_ORDER = {
     input=SupplierListIn,
     output=SupplierPage,
     expose_api=True,
-    ai={
-        "description": "Lists the suppliers whose invoices or receipts the business received, by name, with their tax "
-        "ID and how many expenses each has; searches the name or the tax ID, a page at a time.",
-        "asks": {
-            "en": ("which suppliers have sent us invoices?", "what is the tax ID of our electricity supplier?"),
-            "es": ("¿qué proveedores tengo dados de alta?", "¿cuál es el NIF de nuestro proveedor de la luz?"),
-        },
-    },
 )
 def supplier_list(ctx: OperationContext, params: SupplierListIn) -> dict:
     """The suppliers whose invoices or receipts the business received, a page at a time, by name unless sorted otherwise.
@@ -66,13 +58,6 @@ def supplier_list(ctx: OperationContext, params: SupplierListIn) -> dict:
     permission=VIEW,
     input=SupplierRefIn,
     output=SupplierDetailOut,
-    ai={
-        "description": "Returns one supplier by its id: its name, its tax ID, how many expenses it has and its custom fields.",
-        "asks": {
-            "en": ("how many bills do we have from that supplier?", "show me that supplier's details"),
-            "es": ("¿cuántos gastos tenemos de ese proveedor?", "enséñame la ficha de ese proveedor"),
-        },
-    },
 )
 def supplier_get(ctx: OperationContext, data: SupplierRefIn) -> Supplier:
     """One supplier, by its id: its name, its tax ID, how many expenses it has and its custom fields."""

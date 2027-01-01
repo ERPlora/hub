@@ -7,6 +7,7 @@ from decimal import Decimal
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
@@ -104,32 +105,16 @@ def _rectify(  # noqa: PLR0913
     permission="invoice.rectify_invoice",
     input=RectifyIn,
     output=IssueOut,
-    ai={
-        "check": "invoice.invoice.find",
-        "asks": {
-            "en": (
-                "rectify FACT-2025-000317, the amount was wrong",
-                "issue an R1 rectification of FACT-2025-000317",
-            ),
-            "es": (
-                "rectifica la FACT-2025-000317 por un error en el importe",
-                "haz una rectificativa R1 de la FACT-2025-000317",
-            ),
-        },
-        "description": "Rectify an invoice (by its number) with a mandatory reason: a rectifying invoice dated today in "
-        "this year's RECT series negates what is left of it, and the original is cancelled. Type R1 by default (R2–R4 "
-        "to choose; a ticket is always R5). Do not send a date: any other day than today is refused. Money is given "
-        "back in Sales, not here. Read invoice.invoice.rectification_preview first with the same reason and type; "
-        "then, in the same answer where you tell the person its preview, call this tool naming the invoice by the "
-        "number it gave: do not stop at the preview nor wait for a yes in the chat.",
-        "risk": "high",
-        # Its card shows the rectifying invoice it issues, not only the number and the reason it sends; the next
-        # number is read, never taken (BASE-F98).
-        "preview": {
+    # Its card shows the rectifying invoice it issues, not only the number and the reason it sends; the next
+    # number is read, never taken (BASE-F98).
+    confirm=Confirm(
+        risk="high",
+        check="invoice.invoice.find",
+        preview={
             "operation": "invoice.invoice.rectification_preview",
             "fields": ["invoice_type", "next_number", "base_amount", "tax_amount", "total_amount"],
         },
-    },
+    ),
 )
 def rectify(ctx: OperationContext, data: RectifyIn) -> dict:
     """Rectify an invoice, by its id or number, with a mandatory reason, and cancel the original. A rectifying invoice
@@ -209,23 +194,7 @@ def _returned_by_key(refund) -> dict[fiscal.FiscalKey, tuple[int, str]] | None:
     permission="invoice.rectify_invoice",
     input=FromRefundIn,
     output=IssueOut,
-    ai={
-        "asks": {
-            "en": (
-                "issue the rectifying invoice of what was given back in sale 20261103-0012",
-                "the refund of Carpintería Lema still has no rectifying invoice",
-            ),
-            "es": (
-                "haz la factura en negativo de lo devuelto en la venta 20261103-0012",
-                "la devolución de Carpintería Lema aún no tiene su rectificativa",
-            ),
-        },
-        "description": "Issue the rectifying invoice of a refund of the Sales app (by the refund's id): what the refund "
-        "gave back, prorated over what is left of the sale's invoice (by differences); the refund that closes the sale "
-        "takes exactly what is left and cancels the invoice. It also happens by itself after every refund; asking "
-        "again issues nothing.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def rectify_from_refund(ctx: OperationContext, data: FromRefundIn) -> dict:
     """Issue the rectifying invoice of a refund of the Sales app, by the refund's id: what it gave back, prorated over
@@ -264,22 +233,7 @@ def rectify_from_refund(ctx: OperationContext, data: FromRefundIn) -> dict:
     permission="invoice.rectify_invoice",
     input=FromVoidIn,
     output=IssueOut,
-    ai={
-        "asks": {
-            "en": (
-                "issue the rectifying invoice of voided sale 20261103-0012",
-                "the cancelled sale 20261103-0012 still has no rectifying invoice",
-            ),
-            "es": (
-                "haz la rectificativa de la venta anulada 20261103-0012",
-                "a la anulación de la venta 20261103-0012 le falta su factura en negativo",
-            ),
-        },
-        "description": "Issue the rectifying invoice of a voided sale (by the sale's id): the whole of what is left of "
-        "its ticket negated (R5; R1 if the ticket was replaced by a full invoice), with the void's reason. It also "
-        "happens by itself after every void; asking again issues nothing.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def rectify_from_void(ctx: OperationContext, data: FromVoidIn) -> dict:
     """Issue the rectifying invoice of a voided sale, by the sale's id: what is left of its ticket, negated whole. It is

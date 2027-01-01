@@ -139,22 +139,6 @@ def run_row(run: FlowRun) -> dict[str, Any]:
     permission=VIEW,
     input=RunListIn,
     output=RunPageOut,
-    ai={
-        "asks": {
-            "en": (
-                "what did the welcome automation do this week?",
-                "why did the birthday automation fail?",
-            ),
-            "es": (
-                "¿qué ha hecho la automatización de bienvenida esta semana?",
-                "¿por qué falló la automatización de cumpleaños?",
-                "¿qué ejecuciones de la automatización de recordatorios han fallado?",
-            ),
-        },
-        "description": "What an automation did, the newest first: each run's status (finished well, stopped by a "
-        "condition, stopped by an error, waiting, cancelled), each step and the reason of a failure; and how "
-        "many runs failed («why did the welcome automation fail?»)."
-    },
 )
 def list_runs(ctx: OperationContext, data: RunListIn) -> dict:
     """Lists the runs of one automation, the newest first, each with its status, its steps and the reason of a failure,
@@ -190,20 +174,6 @@ def run_label(run: FlowRun, language: str) -> str:
     permission=VIEW,
     input=RunRefIn,
     output=RunDetailOut,
-    ai={
-        "asks": {
-            "en": (
-                "open that run and tell me which step failed",
-                "show me the details of this morning's run",
-            ),
-            "es": (
-                "¿en qué paso se paró esa ejecución y por qué?",
-                "dame el detalle de la ejecución de esta mañana",
-            ),
-        },
-        "description": "One run by its id (its reference in the History): how it ended or where it waits, each step, "
-        "the reason of a failure and whether it can be resumed; named by its automation and when it started."
-    },
 )
 def get_run(ctx: OperationContext, data: RunRefIn) -> dict:
     """One run by its id (its reference in the history): how it ended or where it waits, each step, the reason of a

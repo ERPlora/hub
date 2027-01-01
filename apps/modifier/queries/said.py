@@ -9,7 +9,7 @@ manager's approval: whoever is shown its card may change modifiers, and whoever 
 what each group applies to (``modifier.link.list``)."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.inventory.queries.reads import find_category, find_product
 from apps.modifier.queries.reads import find_group
@@ -28,7 +28,6 @@ def _found(record) -> dict:
     permission="modifier.view",
     input=GroupSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_group(ctx: OperationContext, data: GroupSaidIn) -> dict:
     """The group an option goes in, or that is applied to a product or a category."""
@@ -41,7 +40,6 @@ def find_said_group(ctx: OperationContext, data: GroupSaidIn) -> dict:
     permission="modifier.view",
     input=ProductSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_product(ctx: OperationContext, data: ProductSaidIn) -> dict:
     """The product a group is applied to, one Inventory has not deleted; none said, none (it goes on a category)."""
@@ -56,7 +54,6 @@ def find_said_product(ctx: OperationContext, data: ProductSaidIn) -> dict:
     permission="modifier.view",
     input=CategorySaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_category(ctx: OperationContext, data: CategorySaidIn) -> dict:
     """The category a group is applied to, one Inventory has not deleted; none said, none (it goes on a product)."""

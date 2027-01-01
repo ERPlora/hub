@@ -20,23 +20,6 @@ from apps.inventory.services.writes import _actor
     input=ConfigPatchIn,
     output=ConfigOut,
     expose_api=True,
-    ai={
-        "description": "Change the inventory settings: allow selling without stock, the default low-stock "
-        "threshold and whether stock is tracked (an article's own decision wins).",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "let me sell products even with no stock",
-                "change the default low stock threshold to 5",
-                "stop tracking stock",
-            ),
-            "es": (
-                "deja vender productos aunque no haya stock",
-                "pon el aviso de stock bajo en 5 por defecto",
-                "no quiero controlar el stock",
-            ),
-        },
-    },
 )
 def update_config(ctx: OperationContext, data: ConfigPatchIn) -> dict:
     """Changes the inventory settings: selling without stock, the default low-stock threshold and whether stock is

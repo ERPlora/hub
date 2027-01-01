@@ -7,11 +7,11 @@ import json
 
 from django.utils import timezone
 from live.assistant import running
-from live.assistant.tools import description
 from live.models import OutboxEvent
 from live.operations import get
 
 from apps.flow.phrasing import screen_words
+from base.operation_description import description_of
 from base.tenancy.context import use_hub
 
 from .conftest import HUB_DB, A, B, ctx_for, run
@@ -72,19 +72,14 @@ def test_only_the_events_read_by_their_name_look_for_their_data():
         assert {event.data is None for event in run("flow.catalog.read", asked).events} == {True}, asked
 
 
-def test_the_tool_says_what_the_data_are_and_what_to_do_without_them():
-    said = description(get("flow.catalog.read"))
-    assert (
-        "An event read by name comes with its `data`: what it brought the last time it happened here, by path, each "
-        "with its name on the screens and its `kind`: an amount is in cents, and a step's text writes it as money. "
-        "Use those paths unchanged, with no doubt about them. An event may "
-        "bring at times a datum its last one did not: never say that it does not exist, that is a guess too. Empty "
-        "`data`: it has not happened here yet, or brought nothing. Put each guess in the draft's `notes`."
-    ) in said
+def test_the_catalog_says_what_the_data_are_and_what_none_means():
+    said = " ".join(description_of(get("flow.catalog.read")).split())
+    assert "each datum with its path, its name on the screens and its kind (an amount is in cents)" in said
+    assert "With no data, the event has not happened here yet or brought nothing" in said
 
 
-def test_the_draft_tells_the_model_to_say_a_doubt_with_the_words_of_the_screens():
-    assert "never by its path (`input.difference`)" in description(get("flow.draft.propose"))
+def test_a_draft_says_its_doubts_with_the_words_of_the_screens():
+    assert "by its name on the screens and never by its path" in " ".join(description_of(get("flow.draft.propose")).split())
 
 
 def test_each_datum_says_what_it_is_by_what_its_app_declares_and_else_by_what_it_brought():

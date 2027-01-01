@@ -6,8 +6,9 @@ from collections import defaultdict
 from uuid import UUID
 
 from django.db.models import Count, QuerySet
+from live.confirm import Confirm
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.permissions import refusal
 
 from apps.email_inbox.models import Account, AccountAccess, Conversation, View
@@ -99,23 +100,6 @@ def _row(account: Account, unread: int) -> dict:
     permission=VIEW,
     input=EmailAccountListIn,
     output=EmailAccountListOut,
-    ai={
-        "description": "The business's email accounts the person has access to, with how many conversations each "
-        "has unread and its state (connected, reading its last 30 days, its password refused by its server, or its "
-        "server not answering). With settings, every account with who sees it (only for who configures).",
-        "asks": {
-            "en": (
-                "which email accounts do we have connected?",
-                "does any email account need its password corrected?",
-                "who can see the bookings@ email account?",
-            ),
-            "es": (
-                "¿qué cuentas de correo tenemos en la bandeja?",
-                "¿alguna cuenta de correo pide revisar la contraseña?",
-                "¿quién ve la cuenta de correo de reservas?",
-            ),
-        },
-    },
 )
 def list_accounts(ctx: OperationContext, data: EmailAccountListIn) -> dict:
     """Lists the business's email accounts the caller has access to, each with its unread conversations and its state.
@@ -140,7 +124,7 @@ def list_accounts(ctx: OperationContext, data: EmailAccountListIn) -> dict:
     return {"rows": rows, "any_connected": bool(accounts) or Account.objects.exists()}
 
 
-# Not an assistant tool: what names an account on the cards of the writes that take it, by its address; the model finds
+# What names an account on the cards of the writes that take it, by its address; the model finds
 # the accounts in their list. Settings reaches every account.
 @operation(
     "email_inbox.account.get",
@@ -148,7 +132,6 @@ def list_accounts(ctx: OperationContext, data: EmailAccountListIn) -> dict:
     permission=VIEW,
     input=EmailAccountGetIn,
     output=EmailAccountOut,
-    ai=INTERNAL,
 )
 def get_account(ctx: OperationContext, data: EmailAccountGetIn) -> dict:
     found = Account.objects.filter(pk=data.id).first() if ctx.has(CONFIGURE) else None
@@ -163,9 +146,10 @@ def get_account(ctx: OperationContext, data: EmailAccountGetIn) -> dict:
     permission=VIEW,
     input=EmailAccountSendersIn,
     output=EmailAccountSendersOut,
-    ai={"description": "Not an assistant tool: what the business's mail reads to offer «Send from».", "risk": "high"},
+    confirm=Confirm(risk="high"),
 )
 def senders(ctx: OperationContext, data: EmailAccountSendersIn) -> dict:
+    """The accounts the business's mail offers in «Send from»."""
     if not ctx.has(REPLY):
         return {"rows": []}
     return {"rows": list(access.accounts_of(ctx).values("id", "address", "status", "transport"))}
@@ -177,23 +161,6 @@ def senders(ctx: OperationContext, data: EmailAccountSendersIn) -> dict:
     permission=VIEW,
     input=EmailAgentListIn,
     output=EmailAgentPage,
-    ai={
-        "description": "Who of the team has access to an email account, those a conversation of it can be assigned "
-        "to; without an account, the whole team, to choose who has access to one (only for who configures). Search by "
-        "name.",
-        "asks": {
-            "en": (
-                "who can I assign the bookings@ emails to?",
-                "which of our people see the info@ email account?",
-                "find Jorge among the people of the email inbox",
-            ),
-            "es": (
-                "¿a quién puedo asignar los correos de reservas?",
-                "¿qué personas ven la cuenta de correo info@?",
-                "busca a Jorge entre la gente de la bandeja de correo",
-            ),
-        },
-    },
 )
 def list_agents(ctx: OperationContext, data: EmailAgentListIn) -> dict:
     """Lists who of the team has access to an email account: the people a conversation of it can be assigned to.
@@ -228,9 +195,12 @@ def list_agents(ctx: OperationContext, data: EmailAgentListIn) -> dict:
     permission=CONFIGURE,
     input=EmailAccountCountIn,
     output=EmailAccountCountOut,
-    ai={"description": "Not an assistant tool: the bell's count, which leads to Settings.", "risk": "high"},
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def count_rejected(ctx: OperationContext, data: EmailAccountCountIn) -> dict:
+    """Counts the email accounts whose mail server refused the password: the number on the bell, which leads to
+    Settings."""
     rejected = Account.objects.filter(status=Account.Status.PASSWORD_REJECTED, transport=Account.Transport.IMAP)
     return {"count": rejected.count()}
 
@@ -241,7 +211,8 @@ def count_rejected(ctx: OperationContext, data: EmailAccountCountIn) -> dict:
     permission=CONFIGURE,
     input=EmailAccountCountIn,
     output=EmailAccountCountOut,
-    ai={"description": "Not an assistant tool: the bell's count, which leads to Settings.", "risk": "high"},
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def count_signed_out(ctx: OperationContext, data: EmailAccountCountIn) -> dict:
     """The Microsoft accounts whose permission stopped working: they wait to be signed in with Microsoft again."""

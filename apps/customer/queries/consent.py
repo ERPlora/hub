@@ -2,7 +2,7 @@
 
 from django.db.models import Q
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.customer.models import Consent
 from apps.customer.queries.cards import consent_states
@@ -20,19 +20,6 @@ from . import contact
     input=ConsentStateIn,
     output=ConsentStateOut,
     expose_api=True,
-    ai=AI(
-        "Whether a customer agreed to be sent marketing (offers, news) by email, SMS, WhatsApp, phone or post: the "
-        "consent in force, one row per purpose and channel, granted or withdrawn. The last fact wins, so a "
-        "withdrawal is in force on the next read. Read it before writing to anybody.",
-        asks={
-            "en": ("can I send Luis marketing emails?", "has Marta agreed to WhatsApp messages?"),
-            "es": (
-                "¿puedo mandarle un email a Marta?",
-                "¿qué permisos nos ha dado Carmen?",
-                "¿Luis acepta publicidad por WhatsApp?",
-            ),
-        },
-    ),
 )
 def consent_state(ctx: OperationContext, data: ConsentStateIn) -> dict:
     """Whether a customer agreed to be sent marketing (offers, news) by email, SMS, WhatsApp, phone or post, as it
@@ -48,14 +35,6 @@ def consent_state(ctx: OperationContext, data: ConsentStateIn) -> dict:
     permission="customer.view",
     input=ConsentHistoryIn,
     output=ConsentPage,
-    ai=AI(
-        "Every consent fact of a customer, newest first: what was decided, for which purpose and channel, at which "
-        "address, from where, after which words, and who wrote it down.",
-        asks={
-            "en": ("when did Carmen opt in?", "show Luis's consent history"),
-            "es": ("¿cuándo dijo Carmen que sí a los emails?", "historial de permisos de Luis"),
-        },
-    ),
 )
 def consent_history(ctx: OperationContext, params: ConsentHistoryIn) -> dict:
     """Every consent decision of a customer, newest first: what was decided, for which purpose and channel, where it

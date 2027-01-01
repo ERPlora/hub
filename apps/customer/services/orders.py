@@ -4,6 +4,7 @@ from dataclasses import replace
 from uuid import UUID
 
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import AppInactive
 from live.operations import UnknownOperation, get, operation
@@ -36,20 +37,7 @@ def _tell_sales(ctx: OperationContext, order_id: UUID) -> None:
     permission="customer.manage",
     input=OrderLinkIn,
     output=OrderCustomerOut,
-    ai={
-        "description": "Links a customer to an open order, such as a table's check, as assigning one on the till does: "
-        "the order is then in the customer's name (at most one per order; a new one replaces the old). With no customer "
-        "given it takes the customer off.",
-        "check": "customer.customer.said",
-        "asks": {
-            "en": ("put this order on Ana", "this tab is Luis's", "take the customer off this order"),
-            "es": (
-                "Ana es la clienta de este pedido",
-                "quita el cliente de este pedido",
-                "enlaza a Marta con esta cuenta",
-            ),
-        },
-    },
+    confirm=Confirm(check="customer.customer.said"),
 )
 def link_order(ctx: OperationContext, data: OrderLinkIn) -> dict:
     """Puts an open order, such as a table's check, in a customer's name. An order has one customer at most: a new

@@ -24,21 +24,6 @@ CALENDAR_UPSIDE_DOWN = _("The calendar has to end after it starts.")
     input=SettingsIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "require two hours' notice to book an appointment",
-                "stop auto-confirming the appointments customers book",
-            ),
-            "es": (
-                "pide al menos un día de antelación para las citas",
-                "que las citas de las clientas no se confirmen solas",
-            ),
-        },
-        "description": "Change the booking rules; only what is sent changes (e.g. turn off auto-confirming the "
-        "customer's own bookings, or set the minimum notice).",
-        "risk": "normal",
-    },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
     """Changes the booking rules of Appointments, such as the minimum notice or whether the customer's own bookings

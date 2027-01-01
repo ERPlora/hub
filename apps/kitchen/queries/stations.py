@@ -8,7 +8,7 @@ from uuid import UUID
 from django.db.models import Count, Prefetch, Q
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.inventory.models import Category, Product
 from apps.kitchen.models.settings import KitchenSettings
@@ -67,20 +67,6 @@ def station_row(station: Station, in_progress: int, category_names: list[str], p
     input=StationListIn,
     output=StationPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which stations do we have?",
-                "list the stations and what goes to each",
-            ),
-            "es": (
-                "¿qué estaciones tenemos?",
-                "lista las estaciones y lo que va a cada una",
-            ),
-        },
-        "description": "List the kitchen stations (grill, bar…) with their destination, printer, dishes in "
-        "progress and how many products and categories go to them, searching by name."
-    },
 )
 def list_stations(ctx: OperationContext, params: StationListIn) -> dict:
     """Lists the kitchen stations (grill, bar…) with their destination, printer, dishes in progress and what is routed
@@ -131,7 +117,7 @@ def list_stations(ctx: OperationContext, params: StationListIn) -> dict:
     permission="kitchen.view_ticket",
     input=StationRefIn,
     output=StationOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def get_station(ctx: OperationContext, params: StationRefIn) -> dict:
     """Returns one kitchen station by its id or its name, with its destination, printer, dishes in progress and what is
@@ -151,7 +137,6 @@ ALL_STATIONS = _("All stations")
     permission="kitchen.view_ticket",
     input=StationScopeIn,
     output=StationScopeOut,
-    ai=INTERNAL,
 )
 def get_station_scope(ctx: OperationContext, params: StationScopeIn) -> dict:
     """The station the dishes of a write are limited to, said in one text (its id, its name or «none»), found as the
@@ -179,20 +164,6 @@ ROUTE_ORDER = {
     input=RoutingListIn,
     output=RoutingPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "where do the drinks go?", "which station gets the desserts?",
-                "which products and categories go to each station?",
-            ),
-            "es": (
-                "¿a qué estación van las bebidas?", "enséñame el enrutado de los postres",
-                "¿qué productos y categorías van a cada estación?",
-            ),
-        },
-        "description": "Which products and categories go to which station («where do the drinks go»), for every "
-        "station or one, searching by the product's or category's name."
-    },
 )
 def list_routing(ctx: OperationContext, params: RoutingListIn) -> dict:
     """Lists which products and categories go to which station, for every station or one, searching by the product's or
@@ -256,7 +227,7 @@ def _entries(rows, stations: dict) -> list[dict]:
     input=NoIn,
     output=RoutingCatalogOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def routing_catalog(ctx: OperationContext, params: NoIn) -> dict:
     """Returns every live category and product of Inventory, A to Z, each with the station it goes to today: what a

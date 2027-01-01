@@ -2,6 +2,7 @@
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
@@ -41,34 +42,14 @@ def _decide_draft(
     permission=MANAGE,
     input=DraftProposeIn,
     output=DraftOut,
-    ai={
-        "asks": {
-            "en": (
-                "create a flow that adds a task when a sale over 100 € is completed",
-                "automate a thank-you WhatsApp after each appointment",
-            ),
-            "es": (
-                "crea un flujo que deje una tarea cuando se cobre una venta de más de 100 €",
-                "automatiza un WhatsApp de agradecimiento después de cada cita",
-            ),
-        },
-        "description": "Propose a DRAFT automation — «when X happens, do Y» — whenever somebody asks for something "
-        "to happen on its own («create a flow that creates a task when a sale over 100 € is completed»). "
-        "First see whether a ready-made automation an app brings does it (`flow.recipe.list`): if one does, turn it on "
-        "with `flow.recipe.enable`, with the permissions it asks for, and propose another only if the person still "
-        "wants their own. It does not run, holds no permissions and waits in Automations for a person to review it and turn "
-        "it on. Steps are command, condition or delay only; money is in cents (100,00 € = 10000); use "
-        "the event and action names of `flow.catalog.read`. Put what you guessed in `notes`, then say it "
-        "is waiting in Automations and repeat your doubts, each datum by its name on the screens, never by its path "
-        "(`input.difference`).",
-        "risk": "normal",
-        "summary": assistant_card.draft,
-    },
+    confirm=Confirm(summary=assistant_card.draft),
 )
 def propose_draft(ctx: OperationContext, data: DraftProposeIn) -> dict:
     """Proposes a draft automation («when X happens, do Y») that waits in Automations for someone to review it: it runs
     nothing and holds no permissions. It has one to eight steps, each an action, a condition or a wait;
-    flow.flow.create with its draft_id makes it an automation."""
+    flow.flow.create with its draft_id makes it an automation. When a ready-made automation does it
+    (flow.recipe.list), flow.recipe.enable turns that one on instead. What could not be worked out goes in notes,
+    each datum by its name on the screens and never by its path."""
     definition = data.definition.model_dump(mode="json", exclude_none=True)
     said = phrasing.Phrasing(ctx.language, tuple(definition["steps"]))
     draft = Draft.objects.create(
@@ -88,20 +69,6 @@ def propose_draft(ctx: OperationContext, data: DraftProposeIn) -> dict:
     permission=MANAGE,
     input=DraftRefIn,
     output=DraftOut,
-    ai={
-        "asks": {
-            "en": (
-                "discard the assistant's draft",
-                "drop that draft, I don't want it",
-            ),
-            "es": (
-                "descarta el borrador del asistente",
-                "tira ese borrador, no lo quiero",
-            ),
-        },
-        "description": "Discard a draft the assistant proposed; it stays as a record.",
-        "risk": "normal",
-    },
 )
 def dismiss_draft(ctx: OperationContext, data: DraftRefIn) -> dict:
     """Discards a draft automation still waiting for review; it is kept as a record. A draft already used or discarded

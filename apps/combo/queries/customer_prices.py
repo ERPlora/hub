@@ -6,7 +6,7 @@ are split among them as the till splits the menu (``lines``) and each part carri
 comes to is said by the order itself."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.combo.models import Combo
 from apps.combo.schemas.customer import CustomerComboPage, ForCustomerIn
@@ -23,14 +23,13 @@ from .till import sale_row
 Mix = list[tuple[str | None, int]]
 
 
-# Not an assistant tool and no route: the public pages of other apps read it.
+# No route: the public pages of other apps read it.
 @operation(
     "combo.combo.for_customer",
     kind="query",
     permission="combo.view",
     input=ForCustomerIn,
     output=CustomerComboPage,
-    ai=INTERNAL,
 )
 def list_for_customer(ctx: OperationContext, params: ForCustomerIn) -> dict:
     combos = with_tree(Combo.objects.filter(is_active=True).order_by("sort_order", "name", "id"))

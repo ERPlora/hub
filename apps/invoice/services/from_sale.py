@@ -7,6 +7,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -137,23 +138,7 @@ def _net_price(
     permission="invoice.add_invoice",
     input=FromSaleIn,
     output=IssueOut,
-    ai={
-        "check": "invoice.invoice.sale",
-        "asks": {
-            "en": (
-                "issue the ticket of sale 20261103-0012 now",
-                "sale 20261103-0012 has no invoice yet: issue it",
-            ),
-            "es": (
-                "emite ya el tique de la venta 20261103-0012",
-                "la venta 20261103-0012 se quedó sin factura: hazla",
-            ),
-        },
-        "description": "Issue the fiscal document of a charged sale (by its id or its number of the day): its ticket "
-        "(F2) or, if it was charged as an invoice, its full invoice (F1) with the customer's data. Read from the sale "
-        "itself, born paid. It is also what happens by itself after every charge; asking again issues nothing.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high", check="invoice.invoice.sale"),
 )
 def create_from_sale(ctx: OperationContext, data: FromSaleIn) -> dict:
     """Issue the fiscal document of a charged sale (by its id or its number): its ticket (F2) or, when it was charged as

@@ -6,6 +6,7 @@ from django.apps import apps
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
 
 from base.tenancy.tests.business import HUB_DB
+from base.operation_description import description_of
 from base.tests import help_videos
 
 PERMISSIONS = [
@@ -137,9 +138,7 @@ INTERNAL_READS = {
 SCREEN_READS = {"kitchen.station.printers", "kitchen.routing.catalog"}
 #: The writes whose card orders its data (``ai={"summary": …}``): a ticket by hand says its dishes after where it goes.
 SUMMARIZED = {"kitchen.ticket.create"}
-#: The tools that do what their name does not say (``ai={"does": …}``): recalling a ticket takes it off the pass.
-DOES = {"kitchen.ticket.recall": ("withdraw",)}
-#: The writes that check their data before their card (``ai={"check": …}``), and with which reads: a ticket or a station
+#: The writes that check their data before their card (``confirm=``'s ``check``), and with which reads: a ticket or a station
 #: taken by its id or by the words said, which a name several fit, or none, draws no card for (hub#3355); the product or
 #: the category of a route and the products of a ticket's dishes, the same (hub#3364); a station's printer, one the
 #: business has; and the station whose whole routing is replaced, as the station named by any other write.
@@ -168,39 +167,21 @@ CHECKED = {
 }
 
 
-def declared_by(op) -> set[str]:
-    """What the ``ai=`` of a tool of Kitchen declares besides what a person types to ask for it: a command its risk, and
-    what each table above gives it."""
-    expected = {"description", "risk"} if op.kind == "command" else {"description"}
-    for key, table in (("summary", SUMMARIZED), ("does", DOES), ("check", CHECKED)):
-        if op.name in table:
-            expected.add(key)
-    return expected
-
-
 def test_every_operation_is_a_tool_of_the_assistant():
     # The assistant uses the app by voice and text with the user's own session: the operation's
-    # permission is its only door. A command says its risk; a read has none.
-    from live.operations import AI, INTERNAL, MIN_ASKS, registry
+    # permission is its only door.
+    from live.operations import registry
 
     operations = [op for name, op in registry.items() if name.startswith("kitchen.")]
     assert len(operations) == 40
-    assert {op.name for op in operations if op.ai is INTERNAL} == INTERNAL_READS
+    assert {op.name for op in operations if op.kind == "query" and not op.ai_spec()} == INTERNAL_READS
     for op in operations:
         if op.name in INTERNAL_READS:
             assert (op.kind, op.expose_api) == ("query", op.name in SCREEN_READS), op.name
             continue
-        assert isinstance(op.ai, dict) and op.ai.get("description"), op.name
-        expected = declared_by(op)
-        if isinstance(op.ai_spec(), AI):  # a tool says what a person types to ask for it (live.E020)
-            expected |= {"asks"}
-            said = {language: len(op.ai.get("asks", {}).get(language, ())) for language in ("en", "es")}
-            assert min(said.values()) >= MIN_ASKS, (op.name, said)
-        assert set(op.ai) == expected, op.name
-        assert op.ai.get("does", ()) == DOES.get(op.name, ()), op.name
-        assert op.ai.get("check") == CHECKED.get(op.name), op.name
-        if op.kind == "command":
-            assert op.ai["risk"] in {"normal", "high"}, op.name
+        assert description_of(op), op.name
+        assert (op.confirmation.summary is not None) == (op.name in SUMMARIZED), op.name
+        assert op.confirmation.check == CHECKED.get(op.name), op.name
 
 
 def test_the_delicate_writes_are_high_risk():
@@ -211,7 +192,7 @@ def test_the_delicate_writes_are_high_risk():
         "kitchen.ticket.delete",
         "kitchen.station.delete",
     ):
-        assert get(name).ai["risk"] == "high", name
+        assert get(name).confirmation.risk == "high", name
 
 
 def test_every_input_field_says_what_it_is():

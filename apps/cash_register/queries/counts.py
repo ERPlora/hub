@@ -44,21 +44,6 @@ def visible_counts(ctx: OperationContext, session: Session) -> QuerySet[Count]:
     input=CountListIn,
     output=CountPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "show me the counts of session S-261014-0001",
-                "list this morning's drawer counts",
-            ),
-            "es": (
-                "enséñame los arqueos de la sesión S-261014-0001",
-                "lista los arqueos del cajón de esta mañana",
-            ),
-        },
-        "description": "The counts of a cash session (by its id or number), newest first: opening or closing, the total "
-        "counted in cents and its notes and coins. While the session is open, a blind count shows whoever may not see "
-        "the expected only their own counts."
-    },
 )
 def list_counts(ctx: OperationContext, params: CountListIn) -> dict:
     """Lists the counts of a cash session (by its id or number), newest first: opening or closing, the total counted

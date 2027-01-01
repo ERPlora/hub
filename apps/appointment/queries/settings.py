@@ -39,21 +39,6 @@ def settings_out(settings: Settings) -> dict:
     input=NoIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what are our appointment booking rules?",
-                "what's the minimum notice for an appointment?",
-            ),
-            "es": (
-                "¿qué antelación mínima piden las citas?",
-                "¿cómo están puestas las reglas de las citas?",
-            ),
-        },
-        "description": "The appointments' settings, their booking rules: default length, minimum notice and maximum "
-        "advance, overlaps, the customer's cancellation policy, the calendar window, the slot interval and whether "
-        "the customer's own bookings are confirmed automatically; and the business's time zone."
-    },
 )
 def get_settings(ctx: OperationContext, data: NoIn) -> dict:
     """The booking rules of Appointments, and the business's time zone: default length, minimum notice, maximum

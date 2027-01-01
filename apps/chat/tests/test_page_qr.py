@@ -10,7 +10,7 @@ import pytest
 from django.test import RequestFactory
 from django.utils import translation
 from live.errors import PermissionDenied
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.chat.schemas import NoIn
 from apps.chat.schemas.page_qr import PageQrOut
@@ -41,7 +41,7 @@ def test_both_are_reads_of_the_settings_screen_and_only_the_image_is_a_tool():
     cards, image = get(SOURCE), get(IMAGE)
     assert (cards.kind, cards.permission, cards.input, cards.output) == ("query", "chat.manage", NoIn, QrCardsOut)
     assert (image.kind, image.permission, image.input, image.output) == ("query", "chat.manage", QrFileIn, PageQrOut)
-    assert (cards.ai_spec(), is_tool(image)) == (INTERNAL, True)
+    assert (cards.ai_spec(), is_tool(image)) == (None, True)
 
 
 def test_the_card_says_scan_to_write_to_us_under_the_business_s_name_and_opens_the_chat_page():

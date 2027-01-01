@@ -5,7 +5,7 @@ its rectifications took off are taken away. The revenue's pending figure and wha
 from django.db.models import Count, F, OuterRef, Q, QuerySet, Subquery, Sum
 from django.db.models.functions import Coalesce
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.invoice.models import Invoice
 from apps.invoice.queries.overdue import overdue, pending
@@ -26,7 +26,6 @@ def still_owed(own: QuerySet[Invoice]) -> QuerySet[Invoice]:
     permission="invoice.view_invoice",
     input=OwedIn,
     output=OwedOut,
-    ai=INTERNAL,
 )
 def owed(ctx: OperationContext, params: OwedIn) -> dict:
     """Of every invoice of each customer, whoever issued it: what a customer owes is the business's, not a document."""

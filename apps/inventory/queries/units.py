@@ -14,19 +14,6 @@ from apps.inventory.schemas.units import UnitListIn, UnitPage
     input=UnitListIn,
     output=UnitPage,
     expose_api=True,
-    ai={
-        "description": "List the units of measure (code, kind, exact conversion factor and the step every quantity must fit).",
-        "asks": {
-            "en": (
-                "what units of measure are set up in this business?",
-                "which units can I sell in, kilos, litres?",
-            ),
-            "es": (
-                "¿qué unidades de medida tengo configuradas en este negocio?",
-                "¿qué unidades de medida hay, kilos, litros, piezas?",
-            ),
-        },
-    },
 )
 def list_units(ctx: OperationContext, params: UnitListIn) -> dict:
     """Lists the units of measure: code, name, kind (count, mass, volume or time), exact conversion factor and the step

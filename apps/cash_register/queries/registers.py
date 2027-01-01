@@ -57,19 +57,6 @@ def register_to_open(register_id: UUID | None, name: str | None) -> Register | N
     input=RegisterListIn,
     output=RegisterPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which drawers do we have?",
-                "list the active drawers",
-            ),
-            "es": (
-                "¿qué cajones tenemos?",
-                "lista los cajones activos",
-            ),
-        },
-        "description": "List the drawers by name: search by name, only active or inactive ones."
-    },
 )
 def list_registers(ctx: OperationContext, params: RegisterListIn) -> dict:
     """Lists the business's drawers (Bar, Terrace…) by name, A to Z, a page at a time: part of the name and active or
@@ -98,19 +85,6 @@ def list_registers(ctx: OperationContext, params: RegisterListIn) -> dict:
     input=RegisterGetIn,
     output=RegisterOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "is the Terrace drawer active?",
-                "show me the details of the bar drawer",
-            ),
-            "es": (
-                "¿está activo el cajón Terraza?",
-                "dame los datos del cajón de la barra",
-            ),
-        },
-        "description": "One drawer by its id: its name and whether it is active.",
-    },
 )
 def get_register(ctx: OperationContext, params: RegisterGetIn) -> dict:
     """Reads one drawer by its id: its name and whether it is active, that is, offered when opening a session.

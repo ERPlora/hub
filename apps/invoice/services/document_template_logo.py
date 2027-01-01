@@ -5,6 +5,7 @@ documents that show it reach the customer. Removing it keeps the file: named by 
 address still finds it, and another template may show the same one.
 """
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 
@@ -32,12 +33,7 @@ def _change_logo(ctx: OperationContext, template: DocumentTemplate, name: str) -
     permission=KEEP,
     input=TemplateLogoIn,
     output=TemplateOut,
-    ai={
-        "description": "Give a template of quotes and invoices a logo of its own, from an image the person attached in the "
-        "chat: its documents show it in place of the business's logo.",
-        "risk": "normal",
-        "summary": assistant_cards.logo,
-    },
+    confirm=Confirm(summary=assistant_cards.logo),
 )
 def logo_set(ctx: OperationContext, data: TemplateLogoIn) -> dict:
     """Give a template of quotes and invoices a logo of its own, from an image in base64: its documents show it in place

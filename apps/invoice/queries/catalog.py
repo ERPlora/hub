@@ -49,27 +49,6 @@ NO_RULE_YET = _(
     input=CatalogItemListIn,
     output=CatalogItemsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which catalog items could I put on this quote for hair dye?",
-                "at what price before VAT would the shampoo go on an invoice?",
-            ),
-            "es": (
-                "busca en el catálogo el tinte para ponerlo en una partida",
-                "¿a qué precio sin IVA entraría el champú en una factura?",
-            ),
-        },
-        "description": "Search the products (Inventory) and services (Services) a quote or a manual invoice can take "
-        "as an item line: each with its description, its unit_price without tax in cents and the rate and key of its "
-        "tax category, as they go into a line; one no tax rule applies to comes without price or rate, and "
-        "no_tax_rule says what is missing. sources says which of the two catalogs this person can take from. "
-        "apps_not_on says which of the two apps is not on in this business, with its name and what it is for: nothing "
-        "of it was searched, so say that app keeps its products or services and that it is not on, never "
-        "that there are none, that the catalog is empty or that they are created elsewhere. With may_turn_on=true, turn "
-        "it on with base.app.enable, which asks the person before it does (search for that tool if you do not have "
-        "it). With may_turn_on=false, do not offer it: say that whoever runs the business sees to it in Apps.",
-    },
 )
 def list_catalog_items(ctx: OperationContext, params: CatalogItemListIn) -> dict:
     """Search the products (Inventory) and services (Services) a manual invoice or a quote can take as an item line,

@@ -4,7 +4,7 @@ import datetime as dt
 
 from django.db.models import Min, QuerySet
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.chat.models import Conversation
 from apps.chat.queries.conversations import RECEIVE
@@ -20,9 +20,9 @@ def expired(now: dt.datetime) -> QuerySet[Conversation]:
     return Conversation.objects.filter(last_message_at__lte=now - KEEP)
 
 
-# Not an assistant tool: the scheduler asks it.
+# The scheduler asks it.
 @operation(
-    "chat.conversation.next_expiry", kind="query", permission=RECEIVE, input=NoIn, output=PendingOut, ai=INTERNAL
+    "chat.conversation.next_expiry", kind="query", permission=RECEIVE, input=NoIn, output=PendingOut,
 )
 def next_expiry(ctx: OperationContext, data: NoIn) -> dict:
     """When the oldest conversation turns 365 days since its last message (``chat.conversation.expire``); none without

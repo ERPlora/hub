@@ -2,6 +2,7 @@
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -42,23 +43,7 @@ def _targets(ticket: Ticket, data: ItemBumpIn, statuses) -> list[TicketItem]:
     input=ItemBumpIn,
     output=TicketOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "the fries for number 2 are done",
-                "the grill has finished the steaks",
-            ),
-            "es": (
-                "ya están las hamburguesas de la 4",
-                "marca como hechas las patatas de la plancha",
-            ),
-        },
-        "description": "Mark dishes ready: some of a ticket, or all of it on one station («the burgers of table 4 "
-        "are ready», «grill is done with ticket 12»). The first one starts the ticket; with nothing left to do it "
-        "goes to the pass. A dish already ready stays as it is.",
-        "risk": "normal",
-        "check": ("kitchen.ticket.get", "kitchen.station.scope"),
-    },
+    confirm=Confirm(check=("kitchen.ticket.get", "kitchen.station.scope")),
 )
 def bump_items(ctx: OperationContext, data: ItemBumpIn) -> dict:
     """Marks dishes of a kitchen ticket ready: some by their ids, or every dish of the ticket on one station.
@@ -117,22 +102,7 @@ def bump_items(ctx: OperationContext, data: ItemBumpIn) -> dict:
     input=ItemRecallIn,
     output=TicketOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "the steak for number 4 isn't done after all, bring it back",
-                "I marked the fries done by mistake, put them back to do",
-            ),
-            "es": (
-                "las patatas de la 2 no estaban hechas, recupéralas",
-                "me he equivocado con la hamburguesa de la 4: déjala otra vez pendiente",
-            ),
-        },
-        "description": "Bring back dishes marked ready by mistake (some, or all of a ticket on one station); a ticket "
-        "at the pass goes back to preparing. A dish still to do stays as it is.",
-        "risk": "normal",
-        "check": ("kitchen.ticket.get", "kitchen.station.scope"),
-    },
+    confirm=Confirm(check=("kitchen.ticket.get", "kitchen.station.scope")),
 )
 def recall_items(ctx: OperationContext, data: ItemRecallIn) -> dict:
     """Brings back dishes marked ready by mistake: some by their ids, or every dish of the ticket on one station.

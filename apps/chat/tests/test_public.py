@@ -4,7 +4,7 @@ import uuid
 
 import pytest
 from live.errors import NotFound
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.chat.keys import key_for
 from apps.chat.models import Message, Settings
@@ -33,7 +33,7 @@ OTHER_DEVICE = "198.51.100.9"
 def test_declarations(name, input, output):
     op = get(name)
     assert (op.kind, op.permission, op.input, op.output) == ("query", "chat.public", input, output)
-    assert op.ai_spec() == INTERNAL
+    assert op.ai_spec() is None
 
 
 def answered(conversation_id, text: str = "Sí, a las 10", **fields) -> Message:

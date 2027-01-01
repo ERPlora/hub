@@ -164,7 +164,8 @@ def test_whoever_may_not_do_the_write_hears_no_booking_of_the_words(role, write)
     make_salon()
     plan = asked(write, {"customer": "Pablo"}, ctx_for(role))
     assert (plan["confirm"], plan["pending"]) == (None, [])
-    assert "Ruiz" not in str(plan)
+    # The tools carry the examples of other apps, with names of their own.
+    assert "Ruiz" not in str({key: value for key, value in plan.items() if key != "tools"})
 
 
 # ── The yes holds only for the booking the card showed ────────────────────────────────────────────────────────────────

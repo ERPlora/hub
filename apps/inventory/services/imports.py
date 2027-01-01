@@ -17,6 +17,7 @@ from babel.numbers import get_currency_precision
 from django.conf import settings as django_settings
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import get, operation
 from live.outbox import record_event
@@ -71,22 +72,7 @@ _QUANTITY_RE = re.compile(r"^\d+(\.\d{1,3})?$")
     input=ProductImportIn,
     output=ImportReportOut,
     expose_api=True,
-    ai={
-        "description": "Create many products at once (a CSV import): each row created, skipped because its SKU "
-        "already exists, or failed with its reason; dry_run only checks.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "import my product catalog from a CSV file",
-                "load all the items of this CSV into the catalog",
-            ),
-            "es": (
-                "importa mi catálogo de productos desde un archivo CSV",
-                "carga todos los artículos de este CSV en el catálogo",
-            ),
-        },
-        "summary": import_card.summary,
-    },
+    confirm=Confirm(summary=import_card.summary),
 )
 def bulk_create_products(ctx: OperationContext, data: ProductImportIn) -> dict:
     """Creates many products at once from the rows of a CSV, 100 per call at most: each row is created, skipped because
@@ -145,22 +131,7 @@ def bulk_create_products(ctx: OperationContext, data: ProductImportIn) -> dict:
     input=CategoryImportIn,
     output=ImportReportOut,
     expose_api=True,
-    ai={
-        "description": "Create many categories at once (a CSV import); one whose name already exists is skipped, "
-        "so repeating the file duplicates nothing.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "import product categories from a CSV file",
-                "load these categories from a CSV",
-            ),
-            "es": (
-                "importa las categorías de producto desde un archivo CSV",
-                "carga estas categorías desde un CSV",
-            ),
-        },
-        "summary": import_card.summary,
-    },
+    confirm=Confirm(summary=import_card.summary),
 )
 def bulk_create_categories(ctx: OperationContext, data: CategoryImportIn) -> dict:
     """Creates many categories at once from a CSV's rows, 100 per call at most; a row whose name already exists is

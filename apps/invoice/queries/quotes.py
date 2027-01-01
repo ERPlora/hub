@@ -128,30 +128,12 @@ def find_quote(quote_id, number: str | None, *, lock: bool = False) -> Quote:
     permission="invoice.view_quote",
     input=QuoteListIn,
     output=QuotePage,
-    ai={
-        "asks": {
-            "en": (
-                "which quotes has the customer not answered yet?",
-                "show me Reformas Lema's quotes",
-                "which quotes have expired?",
-            ),
-            "es": (
-                "¿qué presupuestos tenemos pendientes?",
-                "enséñame los presupuestos de Reformas Lema",
-                "¿qué presupuestos han caducado?",
-                "¿qué presupuestos no nos han contestado todavía?",
-            ),
-        },
-        "description": "List the quotes, newest first: number, customer, date, validity, total and status (draft, "
-        "not sent yet; pending, sent and waiting for the customer's answer; accepted, rejected, partially_invoiced (some of "
-        "it invoiced, some left) or invoiced; expired is "
-        "a pending one past its validity, which the pending filter brings too). Search by number or customer's name; "
-        "filter by status, customer card and dates.",
-    },
 )
 def list_quotes(ctx: OperationContext, params: QuoteListIn) -> dict:
     """List the quotes, newest first: number, customer, date, validity, total and status. Search by number or customer's
-    name and filter by status, customer card and dates; the pending filter brings the expired ones too."""
+    name and filter by status, customer card and dates; the pending filter brings the expired ones too. A pending
+    quote was sent and waits for the customer's answer, an expired one is pending past its validity, and a
+    partially_invoiced one has some of it left to invoice."""
     quotes = Quote.objects.select_related("customer__merged_into")
     if params.search:
         quotes = quotes.filter(contains_text(params.search.strip(), "number", "customer_name"))
@@ -172,20 +154,6 @@ def list_quotes(ctx: OperationContext, params: QuoteListIn) -> dict:
     permission="invoice.view_quote",
     input=QuoteRefIn,
     output=QuoteOut,
-    ai={
-        "asks": {
-            "en": (
-                "show me quote PRE-2026-000001",
-                "what does quote PRE-2026-000002 include?",
-            ),
-            "es": (
-                "enséñame el presupuesto PRE-2026-000001",
-                "¿qué lleva el presupuesto PRE-2026-000002?",
-            ),
-        },
-        "description": "Get one quote by its number (or its id): customer, date, validity, its lines with their "
-        "amounts, base, tax, total, notes, status (and whether it expired) and who made it.",
-    },
 )
 def get_quote(ctx: OperationContext, params: QuoteRefIn) -> dict:
     """Read one quote by its number or id: customer, date, validity, lines with their amounts, base, tax, total and

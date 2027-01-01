@@ -4,16 +4,16 @@ from then on. The page asks for it with the link's key, as nobody signed in; ser
 
 from django.utils import timezone, translation
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.chat.keys import is_email_key
 from apps.chat.queries.public import PUBLIC, by_key
 from apps.chat.schemas.public import PublicConfirmIn, PublicConfirmOut
 
 
-# Not an assistant tool: the chat page's write, for its visitor. It sends nothing to anybody: no reCAPTCHA.
+# The chat page's write, for its visitor. It sends nothing to anybody: no reCAPTCHA.
 @operation(
-    "chat.public.confirm", kind="command", permission=PUBLIC, input=PublicConfirmIn, output=PublicConfirmOut, ai=INTERNAL
+    "chat.public.confirm", kind="command", permission=PUBLIC, input=PublicConfirmIn, output=PublicConfirmOut,
 )
 def public_confirm(ctx: OperationContext, data: PublicConfirmIn) -> dict:
     with translation.override(ctx.language):

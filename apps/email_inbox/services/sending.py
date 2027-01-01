@@ -8,6 +8,7 @@ from uuid import UUID
 from django.db import IntegrityError
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext, system_context
 from live.errors import Conflict, NotFound, OperationError
 from live.operations import atomic, get, operation
@@ -197,14 +198,8 @@ def _already(ctx: OperationContext, key: UUID) -> Message | None:
     return message
 
 
-#: What only the person does: send what the inbox's composer holds (EMAIL_INBOX-F19). High, so no automation runs it
-#: either; integrations send through the API.
-NOT_A_TOOL = {
-    "description": "Not an assistant tool: the person sends what the inbox's composer holds, never the assistant.",
-    "risk": "high",
-}
-
-
+# What only the person does: send what the inbox's composer holds. High, so no automation runs it either; integrations
+# send through the API.
 @operation(
     "email_inbox.message.send",
     kind="command",
@@ -212,7 +207,8 @@ NOT_A_TOOL = {
     input=SendIn,
     output=SentOut,
     expose_api=True,
-    ai=NOT_A_TOOL,
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def send_message(ctx: OperationContext, data: SendIn) -> dict:
     """Sends an email from one of the business's accounts: a reply in a conversation or a new email, with its files.
@@ -239,7 +235,8 @@ def send_message(ctx: OperationContext, data: SendIn) -> dict:
     input=RetryIn,
     output=SentOut,
     expose_api=True,
-    ai=NOT_A_TOOL,
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def retry_message(ctx: OperationContext, data: RetryIn) -> dict:
     """Sends again an email sent from the Hub that did not leave: it goes back to the queue. One that left, or that did

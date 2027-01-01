@@ -232,25 +232,6 @@ def unread_figures(ctx: OperationContext) -> list[dict]:
     input=ConversationListIn,
     output=ConversationPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which emails are still awaiting a reply?",
-                "show me the unread emails of bookings@",
-                "find the email thread about the kitchen quote",
-            ),
-            "es": (
-                "¿qué correos de esta semana siguen sin contestar?",
-                "enséñame las conversaciones de correo sin leer",
-                "busca el hilo de correo del presupuesto de la cocina",
-            ),
-        },
-        "description": "Lists the email conversations of the accounts one has access to, latest activity first: by "
-        "account and view (important or other), searched by contact, subject or text, filtered by status, "
-        "assignment, unread, customer card, awaiting a reply or received since a day. To answer one, the person opens "
-        "/email_inbox/inbox?conversation=<its id> and you write the reply in its composer there; a new email opens at "
-        "/email_inbox/inbox?compose=new.",
-    },
 )
 def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dict:
     """Lists the email conversations of the accounts one has access to, latest activity first, by account and view.
@@ -277,23 +258,6 @@ def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dic
     input=ConversationRefIn,
     output=ConversationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "open the email conversation with Reformas Lema",
-                "who has Ana's email and what status is it in?",
-                "is the thread about the kitchen quote closed?",
-            ),
-            "es": (
-                "abre la conversación de correo con Reformas Lema",
-                "¿quién lleva el correo de Ana y en qué estado está?",
-                "¿está cerrado el hilo del presupuesto de la cocina?",
-            ),
-        },
-        "description": "One email conversation, named by its id, its contact, its customer card or its subject: its "
-        "account, its customer card, who has it, its status and its view. No tool of yours sends an email: the person "
-        "sends it.",
-    },
 )
 def conversation_detail(ctx: OperationContext, data: ConversationRefIn) -> dict:
     """One email conversation, named by its id, its contact, its customer card or its subject: its account, its

@@ -5,7 +5,7 @@ import datetime as dt
 from django.db.models import Count, Min
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.expense.models import Settings
 from apps.expense.queries.expenses import MANAGE
@@ -31,7 +31,6 @@ def due_counts(settings: Settings) -> dict | None:
     permission=MANAGE,
     input=NothingIn,
     output=DueCountOut,
-    ai=INTERNAL,
 )
 def count_due(ctx: OperationContext, data: NothingIn) -> dict:
     return due_counts(current_settings()) or {"count": 0, "overdue": 0, "earliest": None}
