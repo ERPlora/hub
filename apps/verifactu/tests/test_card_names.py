@@ -12,7 +12,7 @@ from live.operations import get
 
 from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, ISSUER, A, B, ctx_for, run
-from base import assistant
+from base import cards
 from base.tests.test_assistant_card_values_references import AN_ID
 
 #: Saying a card sends nothing anywhere.
@@ -40,7 +40,7 @@ def sealed(unit_price: int = 1000, scope: Scope = A) -> Record:
 
 
 def fields_of(write: str, arguments: dict, language: str = "en", ctx: OperationContext | None = None) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx or ctx_for(language=language))
+    card = cards.card(get(write), arguments, language, ctx or ctx_for(language=language))
     return {field["name"]: field for field in card["fields"]}
 
 
@@ -102,7 +102,7 @@ def test_what_is_not_there_is_left_out(issuer, write, datum):
 def test_nobody_behind_the_request_reads_no_record(issuer):
     """An automation's card (no person at hand) names no record: nothing is read for anybody."""
     record = sealed()
-    card = assistant.cards.card(get("verifactu.record.cancel"), {"record_id": str(record.id), "reason": "Twice"}, "en")
+    card = cards.card(get("verifactu.record.cancel"), {"record_id": str(record.id), "reason": "Twice"}, "en")
     assert {field["name"]: field["value"] for field in card["fields"]} == {"reason": "Twice"}
 
 

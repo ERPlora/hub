@@ -20,6 +20,7 @@ from live.operations import get, registry
 from apps.cash_register.models import Session
 from apps.cash_register.tests.conftest import HUB_DB, A, B, charge, ctx_for, open_session, run
 from base import assistant
+import base.cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant import technical_names
 from base.tests.test_assistant_card_values_references import AN_ID
@@ -262,13 +263,13 @@ def test_no_datum_of_a_write_of_cash_register_reaches_a_spanish_card_by_its_tech
 @pytest.mark.parametrize("name", ["cash_register.register.update", "cash_register.session.open"])
 def test_the_card_names_a_drawer_named_by_its_name_as_the_screens_do(name):
     """The drawer the person names by its name is «Cajón», as the drawers of the settings and «Open session» say."""
-    assert labels(assistant.cards.card(get(name), {"register_name": "Barra"}, "es")) == [SCREENS["open"]["register"]]
-    assert labels(assistant.cards.card(get(name), {"register_name": "Bar"}, "en")) == ["Drawer"]
+    assert labels(base.cards.card(get(name), {"register_name": "Barra"}, "es")) == [SCREENS["open"]["register"]]
+    assert labels(base.cards.card(get(name), {"register_name": "Bar"}, "en")) == ["Drawer"]
 
 
 def test_renaming_a_drawer_names_the_drawer_and_its_new_name_apart():
     arguments = {"register_name": "Barra", "name": "Terraza", "is_active": True}
-    card = assistant.cards.card(get("cash_register.register.update"), arguments, "es")
+    card = base.cards.card(get("cash_register.register.update"), arguments, "es")
     assert labels(card) == [
         SCREENS["open"]["register"],
         SCREENS["registers"]["modal"]["name"],
@@ -290,7 +291,7 @@ SCREENS_EN = json.loads(
 
 
 def close_preview(arguments, *, role="hub_admin", language="es", ctx=None):
-    return assistant.cards.preview(ctx or ctx_for(role, language=language), get("cash_register.session.close"), arguments)
+    return base.cards.preview(ctx or ctx_for(role, language=language), get("cash_register.session.close"), arguments)
 
 
 def card_labels(screens: dict) -> list[str]:
@@ -401,7 +402,7 @@ def test_with_a_blind_count_the_cashiers_card_shows_neither_the_expected_nor_the
 def test_a_blind_count_is_not_taken_as_shown_by_a_card_fingerprint_that_happens_to_spell_its_figures(
     coffee, monkeypatch, figure
 ):
-    monkeypatch.setattr(assistant.cards, "fingerprint", lambda drawn, found: figure.rjust(64, "0"))
+    monkeypatch.setattr(base.cards, "fingerprint", lambda drawn, found: figure.rjust(64, "0"))
     run("cash_register.settings.update", {"require_blind_count": True})
     at_the_bar(10000)
     charge()
@@ -478,7 +479,7 @@ def no_id(card: dict) -> bool:
 def cards(ctx, writes: dict, datum: str, record, language: str = "es") -> dict:
     """The card of each of ``writes`` naming ``record`` by its id, as ``ctx``'s person would confirm it."""
     return {
-        name: assistant.cards.card(get(name), {datum: str(record), **besides}, language, ctx)
+        name: base.cards.card(get(name), {datum: str(record), **besides}, language, ctx)
         for name, besides in writes.items()
     }
 
@@ -519,7 +520,7 @@ def test_a_write_on_a_drawer_names_it_by_its_name(role, language, drawer_label):
 
 def test_renaming_a_drawer_by_its_id_says_the_old_name_and_the_new_one_apart():
     bar = run("cash_register.register.create", {"name": "Barra"})
-    card = assistant.cards.card(
+    card = base.cards.card(
         get("cash_register.register.update"),
         {"register_id": str(bar.id), "name": "Terraza", "is_active": True},
         "es",
@@ -536,7 +537,7 @@ def test_renaming_a_drawer_by_its_id_says_the_old_name_and_the_new_one_apart():
 def test_an_inactive_drawer_is_still_named_when_it_is_activated_again():
     bar = run("cash_register.register.create", {"name": "Barra"})
     run("cash_register.register.update", {"register_id": str(bar.id), "is_active": False})
-    card = assistant.cards.card(
+    card = base.cards.card(
         get("cash_register.register.update"), {"register_id": str(bar.id), "is_active": True}, "es", ctx_for()
     )
     assert values(card) == {"register_id": "Barra", "is_active": True}
@@ -545,7 +546,7 @@ def test_an_inactive_drawer_is_still_named_when_it_is_activated_again():
 def test_a_closed_session_is_named_when_its_report_is_printed():
     session = at_the_bar()
     run("cash_register.session.close", {"session_id": str(session.id), "closing_balance": 10000})
-    card = assistant.cards.card(get("cash_register.session.print"), {"session_id": str(session.id)}, "es", ctx_for())
+    card = base.cards.card(get("cash_register.session.print"), {"session_id": str(session.id)}, "es", ctx_for())
     assert values(card) == {"session_id": session.number}
 
 
@@ -621,14 +622,14 @@ def test_a_session_or_drawer_of_hub_b_is_never_named_on_a_card_of_hub_a(hub_a, h
         bar = run("cash_register.register.create", {"name": "Barra B"}, in_b)
         session = run("cash_register.session.open", {"opening_balance": 0, "register_id": str(bar.id)}, in_b)
         named_in_b = (
-            assistant.cards.card(get("cash_register.count.add"), {"session_id": str(session.id), "total": 1}, "es", in_b),
-            assistant.cards.card(get("cash_register.session.open"), {"register_id": str(bar.id)}, "es", in_b),
+            base.cards.card(get("cash_register.count.add"), {"session_id": str(session.id), "total": 1}, "es", in_b),
+            base.cards.card(get("cash_register.session.open"), {"register_id": str(bar.id)}, "es", in_b),
         )
     in_a = ctx_for(scope=A)
     with use_hub(hub_a):
         said = (
-            assistant.cards.card(get("cash_register.count.add"), {"session_id": str(session.id), "total": 1}, "es", in_a),
-            assistant.cards.card(get("cash_register.session.open"), {"register_id": str(bar.id)}, "es", in_a),
+            base.cards.card(get("cash_register.count.add"), {"session_id": str(session.id), "total": 1}, "es", in_a),
+            base.cards.card(get("cash_register.session.open"), {"register_id": str(bar.id)}, "es", in_a),
         )
     assert [("session_id" in values(card), "register_id" in values(card), no_id(card)) for card in said] == [
         (False, False, True),

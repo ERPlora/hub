@@ -12,7 +12,7 @@ from django.conf import settings
 from live.context import OperationContext
 from live.operations import get
 
-from base import assistant
+from base import cards
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.assistant_context import owner_of_a
 from base.tests.card_values import ctx
@@ -30,7 +30,7 @@ SCREEN_KEYS = {"language": "language", "theme_mode": "mode", "palette": "palette
 
 
 def line(arguments: dict, language: str) -> list[tuple]:
-    fields = assistant.cards.card(get(SET), arguments, language, ctx(language=language))["fields"]
+    fields = cards.card(get(SET), arguments, language, ctx(language=language))["fields"]
     return [(field["name"], field["kind"], field["label"], field["value"]) for field in fields]
 
 

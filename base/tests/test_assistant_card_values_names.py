@@ -8,7 +8,7 @@ from live.errors import Conflict, NotFound
 from live.operations import Operation, registry
 from ninja import Field, Schema
 
-from base import assistant
+from base import cards
 from base.schemas.assistant import names, unless_given
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.card_values import ADMIN, ctx, reference_errors, values
@@ -109,7 +109,7 @@ SERVER = {*ADMIN, "demo.view", "demo.manage"}
 
 
 def served(arguments: dict, permissions=SERVER, *, person: bool = True, found: list | None = None, mark=A_DISH) -> dict:
-    card = assistant.cards.card(serving(mark), arguments, "es", ctx=ctx(permissions) if person else None, found=found)
+    card = cards.card(serving(mark), arguments, "es", ctx=ctx(permissions) if person else None, found=found)
     return values(card)
 
 

@@ -28,7 +28,7 @@ from live.operations import INTERNAL, Operation, operation, registry
 
 from base import list_downloads, list_reading
 from base import operations as platform
-from base.assistant.cards import moment
+from base.cards import moment
 from base.business import babel_locale, business_zone
 from base.list_writing import BusinessWriting
 from base.schemas.list_export import ListColumnIn, ListExportIn, ListExportOut

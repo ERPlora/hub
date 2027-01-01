@@ -4,7 +4,7 @@
 from django.conf import settings
 from live.context import Scope
 
-from base.assistant import browser_mode
+from base.ai import browser_mode
 
 
 def is_on(scope: Scope) -> bool:

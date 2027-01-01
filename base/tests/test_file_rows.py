@@ -7,6 +7,7 @@ from live.assistant import NAMED, resolved
 from live.operations import get, registry
 
 from base import assistant
+from base import cards
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.card_values import ctx
 
@@ -19,9 +20,15 @@ IMPORTS = {
     "customer.customer.import": {"name": "Cucharas QA", "email": "ana@example.com", "phone": "600000000"},
 }
 
+#: The imports whose rows give no name, each said in their own app's words, and a row of each: a bank charge by its
+#: description, its day and its amount (``apps/expense/tests/test_assistant_open.py`` checks the words).
+SAID_IN_THEIR_APP_WORDS = {
+    "expense.statement.import": {"date": "2026-10-15", "description": "RECIBO LUZ", "amount": 4500},
+}
+
 
 def rows_field(write: str, rows: list, language: str = "es") -> dict:
-    card = assistant.cards.card(get(write), {"rows": rows}, language, ctx({"*"}, language=language))
+    card = cards.card(get(write), {"rows": rows}, language, ctx({"*"}, language=language))
     return next(field for field in card["fields"] if field["name"] == "rows")
 
 
@@ -34,8 +41,20 @@ def tool_writes_with_rows() -> set[str]:
 
 
 def test_every_write_the_assistant_offers_on_the_rows_of_a_file_is_one_of_the_imports():
-    """A new import that takes rows comes in here, and with it the summary that names them."""
-    assert tool_writes_with_rows() == set(IMPORTS)
+    """A new import that takes rows comes in here, and with it the summary or the words that name each of its rows."""
+    assert tool_writes_with_rows() == set(IMPORTS) | set(SAID_IN_THEIR_APP_WORDS)
+
+
+@HUB_DB
+@pytest.mark.parametrize("write", SAID_IN_THEIR_APP_WORDS)
+@pytest.mark.parametrize("language", ["es", "en"])
+def test_the_rows_of_a_file_that_give_no_name_are_each_said_in_words(write, language):
+    """Never «Bank charges: 2 items»: each row in words of its own, so the person can tell one from the other."""
+    first = SAID_IN_THEIR_APP_WORDS[write]
+    shown = rows_field(write, [first, {**first, "description": "RECIBO AGUA"}], language)
+    words = shown["value"]
+    assert (shown["kind"], shown.get(NAMED), [type(word) for word in words]) == ("list", True, [str, str])
+    assert words[0] != words[1]
 
 
 @HUB_DB
@@ -68,7 +87,7 @@ def test_rows_that_are_no_list_are_said_as_sent():
 @HUB_DB
 def test_the_rest_of_the_card_stays_as_it_was():
     """The rehearsal of a product import still says «Solo revisar: Sí» beside the rows."""
-    card = assistant.cards.card(
+    card = cards.card(
         get("inventory.product.bulk_create"), {"rows": [IMPORTS["inventory.product.bulk_create"]], "dry_run": True}, "es", ctx({"*"})
     )
     assert [(field["label"], field["value"]) for field in card["fields"]] == [
@@ -124,7 +143,7 @@ def test_every_write_of_records_the_person_names_row_by_row_says_each_one():
 
 def batch_field(write: str, rows: list, language: str = "es") -> dict:
     datum = BATCHES[write][0]
-    card = assistant.cards.card(get(write), {datum: rows}, language, ctx({"*"}, language=language))
+    card = cards.card(get(write), {datum: rows}, language, ctx({"*"}, language=language))
     return next(field for field in card["fields"] if field["name"] == datum)
 
 

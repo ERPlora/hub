@@ -5,7 +5,7 @@
 // «Track stock for this item» (physical only; follows the hub until touched), «Unit of measure» (with, for a
 // unit of weight, «Approximate weight per box (kg)»),
 // «Tax category» (required, none chosen in advance), «Categories» (when there are any; both search
-// the server, TaxCategorySelect and ProductCategoriesField) and «Show on website» (INVENTORY-F36), saved in one go. «Save»
+// the server, TaxCategorySelect and ProductCategoriesField), «Show on website» (INVENTORY-F36) and the business's own fields, saved in one go. «Save»
 // marks a name or a tax category still missing. It waits in grey until the business
 // has answered its money (the price and the cost are read in it; hub#918), and says so with «Retry» if that read fails
 // (hub#938). Editing: the SKU is locked, there is no initial stock nor type, and only what changed is sent
@@ -20,21 +20,25 @@
 // `useUnsavedChanges` of base, its question as the FormModal's `canDismiss`); as it opened, they close it at once.
 // A new product whose answer is lost on its way says that it could not be confirmed, and «Save» again is the same attempt,
 // which the server answers with the product it had created.
-import { AllergenSelect, type AllergenCode, decimalFieldText, FormModal, missingOf, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
-import { type InputOf, type OutputOf, useCommand } from '@erplora/ui/sdk';
+import { AllergenSelect, FormModal, missingOf, MoneyInput, parseMoney } from '@erplora/ui/components';
+import { type OutputOf, useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonCheckbox, IonInput, IonNote, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
+import CustomFieldsForm from '../../../../base/frontend/components/CustomFieldsForm.vue';
 import ImageField from '../../../../base/frontend/components/ImageField.vue';
 import ImageNotSaved from '../../../../base/frontend/components/ImageNotSaved.vue';
 import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
+import { useCustomFieldsForm } from '../../../../base/frontend/lib/custom-fields-form';
 import { draftOf, type ImageDraft, imageStep, useImageSave } from '../../../../base/frontend/lib/item-image';
 import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
+import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
 import { useT } from '../composables/useT';
 import type { Unit } from '../composables/useUnits';
 import { type Money, useBusinessMoney } from '../lib/format';
+import { type Fields, fieldsOf, type Figures, patchOf } from '../lib/product-fields';
 import { readQuantity } from '../lib/quantity';
 import ProductCategoriesField from './ProductCategoriesField.vue';
 import ProductUnitFields from './ProductUnitFields.vue';
@@ -42,27 +46,6 @@ import QuantityInput from './QuantityInput.vue';
 import TaxCategorySelect from './TaxCategorySelect.vue';
 
 type Product = OutputOf<'inventory.product.list'>['rows'][number];
-type UnitCode = Product['unit'];
-
-interface Fields {
-  name: string;
-  sku: string;
-  price: string;
-  cost: string;
-  initialStock: string;
-  threshold: string;
-  ean13: string;
-  description: string;
-  type: Product['product_type'];
-  /** The item's own decision; `null` follows the hub. */
-  track: boolean | null;
-  unit: UnitCode;
-  boxWeight: string;
-  tax: string;
-  categories: string[];
-  allergens: AllergenCode[];
-  website: boolean;
-}
 
 /** The threshold a product gets when the field is left empty (WORKBOOK INVENTORY-F01). */
 const DEFAULT_THRESHOLD = '10';
@@ -73,8 +56,10 @@ const props = withDefaults(
     units: readonly Unit[];
     /** The business's «Track stock», what an item that has not decided follows. */
     hubTracksStock?: boolean;
+    /** The business's own fields, with what the product keeps in them. */
+    customFields?: readonly CustomFieldValueOut[];
   }>(),
-  { hubTracksStock: true },
+  { hubTracksStock: true, customFields: () => [] },
 );
 const open = defineModel<boolean>('open', { default: false });
 
@@ -94,62 +79,27 @@ const current = photo.record;
 const session = useSession();
 const canChangePhoto = computed(() => session.can('inventory.change_product'));
 
+/** The business's own fields: those of the product it saved, once it did. */
+const customFields = computed(() => current.value?.custom_fields ?? props.customFields);
+const own = useCustomFieldsForm(() => customFields.value);
+const ownFields = useTemplateRef<InstanceType<typeof CustomFieldsForm>>('ownFields');
+
 const editing = computed(() => current.value !== null);
 
-/** What a new product's form opens with. */
-const NEW_PRODUCT: Readonly<Fields> = {
-  name: '',
-  sku: '',
-  price: '',
-  cost: '',
-  initialStock: '',
-  threshold: '',
-  ean13: '',
-  description: '',
-  type: 'physical',
-  track: null,
-  unit: 'ud',
-  boxWeight: '',
-  tax: '',
-  categories: [],
-  allergens: [],
-  website: true,
-};
-
-function fieldsOf(product: Product | null): Fields {
-  if (!product) return { ...NEW_PRODUCT, categories: [], allergens: [] };
-  return {
-    name: product.name,
-    sku: product.sku,
-    price: moneyFieldText(product.price, locale.value, business.value),
-    cost: moneyFieldText(product.cost, locale.value, business.value),
-    initialStock: '',
-    threshold: decimalFieldText(product.low_stock_threshold, locale.value),
-    ean13: product.ean13 ?? '',
-    description: product.description,
-    type: product.product_type,
-    track: product.track_stock,
-    unit: product.unit,
-    boxWeight: decimalFieldText(product.box_weight, locale.value),
-    tax: product.tax_category_key ?? '',
-    categories: [...product.category_ids],
-    allergens: [...product.allergens],
-    website: product.show_on_website,
-  };
-}
-
-const original = ref<Fields>(fieldsOf(props.product));
-const form = ref<Fields>(fieldsOf(props.product));
+const typed = (product: Product | null): Fields => fieldsOf(product, locale.value, business.value);
+const original = ref<Fields>(typed(props.product));
+const form = ref<Fields>(typed(props.product));
 const tried = ref(false);
 
 watch(
   open,
   (isOpen) => {
     if (!isOpen) return;
-    original.value = fieldsOf(props.product);
-    form.value = fieldsOf(props.product);
+    original.value = typed(props.product);
+    form.value = typed(props.product);
     image.value = draftOf(props.product);
     photo.reset(props.product);
+    own.reset();
     tried.value = false;
     create.start();
     update.error.value = null;
@@ -162,7 +112,7 @@ watch(
 // what they typed stays as typed, read in the new currency when they save (the field says so when it cannot be).
 watch(business, () => {
   if (!open.value) return;
-  const now = fieldsOf(current.value);
+  const now = typed(current.value);
   const untouched = (key: 'price' | 'cost') => form.value[key] === original.value[key];
   const price = untouched('price') ? now.price : form.value.price;
   const cost = untouched('cost') ? now.cost : form.value.cost;
@@ -191,7 +141,7 @@ const unsaved = computed(() => {
   const now = form.value;
   const was = original.value;
   const changed = (Object.keys(now) as (keyof Fields)[]).some((key) => String(now[key]) !== String(was[key]));
-  return changed || imageStep(props.product?.image ?? '', image.value).kind !== 'none';
+  return changed || own.changed.value || imageStep(props.product?.image ?? '', image.value).kind !== 'none';
 });
 const canDismiss = useUnsavedChanges(useTemplateRef<HTMLElement>('fields'), unsaved);
 
@@ -202,7 +152,7 @@ function set<K extends keyof Fields>(key: K, value: Fields[K]): void {
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 
 /** The fields read as the API takes them, in the business's `money`, or `null` when an amount or a quantity cannot be read. */
-function read(money: Money) {
+function read(money: Money): Figures | null {
   const price = parseMoney(form.value.price, { money });
   const cost = parseMoney(form.value.cost, { money });
   const initial = readQuantity(form.value.initialStock, locale.value);
@@ -212,38 +162,6 @@ function read(money: Money) {
   return { price: price.cents ?? 0, cost: cost.cents ?? 0, initial: initial.value ?? '0', threshold: threshold.value ?? DEFAULT_THRESHOLD, box: box.value ?? null };
 }
 
-type Read = NonNullable<ReturnType<typeof read>>;
-
-/** The figures of an edit of `product` that changed: they are compared as the API reads them. */
-function figuresChanged(product: Product, values: Read): Partial<InputOf<'inventory.product.update'>> {
-  const now = form.value;
-  return {
-    ...(values.price !== product.price ? { price: values.price } : {}),
-    ...(values.cost !== product.cost ? { cost: values.cost } : {}),
-    ...(Number(values.threshold) !== Number(product.low_stock_threshold) ? { low_stock_threshold: values.threshold } : {}),
-    ...(now.boxWeight !== original.value.boxWeight ? { box_weight: values.box } : {}),
-  };
-}
-
-/** What an edit of `product` sends: only what changed. */
-function patchOf(product: Product, values: Read): InputOf<'inventory.product.update'> {
-  const now = form.value;
-  const was = original.value;
-  return {
-    id: product.id,
-    ...(now.name.trim() !== was.name ? { name: now.name.trim() } : {}),
-    ...figuresChanged(product, values),
-    ...(now.ean13.trim() !== was.ean13 ? { ean13: now.ean13.trim() } : {}),
-    ...(now.description !== was.description ? { description: now.description } : {}),
-    ...(now.tax !== was.tax ? { tax_category_key: now.tax } : {}),
-    ...(now.unit !== was.unit ? { unit: now.unit } : {}),
-    ...(now.track !== was.track && now.track !== null ? { track_stock: now.track } : {}),
-    ...(now.categories.join() !== was.categories.join() ? { category_ids: now.categories } : {}),
-    ...(now.allergens.join() !== was.allergens.join() ? { allergens: now.allergens } : {}),
-    ...(now.website !== was.website ? { show_on_website: now.website } : {}),
-  };
-}
-
 async function save(): Promise<void> {
   tried.value = true;
   // No amount is read before the business answers its money: «1500» would be read with two decimals, whatever its
@@ -251,13 +169,13 @@ async function save(): Promise<void> {
   const money = business.value;
   if (!money) return;
   const values = read(money);
-  if (!values) return;
+  if (!(ownFields.value?.readable() ?? true) || !values) return;
   const now = form.value;
   const record = current.value;
   let saved: Product;
   try {
     if (record) {
-      saved = await update.run(patchOf(record, values));
+      saved = await update.run({ ...patchOf(record, { was: original.value, now }, values), ...own.sent() });
     } else {
       saved = await create.run({
         name: now.name.trim(),
@@ -276,6 +194,7 @@ async function save(): Promise<void> {
         category_ids: now.categories,
         allergens: now.allergens,
         show_on_website: now.website,
+        ...own.sent(),
       });
     }
   } catch {
@@ -287,8 +206,9 @@ async function save(): Promise<void> {
     open.value = false;
     return;
   }
-  original.value = fieldsOf(saved);
-  form.value = fieldsOf(saved);
+  own.reset();
+  original.value = typed(saved);
+  form.value = typed(saved);
 }
 </script>
 
@@ -509,6 +429,13 @@ async function save(): Promise<void> {
           testid="inventory-product-image"
           :name="form.name.trim()"
           :disabled="pending"
+        />
+        <CustomFieldsForm
+          ref="ownFields"
+          v-model="own.values.value"
+          :fields="customFields"
+          :errors="fieldErrors"
+          testid="inventory-product"
         />
       </div>
     </template>

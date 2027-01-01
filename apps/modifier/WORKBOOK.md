@@ -730,7 +730,7 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   `modifier.group.find` (`A_GROUP_SAID`); el de `OptionRefIn`, como el grupo de su opción, con `modifier.option.get`
   (`A_GROUP_OF_AN_OPTION`, `within` `id` y `option`), y el de `LinkRefIn`, como el de su enganche, con
   `modifier.link.get` (`of_a_link`). Las ocho escrituras que toman un grupo por su nombre declaran su `check`
-  (`base.assistant.cards.checked`): `modifier.group.update` y `modifier.group.delete`, `modifier.group.get`;
+  (`base.cards.checked`): `modifier.group.update` y `modifier.group.delete`, `modifier.group.get`;
   `modifier.option.update` y `modifier.option.delete`, `modifier.option.get`; `modifier.link.detach`,
   `modifier.link.get` (su `id` es la opción o el enganche: `modifier.group.get` lo leería como el de un grupo);
   `modifier.option.create` y `modifier.link.replace`, `modifier.group.find`, y `modifier.link.attach`, `modifier.group.find`,
