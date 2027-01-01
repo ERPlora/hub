@@ -4,7 +4,7 @@
 import type { DeclaredCut, DeclaredWindow } from './declared-cuts';
 import type { Language } from './text-fits-table';
 
-const ISSUE = 'hub#5554';
+const ISSUE = 'hub#5662';
 
 export const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
   es: [],
