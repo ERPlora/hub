@@ -118,7 +118,7 @@ D_RUN_STATUS = (
     "`running`; `waiting` (on a wait); `calling` (another system); `asking` (waits for an answer); `succeeded`; "
     "`stopped` (by a condition); `failed` (stopped by an error); `cancelled`."
 )
-D_ACTOR = "a person's or an API key's name; empty or the platform's own mark when no person did it."
+D_ACTED_BY = "a person's or an API key's name; empty or the platform's own mark when no person did it."
 
 # Realistic values of a bar, a restaurant or a hair salon for the examples of the API's documentation.
 EG_FLOW_ID = "01a2cf4b-be41-7577-aa49-e2bf09a3f869"

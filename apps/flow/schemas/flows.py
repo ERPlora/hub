@@ -15,7 +15,7 @@ from apps.flow.schemas.fields import (
     A_DRAFT,
     AN_AUTOMATION,
     AN_AUTOMATION_SAID,
-    D_ACTOR,
+    D_ACTED_BY,
     D_FLOW,
     D_FLOW_ID,
     D_MOMENT,
@@ -214,9 +214,9 @@ class FlowOut(Schema):
     )
     created_at: dt.datetime = Field(description="When it was created. " + D_MOMENT)
     updated_at: dt.datetime = Field(description="When it last changed. " + D_MOMENT)
-    created_by: str = Field(description="Who created it: " + D_ACTOR)
+    created_by: str = Field(description="Who created it: " + D_ACTED_BY)
     created_by_platform: bool = says_platform("created_by")
-    updated_by: str = Field(description="Who changed it last: " + D_ACTOR)
+    updated_by: str = Field(description="Who changed it last: " + D_ACTED_BY)
     updated_by_platform: bool = says_platform("updated_by")
     last_run: LastRunOut | None = Field(description="Its latest run; empty when it never ran.")
     fixed_by_app: FixedByAppOut | None = Field(

@@ -88,7 +88,7 @@ def one_line_per_product(lines: list[LineIn] | None) -> list[LineIn] | None:
     return lines
 
 
-Lines = Annotated[list[LineIn], Field(min_length=1, max_length=100, description=LINES)]
+Lines = Annotated[list[LineIn], Field(min_length=1, max_length=100)]
 
 
 class OrderIn(AttemptIn):
@@ -109,7 +109,7 @@ class OrderIn(AttemptIn):
     )
 
     customer_id: UUID = Field(description=CUSTOMER_ID, json_schema_extra=A_CUSTOMER)
-    lines: Lines
+    lines: Lines = Field(description=LINES)
     delivery_date: dt.date | None = Field(None, description=DELIVERY)
     note: Note = Field("", description="A note for the delivery.")
 

@@ -9,7 +9,7 @@ from ninja import Field, Schema
 from pydantic import ConfigDict, SecretStr, StringConstraints
 
 from apps.flow.models import SECRET_NAME_RE
-from apps.flow.schemas.fields import D_ACTOR, D_MOMENT, In
+from apps.flow.schemas.fields import D_ACTED_BY, D_MOMENT, In
 from base.who_acted import says_platform
 
 SecretName = Annotated[str, StringConstraints(pattern=SECRET_NAME_RE)]
@@ -40,7 +40,7 @@ class SecretOut(Schema):
     name: str = Field(description="Its name, which a call's step writes as `{{secret.NAME}}`; never its value.", examples=["SHOP_TOKEN"])
     created_at: dt.datetime = Field(description="When it was first saved. " + D_MOMENT)
     updated_at: dt.datetime = Field(description="When its value was last saved. " + D_MOMENT)
-    updated_by: str = Field(description="Who saved its value last: " + D_ACTOR)
+    updated_by: str = Field(description="Who saved its value last: " + D_ACTED_BY)
     by_platform: bool = says_platform("updated_by")
 
 

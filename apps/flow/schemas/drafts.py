@@ -9,7 +9,7 @@ from pydantic import AfterValidator
 
 from apps.flow.schemas.fields import (
     A_DRAFT,
-    D_ACTOR,
+    D_ACTED_BY,
     D_MOMENT,
     D_STEPS,
     EG_DRAFT_ID,
@@ -81,5 +81,5 @@ class DraftOut(Schema):
         description="The automation created from it; empty until it is used.", examples=[EG_FLOW_ID]
     )
     created_at: dt.datetime = Field(description="When it was proposed. " + D_MOMENT)
-    created_by: str = Field(description="Who proposed it: " + D_ACTOR)
+    created_by: str = Field(description="Who proposed it: " + D_ACTED_BY)
     by_platform: bool = says_platform("created_by")

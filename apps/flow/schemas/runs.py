@@ -11,7 +11,7 @@ from ninja import Field, Schema
 from apps.flow.models import EVENT_MAX_LENGTH
 from apps.flow.schemas.fields import (
     A_RUN,
-    D_ACTOR,
+    D_ACTED_BY,
     D_MOMENT,
     D_RUN_STATUS,
     EG_CUSTOMER_ID,
@@ -103,7 +103,7 @@ class RunOut(Schema):
     )
     started_at: dt.datetime = Field(description="When it started. " + D_MOMENT)
     finished_at: dt.datetime | None = Field(description="When it ended; empty while it goes on. " + D_MOMENT)
-    started_by: str = Field(description="Who started it: " + D_ACTOR)
+    started_by: str = Field(description="Who started it: " + D_ACTED_BY)
     by_platform: bool = says_platform("started_by")
     resumable: bool = Field(
         description="Whether it stopped by an error at a step and can still be resumed there (`flow.run.retry`)."
