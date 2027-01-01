@@ -143,22 +143,6 @@ SORT_COLUMNS = {
     input=BookingListIn,
     output=BookingPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which bookings have customers made themselves this week?",
-                "show me the self-booking inbox",
-            ),
-            "es": (
-                "¿qué reservas han hecho las clientas desde internet?",
-                "enséñame la bandeja de reservas de internet",
-            ),
-        },
-        "description": "List the bookings customers made online (appointments of the diary booked through the "
-        "booking page), the newest first: search by number, customer (her phone or email, for whoever sees them), "
-        "service or professional, and "
-        "filter by status (pending = waiting to be confirmed), day or professional."
-    },
 )
 def list_bookings(ctx: OperationContext, params: BookingListIn) -> dict:
     """Lists the online bookings (the diary's appointments whose origin is online booking), the newest booked first, in
@@ -253,20 +237,6 @@ def find_booking(ctx: OperationContext, ref: BookingRefIn) -> Appointment:
     input=BookingRefIn,
     output=BookingOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what did Ainhoa book by herself for Wednesday?",
-                "who made the self-booking APT-20261120-0004?",
-            ),
-            "es": (
-                "¿qué ha reservado Ainhoa por internet para el miércoles?",
-                "¿quién hizo la reserva de internet APT-20261120-0004?",
-            ),
-        },
-        "description": "One online booking, by its number (APT-…) or as a person says it: the customer (name, phone "
-        "or email) and the day (e.g. Ana's booking of tomorrow); without a day, her next one."
-    },
 )
 def get_booking(ctx: OperationContext, data: BookingRefIn) -> dict:
     """One online booking with its services, customer contact and cancellation, by its id, its number (APT-…) or the

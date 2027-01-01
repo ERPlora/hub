@@ -26,21 +26,6 @@ def _actor(ctx: OperationContext) -> str:
     input=SettingsIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "ask for an email when customers book by themselves",
-                "change the welcome text customers see when they book",
-            ),
-            "es": (
-                "pide el email a quien reserve por internet",
-                "cambia el texto de bienvenida de la web de reservas",
-            ),
-        },
-        "description": "Change the booking page's settings and the diary's booking rules it uses; only what is sent "
-        "changes, all of it or nothing (e.g. switch the page on, ask for the email, or set the minimum notice).",
-        "risk": "normal",
-    },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
     """Changes the booking page's settings and the diary's booking rules it applies: only the fields sent change, all of

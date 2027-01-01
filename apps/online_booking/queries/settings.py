@@ -72,21 +72,6 @@ def settings_out(ctx: OperationContext, own: Settings) -> dict:
     input=NoIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "how is my self-booking set up?",
-                "do customers have to give an email to book by themselves?",
-            ),
-            "es": (
-                "¿cómo tengo puesta la reserva por internet?",
-                "¿la web de reservas obliga a dejar el email?",
-            ),
-        },
-        "description": "The booking page's settings (on or off, title, texts, colour, email required, choose "
-        "the professional, notes, upcoming bookings per customer) and the diary's booking rules it uses (minimum "
-        "notice, maximum advance, slot interval, auto-confirm, customer cancellation and its notice)."
-    },
 )
 def get_settings(ctx: OperationContext, data: NoIn) -> dict:
     """The booking page's settings and the diary's booking rules it applies, as saved: what
