@@ -10,6 +10,7 @@ import { ref, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { categoryCombo } from '../lib/pickers';
+import type { AliasIn } from '../operations/aliases';
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -34,7 +35,8 @@ function reset(): void {
 
 async function save(): Promise<void> {
   try {
-    await run(fields.rules.value.sent(form.value) as Parameters<typeof run>[0]);
+    const { alias, tax_category_key: key, ...rest } = fields.rules.value.sent(form.value);
+    await run({ ...rest, alias: String(alias), tax_category_key: String(key) } as AliasIn);
   } catch {
     return; // `error` holds it and the dialog paints it.
   }
