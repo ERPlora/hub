@@ -56,7 +56,7 @@ const query = computed(() => {
   } as CustomFieldListIn;
 });
 const tableLink = listLink(LIST, () => query.value);
-const { data: result, status, error, refresh } = useLiveList(LIST, () => query.value, () => list.windows.value);
+const { data: result, status, pending, error, refresh } = useLiveList(LIST, () => query.value, () => list.windows.value);
 
 const yesNo = (value: boolean): string => t(value ? 'base.customFields.yes' : 'base.customFields.no');
 const columns = computed<DataTableColumn<CustomFieldRow>[]>(() => [
@@ -166,7 +166,7 @@ async function confirmDelete(): Promise<void> {
         :sort="list.sort.value"
         :sort-dir="list.dir.value"
         :entity-label="{ one: t('base.customFields.one'), many: t('base.customFields.many') }"
-        :loading="asked === 'loading' || status === 'loading'"
+        :loading="asked === 'loading' || pending"
         :error="asked === 'error' || status === 'error' ? (error?.message ?? t('base.customFields.loadError')) : undefined"
         :addable="!!entity"
         :actions="actions"
