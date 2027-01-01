@@ -14,11 +14,10 @@ export const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
 /** The same for the screens of text-fits-records.ts, walked in Spanish. */
 export const DECLARED_SHEETS: readonly DeclaredCut[] = [];
 
-/** The same for the windows of the lists: the sample row of «Columns» fits every column of its list in 600 px. Its values
- *  end in «…», and where there are many, a heading breaks inside; which ones depends on what the first row says. */
+/** The same for the windows of the lists: the sample row of «Columns». A long value of these lists ends in «…», and on a
+ *  phone a name of one long word breaks inside beside the other columns. */
 const ofPreview = (list: string, kind: string, box: string): DeclaredWindow => ({ window: `«Columns», ${list}`, kind, box, issue: ISSUE });
 export const DECLARED_WINDOWS: readonly DeclaredWindow[] = [
-  ofPreview('', 'ellipsis', 'span.data-table__text'),
-  ofPreview('', 'split-word', 'th'),
-  ofPreview('kitchen-tickets-columns', 'split-word', 'span.data-table__text'),
+  ...['quote-list', 'verifactu-queue', 'verifactu-events'].map((list) => ofPreview(`${list}-columns`, 'ellipsis', 'span.data-table__text')),
+  ofPreview('', 'split-word', 'span.data-table__identity-title'),
 ];
