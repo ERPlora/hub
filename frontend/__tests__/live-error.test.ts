@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { failureByState } from './live-error';
+import { failureByState, liveStatusCompared } from './live-error';
 
 const found = (code: string, modules: Record<string, string> = {}): string[] =>
   failureByState('apps/x/frontend/pages/W.vue', code, (path) => modules[path]);
@@ -57,5 +57,26 @@ describe('failureByState', () => {
   it('writes each one once per file, in the order it is met', () => {
     const code = '<DataTable :error="status === \'error\' ? a : undefined" />\n<DataTable :error="other.status.value === \'error\' ? b : undefined" />\n<StatCard :error="status === \'error\'" />';
     expect(found(code)).toEqual(['apps/x/frontend/pages/W.vue#status', 'apps/x/frontend/pages/W.vue#other.status.value']);
+  });
+});
+
+describe('liveStatusCompared', () => {
+  const compared = (code: string): string[] => liveStatusCompared('base/frontend/lib/w.ts', code);
+
+  it('finds the status of a live read compared with error anywhere in the file, whatever it feeds', () => {
+    expect(compared("const live = useLive('x', {});\nconst failed = computed(() => live.status.value === 'error');")).toEqual(['base/frontend/lib/w.ts#live.status.value']);
+    const panel = "function followed(op) {\n  const live = useLive(op, params);\n  return { loading: computed(() => live.status.value !== 'error') };\n}";
+    expect(compared(panel)).toEqual(['base/frontend/lib/w.ts#live.status.value']);
+    expect(compared("const copies = owner ? useLive('x', {}) : undefined;\nconst f = computed(() => copies?.status.value === 'error');")).toEqual(['base/frontend/lib/w.ts#copies?.status.value']);
+    expect(compared("const { data, status: shown } = useLiveList('x', q, w);\nconst cards = computed(() => (shown.value === 'error' ? [] : data.value));")).toEqual(['base/frontend/lib/w.ts#shown.value']);
+    expect(compared("const live = useLive('x', {});\nconst { status } = live;\nconst failed = computed(() => status.value === 'error');")).toEqual(['base/frontend/lib/w.ts#status.value']);
+    expect(compared("const list = useLiveAllRows('x');\n<Notice v-if=\"list.status.value === 'error'\" />")).toEqual(['base/frontend/lib/w.ts#list.status.value']);
+  });
+
+  it('leaves what is not the status of a live read of the file, and the rule itself', () => {
+    expect(compared("const state = ref('ready');\nconst f = computed(() => state.value === 'error');")).toEqual([]);
+    expect(compared("const { data } = useLive('x', {});\nconst bad = computed(() => data.value?.rows.some((row) => row.status === 'error'));")).toEqual([]);
+    expect(compared("const { data, status, error } = useLive('x', {});\nconst f = computed(() => readFailed(status.value, error.value, data.value !== undefined));")).toEqual([]);
+    expect(compared("// live.status.value === 'error'\nconst live = useLive('x', {});")).toEqual([]);
   });
 });

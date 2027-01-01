@@ -16,6 +16,7 @@ import { computed, onScopeDispose, type Ref, shallowRef, watch } from 'vue';
 import { useReadWhileOpen } from '../../../../base/frontend/lib/read-while-open';
 import { keyFor, type MessageKey, startAnother } from '../../../../base/frontend/lib/message-key';
 import type { ConversationOut, ConversationStatus, MessageOut } from '../operations';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 type Thread = SupportChatThread<MessageOut>;
 
@@ -48,7 +49,7 @@ function useThread(conversationId: string) {
   return {
     thread,
     loading: computed(() => newest.pending.value || earlier.value === 'loading'),
-    failed: computed(() => newest.status.value === 'error' || earlier.value === 'failed'),
+    failed: computed(() => readFailed(newest.status.value, newest.error.value, newest.data.value !== undefined) || earlier.value === 'failed'),
     loadEarlier,
     retry: () => (earlier.value === 'failed' ? loadEarlier() : newest.refresh()),
     kept: (message: MessageOut) => (thread.value = withSent(thread.value, message)),

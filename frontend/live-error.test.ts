@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { frontendFiles, HUB_DIR } from './__tests__/frontend-files';
-import { failureByState } from './__tests__/live-error';
+import { failureByState, liveStatusCompared } from './__tests__/live-error';
 
 const DISH_GROUPS = 'the choices of a dish, asked once by a call when it is opened (useDishGroups)';
 
@@ -27,8 +27,14 @@ const NOT_A_LIVE_READ: Record<string, string> = {
 };
 
 const read = (path: string): string | undefined => (existsSync(join(HUB_DIR, path)) ? readFileSync(join(HUB_DIR, path), 'utf8') : undefined);
-const screens = frontendFiles().filter((file) => file.endsWith('.vue'));
-const found = screens.flatMap((file) => failureByState(file, read(file) ?? '', read));
+const sources = frontendFiles().filter((file) => /\.(?:ts|vue)$/.test(file) && !/\.(?:test|spec|d)\.ts$|__tests__/.test(file));
+const screens = sources.filter((file) => file.endsWith('.vue'));
+const found = [
+  ...new Set([
+    ...screens.flatMap((file) => failureByState(file, read(file) ?? '', read)),
+    ...sources.flatMap((file) => liveStatusCompared(file, read(file) ?? '')),
+  ]),
+].sort();
 
 describe('how the screens of the hub say a live read failed', () => {
   it('reads the hub’s screens', () => {

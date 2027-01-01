@@ -86,3 +86,36 @@ export function failureByState(file: string, code: string, read: (path: string) 
   const found = [...plain.matchAll(HANDED)].flatMap((match) => feedOf({ file, code: plain, read }, match[1]));
   return [...new Set(found)].map((operand) => `${file}#${operand}`);
 }
+
+const LIVE_CALL = String.raw`(?:useLive|useLiveList|useLiveAllRows)\s*(?:<[^>\n]*>)?\(`;
+
+/** The names a file keeps a live read in: `const list = useLive(…)`, also behind a condition (`admin ? useLive(…) : …`). */
+const liveReads = (code: string): string[] =>
+  [...code.matchAll(new RegExp(String.raw`\bconst\s+([A-Za-z_$][\w$]*)\s*(?::[^=\n]+)?=\s*(?:[^;\n=]*\?\s*)?${LIVE_CALL}`, 'g'))].map((m) => m[1]);
+
+/** The name `status` is kept in by each destructuring of `from`: `const { status: shown } = …` → `shown`. */
+function destructuredStatus(code: string, from: string): string[] {
+  const found: string[] = [];
+  for (const [, list] of code.matchAll(new RegExp(String.raw`\bconst\s*\{([^}]*)\}\s*=\s*${from}`, 'g'))) {
+    const part = list.split(',').map((side) => side.split(':').map((name) => name.trim())).find(([given]) => given === 'status');
+    if (part) found.push(part[1] ?? part[0]);
+  }
+  return found;
+}
+
+/** Every status of a live read of `file` it compares with `error`, anywhere, whatever the comparison feeds: as
+ *  `<file>#<what is compared>`, once each, in the order they are met. A live read says it failed with `readFailed`. */
+export function liveStatusCompared(file: string, code: string): string[] {
+  const plain = withoutComments(code);
+  const reads = liveReads(plain);
+  const states = new Set([
+    ...destructuredStatus(plain, LIVE_CALL),
+    ...reads.flatMap((read) => destructuredStatus(plain, String.raw`${read}\s*;`)),
+  ]);
+  const isLive = (operand: string): boolean => {
+    const [head, second] = operand.split(/\??\./);
+    return states.has(head) || (reads.includes(head) && second === 'status');
+  };
+  const found = [...plain.matchAll(COMPARED)].map((match) => match[1] ?? match[2]).filter(isLive);
+  return [...new Set(found)].map((operand) => `${file}#${operand}`);
+}
