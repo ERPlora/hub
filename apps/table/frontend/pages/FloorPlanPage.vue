@@ -97,7 +97,7 @@ watch(drift, (now, before) => {
 });
 const blocked = computed(() => blockingError(zonesLive.error.value ?? plan.error.value));
 const loading = computed(() => zonesLive.pending.value || (zones.value.length > 0 && plan.pending.value));
-const loadFailed = computed(() => !blocked.value && (readFailed(zonesLive.status.value, zonesLive.error.value, zonesLive.data.value !== undefined) || readFailed(plan.status.value, plan.error.value, plan.data.value !== undefined)));
+const loadFailed = computed(() => !blocked.value && (readFailed(zonesLive.status.value, zonesLive.error.value, zonesLive.data.value !== undefined) || readFailed(plan.status.value, plan.error.value, plan.complete.value)));
 
 const failure = ref('');
 const pick = ref<Pick | null>(null);

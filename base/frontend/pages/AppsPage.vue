@@ -50,7 +50,7 @@ const router = useRouter();
 const session = useSession();
 const buyer = useMayBuy();
 
-const { data, status, refresh, error } = useLive('base.app.list', {});
+const { data, status, pending: reading, error, refresh } = useLive('base.app.list', {});
 const enable = useCommand('base.app.enable');
 const disable = useCommand('base.app.disable');
 const retry = useCommand('base.app.retry');
@@ -58,7 +58,6 @@ const retry = useCommand('base.app.retry');
 const apps = computed<AppRow[]>(() => data.value?.apps ?? []);
 const storeUrl = computed(() => data.value?.store_url ?? '');
 const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined));
-const loading = computed(() => data.value === undefined && !failed.value);
 /** The owner buys, on the web: on erplora.com only the owner does. */
 const mayBuy = computed(() => buyer.value && storeUrl.value !== '');
 /** Who runs the business turns apps on and off. */
@@ -355,7 +354,7 @@ const emptyHeading = computed(() => t(`base.appsPage.empty.${tab.value}`));
         :rows="rows"
         :columns="columns"
         :actions="actions"
-        :loading="loading"
+        :loading="reading"
         :entity-label="{ one: t('base.appsPage.entity.one'), many: t('base.appsPage.entity.many') }"
         :labels="{ loading: t(catalogue ? 'base.appsPage.loadingCatalogue' : 'base.appsPage.loading') }"
         route-query
