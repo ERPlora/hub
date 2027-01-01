@@ -42,6 +42,7 @@ def comment_row(comment: Comment) -> dict:
     },
 )
 def list_comments(ctx: OperationContext, params: CommentListIn) -> dict:
+    """Lists the comments of one task (named by its id, number or title), the newest first, with who wrote each one."""
     task = resolve_task(Caller(ctx), params.task_id, params.task)
     comments = with_shown_names(Comment.objects.filter(task=task).select_related("author"), "author")
     return _page(comments.order_by("-created_at", "-id"), params, comment_row)
