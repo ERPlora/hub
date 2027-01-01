@@ -22,13 +22,13 @@ import { listLink } from '../../../../base/frontend/lib/list-link';
 import { listTime } from '../../../../base/frontend/lib/list-time';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-import type { ConversationListIn, ConversationOut, ConversationStatus } from '../operations';
+import type { ConversationListIn, ConversationOut } from '../../../../frontend/generated/operation-types/chat';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ inWindow?: boolean }>();
 const emit = defineEmits<{ open: [id: string]; blocked: [blocked: boolean] }>();
 
-const STATUSES: readonly ConversationStatus[] = ['open', 'closed'];
+const STATUSES: readonly ConversationOut['status'][] = ['open', 'closed'];
 const STATUS_TONES = { open: 'success', closed: 'neutral' } as const;
 /** The failures that replace the list with a notice, by the hook they paint. */
 const BLOCKING: Record<string, 'inactive' | 'forbidden'> = { app_inactive: 'inactive', permission_denied: 'forbidden' };
@@ -154,7 +154,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
     <template #status="{ row }">
       <StatusPill
         size="sm"
-        :tone="STATUS_TONES[row.status as ConversationStatus]"
+        :tone="STATUS_TONES[row.status as ConversationOut['status']]"
         :label="statusWord(row.status)"
       />
       <StatusPill

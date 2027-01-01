@@ -13,7 +13,7 @@ import {
   mountChat,
   OWNER,
 } from '../__tests__/mount-chat';
-import type { SettingsOut } from '../operations';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/chat';
 import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import SettingsPage from './SettingsPage.vue';
 
