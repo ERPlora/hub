@@ -11,7 +11,7 @@ from live.operations import get
 
 from apps.expense.models import Supplier
 from apps.expense.tests.conftest import HUB_DB, ctx_for, in_business_a, make_expense, ready_to_confirm, run
-from base import assistant
+from base import cards
 from base.events import CUSTOM_FIELD_EVENTS
 from base.models.custom_fields import CustomField
 from base.tenancy.context import current_alias
@@ -100,7 +100,7 @@ def test_an_open_window_follows_the_fields():
 def test_the_assistants_card_says_each_value_by_the_name_of_its_field():
     local = field("Local", field_type="boolean")
     arguments = {"id": str(supplier().id), "field_values": [{"field_id": str(local.id), "value": "true"}]}
-    card = assistant.cards.card(get("expense.supplier.update"), arguments, "en", ctx_for())
+    card = cards.card(get("expense.supplier.update"), arguments, "en", ctx_for())
     [said] = [datum["value"] for datum in card["fields"] if datum["name"] == "field_values"]
     assert said == [{"field_id": "Local", "value": "Yes"}]
 
