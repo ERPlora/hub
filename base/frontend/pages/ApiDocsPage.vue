@@ -13,6 +13,7 @@ import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { apiDocFileName, apiDocSections } from '../lib/api-docs';
 import { saveFile } from '../lib/download';
 import { useBaseI18n } from '../lib/i18n';
+import { mcpAddress } from '../lib/mcp-address';
 
 const { t } = useBaseI18n();
 const session = useSession();
@@ -111,6 +112,13 @@ async function download(): Promise<void> {
       <template v-else>
         <p class="api-docs__intro">
           {{ t('base.apiDocs.intro') }}
+        </p>
+        <p
+          v-if="settings.data.value?.mcp_enabled"
+          class="api-docs__intro"
+          data-testid="api-docs-mcp"
+        >
+          {{ t('base.apiDocs.mcp', { url: mcpAddress() }) }}
         </p>
         <div class="api-docs__actions">
           <IonButton

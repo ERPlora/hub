@@ -58,10 +58,12 @@ class ApiKey(UUIDModel):
 
 
 class ApiSettings(UUIDModel):
-    """Whether the business shows the documentation of its API: one row at most; without it, hidden."""
+    """Whether the business shows the documentation of its API and lets AI programs in by MCP (``base.mcp_door``): one row
+    at most; without it, neither."""
 
     singleton = models.BooleanField(_("single row"), default=True, editable=False)
     docs_enabled = models.BooleanField(pgettext_lazy("api settings", "show the API documentation"), default=False)
+    mcp_enabled = models.BooleanField(pgettext_lazy("api settings", "let AI programs connect (MCP)"), default=False)
     updated_at = models.DateTimeField(pgettext_lazy("api settings", "updated at"), auto_now=True)
     updated_by = models.CharField(pgettext_lazy("api settings", "updated by"), max_length=ACTOR_MAX_LENGTH, blank=True)
 

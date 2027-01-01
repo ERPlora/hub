@@ -5,7 +5,7 @@ from typing import Any
 
 from django.utils import translation
 from django.utils.translation import gettext
-from live.context import OperationContext
+from live.context import OperationContext, Scope
 from live.errors import Conflict, NotFound
 from live.meta import module_configs
 from live.operations import AI, operation, registry as operation_registry
@@ -46,15 +46,15 @@ def api_key_out(key: ApiKey) -> dict[str, Any]:
     }
 
 
-def _reachable(ctx: OperationContext) -> dict[str, list]:
+def reachable(scope: Scope) -> dict[str, list]:
     """The published operations (``expose_api``) of each app a key reaches in this business, base's included: not
     blocked by its plan, not turned off."""
-    blocked = entitlement.blocked_apps(ctx.scope) | activation.off_apps(ctx.scope)
-    reachable: dict[str, list] = defaultdict(list)
+    blocked = entitlement.blocked_apps(scope) | activation.off_apps(scope)
+    found: dict[str, list] = defaultdict(list)
     for op in operation_registry.values():
         if op.expose_api and op.app_label not in blocked:
-            reachable[op.app_label].append(op)
-    return reachable
+            found[op.app_label].append(op)
+    return found
 
 
 def _actions(ops) -> list[str]:
@@ -65,12 +65,12 @@ def _actions(ops) -> list[str]:
 def api_apps(ctx: OperationContext) -> list[dict[str, Any]]:
     """The modules this business has on that publish operations, each with what it publishes (read, create, update,
     delete), by name in who asks's language."""
-    reachable = _reachable(ctx)
+    ops_of = reachable(ctx.scope)
     with translation.override(ctx.language):
         apps = [
-            {"id": config.label, "name": str(config.verbose_name), "actions": _actions(reachable[config.label])}
+            {"id": config.label, "name": str(config.verbose_name), "actions": _actions(ops_of[config.label])}
             for config in module_configs()
-            if reachable.get(config.label)
+            if ops_of.get(config.label)
         ]
     return listing.ordered(apps, key=lambda app: app["name"])
 
@@ -79,9 +79,9 @@ def grantable(ctx: OperationContext) -> dict[str, list[str]]:
     """The most who asks may give a key, as a key's permissions: on each module, the actions they may do there (at
     least one of its operations of it: at each call the key is held to its maker's permission of that very operation);
     on ``"*"``, the actions they may do on every app that publishes them, base's included."""
-    reachable = _reachable(ctx)
-    published = {app: _actions(ops) for app, ops in reachable.items()}
-    held = {app: _actions(op for op in ops if ctx.has(op.permission)) for app, ops in reachable.items()}
+    ops_of = reachable(ctx.scope)
+    published = {app: _actions(ops) for app, ops in ops_of.items()}
+    held = {app: _actions(op for op in ops if ctx.has(op.permission)) for app, ops in ops_of.items()}
     everywhere = [
         action
         for action in api_actions.ACTIONS
@@ -153,9 +153,9 @@ def api_key_detail(ctx: OperationContext, data: ApiKeyIdIn) -> dict:
 # ── People and permissions: the API's documentation ────────────────────────────────────────────────────────────────
 
 
-def api_docs_enabled() -> bool:
-    row = ApiSettings.objects.first()
-    return bool(row is not None and row.docs_enabled)
+def api_settings() -> ApiSettings:
+    """What the business chose; both off without a row."""
+    return ApiSettings.objects.first() or ApiSettings()
 
 
 @operation(
@@ -166,7 +166,8 @@ def api_docs_enabled() -> bool:
     output=ApiDocSettingsOut,
     ai=AI(
         description=(
-            "Says whether this business shows the documentation of its API, and whether who asks may change it."
+            "Says whether this business shows the documentation of its API, whether AI programs may connect to it by "
+            "MCP, and whether who asks may change it."
         ),
         asks={
             "en": ("is our API documentation visible?", "can the developer see the API docs?"),
@@ -175,8 +176,13 @@ def api_docs_enabled() -> bool:
     ),
 )
 def api_doc_settings(ctx: OperationContext, data: ApiDocSettingsIn) -> dict:
-    """«Show the API documentation» in Settings › General; off without a row."""
-    return {"docs_enabled": api_docs_enabled(), "can_change": ctx.has(ADMINISTER_HUB)}
+    """The two switches of the API in Settings › General; off without a row."""
+    chosen = api_settings()
+    return {
+        "docs_enabled": chosen.docs_enabled,
+        "mcp_enabled": chosen.mcp_enabled,
+        "can_change": ctx.has(ADMINISTER_HUB),
+    }
 
 
 @operation(
@@ -192,7 +198,7 @@ def api_doc_settings(ctx: OperationContext, data: ApiDocSettingsIn) -> dict:
 )
 def api_doc_get(ctx: OperationContext, data: ApiDocIn) -> dict:
     """The API's documentation: what the apps this business has publish; not given while hidden."""
-    if not api_docs_enabled():
+    if not api_settings().docs_enabled:
         raise Conflict(gettext("The API documentation is hidden in this business."), code="base.api_docs_hidden")
     apps = api_apps(ctx)
     return {"document": api_docs.public_document({app["id"] for app in apps}), "apps": apps}

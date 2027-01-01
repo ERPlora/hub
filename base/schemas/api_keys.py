@@ -97,9 +97,15 @@ class ApiDocSettingsIn(Schema):
 
 class ApiDocSettingsOut(Schema):
     docs_enabled: bool
+    mcp_enabled: bool = Field(description="Whether AI programs may connect to the business by MCP with an API key.")
     can_change: bool = Field(description="Whether who asks may change it (who runs the business).")
 
 
 class ApiDocSettingsUpdateIn(Schema):
-    docs_enabled: bool
+    """A switch left out stays as it was."""
+
+    docs_enabled: bool | None = Field(None, description="Show the documentation of the API.")
+    mcp_enabled: bool | None = Field(
+        None, description="Let AI programs connect to the business by MCP with one of its API keys."
+    )
 

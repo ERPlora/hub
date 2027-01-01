@@ -108,7 +108,7 @@ describe('shellSidebar', () => {
       const p = probe(shellEntry('api').visible, me);
       mounted.push(p.wrapper);
       const call = await p.goLive();
-      call.push(resultFrame(subscriptions(p.client)[0]!.id, { docs_enabled: docsEnabled, can_change: false }, 1));
+      call.push(resultFrame(subscriptions(p.client)[0]!.id, { docs_enabled: docsEnabled, mcp_enabled: false, can_change: false }, 1));
       await flush();
       return p.shown();
     };
@@ -126,10 +126,10 @@ describe('useApiDocsShown', () => {
     expect(subscriptions(p.client).map((sub) => sub.params)).toEqual([{}]);
     const call = await p.goLive();
     const id = subscriptions(p.client)[0]!.id;
-    call.push(resultFrame(id, { docs_enabled: true, can_change: true }, 1));
+    call.push(resultFrame(id, { docs_enabled: true, mcp_enabled: false, can_change: true }, 1));
     await flush();
     expect(p.shown()).toBe(true);
-    call.push(resultFrame(id, { docs_enabled: false, can_change: true }, 2));
+    call.push(resultFrame(id, { docs_enabled: false, mcp_enabled: false, can_change: true }, 2));
     await flush();
     expect(p.shown()).toBe(false);
   });

@@ -16,8 +16,8 @@ const DOCUMENT = {
 };
 const ANSWER = { document: DOCUMENT, apps: [{ id: 'tax', name: 'Taxes', actions: ['read', 'update'] }] };
 
-const SHOWN = { docs_enabled: true, can_change: true };
-const HIDDEN = { docs_enabled: false, can_change: true };
+const SHOWN = { docs_enabled: true, mcp_enabled: false, can_change: true };
+const HIDDEN = { docs_enabled: false, mcp_enabled: false, can_change: true };
 
 /** Opens the page and answers its live `base.api_doc.settings` (`settings`; `'error'` = it cannot be read). */
 async function open(
@@ -64,6 +64,15 @@ describe('ApiDocsPage', () => {
     expect(name).toMatch(/^erplora-.*openapi\.json$/);
     expect(t('base.download.savedTo', { path: 'Download/x' })).toBe('Saved to Download/x');
     expect(JSON.parse(await (blob as Blob).text())).toEqual(DOCUMENT);
+  });
+
+  it('says how an AI program connects only while the business lets them', async () => {
+    const m = await open(Response.json(ANSWER), { settings: { ...SHOWN, mcp_enabled: true }, locale: 'es' });
+    const text = m.wrapper.get('[data-testid="api-docs-mcp"]').text();
+    expect(text).toContain(`${window.location.origin}/api/mcp`);
+    expect(text).toContain('Empleados › API keys');
+    const off = await open(Response.json(ANSWER));
+    expect(off.wrapper.find('[data-testid="api-docs-mcp"]').exists()).toBe(false);
   });
 
   it('hidden, it says so without asking for the document; who runs the business is sent to Settings › General', async () => {

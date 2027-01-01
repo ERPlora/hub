@@ -14,7 +14,7 @@ from live.assistant import description
 from live.operations import registry as operation_registry
 
 SECURITY_SCHEME = "ApiKey"
-_REF = "#/components/schemas/"
+REF = "#/components/schemas/"
 
 
 @cache
@@ -27,11 +27,23 @@ def _whole() -> str:
 def _refs(node: object) -> set[str]:
     text = json.dumps(node)
     found, start = set(), 0
-    while (at := text.find(_REF, start)) != -1:
+    while (at := text.find(REF, start)) != -1:
         end = text.index('"', at)
-        found.add(text[at + len(_REF) : end])
+        found.add(text[at + len(REF) : end])
         start = end
     return found
+
+
+def schemas_used(node: object, schemas: dict) -> dict:
+    """Of ``schemas``, those ``node`` refers to and those they refer to in turn, by name."""
+    needed, pending = set(), _refs(node)
+    while pending:
+        name = pending.pop()
+        if name in needed or name not in schemas:
+            continue
+        needed.add(name)
+        pending |= _refs(schemas[name])
+    return {name: schemas[name] for name in sorted(needed)}
 
 
 def public_document(apps: set[str]) -> dict:
@@ -53,17 +65,10 @@ def public_document(apps: set[str]) -> dict:
             kept[method] = route
         if kept:
             paths[path] = kept
-    schemas = whole.get("components", {}).get("schemas", {})
-    needed, pending = set(), _refs(paths)
-    while pending:
-        name = pending.pop()
-        if name in needed or name not in schemas:
-            continue
-        needed.add(name)
-        pending |= _refs(schemas[name])
+    used = schemas_used(paths, whole.get("components", {}).get("schemas", {}))
     components: dict = {"securitySchemes": {SECURITY_SCHEME: {"type": "http", "scheme": "bearer"}}}
-    if needed:
-        components["schemas"] = {name: schemas[name] for name in sorted(needed)}
+    if used:
+        components["schemas"] = used
     return {
         "openapi": whole.get("openapi", "3.1.0"),
         "info": whole.get("info", {}),

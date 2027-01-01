@@ -444,7 +444,7 @@ On the Employees screens and the API documentation:
 | No permission | Whoever does not run the business has no "API keys" or "Approvals" tabs (their address opens "Staff"), sees nobody's email and does not open a person's page; in Settings, "Only who runs the business can change it.". With the documentation hidden: "The API documentation is hidden in this business.". |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:aa5f20124b9a -->
+<!-- from WORKBOOK.md sha256:42817d8d4c52 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -587,6 +587,7 @@ On the Employees screens and the API documentation:
 | BASE-F142 | Choose where a file comes from on Android | done |
 | BASE-F143 | Leave the browser's page with unsaved changes | done |
 | BASE-F144 | Open the assistant that works from the browser | done |
+| BASE-F145 | Connect an AI assistant of your own to the business (MCP) | done |
 
 ### BASE-F01 See what the business still has to set up
 <!-- from WORKBOOK.md sha256:fa3d8e7d007d -->
@@ -3254,7 +3255,7 @@ nothing published, "None of this business’s apps publishes its API yet.".
 Involved: BASE-F91, BASE-F86, BASE-F112 (inside the app)
 
 ### BASE-F91 Show or hide the API documentation
-<!-- from WORKBOOK.md sha256:9c9353b5fec2 -->
+<!-- from WORKBOOK.md sha256:938460b9a86d -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -3268,7 +3269,32 @@ Out: the business's setting. Event `base.api_doc.settings_changed`.
 If it fails: "Could not save the change." and the switch goes back to what was saved; "Could not load the
 setting." with "Retry". Whoever does not run the business sees it off: "Only who runs the business can change
 it.".
-Involved: BASE-F90
+Involved: BASE-F90, BASE-F145
+
+### BASE-F145 Connect an AI assistant of your own to the business (MCP)
+<!-- from WORKBOOK.md sha256:86b9142817e2 -->
+Status: done
+Actor: owner, administrator
+Screen: Settings · General
+Steps:
+  1. In **Settings › General**, on the card of the API documentation, turn on "Connection for AI assistants (MCP)". It
+     comes off, it is saved at once and the address of the connection shows below it, with its copy button.
+  2. In **Employees › API keys** create a key for that assistant, with what it will be able to do (BASE-F86).
+  3. In your AI program add an MCP server with that address and the key, sent as "Authorization: Bearer <key>". The
+     API documentation (BASE-F90) says so too while the connection is on.
+  4. The program sees as tools the operations of the apps turned on that the key may use, with the same name and the
+     same explanation as the documentation, and using one does the same as calling the API with that key.
+  5. Once the switch is turned off, it no longer gets in from its next call.
+In: the switch; the key.
+Out: the business's setting. Event `base.api_doc.settings_changed`. What the program does is kept under the key's name, and
+the table of keys says when it was last used.
+Never through this connection, even if the key may through the API: charging, giving back or voiding money, issuing or
+rectifying invoices and sending them to the tax agency, a customer's health data, seeing or changing passwords, PINs,
+badges, keys, certificates and the credentials of other services, emptying the business and taking a copy of its data. A person does it on its screen.
+If it fails: without a key that works it does not get in; while it is off, the program gets "This business does not let AI
+programs connect. Turn it on in Settings › General."; what the key may not do or what the app refuses reaches it with its
+reason. On the card, "Could not save the change." and the switch goes back to what was saved.
+Involved: BASE-F86, BASE-F90, BASE-F91
 
 ### BASE-F92 Open and close the assistant's panel
 <!-- from WORKBOOK.md sha256:8522b7996276 -->

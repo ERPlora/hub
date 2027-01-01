@@ -23,6 +23,14 @@ export interface ApiKeyRow {
   revoked_at: string | null;
 }
 
+/** `base.ApiDocSettingsOut`: the two switches of the API in Settings › General. */
+export interface ApiDocSettings {
+  docs_enabled: boolean;
+  /** AI programs may connect to the business by MCP with an API key. */
+  mcp_enabled: boolean;
+  can_change: boolean;
+}
+
 /** `base.ApiAppOut`: an app this business has that publishes its API, and what it publishes. */
 export interface ApiApp {
   id: string;
@@ -51,7 +59,7 @@ declare module '@erplora/ui/sdk' {
     'base.api_key.rotate': { input: { id: string }; output: { key: ApiKeyRow; token: string } };
     'base.api_key.revoke': { input: { id: string }; output: { key: ApiKeyRow } };
     'base.api_doc.get': { input: NoInput; output: { document: Record<string, unknown>; apps: ApiApp[] } };
-    'base.api_doc.settings': { input: NoInput; output: { docs_enabled: boolean; can_change: boolean } };
-    'base.api_doc.settings_update': { input: { docs_enabled: boolean }; output: { docs_enabled: boolean; can_change: boolean } };
+    'base.api_doc.settings': { input: NoInput; output: ApiDocSettings };
+    'base.api_doc.settings_update': { input: { docs_enabled?: boolean; mcp_enabled?: boolean }; output: ApiDocSettings };
   }
 }

@@ -27,6 +27,8 @@ LOGGING = {
     "loggers": {
         # Django's own logger writes once, through the same handler (not also through its DEBUG-only one).
         "django": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},
+        # The MCP door opens and closes its SDK on each request, and the SDK tells both as INFO.
+        "mcp": {"level": "WARNING"},
         # A Host outside ALLOWED_HOSTS (scanners at the balancer) is still answered 400 and stays in the access log,
         # but writes no ERROR with its traceback (hub#817; Django's documented way). Any other django.security
         # event is still an ERROR.

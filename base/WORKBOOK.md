@@ -554,6 +554,7 @@ En la pantalla Archivos:
 | BASE-F142 | Elegir de dónde viene un archivo en Android | hecho |
 | BASE-F143 | Irse de la página del navegador con cambios sin guardar | hecho |
 | BASE-F144 | Abrir el asistente que trabaja desde el navegador | hecho |
+| BASE-F145 | Conectar un asistente de IA propio al negocio (MCP) | hecho |
 
 ### BASE-F01 Ver lo que le falta por configurar al negocio
 Estado: hecho
@@ -3142,7 +3143,31 @@ Entra: el interruptor.
 Sale: el ajuste del negocio. Evento `base.api_doc.settings_changed`.
 Si falla: «No se pudo guardar el cambio.» y el interruptor vuelve a lo guardado; «No se pudo cargar el ajuste.» con
 «Reintentar». A quien no administra le sale apagado: «Solo quien administra el negocio puede cambiarlo.».
-Implicados: BASE-F90
+Implicados: BASE-F90, BASE-F145
+
+### BASE-F145 Conectar un asistente de IA propio al negocio (MCP)
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Ajustes · General
+Pasos:
+  1. En **Ajustes › General**, en la tarjeta de la documentación de la API, enciende «Conexión para asistentes de IA
+     (MCP)». Viene apagado, se guarda al instante y debajo sale la dirección de la conexión, con su botón de copiar.
+  2. En **Empleados › API keys** crea una llave para ese asistente, con lo que podrá hacer (BASE-F86).
+  3. En su programa de IA añade un servidor MCP con esa dirección y la llave, enviada como «Authorization: Bearer
+     <llave>». La documentación de la API (BASE-F90) lo dice también mientras la conexión está encendida.
+  4. El programa ve como herramientas las operaciones de las apps encendidas que la llave puede usar, con el mismo nombre
+     y la misma explicación que la documentación, y al usar una pasa lo mismo que al llamar a la API con esa llave.
+  5. Al apagar el interruptor, deja de entrar en su siguiente llamada.
+Entra: el interruptor; la llave.
+Sale: el ajuste del negocio. Evento `base.api_doc.settings_changed`. Lo que haga el programa queda a nombre de la llave, y
+la tabla de llaves dice cuándo se usó por última vez.
+Nunca por esta conexión, aunque la llave pueda por la API: cobrar, devolver o anular dinero, emitir o rectificar
+facturas y enviarlas a Hacienda, los datos de salud de un cliente, ver o cambiar las contraseñas, los PIN, las placas, las
+llaves, los certificados y las credenciales de otros servicios, vaciar el negocio y llevarse una copia de sus datos. Lo hace una persona en su pantalla.
+Si falla: sin una llave que funcione no entra; apagada, el programa recibe «Este negocio no deja conectarse a programas de
+IA. Enciéndelo en Ajustes › General.»; lo que la llave no puede o lo que rechaza la app le llega con su motivo. En la
+tarjeta, «No se pudo guardar el cambio.» y el interruptor vuelve a lo guardado.
+Implicados: BASE-F86, BASE-F90, BASE-F91
 
 En las pantallas de Empleados y en la Documentación de la API:
 
@@ -6279,6 +6304,14 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `base.models.api_keys.ApiSettings` (`base.api_doc.settings`, `base.api_doc.settings_update`). Sin Swagger UI: producción
   aplica Trusted Types; la página propia la lee y la descarga. La entrada «API» del menú lateral sale con el ajuste
   (`useApiDocsShown` de `base/frontend/lib/sidebar.ts`, que se suscribe a `base.api_doc.settings` solo con sesión).
+- Conexión MCP (BASE-F145): `/api/mcp` es la vista de `base/mcp_door.py`, con el SDK oficial del protocolo (`mcp`) sin
+  sesiones ni canales abiertos: cada petición se contesta entera, así que no hace falta nada al arrancar daphne. Las
+  herramientas salen del mismo OpenAPI (`base/mcp_tools.py`: una por operación publicada, su nombre con guiones, porque
+  no todos los programas aceptan puntos). `tools/list` da las que puede la llave hoy
+  (`services.api_keys.mcp_operations`) y `tools/call` llama a la ruta de la API con la misma llave, sin la sesión: los
+  permisos, el ritmo y los errores son los de la API. Lo que nunca se hace por aquí es la lista fija
+  `config/mcp_never.py`; `config/tests/test_mcp_never.py` cae si una operación nueva lleva un secreto y no está en ella.
+  El ajuste es `ApiSettings.mcp_enabled`. Tests: `base/tests/test_mcp_door.py` y `test_mcp_tools.py`.
 - Acceso de soporte (BASE-F126): el ajuste es `base.models.support_access.SupportAccess`, de una sola fila como
   `ApiSettings` (sin fila, apagado), y cada entrada de soporte, una fila de `SupportVisit`; los dos, en la base de datos
   del negocio. `base.support_access.get` (`base/queries/support_access.py`) da el estado, quién lo cambió y cuándo, si
@@ -6674,8 +6707,8 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.api_key.detail` | F87, F88, F97 |
 | `base.api_key.list` | F89 |
 | `base.api_doc.get` | F90 |
-| `base.api_doc.settings` | F90, F91 |
-| `base.api_doc.settings_update` | F91 |
+| `base.api_doc.settings` | F90, F91, F145 |
+| `base.api_doc.settings_update` | F91, F145 |
 | `base.support_access.get`, `base.support_access.update` | F126 |
 | `base.assistant.turn` | F93, F97, F101 |
 | `base.assistant.browser_turn` | F144 |

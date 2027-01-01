@@ -26,12 +26,14 @@ from base.internal_platform import (
 )
 from base.internal_support import support_message
 from base.internal_whatsapp import whatsapp_channel, whatsapp_inbound, whatsapp_status
+from base.mcp_door import mcp_door
 from base.media import media
 from base.microsoft_return import microsoft_callback
 from base.public_door import call, open_page, root_routes
 from base.public_notices import notify
 from base.spa import spa, spa_route
 from config.api import api
+from config.mcp_never import NEVER
 
 # Prefixes of hub-next on top of the shared ones: the print socket, the public pages and the login
 # through the SaaS.
@@ -54,6 +56,8 @@ urlpatterns = [
     # Before the API's prefix, which would otherwise answer them.
     path("api/live", live_stream, name="live-stream"),
     path("api/error-report", error_report, name="error-report"),
+    # The business's own AI programs (MCP), each with an API key.
+    path("api/mcp", mcp_door(never=NEVER), name="mcp"),
     path("api/", api.urls),
     path("csp-report/", csp_report, name="csp-report"),
     path("readyz", readyz, name="readyz"),

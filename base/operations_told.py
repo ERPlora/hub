@@ -134,14 +134,14 @@ def _purpose(description: str) -> str:
 def _told(contract: dict) -> dict:
     """The contract without its name, which is its key, nor its permission, which the API decides."""
     kept = {key: value for key, value in contract.items() if key not in ("name", "permission")}
-    return kept | {side: _plain(contract[side]) for side in ("input", "output")}
+    return kept | {side: plain(contract[side]) for side in ("input", "output")}
 
 
-def _plain(schema: object, named: str | None = None) -> object:
+def plain(schema: object, named: str | None = None) -> object:
     """``schema``, of the datum ``named`` when it is one's, with only the keywords of JSON Schema: the schemas also carry
     marks for the Hub's own code. Of the titles, only those that say more than a name of the code."""
     if isinstance(schema, list):
-        return [_plain(one) for one in schema]
+        return [plain(one) for one in schema]
     if not isinstance(schema, dict):
         return schema
     kept = {}
@@ -149,9 +149,9 @@ def _plain(schema: object, named: str | None = None) -> object:
         if key in _VALUES or (key == "title" and named is not None and value != _automatic_title(named)):
             kept[key] = value
         elif key in _SCHEMAS:
-            kept[key] = _plain(value)
+            kept[key] = plain(value)
         elif key in _BY_NAME:
-            kept[key] = {name: _plain(one, name if key == "properties" else None) for name, one in value.items()}
+            kept[key] = {name: plain(one, name if key == "properties" else None) for name, one in value.items()}
     return kept
 
 

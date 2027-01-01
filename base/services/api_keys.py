@@ -11,7 +11,7 @@ from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.translation import gettext
 from live.context import OperationContext, Scope
-from live.errors import Conflict, InvalidPayload, NotFound, OperationError, PermissionDenied
+from live.errors import Conflict, InvalidPayload, NotFound, OperationError, PermissionDenied, signed_out
 from live.meta import declared_permissions
 from live.operations import AI, atomic, operation
 from live.outbox import record_event
@@ -168,8 +168,57 @@ def authenticate_api_key(request: HttpRequest, token: str, op) -> "api_keys.KeyC
     ``None`` (the session's door goes on) without a hub, or for a token nobody issued here (counted against the
     address); 429 once the address tried too many, or the key passed its pace; 403 when whoever made the key is no
     longer in the business, or the key may not do this on this app."""
+    key = _issued_key(request, token)
+    if key is None:
+        return None
+    held = _held_by_its_maker(key, request.hub)
+    if not api_actions.allows(key.scopes, op.app_label, api_actions.action_of(op)):
+        raise PermissionDenied(
+            gettext("This API key may not do that on this app."), code="base.api_key_scope"
+        )
+    _count_use(key)
+    return api_keys.KeyCaller(
+        key_id=str(key.pk),
+        name=key.name,
+        prefix=key.prefix,
+        permissions=api_keys.key_permissions(op, held),
+        owner=key.owner.username if key.owner else "",
+        maker_holds=declared_permissions() if held is None else held,
+    )
+
+
+def open_mcp(request: HttpRequest, token: str) -> None:
+    """Lets ``token`` in by the MCP door (``base.mcp_door``), or refuses it: 401 without a key of the request's hub that
+    works, 403 while the business has the connection off."""
+    if _issued_key(request, token) is None:
+        raise signed_out()
+    if not queries.api_keys.api_settings().mcp_enabled:
+        raise PermissionDenied(
+            gettext("This business does not let AI programs connect. Turn it on in Settings › General."),
+            code="base.mcp_off",
+        )
+
+
+def mcp_operations(request: HttpRequest, token: str) -> frozenset[str]:
+    """The published operations the key of ``token`` may do today in the request's hub; asking counts as its use."""
+    key = _issued_key(request, token)
+    if key is None:
+        raise signed_out()
+    held = _held_by_its_maker(key, request.hub)
+    _count_use(key)
+    return frozenset(
+        op.name
+        for app, ops in queries.api_keys.reachable(Scope("host", request.hub.slug)).items()
+        for op in ops
+        if api_actions.allows(key.scopes, app, api_actions.action_of(op))
+        and (held is None or op.permission is None or op.permission in held)
+    )
+
+
+def _issued_key(request: HttpRequest, token: str) -> ApiKey | None:
+    """The key of ``token`` in the request's hub, not revoked, counting against the address a token nobody issued."""
     hub = getattr(request, "hub", None)
-    if hub is None:
+    if hub is None or not token.startswith(api_keys.TOKEN_PREFIX):
         return None
     address = client_key(request)
     wait = api_keys.KEY_ADDRESS_LIMIT.wait(hub.slug, address)
@@ -182,12 +231,11 @@ def authenticate_api_key(request: HttpRequest, token: str, op) -> "api_keys.KeyC
     key = ApiKey.objects.select_related("owner").filter(token_digest=api_keys.digest(token), revoked_at=None).first()
     if key is None:
         api_keys.KEY_ADDRESS_LIMIT.failed(hub.slug, address)
-        return None
-    held = _held_by_its_maker(key, hub)
-    if not api_actions.allows(key.scopes, op.app_label, api_actions.action_of(op)):
-        raise PermissionDenied(
-            gettext("This API key may not do that on this app."), code="base.api_key_scope"
-        )
+    return key
+
+
+def _count_use(key: ApiKey) -> None:
+    """One more request of ``key``: 429 past its pace, else its last use."""
     if api_keys.over_pace(key.pk, key.rate_per_minute):
         raise OperationError(
             gettext("This API key went past its requests a minute: wait a moment."),
@@ -197,14 +245,6 @@ def authenticate_api_key(request: HttpRequest, token: str, op) -> "api_keys.KeyC
     now = timezone.now()
     if key.last_used_at is None or now - key.last_used_at >= API_KEY_LAST_USE_EVERY:
         ApiKey.objects.filter(pk=key.pk).update(last_used_at=now)
-    return api_keys.KeyCaller(
-        key_id=str(key.pk),
-        name=key.name,
-        prefix=key.prefix,
-        permissions=api_keys.key_permissions(op, held),
-        owner=key.owner.username if key.owner else "",
-        maker_holds=declared_permissions() if held is None else held,
-    )
 
 
 def _held_by_its_maker(key: ApiKey, hub) -> frozenset[str] | None:
@@ -232,8 +272,8 @@ def _held_by_its_maker(key: ApiKey, hub) -> frozenset[str] | None:
     output=ApiDocSettingsOut,
     ai=AI(
         description=(
-            "Shows or hides the documentation of this business's API (for whoever connects another system); it comes "
-            "hidden."
+            "Shows or hides the documentation of this business's API (for whoever connects another system), and lets "
+            "AI programs connect to the business by MCP with one of its API keys or stops it; both come off."
         ),
         asks={
             "en": ("show the API docs to our developer", "hide the API documentation again"),
@@ -242,7 +282,7 @@ def _held_by_its_maker(key: ApiKey, hub) -> frozenset[str] | None:
     ),
 )
 def api_doc_settings_update(ctx: OperationContext, data: ApiDocSettingsUpdateIn) -> dict:
-    """«Show the API documentation»: saved at once."""
+    """The two switches of the API in Settings › General: what is left out stays as it was."""
     row = ApiSettings.objects.select_for_update().first()
     if row is None:
         try:
@@ -250,8 +290,9 @@ def api_doc_settings_update(ctx: OperationContext, data: ApiDocSettingsUpdateIn)
                 row = ApiSettings.objects.create()
         except IntegrityError:
             row = ApiSettings.objects.select_for_update().get()
-    row.docs_enabled = data.docs_enabled
+    for switch, chosen in data.dict(exclude_none=True).items():
+        setattr(row, switch, chosen)
     row.updated_by = _actor_label(ctx)
     row.save()
-    record_event(ctx, events.API_DOC_SETTINGS_CHANGED, {"docs_enabled": data.docs_enabled})
+    record_event(ctx, events.API_DOC_SETTINGS_CHANGED, {"docs_enabled": row.docs_enabled, "mcp_enabled": row.mcp_enabled})
     return queries.api_keys.api_doc_settings(ctx, ApiDocSettingsIn())
