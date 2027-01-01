@@ -5,7 +5,7 @@
 // it: the server refuses it otherwise. Nothing here judges a value: the server does, and says it under its field.
 import { decimalFieldText, serverDecimal } from '@erplora/ui/components';
 
-import type { CompensationOut, MemberDetailOut, MemberIn, MemberPatchIn, MemberStatus } from '../operations/members';
+import type { CompensationOut, MemberDetailOut, MemberIn, MemberOut, MemberPatchIn, MemberStatus } from '../operations/members';
 import { centsFromText, type Money, moneyText } from './format';
 
 /** What the form holds while it is typed: every field as its control holds it. */
@@ -60,6 +60,24 @@ export function blankMemberForm(): MemberForm {
     hourly_rate: '',
     commission_rate: '',
     notes: '',
+  };
+}
+
+/** What a row of the directory already says of the record, for the dialog to show at once; the rest arrives with it. */
+export function formFromRow(member: MemberOut): MemberForm {
+  return {
+    ...blankMemberForm(),
+    first_name: member.first_name,
+    last_name: member.last_name,
+    email: member.email ?? '',
+    phone: member.phone ?? '',
+    employee_number: member.employee_number,
+    role_id: member.role_id ?? '',
+    user_id: member.user_id ?? '',
+    status: member.status,
+    is_bookable: member.is_bookable,
+    hire_date: member.hire_date ?? '',
+    color: member.color,
   };
 }
 

@@ -814,3 +814,6 @@ msgstr "Los dos bonos son equivalentes; este va siempre primero."
 
 msgid "Photo"
 msgstr "Foto"
+
+msgid "Custom fields"
+msgstr "Campos personalizados"

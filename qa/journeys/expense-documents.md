@@ -31,3 +31,4 @@ Para qué: incorporar al negocio las facturas y los tiques recibidos y comprobar
 14. BASE-F136, EXPENSE-F14 — los documentos confirmados se localizan también desde Archivos.
 15. EXPENSE-F15 — la misma consulta y un cambio se resuelven hablando con el asistente.
 16. EXPENSE-F18, EXPENSE-F19 — Ajustes programa el envío del periodo a la gestoría y la campana avisa de lo que vence.
+17. BASE-F145, EXPENSE-F30 — el campo propio «Persona de contacto» de los proveedores, relleno en la ficha de uno y buscado en la lista.
