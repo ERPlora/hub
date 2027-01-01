@@ -100,6 +100,10 @@ def _add_once(ctx: OperationContext, data: AddedLine, line: OrderLine) -> dict:
     },
 )
 def add_line(ctx: OperationContext, data: OrderAddLineIn) -> dict:
+    """Adds a product of the catalog (by id, SKU or name) to an open check, with its quantity in the product's unit.
+
+    The price is the catalog's and stays frozen on the line. An open price goes through sale.order.add_open_line, a
+    service through sale.order.add_service_line and a menu through sale.order.add_combo_line."""
     find_order(data.order_id)
     line = freeze_product_line(ctx, data)
     return _add_once(ctx, data, line)
@@ -131,6 +135,10 @@ def add_line(ctx: OperationContext, data: OrderAddLineIn) -> dict:
     },
 )
 def add_open_line(ctx: OperationContext, data: OrderAddOpenLineIn) -> dict:
+    """Adds an open-price line to an open check: the amount typed, charged at a section's VAT (or a tax category's
+    when there are no sections).
+
+    It needs the open-price permission."""
     find_order(data.order_id)
     line = freeze_open_line(ctx, data)
     line.is_service = data.is_service
@@ -166,6 +174,10 @@ def add_open_line(ctx: OperationContext, data: OrderAddOpenLineIn) -> dict:
     },
 )
 def add_service_line(ctx: OperationContext, data: OrderAddServiceLineIn) -> dict:
+    """Adds a service of Services (by id or name) to an open check.
+
+    A fixed-price service takes its price; one without it (from, hourly, variable, free) needs the amount charged,
+    within its minimum and maximum. Its tax category is the service's."""
     line = freeze_service_line(
         ctx, data, Booking(find_order(data.order_id).appointment_id)
     )
@@ -202,6 +214,10 @@ def add_service_line(ctx: OperationContext, data: OrderAddServiceLineIn) -> dict
     },
 )
 def add_combo_line(ctx: OperationContext, data: OrderAddComboLineIn) -> dict:
+    """Adds a menu of Menus (by id or name) to an open check, with the dishes picked in each course.
+
+    Menus checks the courses and prices it: its closed price plus the supplements, frozen on the line; the kitchen
+    receives its dishes."""
     find_order(data.order_id)
     line = freeze_combo_line(ctx, data)
     return _add_once(ctx, data, line)
@@ -235,6 +251,10 @@ def add_combo_line(ctx: OperationContext, data: OrderAddComboLineIn) -> dict:
     ),
 )
 def update_line(ctx: OperationContext, data: OrderUpdateLineIn) -> dict:
+    """Changes a line of an open check: its quantity, whether it is a comp (charged at 0, with a reason) and its
+    note.
+
+    A line already sent to the kitchen only takes or loses the comp. The amount comes from the line's frozen price."""
     order = _open_order(data.order_id)
     line = _line_to_update(order, data)
     if (data.quantity is not None and data.quantity != line.quantity) or (
@@ -294,6 +314,8 @@ def _line_to_update(order: Order, data: OrderUpdateLineIn) -> OrderLine:
     ),
 )
 def set_line_staff(ctx: OperationContext, data: OrderSetLineStaffIn) -> dict:
+    """Sets who did a pending line of an open check (a member of Staff), or empty for the check's professional; the
+    money does not change."""
     order = _open_order(data.order_id)
     line = _pending_line(order, data.line_id)
     line.staff_id = data.staff_id
@@ -326,6 +348,8 @@ def set_line_staff(ctx: OperationContext, data: OrderSetLineStaffIn) -> dict:
     ),
 )
 def split_line(ctx: OperationContext, data: OrderLineRefIn) -> dict:
+    """Splits a pending line of N whole units (2 to 50) of an open check into N lines of one unit, the check worth
+    the same. The line keeps its id and the new ones come back."""
     order = _open_order(data.order_id)
     line = _pending_line(order, data.line_id, unfired=False)
     units = line.quantity
@@ -379,6 +403,8 @@ def split_line(ctx: OperationContext, data: OrderLineRefIn) -> dict:
     ),
 )
 def remove_line(ctx: OperationContext, data: OrderLineRefIn) -> dict:
+    """Removes a line of an open check that was not sent to the kitchen yet; a line already sent is voided with a
+    reason instead (sale.order.void_line)."""
     order = find_order(data.order_id, lock=True)
     if order.status != Order.Status.OPEN:
         raise Conflict(str(LINE_NOT_REMOVABLE), code="sale.order_line_not_removable")
@@ -426,6 +452,10 @@ def remove_line(ctx: OperationContext, data: OrderLineRefIn) -> dict:
     ),
 )
 def void_line(ctx: OperationContext, data: OrderVoidLineIn) -> dict:
+    """Voids a line of an open check already sent to the kitchen, with a mandatory reason: it leaves the check and
+    the kitchen is told.
+
+    The line keeps the reason, who and when. A line not sent yet is removed with sale.order.remove_line."""
     order = find_order(data.order_id, lock=True)
     if order.status != Order.Status.OPEN:
         raise Conflict(str(LINE_NOT_VOIDABLE), code="sale.order_line_not_voidable")

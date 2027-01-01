@@ -22,6 +22,9 @@ from apps.sale.schemas.fields import (
     OPEN_LINES,
     SERVICE_LINES,
     Cents,
+    EXAMPLE_CHECK_ID,
+    EXAMPLE_LINE_ID,
+    EXAMPLE_STAFF_ID,
     CheckLineId,
     Closed,
     Label,
@@ -55,12 +58,12 @@ SERVED_BY = (
 
 
 class OrderOpenIn(Closed):
-    label: Label = Field("", description="The check's title, e.g. Ana — terrace.")
+    label: Label = Field("", description="The check's title, e.g. Ana — terrace.", examples=["Table 4"])
     notes: _text(1000) = Field("", description="Notes of the check.")
     appointment_id: UUID | None = Field(
         None, description="The appointment (Appointments) this check charges.", json_schema_extra=A_BOOKING
     )
-    staff_id: UUID | None = Field(None, description=SERVED_BY, json_schema_extra=A_MEMBER)
+    staff_id: UUID | None = Field(None, description=SERVED_BY, json_schema_extra=A_MEMBER, examples=[EXAMPLE_STAFF_ID])
     source: Literal["pos", "online"] = Field(
         "pos", description="Where it comes from: pos, the till; online, a customer's order from their phone."
     )
@@ -90,7 +93,7 @@ class OrderOpenIn(Closed):
 
 
 class OrderRefIn(Closed):
-    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
+    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK, examples=[EXAMPLE_CHECK_ID])
 
 
 class BillNoteOut(Schema):
@@ -101,11 +104,11 @@ class BillNoteOut(Schema):
 
 
 class OrderAddLineIn(AttemptIn, ProductLineIn):
-    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
+    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK, examples=[EXAMPLE_CHECK_ID])
 
 
 class OrderAddOpenLineIn(AttemptIn, OpenLineFields):
-    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
+    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK, examples=[EXAMPLE_CHECK_ID])
     # Out of the schema the assistant, the API docs and the automation editor read: only another module sends it.
     is_service: SkipJsonSchema[bool] = Field(
         False, description="True for a charge that is not cooked, such as a delivery charge: the kitchen never gets it."
@@ -113,16 +116,18 @@ class OrderAddOpenLineIn(AttemptIn, OpenLineFields):
 
 
 class OrderAddServiceLineIn(AttemptIn, ServiceLineFields):
-    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
+    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK, examples=[EXAMPLE_CHECK_ID])
 
 
 class OrderAddComboLineIn(AttemptIn, ComboLineFields):
-    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
+    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK, examples=[EXAMPLE_CHECK_ID])
 
 
 class OrderLineRefIn(Closed):
-    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
-    line_id: UUID = Field(title=LINE, description="The line's id.", json_schema_extra=A_CHECK_LINE)
+    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK, examples=[EXAMPLE_CHECK_ID])
+    line_id: UUID = Field(
+        title=LINE, description="The line's id.", json_schema_extra=A_CHECK_LINE, examples=[EXAMPLE_LINE_ID]
+    )
 
 
 class OrderApplyVoucherIn(OrderLineRefIn):
@@ -131,15 +136,16 @@ class OrderApplyVoucherIn(OrderLineRefIn):
         description="The voucher sold (Services) whose session pays the line: one of the customer's, read with "
         "service.grant.tender_options.",
         json_schema_extra=A_VOUCHER,
+        examples=["0195a1b7-4e3c-7a92-b5d8-0f1e2d3c4b5a"],
     )
 
 
 class OrderUpdateLineIn(OrderLineRefIn):
-    quantity: TypedQuantity | None = Field(None, description="New quantity; empty keeps it.")
+    quantity: TypedQuantity | None = Field(None, description="New quantity; empty keeps it.", examples=[3])
     is_gift: bool | None = Field(
         None, description="True: a comp; false: charged again; empty keeps it."
     )
-    gift_reason: _text(200) | None = Field(None, description="Why it is a comp.")
+    gift_reason: _text(200) | None = Field(None, description="Why it is a comp.", examples=["Regular customer"])
     notes: Note | None = Field(
         None, description=f"New note; empty text clears it; absent keeps it; {ALLERGY_IS_NO_NOTE}"
     )
@@ -147,25 +153,28 @@ class OrderUpdateLineIn(OrderLineRefIn):
 
 class OrderSetLineStaffIn(OrderLineRefIn):
     staff_id: UUID | None = Field(
-        description="Who did it (a member of Staff); empty = the check's professional.", json_schema_extra=A_MEMBER
+        description="Who did it (a member of Staff); empty = the check's professional.",
+        json_schema_extra=A_MEMBER,
+        examples=[EXAMPLE_STAFF_ID],
     )
 
 
 class OrderVoidLineIn(OrderLineRefIn):
     reason: _text(255, 1) = Field(
-        description="Why a line already sent to the kitchen is voided."
+        description="Why a line already sent to the kitchen is voided.", examples=["Sent to the wrong table"]
     )
 
 
 class OrderSplitIn(Closed):
-    order_id: UUID = Field(description="The check to split.", json_schema_extra=A_CHECK)
+    order_id: UUID = Field(description="The check to split.", json_schema_extra=A_CHECK, examples=[EXAMPLE_CHECK_ID])
     line_ids: list[CheckLineId] = Field(
         default_factory=list,
         max_length=MAX_LINES,
         title=gettext_noop("Lines to move"),
         description="Lines that move to the new check; none = a blank one.",
+        examples=[[EXAMPLE_LINE_ID]],
     )
-    label: Label = Field("", description="The new check's title.")
+    label: Label = Field("", description="The new check's title.", examples=["Table 4 · Ana"])
 
 
 class OrderMergeIn(Closed):
@@ -173,53 +182,59 @@ class OrderMergeIn(Closed):
         title=gettext_noop("From check"),
         description="The check that is absorbed (it ends voided).",
         json_schema_extra=A_CHECK,
+        examples=["0195a3c9-8d1a-7b2c-a3e4-5f6a7b8c9d0e"],
     )
     to_order_id: UUID = Field(
         title=gettext_noop("Into check"),
         description="The check that stays with every line.",
         json_schema_extra=A_CHECK,
+        examples=[EXAMPLE_CHECK_ID],
     )
 
 
 class OrderSetDiscountIn(Closed):
-    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
+    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK, examples=[EXAMPLE_CHECK_ID])
     discount_percent: Percent = Field(
-        description="Ticket discount in %, 0 to 100; 0 removes it."
+        description="Ticket discount in %, 0 to 100; 0 removes it.", examples=[10]
     )
     discount_amount: Cents | None = Field(
-        None, description="Fixed ticket discount in cents; empty keeps the one it has."
+        None, description="Fixed ticket discount in cents; empty keeps the one it has.", examples=[500]
     )
 
 
 class OrderSetLineDiscountIn(OrderLineRefIn):
     discount_percent: Percent = Field(
-        description="Line discount in %, 0 to 100; 0 removes it."
+        description="Line discount in %, 0 to 100; 0 removes it.", examples=[15]
     )
 
 
 class OrderSetLabelIn(Closed):
-    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
-    label: Label = Field(description="Its title, e.g. Table 4 or Ana — terrace.")
+    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK, examples=[EXAMPLE_CHECK_ID])
+    label: Label = Field(description="Its title, e.g. Table 4 or Ana — terrace.", examples=["Table 4"])
 
 
 class OrderSetStaffIn(Closed):
-    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
-    staff_id: UUID | None = Field(description=SERVED_BY, json_schema_extra=A_MEMBER)
+    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK, examples=[EXAMPLE_CHECK_ID])
+    staff_id: UUID | None = Field(description=SERVED_BY, json_schema_extra=A_MEMBER, examples=[EXAMPLE_STAFF_ID])
 
 
 class OrderSetAppointmentIn(Closed):
-    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK)
+    order_id: UUID = Field(description="The open check's id.", json_schema_extra=A_CHECK, examples=[EXAMPLE_CHECK_ID])
     appointment_id: UUID | None = Field(
-        description="The appointment it charges; empty unlinks it.", json_schema_extra=A_BOOKING
+        description="The appointment it charges; empty unlinks it.",
+        json_schema_extra=A_BOOKING,
+        examples=["0195a2e8-6a1c-7d43-8f52-9b0c1d2e3f4a"],
     )
 
 
 class OrderFireIn(Closed):
     order_id: UUID = Field(
-        description="The open check whose pending lines go to the kitchen.", json_schema_extra=A_CHECK
+        description="The open check whose pending lines go to the kitchen.",
+        json_schema_extra=A_CHECK,
+        examples=[EXAMPLE_CHECK_ID],
     )
     label: Label = Field(
-        "", description="What the kitchen reads as the check's name, e.g. Table 4."
+        "", description="What the kitchen reads as the check's name, e.g. Table 4.", examples=["Table 4"]
     )
     # The kitchen's own words: it requires Sales and the mark only reads its models' metadata, no data of it.
     channel: Literal["dine_in", "takeaway", "delivery"] = Field(
@@ -229,7 +244,7 @@ class OrderFireIn(Closed):
         json_schema_extra={"choices_of": "kitchen.order_type"},
     )
     priority: _text(20) = Field(
-        "", title=gettext_noop("Priority"), description="Priority the kitchen shows, e.g. urgent."
+        "", title=gettext_noop("Priority"), description="Priority the kitchen shows, e.g. urgent.", examples=["urgent"]
     )
     waiter: _text(128) = Field(
         "",
@@ -240,9 +255,9 @@ class OrderFireIn(Closed):
 
 class OrderListIn(PageIn):
     status: OrderStatus | None = Field(
-        "open", description="Only checks of this status; open by default."
+        "open", description="Only checks of this status; open by default.", examples=["open"]
     )
-    search: str | None = Field(None, max_length=120, description="Part of the title.")
+    search: str | None = Field(None, max_length=120, description="Part of the title.", examples=["terrace"])
 
 
 class ModifierPickOut(Schema):

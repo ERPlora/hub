@@ -177,6 +177,10 @@ def held_methods(ids: Iterable[UUID]) -> set[UUID]:
     ),
 )
 def list_payment_methods(ctx: OperationContext, params: PaymentMethodListIn) -> dict:
+    """Lists the active payment methods the till charges with, in the order of the charge sheet, with their type and
+    whether the till settings let them charge today.
+
+    sale.sale.payment_methods lists every active one, also those the till does not offer."""
     with translation.override(ctx.language):
         allowed = allowed_types(current_settings())
         return _page(offered_methods(), params, lambda method: payment_method_row(method, allowed))

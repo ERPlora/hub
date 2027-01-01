@@ -226,6 +226,8 @@ def sale_detail(sale: Sale, *, already: bool = False) -> dict:
     ),
 )
 def get_sale(ctx: OperationContext, params: SaleRefIn) -> dict:
+    """One sale by its id or its number: header, lines with their VAT, tenders, the tax breakdown, what was refunded
+    and, if voided, why. Each tender says what was handed over and the change."""
     with translation.override(ctx.language):
         return sale_detail(visible_sale(ctx, params.sale_id, params.sale))
 
@@ -252,6 +254,8 @@ def get_sale(ctx: OperationContext, params: SaleRefIn) -> dict:
     ),
 )
 def sale_by_key(ctx: OperationContext, params: SaleByKeyIn) -> dict:
+    """The sale recorded with a charge attempt's key, if any: a charge whose answer was lost resolves to the very
+    sale it created instead of a second one."""
     sale = SALES.visible(ctx).filter(idempotency_key=params.idempotency_key).first()
     with translation.override(ctx.language):
         return {"found": sale is not None, "sale": sale_detail(sale) if sale else None}
@@ -337,6 +341,10 @@ def sale_row(sale: Sale, taxed: dict[UUID, tuple[int, int]]) -> dict:
     ),
 )
 def list_sales(ctx: OperationContext, params: SaleListIn) -> dict:
+    """Lists the sales, newest first by default, searched by number or customer's name.
+
+    Filters by status, payment method (any of its tenders), customer, professional, business days (inclusive) and
+    total in cents; sale.sale_line.list lists what they sold, line by line."""
     sales = filtered_sales(ctx, params).annotate(
         voucher_lines_left=Count(
             "lines",

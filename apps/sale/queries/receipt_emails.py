@@ -112,8 +112,8 @@ def receipt_message(ctx: OperationContext, sale_id: UUID, *, duplicate: bool) ->
     expose_api=True,
 )
 def list_emails(ctx: OperationContext, params: ReceiptEmailListIn) -> dict:
-    """The emails the receipt of one sale was sent in, the newest first: to which address, when, whether each left and, if
-    not, why; and the email on the card of its customer."""
+    """The emails the receipt of one sale was sent in, the newest first: to which address, when and whether each left.
+    One that did not leave says why; the email on the card of the sale's customer comes too."""
     sale = visible_sale(ctx, params.sale_id, params.sale)
     with translation.override(ctx.language):
         return {

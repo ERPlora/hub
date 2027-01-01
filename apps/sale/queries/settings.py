@@ -65,6 +65,10 @@ def settings_row(settings: Settings) -> dict:
     ),
 )
 def get_settings(ctx: OperationContext, params: EmptyIn) -> dict:
+    """The till settings, for whoever manages them; sale.pos_settings.get reads the same for whoever sells.
+
+    Payment methods allowed, products and services shown, customer required, discounts and their cap, parked checks,
+    prices with VAT or not, the default document and the receipt's texts."""
     return settings_row(current_settings())
 
 
@@ -91,4 +95,9 @@ def get_settings(ctx: OperationContext, params: EmptyIn) -> dict:
     ),
 )
 def get_pos_settings(ctx: OperationContext, params: EmptyIn) -> dict:
+    """The till settings, readable by whoever sells: the same as sale.settings.get, which needs the permission to
+    manage them.
+
+    Payment methods allowed, products and services shown, customer required, discounts and their cap, parked checks,
+    prices with VAT or not, the default document and the receipt's texts."""
     return settings_row(current_settings())

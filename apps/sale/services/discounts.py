@@ -138,6 +138,9 @@ def _set_discount(
     ),
 )
 def set_discount(ctx: OperationContext, data: OrderSetDiscountIn) -> dict:
+    """Sets the ticket discount of an open check: a percentage (0 removes it) and/or a fixed amount in cents.
+
+    Above the business's cap it is refused; a manager sets a bigger one with sale.order.set_discount_over_limit."""
     return _set_discount(ctx, data, over_limit=False)
 
 
@@ -165,6 +168,8 @@ def set_discount(ctx: OperationContext, data: OrderSetDiscountIn) -> dict:
     ),
 )
 def set_discount_over_limit(ctx: OperationContext, data: OrderSetDiscountIn) -> dict:
+    """The same ticket discount as sale.order.set_discount, for one bigger than the business's cap, with a manager's
+    permission. The check remembers who approved it."""
     return _set_discount(ctx, data, over_limit=True)
 
 
@@ -220,6 +225,9 @@ def _set_line_discount(
     ),
 )
 def set_line_discount(ctx: OperationContext, data: OrderSetLineDiscountIn) -> dict:
+    """Sets the discount in % of a pending line of an open check (0 removes it).
+
+    Above the business's cap it is refused; a manager sets a bigger one with sale.order.set_line_discount_over_limit."""
     return _set_line_discount(ctx, data, over_limit=False)
 
 
@@ -249,4 +257,6 @@ def set_line_discount(ctx: OperationContext, data: OrderSetLineDiscountIn) -> di
 def set_line_discount_over_limit(
     ctx: OperationContext, data: OrderSetLineDiscountIn
 ) -> dict:
+    """The same line discount as sale.order.set_line_discount, for one bigger than the business's cap, with a
+    manager's permission. The line remembers who approved it."""
     return _set_line_discount(ctx, data, over_limit=True)
