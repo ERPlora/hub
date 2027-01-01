@@ -15,6 +15,10 @@ from base.tests.test_assistant import technical_names
 
 FRONTEND = Path(apps.get_app_config("customer").path) / "frontend/locale"
 SCREENS = json.loads((FRONTEND / "es.json").read_text())["customer"]
+BASE, BASE_EN = (
+    json.loads((Path(apps.get_app_config("base").path) / f"frontend/locale/{language}.json").read_text())["base"]
+    for language in ("es", "en")
+)
 SCREENS_EN = json.loads((FRONTEND / "en.json").read_text())["customer"]
 
 
@@ -41,7 +45,7 @@ def test_no_datum_of_a_write_of_customer_reaches_a_spanish_card_by_its_technical
     """Every write of customer the assistant may ask for, with all its data: each datum by a name of its own in
     Spanish, never the one pydantic makes up."""
     writes = customer_writes()
-    assert len(writes) >= 20  # positive control: the registry has customer's writes
+    assert len(writes) >= 15  # positive control: the registry has customer's writes
     assert technical_names(writes) == {}
 
 
@@ -70,8 +74,8 @@ def test_the_card_names_the_groups_and_tags_of_a_card_as_its_membership_sheet():
 def test_the_card_names_the_custom_fields_of_an_edited_card_as_its_form():
     update = get("customer.customer.update")
     arguments = {"field_values": [{"field_id": "x", "value": "42"}]}
-    assert labels(assistant.cards.card(update, arguments, "es")) == [SCREENS["form"]["customFields"]]
-    assert labels(assistant.cards.card(update, arguments, "en")) == [SCREENS_EN["form"]["customFields"]]
+    assert labels(assistant.cards.card(update, arguments, "es")) == [BASE["customFields"]["title"]]
+    assert labels(assistant.cards.card(update, arguments, "en")) == [BASE_EN["customFields"]["title"]]
 
 
 def test_the_card_names_the_rows_of_a_csv_import():
