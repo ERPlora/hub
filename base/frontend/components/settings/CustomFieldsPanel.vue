@@ -31,7 +31,7 @@ const LIST = 'base.record_field.list';
 const { t } = useBaseI18n();
 const client = useLiveClient();
 
-const { data: offered, status: asked, refresh: askAgain } = useLive('base.record_field.entities', {});
+const { data: offered, status: asked, pending: offering, refresh: askAgain } = useLive('base.record_field.entities', {});
 const entities = computed(() => offered.value?.entities ?? []);
 /** The records whose fields are shown, kept in the address: the first ones offered until the person picks others. */
 const entity = useAddressValue('of', {
@@ -166,7 +166,7 @@ async function confirmDelete(): Promise<void> {
         :sort="list.sort.value"
         :sort-dir="list.dir.value"
         :entity-label="{ one: t('base.customFields.one'), many: t('base.customFields.many') }"
-        :loading="asked === 'loading' || pending"
+        :loading="offering || pending"
         :error="asked === 'error' || status === 'error' ? (error?.message ?? t('base.customFields.loadError')) : undefined"
         :addable="!!entity"
         :actions="actions"
