@@ -237,68 +237,60 @@ def connection_on(session_key: str, host: str = A) -> Stream:
     return Stream(OperationContext(scope=Scope("host", host), actor="saas:7", request=request))
 
 
+SIX_MINUTES = dt.timedelta(minutes=6)
+
+
+def a_screen(hub, host: str = A) -> tuple[TrustedDevice, SessionOwner]:
+    """A device of ``hub`` with its session open on ``host``."""
+    with use_hub(hub):
+        device = another_device()
+    return device, open_session(device, host=host)
+
+
+def opened_a_while_ago(clock, *screens: SessionOwner) -> dt.datetime:
+    """The request that opened each screen's connection, 6 minutes ago, noted and written; and what time it is now."""
+    now = timezone.now()
+    clock(now - SIX_MINUTES)
+    for screen in screens:
+        meter.note_seen(screen.host, screen.saas_user_id, screen.session_id)
+    meter.flush()
+    clock(now)
+    return now
+
+
 class TestAnOpenLiveConnection:
     """A screen that only looks, like Kitchen's, makes no request while it receives: its connection open is its use."""
 
     def test_a_screen_left_open_stays_in_use_past_5_minutes(self, counting, clock, live_streams, client, owner, hub_a):
-        now = timezone.now()
-        with use_hub(hub_a):
-            kitchen = another_device()
-        screen = open_session(kitchen)
-        clock(now - dt.timedelta(minutes=6))
-        meter.note_seen(A, "7", screen.session_id)  # the request that opened its connection
-        meter.flush()
+        kitchen, screen = a_screen(hub_a)
+        opened_a_while_ago(clock, screen)
         live_streams.append(connection_on(screen.session_id))
-        clock(now)
         meter.flush()
         assert row_of(client, kitchen)["in_use"] is True
 
     def test_once_its_connection_closes_nothing_more_is_noted(self, counting, clock, live_streams, hub_a):
-        now = timezone.now()
-        with use_hub(hub_a):
-            kitchen = another_device()
-        screen = open_session(kitchen)
-        clock(now - dt.timedelta(minutes=6))
-        meter.note_seen(A, "7", screen.session_id)
-        meter.flush()
-        closed = now - dt.timedelta(minutes=6)
-        clock(now)
+        _, screen = a_screen(hub_a)
+        now = opened_a_while_ago(clock, screen)
         meter.flush()
         screen.refresh_from_db()
-        assert screen.last_seen_at == closed
+        assert screen.last_seen_at == now - SIX_MINUTES
 
     def test_an_open_connection_counts_only_on_its_own_business(self, counting, clock, live_streams, hub_a, hub_b):
-        now = timezone.now()
-        with use_hub(hub_a):
-            kitchen = another_device()
-        with use_hub(hub_b):
-            till = another_device()
-        here, there = open_session(kitchen), open_session(till, host=B)
-        clock(now - dt.timedelta(minutes=6))
-        meter.note_seen(A, "7", here.session_id)
-        meter.note_seen(B, "8", there.session_id)
-        meter.flush()
+        (_, here), (_, there) = a_screen(hub_a), a_screen(hub_b, host=B)
+        now = opened_a_while_ago(clock, here, there)
         live_streams.append(connection_on(there.session_id, host=B))
-        clock(now)
         meter.flush()
         here.refresh_from_db()
         there.refresh_from_db()
-        assert (here.last_seen_at, there.last_seen_at) == (now - dt.timedelta(minutes=6), now)
+        assert (here.last_seen_at, there.last_seen_at) == (now - SIX_MINUTES, now)
 
     def test_it_is_a_device_s_use_not_a_person_s_activity(self, counting, clock, live_streams, hub_a):
         """System's «Active now» counts activity, not presence: an open connection leaves the person's visit as it was."""
-        now = timezone.now()
-        with use_hub(hub_a):
-            kitchen = another_device()
-        screen = open_session(kitchen)
-        opened = now - dt.timedelta(minutes=6)
-        clock(opened)
-        meter.note_seen(A, "7", screen.session_id)
-        meter.flush()
+        _, screen = a_screen(hub_a)
+        now = opened_a_while_ago(clock, screen)
         live_streams.append(connection_on(screen.session_id))
-        clock(now)
         meter.flush()
-        assert HubVisit.objects.get(host=A, saas_user_id="7").last_seen_at == opened
+        assert HubVisit.objects.get(host=A, saas_user_id="7").last_seen_at == now - SIX_MINUTES
 
 
 def meter_services():
