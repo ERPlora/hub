@@ -1133,13 +1133,13 @@ buttons, and the record stays in the queue.
 Involved: VERIFACTU-F22, VERIFACTU-F27
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:f193ce73edc6 -->
+<!-- from WORKBOOK.md sha256:0a33fd7236f1 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the person's own session)
-and the API, with the same rules and permissions, except uploading the business's own certificate and sending the
-signed authorisation: they carry files and the certificate's password, which are not said or written in a
-conversation, so the assistant does not offer them and they are done in **VeriFactu → Configuration** ("My certificate"
-and "ERPlora files for you") or through the API. Designed for voice: a record is named by the **number of its
+and the API, with the same rules and permissions, except uploading or removing the business's own certificate and
+sending the signed authorisation: they carry files and the certificate's password, which are not said or written in a
+conversation, so the assistant does not do them, gives the link to **VeriFactu → Configuration** ("My certificate" and
+"ERPlora files for you") and they are done there or through the API. Designed for voice: a record is named by the **number of its
 invoice** (`TICKET-2026-000012`) or by its sequence; an issuer, by its tax ID.
 
 A record said by its invoice's number (that invoice's latest record) and an invoice to seal said by its number are found

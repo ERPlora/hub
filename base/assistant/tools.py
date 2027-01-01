@@ -3,11 +3,12 @@ right and its switch) that this person may run: what a screen does, and what has
 (``live.assistant.is_tool``), but what is kept out with its reason (``ai=Hidden(reason=…)``) — the declarations before
 it (``INTERNAL``, a «Not an assistant tool»/«System only» dictionary) still keep out the ones that write them —, never
 the search of the rest (``base.assistant.find_tools``) nor what is never done from the chat (``NOT_FROM_CHAT``: emptying the
-business, a file to download). A write a manager may approve is theirs too (``approvals``), unless their role says no to
-it. A tool runs for the model with ``run``.
+business, a copy of its data and what makes, changes, shows or deletes a secret). A write a manager may approve is theirs
+too (``approvals``), unless their role says no to it. A tool runs for the model with ``run``.
 """
 
 from collections.abc import Collection
+from types import MappingProxyType
 
 from live import assistant as shared
 from live.context import OperationContext, Scope
@@ -23,12 +24,16 @@ from base.permissions import RoleHeld, refused_by, role_held
 
 from base import cards
 from base.ai import on_behalf
+from base.secret_operations import SECRET_OPERATIONS
 
 from . import read_pages, screen_words
 from .relevance import FIND_TOOLS
 
-#: Never from the chat (the old hub's «destructive actions of the hub itself»): emptying the business; a file.
-NOT_FROM_CHAT = frozenset({"base.hub.reset", "base.blueprint.export"})
+#: Never from the chat, each by the path of the screen where a person does it: emptying the business and a copy of its
+#: data (the old hub's «destructive actions of the hub itself»), and what makes, changes, shows or deletes a secret.
+NOT_FROM_CHAT = MappingProxyType(
+    {"base.hub.reset": "/settings#data", "base.blueprint.export": "/settings#data", **SECRET_OPERATIONS}
+)
 
 
 def is_tool(op: Operation) -> bool:

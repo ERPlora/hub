@@ -188,7 +188,11 @@ INTERNAL_ONES = {
 }
 #: What only the platform runs, kept from the assistant with its reason: keeping what ERPlora answered to an
 #: authorisation, which no automation may claim on its own.
-HIDDEN = {"verifactu.representation.record": Hidden(reason="system", risk="high")}
+HIDDEN = {
+    "verifactu.representation.record": Hidden(reason="system", risk="high"),
+    # The business's own certificate: a person removes it in Configuration, never the assistant.
+    "verifactu.certificate.remove": Hidden(reason="secret", risk="high"),
+}
 HIGH = {
     "verifactu.record.correct",
     "verifactu.record.cancel",
