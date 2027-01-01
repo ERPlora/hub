@@ -1,19 +1,22 @@
 """``base.operation.index``, ``describe``, ``words``, ``name`` and ``preview``: the catalogue of operations, read by a person's
 assistant."""
 
+import json
+import uuid
+
 import pytest
+from django.utils import timezone
 from live.context import OperationContext
 from live.errors import NotFound, OperationError, PermissionDenied
 from live.operations import Hidden, get
 from pydantic import ValidationError
 
 from apps.online_order.models import DeliveryZone
-from base import activation, operations_told
+from base import access, activation, operations_told
 from base import cards
-from base.models import Membership
+from base.models.access import TrustedDevice
 from base.operations_catalog import write_catalog
 from base.queries.app_help import ready_apps
-from base.sensitive import VIEW_TEAM_CONTACT
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 
 __all__ = ["in_business_a"]
@@ -37,7 +40,7 @@ DATA = {
     "base.operation.describe": {"app": "sale"},
     "base.operation.words": {"operation": "sale.sale.create"},
     "base.operation.name": {"operation": "online_order.delivery_zone.delete", "datum": "id", "value": "x"},
-    "base.operation.preview": {"operation": "base.person.pin_remove", "input": '{"person": "saas:3"}'},
+    "base.operation.preview": {"operation": "base.device.remove", "input": json.dumps({"id": str(uuid.uuid4())})},
 }
 
 
@@ -116,6 +119,10 @@ def test_the_words_of_an_operation_say_whether_it_is_dangerous_as_its_app_declar
     assert ask("base.operation.words", operation=operation)["risk"] == risk
 
 
+def test_the_words_of_an_operation_say_where_the_amounts_of_its_answer_are():
+    assert ask("base.operation.words", operation="service.service.list")["answer"]["rows.price"] == "money"
+
+
 ZONES = "online_order.manage_settings"
 
 
@@ -159,18 +166,25 @@ def test_a_datum_that_names_no_record_is_not_found(operation, datum):
 # ── What a dangerous write will do, before its card (BASE-F98) ───────────────────────────────────────────────────────
 
 ADMIN = "base.administer_hub"
-PIN_REMOVE = {"operation": "base.person.pin_remove", "input": '{"person": "saas:3"}'}
 
 
-def test_what_a_dangerous_write_will_do_is_read_for_the_person_as_the_server_s_card_reads_it(make_user):
-    make_user("saas:3", host=A.key, role=Membership.Role.EMPLOYEE, first_name="Eva", last_name="Gil", email="eva@example.com")
-    previewed = ask("base.operation.preview", "base.view_home", ADMIN, VIEW_TEAM_CONTACT, language="es", **PIN_REMOVE)["preview"]
+def removing(device: object) -> dict:
+    """The preview asked for «Remove this device» of ``device``."""
+    return {"operation": "base.device.remove", "input": json.dumps({"id": str(device)})}
 
-    ctx = OperationContext(scope=A, actor="ana", permissions=frozenset({"base.view_home", ADMIN, VIEW_TEAM_CONTACT}), language="es")
-    assert previewed == cards.preview(ctx, get("base.person.pin_remove"), {"person": "saas:3"})[1]
-    assert [(field["name"], field["kind"], field["value"]) for field in previewed] == [("email", "text", "eva@example.com")]
-    # What the app does not show this person is not on the card either.
-    assert ask("base.operation.preview", "base.view_home", ADMIN, **PIN_REMOVE)["preview"] == []
+
+def a_device() -> str:
+    return str(TrustedDevice.objects.create(token_digest=access.token_digest("till"), last_entry_at=timezone.now()).pk)
+
+
+def test_what_a_dangerous_write_will_do_is_read_for_the_person_as_the_server_s_card_reads_it():
+    device = a_device()
+    previewed = ask("base.operation.preview", "base.view_home", ADMIN, language="es", **removing(device))["preview"]
+
+    ctx = OperationContext(scope=A, actor="ana", permissions=frozenset({"base.view_home", ADMIN}), language="es")
+    assert previewed == cards.preview(ctx, get("base.device.remove"), {"id": device})[1]
+    # Another device than the one in hand: what removing it does to the person's session is empty, and left out.
+    assert [field["name"] for field in previewed] == ["last_used_at"]
 
 
 def test_a_write_whose_app_declares_no_preview_has_none():
@@ -179,16 +193,16 @@ def test_a_write_whose_app_declares_no_preview_has_none():
 
 def test_a_preview_the_person_may_not_read_is_refused_and_one_of_a_record_that_is_not_there_says_why():
     with pytest.raises(PermissionDenied):
-        ask("base.operation.preview", **PIN_REMOVE)
+        ask("base.operation.preview", **removing(a_device()))
     with pytest.raises(OperationError) as missing:
-        ask("base.operation.preview", "base.view_home", ADMIN, **PIN_REMOVE)
-    assert (missing.value.status, missing.value.code) == (409, "base.person_not_found")
+        ask("base.operation.preview", "base.view_home", ADMIN, **removing(uuid.uuid4()))
+    assert (missing.value.status, str(missing.value)) == (409, "That device is no longer registered here. Refresh the list.")
 
 
 def test_data_the_read_of_the_preview_refuses_are_refused_field_by_field():
     with pytest.raises(OperationError) as refused:
-        ask("base.operation.preview", "base.view_home", ADMIN, operation="base.person.pin_remove", input='{"person": 3}')
-    assert (refused.value.status, refused.value.code, list(refused.value.fields)) == (422, "invalid_payload", ["person"])
+        ask("base.operation.preview", "base.view_home", ADMIN, operation="base.device.remove", input='{"id": 3}')
+    assert (refused.value.status, refused.value.code, list(refused.value.fields)) == (422, "invalid_payload", ["id"])
 
 
 def test_an_operation_that_is_not_there_has_no_preview_to_read():

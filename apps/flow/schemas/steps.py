@@ -3,12 +3,14 @@ steps as a whole (repeated ids, data that no earlier step leaves)."""
 
 from typing import Annotated, Any, Literal
 
+from django.utils.translation import gettext_noop
 from live.operations import NAME_RE
 from ninja import Field
 from pydantic import AfterValidator, StringConstraints, ValidationError, ValidatorFunctionWrapHandler, field_validator
 
 from apps.flow import document, phrasing
 from apps.flow.schemas.fields import (
+    AN_ACTION,
     ASK_THEN,
     BAD_ACTION,
     BAD_HEADER,
@@ -27,6 +29,7 @@ from apps.flow.schemas.fields import (
     StepId,
     _text,
 )
+from base.schemas.assistant import SYSTEM_DATUM, input_of
 from base.schemas.shapes import says_shape
 
 # What a step's «Only if…» and its failure do is said once, in the description of the steps that hold them.
@@ -37,15 +40,15 @@ STEP_KIND = {"choices_of": "step_kind"}
 
 
 class _OperationStep(In):
-    id: StepId = Field(
+    id: StepId = Field(json_schema_extra=SYSTEM_DATUM,
         description="The step's id; later steps read what it leaves as `steps.<id>.<field>`."
     )
-    run_if: StepCondition | None = Field(None, description=D_RUN_IF)
-    on_error: Literal["stop", "continue"] | None = Field(None, description=D_ON_ERROR)
-    operation: str = Field(
+    run_if: StepCondition | None = Field(None, title=gettext_noop("Only if"), description=D_RUN_IF)
+    on_error: Literal["stop", "continue"] | None = Field(None, title=gettext_noop("If it fails"), description=D_ON_ERROR)
+    operation: str = Field(title=gettext_noop("Action"), json_schema_extra=AN_ACTION,
         max_length=96, description="The operation of another app, by its name."
     )
-    params: dict[str, Any] = Field(
+    params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra=input_of("operation"),
         default_factory=dict,
         description="What the operation receives, each input by its name.",
     )
@@ -62,26 +65,26 @@ class _OperationStep(In):
 
 
 class CommandStep(_OperationStep):
-    kind: Literal["command"] = Field(
+    kind: Literal["command"] = Field(title=gettext_noop("Step"),
         description="Do something: run an action of another app.",
         json_schema_extra=STEP_KIND,
     )
 
 
 class QueryStep(_OperationStep):
-    kind: Literal["query"] = Field(
+    kind: Literal["query"] = Field(title=gettext_noop("Step"),
         description="Look something up: run a read of another app.",
         json_schema_extra=STEP_KIND,
     )
     result: Literal["first", "count"] = Field(
-        "first",
+        "first", title=gettext_noop("What the result is"),
         description="`first`: the first row's fields; `count`: only how many. Both leave found and count.",
     )
 
 
 class ConditionStep(In):
-    id: StepId = Field(description="The step's id.")
-    kind: Literal["condition"] = Field(
+    id: StepId = Field(json_schema_extra=SYSTEM_DATUM, description="The step's id.")
+    kind: Literal["condition"] = Field(title=gettext_noop("Step"),
         description="Only continue if: otherwise the run ends here, without error.",
         json_schema_extra=STEP_KIND,
     )
@@ -89,10 +92,10 @@ class ConditionStep(In):
 
 
 class DelayStep(In):
-    id: StepId = Field(description="The step's id.")
-    run_if: StepCondition | None = Field(None, description=D_RUN_IF)
-    kind: Literal["delay"] = Field(description="Wait, counted from the previous step.", json_schema_extra=STEP_KIND)
-    seconds: int = Field(
+    id: StepId = Field(json_schema_extra=SYSTEM_DATUM, description="The step's id.")
+    run_if: StepCondition | None = Field(None, title=gettext_noop("Only if"), description=D_RUN_IF)
+    kind: Literal["delay"] = Field(title=gettext_noop("Step"), description="Wait, counted from the previous step.", json_schema_extra=STEP_KIND)
+    seconds: int = Field(title=gettext_noop("Wait (seconds)"),
         ge=document.MIN_DELAY_SECONDS,
         le=document.MAX_DELAY_SECONDS,
         description="How long, in seconds: a minute (60) to 30 days (2592000).",
@@ -120,14 +123,14 @@ OWN_HEADERS = frozenset({"host", "content-length", "transfer-encoding", "connect
 
 
 class HttpStep(In):
-    id: StepId = Field(description="The step's id; later steps read `steps.<id>.status` and `steps.<id>.body`.")
-    kind: Literal["http"] = Field(description="Call another system: an https request, after the step's permission.", json_schema_extra=STEP_KIND)
-    method: Literal["GET", "POST", "PUT", "PATCH", "DELETE"] = Field("POST", description="The HTTP method.")
-    url: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)] = Field(
+    id: StepId = Field(json_schema_extra=SYSTEM_DATUM, description="The step's id; later steps read `steps.<id>.status` and `steps.<id>.body`.")
+    kind: Literal["http"] = Field(title=gettext_noop("Step"), description="Call another system: an https request, after the step's permission.", json_schema_extra=STEP_KIND)
+    method: Literal["GET", "POST", "PUT", "PATCH", "DELETE"] = Field("POST", title=gettext_noop("Method"), description="The HTTP method.")
+    url: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)] = Field(title=gettext_noop("Address"),
         description="The address: https:// and its host written by hand; `{{…}}` data only in the path or the "
         "query (percent-encoded). Its origin is the permission it asks for (`http:https://host`)."
     )
-    headers: dict[HeaderName, Annotated[str, StringConstraints(max_length=4000)]] = Field(
+    headers: dict[HeaderName, Annotated[str, StringConstraints(max_length=4000)]] = Field(title=gettext_noop("Headers"),
         default_factory=dict,
         max_length=20,
         description="Headers to send; a value may read `{{secret.NAME}}` and `{{run.idempotency_key}}`. A key, token "
@@ -138,9 +141,9 @@ class HttpStep(In):
     body: Annotated[str, StringConstraints(max_length=65536)] = Field(
         "", description="What to send, as text (a datum inserted in a JSON body is JSON-escaped)."
     )
-    timeout: int = Field(10, ge=1, le=30, description="Seconds to wait for the answer, 1 to 30.")
-    run_if: StepCondition | None = Field(None, description=D_RUN_IF)
-    on_error: Literal["stop", "continue"] | None = Field(None, description=D_ON_ERROR)
+    timeout: int = Field(10, title=gettext_noop("Seconds to wait"), ge=1, le=30, description="Seconds to wait for the answer, 1 to 30.")
+    run_if: StepCondition | None = Field(None, title=gettext_noop("Only if"), description=D_RUN_IF)
+    on_error: Literal["stop", "continue"] | None = Field(None, title=gettext_noop("If it fails"), description=D_ON_ERROR)
 
     @field_validator("url")
     @classmethod
@@ -159,10 +162,10 @@ class HttpStep(In):
 
 
 class AskStep(In):
-    id: StepId = Field(
+    id: StepId = Field(json_schema_extra=SYSTEM_DATUM,
         description="The step's id; later steps read `steps.<id>.approved`, `.expired`, `.note` and `.answered_by`."
     )
-    kind: Literal["ask"] = Field(description="Ask someone first: the run waits for a person's yes or no.", json_schema_extra=STEP_KIND)
+    kind: Literal["ask"] = Field(title=gettext_noop("Step"), description="Ask someone first: the run waits for a person's yes or no.", json_schema_extra=STEP_KIND)
     title: _text(300, 1) = Field(description="The question, with `{{…}}` data filled in when it is asked.")
     details: _text(2000) = Field("", description="More words under the question, with `{{…}}` data.")
     role: QuestionRole = Field(
@@ -170,7 +173,7 @@ class AskStep(In):
         description="Who answers: '' whoever runs the business, `manager` or `employee` (they always can too).",
         json_schema_extra={"choices_of": "asked_of"},
     )
-    hours: int = Field(72, ge=1, le=720, description="How long to wait for the answer: 1 hour to 30 days.")
+    hours: int = Field(72, title=gettext_noop("Wait for the answer (hours)"), ge=1, le=720, description="How long to wait for the answer: 1 hour to 30 days.")
     on_no: Literal["stop", "continue"] = Field(
         "stop", description="A no: `stop` the run here or `continue`.", json_schema_extra=ASK_THEN
     )
@@ -179,7 +182,7 @@ class AskStep(In):
         description="Nobody answered in time: `no` (what a no does), `stop` or `continue`.",
         json_schema_extra=ASK_THEN,
     )
-    run_if: StepCondition | None = Field(None, description=D_RUN_IF)
+    run_if: StepCondition | None = Field(None, title=gettext_noop("Only if"), description=D_RUN_IF)
 
 
 OperationName = Annotated[str, StringConstraints(strip_whitespace=True, max_length=96, pattern=NAME_RE.pattern)]
@@ -195,58 +198,58 @@ D_PINNED = (
 
 
 class UnansweredNotice(In):
-    operation: OperationName = Field(description="The action done: a permission of the automation.")
-    params: dict[str, Any] = Field(default_factory=dict, description="What it receives, each input by its name.")
+    operation: OperationName = Field(title=gettext_noop("Action"), json_schema_extra=AN_ACTION, description="The action done: a permission of the automation.")
+    params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra=input_of("operation"), default_factory=dict, description="What it receives, each input by its name.")
 
 
 class WaitingNotice(In):
-    operation: OperationName = Field(description="The action that tells them: a permission of the automation.")
-    params: dict[str, Any] = Field(default_factory=dict, description="What it receives, each input by its name.")
-    said: InputName = Field(
+    operation: OperationName = Field(title=gettext_noop("Action"), json_schema_extra=AN_ACTION, description="The action that tells them: a permission of the automation.")
+    params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra=input_of("operation"), default_factory=dict, description="What it receives, each input by its name.")
+    said: InputName = Field(title=gettext_noop("Words said"),
         description="The input of `params` the assistant words, in the language of whoever waits; without its words, "
         "the one written there goes."
     )
     unanswered: UnansweredNotice | None = Field(
-        None, description="The action done when whoever was told gets no yes: a no, or nobody answering in time."
+        None, title=gettext_noop("If nobody answers yes"), description="The action done when whoever was told gets no yes: a no, or nobody answering in time."
     )
 
 
 class AssistantStep(In):
-    id: StepId = Field(
+    id: StepId = Field(json_schema_extra=SYSTEM_DATUM,
         description="The step's id; later steps read `steps.<id>.text` (what the assistant answered) and, when a change "
         "waited for a person, `.approved`, `.note` and `.answered_by`."
     )
-    kind: Literal["assistant"] = Field(
+    kind: Literal["assistant"] = Field(title=gettext_noop("Step"),
         description="Ask the agent: with nobody in front, it does the task with the reads and actions the step "
         "names and the automation was granted.",
         json_schema_extra=STEP_KIND,
     )
-    prompt: _text(4000, 1) = Field(description="What it is asked to do, with `{{…}}` data filled in when it runs.")
-    tools: list[OperationName] = Field(
+    prompt: _text(4000, 1) = Field(title=gettext_noop("What to ask it"), description="What it is asked to do, with `{{…}}` data filled in when it runs.")
+    tools: list[OperationName] = Field(title=gettext_noop("What it may use"), json_schema_extra=AN_ACTION,
         default_factory=list,
         max_length=20,
         description="The reads and actions it may use, by name: each one is a permission of the automation.",
     )
     pinned: Annotated[dict[OperationName, dict[InputName, Any]], Field(max_length=20)] | None = Field(
-        None, description=D_PINNED
+        None, title=gettext_noop("Fixed data"), description=D_PINNED
     )
     mode: Literal["ask", "auto"] = Field(
-        "ask",
+        "ask", title=gettext_noop("Changes"),
         description="`ask`: a change it wants waits in «Waiting for your answer» for a yes; `auto`: it makes it on its "
         "own, as the automation. A read never waits.",
     )
     waiting: WaitingNotice | None = Field(
-        None,
+        None, title=gettext_noop("While a change waits"),
         description="With `ask`: tells whoever asked for a change, once per change, that it waits for a person's yes.",
     )
     also: Annotated[dict[InputName, _text(500, 1)], Field(max_length=5)] | None = Field(
-        None,
+        None, title=gettext_noop("Data it also hands over"),
         description="More data it hands over beside its answer, `{name: what to write in it}`: later steps read "
         "`steps.<id>.<name>`, a text, empty when it writes nothing.",
     )
-    max_rounds: int = Field(6, ge=1, le=10, description="Most times it may answer before it must be done: 1 to 10.")
-    run_if: StepCondition | None = Field(None, description=D_RUN_IF)
-    on_error: Literal["stop", "continue"] | None = Field(None, description=D_ON_ERROR)
+    max_rounds: int = Field(6, title=gettext_noop("Most turns"), ge=1, le=10, description="Most times it may answer before it must be done: 1 to 10.")
+    run_if: StepCondition | None = Field(None, title=gettext_noop("Only if"), description=D_RUN_IF)
+    on_error: Literal["stop", "continue"] | None = Field(None, title=gettext_noop("If it fails"), description=D_ON_ERROR)
 
 
 Step = Annotated[

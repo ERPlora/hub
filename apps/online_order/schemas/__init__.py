@@ -279,7 +279,7 @@ class OrderListIn(Schema):
 class OrderRefIn(Schema):
     model_config = ConfigDict(extra="forbid")
 
-    id: UUID = Field(
+    id: UUID = Field(title=gettext_noop("Order"),
         description="The order, as online_order.order.list gives it.",
         json_schema_extra=names("online_order.order.get", name=("label",)),
     )
@@ -463,7 +463,7 @@ class DeliveryZoneIn(Schema):
 class DeliveryZoneRefIn(Schema):
     model_config = ConfigDict(extra="forbid")
 
-    id: UUID = Field(
+    id: UUID = Field(title=gettext_noop("Delivery zone"),
         description="The delivery zone, by its id (find it with online_order.delivery_zone.list).",
         json_schema_extra=names("online_order.delivery_zone.get"),
     )

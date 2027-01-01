@@ -1090,3 +1090,9 @@ msgstr "Anulación"
 
 msgid "waiting since"
 msgstr "esperando desde"
+
+msgid "Button type"
+msgstr "Tipo de botón"
+
+msgid "Address"
+msgstr "Dirección"

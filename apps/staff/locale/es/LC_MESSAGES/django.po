@@ -452,3 +452,9 @@ msgstr "La ficha de %(name)s ya se creó, tal como estaba antes de tus últimos 
 #, python-format
 msgid "The schedule %(name)s was already created, as it was before your latest changes: creating it again creates another one."
 msgstr "El horario %(name)s ya se creó, tal como estaba antes de tus últimos cambios: si vuelves a crearlo, se creará otro."
+
+msgid "Works"
+msgstr "Trabaja"
+
+msgid "Custom fields"
+msgstr "Campos personalizados"

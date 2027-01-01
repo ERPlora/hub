@@ -3,7 +3,7 @@
 from functools import partial
 from uuid import UUID
 
-from django.db.models import Case, CharField, Value, When
+from django.db.models import Case, CharField, QuerySet, Value, When
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, Scope
 from live.operations import operation
@@ -12,9 +12,9 @@ from apps.service.models.catalog import Service
 from apps.service.queries.reads import _bounds, _page, _resolve
 from apps.service.schemas.catalog import (
     CatalogStatusOut,
+    ServiceDetailOut,
     ServiceForSaleIn,
     ServiceListIn,
-    ServiceOut,
     ServicePage,
     ServiceSalePage,
 )
@@ -24,6 +24,8 @@ from apps.tax.queries.categories import chargeable, not_chargeable
 from base import images
 from base.queries.catalog_images import image_suggestion, titled_search
 from base.ordering import list_order_for
+from base.queries.custom_field_lists import narrowed, saying, with_values
+from base.queries.custom_fields import shown_on
 from base.text_search import contains_text
 
 SERVICE_NOT_FOUND = _("That service does not exist in this business.")
@@ -137,6 +139,15 @@ def load_service(service_id: UUID, scope: Scope) -> dict:
     return _service_row(_services().get(pk=service_id), images.Urls(scope))
 
 
+def load_detail(ctx: OperationContext, service_id: UUID) -> dict:
+    """A service as a ``ServiceDetailOut``: what its create and its change return."""
+    return _detail(ctx, _services().get(pk=service_id))
+
+
+def _detail(ctx: OperationContext, service: Service) -> dict:
+    return {**_service_row(service, images.Urls(ctx.scope)), "custom_fields": shown_on(ctx, service)}
+
+
 def _sale_row(service: Service, urls: images.Urls) -> dict:
     fields = (
         "id",
@@ -180,17 +191,11 @@ def _sale_row(service: Service, urls: images.Urls) -> dict:
     },
 )
 def list_services(ctx: OperationContext, params: ServiceListIn) -> dict:
-    services = _services()
-    if params.status == "archived":
-        services = services.filter(is_active=False)
-    else:
-        services = services.filter(is_active=True)
-        if params.status == "unconfigured":
-            services = services.filter(UNTAXED)
-        elif params.status == "active":
-            services = services.exclude(UNTAXED)
+    services = _with_status(params.status)
     if params.search:
-        services = services.filter(contains_text(params.search, "name", "category__name", "sku"))
+        services = services.filter(
+            contains_text(params.search, "name", "category__name", "sku") | saying(ctx, Service, params.search)
+        )
     if params.name:
         services = services.filter(contains_text(params.name, "name"))
     if params.category_id:
@@ -207,11 +212,25 @@ def list_services(ctx: OperationContext, params: ServiceListIn) -> dict:
             duration_minutes__lte=params.duration_max,
         )
     )
-    return _page(
-        services.order_by(*list_order_for(params.sort, "name", columns=SERVICE_ORDER, nulls_last=True)),
-        params,
-        partial(_service_row, urls=images.Urls(ctx.scope)),
-    )
+    services = narrowed(ctx, services, params.field_filters)
+    services = services.order_by(*list_order_for(params.sort, "name", columns=SERVICE_ORDER, nulls_last=True))
+    found = _page(services, params, lambda service: service)
+    urls = images.Urls(ctx.scope)
+    found["rows"] = [
+        {**_service_row(service, urls), "field_values": service.field_values}
+        for service in with_values(ctx, Service, found["rows"])
+    ]
+    return found
+
+
+def _with_status(status: str | None) -> QuerySet:
+    """The archived services, or the offered ones: every one of them, or those that can or cannot be charged."""
+    if status == "archived":
+        return _services().filter(is_active=False)
+    offered = _services().filter(is_active=True)
+    if status == "unconfigured":
+        return offered.filter(UNTAXED)
+    return offered.exclude(UNTAXED) if status == "active" else offered
 
 
 @operation(
@@ -219,7 +238,7 @@ def list_services(ctx: OperationContext, params: ServiceListIn) -> dict:
     kind="query",
     permission="service.view_service",
     input=ServiceRefIn,
-    output=ServiceOut,
+    output=ServiceDetailOut,
     expose_api=True,
     ai={
         "description": "Get one service with everything it has, named by its id or its name (an archived one by its "
@@ -231,7 +250,7 @@ def list_services(ctx: OperationContext, params: ServiceListIn) -> dict:
     },
 )
 def get_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
-    return _service_row(find_service(data.id, data.service, rows=_services()), images.Urls(ctx.scope))
+    return _detail(ctx, find_service(data.id, data.service, rows=_services()))
 
 
 @operation(

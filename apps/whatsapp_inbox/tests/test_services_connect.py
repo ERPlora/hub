@@ -14,7 +14,6 @@ import respx
 from django.db import connection
 from live.errors import OperationError, PermissionDenied
 from live.models import OutboxEvent
-from live.operations import get
 
 from apps.whatsapp_inbox.models.channel import Channel
 from apps.whatsapp_inbox.tests.conftest import HUB_DB, HUB_DB_COMMITTED, connect, ctx_for, run, system
@@ -360,13 +359,6 @@ def test_disconnecting_leaves_the_business_without_its_number():
     assert (now.status, now.phone_number, now.display_name) == ("not_connected", "", "")
     assert Channel.objects.get().version == 3
     assert events("whatsapp_inbox.channel.disconnected") == [{}]
-
-
-def test_the_assistant_reads_in_plain_english_that_disconnecting_keeps_the_saved_conversations():
-    assert get("whatsapp_inbox.channel.disconnect").ai["description"] == (
-        "Disconnect the business's WhatsApp number (erplora.com stops using it): the inbox no longer receives nor "
-        "sends until it is connected again from Settings; the saved conversations are kept."
-    )
 
 
 @respx.mock

@@ -36,6 +36,29 @@ def outbox(name: str, payload: dict, scope=A, **fields) -> OutboxEvent:
 # The catalog: only what the active apps declare, never a made-up name
 
 
+@pytest.mark.parametrize(
+    ("language", "label"), [("es", "Un artículo cruza su stock mínimo"), ("en", "An item crosses its minimum stock")]
+)
+def test_an_event_is_named_as_the_editor_names_it(language, label):
+    """The card of a new automation said «Event: inventory.stock.threshold_crossed»: it says what happens by this."""
+    named = run("flow.event.get", {"event": "inventory.stock.threshold_crossed"}, ctx=ctx_for(language=language))
+    assert named.model_dump() == {"event": "inventory.stock.threshold_crossed", "label": label}
+
+
+def test_what_starts_an_automation_on_its_card_is_named_by_the_event_read():
+    from base.operation_words import record_read
+
+    assert record_read("flow.flow.create", "trigger.event")["read"] == "flow.event.get"
+
+
+@pytest.mark.parametrize("path", ["steps.operation", "steps.tools", "steps.waiting.operation", "steps.waiting.unanswered.operation"])
+def test_the_action_a_step_does_or_uses_on_its_card_is_named_by_the_history_read(path):
+    """A new automation said «Operation: task.task.create»: each action of a step is named as the History names it."""
+    from base.operation_words import record_read
+
+    assert record_read("flow.flow.create", path)["read"] == "flow.operation.get"
+
+
 @pytest.mark.parametrize(("language", "label"), [("es", "Crear una tarea"), ("en", "Create a task")])
 def test_an_operation_is_named_as_the_history_names_it(language, label):
     """The card of a grant says each permission by this label, never by its operation name (hub#504)."""

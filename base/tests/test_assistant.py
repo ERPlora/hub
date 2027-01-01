@@ -17,6 +17,7 @@ from pydantic import SecretStr
 
 from base import assistant
 from base import cards
+from base.secret_operations import SECRET_OPERATIONS
 from base.tests.assistant_context import ctx, shown, titled
 
 
@@ -337,17 +338,18 @@ def test_an_action_of_the_platform_is_named_by_its_screen_never_base():
     assert cards.card(pin, {"pin_length": 6}, "es")["app_name"] == "Ajustes"
     assert cards.card(pin, {"pin_length": 6}, "en")["app_name"] == "Settings"
     assert cards.card(get("base.file.delete"), {"path": "x"}, "es")["app_name"] == "Archivos"
-    assert cards.card(get("base.person.pin_remove"), {"person": "x"}, "es")["app_name"] == "Empleados"
+    assert cards.card(get("base.role.delete"), {"role": "x"}, "es")["app_name"] == "Empleados"
     assert cards.card(get("base.profile.update"), {"first_name": "x"}, "es")["app_name"] == "Mi perfil"
     assert cards.card(get("base.failed_event.discard"), {"id": "x"}, "es")["app_name"] == "Sistema"
     assert cards.card(get("demo.item.create"), {"name": "x"}, "es")["app_name"] == "Demo"
 
 
 def test_every_action_of_base_names_its_screen():
-    """Every tool of base, and what is never done from the chat (its receipt still names it), has its screen: a new
-    entity of base without one fails here."""
+    """Every tool of base, and emptying the business and taking a copy of it, never done from the chat (its receipt
+    still names it), has its screen: a new entity of base without one fails here. What makes, changes, shows or deletes
+    a secret is no tool: it draws no card nor receipt."""
     actions = {op.name for op in registry.values() if op.app_label == "base" and assistant.tools.is_tool(op)}
-    actions |= set(assistant.tools.NOT_FROM_CHAT)
+    actions |= set(assistant.tools.NOT_FROM_CHAT) - set(SECRET_OPERATIONS)
     assert sorted(name for name in actions if name.split(".")[1] not in cards.BASE_SCREENS) == []
 
 

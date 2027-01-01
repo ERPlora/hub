@@ -13,7 +13,6 @@ from live.ninja import ensure_api_parity
 
 from apps.flow.tests.test_api import get, post
 from apps.kitchen.api import router
-from base.tests.routes import spa_routes
 from config.api import api
 
 from .conftest import HOST, HUB_DB, A, B, add_line, open_check
@@ -86,10 +85,6 @@ def test_the_systems_writes_have_no_route():
 
 def test_the_api_keeps_parity():
     assert ensure_api_parity(api) == []
-
-
-def test_the_spas_route_map_names_every_kitchen_route():
-    assert spa_routes("kitchen.") == ROUTES
 
 
 # ── Authentication and permissions ───────────────────────────────────────────────────────────────

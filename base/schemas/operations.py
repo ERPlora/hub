@@ -3,8 +3,11 @@
 
 from typing import Any, Literal
 
+from django.utils.translation import gettext_noop
 from ninja import Schema
 from pydantic import ConfigDict, Field, Json
+
+from base.schemas.assistant import input_of
 
 
 class OperationIndexIn(Schema):
@@ -79,6 +82,8 @@ class DatumWords(Schema):
     refers: RecordRead | None
     currency: CurrencyRead | None
     fields: dict[str, DatumWords] = Field(description="The data of an object, by their names.")
+    hidden: bool = Field(description="Never on the card: the key of an attempt or a datum of the system.")
+    input_of: str | None = Field(description="The datum beside it that names the operation whose words say this object.")
 
 
 class OperationNameIn(Schema):
@@ -105,6 +110,12 @@ class BusinessMoney(Schema):
 class OperationWordsOut(Schema):
     risk: Literal["normal", "high"] = Field(description="High when its app declares it dangerous: the person types to confirm it.")
     fields: dict[str, DatumWords] = Field(description="Each datum the operation takes, by its name.")
+    answer: dict[str, Literal["money", "weekday", "iso_weekday"]] = Field(
+        description=(
+            "The numbers of its answer that say another thing, by their path through its objects and lists "
+            "(`rows.price`): an amount in the minor unit of its currency, or a day of the week (from Monday, 0 or 1)."
+        )
+    )
     money: BusinessMoney = Field(description="The business's currency, which its amounts are said in unless a datum names another.")
 
 
@@ -116,7 +127,9 @@ class OperationCheckIn(Schema):
     )
 
     operation: str = Field(max_length=100, description="The operation's name, as the index says it.")
-    input: dict[str, Any] = Field(description="The data the write would be called with.")
+    input: dict[str, Any] = Field(
+        title=gettext_noop("Data"), description="The data the write would be called with.", json_schema_extra=input_of("operation")
+    )
 
 
 class OperationRefusal(Schema):

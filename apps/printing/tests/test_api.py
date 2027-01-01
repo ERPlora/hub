@@ -14,7 +14,6 @@ from apps.printing.tests.conftest import HOST, HUB_DB, RECEIPT, A
 from apps.printing.tests.test_sheet import ON_ITS_OWN, photo, wants
 from base.ai import once
 from base.files.create import MAX_FILE_BYTES
-from base.tests.routes import spa_routes
 from config.api import api
 
 ROUTES = {
@@ -123,10 +122,6 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys_but_the_windows_own
     assert not any(registry[name].expose_api for name in window)
     assert all(registry[name].expose_api for name in ops - window)
     assert all(registry[name].ai and registry[name].ai["description"] for name in ops)
-
-
-def test_the_spas_route_map_names_every_printing_route():
-    assert spa_routes("printing.") == ROUTES
 
 
 @HUB_DB

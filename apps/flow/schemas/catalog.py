@@ -1,10 +1,11 @@
-"""Schemas of what an automation is built from (``flow.catalog.read``, ``flow.operation.get``): the events,
-actions and reads of the active apps, and an operation by its name."""
+"""Schemas of what an automation is built from (``flow.catalog.read``, ``flow.operation.get``, ``flow.event.get``): the
+events, actions and reads of the active apps, and an operation or an event by its name."""
 
 from typing import Annotated, Literal
 
 from ninja import Field, Schema
 
+from apps.flow.models import EVENT_MAX_LENGTH
 from apps.flow.schemas.fields import In
 
 
@@ -14,6 +15,15 @@ class OperationRefIn(In):
 
 class OperationNameOut(Schema):
     operation: str
+    label: str
+
+
+class EventRefIn(In):
+    event: str = Field(max_length=EVENT_MAX_LENGTH, description="The event to name, by its name.")
+
+
+class EventNameOut(Schema):
+    event: str
     label: str
 
 

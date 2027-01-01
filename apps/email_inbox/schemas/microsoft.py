@@ -9,6 +9,7 @@ from ninja import Field, Schema
 from pydantic import StringConstraints, model_validator
 
 from apps.email_inbox.schemas.accounts import AccountStatus, Address
+from base.schemas.assistant import SYSTEM_DATUM
 
 ONE_OF_THEM = _("Give the address to connect or the account to sign in again.")
 
@@ -33,13 +34,13 @@ class MicrosoftSignInOut(Schema):
 
 
 class MicrosoftConnectIn(Schema):
-    state: Annotated[str, StringConstraints(min_length=1, max_length=1024)] = Field(
+    state: Annotated[str, StringConstraints(min_length=1, max_length=1024)] = Field(json_schema_extra=SYSTEM_DATUM,
         description="The state the sign-in left, as Microsoft gave it back."
     )
-    code: Annotated[str, StringConstraints(max_length=4096)] | None = Field(None, description="Microsoft's code.")
-    error: Annotated[str, StringConstraints(max_length=128)] | None = Field(None, description="Microsoft's refusal.")
+    code: Annotated[str, StringConstraints(max_length=4096)] | None = Field(None, json_schema_extra=SYSTEM_DATUM, description="Microsoft's code.")
+    error: Annotated[str, StringConstraints(max_length=128)] | None = Field(None, json_schema_extra=SYSTEM_DATUM, description="Microsoft's refusal.")
     error_description: Annotated[str, StringConstraints(max_length=2048)] | None = Field(
-        None, description="Microsoft's words for its refusal."
+        None, json_schema_extra=SYSTEM_DATUM, description="Microsoft's words for its refusal."
     )
 
 

@@ -876,3 +876,15 @@ msgstr "clave del intento"
 
 msgid "attempt content"
 msgstr "contenido del intento"
+
+msgid "Attachment"
+msgstr "Adjunto"
+
+msgid "Files kept"
+msgstr "Archivos que se quedan"
+
+msgid "Draft"
+msgstr "Borrador"
+
+msgid "File"
+msgstr "Archivo"

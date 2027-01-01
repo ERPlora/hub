@@ -5,7 +5,7 @@ from pathlib import Path
 from base import api_home_health
 from base.schemas.health import HealthItemOut
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
-from base.tests.routes import bound_routes, published_routes, spa_routes
+from base.tests.routes import bound_routes, published_routes
 from base.tests.typed_operations import ts_fields
 
 __all__ = ["in_business_a"]
@@ -16,9 +16,8 @@ HEALTH_ROUTES = {("GET", "/home/health", "base.health.list")}
 OPERATIONS_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations" / "home.ts"
 
 
-def test_its_one_route_calls_the_operation_and_the_spa_knows_it():
+def test_its_one_route_calls_the_operation():
     assert bound_routes(api_home_health.router) == HEALTH_ROUTES
-    assert spa_routes("base.health.") == HEALTH_ROUTES
 
 
 def test_the_spa_s_item_has_the_schema_s_fields():

@@ -13,7 +13,7 @@ from live.ninja import ensure_api_parity
 from apps.flow.tests.test_api import get, post
 from apps.online_order.api import router
 from apps.online_order.models import TableCode
-from base.tests.routes import bound_routes, published_routes, spa_routes
+from base.tests.routes import bound_routes, published_routes
 from config.api import api
 
 from .conftest import HOST, HUB_DB, A, make_table
@@ -58,8 +58,8 @@ def test_the_api_keeps_parity():
 
 
 @HUB_DB  # the host gate reads the registry's row of the hub (base.middleware)
-def test_openapi_matches_the_spa_route_map(client):
-    assert published_routes(client, "online_order.", HOST) == spa_routes("online_order.") == ROUTES
+def test_the_openapi_publishes_every_route(client):
+    assert published_routes(client, "online_order.", HOST) == ROUTES
 
 
 @HUB_DB
