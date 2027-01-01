@@ -48,7 +48,7 @@ def _same_template(message: Message, template: TemplateSendIn) -> bool:
     language and the template's own file, as the first try had them."""
     return (
         message.template_name == template.name
-        and template.language in (None, message.template_language)
+        and (not template.language or template.language == message.template_language)
         and message.template_variables == list(template.variables)
         and template.header_sample in (None, message.header_sample_id)
     )

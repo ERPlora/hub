@@ -99,8 +99,8 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
     expect(s.sent()[1].body).toMatchObject({ text: 'Hola' });
     expect(s.key(1)).toBe(s.key(0));
     expect(s.find('whatsapp-inbox-composer-error').exists()).toBe(false);
-    // Once the hub took it, the next message gets a key of its own.
-    await ionValue(s.text(), 'Otra cosa', 'ionInput');
+    // Once the hub took it, the next message gets a key of its own, even with the same words.
+    await ionValue(s.text(), 'Hola', 'ionInput');
     await click(s.send());
     await flush();
     expect(s.key(2)).not.toBe(s.key(0));

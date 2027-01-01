@@ -80,8 +80,9 @@ def test_a_message_s_key_with_another_message_is_refused_in_its_language_and_onl
         ({"text": "Cerramos a las 2"}, {"text": "Cerramos a las 2"}),
         ({"template": REMINDER}, {"template": REMINDER}),
         ({"template": REMINDER}, {"template": {**REMINDER, "language": "es"}}),
+        ({"template": {**REMINDER, "language": ""}}, {"template": {**REMINDER, "language": ""}}),
     ],
-    ids=["a text", "a template", "a template, now naming the language it went in"],
+    ids=["a text", "a template", "a template, now naming the language it went in", "a template with its language left blank"],
 )
 def test_the_same_message_sent_again_with_its_key_gets_the_one_kept_and_leaves_once(delivered, first, again):
     c = ready()
