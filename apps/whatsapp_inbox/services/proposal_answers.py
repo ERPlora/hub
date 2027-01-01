@@ -49,9 +49,10 @@ BEYOND_YOU = _("Only someone who may do it themselves can say yes to “%(name)s
     },
 )
 def answer_proposal(ctx: OperationContext, data: ProposalAnswerIn) -> dict:
-    """A yes makes the change now, as the agent, which then tells the customer in the worker, never in the request of
-    whoever answers (the reaction to ``whatsapp_inbox.proposal.closed``); a no changes nothing and leaves the
-    conversation to the team."""
+    """Says yes or no to a cancellation a customer asked for by WhatsApp that waits for the team. A yes makes it at
+    once, as the agent, and the customer is then told; it takes the right to make that change oneself. A no changes
+    nothing and leaves the conversation to the team. One already answered, or whose time ran out, is refused."""
+    # The customer is told by the worker (the reaction to whatsapp_inbox.proposal.closed), never in this request.
     with translation.override(ctx.language):
         proposal = _open(data.id)
         if data.approve and not ctx.has(yes_permission(get(proposal.operation))):

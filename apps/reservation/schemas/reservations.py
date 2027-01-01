@@ -48,9 +48,9 @@ from base.sensitive import CUSTOMER_CONTACT
 GUEST_BOOKS = frozenset({"online", "whatsapp"})
 D_BOOKING_PHONE = (
     "The guest's phone as typed; with no customer chosen, the live card with this number is used, or one is created "
-    "with the guest's name. Alone, it names the guest by that card; with none, ask the guest's name (a guest booking "
-    "herself online or by WhatsApp is booked under her phone). Needed unless the restaurant turned it off, when no "
-    "customer card with a phone is chosen: ask for it."
+    "with the guest's name. Alone, it names the guest by that card; with none, the guest's name is needed too (a guest "
+    "booking herself online or by WhatsApp is booked under her phone). Needed unless the restaurant turned it off, "
+    "when no customer card with a phone is chosen: without it the booking is refused."
 )
 D_ON_BEHALF_OF = (
     "Only for a channel acting for the guest herself (WhatsApp): her customer card. The reservation must be hers; "
@@ -86,8 +86,8 @@ D_TABLE = "The table's number, e.g. «5», when its id is not known."
 D_ZONE = "The table's zone, when the same number is in several zones."
 D_GUEST_SAID = "The guest's name (or phone, for whoever sees it), when the id is not known («Ana», «600 111 222»)."
 D_OVERBOOK = (
-    "True books a slot already full, knowingly: after a reservation.no_capacity refusal of a booking by phone or "
-    "in person, ask and send it again with this. Never for online or WhatsApp bookings."
+    "True books a slot already full, knowingly: a booking by phone or in person refused with reservation.no_capacity "
+    "is sent again with it to book it anyway. Never for online or WhatsApp bookings: a full slot still refuses them."
 )
 
 

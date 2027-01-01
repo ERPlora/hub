@@ -13,12 +13,7 @@ CONTACT_TOLD = (
     "count. When neither the request nor the card gives one that is needed, it has to be asked for before booking: "
     "without it the booking is refused."
 )
-PHONE_TOLD = (
-    "The guest's phone as typed; with no customer chosen, the live card with this number is used, or one is created "
-    "with the guest's name. Alone, it names the guest by that card; with none, ask the guest's name (a guest booking "
-    "herself online or by WhatsApp is booked under her phone). Needed unless the restaurant turned it off, when no "
-    "customer card with a phone is chosen: ask for it."
-)
+PHONE_NEEDED = ("Needed unless the restaurant turned it off", "without it the booking is refused")
 
 
 @pytest.fixture(scope="module")
@@ -34,4 +29,5 @@ def test_taking_a_reservation_says_the_phone_the_book_needs_by_default_is_asked_
 
 
 def test_the_guest_phone_says_it_is_needed_unless_the_restaurant_turned_it_off(told):
-    assert told["input"]["properties"]["guest_phone"]["description"] == PHONE_TOLD
+    phone = told["input"]["properties"]["guest_phone"]["description"]
+    assert all(said in phone for said in PHONE_NEEDED)

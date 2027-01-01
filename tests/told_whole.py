@@ -14,13 +14,7 @@ from base.operation_description import description_of
 from base.operations_told import _purpose
 
 #: The apps with an operation that is not told whole. The list only shrinks: none ever comes in.
-PENDING = frozenset(
-    """
-    agent
-    reservation
-    whatsapp_inbox
-    """.split()
-)
+PENDING: frozenset[str] = frozenset()
 
 NO_DESCRIPTION = "no description"
 LONG_PURPOSE = "its first sentence does not fit where an operation is chosen"
