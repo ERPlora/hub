@@ -1,4 +1,5 @@
 // Types of apps/staff/schemas/members.py for the SDK; what they follow, in ./fields.ts.
+import type { CustomFieldValueIn, CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
 import type { Page } from '../../../../frontend/sdk-types';
 import type { MemberRefIn, NoInput, PageIn } from './fields';
 
@@ -32,6 +33,8 @@ export interface MemberListIn extends PageIn {
   hire_date_to?: string;
   color?: string;
   user_id?: string;
+  /** `<field id>:<value>` of the business's own fields that are a choice or a yes or no. */
+  field_filters?: string[];
   /** A column, `-` first for descending. */
   sort?: string;
 }
@@ -58,6 +61,7 @@ export interface MemberIn {
 
 /** `attempt_key`: the same on a retry, which answers with the record the first try made. */
 export interface MemberCreateIn extends MemberIn {
+  field_values?: CustomFieldValueIn[];
   attempt_key?: string;
 }
 
@@ -80,6 +84,7 @@ export interface MemberPatchIn extends MemberRefIn {
   hourly_rate?: number;
   commission_rate?: string | number;
   notes?: string;
+  field_values?: CustomFieldValueIn[];
 }
 
 export interface TerminateIn extends MemberRefIn {
@@ -130,6 +135,10 @@ export interface MemberOut {
   is_bookable: boolean;
   hire_date: string | null;
   color: string;
+  /** Only in the directory, for whoever manages the records: its value in each of the business's own fields that has one. */
+  field_values?: Record<string, string>;
+  /** Only in one record read or saved, for whoever manages the records: the business's own fields with its values. */
+  custom_fields?: CustomFieldValueOut[];
 }
 
 /** A row of the directory: its hourly rate in cents, null for whoever does not see the pay. */
