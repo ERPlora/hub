@@ -10,6 +10,8 @@ from pydantic import BeforeValidator, model_validator
 from apps.combo.models import MAX_PICKS
 from apps.combo.schemas.dish_options import MAX_DISH_OPTIONS, DishOptionIn, DishOptionOut
 from apps.combo.schemas.fields import (
+    D_CENTS,
+    EX_CHOICE_ID,
     MAX_GROUPS,
     MAX_OPTIONS,
     NOT_A_PICK,
@@ -30,23 +32,26 @@ from base.allergens import AllergensOut
 
 class ForSaleIn(PageIn):
     limit: int = Field(
-        50, ge=1, le=50, description="How many menus to return (1 to 50)."
+        50, ge=1, le=50, description="How many menus to return (1 to 50).", examples=[20]
     )
     search: Search | None = Field(
-        None, description="Text to look for in the menu's name."
+        None, description="Text to look for in the menu's name.", examples=["menu"]
     )
 
 
 class ChoiceIn(In):
-    option_id: UUID | None = Field(None, description="Id of the choice picked.")
+    option_id: UUID | None = Field(None, description="Id of the choice picked.", examples=[EX_CHOICE_ID])
     product: Reference | None = Field(
         None,
         description="SKU or name of the product picked, without the choice's id: in the person's own words, never translated.",
+        examples=["Lentil stew"],
     )
     group: Reference | None = Field(
-        None, description="The course it is picked in, when the product is in several."
+        None, description="The course it is picked in, when the product is in several.", examples=["Starters"]
     )
-    quantity: int = Field(1, ge=1, le=MAX_PICKS, description="How many times it is picked (two coffees: 2).")
+    quantity: int = Field(
+        1, ge=1, le=MAX_PICKS, description="How many times it is picked (two coffees: 2).", examples=[1]
+    )
     options: list[DishOptionIn] = Field(
         default_factory=list,
         max_length=MAX_DISH_OPTIONS,
@@ -78,81 +83,96 @@ class ResolveIn(ComboRefIn):
         default_factory=list,
         max_length=MAX_GROUPS * MAX_OPTIONS,
         description="What the customer picked.",
+        examples=[[{"product": "Lentil stew"}, {"product": "Grilled hake"}, {"product": "Water", "quantity": 1}]],
     )
     amount: Cents | None = Field(
         None,
         description="The amount ordered on an open check, in cents: it is split instead of today's price, and "
         "the dishes are not asked to be on offer again.",
+        examples=[1590],
     )
     channel: Literal["dine_in", "takeaway", "delivery"] | None = Field(
         None,
         description="How this line is sold (Ventas' order channel): dine_in is billed as eaten in, takeaway and "
         "delivery as to take away; empty follows the menu's own setting.",
+        examples=["dine_in"],
     )
 
 
 class SaleOptionOut(AllergensOut):
-    id: UUID
-    product_id: UUID
-    product_name: str
-    sku: str
-    price_delta: int = Field(json_schema_extra={"money": True})
+    id: UUID = Field(description="The choice's id.")
+    product_id: UUID = Field(description="Id of its product (Inventory app).")
+    product_name: str = Field(description="Its product's name.")
+    sku: str = Field(description="Its product's SKU; empty when it has none.")
+    price_delta: int = Field(
+        description="Supplement added to the closed price when it is picked; negative makes it cheaper. " + D_CENTS,
+        json_schema_extra={"money": True},
+    )
 
 
 class SaleGroupOut(Schema):
-    id: UUID
-    name: str
-    min_choices: int
-    max_choices: int
-    allow_repeat: bool
-    options: list[SaleOptionOut]
+    id: UUID = Field(description="The course's id.")
+    name: str = Field(description="The course's name («Starters»).")
+    min_choices: int = Field(description="Minimum picks: 1 or more makes it compulsory, 0 optional.")
+    max_choices: int = Field(description="Maximum picks; 0 means no limit.")
+    allow_repeat: bool = Field(description="Whether the same choice may be picked more than once.")
+    options: list[SaleOptionOut] = Field(description="Its choices on offer now, in their order.")
 
 
 class SaleComboOut(Schema):
-    id: UUID
-    name: str
-    kitchen_name: str
-    price: int = Field(json_schema_extra={"money": True})
-    supply_kind: SupplyKind
+    id: UUID = Field(description="The menu's id.")
+    name: str = Field(description="The menu's name on the till.")
+    kitchen_name: str = Field(description="Its name on the kitchen ticket; empty: the kitchen reads its name.")
+    price: int = Field(
+        description="The closed price, before the supplements of the picks. " + D_CENTS,
+        json_schema_extra={"money": True},
+    )
+    supply_kind: SupplyKind = Field(description="How it is sold: service (eaten in) or goods (to take away).")
     tax_category_key: str | None = Field(
         description="The tax category its single line is billed at, a menu eaten in; empty when it is split among its "
         "dishes, each at its own.",
         json_schema_extra=ITS_TAX_CATEGORY,
     )
-    sort_order: int
+    sort_order: int = Field(description="Its position on the till.")
     image: str = Field(
         description="Its image: catalog:<folder>/<name> of the shared library, file:<name> of a photo of its own, "
         "or empty."
     )
     image_url: str = Field(description="Where the Hub serves its image; empty: it has none (show its initials).")
-    groups: list[SaleGroupOut]
+    groups: list[SaleGroupOut] = Field(description="Its courses, in the order the till asks them.")
 
 
 SaleComboPage = Page[SaleComboOut]
 
 
 class ComponentOut(Schema):
-    option_id: UUID
-    group_id: UUID
-    group_name: str
-    product_id: UUID
-    product_name: str
-    sku: str
+    option_id: UUID = Field(description="The id of the choice picked.")
+    group_id: UUID = Field(description="The id of the course it was picked in.")
+    group_name: str = Field(description="That course's name.")
+    product_id: UUID = Field(description="Id of its product (Inventory app).")
+    product_name: str = Field(description="Its product's name.")
+    sku: str = Field(description="Its product's SKU; empty when it has none.")
     category_id: UUID | None = Field(description="The product's first category.")
     is_service: bool = Field(description="A service product never moves stock.")
     quantity: int = Field(description="Picks of it in one menu.")
     price_delta: int = Field(description="Supplement of one pick, in cents.", json_schema_extra={"money": True})
     catalog_price: int = Field(description="The product's catalogue price, in cents: the weight of the split.", json_schema_extra={"money": True})
-    tax_category_key: str | None = Field(json_schema_extra=ITS_TAX_CATEGORY)
+    tax_category_key: str | None = Field(
+        description="The tax category of this dish in this line: its product's own, or its takeaway counterpart when "
+        "the line is billed to take away.",
+        json_schema_extra=ITS_TAX_CATEGORY,
+    )
     amount: int | None = Field(description="Its part of the menu's amount, in cents, when the menu is split.", json_schema_extra={"money": True})
     options: list[DishOptionOut] = Field(description="The options of Modifiers chosen for it, in the order chosen.")
 
 
 class ResolvedOut(Schema):
-    combo_id: UUID
-    name: str
-    kitchen_name: str
-    supply_kind: SupplyKind
+    combo_id: UUID = Field(description="The menu's id.")
+    name: str = Field(description="The menu's name.")
+    kitchen_name: str = Field(description="Its name on the kitchen ticket; empty: the kitchen reads its name.")
+    supply_kind: SupplyKind = Field(
+        description="How this line is billed, after its channel: service (eaten in) or goods (to take away)."
+    )
     price: int = Field(description="Today's closed price, in cents.", json_schema_extra={"money": True})
     supplements: int = Field(description="The supplements of the picks, in cents.", json_schema_extra={"money": True})
     amount: int = Field(
@@ -165,4 +185,4 @@ class ResolvedOut(Schema):
     tax_category_key: str | None = Field(
         description="The tax category of the single line; null when split.", json_schema_extra=ITS_TAX_CATEGORY
     )
-    components: list[ComponentOut]
+    components: list[ComponentOut] = Field(description="Each dish picked, in the order of the courses.")

@@ -69,6 +69,10 @@ def _name_free(combo_id: UUID, name: str, exclude: UUID | None = None) -> None:
     },
 )
 def create_group(ctx: OperationContext, data: GroupIn) -> dict:
+    """Adds a course to a menu, last in its order, with how many choices a customer picks in it (one by default).
+
+    A minimum of 1 or more makes it compulsory; a maximum of 0 means no limit. A menu holds up to 20 courses, each with
+    a name of its own. The answer says how the menu is left for the till."""
     combo = find_combo(data.combo_id, data.combo, lock=True)
     if combo.groups.count() >= MAX_GROUPS:
         raise Conflict(
@@ -134,6 +138,10 @@ def recover_group(ctx: OperationContext, data: GroupRecoverIn) -> dict:
     },
 )
 def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
+    """Changes a course's name, minimum and maximum picks, or whether a choice may repeat; only the fields sent change
+    and it keeps its place.
+
+    The maximum is checked against the minimum the course keeps. The answer says how the menu is left for the till."""
     # The menu first, as creating a course does: a rename and a new course of the same name queue.
     _lock_combo(find_group(data.id, data.combo_id, data.combo, data.group).combo_id)
     group = find_group(data.id, data.combo_id, data.combo, data.group, lock=True)
@@ -187,6 +195,9 @@ def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
     },
 )
 def delete_group(ctx: OperationContext, data: GroupRefIn) -> dict:
+    """Removes a course from its menu, with its choices, named by its id or by its name and its menu.
+
+    The answer says how the menu is left for the till."""
     group = find_group(data.id, data.combo_id, data.combo, data.group, lock=True)
     _group_event(ctx, events.GROUP_DELETED, group)
     group_id = group.id
@@ -220,6 +231,10 @@ def delete_group(ctx: OperationContext, data: GroupRefIn) -> dict:
     },
 )
 def reorder_groups(ctx: OperationContext, data: GroupReorderIn) -> dict:
+    """Puts the courses of a menu in a new order, the order the till asks them in; every course of the menu goes in the
+    list, by id.
+
+    Answers the menu with its courses in the new order."""
     combo = find_combo(data.id, data.combo, lock=True)
     _reordered(combo.groups.select_for_update(), data.group_ids)
     record_event(ctx, events.GROUP_REORDERED, {"combo_id": str(combo.id)})

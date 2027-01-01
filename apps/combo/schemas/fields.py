@@ -152,6 +152,15 @@ D_TAX = "Key of the tax category of the whole menu (Taxes app, e.g. `restaurant.
 D_MIN = "Minimum picks: 1 or more makes the course compulsory, 0 optional."
 D_MAX = "Maximum picks; 0 means no limit. Never below the minimum."
 D_REPEAT = "Whether the same choice may be picked more than once (two coffees)."
+D_CENTS = "In cents of the business's currency, with or without VAT as the business sets its prices in Sales."
+D_CREATED = "When it was created (ISO 8601, with its offset from UTC)."
+D_UPDATED = "When it last changed (ISO 8601, with its offset from UTC)."
+
+# The ids the API's examples show, of one menu of the day, one of its courses, one choice and its product.
+EX_MENU_ID = "0193f2a4-6c1e-7b3a-9d2f-4e5a6b7c8d90"
+EX_COURSE_ID = "0193f2a4-7d2f-7c4b-8e3a-5f6b7c8d9e01"
+EX_CHOICE_ID = "0193f2a4-8e3a-7d5c-9f4b-6a7b8c9d0e12"
+EX_PRODUCT_ID = "0193f2a1-2b3c-7e6d-8a5c-7b8c9d0e1f23"
 
 
 def _named(ref_id: Any, text: Any, message) -> None:
@@ -179,10 +188,10 @@ class In(Schema):
 
 class PageIn(In):
     limit: int = Field(
-        50, ge=1, le=100, description="How many rows to return (1 to 100)."
+        50, ge=1, le=100, description="How many rows to return (1 to 100).", examples=[20]
     )
     offset: int = Field(
-        0, ge=0, description="How many rows to skip, for the next pages."
+        0, ge=0, description="How many rows to skip, for the next pages.", examples=[0]
     )
 
 
@@ -194,4 +203,4 @@ class Page(Schema, Generic[T]):
 
 
 class DeletedOut(Schema):
-    id: UUID
+    id: UUID = Field(description="The id of what was deleted.")

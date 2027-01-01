@@ -127,6 +127,11 @@ def _product_free(
     },
 )
 def create_option(ctx: OperationContext, data: OptionIn) -> dict:
+    """Offers a product of the catalogue as a choice of a course, last in its order, with an optional supplement on the
+    menu's closed price.
+
+    Only an active product sold by the unit may be a choice, once per course, and a course holds up to 40 choices. The
+    answer says how the menu is left for the till."""
     group = _locked_group(data)
     field = "product_id" if data.product_id else "product"
     product = _sellable_product(data.product_id, data.product, field)
@@ -174,6 +179,10 @@ def create_option(ctx: OperationContext, data: OptionIn) -> dict:
     },
 )
 def bulk_create_options(ctx: OperationContext, data: OptionBulkIn) -> dict:
+    """Offers several products at once as choices of one course, without supplement and in the order given; all of them
+    go in or none does.
+
+    One already in the course refuses the whole list. The answer says how the menu is left for the till."""
     group = _locked_group(data)
     products = [
         _sellable_product(product_id, None, "product_ids")
@@ -227,6 +236,11 @@ def bulk_create_options(ctx: OperationContext, data: OptionBulkIn) -> dict:
     },
 )
 def update_option(ctx: OperationContext, data: OptionPatchIn) -> dict:
+    """Changes a choice: its supplement, whether it is sold out today, whether it is always on the menu, or its product;
+    it keeps its place.
+
+    Only the fields sent change. A choice is named by its id, or by its product and its menu, with its course when the
+    product is in several."""
     found = find_option(
         data.id,
         combo_id=data.combo_id,
@@ -288,6 +302,9 @@ def update_option(ctx: OperationContext, data: OptionPatchIn) -> dict:
     },
 )
 def delete_option(ctx: OperationContext, data: OptionRefIn) -> dict:
+    """Removes a choice from its course, named by its id or by its product and its menu.
+
+    The answer says how the menu is left for the till."""
     option = find_option(
         data.id,
         combo_id=data.combo_id,
@@ -329,6 +346,10 @@ def delete_option(ctx: OperationContext, data: OptionRefIn) -> dict:
     },
 )
 def reorder_options(ctx: OperationContext, data: OptionReorderIn) -> dict:
+    """Puts the choices of a course in a new order, the order the till shows them in; every choice of the course goes in
+    the list, by id.
+
+    Answers the course with its choices in the new order."""
     group = _locked_group(data)
     _reordered(group.options.select_for_update(), data.option_ids)
     record_event(
