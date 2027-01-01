@@ -5,7 +5,7 @@
 // until that field is corrected; the dialog keeps what was typed.
 import { describe, expect, it } from 'vitest';
 
-import type { RoleOut } from '../operations/roles';
+import type { RoleOut } from '../../../../frontend/generated/operation-types/staff';
 import { click, ionChecked, ionValue, mountStaff, settle } from '../__tests__/mount-staff';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import RoleFormModal from './RoleFormModal.vue';

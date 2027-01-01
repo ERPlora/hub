@@ -2,8 +2,7 @@
 // or on that schedule, with the business's working day when a test gives one.
 import { picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import ScheduleFormModal from '../components/ScheduleFormModal.vue';
-import type { ScheduleOut } from '../operations/schedules';
-import type { SettingsOut } from '../operations/settings';
+import type { ScheduleOut, SettingsOut } from '../../../../frontend/generated/operation-types/staff';
 import { mountStaff, settle } from './mount-staff';
 
 export type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; readonly?: boolean; required?: boolean; placeholder?: string; errorText?: string };

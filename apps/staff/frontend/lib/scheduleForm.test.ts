@@ -8,7 +8,7 @@
 import { ApiError } from '@erplora/ui/sdk';
 import { describe, expect, it } from 'vitest';
 
-import type { ScheduleOut } from '../operations/schedules';
+import type { DayIn, ScheduleOut } from '../../../../frontend/generated/operation-types/staff';
 import {
   blankScheduleForm,
   dayKey,
@@ -180,7 +180,7 @@ describe('refusalByDay', () => {
 
 describe('dayKey', () => {
   it('names a weekday by its position among the days sent, and a day not sent by nothing', () => {
-    const sent = [
+    const sent: DayIn[] = [
       { weekday: 1, start_time: '09:00', end_time: '18:00', break_start: null, break_end: null },
       { weekday: 3, start_time: '18:00', end_time: '09:00', break_start: null, break_end: null },
     ];

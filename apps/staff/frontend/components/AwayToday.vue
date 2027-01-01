@@ -8,7 +8,7 @@ import { IonSpinner } from '@ionic/vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { formatHours } from '../lib/format';
-import type { TimeOffOut } from '../operations/time_off';
+import type { TimeOffOut } from '../../../../frontend/generated/operation-types/staff';
 
 const t = useT();
 const locale = useLocale();
