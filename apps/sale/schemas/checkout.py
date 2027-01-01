@@ -21,6 +21,9 @@ from apps.sale.schemas.fields import (
     CHECK_DISCOUNT_ON_THE_CHECK,
     COMBO_LINES,
     COUNTRY_CODE,
+    EXAMPLE_ATTEMPT_KEY,
+    EXAMPLE_CHECK_ID,
+    EXAMPLE_LINE_ID,
     FIXED_DISCOUNT,
     MAX_LINES,
     MAX_PAYMENTS,
@@ -48,12 +51,15 @@ from base.sensitive import COSTS
 class ChargeLinesIn(Schema):
     """What is charged: an open check (all its lines, or some) or loose lines (a counter sale)."""
 
-    order_id: UUID | None = Field(None, description="The open check to charge.", json_schema_extra=A_CHECK)
+    order_id: UUID | None = Field(
+        None, description="The open check to charge.", json_schema_extra=A_CHECK, examples=[EXAMPLE_CHECK_ID]
+    )
     line_ids: list[CheckLineId] = Field(
         default_factory=list,
         max_length=MAX_LINES,
         title=gettext_noop("Lines to charge"),
         description="Only these lines of the check (a partial charge); none = all.",
+        examples=[[EXAMPLE_LINE_ID]],
     )
     lines: list[ProductLineIn] = Field(
         default_factory=list,
@@ -79,10 +85,10 @@ class ChargeLinesIn(Schema):
         description="Loose menus of the Menus app, each with its dishes (a counter sale).",
     )
     discount_percent: Percent = Field(
-        Decimal("0"), description="Counter sale only: ticket discount in %."
+        Decimal("0"), description="Counter sale only: ticket discount in %.", examples=[10]
     )
     discount_amount: Cents = Field(
-        0, title=FIXED_DISCOUNT, description="Counter sale only: fixed ticket discount in cents."
+        0, title=FIXED_DISCOUNT, description="Counter sale only: fixed ticket discount in cents.", examples=[300]
     )
 
     @model_validator(mode="after")
@@ -109,12 +115,13 @@ class PaymentIn(Closed):
         None,
         description="Its name or its type (cash, card…), when its id is not known.",
         json_schema_extra=A_METHOD_SAID,
+        examples=["card"],
     )
     amount: PositiveCents | None = Field(
-        None, description="What this leg pays, in cents; empty = what is left to pay."
+        None, description="What this leg pays, in cents; empty = what is left to pay.", examples=[2450]
     )
     tendered: Cents | None = Field(
-        None, description="Cash: what was handed over (the change comes out of it)."
+        None, description="Cash: what was handed over (the change comes out of it).", examples=[5000]
     )
     reference: _text(128) = Field(
         "", description="A free reference of the leg, e.g. the card's authorisation.", json_schema_extra=IN_OWN_WORDS
@@ -150,7 +157,8 @@ class CompleteIn(ChargeLinesIn):
     model_config = ConfigDict(extra="forbid")
 
     idempotency_key: AttemptKey = Field(
-        description="The attempt's key: born when the charge sheet opens and reused on every retry, so a retry never charges twice."
+        description="The attempt's key: born when the charge sheet opens and reused on every retry, so a retry never charges twice.",
+        examples=[EXAMPLE_ATTEMPT_KEY],
     )
     order_version: int | None = Field(
         None,
@@ -163,9 +171,10 @@ class CompleteIn(ChargeLinesIn):
         max_length=MAX_PAYMENTS,
         title=gettext_noop("Payments"),
         description="The tenders; none = all in cash, exact amount.",
+        examples=[[{"method": "cash", "amount": 2000, "tendered": 2000}, {"method": "card", "amount": 450}]],
     )
     document_type: DocumentType | None = Field(
-        None, description="ticket or invoice; the settings' default when empty."
+        None, description="ticket or invoice; the settings' default when empty.", examples=["invoice"]
     )
     customer_id: UUID | None = Field(
         None,
@@ -176,15 +185,16 @@ class CompleteIn(ChargeLinesIn):
         None,
         description="The customer's name, phone or email, when the id is not known.",
         json_schema_extra=A_CUSTOMER_SAID,
+        examples=["Lucía García"],
     )
     customer_name: _text(200) = Field(
-        "", description="Invoice: name or company name (the card's by default)."
+        "", description="Invoice: name or company name (the card's by default).", examples=["Bar La Esquina S.L."]
     )
     customer_tax_id: _text(32) = Field(
-        "", description="Invoice: tax id (the card's by default)."
+        "", description="Invoice: tax id (the card's by default).", examples=["B12345678"]
     )
     customer_address: _text(500) = Field(
-        "", description="Invoice: address (the card's by default)."
+        "", description="Invoice: address (the card's by default).", examples=["Calle Mayor 12, 28013 Madrid"]
     )
     customer_country: str | None = Field(
         None,
@@ -322,9 +332,9 @@ class PreviewOut(Schema):
 
 
 class CheckoutStepOut(Schema):
-    key: str = Field(description="«<app>.<step>».")
-    app: str = Field(description="The app that adds the step.")
-    component: str = Field(description="The component of that app that paints the step, without .vue.")
+    key: str = Field(description="«<app>.<step>».", examples=["tip.tip"])
+    app: str = Field(description="The app that adds the step.", examples=["tip"])
+    component: str = Field(description="The component of that app that paints the step, without .vue.", examples=["TipStep"])
 
 
 class CheckoutStepsOut(Schema):

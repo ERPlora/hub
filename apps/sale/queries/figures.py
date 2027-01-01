@@ -110,6 +110,11 @@ def declared_tax_kind(sales) -> str | None:
     ),
 )
 def stats(ctx: OperationContext, params: PeriodIn) -> dict:
+    """How the business did in a period of business days: tickets, revenue, base and tax, average ticket, discounts,
+    refunds and voids, in cents.
+
+    The days are inclusive and empty means all; refunds are taken off. Also what each payment method took, gave back
+    and is left with, and the tax the sales were declared with (VAT, IGIC, IPSI; empty when they mix taxes)."""
     sales = _period(SALES.counted(ctx), params)
     zero = 0
     charged = sales.filter(status__in=COUNTED)
@@ -171,6 +176,7 @@ def _revenue_by_day(sales, first: dt.date, last: dt.date) -> dict[dt.date, int]:
     ),
 )
 def today(ctx: OperationContext, params: EmptyIn) -> dict:
+    """What was sold today (the business day) in cents, refunds taken off, and how many tickets."""
     day = business_today()
     sales = SALES.counted(ctx)
     return {
@@ -201,6 +207,8 @@ def today(ctx: OperationContext, params: EmptyIn) -> dict:
     ),
 )
 def last_7_days(ctx: OperationContext, params: EmptyIn) -> dict:
+    """What was sold each of the last seven business days, today included, oldest first, in cents; 0 on a day without
+    sales."""
     last = business_today()
     first = last - dt.timedelta(days=6)
     totals = _revenue_by_day(SALES.counted(ctx), first, last)
@@ -236,6 +244,12 @@ def last_7_days(ctx: OperationContext, params: EmptyIn) -> dict:
     ),
 )
 def by_staff(ctx: OperationContext, params: PeriodIn) -> dict:
+    """What each professional sold in a period of business days, for the per-professional close and its commissions.
+
+    Their lines (a line's own professional wins over the sale's), the sales they served, gross, base and tax in
+    cents, what refunds gave back on their lines and the revenue left; what of it paid for vouchers they sold; what
+    the voucher sessions they did are worth; and their production, the revenue without the vouchers sold plus the
+    sessions."""
     sales = _period(SALES.counted(ctx).filter(status__in=COUNTED), params)
     lines = SaleLine.objects.filter(sale__in=sales)
     rows = (

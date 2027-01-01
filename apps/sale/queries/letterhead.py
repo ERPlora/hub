@@ -74,6 +74,9 @@ def business_letterhead(ctx: OperationContext, invoice_id: UUID | None = None) -
     ),
 )
 def get_letterhead(ctx: OperationContext, params: LetterheadIn) -> dict:
+    """The business's name, tax ID and address as receipts and bills print them, with the receipt header under them.
+
+    For a sale, those of the issuer of its fiscal document; without one, today's issuer in Invoicing."""
     invoice_id = None if params.sale_id is None else visible_sale(ctx, params.sale_id, None).invoice_id
     with translation.override(ctx.language):
         return {"sale_id": params.sale_id, **business_letterhead(ctx, invoice_id)}

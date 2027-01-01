@@ -35,17 +35,20 @@ class SendReceiptEmailIn(SalePrintIn):
         description="The one email address it goes to. From ERPlora's address, one of the recipients its list of emails "
         "gives (the business's own people, who forward it); from an address of the business's own, any, such as the "
         "customer's.",
+        examples=["ana@barlaesquina.es"],
     )
     send_from: Annotated[Email | None, BeforeValidator(_blank_to_none)] = Field(
         None,
         title=gettext_noop("Send from"),
         description="An address of the business's own to send it from, one of the senders its list of emails gives; "
         "without it, ERPlora sends it on the business's behalf.",
+        examples=["tickets@barlaesquina.es"],
     )
     attempt_key: AttemptKey | None = Field(
         None,
         description="A key of the caller's own for THIS email (a new one per email, the same on a retry): asking again "
         "with it never sends twice.",
+        examples=["till-2:email-0042"],
     )
 
 

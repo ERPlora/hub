@@ -83,6 +83,11 @@ def tender_options(sale: Sale) -> list[dict]:
     ),
 )
 def refund_options(ctx: OperationContext, params: SaleRefIn) -> dict:
+    """What a sale can still give back, read before sale.sale.refund: per tender and per line, what was charged, what
+    already went back and what is left.
+
+    Each tender says whether it can go back through its own method; and what else goes back when nothing is left to
+    refund (the sale's tip)."""
     sale = visible_sale(ctx, params.sale_id, params.sale)
     returned = returned_by_line(sale)
     with translation.override(ctx.language):
@@ -154,6 +159,8 @@ def refund_row(refund: Refund) -> dict:
     ),
 )
 def list_refunds(ctx: OperationContext, params: SaleRefIn) -> dict:
+    """Lists the refunds of a sale, newest first, with their amount, reason and who made them; sale.sale.list finds
+    the sale."""
     sale = visible_sale(ctx, params.sale_id, params.sale)
     return {
         "rows": [
@@ -184,6 +191,8 @@ def list_refunds(ctx: OperationContext, params: SaleRefIn) -> dict:
     ),
 )
 def refund_by_key(ctx: OperationContext, params: RefundByKeyIn) -> dict:
+    """The refund recorded with a refund attempt's key, if any: a retry whose answer was lost recovers it instead of
+    refunding twice."""
     refund = Refund.objects.filter(idempotency_key=params.idempotency_key).first()
     return {
         "found": refund is not None,

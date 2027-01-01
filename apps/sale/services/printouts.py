@@ -163,6 +163,12 @@ def _note_bill_requested(ctx: OperationContext, order: Order) -> None:
     },
 )
 def print_sale(ctx: OperationContext, data: SalePrintIn) -> dict:
+    """Prints a sale's receipt (or its full invoice) again on the receipt printer, marked as a duplicate, by the
+    sale's id or number.
+
+    When it cannot be printed (no receipt printer, its fiscal document still pending) it fails with the reason.
+    waits_for_device tells whether it waits in the queue for a device to print it. It creates no sale nor fiscal
+    document."""
     sale = visible_sale(ctx, data.sale_id, data.sale)
     with translation.override(ctx.language):
         detail = SaleOut.model_validate(sale_detail(sale))
@@ -202,6 +208,12 @@ def print_sale(ctx: OperationContext, data: SalePrintIn) -> dict:
     ),
 )
 def print_bill(ctx: OperationContext, data: OrderRefIn) -> dict:
+    """Prints the bill of an open check for the table (not an invoice: no number, no payment) on the receipt printer,
+    once per call.
+
+    When it cannot be printed it fails with the reason. waits_for_device tells whether it waits in the queue for a
+    device to print it. Its table shows on the floor plan that the bill was requested until the check is charged in
+    full."""
     order = find_order(data.order_id, lock=True)
     valued = preview(ctx, PreviewIn(order_id=data.order_id))
     currency = business_currency(ctx)
@@ -238,8 +250,8 @@ def print_bill(ctx: OperationContext, data: OrderRefIn) -> dict:
     ai=INTERNAL,
 )
 def note_bill(ctx: OperationContext, data: OrderRefIn) -> dict:
-    """The screen printed an open check's bill on the device, as no receipt printer took it: the check notes it as the
-    printer's bill does (TABLE-F34). The assistant prints nothing by itself, so it is not one of its tools."""
+    """Notes that an open check's bill was printed on the device itself, when no receipt printer took it. The check
+    records it as a bill from the printer, and its table shows the bill requested."""
     order = _still_open(data.order_id)
     _note_bill_requested(ctx, order)
     return {"order_id": order.id, "bill_printed_at": order.bill_printed_at}

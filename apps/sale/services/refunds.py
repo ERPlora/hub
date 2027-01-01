@@ -188,6 +188,12 @@ def _refund_replay(data: RefundIn) -> dict | None:
     },
 )
 def refund(ctx: OperationContext, data: RefundIn) -> dict:
+    """Refunds a charged sale (by its id or number), whole or in part, with a mandatory reason.
+
+    How much goes back on each of its tenders (never more than each charged minus what it already returned; another
+    method if the original is gone) and, if the customer returns them, which lines and how many units;
+    sale.refund.options gives the tender and line ids. A line paid with a voucher gives its session back, also with
+    no money. The same idempotency_key on a retry never refunds twice."""
     answer = _refund_replay(data)
     if answer is not None:
         return answer
