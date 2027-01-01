@@ -36,6 +36,7 @@ import type { TimeOffDetailOut, TimeOffListIn, TimeOffOut } from '../operations/
 import { useAddressValue } from '../../../../base/frontend/lib/address-choice';
 import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('staff');
 
@@ -308,7 +309,7 @@ function add(): void {
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('staff.timeOff.entity.one'), many: $t('staff.timeOff.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? error?.message : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? error?.message : undefined"
       :addable="canManage || canRequest"
       :actions="actions"
       :row-clickable="rowsOpen"

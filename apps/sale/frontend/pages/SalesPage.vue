@@ -51,6 +51,7 @@ import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import { useAccess } from '../../../../base/frontend/lib/use-access';
 import { useBusinessClock, useWallNow } from '../../../../base/frontend/lib/zone';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('sale');
 
@@ -109,7 +110,7 @@ const { data: result, status, pending, error, refresh } = useLiveList('sale.sale
 const blocked = computed(() => (error.value?.code === 'app_inactive' || error.value?.code === 'permission_denied' ? error.value.code : null));
 /** A filter the server refused (a 422 of the list): said under the filter, the rows stay. */
 const refusedFilters = computed(() => error.value?.fields ?? {});
-const tableError = computed(() => (status.value === 'error' && !Object.keys(refusedFilters.value).length ? error.value?.message : undefined));
+const tableError = computed(() => (readFailed(status.value, error.value, result.value !== undefined) && !Object.keys(refusedFilters.value).length ? error.value?.message : undefined));
 /** Under each filter: what it cannot read (an amount, as every amount filter of the Hub says it: hub#1196) or a
  *  reversed range, else what the server refused. */
 const filterErrors = computed<Record<string, string>>(() => ({

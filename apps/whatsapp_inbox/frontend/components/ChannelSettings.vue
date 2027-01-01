@@ -27,18 +27,18 @@ import AutoReply from './AutoReply.vue';
 import MessageSettings from './MessageSettings.vue';
 import NumberConnection from './NumberConnection.vue';
 import TemplateFormModal from './TemplateFormModal.vue';
-
 import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { TemplateListIn, TemplateOut } from '../operations/templates';
 import { rejectedText } from '../lib/verdict';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const t = useT();
 const { data: channel, error: channelError } = useLive('whatsapp_inbox.channel.get', {});
 
 // The templates list takes a search, a sort (by name at first) and a page, all the server's.
 const table = useServerTable({ sort: 'name', sortForm: 'split', maxSearch: 120 });
-const { data: templates, status, pending, refresh } = useLiveList(
+const { data: templates, status, pending, error, refresh } = useLiveList(
   'whatsapp_inbox.template.list',
   () => table.query.value as TemplateListIn,
   () => table.windows.value,
@@ -208,7 +208,7 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
         :sort-dir="table.dir.value"
         :entity-label="{ one: $t('whatsapp_inbox.templates.entity.one'), many: $t('whatsapp_inbox.templates.entity.many') }"
         :loading="pending"
-        :error="status === 'error' ? $t('whatsapp_inbox.templates.loadError') : undefined"
+        :error="readFailed(status, error, templates !== undefined) ? $t('whatsapp_inbox.templates.loadError') : undefined"
         :search-placeholder="$t('whatsapp_inbox.templates.search')"
         :labels="{ add: $t('whatsapp_inbox.templates.add'), loadError: $t('whatsapp_inbox.templates.loadError'), retry: $t('whatsapp_inbox.live.retry') }"
         :columns="columns"

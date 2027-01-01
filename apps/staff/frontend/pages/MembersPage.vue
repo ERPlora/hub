@@ -38,6 +38,7 @@ import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import type { MemberListIn, MemberOut, MemberRowOut } from '../operations/members';
 import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('staff');
 
@@ -238,7 +239,7 @@ async function deactivate(): Promise<void> {
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('staff.members.entity.one'), many: $t('staff.members.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? error?.message : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? error?.message : undefined"
       :addable="canAdd"
       :row-clickable="canChange"
       :actions="actions"
