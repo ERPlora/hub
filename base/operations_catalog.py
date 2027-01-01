@@ -6,7 +6,6 @@ operations' own declarations: their schemas, their docstrings and the routes of 
 assistant (``ai=``) is not read.
 """
 
-import inspect
 import json
 from collections import defaultdict
 from dataclasses import dataclass
@@ -16,6 +15,8 @@ from django.core.serializers.json import DjangoJSONEncoder
 from django.utils.translation import override
 from live.operations import Operation, registry
 from pydantic.errors import PydanticUserError
+
+from base.operation_description import description_of
 
 INDEX = "index.json"
 
@@ -72,7 +73,7 @@ def _contract(op: Operation) -> dict:
             "name": op.name,
             "kind": op.kind,
             "permission": op.permission,
-            "description": inspect.cleandoc(op.fn.__doc__ or op.input.__doc__ or ""),
+            "description": description_of(op),
             "input": op.input.model_json_schema(mode="validation"),
             "output": op.output.model_json_schema(mode="serialization"),
         }

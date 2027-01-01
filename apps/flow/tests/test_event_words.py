@@ -31,6 +31,8 @@ SYSTEM_ONLY = {
     "appointment.recurring.restored",
     "customer.customer.restored",
     "inventory.product.restored",
+    "whatsapp_inbox.proposal.asked",
+    "whatsapp_inbox.proposal.closed",
 }
 
 

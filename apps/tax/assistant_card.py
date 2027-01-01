@@ -12,7 +12,7 @@ from live.operations import get
 from apps.tax.models import TaxRule
 from apps.tax.queries.rules import rule_words
 from apps.tax.schemas.rules import RuleBulkItem
-from base.assistant.cards import moment
+from base.cards import moment
 
 BULK = "tax.rule.bulk_create"
 CATEGORY = "tax.category.get"

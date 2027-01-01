@@ -20,14 +20,17 @@ msgstr "El agente trabaja para tu negocio cuando no hay nadie en la caja. Tú el
 msgid "See where the agent works and what it never does"
 msgstr "Ver dónde trabaja el agente y qué no hace nunca"
 
-msgid "Assign the agent to an app or remove it"
-msgstr "Asignar el agente a una app o quitarlo"
+msgid "Assign the agent to an app or remove it, and choose how much it thinks"
+msgstr "Asignar el agente a una app o quitarlo, y elegir cuánto piensa"
 
 msgid "app"
 msgstr "app"
 
-msgid "assigned on"
-msgstr "asignado el"
+msgid "assigned"
+msgstr "asignado"
+
+msgid "chosen on"
+msgstr "elegido el"
 
 msgid "app of the agent"
 msgstr "app del agente"
@@ -98,6 +101,24 @@ msgstr "Poner un PIN"
 msgid "A PIN is personal: each person chooses their own."
 msgstr "El PIN es personal: cada uno elige el suyo."
 
+msgid "Give a person a badge"
+msgstr "Dar una placa a una persona"
+
+msgid "A badge lets whoever carries it in at the shared tills: a person hands it over."
+msgstr "Con una placa entra en las cajas compartidas quien la lleva: la entrega una persona."
+
+msgid "Open erplora.com with somebody's account"
+msgstr "Abrir erplora.com con la cuenta de alguien"
+
+msgid "That pass signs a person in without a password: only that person uses it."
+msgstr "Ese pase abre la sesión de una persona sin contraseña: solo lo usa ella."
+
+msgid "Read the settings sheet of a network printer"
+msgstr "Leer la hoja de configuración de una impresora de red"
+
+msgid "The sheet carries the key of your WiFi network, which never goes through the agent."
+msgstr "La hoja lleva la clave de tu red WiFi, que nunca pasa por el agente."
+
 msgid "Approve what needs somebody's yes"
 msgstr "Aprobar lo que espera el sí de alguien"
 
@@ -166,3 +187,47 @@ msgstr "Tu plan no incluye el agente"
 
 msgid "A demo has no agent"
 msgstr "Una demo no tiene agente"
+
+msgid "The agent's replies of this month could not be read now."
+msgstr "No se han podido leer ahora las respuestas del agente de este mes."
+
+msgid "Emails"
+msgstr "Correos"
+
+msgid "Send an email"
+msgstr "Enviar un correo"
+
+msgid "What is sent cannot be called back, and the agent does not answer by email yet: a person sends it."
+msgstr "Lo enviado no se puede recuperar y el agente todavía no contesta por correo: lo envía una persona."
+
+msgid "Change how much it thinks"
+msgstr "Cambiar cuánto piensa"
+
+msgid "Thinking more spends more of the month's replies: a person decides it."
+msgstr "Pensar más gasta más respuestas del mes: lo decide una persona."
+
+msgid "How much it thinks"
+msgstr "Cuánto piensa"
+
+msgid "how much it thinks"
+msgstr "cuánto piensa"
+
+msgid "single row"
+msgstr "fila única"
+
+msgid "updated at"
+msgstr "actualizado el"
+
+msgid "updated by"
+msgstr "actualizado por"
+
+msgid "agent settings"
+msgstr "ajustes del agente"
+
+msgctxt "agent level"
+msgid "Normal"
+msgstr "Normal"
+
+msgctxt "agent level"
+msgid "Deep"
+msgstr "Profundo"

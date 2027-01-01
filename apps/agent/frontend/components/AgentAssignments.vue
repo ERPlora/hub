@@ -52,7 +52,7 @@ async function save(row: Assignment, assigned: boolean): Promise<boolean> {
       tone="danger"
       answers
       data-testid="agent-assignments-refused"
-      :heading="$t('agent.where.refused')"
+      :heading="$t('agent.refused')"
     >
       {{ refused.message }}
     </InlineFeedback>

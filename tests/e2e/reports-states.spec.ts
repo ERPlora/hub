@@ -5,7 +5,7 @@ import { api } from './hub-api';
 import { testid } from './page-on-view';
 import { A } from './stack';
 import { asks, call, playedTurn, says } from './played-turn';
-import { askNotebook, SALES_SOURCE } from './reports-blocks';
+import { askNotebook, SALES_SOURCE, THIS_MONTH } from './reports-blocks';
 import { localOwner } from './reports-local-auth';
 import { captureReports, prepareReportShots, REPORT_SIZES } from './reports-shots';
 
@@ -92,7 +92,7 @@ async function askedAgain(page: Page, id: string): Promise<void> {
   const asked: unknown[] = [];
   await page.route(/\/api\/reports\/blocks\/run$/, async (route) => {
     asked.push(route.request().postDataJSON());
-    const block = { ...stateBlock('nothing', 6, completed()), report_id: id, told: '{"ok": true}' };
+    const block = { ...stateBlock('nothing', 6, completed()), report_id: id, told: '{"ok": true}', report_period: THIS_MONTH };
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(block) });
   });
   await expect(testid(page, 'block-nothing-retry')).toHaveCount(0);

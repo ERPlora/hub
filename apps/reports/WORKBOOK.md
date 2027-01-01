@@ -198,7 +198,11 @@ Pasos:
    cuando la tiene, sin repetir lo pedido. La conversación es la de este informe: lo pedido en otro no sale aquí.
 4. El bloque queda con la frase, sus cifras y un gráfico o una tabla, o una imagen si el gráfico no es de líneas, de
    barras ni una lista con barras. Su título dice lo que contesta, sin el periodo («Ventas», no «Ventas de este mes»):
-   el periodo es el del informe, arriba, y vale para todos sus bloques. Al pasar el dedo o el ratón por el gráfico sale
+   el periodo es el del informe, arriba, y vale para todos sus bloques. Si la pregunta nombra un periodo («¿cuánto
+   vendimos en diciembre?», «el año pasado», «ayer»), ese pasa a ser el del informe antes de calcular, y el bloque lo
+   cuenta: un mes o un año por su nombre queda como «Personalizado» con sus días, y «el mes pasado», como «Mes pasado».
+   Si el informe ya tenía otros bloques, se calculan de nuevo con él y un aviso lo dice: «El periodo del informe es
+   ahora “Mes pasado”: sus demás bloques se calculan de nuevo.». Al pasar el dedo o el ratón por el gráfico sale
    el valor de ese punto. En la tabla
    y en los valores de un gráfico, los importes llevan la moneda del negocio y sus decimales y los porcentajes su
    signo, como las cifras, y un valor de una lista se nombra como en su pantalla: la etapa de un cliente es
@@ -208,7 +212,7 @@ Pasos:
 Entra: lo que pide la persona y los datos que ella puede ver, de cualquier app encendida: «Compara las facturas con los
 gastos de este mes» da un bloque con las dos.
 Sale: un bloque al final del cuaderno, guardado ya con él (un cuaderno sin guardar es solo de quien lo abrió);
-`reports.block.calculated`. Un mensaje del asistente del mes por petición, también si el cálculo se ajusta solo.
+`reports.block.calculated`, y con un periodo nombrado, el periodo guardado con el informe (`reports.report.updated`). Un mensaje del asistente del mes por petición, también si el cálculo se ajusta solo.
 Si falla: sin datos en el periodo, el bloque dice «No hay datos en este periodo.» y conserva lo pedido. Si lo pedido no
 se puede contestar con los datos del negocio (el tiempo de mañana, los datos de otro negocio), el asistente lo dice y
 ofrece las preguntas sugeridas, sin bloque. Si el asistente contesta solo con palabras, sin bloque, el cuaderno lo dice
@@ -221,7 +225,7 @@ coste de un producto que no lo tiene puesto), el bloque calcula con las que lo t
 no lo tiene ninguna, dice que no se puede calcular, nunca cero. Con los mensajes del mes gastados,
 «Has usado los mensajes del asistente de tu plan este mes.» con **Ver planes**. Sin conexión o con el asistente caído,
 su aviso de siempre con **Reintentar**.
-Implicados: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
+Implicados: REPORTS-F01, REPORTS-F03, REPORTS-F06, REPORTS-F14, BASE-F93, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Pedir un cambio sobre un bloque
 Estado: hecho
@@ -240,11 +244,13 @@ Pasos:
 4. Si el cambio pide unos datos que el bloque no lee («compáralo con los gastos»), el bloque los lee desde entonces junto
    a los suyos, sin perder ninguno ni cambiar sus filtros, hasta cuatro por bloque: así se arregla un bloque que no se
    pudo calcular porque le faltaban datos.
+5. Si el cambio nombra un periodo («ahora del año pasado»), ese pasa a ser el del informe, como al pedir un bloque, y los
+   demás bloques se calculan de nuevo con él.
 Entra: el bloque, lo que se pide cambiar y los datos que la persona puede ver.
 Sale: el bloque cambiado en su sitio (`reports.block.calculated`); un mensaje del asistente del mes.
 Si falla: como al pedir un bloque en el cuaderno. Si el cambio no se puede hacer, el bloque se queda como estaba y el asistente dice por qué.
 Para conservar las dos versiones, se duplica el bloque antes.
-Implicados: REPORTS-F01, REPORTS-F02, REPORTS-F05
+Implicados: REPORTS-F01, REPORTS-F02, REPORTS-F05, REPORTS-F14
 
 ### REPORTS-F04 Cambiar el tipo de gráfico y ver los datos
 Estado: hecho
@@ -455,7 +461,7 @@ Sale: el periodo guardado con el informe (`reports.report.updated`) y los result
 sin fecha (productos, clientes) no cambian con el periodo.
 Si falla: un «Personalizado» sin las dos fechas, o con «Hasta» antes de «Desde», sale junto a las fechas y no cambia
 nada.
-Implicados: REPORTS-F01, REPORTS-F08
+Implicados: REPORTS-F01, REPORTS-F02, REPORTS-F03, REPORTS-F08
 
 ## Servicios: lo que entra y lo que sale
 
@@ -568,7 +574,7 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   `duration_ms` y `error` (`code_error`, `timeout`, `output_too_large`, `bad_request`).
 - **El código lo escribe el Hub, y nunca sale de él.** El chat solo pide el bloque con palabras (`run_block` lleva
   `request`, `sources` y, para un cambio, `block_id`). `reports.block.run` pide el código al modelo en el servidor
-  (`writer.py`), por la puerta de erplora.com de un turno que se contesta de una vez (`base.assistant.once`, la misma
+  (`writer.py`), por la puerta de erplora.com de un turno que se contesta de una vez (`base.ai.once`, la misma
   del paso «Pedírselo al asistente» de Automatizaciones): le da las instrucciones de cómo se escribe (`data`, `params`,
   `show.*`, sin red, un porcentaje es 21 para el 21 %, las columnas de importes y de porcentajes de una tabla
   marcadas en `formats` y los valores de un gráfico en `format`, los textos, las cabeceras y los importes en el

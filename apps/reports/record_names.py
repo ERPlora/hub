@@ -13,7 +13,7 @@ from live.context import OperationContext
 from live.operations import Operation
 from pydantic import BaseModel
 
-from base.assistant.cards import record_name
+from base.cards import record_name
 
 #: The endings of a column that holds a record's id, its ids or its key, which its names' column goes without.
 REFERENCE_ENDINGS = ("_ids", "_id", "_key")

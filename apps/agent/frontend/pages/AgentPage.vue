@@ -1,23 +1,22 @@
 <script setup lang="ts">
-// The agent of the business: where it works, how many replies its plan includes and what it never does. How many were
-// used is erplora.com's to count and is not here.
-import { InlineFeedback, StatCard } from '@erplora/ui/components';
+// The agent of the business: where it works, how many of its replies were used this month and what it never does.
+import { InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { IonSpinner } from '@ionic/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
-import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import AgentAssignments from '../components/AgentAssignments.vue';
+import AgentLevel from '../components/AgentLevel.vue';
 import AgentMissing from '../components/AgentMissing.vue';
 import AgentProhibitions from '../components/AgentProhibitions.vue';
+import AgentQuota from '../components/AgentQuota.vue';
 
-const { locale } = useBaseI18n();
 const { data: plan, status, refresh } = useLive('agent.plan.get', {});
 
+// Another level changes what is left: the month is read again.
+const month = ref(0);
 const failed = computed(() => status.value === 'error' && !plan.value);
-const replies = computed(() => plan.value?.replies_per_month ?? null);
-const figure = computed(() => (replies.value === null ? null : new Intl.NumberFormat(locale.value).format(replies.value)));
 </script>
 
 <template>
@@ -52,16 +51,14 @@ const figure = computed(() => (replies.value === null ? null : new Intl.NumberFo
       class="agent-page"
     >
       <AgentAssignments class="agent-page__where" />
-      <StatCard
-        v-if="failed || figure !== null"
-        icon="ion:chatbubbles-outline"
-        testid="agent-quota"
-        :label="$t('agent.quota.label')"
-        :note="$t('agent.quota.note')"
-        :value="figure"
-        :error="failed"
-        @retry="refresh()"
-      />
+      <div class="agent-page__side">
+        <AgentQuota
+          :key="month"
+          :unread="failed"
+          @retry="refresh()"
+        />
+        <AgentLevel @saved="month++" />
+      </div>
       <AgentProhibitions class="agent-page__never" />
     </div>
   </AppPage>
@@ -82,6 +79,15 @@ const figure = computed(() => (replies.value === null ? null : new Intl.NumberFo
 
 .agent-page > .agent-page__where {
   flex: 3 1 420px;
+}
+
+.agent-page__side {
+  display: grid;
+  gap: 16px;
+}
+
+.agent-page__side > * {
+  margin: 0;
 }
 
 .agent-page > .agent-page__never {

@@ -12,7 +12,7 @@ from live.operations import INTERNAL, get, registry
 
 from apps.inventory.models import Category, Product
 from apps.inventory.tests.conftest import A, HUB_DB, ctx_for
-from base import assistant
+from base import cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant_card_values_references import AN_ID
 
@@ -56,7 +56,7 @@ def make_category(name: str = "Bebidas", slug: str = "bar-drinks") -> Category:
 
 
 def fields_of(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx or ctx_for())
+    card = cards.card(get(write), arguments, language, ctx or ctx_for())
     return {field["name"]: field for field in card["fields"]}
 
 
@@ -201,7 +201,7 @@ def test_a_new_product_says_first_its_name_its_price_and_the_vat_it_charges(lang
     arguments = {
         "allergens": ["gluten"], "name": "Vino tinto", "sku": "VT-75", "price": 1250, "tax_category_key": "product.generic",
     }  # fmt: skip
-    card = assistant.cards.card(get("inventory.product.create"), arguments, language, dataclasses.replace(ctx_for(), language=language))
+    card = cards.card(get("inventory.product.create"), arguments, language, dataclasses.replace(ctx_for(), language=language))
     assert [(field["name"], field["value"]) for field in card["fields"]][:3] == [
         ("name", "Vino tinto"),
         ("price", 1250),
@@ -276,7 +276,7 @@ def test_a_record_deleted_meanwhile_is_left_out():
 def test_nobody_behind_the_request_reads_no_record():
     """An automation's card (no person at hand) names no record: nothing is read for anybody."""
     wine = make_product()
-    card = assistant.cards.card(get("inventory.product.update"), {"id": str(wine.id), "name": "Vino de la casa"}, "en")
+    card = cards.card(get("inventory.product.update"), {"id": str(wine.id), "name": "Vino de la casa"}, "en")
     assert {field["name"]: field["value"] for field in card["fields"]} == {"name": "Vino de la casa"}
 
 

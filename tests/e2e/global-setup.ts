@@ -9,7 +9,9 @@
 // that the stack's SaaS has the demo accounts the specs sign in with (`demo_seed` of the SaaS; one select on its
 // database, `STACK.saasDatabase`): on its fresh e2e database it has none, and every login failed on «The email address
 // and/or password you specified are not correct.» after 30 s. The command it offers is erplora.com's
-// WhatsApp seed with this Hub's ids of `a` and `b`, never `demo_seed` alone, whose own ids that seed refuses.
+// WhatsApp seed with this Hub's ids of `a` and `b`, never `demo_seed` alone, whose own ids that seed refuses. Last it
+// asks that SaaS's door 10 whether it was started under this run's Meta Graph (`assertErploraOnMetaGraph`): started
+// without it, it sent what the inbox specs send without the Graph to the real graph.facebook.com.
 // Before all that it refuses more than one worker: `--workers=N` overrides `workers: 1` of playwright.config.ts, and
 // specs running at once on the one stack delete each other's data (2026-10-23: the agenda spec timed out).
 // Once every check passes it starts this checkout's `manage.py run_worker --databases-only` on the run's databases
@@ -22,7 +24,9 @@ import { fileURLToPath } from 'node:url';
 
 import type { FullConfig } from '@playwright/test';
 
+import { ARTIFACTS } from './paths.ts';
 import { isE2eDatabase, type Stack, STACK } from './stack.ts';
+import { askDoor, configProblem, type DoorAnswer, type ErploraRun, erploraRun, internalSecret } from './whatsapp-graph-erplora.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HUB_DIR = resolve(HERE, '..', '..');
@@ -183,6 +187,25 @@ export function assertDemoAccountsSeeded(sql: SaasSql, database: string, hub: Pi
   throw new Error(`Could not read the demo accounts of the SaaS of this stack (database ${database}): psql exited with ${exit}:\n${output}`);
 }
 
+/** Asks one of the WhatsApp doors of the stack's erplora.com as this Hub asks it (`askDoor`). */
+export type AskErplora = (name: 'config', payload: Record<string, string>) => Promise<DoorAnswer>;
+
+/** Throws unless the stack's erplora.com was started under this run's Meta Graph, with what `node
+ * tests/e2e/whatsapp-graph.ts <hub port> <SAAS_URL>` prints (HTTPS_PROXY among it): started without it, erplora.com sent
+ * what the inbox specs send without the Graph (a reply, a signed message) to the real graph.facebook.com. Door 10 tells
+ * and asks Meta nothing: it opens Meta's window with the e2e Meta app only when erplora.com got those variables
+ * (`configProblem`). A run with the real model (`QA_REAL_PROVIDER=1`) goes through unasked: its erplora.com reaches the
+ * real providers, which the Graph's proxy and its authority refuse (tests/e2e/README.md). */
+export async function assertErploraOnMetaGraph(ask: AskErplora, run: ErploraRun, env: NodeJS.ProcessEnv): Promise<void> {
+  if (env.QA_REAL_PROVIDER === '1') return;
+  const problem = configProblem(await ask('config', { hub: 'a' }), run);
+  if (!problem) return;
+  throw new Error(
+    `The SaaS of this stack was not started under this run's Meta Graph, so it could send what the specs send to the ` +
+      `real Meta: ${problem} Stop it if it runs, start it so and retry (${RECIPE}).`,
+  );
+}
+
 /** `manage.py` from the Hub's checkout, with the environment the e2e's servers inherit and `DB_NAME` = `database`. */
 export function managePy(database: string, spawn: Spawn = spawnSync, env: NodeJS.ProcessEnv = process.env): ManagePy {
   return (args) => {
@@ -288,17 +311,21 @@ export function startWorker(
   });
 }
 
-/** Playwright calls it with the resolved config (`--workers=N` already applied); `manage`, `saas` and `start` are for
- * the tests. Every check runs before the worker starts: a check that stops the run leaves no worker behind. */
+/** Playwright calls it with the resolved config (`--workers=N` already applied); `manage`, `saas`, `start`, `erplora`
+ * and `env` are for the tests. Every check runs before the worker starts: a check that stops the run leaves no worker
+ * behind. */
 export default function globalSetup(
   config: Pick<FullConfig, 'workers'>,
   manage: ManagePy = managePy(STACK.database),
   saas: SaasSql = psqlOn(STACK.saasDatabase),
   start: StartWorker = startWorker,
+  erplora: AskErplora = (name, payload) => askDoor(STACK.saas, internalSecret(process.env), name, payload),
+  env: NodeJS.ProcessEnv = process.env,
 ): Promise<StopWorker> {
   assertSingleWorker(config.workers);
   assertMigrationsApplied(manage, STACK.database);
   assertLocalHubsRegistered(manage, STACK.database);
   assertDemoAccountsSeeded(saas, STACK.saasDatabase, STACK);
-  return start(STACK.database, STACK.saasDatabase);
+  const run = erploraRun(STACK.saas, STACK.hubPort, ARTIFACTS);
+  return assertErploraOnMetaGraph(erplora, run, env).then(() => start(STACK.database, STACK.saasDatabase));
 }

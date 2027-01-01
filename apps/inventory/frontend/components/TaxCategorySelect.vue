@@ -21,7 +21,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useT } from '../composables/useT';
 import { formatPercent } from '../lib/format';
-import { readFailed } from '../lib/live-read';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 type TaxRow = OutputOf<'tax.category.list'>['rows'][number];
 

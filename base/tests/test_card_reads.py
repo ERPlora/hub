@@ -18,8 +18,8 @@ from live.errors import PermissionDenied
 from live.operations import Operation, registry
 from pydantic import ValidationError
 
-from base.assistant.card_reads import KEEP_THEIR_OWN, for_the_card
-from base.assistant.cards import check_of
+from base.cards.card_reads import KEEP_THEIR_OWN, for_the_card
+from base.cards import check_of
 from base.permissions import VIEW_HOME
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.card_values import writes

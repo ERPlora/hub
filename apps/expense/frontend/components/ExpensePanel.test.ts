@@ -246,4 +246,13 @@ describe('ExpensePanel', () => {
     expect(card.props('loading')).toBe(true);
     expect(mounted.wrapper.find('[data-testid="expense-panel"]').exists()).toBe(true);
   });
+
+  it('says the figures could not be read when the server answers the live connection with an error before they came', async () => {
+    const mounted = await mountExpense(ExpensePanel, { path: '/', locale: 'en', business: business({ timezone: 'Europe/Madrid' }) });
+    mounted.net.refuseLive(() => new Response('Service unavailable', { status: 503 }));
+    await mounted.clock.advance(150);
+    await flush();
+    const card = mounted.wrapper.findComponent(StatCard);
+    expect([card.props('loading'), card.props('error')]).toEqual([false, true]);
+  });
 });

@@ -79,6 +79,10 @@
     "method": "get",
     "path": "/api/operations/describe"
   },
+  "base.operation.find": {
+    "method": "get",
+    "path": "/api/operations/find"
+  },
   "base.operation.words": {
     "method": "get",
     "path": "/api/operations/words"
@@ -2495,6 +2499,14 @@
     "method": "post",
     "path": "/api/whatsapp_inbox/conversations/flag"
   },
+  "whatsapp_inbox.proposal.list": {
+    "method": "get",
+    "path": "/api/whatsapp_inbox/proposals"
+  },
+  "whatsapp_inbox.proposal.answer": {
+    "method": "post",
+    "path": "/api/whatsapp_inbox/proposals/answer"
+  },
   "whatsapp_inbox.message.list": {
     "method": "get",
     "path": "/api/whatsapp_inbox/messages"
@@ -4070,5 +4082,17 @@
   "agent.plan.get": {
     "method": "get",
     "path": "/api/agent/plan"
+  },
+  "agent.usage.get": {
+    "method": "get",
+    "path": "/api/agent/usage"
+  },
+  "agent.settings.get": {
+    "method": "get",
+    "path": "/api/agent/settings"
+  },
+  "agent.settings.update": {
+    "method": "post",
+    "path": "/api/agent/settings"
   }
 }

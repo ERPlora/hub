@@ -7,8 +7,8 @@ from live.context import OperationContext
 from pydantic import ValidationError
 
 from apps.staff.schemas.time_off import TimeOffIn
-from base.assistant import card_order
-from base.assistant.card_period import each_day, period
+from base.cards import card_order
+from base.cards.card_period import each_day, period
 
 DATES = gettext_noop("Dates")
 #: What the period says, out of the card.

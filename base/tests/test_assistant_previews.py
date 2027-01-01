@@ -1,4 +1,4 @@
-"""What the app of a write reads before the Hub's assistant shows its card (``base/assistant/cards.py``,
+"""What the app of a write reads before the Hub's assistant shows its card (``base/cards/__init__.py``,
 ``base/assistant/checks.py``): what a dangerous write will do (its preview) and the check that refuses its data
 first, each run as the person and checked at start."""
 
@@ -12,7 +12,7 @@ from live.operations import Operation, get, registry
 from ninja import Field, Schema
 from pydantic import ConfigDict
 
-from base import assistant
+from base import cards
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.assistant_context import ctx, shown, titled
 from base.tests.card_values import assert_a_sent_amount_is_in_the_business_currency
@@ -23,7 +23,7 @@ __all__ = ["in_business_a"]
 @HUB_DB
 def test_a_title_the_read_of_a_preview_wrote_is_marked_so_too(settle):
     """What a dangerous write will do (BASE-F98) is said as what it sends: the read titles its owner and its person."""
-    failure, fields = assistant.cards.preview(ctx(language="es"), settle, {"id": "7"})
+    failure, fields = cards.preview(ctx(language="es"), settle, {"id": "7"})
     assert failure is None
     assert titled(fields) == {"asked_by": True, "name": True, "total_cents": False}
 
@@ -100,18 +100,18 @@ def settle(monkeypatch):
 def test_a_dangerous_write_shows_what_its_app_says_it_will_do_read_as_the_person(settle):
     """In the order its app names them, by their names in the person's language, an amount in cents as money; what
     the read hides from this person (none, as a blind count's expected cash) or leaves empty is not there."""
-    failure, fields = assistant.cards.preview(ctx(language="es"), settle, {"id": "7", "reason": "cierre"})
+    failure, fields = cards.preview(ctx(language="es"), settle, {"id": "7", "reason": "cierre"})
     assert failure is None
     assert shown(fields) == [("asked_by", "text", "ana"), ("name", "text", "Item 7"), ("total_cents", "money", 4200)]
     assert (fields[0]["label"], fields[1]["label"]) == ("Persona", "Propietario")
-    _, english = assistant.cards.preview(ctx(language="en", actor="eva"), settle, {"id": "7"})
+    _, english = cards.preview(ctx(language="en", actor="eva"), settle, {"id": "7"})
     assert [(field["label"], field["value"]) for field in english if field["name"] == "asked_by"] == [("Person", "eva")]
 
 
 def test_a_write_without_a_preview_reads_nothing_and_its_card_is_as_before():
     # A write with neither a preview nor a check (``demo.item.delete`` checks its item since hub#1162).
-    assert assistant.cards.preview(ctx(), get("demo.item.create"), {"name": "x"}) == (None, None)
-    assert set(assistant.cards.card(get("demo.item.delete"), {"id": "x"}, "es")) == {
+    assert cards.preview(ctx(), get("demo.item.create"), {"name": "x"}) == (None, None)
+    assert set(cards.card(get("demo.item.delete"), {"id": "x"}, "es")) == {
         "operation", "app", "app_name", "action", "risk", "fields", "count", "confirm_word", "blocked", "settings",
     }
 
@@ -120,7 +120,7 @@ def test_a_write_without_a_preview_reads_nothing_and_its_card_is_as_before():
 def test_a_preview_the_person_may_not_read_is_refused_never_read_for_them(settle):
     """The read runs with the person's own session and permissions, as its screen would: never with more. One who
     may neither see the items nor do the write (waiting for a manager's approval) is refused it."""
-    failure, fields = assistant.cards.preview(ctx({"base.view_home"}), settle, {"id": "7"})
+    failure, fields = cards.preview(ctx({"base.view_home"}), settle, {"id": "7"})
     assert (failure.outcome, failure.code, fields) == ("refused", "permission_denied", None)
 
 
@@ -128,21 +128,21 @@ def test_a_preview_the_person_may_not_read_is_refused_never_read_for_them(settle
 def test_a_preview_is_read_for_whoever_may_do_the_write_without_seeing_what_it_acts_on(settle):
     """A role that may change the items without seeing them is told what the write will do: its read lends them the
     write's permission, as whoever may change a record sees it."""
-    failure, fields = assistant.cards.preview(ctx({"base.view_home", "demo.manage"}, language="es"), settle, {"id": "7"})
+    failure, fields = cards.preview(ctx({"base.view_home", "demo.manage"}, language="es"), settle, {"id": "7"})
     assert failure is None
     assert [name for name, _, _ in shown(fields)] == ["asked_by", "name", "total_cents"]
 
 
 @HUB_DB
 def test_a_preview_that_fails_says_why_never_an_empty_one(settle):
-    failure, fields = assistant.cards.preview(ctx(), settle, {"id": "gone"})
+    failure, fields = cards.preview(ctx(), settle, {"id": "gone"})
     assert (failure.outcome, failure.code, fields) == ("error", "demo.item_not_found", None)
     assert json.loads(failure.content)["error"]["message"] == "This item is not there any more."
 
 
 @HUB_DB
 def test_a_preview_whose_data_do_not_fit_comes_back_with_the_field(settle):
-    failure, fields = assistant.cards.preview(ctx(), settle, {"reason": "sin id"})
+    failure, fields = cards.preview(ctx(), settle, {"reason": "sin id"})
     assert (failure.outcome, failure.code, fields) == ("error", "invalid_payload", None)
     assert "id" in json.loads(failure.content)["error"]["fields"]
 
@@ -179,7 +179,7 @@ def test_an_amount_its_read_declares_signed_is_marked_so_and_no_other_amount_is(
     write = declaring({"operation": read.name, "fields": ["expected_balance", "difference"]})
     monkeypatch.setitem(registry, read.name, read)
     monkeypatch.setitem(registry, write.name, write)
-    failure, fields = assistant.cards.preview(ctx(), write, {"id": "7"})
+    failure, fields = cards.preview(ctx(), write, {"id": "7"})
     assert failure is None
     assert [{key: value for key, value in field.items() if key != "label"} for field in fields] == [
         {"name": "expected_balance", "kind": "money", "value": 11210},
@@ -204,7 +204,7 @@ def priced(monkeypatch, answer: dict) -> list[dict]:
     write = declaring({"operation": read.name, "fields": ["note", "total_cents", "difference"]})
     monkeypatch.setitem(registry, read.name, read)
     monkeypatch.setitem(registry, write.name, write)
-    failure, fields = assistant.cards.preview(ctx(), write, {"id": "7"})
+    failure, fields = cards.preview(ctx(), write, {"id": "7"})
     assert failure is None
     return [{key: value for key, value in field.items() if key != "label"} for field in fields]
 
@@ -405,7 +405,7 @@ def note(monkeypatch):
 
 @HUB_DB
 def test_a_write_whose_check_refuses_its_data_gets_no_card_and_says_why(note):
-    failure, fields = assistant.cards.preview(ctx(), note, {"id": "gone", "note": "x"})
+    failure, fields = cards.preview(ctx(), note, {"id": "gone", "note": "x"})
     assert (failure.outcome, failure.code, fields) == ("error", "demo.item_not_found", None)
     assert json.loads(failure.content)["error"]["message"] == "This item is not there any more."
 
@@ -413,7 +413,7 @@ def test_a_write_whose_check_refuses_its_data_gets_no_card_and_says_why(note):
 @HUB_DB
 def test_a_check_that_passes_leaves_a_normal_writes_card_as_it_was(note):
     """Nothing of the check's answer reaches the card: a normal write has no preview."""
-    assert assistant.cards.preview(ctx(), note, {"id": "7", "note": "x"}) == (None, None)
+    assert cards.preview(ctx(), note, {"id": "7", "note": "x"}) == (None, None)
 
 
 class StrictCheckIn(Schema):
@@ -430,20 +430,20 @@ def test_a_check_reads_only_the_data_its_own_input_takes(monkeypatch):
     monkeypatch.setitem(registry, strict.name, strict)
     write = checking(strict.name)
     monkeypatch.setitem(registry, write.name, write)
-    assert assistant.cards.preview(ctx(), write, {"id": "7", "note": "x"}) == (None, None)
-    failure, _ = assistant.cards.preview(ctx(), write, {"id": "gone", "note": "x"})
+    assert cards.preview(ctx(), write, {"id": "7", "note": "x"}) == (None, None)
+    failure, _ = cards.preview(ctx(), write, {"id": "gone", "note": "x"})
     assert failure.code == "demo.item_not_found"
 
 
 @HUB_DB
 def test_a_check_the_person_may_not_read_is_refused_never_read_for_them(note):
-    failure, fields = assistant.cards.preview(ctx({"base.view_home"}), note, {"id": "7"})
+    failure, fields = cards.preview(ctx({"base.view_home"}), note, {"id": "7"})
     assert (failure.outcome, failure.code, fields) == ("refused", "permission_denied", None)
 
 
 @HUB_DB
 def test_a_check_takes_whoever_may_do_the_write_without_seeing_what_it_acts_on(note):
-    assert assistant.cards.preview(ctx({"base.view_home", "demo.manage"}), note, {"id": "7"}) == (None, None)
+    assert cards.preview(ctx({"base.view_home", "demo.manage"}), note, {"id": "7"}) == (None, None)
 
 
 @HUB_DB
@@ -460,9 +460,9 @@ def test_a_dangerous_write_is_checked_before_its_preview_is_read(monkeypatch):
     monkeypatch.setitem(registry, previewed.name, previewed)
     write = checking(SETTLE_PREVIEW.name, risk="high", preview={"operation": previewed.name, "fields": ["name"]})
     monkeypatch.setitem(registry, write.name, write)
-    failure, _ = assistant.cards.preview(ctx(), write, {"id": "gone"})
+    failure, _ = cards.preview(ctx(), write, {"id": "gone"})
     assert (failure.code, read) == ("demo.item_not_found", [])
-    failure, fields = assistant.cards.preview(ctx(), write, {"id": "7"})
+    failure, fields = cards.preview(ctx(), write, {"id": "7"})
     assert (failure, shown(fields), read) == (None, [("name", "text", "Item 7")], ["7"])
 
 
@@ -489,11 +489,11 @@ def test_a_write_may_name_several_checks_and_the_first_that_refuses_is_its_outco
     monkeypatch.setitem(registry, write.name, write)
     assert check_errors() == []
     for data, code in (({"id": "gone", "note": ""}, "demo.item_not_found"), ({"id": "7", "note": ""}, "invalid_payload")):
-        failure, fields = assistant.cards.preview(ctx(), write, data)
+        failure, fields = cards.preview(ctx(), write, data)
         assert (failure.code, fields) == (code, None)
-    assert assistant.cards.preview(ctx(), write, {"id": "7", "note": "x"}) == (None, None)
+    assert cards.preview(ctx(), write, {"id": "7", "note": "x"}) == (None, None)
     found: list = []
-    assert assistant.cards.checked(ctx(), write, {"id": "7", "note": "x"}, found=found) is None
+    assert cards.checked(ctx(), write, {"id": "7", "note": "x"}, found=found) is None
     assert len(found) == 2  # what each check found, for the card's fingerprint
 
 

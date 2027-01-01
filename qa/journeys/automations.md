@@ -27,27 +27,28 @@ Para qué: montar automatizaciones desde la galería, desde cero o pidiéndosela
 11. FLOW-F26 — un secreto para otro sistema.
 12. FLOW-F27 — la llamada a ese sistema.
 13. FLOW-F28 — antes de mandarlo, se pregunta al responsable.
-14. AGENT-F03 — antes de darle trabajo, dónde trabaja el agente y cuántas respuestas incluye el plan.
+14. AGENT-F03 — antes de darle trabajo, dónde trabaja el agente y cuántas respuestas lleva este mes de las que tiene.
 15. AGENT-F04 — lo que no hará nunca.
-16. AGENT-F01 — el agente, asignado a Automatizaciones y a la Bandeja de WhatsApp.
-17. FLOW-F37 — un paso que se le pide al asistente.
-18. FLOW-F12 — sus permisos.
-19. FLOW-F13 — una prueba que no hace nada.
-20. FLOW-F14 — guardada y encendida.
-21. FLOW-F15 — ejecutada a mano.
-22. FLOW-F40 — al responsable le avisan la campana y la app de que esperan su respuesta.
-23. FLOW-F29 — el responsable contesta lo que pregunta.
-24. FLOW-F16 — qué hizo y por qué falló.
-25. FLOW-F24 — reanudada desde el paso que falló.
-26. FLOW-F02 — las automatizaciones, buscadas y ordenadas; una, abierta desde el enlace que se copió de ella.
-27. FLOW-F03 — varias, pausadas desde la lista.
-28. FLOW-F06 — una copia.
-29. FLOW-F07 — la copia, borrada.
-30. FLOW-F17 — una automatización, pedida al asistente: que deje una tarea cuando la caja cierre con descuadre; su tarjeta dice cuándo arranca y cada paso en palabras y, si la caja ya se ha cerrado alguna vez, no trae ninguna duda sobre los datos del cierre.
-31. FLOW-F18 — su borrador, revisado y creado.
-32. FLOW-F19 — otro borrador, descartado.
-33. FLOW-F33 — una automatización que trae otra app, encendida.
-34. FLOW-F34 — en pausa, sin borrarla.
-35. FLOW-F35 — de vuelta a su versión de fábrica.
-36. FLOW-F36 — una con un fallo que su app ya corrigió, reparada.
-37. AGENT-F02 — el agente, quitado de Automatizaciones.
+16. AGENT-F07 — en Profundo, para lo que tiene que hacer aquí: la tarjeta de las respuestas sigue cuadrando, y cada tarea suma dos.
+17. AGENT-F02, AGENT-F01 — el agente, que ya trabaja en Automatizaciones y en la Bandeja de WhatsApp, quitado de la segunda y vuelto a poner.
+18. FLOW-F37 — un paso que se le pide al agente.
+19. FLOW-F12 — sus permisos.
+20. FLOW-F13 — una prueba que no hace nada.
+21. FLOW-F14 — guardada y encendida.
+22. FLOW-F15 — ejecutada a mano.
+23. FLOW-F40 — al responsable le avisan la campana y la app de que esperan su respuesta.
+24. FLOW-F29 — el responsable contesta lo que pregunta.
+25. FLOW-F16 — qué hizo y por qué falló.
+26. FLOW-F24 — reanudada desde el paso que falló.
+27. FLOW-F02 — las automatizaciones, buscadas y ordenadas; una, abierta desde el enlace que se copió de ella.
+28. FLOW-F03 — varias, pausadas desde la lista.
+29. FLOW-F06 — una copia.
+30. FLOW-F07 — la copia, borrada.
+31. FLOW-F17 — una automatización, pedida al asistente: que deje una tarea cuando la caja cierre con descuadre; su tarjeta dice cuándo arranca y cada paso en palabras y, si la caja ya se ha cerrado alguna vez, no trae ninguna duda sobre los datos del cierre.
+32. FLOW-F18 — su borrador, revisado y creado.
+33. FLOW-F19 — otro borrador, descartado.
+34. FLOW-F33 — una automatización que trae otra app, encendida.
+35. FLOW-F34 — en pausa, sin borrarla.
+36. FLOW-F35 — de vuelta a su versión de fábrica.
+37. FLOW-F36 — una con un fallo que su app ya corrigió, reparada.
+38. AGENT-F02 — el agente, quitado de Automatizaciones: el paso que se le pedía ya no corre y su Historial dice por qué.

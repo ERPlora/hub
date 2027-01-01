@@ -20,12 +20,11 @@ import { wording } from '../lib/refusal';
 import { historyLines } from '../lib/history';
 import { formatDate, runStatusPill, waitsForAssistant } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
-import type { Step } from '../operations/document';
 import type { RunStatus } from '../operations/fields';
 import type { RunOut, RunPageOut } from '../operations/runs';
 import LoadingNote from './LoadingNote.vue';
 
-const props = defineProps<{ flowId: string; steps: readonly Step[]; catalog: CatalogOut | null }>();
+const props = defineProps<{ flowId: string; catalog: CatalogOut | null }>();
 const emit = defineEmits<{ resumed: [run: RunOut] }>();
 const phrasing = usePhrasing();
 const { confirm } = useConfirm();
@@ -236,7 +235,7 @@ const attentionText = computed(() => phrasing.value.t('flow.history.stopped', { 
         :data-testid="`flow-run-steps-${run.id}`"
       >
         <li
-          v-for="(line, index) in historyLines(run.log, { steps, catalog, p: phrasing, event: run.event_name })"
+          v-for="(line, index) in historyLines(run.log, { steps: run.steps, catalog, p: phrasing, event: run.event_name })"
           :key="index"
         >
           {{ line.text }}

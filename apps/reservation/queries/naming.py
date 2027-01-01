@@ -1,5 +1,5 @@
 """The words the book names a record by (a read by id's ``label``): as the assistant's card says a day and a time
-(base/assistant/cards.py: CLDR's medium day and short time, as the screens' formatters), in the caller's language:
+(base/cards/__init__.py: CLDR's medium day and short time, as the screens' formatters), in the caller's language:
 «Ana García · 15 oct 2026 · 21:00».
 """
 

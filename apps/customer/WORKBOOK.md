@@ -207,7 +207,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | CUSTOMER-F23 | Ver el historial de compras de un cliente | hecho | común |
 | CUSTOMER-F24 | Ver en la ficha lo que otras apps saben del cliente | hecho | común |
 | CUSTOMER-F25 | Crear la clienta sin salir de la agenda | hecho | peluquería |
-| CUSTOMER-F26 | Crear la ficha de quien pide cita por WhatsApp | hecho | peluquería |
+| CUSTOMER-F26 | Crear la ficha de quien reserva por WhatsApp | hecho | común |
 | CUSTOMER-F27 | Crear, cambiar y eliminar grupos de clientes | hecho | común |
 | CUSTOMER-F28 | Crear, cambiar y eliminar etiquetas de clientes | hecho | común |
 | CUSTOMER-F30 | Dar la ficha de un cliente a otras apps | hecho | común |
@@ -820,19 +820,18 @@ ese campo; corrige y vuelve a pulsar «Crear y asignar».
 Quien no gestiona fichas no ve «+ Nuevo cliente».
 Implicados: APPOINTMENT-F01, CUSTOMER-F18
 
-### CUSTOMER-F26 Crear la ficha de quien pide cita por WhatsApp
+### CUSTOMER-F26 Crear la ficha de quien reserva por WhatsApp
 Estado: hecho
-Actor: asistente
+Actor: sistema
 Pantalla: ninguna
 Pasos:
-1. Una clienta escribe al WhatsApp del salón con la respuesta automática de citas encendida.
-2. La respuesta busca su ficha por el número (CUSTOMER-F10). Si la encuentra, la usa.
-3. Si no, crea una ficha con el nombre que la clienta haya dado (o su teléfono como nombre), su
-   teléfono en E.164 y origen «WhatsApp».
-4. En el restaurante, la respuesta de mesas hace lo mismo con quien pide mesa (WHATSAPP_INBOX-F24).
+1. Un cliente escribe al WhatsApp del negocio y el agente le contesta (WHATSAPP_INBOX-F14).
+2. Al reservar su cita o su mesa, busca su ficha por el número (CUSTOMER-F10). Si la encuentra, la usa.
+3. Si no, crea una ficha con el nombre de su WhatsApp (o su teléfono como nombre), su teléfono en E.164 y origen
+   «WhatsApp». Quien solo pregunta no estrena ficha.
 Entra: el número y el mensaje.
 Sale: la ficha nueva y el aviso de ficha creada.
-Si falla: un número que no es válido no crea ficha; si casa con dos o más fichas, no crea ninguna.
+Si falla: si casa con dos o más fichas, no crea ninguna y lo deja al equipo.
 Implicados: WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F37, APPOINTMENT-F18
 
 ### CUSTOMER-F27 Crear, cambiar y eliminar grupos de clientes
@@ -1019,7 +1018,7 @@ Pasos:
    lista de clientes por la API con el día del cumpleaños.
 2. Salen las fichas cuyo cumpleaños cae ese día: el mismo mes y el mismo día, sea cual sea el año, también un cumpleaños
    guardado sin año. «Hoy» es el día del negocio, en su huso horario.
-3. Una automatización que arranca cada día (FLOW-F10) con un paso «Pedírselo al asistente» que puede usar la lista de
+3. Una automatización que arranca cada día (FLOW-F10) con un paso «Pedírselo al agente» que puede usar la lista de
    clientes (FLOW-F37) encuentra así a quién felicitar.
 Entra: el día (`birthday_on`, una fecha cuyo año no cuenta) y, si hace falta, la búsqueda, los demás filtros, el orden y
 las páginas de la lista (CUSTOMER-F02). La exportación a CSV por la API admite el mismo filtro (CUSTOMER-F09).

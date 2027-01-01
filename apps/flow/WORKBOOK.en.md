@@ -25,13 +25,13 @@ what an automation asks them, in **Waiting for your answer** (FLOW-F29): it is a
 The bell and the installed app tell them when there is something to answer (FLOW-F40).
 
 ### With the assistant
-<!-- from WORKBOOK.md sha256:51161bf8c617 -->
+<!-- from WORKBOOK.md sha256:9bebfd3686a6 -->
 
 With the Hub's assistant it is used by voice or by text, with the session of whoever speaks: "create a flow
 that creates a task for me when a sale over €100 is completed" (it leaves it as a **draft**, off, for you to
 review, FLOW-F17), "turn on the welcome automation", "pause the till one", "what automations do I have?",
-"run the weekly review now", "why did the welcome one fail?". And an automation can also hand a step to the
-assistant, with nobody in front of it: **Ask the assistant** (FLOW-F37 to F39).
+"run the weekly review now", "why did the welcome one fail?". And an automation can also hand over a
+step, with nobody in front: **Ask the agent**, which the agent of the business does (FLOW-F37 to F39).
 
 ## Adopted reference
 <!-- from WORKBOOK.md sha256:0792fa391578 -->
@@ -72,13 +72,15 @@ automations; **starting from a template** of the gallery; and what the assistant
 **draft**.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:815cb2ddb507 -->
+<!-- from WORKBOOK.md sha256:f45ddd635006 -->
 
 1. Only the **owner** or an **administrator** open Automations (menu **Automations**).
 2. Automations use **notices and actions of other apps**: the gallery and the drop-downs only offer those of
    the apps that are on in the business. Nine of the ten cards in the gallery create a **task**, so they need
    the **Tasks** app; without it the gallery hides them and says what is missing.
 3. Schedules are read in the business's time, in its time zone.
+4. The **agent** does the **Ask the agent** step: it needs a plan that includes it, and it works in Automations unless
+   you remove it on the **Agent** screen (AGENT-F02). The Agent app turns on by itself with Automations.
 
 Initial setup, step by step:
 
@@ -101,13 +103,13 @@ gallery**, with ready-made automations to start from and the ones other apps bri
 and each row open the editor, and **How does this work?** opens the guide.
 
 #### What it shows, from top to bottom
-<!-- from WORKBOOK.md sha256:f34ee87870f8 -->
+<!-- from WORKBOOK.md sha256:08b49aec4168 -->
 Menu **Automations**, a single entry. From top to bottom:
 
 - The **New automation** button, top right: only its **+**, with its name on hover. On a phone it goes in the
   bar's «⋮», as a row with its **+** and its name.
 - **Waiting for your answer** — only if there is some question you can answer: each card, which automation
-  it comes from, the question and its details (in a change by the assistant, also, right below the
+  it comes from, the question and its details (in a change by the agent, also, right below the
   question, what it wants to do —"Cancel a reservation"— and each piece of data it would send, in words),
   who it was asked of, what happens if nobody answers and what a no does, **Add a note (optional)**,
   **Approve** and **No** (FLOW-F29). A manager or an employee, who only answer, see only this: "Nothing is
@@ -132,7 +134,7 @@ Menu **Automations**, a single entry. From top to bottom:
   Tasks.") (FLOW-F04).
 
 #### Automation editor
-<!-- from WORKBOOK.md sha256:0d0fe03e906e -->
+<!-- from WORKBOOK.md sha256:0d7596b369d5 -->
 It opens when you tap a row, press **New automation**, use a card or review a draft. The bar's back arrow goes
 back to the list; if there are unsaved changes, it asks first. A saved automation has its own address: in the bar,
 **Copy link** (just the icon; on the phone, inside the "⋮") copies it and says "Link copied"; a new one has none until it
@@ -144,7 +146,7 @@ is saved. Header: the name (empty: "Untitled automation"), the
   inside, **More options**: "Only if…" and "If it fails, it carries on", FLOW-F25), and the buttons to
   add: **Do something**, **Look something up**, **Only continue if…**, **Wait**, **Send a message**
   (FLOW-F31 and F32, with the WhatsApp inbox), **Call another system** (FLOW-F27), **Ask someone first**
-  (FLOW-F28) and **Ask the assistant** (FLOW-F37). With no steps: "No steps yet. Add the first thing this
+  (FLOW-F28) and **Ask the agent** (FLOW-F37). With no steps: "No steps yet. Add the first thing this
   automation should do."
 - **Try it**: what it would do with the last thing that happened, doing nothing (FLOW-F13).
 - **Permissions**: an automation runs with its own permissions, never with yours, and nothing it asks for
@@ -173,7 +175,7 @@ know whether it worked" and "What it cannot do yet". The bar's back arrow goes b
 | App inactive | "This app is not available in this business" (BASE-F26) |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:1bdfcda18786 -->
+<!-- from WORKBOOK.md sha256:f0f1c8406275 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -213,8 +215,8 @@ know whether it worked" and "What it cannot do yet". The bar's back arrow goes b
 | FLOW-F34 | Pause an automation another app brings, without deleting it | done |
 | FLOW-F35 | Restore the factory version of an automation another app brings | done |
 | FLOW-F36 | Repair a set-up automation with a fault its app already fixed | done |
-| FLOW-F37 | "Ask the assistant" step | done |
-| FLOW-F38 | The assistant does its step inside an automation | done |
+| FLOW-F37 | "Ask the agent" step | done |
+| FLOW-F38 | The agent does its step inside an automation | done |
 | FLOW-F39 | The SaaS serves an automation's AI step | done |
 | FLOW-F40 | Learn that an automation is waiting for your answer | done |
 
@@ -478,7 +480,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:fcf6fb5c4d8c -->
+<!-- from WORKBOOK.md sha256:7d6e842ac52a -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -547,7 +549,7 @@ Steps:
    message, "Who wrote it" and "Source"; in an expense, "Supplier" and "Supplier name"; in a step that leaves a list and how
    many there are in it, "Lines" and "Line count". The data goes by that same name wherever it shows afterwards.
    What "Ask someone first" or "Ask the
-   assistant" leaves has the step's number and kind in front ("10. Ask the assistant › Text"), never its question or
+   agent" leaves has the step's number and kind in front ("10. Ask the agent › Text"), never its question or
    what it is asked, also in an "Only continue if…", in a step's "Only if:" and in the assistant's card. A chosen piece
    of data shows as a pill; the rest of the value is text, which reads whole over the lines it needs, without
    entering the field. In what a person reads
@@ -613,7 +615,7 @@ another action.") and saving from it is refused with that same reason. After tur
 Involved: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24
 
 ### FLOW-F12 Grant and withdraw the permissions
-<!-- from WORKBOOK.md sha256:6382ecdc471e -->
+<!-- from WORKBOOK.md sha256:c1bae30b013d -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -631,7 +633,7 @@ nothing to allow: the tab says so and asks to save.
 If it fails: if the list names something that does not exist in the business, or something that needs a
 person in front (cancelling, refunding, erasing data, sending to the tax agency, seating a group that
 arrives…), it is refused whole and it says what. The only exceptions are "Cancel a reservation" and "Cancel an
-appointment": they are allowed when an **Ask the assistant** step with "Ask me first" uses them, and only
+appointment": they are allowed when an **Ask the agent** step with "Ask me first" uses them, and only
 then. Nobody grants what
 they cannot do themselves: "You cannot allow what you may not do yourself: "…"." (nor an integration with
 its key). Each step acts only with the permission it was granted, never with all those of whoever set it
@@ -646,7 +648,7 @@ Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APP
 TASK-F06, TASK-F07, TASK-F08, TASK-F10
 
 ### FLOW-F13 Try it without it doing anything
-<!-- from WORKBOOK.md sha256:d2a2dcc7e78c -->
+<!-- from WORKBOOK.md sha256:621b3ad969d9 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -668,7 +670,7 @@ Steps:
    step, as the editor names it: "What it sends", "The question", "What to ask it"), without showing that text cut
    short, a wait and a step without permission
    ("They would refuse it: you have not allowed it "…" yet").
-4. In an **Ask the assistant** step, below "Would ask the assistant: …", each fixed piece of data of the step
+4. In an **Ask the agent** step, below "Would ask the agent: …", each fixed piece of data of the step
    with the value it would have, said as the "Waiting for your answer" card says it, read as
    whoever is trying it: a card by its name ("Cancel a reservation › On behalf of the customer" · "Lucía
    Pérez"), a day as its language writes it, an amount in the business's currency, a yes or a no; never an
@@ -736,7 +738,7 @@ already ran, as it was before your latest changes: running it again runs it once
 Involved: FLOW-F14, FLOW-F16, FLOW-F21
 
 ### FLOW-F16 See what it did and why it failed
-<!-- from WORKBOOK.md sha256:4561fc24a780 -->
+<!-- from WORKBOOK.md sha256:a9a90acac537 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -749,9 +751,11 @@ Steps:
    "Waiting", "Cancelled"), the day and the time, **Copy the reference** and ▾ to see its steps in words
    ("Did: Create a task", "Found 3", "Found nothing, and carried on", "Waited 1 hour", "It stopped here
    because this was not met: Total greater than 10000"), each by what it does and never by its code ("Call
-   api.example.com: It could not reach…"). A call to another system or a request to the assistant says
-   "Calling…" while it goes on and, as soon as it ends, only how it went. What the assistant answered reads with
+   api.example.com: It could not reach…"). A call to another system or a request to the agent says
+   "Calling…" while it goes on and, as soon as it ends, only how it went. What the agent answered reads with
    its format, as in its panel: tables, lists and quotes.
+   Each step is named as it was when that run ran: changing, removing or replacing a step afterwards does not
+   change how earlier runs tell it.
 4. One stopped by an error says what happened and, under it and only once, what to do, in your language even
    if the automation was saved in another ("It tried to do something you have not allowed it to do ("Create
    a task")." and "Open Permissions and allow what it needs."), with the action named as in
@@ -763,8 +767,8 @@ under way is never deleted. What its steps read (a customer's card) is not kept 
 the notice that started it brought and the ids of what they read, never their data; one stopped by an
 error keeps it 7 days, so that it can be resumed (FLOW-F24). If a customer's personal data are erased
 (CUSTOMER-F16), every run that names her card (what started it or what its steps read, also one started by hand or
-by a schedule or whose assistant read the card), also one that has already ended, forgets right then the names in what started it
-and the free texts of its history that may carry her name: an answer's note, what the assistant or the app that did the action answered
+by a schedule or whose agent read the card), also one that has already ended, forgets right then the names in what started it
+and the free texts of its history that may carry her name: an answer's note, what the agent or the app that did the action answered
 (also about each field, and its technical text) and the title of the question in a "no" or a silence. Each one says "[erased with the
 customer's personal data]"; what happened stays (how it ended, who answered and what). The other customers' runs
 do not change. The same goes for those that name a WhatsApp conversation when its data are erased (WHATSAPP_INBOX-F10).
@@ -929,7 +933,7 @@ texts). The other customers' runs carry on.
 Involved: FLOW-F03, FLOW-F07, FLOW-F11, FLOW-F16, CUSTOMER-F16
 
 ### FLOW-F24 Resume a run from the step that failed
-<!-- from WORKBOOK.md sha256:ffc922149675 -->
+<!-- from WORKBOOK.md sha256:cb744a562964 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Automation editor
@@ -941,7 +945,7 @@ Steps:
    **Cancel**.
 3. The notice says what the run is doing at that moment, as the one of **Run now** does: "Resumed: it finished
    well.", "…it finished, the condition was not met.", "…it is waiting", "…it is calling another system", "…it is
-   waiting for an answer in “Waiting for your answer”." or "…the assistant is on it"; never "finished well" of
+   waiting for an answer in “Waiting for your answer”." or "…the agent is on it"; never "finished well" of
    one that is still going on. If it fails again, at once or when the other system does not answer, "It was
    resumed and stopped by an error again: …" next to the run, which can be resumed again. Its steps keep
    "Resumed here, from the step that had failed". If it ran with **Run now** and the editor said above "It ran
@@ -1069,7 +1073,7 @@ to 30 are not saved: the reason shows under the field, which still says what was
 Involved: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F26
 
 ### FLOW-F28 Ask someone first
-<!-- from WORKBOOK.md sha256:7c5eec15c989 -->
+<!-- from WORKBOOK.md sha256:7f805e38ea00 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1093,7 +1097,7 @@ Changing the automation afterwards does not change a question already asked. **T
 and wait up to … hours" with the question filled in as it will go out, without asking; if the
 question or its details carry a datum of a step that has not run, it points that out instead (FLOW-F13). A yes
 to this question does not open the door to what needs a person in front: the steps after it still cannot cancel, refund or
-erase. To cancel a reservation or an appointment when someone says yes, ask the assistant for it with "Ask me first"
+erase. To cancel a reservation or an appointment when someone says yes, ask the agent for it with "Ask me first"
 (FLOW-F37, F38).
 If it fails: an empty question, or a wait of less than an hour or more than 30 days ("1.000" in Spanish is a
 thousand hours, not one), is not saved, with the reason in red under its field, which still says what was typed; a
@@ -1101,7 +1105,7 @@ question that names a secret is not either.
 Involved: FLOW-F13, FLOW-F16, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F38, FLOW-F40
 
 ### FLOW-F29 Answer what an automation asks
-<!-- from WORKBOOK.md sha256:ee0b2e1e8266 -->
+<!-- from WORKBOOK.md sha256:9cb02d214ce5 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Automations
@@ -1109,9 +1113,9 @@ Steps:
 1. In **Automations**, **Waiting for your answer** shows each question you can answer, the one that expires
    first at the top: which automation it comes from, the question and its details (with its data in
    words), "Asked of the managers. Whoever runs the business can answer too.", what happens if nobody answers
-   ("If nobody answers before …, it counts as a no.") and what a no does. If it is a change the assistant
+   ("If nobody answers before …, it counts as a no.") and what a no does. If it is a change the agent
    wants to make, the card first says what it wants to do: right below the question ("The
-   assistant wants to change something in "Reservations""), the action with the name the history gives it
+   agent wants to change something in "Reservations""), the action with the name the history gives it
    ("Cancel a reservation", "Book an appointment"), both in your language even if the automation is written
    in another, also in a question that was already waiting. Its details are what it said and, below, each
    piece of data it would send, one per line, as its card in the chat says it: a date and a time in
@@ -1121,7 +1125,7 @@ Steps:
    Colour"), or, when they cannot be said (the lines of a sale, a list of codes), by how many items it carries,
    and a record by its name only if
    you can see it; if not, it does not show, and never by its code. The step's fixed data come out
-   already set, as it will send them ("On behalf of the customer: Lucía Pérez"), even if the assistant asked
+   already set, as it will send them ("On behalf of the customer: Lucía Pérez"), even if the agent asked
    for another. An empty piece of data does not show. It is read when the tray opens, with what each person
    can see.
 2. If you want, write in **Add a note (optional)**.
@@ -1131,7 +1135,7 @@ In: the decision and the note (by voice: "approve Ana's refund"), with who answe
 assistant's card names the question "Question: …", by what it asks and never by its code.
 Out: the answer with who, when and the note (`flow.question.answered`). A yes carries on with the next steps,
 which can read "Approved", "Note" and "Answered by"; a no does what the step says: it stops the run
-("Cancelled: Marta answered no to "…"."; in a change by the assistant, "…" is its action, "Cancel a
+("Cancelled: Marta answered no to "…"."; in a change by the agent, "…" is its action, "Cancel a
 reservation", in the language of whoever reads the history) or carries on. The history says "Marta answered
 yes: "…"". Whoever runs the business sees all of them; a manager, those of managers and employees; an
 employee, those of employees.
@@ -1144,7 +1148,7 @@ questions.
 Involved: FLOW-F16, FLOW-F28, FLOW-F30, FLOW-F40
 
 ### FLOW-F30 Close what nobody answered in time
-<!-- from WORKBOOK.md sha256:2537ab1ebb37 -->
+<!-- from WORKBOOK.md sha256:1631b4c1417d -->
 Status: done
 Actor: system
 Screen: none
@@ -1155,7 +1159,7 @@ Steps:
    carry on with the next steps.
 In: the questions that are waiting, with their time limit.
 Out: the expired question (`flow.question.expired`) and its run cancelled ("Cancelled: nobody answered "…" in
-time."; in a change by the assistant, FLOW-F38, "…" is its action, "Book an appointment", in the language of
+time."; in a change by the agent, FLOW-F38, "…" is its action, "Book an appointment", in the language of
 whoever reads the history) or carried on, with "Expired" for a later "Only continue if…"; the history says
 "Nobody answered in time". A second pass does not close anything again.
 If it fails: an overdue question the pass has not closed yet can no longer be answered; if the automation is
@@ -1228,7 +1232,7 @@ in the automation's history; a file of another business is never sent.
 Involved: FLOW-F11, FLOW-F16, FLOW-F31, WHATSAPP_INBOX-F29, WHATSAPP_INBOX-F33
 
 ### FLOW-F33 Turn on an automation another app brings
-<!-- from WORKBOOK.md sha256:ec33ea96dbe2 -->
+<!-- from WORKBOOK.md sha256:a8da19e9bb30 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
@@ -1261,7 +1265,7 @@ even if whoever turns it on can do more things), in the same operation (`flow.fl
 is a single automation.
 If it fails: if whoever turns it on cannot do something of what it asks themselves ("You cannot allow what
 you may not do yourself: "…"."), nothing is created; one that asks for an app the business does not have
-(even if only the assistant of an **Ask the assistant** step uses it) does not show in its section and the
+(even if only the agent of an **Ask the agent** step uses it) does not show in its section and the
 line below says which is missing; the message in red inside the card.
 Involved: FLOW-F04, FLOW-F12, FLOW-F17, FLOW-F21, FLOW-F34, FLOW-F35
 
@@ -1303,7 +1307,7 @@ themselves, nothing changes.
 Involved: FLOW-F33, FLOW-F36
 
 ### FLOW-F36 Repair a set-up automation with a fault its app already fixed
-<!-- from WORKBOOK.md sha256:0a7202da0568 -->
+<!-- from WORKBOOK.md sha256:46d1262dc2fd -->
 Status: done (server and screen)
 Actor: the platform, owner, administrator, assistant
 Screen: Automations
@@ -1311,12 +1315,12 @@ Steps:
 1. You do not have to do anything: what its app fixed after you set it up reaches your automation by itself,
    even if you tweaked it, and without any notice above **Your automations**. The card in **Comes with …**
    still says "New version", as with any other change by its app.
-2. If its app narrowed when it starts, it no longer starts in the cases its app left out: the WhatsApp reply
-   set up before its app left out the old messages the inbox brings no longer answers any of them. When it is
+2. If its app narrowed when it starts, it no longer starts in the cases its app left out: one that starts
+   with each message, set up before its app left out the old ones, no longer starts with any of them. When it is
    opened, its "Only when…" already says so.
-3. If its app fixed a piece of data of its **Ask the assistant** step, that step already carries
-   it: when opened it shows in its **Fixed data**, and the assistant does not see it nor can change it.
-   That way, the WhatsApp reply set up before its app fixed the card of whoever writes does not
+3. If its app fixed a piece of data of its **Ask the agent** step, that step already carries
+   it: when opened it shows in its **Fixed data**, and the agent does not see it nor can change it.
+   That way, one set up before its app fixed the customer does not
    cancel or change another person's reservation either, not even after **Approve**.
 4. What its app sets is not removed from your automation: in the editor, that condition of the "Only when…"
    ("By customer · equal to · Yes") and that fixed piece of data ("Book an appointment › Source": "WhatsApp")
@@ -1327,10 +1331,10 @@ Steps:
    says of it, never guesses: it tells you what the repair would add, or that nothing is missing, without
    offering you other permissions or other steps.
 In: the automations set up from a **Comes with …** card, whenever they were set up, whose "Only when…" lacks
-what its app sets on it today while they start with the same notice, or that leave to the assistant a piece
+what its app sets on it today while they start with the same notice, or that leave to the agent a piece
 of data its app fixes today in that step.
 Out: what its app sets today, from the first moment and also in what was already under way: it counts when
-deciding whether it starts, goes into what the assistant asks from then on and into a change that was
+deciding whether it starts, goes into what the agent asks from then on and into a change that was
 already waiting for your yes, whose card in **Waiting for your answer** says on whose behalf the yes will do
 it. Only what you did not set: a condition you set on the same data and a piece of data you fixed keep
 yours, and nothing else of the automation changes; one you made start with another notice gets no condition
@@ -1342,28 +1346,28 @@ that leaves out what its app sets, or leaves empty a piece of data it fixes (ask
 another program), is not saved, and nothing changes: next to "Only when…", ""…" puts a condition on "…":
 give it another value, start it with something else or make a copy."; next to **Fixed data**, ""…" fixes "…"
 of "…": give it another value, take "…" off what it may use or make a copy.". Each one names the app, the piece
-of data and the query or action as the editor shows them (""WhatsApp inbox" fixes "Customer" of "Book an
+of data and the query or action as the editor shows them (""Appointments" fixes "Customer" of "Book an
 appointment"…"), as every other refusal when an automation is saved does, never by their internal names.
 Involved: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
-### FLOW-F37 "Ask the assistant" step
-<!-- from WORKBOOK.md sha256:525556c3396c -->
+### FLOW-F37 "Ask the agent" step
+<!-- from WORKBOOK.md sha256:53ec32c848ea -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
 Steps:
-1. In **Steps**, press **Ask the assistant**. Its card opens.
+1. In **Steps**, press **Ask the agent**. Its card opens.
 2. In **What to ask it**, write the request ("Find a free slot tomorrow for" and, with **Insert data**, the
    notice's "Customer name"). The data you insert, from the notice or from the previous steps, are filled in
-   at the moment of asking. Closed, the step is called "Ask the assistant" and shows the start of the request
+   at the moment of asking. Closed, the step is called "Ask the agent" and shows the start of the request
    beneath, in two lines at most and cut with "…", so the steps after it are seen without scrolling; the whole
    request is read and changed by opening it.
-3. In **What it may use**, choose with **Add a read or an action** what the assistant will be able to look
-   up or do (only those the assistant knows how to use show); × removes one. With none, it can only answer
+3. In **What it may use**, choose with **Add a read or an action** what the agent will be able to look
+   up or do (only those the Hub's screens use show, without what the agent never does); × removes one. With none, it can only answer
    with words: "Nothing yet: it can only answer with words.". "Cancel a reservation" and "Cancel an appointment" only
    show with "Ask me first", and the card warns: "Only after a yes from someone who may do it themselves: "Cancel a
    reservation".".
-4. If you want a query or an action to always receive a piece of data the assistant does not decide, in
+4. If you want a query or an action to always receive a piece of data the agent does not decide, in
    **Fixed data** choose with **Fix a datum** which one ("On behalf of the customer", of "Cancel a
    reservation") and fill it in, with **Insert data** if you want (the "Card" a previous step read). Each datum
    shows once and by its name, with the query or the action beneath: a record taken by its id or by its words (the
@@ -1374,8 +1378,8 @@ Steps:
    ("Source": "WhatsApp"). It shows as "Cancel a reservation › On behalf of the customer", and one by the id of
    its record, by the record's name ("Cancel an appointment › Customer"); × removes it, and removing something from
    **What it may use** also removes its fixed data. One fixed by the app of the recipe you set it up from has no ×: it
-   says "Set by …: you can change it, not take it off.". With none: "None: the assistant fills in
-   every datum itself.". The card explains it: "The assistant never sees them nor can change them: they are
+   says "Set by …: you can change it, not take it off.". With none: "None: the agent fills in
+   every datum itself.". The card explains it: "The agent never sees them nor can change them: they are
    filled in when it is asked, and a tool whose fixed datum is empty is not used.".
 5. In **Changes**, choose "Ask me first" (by default) or "On its own". The card explains it: "A change it
    wants waits for a yes in Automations, under "Waiting for your answer". What it only looks up never waits."
@@ -1385,143 +1389,136 @@ Steps:
 In: the request, what it may use, its fixed data, how it makes changes and the turns.
 Out: the step. The steps after it can insert "Text", what it answered, without the chat's formatting marks
 (bold, italics, strikethrough or heading hashes), and, if a change waited for your
-answer, "Approved", "Note" and "Answered by". **Try it** says "Would ask the assistant: …" with the request
+answer, "Approved", "Note" and "Answered by". **Try it** says "Would ask the agent: …" with the request
 filled in, without asking it, and each fixed piece of data with the value it would have, or what would not be
 used because it is left empty (FLOW-F13). Each query or action it names starts asking for its permission.
 If it fails: an empty request, turns outside 1 to 10 (with the reason under **Most turns**, which still says what
 was typed) or a request with a secret are not saved; nor is something
-the business does not have, that needs a person in front or that the assistant cannot use ("The assistant
+the business does not have, that needs a person in front or that the agent cannot use ("The agent
 cannot use "…"."), next to **What it may use**. With "Cancel a reservation" or "Cancel an appointment" in and "On its
 own", neither:
 ""…" needs a person's yes first: choose "Ask me first".". Next to **Fixed data**, a fixed piece of data of
-something it cannot use is not saved (""…" has fixed data but the assistant may not use it: add it to what it
+something it cannot use is not saved (""…" has fixed data but the agent may not use it: add it to what it
 may use or remove its fixed data."), nor one that query or action does not have (""…" is no datum of "…"."),
 nor one without a value ("Give "…" of "…" a value, or remove it."), nor a figure with decimals that can be read
 two ways ("1.000": 1000 or 1), which says both readings, nor one that reads a secret or a later step, like the
 request. Nor one its app fixes, left without a value or removed.
 Involved: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
-### FLOW-F38 The assistant does its step inside an automation
-<!-- from WORKBOOK.md sha256:e5ce6af24392 -->
+### FLOW-F38 The agent does its step inside an automation
+<!-- from WORKBOOK.md sha256:eafbc6f12309 -->
 Status: done
-Actor: the platform, assistant
+Actor: the platform, agent
 Screen: none (it is seen in History)
 Steps:
-1. A run reaches an **Ask the assistant** step. **Run now** answers at once: "It ran and the assistant is on
-   it: see it in History."; the history says "Asked the assistant; it answers in a moment.".
-2. The Hub asks the assistant in the background, with nobody in front, with the request already filled in and
-   only what the step names **and** the automation has been granted; never with a person's permissions. The
+1. A run reaches an **Ask the agent** step. **Run now** answers at once: "It ran and the agent is on
+   it: see it in History."; the history says "Asked the agent; it answers in a moment.".
+2. The Hub gives it in the background to the agent of the business, with nobody in front (AGENT-F06), with the request already
+   filled in and only what the step names **and** the automation has been granted; never with a person's permissions. What
+   it changes is recorded as "ERPlora Agent". The
    step's fixed data (FLOW-F37) are not shown to it: they are filled in with the run's data, like the request,
-   and go into each query or action that carries them, over whatever the assistant sends for them or even if
-   it sends nothing. That way, the WhatsApp reply only cancels or changes the reservation of whoever writes,
+   and go into each query or action that carries them, over whatever the agent sends for them or even if
+   it sends nothing. That way, one that changes reservations with the customer fixed only changes that customer's,
    even if it is asked for another person's. In an automation another app brings, also those its app fixed
-   after it was set up (FLOW-F36). Here the assistant does not search the web, even though it can in the chat:
-   what it answers is kept in the run and in the history, and the search engine's terms do not allow keeping
-   its results, not even in part (FLOW-F39). It does have the business's date and time with the next seven
-   days by their names (BASE-F93) and the exchange rate between
-   currencies, as in the chat.
-3. What the assistant looks up is done on the spot and nobody is asked; the history says "The assistant used
+   after it was set up (FLOW-F36). Here it neither searches the web nor knows the exchange rate between currencies, even though the
+   assistant can in the chat. It does have the business's date and time with the next seven days by their names (BASE-F93).
+3. What the agent looks up is done on the spot and nobody is asked; the history says "The agent used
    "…".". What it looks up or changes reaches it as in the chat: times in the business's time and amounts in their
    currency, as the screens show them (BASE-F93).
 4. What it wants to change:
-   - with "Ask me first", it is not done: it waits in **Waiting for your answer** as "The assistant wants to
+   - with "Ask me first", it is not done: it waits in **Waiting for your answer** as "The agent wants to
      change something in "…"", with what it wants to do right below ("Cancel a reservation"), what it said, without
      formatting marks, and
      the data it would send, said in words and in the language of whoever opens it as on the chat's card
-     (FLOW-F29), and the run stops there ("The assistant wants to "…": it waits for a yes until …."). It
+     (FLOW-F29), and the run stops there ("The agent wants to "…": it waits for a yes until …."). It
      waits for one change at a time: if it asks for several at once, those behind the first are not done. A
-     yes does it at that moment, as the automation, and the step goes back to the assistant with what
+     yes does it at that moment, as the automation, and the step goes back to the agent with what
      happened (the change done, or what the action did not accept, and that the others were not done), so
      that it tells it or asks for the next one, which again waits for its yes; the run does not carry on
-     until it answers without asking for anything. That return does not spend another message if the yes
-     comes within 15 minutes; later it counts as a first turn (a message of the month, FLOW-F39). A no, or
+     until it answers without asking for anything. That return does not spend another reply if the yes
+     comes within 15 minutes; later it counts as a first turn (a reply of the month, FLOW-F39). A no, or
      nobody answering in 72 hours, cancels the run without doing anything, and the history says the action
      that was not done ("Cancelled: Marta answered no to "Cancel a reservation".", FLOW-F29, F30). "Cancel a
      reservation" is only approved by someone who can also cancel reservations, and "Cancel an appointment" by someone
      who can change any professional's appointments (someone who can only change their own will not do): anyone else
      is told "Only someone who may do it themselves can say yes to "Cancel a reservation"." and the question keeps
      waiting. The card says which appointment it is (whose, when and with whom) to whoever may see it; it is cancelled
-     as the customer would cancel it: outside the business's policy it is not, and the assistant hears so and can say
+     as the customer would cancel it: outside the business's policy it is not, and the agent hears so and can say
      it (APPOINTMENT-F06). An automation an app brings may also carry a notice to wait: as soon as the change is left
-     waiting it is sent, once per change, in the assistant's words in the language of whoever waits (or, when it gives
-     none, in the ones the app brings). It is one more of its permissions, the history says so ("The assistant used
-     "…".") and, when it cannot be sent, the change waits all the same (WHATSAPP_INBOX-F24). With a no, or
+     waiting it is sent, once per change, in the agent's words in the language of whoever waits (or, when it gives
+     none, in the ones the app brings). It is one more of its permissions, the history says so ("The agent used
+     "…".") and, when it cannot be sent, the change waits all the same. With a no, or
      nobody answering in time, the automation may also do another action of its own so that whoever was told is not
      forgotten, such as marking their conversation.
-     When each message of a conversation starts a run (WHATSAPP_INBOX-F24), the assistant also hears which changes it already
+     When each message of a conversation starts a run, the agent also hears which changes it already
      asked for in it in the last 72 hours and how each one stands: waiting for a yes, somebody said no, nobody answered in
      time, done or it could not be done. One that would do the same as another that still waits, even
-     with another reason or other notes written beside it, is not proposed twice: the assistant hears that it already waits and the history says that it tried and was not accepted;
+     with another reason or other notes written beside it, is not proposed twice: the agent hears that it already waits and the history says that it tried and was not accepted;
    - with "On its own", it is done on the spot, as the automation, with the same checks as its button on the
      screen; if it asks for several at once, they are all done and it gets back what happened with each one.
      Cancelling a reservation or an appointment is never offered to it this way.
-5. When it answers without asking for anything else, the history says "The assistant answered:" and, below it,
+5. When it answers without asking for anything else, the history says "The agent answered:" and, below it,
    what it answered, with the same format as in its panel: tables, lists, quotes and links to the business's
    screens (BASE-F95). The run carries on with the steps after it. What it answers is handed over apart from what it
    says to itself while it works, which is neither kept nor sent to anybody. In an automation an app brings it may hand
    over with it other data the app asks for (which part of the menu to send, what it does not know), which the steps after
-   it read (WHATSAPP_INBOX-F43, F44).
+   it read.
 In: the request, what the step names and the automation has been granted, and the run's data.
 Out: what it answered in the end, after the changes, for the steps after it and in the history; with "Ask me
-first", also the person's last answer. What it looks up or changes notifies as if the automation did it.
-If it fails: what you have not granted it is not offered to it and, if it asks for it, it is not done; what
-the action refuses ("The assistant tried "…", which did not take it.") is told to the assistant so that it
-tells it. If it asks to search the web, nothing is searched: it is told that it cannot in an automation, so
-that it says so and answers without it (FLOW-F39). If a fixed piece of data is left empty in that run (the
-card was not found), that query or action is not done nor waits for a yes: the assistant knows, to tell it,
-and the history says "The assistant tried
+first", also the person's last answer. What it looks up or changes notifies as if the automation did it: one that
+starts with what its own step did does not start again (FLOW-F21).
+If it fails: without the agent, the step does not run and the history says why: "This business has no agent, who does this
+step: its plan does not include it. Upgrade the plan to have it.", "The agent, who does this step, is not assigned to
+Automations. Assign it in "Agent".", the Agent app off, or a demo, which has no agent. What you have not granted it is not offered to it and, if it asks for it, it is not done; what
+the action refuses ("The agent tried "…", which did not take it.") is told to the agent so that it
+tells it. What the agent never does (AGENT-F04) is not offered to it even if you granted it. If a fixed piece of data is left empty in that run (the
+card was not found), that query or action is not done nor waits for a yes: the agent knows, to tell it,
+and the history says "The agent tried
 "…", but "…", fixed by this step, was empty: it was not done.". If it reaches the limit of turns without
-finishing, it stops: "The assistant took its … turns without finishing.". If erplora.com does
+finishing, it stops: "The agent took its … turns without finishing.". If erplora.com does
 not answer or fails, it tries three times in total (after one second and after three seconds) without
-repeating anything of the business and, if it stays the same, it stops with the reason ("The assistant could
-not answer now.", "It could not reach the assistant on erplora.com.") and, under it, "Resume it in a while."; the month's messages used up, or a
-business that does not work, are not retried ("The assistant's messages of this month are spent…"). All of
+repeating anything of the business and, if it stays the same, it stops with the reason ("The agent could
+not answer now.", "It could not reach the agent on erplora.com.") and, under it, "Resume it in a while."; the month's replies used up, or a
+business that does not work, are not retried ("The agent's replies of this month are spent…"). All of
 them can be resumed (FLOW-F24) or carry on with "If it fails, it carries on" (FLOW-F25). If the process falls
 over while it thinks, it asks again after 5 minutes, from what it had already done. If someone says yes when
 the action is no longer granted, it is not done, and the notice names it as the history does: ""…" is no
-longer allowed or available, so the assistant's change was not made."; if the action no longer exists, "That
-action is no longer allowed or available, so the assistant's change was not made.".
-Involved: APPOINTMENT-F06, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F39, FLOW-F40
+longer allowed or available, so the agent's change was not made."; if the action no longer exists, "That
+action is no longer allowed or available, so the agent's change was not made.".
+Involved: AGENT-F01, AGENT-F06, APPOINTMENT-F06, FLOW-F16, FLOW-F21, FLOW-F24, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37,
+FLOW-F39, FLOW-F40
 
 ### FLOW-F39 The SaaS serves an automation's AI step
-<!-- from WORKBOOK.md sha256:657c1d83a4d1 -->
+<!-- from WORKBOOK.md sha256:569cc82c4411 -->
 Status: done
 Actor: the platform
 Screen: none
 Steps:
-1. Each time the step needs the assistant, the Hub calls erplora.com with the business's key, with no person
-   in front, just like a chat turn that is not painted (on erplora.com, ASSISTANT-F13): there is no separate
-   door. It only differs from the chat in that it does not search the web: the Hub keeps what it answers (in
-   the run and in the history, FLOW-F38) and the search engine's terms do not allow keeping its results, not
-   even in part, so erplora.com neither offers it to the assistant nor tells it about it.
-2. erplora.com spends the same messages of the month as the chat: the first turn of each step, one; the turns
-   that bring back what it looked up or did within the next 15 minutes, none (after that time, for example
-   after waiting for a person's yes, the turn counts one).
-3. It answers what the assistant says and what it wants to look up or do, and keeps nothing of the
-   conversation.
+1. Each time the step needs the model, the Hub calls with the business's key, with no person in front, the agent's door of
+   erplora.com, which has its own model and its own quota, apart from the assistant. It does not search the web.
+2. erplora.com spends the agent's replies of the month, never the assistant's messages: the first turn of each step, one;
+   the turns that bring back what it looked up or did within the next 15 minutes, none (after that time, for example after
+   waiting for a person's yes, the turn counts one).
+3. It answers what the agent says and what it wants to look up or do, and keeps nothing of the conversation.
 In: the request, what the step may use and, in the following turns, what has already been said.
-Out: the answer for the Hub and the business's spending of the month (`assistant.message.claimed`, on
-erplora.com's side).
-If it fails: it says whether it is worth repeating: the provider down or an internal failure, yes; the
-month's messages used up, a business that does not work or a request that does not fit, no. Automations and
-the chat share the same allowance of the month. If the assistant asks to search the web even though it is not
-offered, nothing is searched: it gets the reason back, to say it, without the Hub seeing anything and without
-spending anything of the business's searches.
-Involved: FLOW-F37, FLOW-F38
+Out: the answer for the Hub and the spending of the month, seen on the Agent screen (AGENT-F03).
+If it fails: it says whether it is worth repeating: the provider down or an internal failure, yes; the month's replies used
+up, a business without the agent or that does not work or a request that does not fit, no.
+Involved: AGENT-F03, FLOW-F37, FLOW-F38
 
 ### FLOW-F40 Learn that an automation is waiting for your answer
-<!-- from WORKBOOK.md sha256:5717569988e2 -->
+<!-- from WORKBOOK.md sha256:75be5ecd13dc -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Automations
 Steps:
-1. An automation stops to ask, or the assistant wants to make a change with "Ask me first". The Hub's
+1. An automation stops to ask, or the agent wants to make a change with "Ask me first". The Hub's
    bell counts the questions you can answer, the same ones **Waiting for your answer** shows: "1
    automation is waiting for your answer" ("2 automations are waiting for your answer"), with "Nothing goes ahead
    until you say yes or no."; the ring of the bell shows how long is left until the first one expires.
 2. "Answer now" opens **Automations**, with **Waiting for your answer** at the very top.
 3. In the installed app a system notification alerts too, one per question: "An automation is waiting for your
-   answer", with the automation and what it asks ("Answer on WhatsApp · Book a table"; in a change by the assistant,
+   answer", with the automation and what it asks (in a change by the agent,
    its action in your language). Tapping it opens **Automations**.
 4. When someone answers it, when it expires or when the automation is deleted, the bell stops counting it
    by itself; with none, it does not show.
@@ -1556,7 +1553,7 @@ shows. The "yes" is only for what the card showed: if before confirming another 
 nothing is touched and the new card shows.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:5c0935d1a9f4 -->
+<!-- from WORKBOOK.md sha256:b67097ceab50 -->
 
 | What it gives | Who may | Flows | Service |
 |---|---|---|---|
@@ -1571,7 +1568,7 @@ nothing is touched and the new card shows.
 | What an automation would do with the last real notice, without running anything | manage | F13 | `flow.flow.test` |
 | How many automations of a notice can do an action, how many are on and how many are half set up | see | F20 | `flow.flow.status` |
 | The names of the business's secrets, never their value, and whether the server can keep them (live) | manage | F26, F27 | `flow.secret.list` |
-| The questions this person is waiting to answer, those that expire first at the top, up to 100, and of each change by the assistant its action and its data in words, read as that person and in their language (live) | answer | F01, F29, F38 | `flow.question.list` |
+| The questions this person is waiting to answer, those that expire first at the top, up to 100, and of each change by the agent its action and its data in words, read as that person and in their language (live) | answer | F01, F29, F38 | `flow.question.list` |
 | A question waiting for an answer, as it shows in "Waiting for your answer", only for whoever can answer it | answer (their role) | F29 | `flow.question.get` |
 | How many questions are waiting for this person's answer and when the first one expires: the bell counts it; it is no tool of the assistant (live) | answer | F40 | `flow.question.count_pending` |
 | The questions waiting for their answer asked lately, newest first, with their automation and what they ask: the device's notices; it is no tool of the assistant (live) | answer | F40 | `flow.question.notices` |
@@ -1579,7 +1576,7 @@ nothing is touched and the new card shows.
 | The automation built from one another app brings: what the assistant's card reads to name it when pausing it, restoring it or repairing it, and what those actions check before showing it; it is not a tool of the assistant and has no route in the API | see | F34–F36 | `flow.recipe.automation` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:f2dc6cbc8001 -->
+<!-- from WORKBOOK.md sha256:ec420a6348cd -->
 
 | What it does | Who may | Flows | Service |
 |---|---|---|---|
@@ -1607,7 +1604,7 @@ nothing is touched and the new card shows.
 | Turns on an automation another app brings: the first time it creates it on with exactly its permissions; afterwards it only turns it on | manage | F33 | `flow.recipe.enable` |
 | Pauses it, without deleting it | manage | F34 | `flow.recipe.disable` |
 | Gives it back the version its app brings today, with its permissions, on or paused as it is | manage | F35 | `flow.recipe.restore` |
-| Writes down what its app fixed for it, which already counts: what its "Only when…" lacks and the fixed data of its assistant step (no screen: there is nothing to wait for from the owner) | manage | F36 | `flow.recipe.repair` |
+| Writes down what its app fixed for it, which already counts: what its "Only when…" lacks and the fixed data of its agent step (no screen: there is nothing to wait for from the owner) | manage | F36 | `flow.recipe.repair` |
 
 ### What it notifies
 <!-- from WORKBOOK.md sha256:386b82eadcdb -->

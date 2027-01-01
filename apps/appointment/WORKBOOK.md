@@ -448,7 +448,7 @@ Pasos:
 6. Hacerlo en nombre de la clienta no da más permisos: quien lo anota solo cambia las citas que ya
    podía cambiar (un empleado, las suyas, y no se las pasa a un compañero). Una persona del equipo
    puede cancelar fuera de la política; una automatización, nunca.
-7. Una automatización solo cancela si pregunta antes: un paso **Pedírselo al asistente** con «Que me lo pregunte», al
+7. Una automatización solo cancela si pregunta antes: un paso **Pedírselo al agente** con «Que me lo pregunte», al
    que se le permite, y tras el sí de quien puede cambiar las citas de cualquier profesional; entonces vale para la
    cita de cualquiera, con la misma política (FLOW-F28, FLOW-F38). Sin esa pregunta, no puede. La excepción es el
    botón **Anular** del recordatorio (APPOINTMENT-F30, WHATSAPP_INBOX-F39): no es una automatización que interpreta

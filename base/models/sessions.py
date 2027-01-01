@@ -37,6 +37,9 @@ class SessionOwner(UUIDModel):
         default=Credential.ACCOUNT,
         db_default=Credential.ACCOUNT,
     )
+    # Its last activity (``base.meter``, written once a minute): what tells «Devices» a device in use from one whose
+    # session is only still open. Empty until the meter notes any.
+    last_seen_at = models.DateTimeField(_("last activity"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("session owner")

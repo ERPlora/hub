@@ -1,6 +1,6 @@
 """The assistant's card for a write of inventory (base's half is hub#258): in Spanish, every datum it sends by the name
 the Inventory screens give it, never by the title pydantic makes up from the field («Category Ids», «Initial Stock»,
-«Dry Run»). The card is base's (``base.assistant.cards.card``); the names are inventory's: the titles of its schemas and the
+«Dry Run»). The card is base's (``base.cards.card``); the names are inventory's: the titles of its schemas and the
 ``verbose_name`` of its models, with their Spanish in its catalog."""
 
 import json
@@ -11,6 +11,7 @@ from django.utils import translation
 from live.operations import get, registry
 
 from base import assistant
+from base import cards
 from base.tests.test_assistant import named_by_the_screen, technical_names
 
 FRONTEND = Path(apps.get_app_config("inventory").path) / "frontend/locale"
@@ -44,7 +45,7 @@ def test_no_datum_of_a_write_of_inventory_reaches_a_spanish_card_by_its_technica
     technical: dict[str, list[str]] = {}
     for op in writes:
         props = op.input.model_json_schema().get("properties", {})
-        for field in assistant.cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
+        for field in cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
             name, label = field["name"], field["label"]
             if name in SPELLED_ALIKE:
                 assert label == SPELLED_ALIKE[name], (op.name, name)
@@ -67,9 +68,9 @@ def test_the_card_names_a_new_products_data_as_its_form_does():
     arguments = {"initial_stock": "5", "ean13": "8410000000000", "category_ids": ["x"]}
     form = ("initialStock", "ean13", "categories")
     create = get("inventory.product.create")
-    assert labels(assistant.cards.card(create, arguments, "es")) == [SCREENS["form"][key] for key in form]
-    assert labels(assistant.cards.card(create, arguments, "en")) == [SCREENS_EN["form"][key] for key in form]
-    edit = assistant.cards.card(get("inventory.product.update"), {"category_ids": [], "tax_category_key": "iva-21"}, "es")
+    assert labels(cards.card(create, arguments, "es")) == [SCREENS["form"][key] for key in form]
+    assert labels(cards.card(create, arguments, "en")) == [SCREENS_EN["form"][key] for key in form]
+    edit = cards.card(get("inventory.product.update"), {"category_ids": [], "tax_category_key": "iva-21"}, "es")
     assert labels(edit) == [SCREENS["tax"]["label"], SCREENS["form"]["categories"]]
 
 
@@ -78,22 +79,22 @@ def test_the_card_names_an_import_and_its_rehearsal():
     its own), and the rehearsal by what the preview does: it checks the file and creates nothing."""
     rehearsal = {"rows": [{"line": 1, "name": "Vino", "sku": "V1"}], "dry_run": True}
     for name in ("inventory.product.bulk_create", "inventory.category.bulk_create"):
-        assert labels(assistant.cards.card(get(name), {"rows": rehearsal["rows"]}, "es")) == ["Filas del fichero"]
-    assert labels(assistant.cards.card(get("inventory.product.bulk_create"), rehearsal, "es")) == [
+        assert labels(cards.card(get(name), {"rows": rehearsal["rows"]}, "es")) == ["Filas del fichero"]
+    assert labels(cards.card(get("inventory.product.bulk_create"), rehearsal, "es")) == [
         "Filas del fichero",
         "Solo revisar",
     ]
-    assert labels(assistant.cards.card(get("inventory.product.bulk_create"), rehearsal, "en")) == ["File rows", "Check only"]
+    assert labels(cards.card(get("inventory.product.bulk_create"), rehearsal, "en")) == ["File rows", "Check only"]
 
 
 def test_the_card_names_a_category_sold_out_and_a_count_as_their_screens_do():
-    category = assistant.cards.card(get("inventory.category.create"), {"name": "Vinos", "tax_category_key": "iva-21"}, "es")
+    category = cards.card(get("inventory.category.create"), {"name": "Vinos", "tax_category_key": "iva-21"}, "es")
     assert labels(category) == ["Nombre", SCREENS["categories"]["form"]["tax"]]
-    sold_out = assistant.cards.card(get("inventory.product.set_sold_out"), {"product": "Vino", "sold_out": True}, "es")
+    sold_out = cards.card(get("inventory.product.set_sold_out"), {"product": "Vino", "sold_out": True}, "es")
     assert labels(sold_out) == ["Producto", SCREENS["products"]["soldOut"]]
-    count = assistant.cards.card(get("inventory.stock.count"), {"product": "Vino", "stock": "4", "reason": "recuento"}, "es")
+    count = cards.card(get("inventory.stock.count"), {"product": "Vino", "stock": "4", "reason": "recuento"}, "es")
     assert labels(count) == ["Producto", SCREENS["stock"]["countQty"], "Motivo"]
-    receipt = assistant.cards.card(get("inventory.stock.receive"), {"items": [{"product": "Vino", "qty": "6"}]}, "es")
+    receipt = cards.card(get("inventory.stock.receive"), {"items": [{"product": "Vino", "qty": "6"}]}, "es")
     with translation.override("es"):
         products = next(str(nav.label) for nav in apps.get_app_config("inventory").navigation if nav.id == "products")
     assert labels(receipt) == [products]
