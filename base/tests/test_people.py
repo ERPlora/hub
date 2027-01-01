@@ -22,7 +22,7 @@ from live.assistant import description
 from live.context import OperationContext
 from live.errors import OperationError
 from live.models import OutboxEvent
-from live.operations import AI
+from live.operations import AI, Hidden
 from live.operations import get as get_operation
 
 from base import access, services
@@ -539,6 +539,10 @@ class TestTheRoutes:
     @pytest.mark.parametrize("name", sorted(op for _, _, op in PEOPLE_ROUTES))
     def test_each_tells_the_assistant_what_it_does(self, name):
         op = get_operation(name)
-        assert description(op)
+        if isinstance(op.ai, Hidden):
+            # Taking a PIN or a badge away is done on the person's page, never by the assistant.
+            assert op.ai.reason == "secret"
+        else:
+            assert description(op)
         if op.kind == "command":
-            assert (op.ai.risk if isinstance(op.ai, AI) else op.ai["risk"]) in {"normal", "high"}
+            assert (op.ai.risk if isinstance(op.ai, AI | Hidden) else op.ai["risk"]) in {"normal", "high"}

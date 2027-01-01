@@ -29,7 +29,6 @@
     {"id":"owner.es.flow.recipe.enable","app":"flow","tool":"flow.recipe.enable","role":"owner","language":"es","phrase":"activa la primera receta disponible con exactamente los permisos que pide","expect":"card","decide":"cancel"},
     {"id":"owner.es.flow.recipe.repair","app":"flow","tool":"flow.recipe.repair","role":"owner","language":"es","phrase":"repara la primera receta antigua añadiendo solo las condiciones nuevas de su app","expect":"card","decide":"cancel"},
     {"id":"owner.es.flow.recipe.restore","app":"flow","tool":"flow.recipe.restore","role":"owner","language":"es","phrase":"devuelve la receta «Revisar cada cita reservada por internet» a la versión actual de su app, conservando su estado e historial","expect":"card","decide":"cancel"},
-    {"id":"owner.es.flow.run.retry","app":"flow","tool":"flow.run.retry","role":"owner","language":"es","phrase":"reintenta la última ejecución fallida desde el paso que falló, ya corregida la causa","expect":"card","decide":"cancel"},
-    {"id":"owner.es.flow.secret.delete","app":"flow","tool":"flow.secret.delete","role":"owner","language":"es","phrase":"borra el secreto llamado QA-SECRET; las automatizaciones que lo usen fallarán hasta volver a crearlo","expect":"card","decide":"cancel"}
+    {"id":"owner.es.flow.run.retry","app":"flow","tool":"flow.run.retry","role":"owner","language":"es","phrase":"reintenta la última ejecución fallida desde el paso que falló, ya corregida la causa","expect":"card","decide":"cancel"}
   ]
 }

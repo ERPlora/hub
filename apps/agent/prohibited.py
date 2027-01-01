@@ -1,13 +1,16 @@
 """What the agent never does, wherever it is assigned: the platform's list, which no business changes.
 
 Written by hand and never deduced from the risk an operation declares, which does not tell: sealing a VeriFactu record
-declares a normal one. The screen shows each entry with its reason.
+declares a normal one. What makes, changes, shows or deletes a secret comes from the platform's list of them
+(``base.secret_operations``). The screen shows each entry with its reason.
 """
 
 from dataclasses import dataclass
 from typing import Any
 
 from django.utils.translation import gettext_lazy as _
+
+from base import secret_operations as secrets
 
 
 @dataclass(frozen=True)
@@ -96,7 +99,7 @@ GROUPS = (
             Prohibition(
                 _("Submit the representation document"),
                 _("It authorises ERPlora before the tax agency: its owner signs and submits it."),
-                ("verifactu.representation.submit",),
+                tuple(secrets.REPRESENTATION),
             ),
         ),
     ),
@@ -105,29 +108,29 @@ GROUPS = (
         _("Keys and permissions"),
         (
             Prohibition(
-                _("Create or renew an API key"),
+                _("Create, renew or revoke an API key"),
                 _("A key lets another system into your business: a person decides who gets it."),
-                ("base.api_key.create", "base.api_key.rotate"),
+                tuple(secrets.API_KEYS),
             ),
             Prohibition(
-                _("Set a PIN"),
+                _("Set or remove a PIN"),
                 _("A PIN is personal: each person chooses their own."),
-                ("base.pin.set",),
+                tuple(secrets.PINS),
             ),
             Prohibition(
-                _("Give a person a badge"),
+                _("Give or take away a badge"),
                 _("A badge lets whoever carries it in at the shared tills: a person hands it over."),
-                ("base.person.badge_set",),
+                tuple(secrets.BADGES),
             ),
             Prohibition(
                 _("Open erplora.com with somebody's account"),
                 _("That pass signs a person in without a password: only that person uses it."),
-                ("base.saas_pass.create",),
+                tuple(secrets.SAAS_PASS),
             ),
             Prohibition(
                 _("Read the settings sheet of a network printer"),
                 _("The sheet carries the key of your WiFi network, which never goes through the agent."),
-                ("printing.printer.read_sheet",),
+                tuple(secrets.PRINTER_SHEET),
             ),
             Prohibition(
                 _("Approve what needs somebody's yes"),
@@ -135,22 +138,19 @@ GROUPS = (
                 ("base.approval.approve", "flow.question.answer", "whatsapp_inbox.proposal.answer"),
             ),
             Prohibition(
-                _("Save secrets, payment keys or certificates"),
+                _("Save, change or delete secrets, payment keys or certificates"),
                 _("They are typed or uploaded by whoever keeps them, and never go through the agent."),
-                ("flow.secret.set", "redsys.settings.set_key", "verifactu.certificate.upload"),
+                tuple(secrets.PROVIDER_CREDENTIALS),
             ),
             Prohibition(
                 _("Connect or change an email account"),
                 _("Whoever controls the mailbox reads the business's mail: a person connects it."),
-                (
-                    "email_inbox.account.discover",
-                    "email_inbox.account.connect",
-                    "email_inbox.account.microsoft_connect",
-                    "email_inbox.account.microsoft_sign_in",
-                    "email_inbox.account.update",
-                    "email_inbox.account.set_access",
-                    "email_inbox.account.disconnect",
-                ),
+                tuple(secrets.EMAIL_ACCOUNTS),
+            ),
+            Prohibition(
+                _("Connect or disconnect the WhatsApp number"),
+                _("Whoever controls the number writes to your customers: a person connects it."),
+                tuple(secrets.WHATSAPP_NUMBER),
             ),
             Prohibition(
                 _("Decide where the agent works"),
