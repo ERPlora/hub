@@ -184,7 +184,7 @@ for (const language of ['en', 'es'] as const) {
       await pickCombo(page, dialog, 'tax-rule-form-tax_category_key', 'e2e.photo_rule', 'e2e.photo_rule');
       await dialog.locator('[data-testid=tax-rule-form-rate_pct] input').fill('7');
       await dialog.locator('[data-testid=tax-rule-form-regime_key] input').fill('01');
-      await pickDay(page, dialog.locator('[data-testid=tax-rule-form-valid_from]'), '2030-01-01');
+      await pickDay(page, dialog.locator('[data-testid=tax-rule-form-valid_from]'), '2027-06-01');
     }
     await fill('ES-CN');
     await threeSizes(page, `rule-new-filled-${language}`);
@@ -206,7 +206,7 @@ for (const language of ['en', 'es'] as const) {
     await login(page, A, '/tax/rules');
     await speaking(context, language);
     await category(context, 'e2e.photo_end', 'E2E photo end');
-    const rule = await createRule(context, { country_code: 'ES', tax_category_key: 'e2e.photo_end', rate_pct: 10, valid_from: '2030-01-01' });
+    const rule = await createRule(context, { country_code: 'ES', tax_category_key: 'e2e.photo_end', rate_pct: 10, valid_from: '2027-03-01' });
     await page.goto(`${A}/tax/rules`);
     await listReady(page, 'rules');
     await searchFor(page, 'rules', 'E2E photo end');
@@ -215,7 +215,7 @@ for (const language of ['en', 'es'] as const) {
     keep(`rule-end-fields-${language}`, await fieldsOf(dialog));
     await threeSizes(page, `rule-end-empty-${language}`);
 
-    await pickDay(page, dialog.locator('[data-testid=tax-rule-end-valid_to]'), '2030-12-31');
+    await pickDay(page, dialog.locator('[data-testid=tax-rule-end-valid_to]'), '2027-12-31');
     await threeSizes(page, `rule-end-filled-${language}`);
     await dialog.locator('[data-testid=tax-rule-end-submit]').click();
     await expect(dialog).toBeHidden();
@@ -224,7 +224,7 @@ for (const language of ['en', 'es'] as const) {
 
     await rowAction(page, 'tax-rules', rule.id, 'end');
     dialog = await opened(page, 'tax-rule-end');
-    await pickDay(page, dialog.locator('[data-testid=tax-rule-end-valid_to]'), '2029-12-31');
+    await pickDay(page, dialog.locator('[data-testid=tax-rule-end-valid_to]'), '2027-02-01');
     await dialog.locator('[data-testid=tax-rule-end-submit]').click();
     await expect(dialog.locator('[data-testid=tax-rule-end-valid_to] .error-text')).not.toBeEmpty();
     keep(`rule-end-refused-${language}`, await dialog.locator('.error-text, [role=alert]').allInnerTexts());
