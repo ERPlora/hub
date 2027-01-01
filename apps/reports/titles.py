@@ -14,7 +14,7 @@ _UNITS = frozenset(
 #: What the business sells «del día»: its menu or its dish of the day, which is no period either.
 _OF_THE_DAY = frozenset({"menú", "menús", "plato", "platos", "menu", "menus", "dish", "dishes"})
 _KEEPS_WHAT_FOLLOWS = _UNITS | _OF_THE_DAY
-_BEFORE = r"(?:(?:de|del|durante|en|para|for|of|in|on|during|over|from)\s+)?"
+_BEFORE = r"(?:(?:de|del|durante|en|para|entre|for|of|in|on|during|over|from|between)\s+)?"
 _MONTH = (
     r"(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre"
     r"|january|february|march|april|may|june|july|august|september|october|november|december)"
@@ -22,8 +22,8 @@ _MONTH = (
 _YEAR = r"(?:19|20)\d{2}"
 _DAY = r"\d{1,2}(?:st|nd|rd|th)?"
 _NAMED = rf"""
-    (?:el \s+)? \d{{1,2}} \s+ de \s+ {_MONTH} (?: \s+ de \s+ {_YEAR})?
-  | {_MONTH} \s+ {_DAY} (?: ,? \s+ {_YEAR})?
+    (?:el \s+)? \d{{1,2}} (?: \s+ (?:al|a|y) \s+ (?:el \s+)? \d{{1,2}})? \s+ de \s+ {_MONTH} (?: \s+ de \s+ {_YEAR})?
+  | {_MONTH} \s+ {_DAY} (?: \s+ (?:to|through|and) \s+ {_DAY})? (?: ,? \s+ {_YEAR})?
   | {_MONTH} (?: \s+ (?:de \s+)? {_YEAR})?
   | (?:(?:el \s+)? año \s+)? {_YEAR}
   | hoy | ayer | today | yesterday

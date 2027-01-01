@@ -50,6 +50,12 @@ from apps.reports.titles import without_period
         ("Sales on December 25, 2026", "Sales"),
         ("Expenses in 2026", "Expenses"),
         ("2026 sales", "Sales"),
+        # Some days of a month are one period, not a day and a number left behind.
+        ("Ventas del 1 al 15 de diciembre", "Ventas"),
+        ("Ventas del 1 al 15 de diciembre de 2026", "Ventas"),
+        ("Ventas entre el 1 y el 15 de diciembre", "Ventas"),
+        ("Sales from December 1 to 15", "Sales"),
+        ("Sales between December 1 and 15, 2026", "Sales"),
     ],
 )
 def test_a_new_block_s_title_leaves_out_the_period_it_names(asked, kept):
