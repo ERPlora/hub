@@ -73,6 +73,20 @@ def hold_fields(model: type[Model] | Model, ids: Iterable[UUID] | None = None) -
     list(fields if ids is None else fields.filter(pk__in=list(ids)))
 
 
+def hold_sent(model: type[Model], sent: list[CustomFieldValueIn] | None) -> None:
+    """:func:`hold_fields` for the values a change of a record of ``model`` sends: nothing without any."""
+    if sent:
+        hold_fields(model, [item.field_id for item in sent])
+
+
+def put_sent(ctx: OperationContext, record: Model, sent: list[CustomFieldValueIn] | None) -> dict:
+    """:func:`set_values` of what the record's own form sends, as the columns it changes; none when it sends no
+    ``field_values`` at all, which asks for no required field either."""
+    if sent is None or not set_values(ctx, record, sent):
+        return {}
+    return {"custom_data": record.custom_data}
+
+
 def set_values(
     ctx: OperationContext, record: Model, sent: list[CustomFieldValueIn], *, required: bool = True
 ) -> bool:

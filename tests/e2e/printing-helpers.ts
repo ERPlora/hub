@@ -9,7 +9,7 @@ import { type Browser, type BrowserContext, expect, type Locator, type Page, tes
 
 import { capture } from './captures';
 import { api } from './hub-api';
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { psql } from './psql';
 import { OWNER } from './saas-sign-in';
@@ -190,6 +190,37 @@ export async function ownerOn(browser: Browser, next: string): Promise<{ context
   // The entry sets the account's language; the pages opened after it are in Spanish.
   await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
   return { context, page };
+}
+
+/** A network printer for a spec, added by the owner of `a` through the API before its tests; its id. */
+export async function printerOfTheRun(browser: Browser, printer: { name: string; address: string; usage: string }): Promise<string> {
+  const context = await browser.newContext({ baseURL: A });
+  try {
+    await login(await context.newPage(), A, '/printing/printers');
+    const created = await api<{ id: string }>(context, A, 'POST', '/printing/printers', { kind: 'network', ...printer });
+    expect(created.status, JSON.stringify(created.data)).toBe(201);
+    return created.data.id;
+  } finally {
+    await context.close();
+  }
+}
+
+/** The owner on `a` in Spanish in a browser of `viewport`, signed in on the Home and its session saved for the sweep;
+ *  the next page opened is in Spanish (`spanishHome`). */
+export async function spanishOwner(browser: Browser, viewport: { width: number; height: number }): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ baseURL: A, viewport, locale: 'es-ES' });
+  const page = await context.newPage();
+  await login(page, A, '/');
+  await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
+  await saveSessionForTheSweep(context);
+  return { context, page };
+}
+
+/** `page` on the Home again, in Spanish and painted. */
+export async function spanishHome(page: Page): Promise<void> {
+  await page.goto(`${A}/`);
+  await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
+  await expect(shown(page).locator('[data-testid="home-my-apps"]')).toBeVisible();
 }
 
 /** Sets the device `deviceId` up to print on `printer` as `name`, from that device itself (its `X-Device-Id`), as

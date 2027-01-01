@@ -643,7 +643,7 @@ side to do yet. We are on it.".
 Involved: INVENTORY-F28, BASE-F24, BASE-F25, VERIFACTU-F01, TAX-F17, BASE-F14
 
 ### BASE-F02 See the business at a glance on coming in
-<!-- from WORKBOOK.md sha256:c6b4c12d29cf -->
+<!-- from WORKBOOK.md sha256:a71dcb948179 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary
@@ -656,8 +656,9 @@ Steps:
   3. For who administers the business, under the greeting, a row with how what the business needs to work is
      doing and "View system", which leads to System. Each app on that the person can see says its own in a coloured
      label: green what works, amber what needs fixing and grey what could not be checked. With Printing, "Printer
-     ready" if the device that prints the receipts gave signs in the last minute and a half, "Printer not connected"
-     if it is set up but does not answer, or "Printer not set up" if there is none; the last two with "Set up
+     ready" if the device that prints the receipts gave signs in the last minute and a half and its printer answers,
+     "Printer not connected" if it is set up but does not answer or its printer does not answer, or "Printer not set
+     up" if there is none; the last two with "Set up
      printing", which opens Printing. With the WhatsApp Inbox, "WhatsApp connected", "WhatsApp needs reconnecting" if
      WhatsApp asks for it, or "WhatsApp not connected" if no number is connected; the last two with "Connect
      WhatsApp", which opens the Inbox's settings. The row is checked again each time the person comes back to the
@@ -1970,14 +1971,14 @@ If it fails: it does not fail: it is navigation. Each tab says in itself when it
 Involved: PRINTING-F06, BASE-F29, BASE-F49, BASE-F62
 
 ### BASE-F145 Add the business's own fields to its records
-<!-- from WORKBOOK.md sha256:5a7f316cb482 -->
+<!-- from WORKBOOK.md sha256:d51f218a3898 -->
 Status: done
 Actor: owner, administrator, manager; an employee, asking the assistant for it and with a manager's PIN
 Screen: Settings · Fields
 Operations: `base.record_field.entities`, `base.record_field.list`, `base.record_field.create`, `base.record_field.update`, `base.record_field.delete`
 Steps:
   1. In "Fields of" they pick the records they want to add a detail to; the ones of the apps that are on and take them
-     show (today, Customers' cards).
+     show.
   2. They tap "Add" ("New custom field"): "Name", "Type" ("Text", "Number", "Date", "Yes/No", "Select" or "Long text"),
      the "Options" if it is a select, "Order" and, if needed, "Required".
   3. They tap "Save": "Field created" shows, and the field appears on all those records, when viewing and editing them,
@@ -1990,7 +1991,7 @@ Steps:
      in it are deleted, and "Field Size deleted" shows.
 In: the field's definition.
 Out: the field and its notice (`base.record_field.created`, `.updated`, `.deleted`). "Required" is only demanded when
-saving the full record in its form, never when adding it, importing it or when another app creates it. The values are the
+saving the full record in its form, never in a quick add, when importing it or when another app creates it. The values are the
 business's internal data: they are not printed nor shown on the public website, the till or online booking.
 If it fails: "There is already a field with that name. Choose another name." under "Name"; a select field without
 options, "Add at least one option."; changing the type of a field with values, "This field already has values: its type

@@ -8,8 +8,9 @@ import pytest
 from django.utils import timezone
 from live.errors import PermissionDenied
 
-from apps.printing.models import PrintDevice
-from apps.printing.tests.conftest import HUB_DB, ctx_for, printer, reaches, run
+from apps.printing.models import PrintDevice, Printer
+from apps.printing.tests.conftest import HUB_DB, ctx_for, enqueue, printer, reaches, run
+from apps.printing.tests.test_services import answer, register, take
 
 pytestmark = HUB_DB
 
@@ -73,3 +74,32 @@ def test_whoever_sees_the_printers_reads_it_and_nobody_else():
     assert health(ctx=ctx_for("hub_employee")) == "not_configured"
     with pytest.raises(PermissionDenied):
         run("printing.device.health", {"usage": "receipt"}, ctx=ctx_for("nobody"))
+
+
+def test_a_station_whose_receipt_printer_does_not_answer_has_no_signal_and_says_why():
+    # The device is on, but the receipt printer did not answer it: the receipts do not come out, so the Home never says
+    # «Printer ready» while the printers' list says «With errors».
+    till = printer("Till")
+    register(till)
+    job = enqueue().job
+    take(till)
+    answer("printing.job.fail", job.id, error="printer_unreachable")
+    out = run("printing.device.health", {"usage": "receipt"})
+    assert (out.state, out.printer_error) == ("no_signal", "The printer does not answer. Check that it is on and connected.")
+    take(till)
+    answer("printing.job.complete", job.id, attempt=2)
+    out = run("printing.device.health", {"usage": "receipt"})
+    assert (out.state, out.printer_error) == ("ok", None)
+
+
+def test_a_receipt_printer_that_does_not_answer_beside_one_that_does_leaves_the_station_ok():
+    till, spare = printer("Till"), printer("Spare", address="10.0.0.9")
+    reaches(till, spare)
+    Printer.objects.filter(pk=till.id).update(last_failed_at=timezone.now(), last_error="printer_unreachable")
+    assert health() == "ok"
+
+
+def test_a_station_with_its_device_off_has_no_signal_and_no_printer_to_blame():
+    reaches(printer("Till"), seen=dt.timedelta(minutes=5))
+    out = run("printing.device.health", {"usage": "receipt"})
+    assert (out.state, out.printer_error) == ("no_signal", None)

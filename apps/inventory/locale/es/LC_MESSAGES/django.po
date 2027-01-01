@@ -620,3 +620,6 @@ msgstr "Ya existía"
 msgctxt "bulk creation row"
 msgid "Failed"
 msgstr "Falló"
+
+msgid "Custom fields"
+msgstr "Campos personalizados"

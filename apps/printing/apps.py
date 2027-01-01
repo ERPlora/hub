@@ -6,7 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy, pgettext_lazy
 from live.meta import BellCounter, Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep
 
-from apps.printing.events import COVERAGE_EVENTS, UNATTENDED_EVENTS, UNKNOWN_EVENTS
+from apps.printing.events import COVERAGE_EVENTS, FAILED_EVENTS, UNATTENDED_EVENTS, UNKNOWN_EVENTS
 
 #: The bell's row of each function, named as Printing names it, never by its internal key.
 NOTHING_PRINTING = {
@@ -36,6 +36,18 @@ UNKNOWN_TITLE = ngettext_lazy(
 UNKNOWN_BODY = ngettext_lazy(
     "Nobody knows whether it came out: check the printer, then print it again or discard it in the queue.",
     "Nobody knows whether they came out: check the printer, then print them again or discard them in the queue.",
+    "count",
+)
+
+#: The bell's row of the kitchen's and the bar's orders that used their last attempt: they never come out by themselves.
+PRINTING_FAILED = {
+    "kitchen": _("Printing failed in “Kitchen”"),
+    "bar": _("Printing failed in “Bar”"),
+}
+FAILED_TITLE = ngettext_lazy("%(label)s: %(count)d job did not come out", "%(label)s: %(count)d jobs did not come out", "count")
+FAILED_BODY = ngettext_lazy(
+    "It will not come out by itself: print it again or discard it in the queue.",
+    "They will not come out by themselves: print them again or discard them in the queue.",
     "count",
 )
 
@@ -154,6 +166,22 @@ class PrintingConfig(LiveAppConfig):
             action_label=_("See the queue"),
         )
         for usage, label in PAPER_TO_CHECK.items()
+    ] + [
+        BellCounter(
+            key=f"failed_{usage}",
+            operation="printing.job.count_failed",
+            params={"usage": usage},
+            route="/printing/jobs",
+            label=label,
+            icon="lucide:receipt",
+            permission="printing.view_settings",
+            refresh_on=FAILED_EVENTS,
+            severity="danger",
+            title=FAILED_TITLE,
+            body=FAILED_BODY,
+            action_label=_("See the queue"),
+        )
+        for usage, label in PRINTING_FAILED.items()
     ]
     # A job starts counting once it has waited a minute and a device stops counting 90 s after its last news: the
     # number moves with no event, so the bell reads it again every 30 s.
