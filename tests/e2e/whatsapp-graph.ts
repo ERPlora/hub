@@ -26,7 +26,7 @@ import { isMainThread } from 'node:worker_threads';
 
 import { GRAPH_PORT_OFFSET } from './whatsapp-graph-answers.ts';
 import { makeAuthority } from './whatsapp-graph-authority.ts';
-import { erploraEnv } from './whatsapp-graph-erplora.ts';
+import { erploraEnv, erploraRun } from './whatsapp-graph-erplora.ts';
 
 /** The command that starts the run's erplora.com: `node tests/e2e/whatsapp-graph.ts <hub port> <SAAS_URL>` makes the
  *  run's authority in `<artifacts>/meta-graph-<hub port>/` unless it is already there, then prints `erploraEnv`, one
@@ -47,15 +47,13 @@ export async function runCli(
     deps.fail(`whatsapp-graph.ts: ${JSON.stringify(args)} is not a hub port and erplora.com's origin. ${usage}`);
     return 2;
   }
-  const certs = join(deps.artifacts, `meta-graph-${hubPort}`);
-  const ca = join(certs, 'ca.pem');
+  const run = erploraRun(origin, hubPort, deps.artifacts);
   try {
-    if (!existsSync(ca)) await makeAuthority(certs, deps.hubDir);
+    if (!existsSync(run.ca)) await makeAuthority(dirname(run.ca), deps.hubDir);
   } catch (error) {
-    deps.fail(`whatsapp-graph.ts: the authority ${ca} could not be made: ${error instanceof Error ? error.message : String(error)}`);
+    deps.fail(`whatsapp-graph.ts: the authority ${run.ca} could not be made: ${error instanceof Error ? error.message : String(error)}`);
     return 1;
   }
-  const run = { saas: origin, hubPort, graphPort: hubPort + GRAPH_PORT_OFFSET, ca };
   for (const [name, value] of Object.entries(erploraEnv(run))) deps.print(`${name}=${value}`);
   return 0;
 }

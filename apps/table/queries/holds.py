@@ -23,7 +23,7 @@ from apps.table.schemas.holds import (
     HoldPage,
     HoldRefIn,
 )
-from base.assistant.card_period import period
+from base.cards.card_period import period
 from base.business import business_zone
 from base.text_search import contains_text
 

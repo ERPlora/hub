@@ -1,6 +1,6 @@
 """The assistant's card for a write of verifactu (base's half is hub#258): in Spanish, every datum it sends by the name
 the VeriFactu screens give it, never by the title pydantic makes up from the field («Invoice Id», «Issuer Nif»,
-«Month»). The card is base's (``base.assistant.cards.card``); the names are verifactu's: the titles of its schemas and the
+«Month»). The card is base's (``base.cards.card``); the names are verifactu's: the titles of its schemas and the
 ``verbose_name`` of its models, with their Spanish in its catalog.
 
 And which writes are tools at all: a write that takes a secret (the certificate and its password, the signed
@@ -20,6 +20,7 @@ from pydantic import BaseModel, SecretBytes, SecretStr
 from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, ctx_for, manual
 from base import assistant
+from base import cards
 from base.tests.test_assistant import technical_names
 
 
@@ -58,17 +59,17 @@ def test_the_card_names_the_invoice_of_a_record_as_the_records_do(issuer):
     for language in ("es", "en"):
         with translation.override(language):
             invoice_number = capfirst(str(Record._meta.get_field("invoice_number").verbose_name))
-        card = assistant.cards.card(create, {"invoice_id": str(invoice.id), "number": "F-1"}, language, ctx_for())
+        card = cards.card(create, {"invoice_id": str(invoice.id), "number": "F-1"}, language, ctx_for())
         assert labels(card) == [{"es": "Factura", "en": "Invoice"}[language]]
-        assert labels(assistant.cards.card(create, {"number": "F-1"}, language, ctx_for())) == [invoice_number]
+        assert labels(cards.card(create, {"number": "F-1"}, language, ctx_for())) == [invoice_number]
     assert invoice_number == "Invoice number"
 
 
 def test_the_card_names_the_month_asked_of_the_aeat():
     query = get("verifactu.aeat.query")
     arguments = {"year": 2026, "month": 10}
-    assert labels(assistant.cards.card(query, arguments, "es")) == ["Año", "Mes"]
-    assert labels(assistant.cards.card(query, arguments, "en")) == ["Year", "Month"]
+    assert labels(cards.card(query, arguments, "es")) == ["Año", "Mes"]
+    assert labels(cards.card(query, arguments, "en")) == ["Year", "Month"]
 
 
 def _types(annotation) -> list:

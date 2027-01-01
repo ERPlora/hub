@@ -1,10 +1,10 @@
-"""The order of a write's card (``base.assistant.card_order``): the data that say what it is go first, in the order
+"""The order of a write's card (``base.cards.card_order``): the data that say what it is go first, in the order
 named, then what the card computes, then the rest as the form asks it, none twice. A normal card's line is read from
 its start, so this order is what the person checks before saying yes."""
 
 import pytest
 
-from base.assistant import card_order
+from base.cards import card_order
 
 
 def datum(name: str) -> dict:

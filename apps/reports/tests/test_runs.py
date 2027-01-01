@@ -11,23 +11,25 @@ import csv
 import datetime as dt
 import io
 import json
+import uuid
 from collections import Counter
 from decimal import Decimal
 
 import pytest
 from django.db import connections
 from live.context import system_context
+from live.errors import NotFound
 from live.models import OutboxEvent
 from live.operations import get
 
 from apps.customer.models import Customer
 from apps.expense.models import Expense
 from apps.invoice.tests.conftest import ISSUER
-from apps.reports import events, runner
+from apps.reports import events, periods, runner
 from apps.reports.models import Block, Report
 from apps.reports.schemas import RunnerAnswer
 from apps.sale.models.sales import Sale
-from base.assistant import once
+from base.ai import once
 from base.models import Hub
 from base.tenancy.context import use_hub
 from base.tenancy.tests import hubs
@@ -119,11 +121,12 @@ def door(monkeypatch) -> Door:
 
 
 def ask(report: Report, ctx, *, code: str = CODE, codes=None, block_id=None, request: str = "How many customers",
-        key="customers", params=None, for_call=None, title=None, again=False):
+        key="customers", params=None, for_call=None, title=None, again=False, period=None):
     """The chat's request for a block, in words, with the code(s) the door will answer for it."""
     once.turn.codes.extend(codes or [code])
     data = {"report_id": str(report.pk), "block_id": str(block_id) if block_id else None, "request": request,
-            "sources": [{"key": key, "params": params or {}}], "for_call": for_call, "title": title, "again": again}
+            "sources": [{"key": key, "params": params or {}}], "for_call": for_call, "title": title, "again": again,
+            "period": period}
     op = get("reports.block.run")
     return op(ctx, op.input.model_validate(data))
 
@@ -352,6 +355,84 @@ def test_a_new_block_is_kept_without_the_period_the_chat_named_and_the_code_hear
     assert "Calculate: Ventas del mes\n" in door.sent[0]["messages"][0]["content"]
     named = ask(notebook(period="this_month"), person_ctx(ana), request="Ventas del mes", title="Ventas del mes")
     assert named.request == "Ventas del mes"
+
+
+# The period a question names
+
+#: The 1st of January of 2027 on the business's clock: «December» and «last month» are the same month, of last year.
+NEW_YEAR = dt.datetime(2027, 1, 1, 11, 0, tzinfo=dt.UTC)
+DECEMBER = {"period": "custom", "period_from": "2026-12-01", "period_to": "2026-12-31"}
+
+
+def period_of(report: Report) -> dict:
+    report.refresh_from_db()
+    days = (report.period_from, report.period_to)
+    return {"period": report.period} | ({"period_from": str(days[0]), "period_to": str(days[1])} if all(days) else {})
+
+
+@pytest.mark.parametrize(
+    ("named", "days"),
+    [
+        (DECEMBER, ("2026-12-01", "2026-12-31")),
+        ({"period": "last_month"}, ("2026-12-01", "2026-12-31")),
+        ({"period": "last_year"}, ("2026-01-01", "2026-12-31")),
+        ({"period": "this_year"}, ("2027-01-01", "2027-01-01")),
+        ({"period": ""}, (None, None)),
+    ],
+)
+def test_the_period_a_question_names_becomes_the_reports_before_its_block_is_calculated(
+    function, door, ana, monkeypatch, named, days
+):
+    """«¿Cuánto vendimos en diciembre?» on the 1st of January, in a new report on «This month», gave a block titled
+    «Ventas de diciembre de 2026» over what was sold that day. The period the question names is the report's from then
+    on, for every block, and the block counts it; its title names no period."""
+    monkeypatch.setattr(periods, "now", lambda: NEW_YEAR)
+    Customer.objects.create(name="Ana García")
+    fn = function(done())
+    report = notebook(period="this_month")
+    block = ask(report, person_ctx(ana), request="Ventas de diciembre de 2026", period=named)
+    [(event, _tenant)] = fn.calls
+    assert (event["params"]["period"] or "", event["params"]["date_from"], event["params"]["date_to"]) == (
+        named["period"], *days
+    )
+    assert period_of(report) == named
+    assert block.report_period.model_dump(mode="json", exclude_none=True) == named
+    assert block.request == "Ventas"
+    assert told(block)["report_period"] == named
+    assert list(OutboxEvent.objects.values_list("name", flat=True)) == [events.REPORT_UPDATED, events.BLOCK_CALCULATED]
+
+
+def test_a_change_that_names_a_period_sets_it_as_the_reports_and_the_block_keeps_its_title(function, door, ana, monkeypatch):
+    """«Ahora del año pasado» over a block: the report counts last year for every block, this one with it."""
+    monkeypatch.setattr(periods, "now", lambda: NEW_YEAR)
+    report, kept = customers_block()
+    fn = function(done())
+    block = ask(report, person_ctx(ana), block_id=kept.pk, request="Ahora del año pasado", period={"period": "last_year"})
+    [(event, _tenant)] = fn.calls
+    assert (event["params"]["date_from"], event["params"]["date_to"]) == ("2026-01-01", "2026-12-31")
+    assert period_of(report) == {"period": "last_year"}
+    assert (block.request, block.report_period.period) == ("Customers", "last_year")
+
+
+def test_a_change_of_a_block_that_is_no_more_leaves_the_reports_period_as_it_was(function, door, ana):
+    report = notebook(period="this_month")
+    function()
+    with pytest.raises(NotFound):
+        ask(report, person_ctx(ana), block_id=uuid.uuid4(), request="Now last year", period={"period": "last_year"})
+    assert period_of(report) == {"period": "this_month"}
+
+
+def test_a_question_with_no_period_or_the_reports_own_leaves_the_report_as_it_was(function, door, ana, monkeypatch):
+    monkeypatch.setattr(periods, "now", lambda: NEW_YEAR)
+    Customer.objects.create(name="Ana García")
+    function(done(), done())
+    report = notebook(period="last_month")
+    said = ask(report, person_ctx(ana), period={"period": "last_month"})
+    unsaid = ask(report, person_ctx(ana))
+    assert period_of(report) == {"period": "last_month"}
+    assert said.report_period.period == unsaid.report_period.period == "last_month"
+    assert "report_period" not in told(said) and "report_period" not in told(unsaid)
+    assert events.REPORT_UPDATED not in OutboxEvent.objects.values_list("name", flat=True)
 
 
 def test_a_change_of_a_block_whose_list_no_longer_takes_its_data_leaves_it_as_it_was(function, door, ana):

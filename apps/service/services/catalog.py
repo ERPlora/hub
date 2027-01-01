@@ -29,7 +29,7 @@ from apps.service.schemas.fields import CATEGORY, TAX_CATEGORY, ArchivedServiceR
 from apps.service.services.attempts import created_before, save_once
 from apps.service.services.writes import TAX_UNKNOWN, _actor, _apply, _changes, _refuse, _tax_category
 from apps.tax.queries.categories import held_categories
-from base.assistant import file_rows
+from base.cards import file_rows
 
 TAX_REQUIRED = _("Pick a tax category: without one the service cannot be charged.")
 

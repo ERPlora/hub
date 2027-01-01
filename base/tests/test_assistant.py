@@ -1,4 +1,4 @@
-"""The card of a write of the Hub's assistant, what the person sees before it runs (``base/assistant/cards.py``):
+"""The card of a write of the Hub's assistant, what the person sees before it runs (``base/cards/__init__.py``):
 what it will send, each datum named in the person's language, its secrets hidden, the verb of its action and the
 word a dangerous write asks to type."""
 
@@ -16,6 +16,7 @@ from ninja import Field, Schema
 from pydantic import SecretStr
 
 from base import assistant
+from base import cards
 from base.tests.assistant_context import ctx, shown, titled
 
 
@@ -23,7 +24,7 @@ from base.tests.assistant_context import ctx, shown, titled
 
 
 def test_a_normal_write_asks_a_click_and_shows_what_it_will_send():
-    card = assistant.cards.card(get("demo.item.create"), {"name": "Mesa 4", "note": None}, "es")
+    card = cards.card(get("demo.item.create"), {"name": "Mesa 4", "note": None}, "es")
     assert (card["risk"], card["confirm_word"], card["blocked"]) == ("normal", "", False)
     assert card["app"] == "demo"
     fields = {field["name"]: field for field in card["fields"]}
@@ -52,7 +53,7 @@ def test_a_summary_is_not_called_without_a_person_and_the_card_keeps_its_details
         raise AssertionError("a summary must not run without a person")
 
     monkeypatch.setitem(SUMMARY_OPERATION.ai, "summary", forbidden)
-    fields = assistant.cards.card(SUMMARY_OPERATION, {"name": "Mesa 4"}, "es")["fields"]
+    fields = cards.card(SUMMARY_OPERATION, {"name": "Mesa 4"}, "es")["fields"]
     assert [(field["name"], field["label"], field["value"]) for field in fields] == [("name", "Nombre", "Mesa 4")]
 
 
@@ -67,7 +68,7 @@ def test_a_summary_replaces_the_details_with_exactly_what_it_returns_as_the_pers
     monkeypatch.setitem(SUMMARY_OPERATION.ai, "summary", summarize)
     arguments = {"name": "Mesa 4"}
     person = ctx(language="es")
-    card = assistant.cards.card(SUMMARY_OPERATION, arguments, "es", person)
+    card = cards.card(SUMMARY_OPERATION, arguments, "es", person)
     assert seen["context"] is person
     assert seen["arguments"] is arguments
     assert [(field["name"], field["label"], field["value"]) for field in seen["fields"]] == [("name", "Nombre", "Mesa 4")]
@@ -76,7 +77,7 @@ def test_a_summary_replaces_the_details_with_exactly_what_it_returns_as_the_pers
 
 def test_a_summary_that_is_not_callable_is_ignored(monkeypatch):
     monkeypatch.setitem(SUMMARY_OPERATION.ai, "summary", "not callable")
-    fields = assistant.cards.card(SUMMARY_OPERATION, {"name": "Mesa 4"}, "es", ctx(language="es"))["fields"]
+    fields = cards.card(SUMMARY_OPERATION, {"name": "Mesa 4"}, "es", ctx(language="es"))["fields"]
     assert [(field["name"], field["label"], field["value"]) for field in fields] == [("name", "Nombre", "Mesa 4")]
 
 
@@ -86,13 +87,13 @@ def test_a_summary_runs_in_the_requested_language(monkeypatch):
 
     monkeypatch.setitem(SUMMARY_OPERATION.ai, "summary", summarize)
     with translation.override("en"):
-        fields = assistant.cards.card(SUMMARY_OPERATION, {"name": "Mesa 4"}, "es", ctx(language="en"))["fields"]
+        fields = cards.card(SUMMARY_OPERATION, {"name": "Mesa 4"}, "es", ctx(language="en"))["fields"]
         assert translation.gettext("Name") == "Name"
     assert [field["value"] for field in fields] == ["Nombre"]
 
 
 def test_an_amount_in_cents_is_marked_as_money_for_the_card():
-    card = assistant.cards.card(get("service.service.create"), {"name": "Corte", "price": 1500}, "es")
+    card = cards.card(get("service.service.create"), {"name": "Corte", "price": 1500}, "es")
     price = next(field for field in card["fields"] if field["name"] == "price")
     assert (price["kind"], price["value"]) == ("money", 1500)
 
@@ -106,16 +107,16 @@ def test_every_datum_of_the_card_is_named_in_the_persons_language():
     its schema's English title in Spanish («Session», «Counted cash»)."""
     close = get("cash_register.session.close")
     arguments = {"session": "S-1", "closing_balance": 25000}
-    assert labels(assistant.cards.card(close, arguments, "es")) == ["Sesión", "Efectivo contado"]
-    assert labels(assistant.cards.card(close, arguments, "en")) == ["Session", "Counted cash"]
-    pin = assistant.cards.card(get("base.access.settings_update"), {"pin_inactivity_minutes": 10, "pin_length": 6}, "es")
+    assert labels(cards.card(close, arguments, "es")) == ["Sesión", "Efectivo contado"]
+    assert labels(cards.card(close, arguments, "en")) == ["Session", "Counted cash"]
+    pin = cards.card(get("base.access.settings_update"), {"pin_inactivity_minutes": 10, "pin_length": 6}, "es")
     assert labels(pin) == ["Volver a pedir tras (minutos)", "Dígitos del PIN"]
 
 
 def test_a_datum_is_named_by_the_model_of_its_operation_before_another_of_its_app():
     """Two models of an app may name a field of the same name differently: the operation's entity says which."""
-    assert labels(assistant.cards.card(get("base.device.mode_set"), {"mode": "kiosk"}, "es")) == ["Modo"]
-    assert labels(assistant.cards.card(get("base.api_key.create"), {"scopes": {"*": ["read"]}}, "es")) == ["Qué puede hacer"]
+    assert labels(cards.card(get("base.device.mode_set"), {"mode": "kiosk"}, "es")) == ["Modo"]
+    assert labels(cards.card(get("base.api_key.create"), {"scopes": {"*": ["read"]}}, "es")) == ["Qué puede hacer"]
 
 
 class TitledIn(Schema):
@@ -139,8 +140,8 @@ def test_a_title_its_app_wrote_names_the_datum_in_its_translation_or_in_english(
     """A schema's own title is the name its app chose: translated when a catalog has it, as written in English (the
     language of the code); one nobody translated never reaches a Spanish card: the model's name of the field does."""
     arguments = {"first_name": "Ana", "last_name": "Gil"}
-    assert labels(assistant.cards.card(TITLED, arguments, "es")) == ["Propietario", "Apellidos"]
-    assert labels(assistant.cards.card(TITLED, arguments, "en")) == ["Owner", "Family name"]
+    assert labels(cards.card(TITLED, arguments, "es")) == ["Propietario", "Apellidos"]
+    assert labels(cards.card(TITLED, arguments, "en")) == ["Owner", "Family name"]
 
 
 class Place(Schema):
@@ -173,13 +174,13 @@ def test_a_title_its_app_wrote_is_marked_so_for_the_card_to_name_the_datum_by_it
     The card says which: a title its app wrote, said in the person's language, is ``titled``; one no catalog
     translates, the model's name of the field or the one pydantic makes up, never."""
     arguments = {"first_name": "Ana", "last_name": "Gil"}
-    assert titled(assistant.cards.card(TITLED, arguments, "en")["fields"]) == {"first_name": True, "last_name": True}
+    assert titled(cards.card(TITLED, arguments, "en")["fields"]) == {"first_name": True, "last_name": True}
     # «Family name» has no Spanish: its card says the model's «Apellidos», no title of its app's.
-    assert titled(assistant.cards.card(TITLED, arguments, "es")["fields"]) == {"first_name": True, "last_name": False}
+    assert titled(cards.card(TITLED, arguments, "es")["fields"]) == {"first_name": True, "last_name": False}
     half = {"id": "7", "name": "Ana", "category": {"city": "Vigo"}}
-    assert titled(assistant.cards.card(HALF_TITLED, half, "es")["fields"]) == {"id": False, "name": False, "category": False}
-    assert titled(assistant.cards.card(HALF_TITLED, half, "en")["fields"]) == {"id": True, "name": False, "category": False}
-    price = assistant.cards.card(get("service.service.create"), {"price": 1500}, "es")["fields"]
+    assert titled(cards.card(HALF_TITLED, half, "es")["fields"]) == {"id": False, "name": False, "category": False}
+    assert titled(cards.card(HALF_TITLED, half, "en")["fields"]) == {"id": True, "name": False, "category": False}
+    price = cards.card(get("service.service.create"), {"price": 1500}, "es")["fields"]
     assert titled(price) == {"price": False}
     assert "titled" not in price[0]
 
@@ -236,7 +237,7 @@ def test_a_secret_reaches_the_card_hidden_at_any_depth_and_the_rest_as_sent():
         "api_key": "hunter8",
         "pin": "hunter9",
     }
-    card = assistant.cards.card(SECRET_SET, arguments, "es")
+    card = cards.card(SECRET_SET, arguments, "es")
     assert "hunter" not in json.dumps(card, ensure_ascii=False)
     assert shown(card["fields"]) == [
         ("name", "text", "Banco"),
@@ -251,7 +252,7 @@ def test_a_secret_reaches_the_card_hidden_at_any_depth_and_the_rest_as_sent():
 
 
 def test_an_empty_secret_is_said_empty_nothing_to_hide():
-    card = assistant.cards.card(SECRET_SET, {"value": "", "login": None}, "es")
+    card = cards.card(SECRET_SET, {"value": "", "login": None}, "es")
     assert shown(card["fields"]) == [("value", "empty", ""), ("login", "empty", None)]
 
 
@@ -289,7 +290,7 @@ def test_no_operation_lets_a_secret_reach_its_card_in_clear():
         arguments = with_secrets(schema, schema.get("$defs", {}))
         if arguments:
             checked.append(name)
-            assert SENTINEL not in json.dumps(assistant.cards.card(op, arguments, "es"), ensure_ascii=False), name
+            assert SENTINEL not in json.dumps(cards.card(op, arguments, "es"), ensure_ascii=False), name
     # Not an empty sweep: today's secrets are among them (a certificate and its password, an automation's secret).
     assert {"verifactu.certificate.upload", "flow.secret.set", SECRET_SET.name} <= set(checked)
 
@@ -308,7 +309,7 @@ def technical_names(writes) -> dict[str, list[str]]:
     technical: dict[str, list[str]] = {}
     for op in writes:
         props = op.input.model_json_schema().get("properties", {})
-        for field in assistant.cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
+        for field in cards.card(op, dict.fromkeys(props, "x"), "es")["fields"]:
             if field["name"] not in screen and field["label"] == field["name"].title().replace("_", " "):
                 technical.setdefault(op.name, []).append(field["name"])
     return technical
@@ -324,7 +325,7 @@ def test_no_datum_of_a_write_of_base_reaches_a_spanish_card_by_its_technical_nam
         if op.app_label == "base" and op.kind == "command" and assistant.tools.is_tool(op)
     ]
     assert technical_names(writes) == {}
-    moved = assistant.cards.card(get("base.file.move"), {"path": "marzo.pdf", "to": "Facturas"}, "es")
+    moved = cards.card(get("base.file.move"), {"path": "marzo.pdf", "to": "Facturas"}, "es")
     assert labels(moved) == ["Archivo o carpeta", "Mover a"]
 
 
@@ -333,13 +334,13 @@ def test_an_action_of_the_platform_is_named_by_its_screen_never_base():
     person does it (Shopify's Sidekick, Business Central's Copilot: the page, never the platform's name); one of an
     app, by the app."""
     pin = get("base.access.settings_update")
-    assert assistant.cards.card(pin, {"pin_length": 6}, "es")["app_name"] == "Ajustes"
-    assert assistant.cards.card(pin, {"pin_length": 6}, "en")["app_name"] == "Settings"
-    assert assistant.cards.card(get("base.file.delete"), {"path": "x"}, "es")["app_name"] == "Archivos"
-    assert assistant.cards.card(get("base.person.pin_remove"), {"person": "x"}, "es")["app_name"] == "Empleados"
-    assert assistant.cards.card(get("base.profile.update"), {"first_name": "x"}, "es")["app_name"] == "Mi perfil"
-    assert assistant.cards.card(get("base.failed_event.discard"), {"id": "x"}, "es")["app_name"] == "Sistema"
-    assert assistant.cards.card(get("demo.item.create"), {"name": "x"}, "es")["app_name"] == "Demo"
+    assert cards.card(pin, {"pin_length": 6}, "es")["app_name"] == "Ajustes"
+    assert cards.card(pin, {"pin_length": 6}, "en")["app_name"] == "Settings"
+    assert cards.card(get("base.file.delete"), {"path": "x"}, "es")["app_name"] == "Archivos"
+    assert cards.card(get("base.person.pin_remove"), {"person": "x"}, "es")["app_name"] == "Empleados"
+    assert cards.card(get("base.profile.update"), {"first_name": "x"}, "es")["app_name"] == "Mi perfil"
+    assert cards.card(get("base.failed_event.discard"), {"id": "x"}, "es")["app_name"] == "Sistema"
+    assert cards.card(get("demo.item.create"), {"name": "x"}, "es")["app_name"] == "Demo"
 
 
 def test_every_action_of_base_names_its_screen():
@@ -347,7 +348,7 @@ def test_every_action_of_base_names_its_screen():
     entity of base without one fails here."""
     actions = {op.name for op in registry.values() if op.app_label == "base" and assistant.tools.is_tool(op)}
     actions |= set(assistant.tools.NOT_FROM_CHAT)
-    assert sorted(name for name in actions if name.split(".")[1] not in assistant.cards.BASE_SCREENS) == []
+    assert sorted(name for name in actions if name.split(".")[1] not in cards.BASE_SCREENS) == []
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
@@ -358,15 +359,15 @@ def test_each_screen_a_receipt_names_by_its_key_is_named_alike_by_the_screen(lan
     catalogue = json.loads((Path(settings.BASE_DIR) / f"base/frontend/locale/{language}.json").read_text())
     names = catalogue["base"]["assistant"]["screens"]
     with translation.override(language):
-        assert {key: names.get(key) for key in set(assistant.cards.BASE_SCREENS.values())} == {
-            key: str(assistant.cards.SCREEN_NAMES[key]) for key in set(assistant.cards.BASE_SCREENS.values())
+        assert {key: names.get(key) for key in set(cards.BASE_SCREENS.values())} == {
+            key: str(cards.SCREEN_NAMES[key]) for key in set(cards.BASE_SCREENS.values())
         }
     pin = get("base.access.settings_update")
-    assert (assistant.cards.screen(pin), assistant.cards.screen(get("demo.item.create"))) == ("settings", "")
+    assert (cards.screen(pin), cards.screen(get("demo.item.create"))) == ("settings", "")
 
 
 def card_catalogues() -> dict[str, dict]:
-    """``base.assistant.cards.card`` of base's catalogues, per language."""
+    """``base.cards.card`` of base's catalogues, per language."""
     locale = Path(settings.BASE_DIR) / "base/frontend/locale"
     return {
         language: json.loads((locale / f"{language}.json").read_text())["base"]["assistant"]["card"]
@@ -400,7 +401,7 @@ def named_actions() -> dict[str, dict[str, str]]:
 def verb(op: Operation, verbs: dict[str, str], language: str = "en") -> str:
     """The verb a write's card and receipt say in a language whose verbs are ``verbs`` (``named_actions``): its whole
     operation's, else its action's; '' = none («Do this»)."""
-    action = assistant.cards.card(op, {}, language)["action"]
+    action = cards.card(op, {}, language)["action"]
     return "" if action == "other" else str(verbs.get(op.name) or verbs.get(action, "")).strip()
 
 
@@ -514,26 +515,26 @@ def test_the_guardrail_catches_a_verb_of_its_own_that_would_never_be_said():
 
 
 def test_a_dangerous_write_asks_to_type_a_word_in_the_persons_language():
-    assert assistant.cards.card(get("demo.item.delete"), {"id": "x"}, "es")["confirm_word"] == "CONFIRMAR"
-    assert assistant.cards.card(get("demo.item.delete"), {"id": "x"}, "en")["confirm_word"] == "CONFIRM"
+    assert cards.card(get("demo.item.delete"), {"id": "x"}, "es")["confirm_word"] == "CONFIRMAR"
+    assert cards.card(get("demo.item.delete"), {"id": "x"}, "en")["confirm_word"] == "CONFIRM"
 
 
 def test_a_dangerous_write_over_named_records_asks_to_type_how_many():
-    card = assistant.cards.card(get("appointment.appointment.bulk_delete"), {"ids": ["a", "b", "c"]}, "es")
+    card = cards.card(get("appointment.appointment.bulk_delete"), {"ids": ["a", "b", "c"]}, "es")
     assert (card["count"], card["confirm_word"], card["blocked"]) == (3, "3", False)
 
 
 def test_a_dangerous_write_that_names_no_record_is_not_done_from_the_chat():
-    card = assistant.cards.card(get("appointment.appointment.bulk_delete"), {"ids": []}, "es")
+    card = cards.card(get("appointment.appointment.bulk_delete"), {"ids": []}, "es")
     assert card["blocked"] is True
 
 
 def test_the_typed_confirmation_is_compared_as_the_platforms_dialog_does():
     """As ``ConfirmDialog`` of ``@erplora/ui`` (the dialog that asks it): spaces around and case ignored, accents not."""
-    card = assistant.cards.card(get("demo.item.delete"), {"id": "x"}, "es")
+    card = cards.card(get("demo.item.delete"), {"id": "x"}, "es")
     assert shared.confirmed(card, "  CONFIRMAR ")
     assert shared.confirmed(card, "confirmar")
     assert not shared.confirmed(card, "CONFIRMA")
     assert not shared.confirmed(card, "")
-    normal = assistant.cards.card(get("demo.item.create"), {"name": "x"}, "es")
+    normal = cards.card(get("demo.item.create"), {"name": "x"}, "es")
     assert shared.confirmed(normal, "")

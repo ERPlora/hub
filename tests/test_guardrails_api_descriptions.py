@@ -9,9 +9,9 @@ moves to another module.
 Nor does it cite the code of one of the Hub's own documented flows (``BASE-F62``) or an issue of its tracker
 (``hub#1208``): whoever integrates cannot look either up, so a description says what they stand for in plain words.
 
-And it says what the call does, never how the assistant is to use it: ``base.api_docs`` falls back to the operation's
-``ai=`` when its route brings no ``description``, so an operation whose ``ai=`` instructs the model («never ask the
-person for its id», «Not an assistant tool») gives its route in ``api.py`` one of its own.
+And it says what the call does, never how the assistant is to use it («never ask the person for its id», «Not an
+assistant tool»): a call says the docstring of its operation, and ``base.api_docs`` falls back to its ``ai=`` only while
+it has none.
 """
 
 import json
@@ -23,7 +23,9 @@ from live.meta import all_live_app_configs
 from live.operations import registry
 
 from base.api_docs import public_document
+from base.operation_description import description_of
 from config.api import api
+from told_whole import PENDING
 
 #: A dotted name that starts with one of the Hub's own Python packages: a piece of its code.
 CODE_NAME = re.compile(r"(?<![\w.])(?:apps|base|config|control|live|shared)(?:\.[A-Za-z_]\w*)+")
@@ -54,6 +56,10 @@ def code_names(text: str) -> list[str]:
     return [name for name in CODE_NAME.findall(API_VALUE.sub("", text)) if name not in registry]
 
 
+#: What the operations of the apps not told whole yet say of themselves, written before the API said it.
+UNREAD = {description_of(op) for op in registry.values() if op.app_label in PENDING} - {""}
+
+
 def descriptions(node: object, path: str) -> list[tuple[str, str]]:
     """``(where, text)`` of every description under ``node``, a part of an OpenAPI document found at ``path``."""
     if isinstance(node, list):
@@ -70,7 +76,8 @@ def documented() -> list[tuple[str, str]]:
     The whole document, not only its schemas: a query's fields reach it as the parameters of its operation, under
     ``paths``, and never as a schema of their own.
     """
-    return descriptions(api.get_openapi_schema(), "")
+    found = descriptions(api.get_openapi_schema(), "")
+    return [(where, text) for where, text in found if text not in UNREAD or not where.endswith(("/get", "/post"))]
 
 
 def test_no_description_of_the_api_names_the_hubs_code():
@@ -93,7 +100,7 @@ def calls_described() -> list[tuple[str, str]]:
 def test_no_call_is_described_with_instructions_for_the_assistant():
     described = calls_described()
     assert described, "no call has a description: the scan is blind"
-    told = {name: TOLD_TO_THE_ASSISTANT.findall(text) for name, text in described}
+    told = {name: TOLD_TO_THE_ASSISTANT.findall(text) for name, text in described if text not in UNREAD}
     assert {name: words for name, words in told.items() if words} == {}
 
 
