@@ -1,3 +1,4 @@
+import { formatDateTime } from '@erplora/ui/components';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { accessibleName, errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
@@ -17,6 +18,7 @@ const BAR: DeviceRow = {
   current: true,
   in_use: true,
   session_until: '2026-10-24T22:00:00Z',
+  last_used_at: NOW,
   last_entry_at: NOW,
   last_user: 'Ana López',
   created_at: '2026-09-01T09:00:00Z',
@@ -32,6 +34,7 @@ const OLD: DeviceRow = {
   current: false,
   in_use: false,
   session_until: null,
+  last_used_at: '2026-08-01T09:00:00Z',
   last_entry_at: '2026-08-01T09:00:00Z',
   last_user: 'Bea',
   unused: true,
@@ -95,6 +98,14 @@ describe('DevicesCard — the list', () => {
     const meta = row(0).get('[data-testid="device-meta"]').text();
     expect(meta).toMatch(/^Stays open · Last used /);
     expect(meta).not.toContain('· ·');
+  });
+
+  it('a device with its session still open that nobody is using says when it was last used, not when someone entered', async () => {
+    const idle: DeviceRow = { ...OLD, session_until: '2026-10-24T22:00:00Z', last_used_at: '2026-10-24T02:30:00Z' };
+    const { row } = await card([idle]);
+    const meta = row(0).get('[data-testid="device-meta"]').text();
+    expect(meta).toContain(`Last used ${formatDateTime(idle.last_used_at, 'en')}`);
+    expect(meta).not.toContain('In use right now');
   });
 
   it('an empty list says nobody entered yet', async () => {

@@ -172,13 +172,13 @@ const loading = computed(() => media.value && !broken.value && !loaded.value);
   height: 24px;
 }
 .wa-header-file__text {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 2px;
   min-width: 0;
 }
 .wa-header-file__text :slotted(p) {
   margin: 0;
-  overflow-wrap: anywhere;
 }
 .wa-header-file__error {
   margin: 0;

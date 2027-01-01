@@ -8,6 +8,7 @@ import { useCustomFieldList } from '../../../../base/frontend/lib/custom-field-l
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import type { Supplier, SupplierSort } from '../operations/expense';
 import SupplierFormModal from './SupplierFormModal.vue';
+import { readFailure } from '../../../../base/frontend/lib/live-read';
 
 const { t } = useBaseI18n();
 const session = useSession();
@@ -67,7 +68,7 @@ const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expens
       :actions="actions"
       :row-clickable="canManage"
       :loading="!data && pending"
-      :error="status === 'error' ? error?.message : undefined"
+      :error="readFailure(status, error, data !== undefined)?.message"
       :search-placeholder="$t('expense.suppliers.search')"
       :labels="{ loadError: $t('expense.suppliers.loadError'), retry: $t('expense.live.retry') }"
       route-query

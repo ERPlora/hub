@@ -33,7 +33,7 @@ from apps.whatsapp_inbox import clock, gateway
 from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from apps.whatsapp_inbox.models.templates import Template
 from apps.whatsapp_inbox.queries.scheduled_pending import STUCK_AFTER
-from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, B, card, connect, ctx_for, receive, run, system, template
+from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, B, answers_by_hand, card, connect, ctx_for, receive, run, system, template
 from apps.whatsapp_inbox.tests.test_relay_notify import confirm, salon
 from base import outbound, relay, scheduler
 from base.tenancy.context import use_hub
@@ -309,6 +309,7 @@ STUCK = [
 @HUB_DB_COMMITTED
 @pytest.mark.parametrize("stuck", STUCK)
 def test_what_the_tick_hands_over_again_never_holds_the_relay(stuck, fixed_clock, monkeypatch, tick, hub_b):
+    answers_by_hand()
     late = answering_late(monkeypatch, stuck.door)
     with respx.mock(assert_all_called=False) as saas:
         door = saas.post(stuck.url).mock(return_value=UNANSWERED)

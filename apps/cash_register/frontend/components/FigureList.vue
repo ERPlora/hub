@@ -37,6 +37,5 @@ defineProps<{ items: SummaryItem[]; testid: string }>();
 .cash-figure-list__item dd {
   margin: 0.1rem 0 0;
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
 </style>

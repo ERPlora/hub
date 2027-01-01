@@ -379,7 +379,6 @@ function statusLabel(message: MessageOut): string {
 }
 .wa-bubble__body {
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
   margin: 0;
 }
 .wa-bubble__kind {
@@ -395,7 +394,6 @@ function statusLabel(message: MessageOut): string {
   border-inline-start: 3px solid var(--ep-border);
   color: var(--ep-text-muted);
   font-size: 0.8rem;
-  overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -410,7 +408,6 @@ function statusLabel(message: MessageOut): string {
 .wa-bubble__media a {
   color: var(--ion-color-primary);
   font-weight: 600;
-  word-break: break-all;
 }
 /* A photo never wider than its bubble nor taller than a few lines of the thread. */
 .wa-bubble__photo {

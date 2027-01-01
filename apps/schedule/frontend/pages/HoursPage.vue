@@ -15,6 +15,7 @@ import { computed } from 'vue';
 
 import DayHoursModal from '../components/DayHoursModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
+import { useListFailure } from '../../../../base/frontend/lib/live-read';
 import { useLocale, useT } from '../composables/useT';
 import { hoursSummary, statusOf } from '../lib/intervals';
 import type { WeekDayOut } from '../operations';
@@ -28,8 +29,7 @@ const locale = useLocale();
 const canChange = computed(() => session.can('schedule.change'));
 
 const { data: week, status, pending, error, refresh } = useLive('schedule.week.get', {});
-const blocked = computed(() => blockingError(error.value));
-const tableError = computed(() => (status.value === 'error' && !blocked.value ? error.value?.message : undefined));
+const { blocked, tableError } = useListFailure({ status, error, data: week }, blockingError);
 /** The default week nobody confirmed: the notice of the old screen (only over a week that is there). */
 const unconfirmed = computed(() => !!week.value && !week.value.confirmed && week.value.days.some((d) => d.is_set));
 

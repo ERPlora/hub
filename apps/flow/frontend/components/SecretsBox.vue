@@ -216,7 +216,6 @@ async function forget(secret: string): Promise<void> {
 .flow-secrets__row code {
   flex: 1 1 auto;
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 .flow-secrets__form {
   display: grid;

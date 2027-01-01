@@ -41,7 +41,7 @@ const showAddress = computed(() => !!props.conversation.contact_address && props
           data-testid="email-inbox-head-account"
         >
           <HubIcon name="ion:mail-outline" />
-          {{ conversation.account_address }}
+          <span>{{ conversation.account_address }}</span>
         </span>
       </p>
     </div>
@@ -83,7 +83,6 @@ const showAddress = computed(() => !!props.conversation.contact_address && props
 }
 .ei-head__who p {
   margin: 0;
-  overflow-wrap: anywhere;
 }
 .ei-head__contact {
   display: flex;
@@ -103,6 +102,10 @@ const showAddress = computed(() => !!props.conversation.contact_address && props
   align-items: center;
   gap: 4px 8px;
   margin-top: 2px;
+}
+.ei-head__account,
+.ei-head__account > span {
+  min-width: 0;
 }
 .ei-head__account {
   display: inline-flex;

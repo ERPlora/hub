@@ -29,8 +29,6 @@ from .seats import seats_taken
 #: From here on what a plan includes is close to its limit: for the files, the same number as erplora.com's panel
 #: (``STORAGE_WARNING_PERCENT``), so both say the same of the same figure.
 NEAR_PERCENT = 80
-#: Who counts as active now, among all the tasks; a window of activity, not presence.
-ACTIVE_NOW = dt.timedelta(minutes=5)
 #: The days the requests with no room are told for: today and the 6 before it.
 BUSY_WINDOW_DAYS = 7
 
@@ -231,7 +229,7 @@ def _activity_usage(hub: Hub | None, demo: bool, last: HubUsageDaily | None, cou
         recent = HubVisit.objects.filter(
             host=hub.slug,
             day__in=(today, today - dt.timedelta(days=1)),
-            last_seen_at__gte=now - ACTIVE_NOW,
+            last_seen_at__gte=now - meter.ACTIVE_NOW,
         ).values_list("saas_user_id", flat=True)
         active_now = len(set(recent) | counted.people_now)
     return {

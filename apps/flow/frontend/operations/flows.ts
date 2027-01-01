@@ -25,7 +25,7 @@ export interface LastRunOut {
 
 /** What its app fixes today on an automation built from one of its recipes, never taken off from it (FLOW-F36): the
  *  data its «Only when…» has a condition on while it starts on `event`, and, by step id and tool, the fixed data of its
- *  «Ask the assistant» steps. Another value of the owner's goes; an update that leaves one out is `flow.recipe_fixed`. */
+ *  «Ask the agent» steps. Another value of the owner's goes; an update that leaves one out is `flow.recipe_fixed`. */
 export interface FixedByAppOut {
   app: string;
   app_name: string;

@@ -7,6 +7,7 @@ scheduler (``base.scheduler``) then keeps the task without a next run and the wo
 import datetime as dt
 
 from django.db.models import Min, QuerySet
+from django.utils import timezone
 from live.context import OperationContext
 from live.operations import operation
 
@@ -91,3 +92,12 @@ def next_prune(ctx: OperationContext, data: DueIn) -> dict:
         _after(failures_keeping_reads(), "finished_at", RESUME_DAYS),
     ]
     return {"at": min((at for at in times if at is not None), default=None)}
+
+
+def agent_waiting_since() -> dt.datetime | None:
+    """Since when the oldest step for the agent nobody has begun waits; ``None`` when none does."""
+    due = FlowRun.objects.filter(status=FlowRun.Status.CALLING, resume_at__lte=timezone.now()).order_by("resume_at")
+    for run in due.values("definition", "step_index", "resume_at"):
+        if run["definition"]["steps"][run["step_index"]]["kind"] == "assistant":
+            return run["resume_at"]
+    return None

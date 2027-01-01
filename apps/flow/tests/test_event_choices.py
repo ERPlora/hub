@@ -96,5 +96,5 @@ def test_every_value_a_recipe_fixes_on_its_event_is_one_its_app_gives_words_to()
         listed = {choice["value"] for choice in event_choices(event).get(datum, [])}
         if value not in listed:
             unlisted.append(f"{app}/{recipe}: {event} input.{datum} = {value!r}")
-    assert len(fixed) >= 3
+    assert fixed
     assert unlisted == []

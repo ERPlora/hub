@@ -78,7 +78,7 @@ def _refused(scope: Scope, name: str, values: dict[str, Any]) -> Iterator[tuple[
 
 
 def _pinned_refused(scope: Scope, pinned: dict[str, dict[str, Any]]) -> str | None:
-    """The first datum an «Ask the assistant» step fixes that its tool can never take, named, with why."""
+    """The first datum an «Ask the agent» step fixes that its tool can never take, named, with why."""
     said = phrasing.current()
     for name, fixed in pinned.items():
         for field, reason in _refused(scope, name, fixed):

@@ -217,7 +217,7 @@ class AssistantStep(In):
         "waited for a person, `.approved`, `.note` and `.answered_by`."
     )
     kind: Literal["assistant"] = Field(
-        description="Ask the assistant: with nobody in front, it does the task with the reads and actions the step "
+        description="Ask the agent: with nobody in front, it does the task with the reads and actions the step "
         "names and the automation was granted.",
         json_schema_extra=STEP_KIND,
     )

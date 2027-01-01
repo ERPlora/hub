@@ -8,11 +8,12 @@ from django.core.management import CommandError, call_command
 from live.operations import registry
 
 from base import operations_catalog
+from base.operations_told import SEARCH
 
 
 def test_it_writes_the_catalogue_and_says_its_size(tmp_path, capsys):
     call_command("collect_operations", out=tmp_path)
-    files = {path.name: path.stat().st_size for path in tmp_path.iterdir()}
+    files = {path.name: path.stat().st_size for path in tmp_path.iterdir() if path.name != SEARCH}
     assert json.loads((tmp_path / "index.json").read_text())
     said = capsys.readouterr().out
     assert f"{len(registry)} operations of {len(files) - 1} apps" in said
@@ -20,6 +21,13 @@ def test_it_writes_the_catalogue_and_says_its_size(tmp_path, capsys):
     assert f"{sum(files.values())} bytes" in said
     largest = max(files, key=files.get)
     assert f"{largest} ({files[largest]} bytes)" in said
+
+
+def test_it_writes_beside_it_the_index_that_finds_an_operation_by_its_words(tmp_path, capsys):
+    call_command("collect_operations", out=tmp_path)
+    written = (tmp_path / SEARCH).read_bytes()
+    assert "sale.sale.refund" in json.loads(written)["operations"]["refund"]
+    assert f"{SEARCH}: {len(written)} bytes" in capsys.readouterr().out
 
 
 def test_by_default_it_writes_to_the_folder_of_the_settings(tmp_path, settings):
