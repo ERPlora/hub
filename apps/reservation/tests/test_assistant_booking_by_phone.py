@@ -38,6 +38,7 @@ def heard(plan: dict) -> dict:
 
 @pytest.mark.parametrize("language", ["es", "en"])
 def test_a_booking_said_only_by_the_phone_of_a_card_names_her_first_on_the_card(language):
+    open_week()
     make_customer("Lucía Gómez", phone="+34600000001")
     card = asked(BY_PHONE, language)["confirm"]
     assert [field["value"] for field in card["fields"]][:3] == ["Lucía Gómez", DAY[language], HOUR[language]]
@@ -52,6 +53,12 @@ def test_the_yes_to_it_books_it_under_her_card():
     assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("ok", "")]
     booked = Reservation.objects.get()
     assert (booked.customer_id, booked.guest_name, booked.guest_phone) == (lucia.id, "Lucía Gómez", "+34600000001")
+
+
+def test_a_time_with_no_slot_draws_no_card_and_the_model_hears_why():
+    make_customer("Lucía Gómez", phone="+34600000001")
+    plan = asked(BY_PHONE)
+    assert (plan["confirm"], heard(plan)["error"]["code"]) == (None, "reservation.no_service_day")
 
 
 def test_with_no_card_for_that_phone_the_model_hears_whom_it_is_for_is_missing_before_any_card():
