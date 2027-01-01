@@ -7,7 +7,6 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 
-import '../../operations/settings';
 import ReceiptEmailDialog from './ReceiptEmailDialog.vue';
 
 defineProps<{

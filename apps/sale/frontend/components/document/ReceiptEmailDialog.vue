@@ -10,7 +10,6 @@ import { useUnsavedForm } from '../../../../../base/frontend/lib/unsaved-changes
 import { useT } from '../../composables/useT';
 import { refusal } from '../../lib/refusal';
 import type { ReceiptEmailOut } from '../../../../../frontend/generated/operation-types/sale';
-import '../../operations/sales';
 
 const props = defineProps<{
   saleId: string;
