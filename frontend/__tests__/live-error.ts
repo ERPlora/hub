@@ -4,18 +4,24 @@
 // answered it with an error, `status` says `reconnecting`, and a piece told `status === 'error'` paints its empty state.
 import { dirname, join } from 'node:path/posix';
 
-import { inFull, uncommented } from './held-by';
+import { reasonsIn, uncommented } from './held-by';
 
 const OPERAND = String.raw`[A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*)*`;
 const FAILED = String.raw`(?:'error'|"error")`;
 const COMPARED = new RegExp(String.raw`(${OPERAND})\s*[!=]==?\s*${FAILED}|${FAILED}\s*[!=]==?\s*(${OPERAND})`, 'g');
 const HANDED = /\s(?::|v-bind:)error="([^"]*)"/g;
+/** The rule itself (base/frontend/lib/live-read.ts): what it compares is how a read says it failed, not a screen's own. */
+const THE_RULE = new Set(['readFailed', 'readFailure']);
 
 const withoutComments = (code: string): string => uncommented(code.replace(/<!--[\s\S]*?-->/g, ' '));
 
 /** The names the file keeps a state of its own in: `const status = ref<…>(…)` or `shallowRef`. */
 const ownStates = (code: string): Set<string> =>
   new Set([...code.matchAll(/\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*(?:shallowRef|ref)\b/g)].map((match) => match[1]));
+
+/** `expr` with what each name it is made of works out in `code`, down to the rule, not into it. */
+const worksOut = (expr: string, code: string): string =>
+  [expr, ...[...reasonsIn(expr, code)].filter(([name]) => !THE_RULE.has(name)).map(([, body]) => body)].join(' · ');
 
 const names = (text: string): string[] => [...text.matchAll(/(?<![\w$.])[A-Za-z_$][\w$]*/g)].map((match) => match[0]);
 
@@ -57,7 +63,7 @@ interface Screen {
 
 /** The states `expr` compares with `error` in the screen, with the composables of its app it reads through. */
 function feedOf({ file, code, read }: Screen, expr: string): string[] {
-  const full = inFull(expr, code);
+  const full = worksOut(expr, code);
   const found = compared(full, ownStates(code));
   const from = importedFrom(code);
   const made = destructured(code);
@@ -67,7 +73,7 @@ function feedOf({ file, code, read }: Screen, expr: string): string[] {
     if (!given || !path) continue;
     const base = join(dirname(file), path);
     const module = [`${base}.ts`, `${base}/index.ts`, base].map(read).find((text) => text !== undefined);
-    if (module !== undefined) found.push(...compared(inFull(given, withoutComments(module)), ownStates(module)));
+    if (module !== undefined) found.push(...compared(worksOut(given, withoutComments(module)), ownStates(module)));
   }
   return found;
 }

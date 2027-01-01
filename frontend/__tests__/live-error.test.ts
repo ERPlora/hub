@@ -26,6 +26,13 @@ describe('failureByState', () => {
     expect(found(page, { 'apps/x/frontend/composables/useListErrors.ts': composable })).toEqual(['apps/x/frontend/pages/W.vue#list.status.value']);
   });
 
+  it('leaves the rule itself: a composable whose error readFailed says, read down to readFailed', () => {
+    const page = "import { useListFailure } from '../../../../base/frontend/lib/live-read';\nconst { tableError } = useListFailure(read, blockingError);\n<DataTable :error=\"tableError\" />";
+    const piece =
+      "export function readFailed(status, error, answered) {\n  return !!error && (status === 'error' || !answered);\n}\nexport function readFailure(status, error, answered) {\n  return readFailed(status, error, answered) ? error : null;\n}\nexport function useListFailure(read, blocking) {\n  const tableError = computed(() => readFailure(read.status.value, read.error.value, true)?.message);\n  return { tableError };\n}";
+    expect(found(page, { 'base/frontend/lib/live-read.ts': piece })).toEqual([]);
+  });
+
   it('leaves a piece told by readFailed, and a comparison that does not feed an error', () => {
     expect(found('<DataTable :error="readFailed(status, error, data !== undefined) ? error?.message : undefined" />')).toEqual([]);
     expect(found('<InlineFeedback v-if="status === \'error\'" /><DataTable :error="undefined" />')).toEqual([]);
