@@ -3,7 +3,7 @@ import { columnHeaders, listQueryOf, offeredRowActions, openRow, pressRowAction 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { accessibleName, click, EMPLOYEE, errorFrame, flush, installedApp, ionValue, leaveInstalledApp, mountBase, OWNER, settle, subId, tap } from '../__tests__/mount-base';
-import { bringTheConnectionBack, dropTheConnection, reconnectingNotice, tableLoads } from '../__tests__/offline-screen';
+import { expectReconnectingWhileTheTableLoads } from '../__tests__/offline-screen';
 import type { HubRoleRow } from '../operations/people';
 import RolesList from './RolesList.vue';
 import { layOutPhone } from '../../../frontend/testing/table-box';
@@ -231,13 +231,8 @@ describe('RolesList', () => {
 
   it('without the connection before the roles arrive, it says «Reconnecting…» and keeps loading (hub#5499)', async () => {
     const m = await open();
-    await dropTheConnection(m);
-    expect(reconnectingNotice(m).text()).toBe('Reconnecting…');
-    expect(tableLoads(m.wrapper)).toBe(true);
-
-    await m.result(await bringTheConnectionBack(m), 'base.role.list', { roles: ROLES });
-    expect(reconnectingNotice(m).exists()).toBe(false);
-    expect(tableLoads(m.wrapper)).toBe(false);
+    await expectReconnectingWhileTheTableLoads(m, { op: 'base.role.list', data: { roles: ROLES } });
+    expect(m.wrapper.text()).toContain('Accountant');
   });
 });
 

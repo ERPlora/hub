@@ -2,6 +2,7 @@
 // screen keeps saying it loads and says «Reconnecting…» on top, and once the stream is back the notice goes.
 import { DataTable } from '@erplora/ui/components';
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils';
+import { expect } from 'vitest';
 
 import { BYE, flush, HELLO } from './mount-in-shell';
 import type { StreamCall } from '../../../packages/ui/src/sdk/__tests__/live-harness';
@@ -33,3 +34,24 @@ export const reconnectingNotice = (m: Offline): DOMWrapper<Element> => m.wrapper
 /** Whether the screen's table says it loads (its `loading`). */
 export const tableLoads = (wrapper: Pick<VueWrapper, 'getComponent'>): unknown =>
   (wrapper.getComponent(DataTable).props() as Record<string, unknown>).loading;
+
+interface OfflineTable extends Offline {
+  wrapper: Offline['wrapper'] & Pick<VueWrapper, 'getComponent'>;
+  result(call: StreamCall, op: string, data: unknown): Promise<void>;
+}
+
+/** Opened, the connection drops before the read `op` answers: the screen says «Reconnecting…» (`says`) and its table
+ *  keeps loading; once the stream is back and `op` answers `data`, the notice goes and the table stops loading. */
+export async function expectReconnectingWhileTheTableLoads(
+  m: OfflineTable,
+  { op, data }: { op: string; data: unknown },
+  says = 'Reconnecting…',
+): Promise<void> {
+  await dropTheConnection(m);
+  expect(reconnectingNotice(m).text()).toBe(says);
+  expect(tableLoads(m.wrapper)).toBe(true);
+
+  await m.result(await bringTheConnectionBack(m), op, data);
+  expect(reconnectingNotice(m).exists()).toBe(false);
+  expect(tableLoads(m.wrapper)).toBe(false);
+}
