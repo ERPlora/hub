@@ -1261,7 +1261,7 @@ Nothing (`requires = []`). It reads nobody's models: whoever prints sends the do
 it reads the business's logo for the paper (`base.queries.business_logo.print_logo`, PRINTING-F24).
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:e629ed38bb23 -->
+<!-- from WORKBOOK.md sha256:a528b09e72b6 -->
 
 | App | What for | Service |
 |---|---|---|
