@@ -287,7 +287,6 @@ function chooseOrder(value: unknown): void {
 }
 .ei-contact__name {
   min-width: 0;
-  overflow-wrap: break-word;
 }
 .ei-contact--unread {
   font-weight: 700;

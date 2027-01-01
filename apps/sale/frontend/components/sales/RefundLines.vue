@@ -176,7 +176,6 @@ function setUnits(line: LineOption, typed: string): void {
 }
 .sale-refund-lines__main ion-checkbox::part(label) {
   white-space: normal;
-  overflow-wrap: anywhere;
 }
 .sale-refund-lines__amount {
   font-variant-numeric: tabular-nums;
@@ -185,7 +184,6 @@ function setUnits(line: LineOption, typed: string): void {
 /* «Already paid · <voucher>»: a long name wraps instead of widening the window. */
 .sale-refund-lines__voucher {
   min-width: 0;
-  overflow-wrap: anywhere;
   text-align: right;
   color: var(--ion-color-success-shade, #1e8e3e);
   font-size: 0.85rem;

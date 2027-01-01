@@ -14,7 +14,7 @@ import { capture } from './captures';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { untilStill } from './still';
-import { inRoboto } from './text-cut';
+import { inRoboto } from './one-font';
 import { forgetPin, ownersTillWithPin, userMenu } from './access-door';
 
 const KEY = 'FIX-HUB-441-PINPAD-LANDSCAPE';

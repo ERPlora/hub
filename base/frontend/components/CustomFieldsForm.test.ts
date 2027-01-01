@@ -48,6 +48,13 @@ describe('CustomFieldsForm', () => {
     expect(s.wrapper.findAllComponents(IonInput).some((input) => input.props('label') === 'pet')).toBe(true);
   });
 
+  it('writes a name as long as the business likes above its box, where a field with nothing chosen does not cut it', async () => {
+    const s = await setup();
+    const pet = s.wrapper.findAllComponents(IonInput).filter((input) => input.props('label') === 'pet');
+    const placements = [s.wrapper.findComponent(IonSelect).props('labelPlacement'), s.wrapper.findComponent(IonTextarea).props('labelPlacement')];
+    expect([...placements, ...pet.map((input) => input.props('labelPlacement'))]).toEqual(['stacked', 'stacked', 'stacked']);
+  });
+
   it('what is typed goes up by the field’s id', async () => {
     const s = await setup();
     s.wrapper.findComponent(IonCheckbox).vm.$emit('ionChange', { detail: { checked: false } });
