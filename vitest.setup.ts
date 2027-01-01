@@ -15,6 +15,7 @@
 // or other fields than when Save was pressed (`leaving-window.ts`, hub#4973). A file that mocks `@ionic/vue` or
 // `@erplora/ui/shell` itself replaces that mock.
 // A `vi.waitFor` waits as long as the machine's load says, as each test and hook does (vitest.load.ts, hub#765).
+// With TEST_CLOCK set, every test runs on the instant it names unless it sets its own clock (vitest.clock.ts).
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,6 +31,7 @@ import { clearToastSpies } from './base/frontend/__tests__/toast-spies';
 // itself, as its barrel would boot the whole shell.
 import { addIcons } from './packages/ui/node_modules/ionicons';
 import { ION_ICONS } from './packages/ui/src/shell/icons';
+import { moveClock, testClock } from './vitest.clock';
 import { scaleWaitFor } from './vitest.load';
 
 vi.mock('@ionic/vue', async (importOriginal) => (await import('./base/frontend/__tests__/modal')).mockIonicModal(importOriginal));
@@ -105,7 +107,12 @@ if (typeof document !== 'undefined') render(null, document.createElement('div'))
 if (typeof window !== 'undefined') addIcons(ION_ICONS);
 fillHappyDomGaps();
 
+// From the file's first line, before its imports read the clock; and again before each test once a test before it
+// gave the real clock back.
+const putClockBack = moveClock(testClock());
+
 beforeEach(() => {
+  putClockBack();
   // What the file armed before its tests (this setup, its imports, a `beforeAll`) is not the test's.
   armed.clear();
   clearToastSpies();
