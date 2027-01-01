@@ -3913,7 +3913,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:e859429c336e -->
+<!-- from WORKBOOK.md sha256:9739097abf91 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3941,8 +3941,14 @@ Steps:
      through: Phone", "Day of the week: Monday") and what is touched (the product, the category, the booking) by its own, to check that
      they match. It names it as the screen that keeps the change does, also when what is touched belongs to another
      screen or goes inside a list (the dish of a menu, an employee's time off, the method of a payment), and says it
-     once: if it goes by its identifier and by its name, only the record touched shows. A record whose name the person
-     cannot read shows its identifier, and a password is covered. The sentence is in the person's language, and a text
+     once: if it goes by its identifier and by its name, only the record touched shows. What goes inside a list or
+     inside another datum also has its label in their language ("Line: Draught beer", "Works: No"), and what the Hub
+     fills on its own and the person never reads (the version of the check the screen read, the key of a step inside its
+     automation, what Microsoft sends on the way back from signing in) does not show. An automation shows in the words
+     of its editor: how it starts ("Starts: Something happens"), what has to happen ("What happens: An item crosses its
+     minimum stock"), each step by what it does ("Step: Do something · Action: Create a task") and what each step sends
+     in the words of that action ("With: Priority: High"). A record whose name the person cannot read shows its
+     identifier, and a password is covered. The sentence is in the person's language, and a text
      of theirs that is saved (a reason, a note) keeps their words. With
      "Run it" it is done; with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they
      are asked right here (BASE-F100). A message the assistant sends (an answer in Chat, a WhatsApp) goes out only once
