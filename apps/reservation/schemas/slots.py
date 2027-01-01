@@ -10,7 +10,8 @@ from ninja import Field, Schema
 from pydantic import ValidationInfo, field_validator, model_validator
 
 from apps.reservation.models import MAX_GUESTS
-from apps.reservation.schemas.fields import A_SLOT, D_LABEL, In, Page, PageIn, Weekday
+from apps.reservation.schemas.fields import A_SLOT, D_LABEL, In, Page, PageIn
+from base.weekdays import Weekday
 
 SAY_WHICH_SLOT = _("Say which slot: its id, or its day of the week and start time.")
 SLOT_ENDS_BEFORE = _("A slot has to end after it starts.")

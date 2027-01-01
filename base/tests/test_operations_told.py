@@ -10,6 +10,7 @@ from base import operations_told
 from base.assistant.tools import NOT_FROM_CHAT
 from base.operations_catalog import write_catalog
 from base.operations_told import MAX_CHARS, MAX_PURPOSE, Catalog
+from base.weekdays import numbering
 
 ROUTE = {"method": "get", "path": "/api/x"}
 
@@ -140,11 +141,82 @@ def test_a_contract_has_only_what_json_schema_says(tmp_path):
     assert told["input"] == {
         "type": "object", "required": ["money"], "additionalProperties": False,
         "properties": {
-            "money": {"type": "integer", "minimum": 0, "description": "In cents."},
+            "money": {"type": "integer", "minimum": 0, "description": "In cents. Minor units: 2500 is 25.00."},
             "refers": {"anyOf": [{"format": "uuid"}]},
             "extra": {"type": "object", "default": {"money": 1}, "patternProperties": {"^refers$": {}}},
         },
     }
+
+
+PRICE = {"type": "integer", "money": True, "title": "Price"}
+
+
+def test_an_amount_says_its_unit_to_send_it_and_that_it_is_read_in_its_currency(tmp_path):
+    """hub#5400: `"price": {"type": "integer"}`, and 2500 was told as «2.500 €»."""
+    one = contract("shop.item.update", kind="command")
+    one["input"] = {
+        "type": "object",
+        "properties": {"price": PRICE, "tip": {"anyOf": [PRICE, {"type": "null"}]}, "tips": {"type": "array", "items": PRICE}},
+    }
+    one["output"] = {"type": "object", "$defs": {"Line": {"properties": {"total": PRICE | {"description": "Its total."}}}}}
+    told = catalog_of(tmp_path / "operations", one).describe("shop", [])["operations"]["shop.item.update"]
+    sent = {"type": "integer", "description": operations_told.SENT_AMOUNT}
+    assert told["input"]["properties"] == {
+        "price": sent, "tip": {"anyOf": [sent, {"type": "null"}]}, "tips": {"type": "array", "items": sent},
+    }
+    assert told["output"]["$defs"]["Line"]["properties"]["total"]["description"] == f"Its total. {operations_told.READ_AMOUNT}"
+
+
+def _pairs(written: object, told: object):
+    """Each schema of ``written`` beside what is told of it."""
+    if isinstance(written, dict) and isinstance(told, dict):
+        yield written, told
+        for key in written.keys() & told.keys():
+            yield from _pairs(written[key], told[key])
+    elif isinstance(written, list) and isinstance(told, list):
+        for one, said in zip(written, told, strict=True):
+            yield from _pairs(one, said)
+
+
+def _served(ours: Catalog):
+    """Every contract of the Hub with a route: its name, its side and each schema of it beside what is told."""
+    for app in ours._apps:
+        written = json.loads((ours.directory / f"{app}.json").read_text())
+        for name, contract_told in ours._texts(app).items():
+            for side in ("input", "output"):
+                yield name, side, _pairs(written[name][side], json.loads(contract_told)[side])
+
+
+def test_every_amount_of_the_hub_is_told_with_its_unit(ours):
+    units = {"input": operations_told.SENT_AMOUNT, "output": operations_told.READ_AMOUNT}
+    seen, without = 0, []
+    for name, side, pairs in _served(ours):
+        for written, told in pairs:
+            if written.get("money") is True:
+                seen += 1
+                if not told.get("description", "").endswith(units[side]):
+                    without.append((name, side, written))
+    assert without == []
+    assert seen > 500
+
+
+def test_every_day_of_the_week_of_the_hub_says_which_day_each_number_is(ours):
+    """hub#5403: `"day_of_week": {"enum": [0, …, 6]}`, and the 2 of a Wednesday was told as a Tuesday."""
+    seen, without = 0, []
+    for name, side, pairs in _served(ours):
+        for _, told in pairs:
+            if numbering(told):
+                seen += 1
+                if "Monday" not in told.get("description", ""):
+                    without.append((name, side, told))
+    assert without == []
+    assert seen > 20
+
+
+def test_a_charge_tells_the_number_of_the_sale_from_the_one_of_its_ticket(ours):
+    """Asked for the ticket just charged, the number of the sale was said to be the ticket's."""
+    told = json.dumps(ours.describe("sale", ["sale.complete"]))
+    assert "The sale's number, AAAAMMDD-NNNN; not its ticket's, which is `invoice_number`." in told
 
 
 #: A contract of one datum and its example, with the words of both.
