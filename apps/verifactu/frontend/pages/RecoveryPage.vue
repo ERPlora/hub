@@ -14,10 +14,11 @@ import {
   DateField,
   EmptyState,
   formatDateTime,
-  type FormModalError,
   InlineFeedback,
+  missingOf,
   useConfirm,
   useFormRefusal,
+  useMissingFields,
 } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useNarrowPage, useSession } from '@erplora/ui/shell';
@@ -33,7 +34,6 @@ import { AEAT_STATES, short } from '../lib/record';
 import { refusal } from '../lib/refusal';
 import type { AeatRecordListIn, AeatRecordOut } from '../operations/aeat_records';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { judged } from '../../../../base/frontend/lib/judged';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
 const tabs = useAppTabs('verifactu');
@@ -132,12 +132,18 @@ const manualResult = shallowRef<Result>(null);
 const hash = shallowRef('');
 const number = shallowRef('');
 const day = shallowRef('');
-/** The fingerprint's reason, said under its field: it goes as soon as the fingerprint is typed again. */
-const badHash = shallowRef<FormModalError | null>(null);
-const { fieldErrors: manualErrors, sayItAllAgain } = useFormRefusal(useTemplateRef('manualForm'), badHash);
-/** Each press judges again, though it says the same as the last one. */
-watch(badHash, sayItAllAgain);
-const hashError = computed(() => manualErrors.value.fingerprint);
+/** What the migration still needs, said under each field on the press. */
+const toContinue = useMissingFields(
+  () =>
+    missingOf(
+      { fingerprint: HASH.test(hash.value.trim()), invoice_number: number.value, issue_date: day.value },
+      { fingerprint: t('verifactu.recovery.hashInvalid') },
+    ),
+  null,
+  () => t('verifactu.fillIn'),
+);
+const { fieldErrors, sayItAllAgain } = useFormRefusal(useTemplateRef('manualForm'), toContinue.refusal);
+const manualErrors = computed(() => toContinue.stillMissing(fieldErrors.value));
 
 async function act(run: () => Promise<unknown>, command: { error: { value: unknown } }, said: ShallowRef<Result> = result): Promise<void> {
   result.value = manualResult.value = null;
@@ -163,8 +169,7 @@ async function recoverFromAeat(): Promise<void> {
 
 async function continueManually(): Promise<void> {
   result.value = manualResult.value = null;
-  badHash.value = judged({ fingerprint: HASH.test(hash.value.trim()) ? undefined : t('verifactu.recovery.hashInvalid') });
-  if (badHash.value) return;
+  if (toContinue.stops()) return sayItAllAgain();
   const yes = await confirm({
     title: t('verifactu.recovery.confirmManualTitle'),
     message: t('verifactu.recovery.confirmManualMessage'),
@@ -321,13 +326,16 @@ async function continueManually(): Promise<void> {
           fill="outline"
           mode="md"
           :maxlength="64"
-          :error-text="hashError"
-          :class="{ 'ion-invalid': !!hashError, 'ion-touched': !!hashError }"
+          :error-text="manualErrors.fingerprint"
+          :class="{ 'ion-invalid ion-touched': manualErrors.fingerprint }"
           :value="hash"
           @ion-input="hash = String($event.detail.value ?? '')"
         />
         <ion-input
           data-testid="verifactu-recovery-invoice"
+          name="invoice_number"
+          :error-text="manualErrors.invoice_number"
+          :class="{ 'ion-invalid ion-touched': manualErrors.invoice_number }"
           :label="$t('verifactu.recovery.manualInvoice')"
           label-placement="floating"
           fill="outline"
@@ -339,6 +347,8 @@ async function continueManually(): Promise<void> {
         <DateField
           v-model="day"
           testid="verifactu-recovery-date"
+          name="issue_date"
+          :error-text="manualErrors.issue_date"
           :label="$t('verifactu.recovery.manualDate')"
           required
         />
@@ -356,7 +366,7 @@ async function continueManually(): Promise<void> {
         fill="outline"
         color="danger"
         data-testid="verifactu-recovery-manual"
-        :disabled="!issuer || !number.trim() || !day || working"
+        :disabled="!issuer || working"
         @click="continueManually"
       >
         {{ manual.pending.value ? $t('verifactu.recovery.working') : $t('verifactu.recovery.manualSubmit') }}

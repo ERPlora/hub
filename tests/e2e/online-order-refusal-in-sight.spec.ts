@@ -22,6 +22,7 @@ import {
   startPhoneRun,
   UNCONFIRMED,
 } from './online-order-helpers';
+import { expectApart } from './gaps';
 import { shown } from './page-on-view';
 import { stamp } from './sale-helpers';
 import { capturedFitting, THREE_SIZES } from './screen';
@@ -130,6 +131,7 @@ for (const [place, size] of THREE_SIZES.entries()) {
       await pressSend(phone);
       const sent = shown(phone).locator('[data-testid=oo-order-sent]');
       await inSight(phone, sent);
+      await expectApart(sent, `«Order sent» at ${label}`);
       await expect(shown(phone).locator('[data-testid^=oo-sent-order-]')).toBeInViewport();
       await capturedFitting(phone, `online-order-sent-in-sight-${label}`, label);
     } finally {

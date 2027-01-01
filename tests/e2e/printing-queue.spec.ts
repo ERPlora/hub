@@ -17,6 +17,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 import { shot } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
+import { expectApart } from './gaps';
 import { shown, testid } from './page-on-view';
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
@@ -259,6 +260,7 @@ test('PRINTING-F12: the label asked from the product sheet waits in the Â«LabelÂ
     const sheet = dialog(page, 'inventory-product-detail');
     await sheet.locator('[data-testid=inventory-product-detail-print-label]').click();
     await expect(sheet.locator('[data-testid=inventory-product-detail-label]')).toContainText(/(waiting in the print queue|espera en la cola)/);
+    await expectApart(sheet.locator('[data-testid=inventory-product-detail-label]'), 'the label waiting');
     const mine = psql(
       `select id from printing_printjob where source_app = 'inventory' and reference = '${LABEL_SKU}' and usage = 'label' and status = 'pending' and printer_id is null`,
     );
