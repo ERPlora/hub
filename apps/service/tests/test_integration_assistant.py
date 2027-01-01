@@ -380,10 +380,12 @@ def said_at_the_till(till: dict, language: str = "es") -> dict:
     """How the card names each record of ``a_till``: the sale by its number, the lines by what they charge, the
     appointment as Appointments' cards say it and the refund by the sale it gives back."""
     refund = {"es": "Devolución de la venta {}", "en": "Refund of sale {}"}[language]
+    # As the screens write the hour: 12 hours in English, 24 in Spanish.
+    hour = {"es": "10:00", "en": "10:00 AM"}[language]
     return {
         "sale": till["number"],
         "sale_line": "Tinte",
-        "appointment": f"Lucía Pérez · {as_appointments_says(till["day"], language)} · 10:00 · Ana López",
+        "appointment": f"Lucía Pérez · {as_appointments_says(till["day"], language)} · {hour} · Ana López",
         "check_line": "Tinte",
         "refund": refund.format(till["number"]),
     }
