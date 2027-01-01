@@ -2,7 +2,7 @@
 // The Status filter of a list of Taxes that keeps what is deactivated (Rules, Categories): beside the table's funnel.
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 
-import { STATUS_FILTERS, type StatusFilter } from '../operations/fields';
+import { STATUS_FILTERS, type StatusFilter } from '../composables/useStatusFilter';
 
 defineProps<{ testid: string }>();
 const status = defineModel<StatusFilter>({ required: true });

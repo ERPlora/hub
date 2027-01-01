@@ -338,26 +338,37 @@ export interface TodayOut {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** **How to call it:** ```js client.api.call('attendance.break.end', {...}) ``` With an API key: `POST /attendance/breaks/end` **In the manual:** - Take a break without leaving the working day (`ATTENDANCE-F02`) - Clock someone else in or out (`ATTENDANCE-F12`) */
     'attendance.break.end': { input: BreakIn; output: RecordOut };
+    /** **How to call it:** ```js client.api.call('attendance.break.start', {...}) ``` With an API key: `POST /attendance/breaks/start` **In the manual:** - Take a break without leaving the working day (`ATTENDANCE-F02`) - Clock someone else in or out (`ATTENDANCE-F12`) */
     'attendance.break.start': { input: BreakIn; output: RecordOut };
+    /** **How to call it:** ```js client.api.call('attendance.correction.list', {...}) ``` With an API key: `GET /attendance/corrections` **In the manual:** - See who changed a working day, when and why (`ATTENDANCE-F09`) */
     'attendance.correction.list': { input: CorrectionListIn; output: Page_CorrectionOut_ };
-    /** One person of the time clock by id, as its filter of people names them: their name and the staff record's status. Whoever clocks reads their own; whoever sees the team, clocks others or corrects days, anyone's. */
+    /** One person of the time clock by id, as its filter of people names them: their name and the staff record's status. Whoever clocks reads their own; whoever sees the team, clocks others or corrects days, anyone's. **How to call it:** ```js client.api.call('attendance.person.detail', {...}) ``` With an API key: `GET /attendance/people/detail` **In the manual:** - Clock in on arrival and clock out on leaving (`ATTENDANCE-F01`) - Take a break without leaving the working day (`ATTENDANCE-F02`) - Clock someone else in or out (`ATTENDANCE-F12`) - Close the open working day of whoever is terminated (`ATTENDANCE-F13`) */
     'attendance.person.detail': { input: PersonRefIn; output: PersonOut };
+    /** **How to call it:** ```js client.api.call('attendance.person.list', {...}) ``` With an API key: `GET /attendance/people` **In the manual:** - See the working days of the whole team (`ATTENDANCE-F07`) */
     'attendance.person.list': { input: PersonListIn; output: Page_PersonOut_ };
+    /** **How to call it:** ```js client.api.call('attendance.presence.count', {}) ``` With an API key: `GET /attendance/presence/count` **In the manual:** - See who is clocked in now (`ATTENDANCE-F11`) */
     'attendance.presence.count': { input: Record<string, never>; output: PresenceCountOut };
+    /** **How to call it:** ```js client.api.call('attendance.presence.list', {...}) ``` With an API key: `GET /attendance/presence` **In the manual:** - See who is clocked in now (`ATTENDANCE-F11`) */
     'attendance.presence.list': { input: PresenceListIn; output: Page_PresenceOut_ };
-    /** Clock in. Whether the device is the counter POS or someone's own phone is not the caller's to declare: the Hub knows it from the session's device, as Settings › This device marks it shared or personal; one it does not know is the shared one. */
+    /** Clock in. Whether the device is the counter POS or someone's own phone is not the caller's to declare: the Hub knows it from the session's device, as Settings › This device marks it shared or personal; one it does not know is the shared one. **How to call it:** ```js client.api.call('attendance.record.clock_in', {...}) ``` With an API key: `POST /attendance/clock_in` **In the manual:** - Clock in on arrival and clock out on leaving (`ATTENDANCE-F01`) - Clock in from a phone when the business asks for the location (`ATTENDANCE-F03`) - Clock someone else in or out (`ATTENDANCE-F12`) */
     'attendance.record.clock_in': { input: ClockInIn; output: RecordOut };
+    /** **How to call it:** ```js client.api.call('attendance.record.clock_out', {...}) ``` With an API key: `POST /attendance/clock_out` **In the manual:** - Clock in on arrival and clock out on leaving (`ATTENDANCE-F01`) - Clock someone else in or out (`ATTENDANCE-F12`) */
     'attendance.record.clock_out': { input: ClockOutIn; output: RecordOut };
+    /** **How to call it:** ```js client.api.call('attendance.record.correct', {...}) ``` With an API key: `POST /attendance/records/correct` **In the manual:** - Correct a wrongly clocked working day, with its reason (`ATTENDANCE-F08`) */
     'attendance.record.correct': { input: CorrectIn; output: RecordOut };
-    /** The caller's working day today: their staff record, whether they are clocked in or on a break and since when, today's worked and break time and their last ten days. */
+    /** The caller's working day today: their staff record, whether they are clocked in or on a break and since when, today's worked and break time and their last ten days. **How to call it:** ```js client.api.call('attendance.record.current', {}) ``` With an API key: `GET /attendance/current` **In the manual:** - Clock in on arrival and clock out on leaving (`ATTENDANCE-F01`) - Take a break without leaving the working day (`ATTENDANCE-F02`) */
     'attendance.record.current': { input: Record<string, never>; output: CurrentOut };
+    /** **How to call it:** ```js client.api.call('attendance.record.detail', {...}) ``` With an API key: `GET /attendance/records/detail` **In the manual:** - See the working days of the whole team (`ATTENDANCE-F07`) - Correct a wrongly clocked working day, with its reason (`ATTENDANCE-F08`) */
     'attendance.record.detail': { input: RecordRefIn; output: RecordDetailOut };
+    /** **How to call it:** ```js client.api.call('attendance.record.export', {...}) ``` With an API key: `GET /attendance/records/export` **In the manual:** - Export the month in CSV for the accountant or the Inspectorate (`ATTENDANCE-F10`) */
     'attendance.record.export': { input: RecordExportIn; output: ExportOut };
-    /** Lists working days (clock-in, clock-out, breaks, worked time, status) with filters by person (id or name), dates and status, and «mine» for the caller's; an employee only sees their own. */
+    /** Lists working days (clock-in, clock-out, breaks, worked time, status) with filters by person (id or name), dates and status, and «mine» for the caller's; an employee only sees their own. **How to call it:** ```js client.api.call('attendance.record.list', {...}) ``` With an API key: `GET /attendance/records` **In the manual:** - See my working days of the month and who corrected them (`ATTENDANCE-F06`) - See the working days of the whole team (`ATTENDANCE-F07`) */
     'attendance.record.list': { input: RecordListIn; output: Page_RecordOut_ };
+    /** **How to call it:** ```js client.api.call('attendance.settings.get', {}) ``` With an API key: `GET /attendance/settings` **In the manual:** - Clock in from a phone when the business asks for the location (`ATTENDANCE-F03`) - Set the workplace location and when a forgotten working day is reviewed (`ATTENDANCE-F04`) */
     'attendance.settings.get': { input: Record<string, never>; output: SettingsOut };
-    /** Only the fields sent change; a coordinate sent empty clears the workplace. */
+    /** Only the fields sent change; a coordinate sent empty clears the workplace. **How to call it:** ```js client.api.call('attendance.settings.update', {...}) ``` With an API key: `POST /attendance/settings` **In the manual:** - Set the workplace location and when a forgotten working day is reviewed (`ATTENDANCE-F04`) */
     'attendance.settings.update': { input: SettingsIn; output: SettingsOut };
   }
 }

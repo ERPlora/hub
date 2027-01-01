@@ -1,5 +1,5 @@
 // A service category as `service.category.list` and `service.category.get` give it, for the tests of its screens.
-import type { CategoryOut } from '../operations/categories';
+import type { CategoryOut } from '../../../../frontend/generated/operation-types/service';
 
 export const category = (id: string, over: Partial<CategoryOut> = {}): CategoryOut => ({
   id,

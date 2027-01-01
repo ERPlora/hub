@@ -11,7 +11,7 @@ import { type Ref, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { changedText } from '../lib/states';
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow } from '../../../../frontend/generated/operation-types/appointment';
 import { type AgendaMove, useAgendaMove } from './useAgendaMove';
 import { useT } from './useT';
 

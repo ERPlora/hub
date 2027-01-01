@@ -16,8 +16,7 @@ import { useLocale } from '../composables/useT';
 import { countryOptions } from '../lib/countries';
 import { categoryCombo } from '../lib/pickers';
 import { chargesNoTax, OPERATION_CLASSES, TAX_TYPES } from '../lib/rules';
-import type { OperationClass, TaxType } from '../operations/fields';
-import type { RuleIn } from '../operations/rules';
+import type { RuleIn, RuleOut } from '../../../../frontend/generated/operation-types/tax';
 import ParentRuleSelect from './ParentRuleSelect.vue';
 
 const open = defineModel<boolean>('open', { default: false });
@@ -27,8 +26,8 @@ interface RuleForm {
   region_code: string;
   tax_category_key: string;
   rate_pct: string;
-  tax_type: TaxType;
-  operation_class: OperationClass;
+  tax_type: RuleOut['tax_type'];
+  operation_class: RuleOut['operation_class'];
   exempt_reason: string;
   regime_key: string;
   valid_from: string;
@@ -91,7 +90,7 @@ function reset(): void {
 
 /** A class without tax pins the rate to 0; leaving it asks for the rate again, not a 0 nobody typed. */
 function setOperationClass(value: unknown): void {
-  const next = (value as OperationClass | null) || 'subject';
+  const next = (value as RuleOut['operation_class'] | null) || 'subject';
   const wasNoTax = noTax.value;
   form.value = { ...form.value, operation_class: next };
   if (chargesNoTax(next)) form.value = { ...form.value, rate_pct: '0' };
@@ -102,7 +101,7 @@ function setOperationClass(value: unknown): void {
 function payload(): RuleIn {
   const f = form.value;
   const body: RuleIn = {
-    country_code: f.country_code,
+    country_code: f.country_code as RuleIn['country_code'],
     tax_category_key: f.tax_category_key,
     rate_pct: rate.value,
     tax_type: f.tax_type,

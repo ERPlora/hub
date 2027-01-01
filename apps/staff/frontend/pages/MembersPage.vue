@@ -35,7 +35,7 @@ import { MEMBER_STATUSES, memberStatusTone } from '../lib/enums';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import { accountName, accountSearch, roleSearch } from '../lib/pickers';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
-import type { MemberListIn, MemberOut, MemberRowOut } from '../operations/members';
+import type { MemberDetailOut, MemberListIn, MemberRowOut } from '../../../../frontend/generated/operation-types/staff';
 import { useCustomFieldList, withoutCustomFields } from '../../../../base/frontend/lib/custom-field-list';
 import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -63,7 +63,7 @@ const canLink = computed(() => canAdd.value || canChange.value);
 const own = useCustomFieldList<MemberRowOut>('staff.member');
 /** The table's filters (its funnel): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
-const table = useServerTable({ operation: 'staff.member.list', sort: 'name', filters: () => filterParams(filters.value) });
+const table = useServerTable<NonNullable<MemberListIn['sort']>>({ operation: 'staff.member.list', sort: 'name', filters: () => filterParams(filters.value) });
 watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
 
 /** The filters as the query takes them: Bookable is a yes/no and the Hub user its id. */
@@ -156,7 +156,7 @@ const columns = computed<DataTableColumn<MemberRowOut>[]>(() => [
 // ── Row actions ────────────────────────────────────────────────────────────────────────────────
 /** What a row action was refused: above the table (a form's refusal stays in its dialog). */
 
-const actions = computed<DataTableAction<MemberOut>[]>(() => [
+const actions = computed<DataTableAction<MemberRowOut>[]>(() => [
   ...(canChange.value ? [{ id: 'edit', label: t('staff.members.actions.edit'), icon: 'create-outline' }] : []),
   ...(canDelete.value
     ? [
@@ -164,7 +164,7 @@ const actions = computed<DataTableAction<MemberOut>[]>(() => [
           id: 'deactivate',
           label: t('staff.members.actions.deactivate'),
           icon: 'ban-outline',
-          disabled: (row: MemberOut) => row.status !== 'active' && row.status !== 'on_leave',
+          disabled: (row: MemberRowOut) => row.status !== 'active' && row.status !== 'on_leave',
         },
         { id: 'terminate', label: t('staff.members.actions.terminate'), icon: 'person-remove-outline', color: 'danger' },
       ]
@@ -172,20 +172,20 @@ const actions = computed<DataTableAction<MemberOut>[]>(() => [
 ]);
 
 /** The record open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
-const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<MemberOut>({
+const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<MemberRowOut | MemberDetailOut>({
   rows: () => result.value?.rows ?? [],
   read: (id) => client.api.call('staff.member.detail', { id }),
   readError: () => t('staff.members.loadError'),
   allowed: () => canChange.value,
 });
-const terminating = ref<MemberOut | null>(null);
+const terminating = ref<MemberRowOut | null>(null);
 const terminateOpen = ref(false);
-const deactivating = ref<MemberOut | null>(null);
+const deactivating = ref<MemberRowOut | null>(null);
 const deactivateOpen = ref(false);
 const deactivation = useCommand('staff.member.deactivate');
 const recordOpen = ref(false);
 
-function onAction({ actionId, row }: { actionId: string; row: MemberOut }): void {
+function onAction({ actionId, row }: { actionId: string; row: MemberRowOut }): void {
   if (actionId === 'edit' && canChange.value) openForm(row);
   else if (actionId === 'deactivate' && canDelete.value) {
     deactivating.value = row;
@@ -196,7 +196,7 @@ function onAction({ actionId, row }: { actionId: string; row: MemberOut }): void
   }
 }
 
-function onRowClick(row: MemberOut): void {
+function onRowClick(row: MemberRowOut): void {
   if (canChange.value) openForm(row);
 }
 

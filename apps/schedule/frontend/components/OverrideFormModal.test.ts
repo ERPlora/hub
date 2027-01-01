@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { OverrideOut } from '../operations';
+import type { OverrideOut } from '../../../../frontend/generated/operation-types/schedule';
 import { click, ionValue, mountSchedule, settle } from '../__tests__/mount-schedule';
 import OverrideFormModal from './OverrideFormModal.vue';
 

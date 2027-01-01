@@ -8,7 +8,7 @@
 //     none in yen); the commission travels as typed.
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
-import type { CompensationOut, MemberDetailOut } from '../operations/members';
+import type { CompensationOut, MemberDetailOut } from '../../../../frontend/generated/operation-types/staff';
 import type { Money } from './format';
 import { blankMemberForm, createPayload, formFromRecord, formFromRow, patchPayload, type SendOptions } from './memberForm';
 
@@ -34,6 +34,7 @@ const DETAIL: MemberDetailOut = {
   bio: 'Ten years.',
   created_at: '2026-01-01T10:00:00Z',
   updated_at: '2026-01-01T10:00:00Z',
+  custom_fields: [],
 };
 
 const PAY: CompensationOut = {

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { mountAppointment, settle } from '../__tests__/mount-appointment';
 import { appointmentRow } from '../__tests__/rows';
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow } from '../../../../frontend/generated/operation-types/appointment';
 import DayGrid from './DayGrid.vue';
 
 const EARLY = appointmentRow({ id: 'early', start: '2026-10-19T07:00:00+02:00', end: '2026-10-19T07:30:00+02:00' });

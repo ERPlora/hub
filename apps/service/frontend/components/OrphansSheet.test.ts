@@ -9,7 +9,7 @@ import type { Component } from 'vue';
 
 import type { Business } from '../../../../base/frontend/operations/business';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
-import type { OrphanOut } from '../operations/grants';
+import type { OrphanOut } from '../../../../frontend/generated/operation-types/service';
 import { business, errorFrame, flush, JAPANESE, mountService, page, settle } from '../__tests__/mount-service';
 import OrphansSheet from './OrphansSheet.vue';
 

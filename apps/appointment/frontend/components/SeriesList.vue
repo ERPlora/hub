@@ -26,7 +26,7 @@ import { useLocale, useT } from '../composables/useT';
 import { formatShortDate, formatTime, WEEKDAYS } from '../lib/clock';
 import { describeOutcome, describeUpdate, type SeriesChange } from '../lib/outcome';
 import { sayOutcome } from '../lib/say-outcome';
-import type { Frequency, MaterializeOut, RecurringListIn, RecurringOut, RecurringUpdatedOut } from '../operations/series';
+import type { MaterializeOut, RecurringListIn, RecurringOut, RecurringUpdatedOut } from '../../../../frontend/generated/operation-types/appointment';
 import SeriesFormModal from './SeriesFormModal.vue';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
@@ -45,15 +45,15 @@ const MAX_TURNS = 20;
 
 const t = useT();
 const locale = useLocale();
-const FREQUENCIES: readonly Frequency[] = ['daily', 'weekly', 'biweekly', 'monthly'];
+const FREQUENCIES: readonly RecurringOut['frequency'][] = ['daily', 'weekly', 'biweekly', 'monthly'];
 
 /** The table's filters as the list takes them: «Active» is a yes or no. */
 function filterParams({ frequency, is_active: active }: DataTableFilters): Partial<RecurringListIn> {
-  return { ...(frequency ? { frequency: frequency as Frequency } : {}), ...(active ? { is_active: active === 'true' } : {}) };
+  return { ...(frequency ? { frequency: frequency as RecurringOut['frequency'] } : {}), ...(active ? { is_active: active === 'true' } : {}) };
 }
 
 const filters = ref<DataTableFilters>({});
-const table = useServerTable({
+const table = useServerTable<NonNullable<RecurringListIn['sort']>>({
   operation: 'appointment.recurring.list',
   sort: 'customer_name',
   filters: () => filterParams(filters.value),

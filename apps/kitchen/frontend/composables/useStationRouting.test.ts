@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import { mountKitchen, settle } from '../__tests__/mount-kitchen';
-import type { RoutingCatalogOut } from '../operations/routing';
+import type { RoutingCatalogOut } from '../../../../frontend/generated/operation-types/kitchen';
 import { useStationRouting } from './useStationRouting';
 
 const CATALOG = '/api/kitchen/routing/catalog';

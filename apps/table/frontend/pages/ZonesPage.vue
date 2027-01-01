@@ -25,13 +25,13 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import ZoneDeleteDialog from '../components/ZoneDeleteDialog.vue';
 import ZoneFormModal from '../components/ZoneFormModal.vue';
 import { useT } from '../composables/useT';
-import type { ZoneColor, ZoneListIn, ZoneOut } from '../operations/zones';
+import type { ZoneListIn, ZoneOut } from '../../../../frontend/generated/operation-types/table';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('table');
 
-const COLORS: readonly ZoneColor[] = ['primary', 'secondary', 'tertiary', 'success', 'warning', 'danger', 'medium'];
+const COLORS: readonly ZoneOut['color'][] = ['primary', 'secondary', 'tertiary', 'success', 'warning', 'danger', 'medium'];
 
 const session = useSession();
 const t = useT();
@@ -45,10 +45,10 @@ const query = computed<Partial<ZoneListIn>>(() => {
   return {
     ...(f.name ? { name: f.name } : {}),
     ...(f.is_active ? { is_active: f.is_active === 'true' } : {}),
-    ...(f.color ? { color: f.color as ZoneColor } : {}),
+    ...(f.color ? { color: f.color as ZoneOut['color'] } : {}),
   };
 });
-const table = useServerTable({ operation: 'table.zone.list', sort: 'sort_order', filters: () => query.value });
+const table = useServerTable<NonNullable<ZoneListIn['sort']>>({ operation: 'table.zone.list', sort: 'sort_order', filters: () => query.value });
 const paging = tablePaging(table);
 
 function onFilters(now: DataTableFilters): void {

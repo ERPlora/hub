@@ -9,7 +9,7 @@ import { vNativeAria } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonList, IonListHeader } from '@ionic/vue';
 import { computed, watch } from 'vue';
 
-import type { ServiceSaleOut } from '../../../../service/frontend/operations/catalog';
+import type { ServiceSaleOut } from '../../../../../frontend/generated/operation-types/service';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useLocale } from '../../composables/useT';
 import { formatMoney, useBusinessMoney } from '../../lib/format';

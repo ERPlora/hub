@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { tableRow } from '../__tests__/tables';
-import type { TableOut } from '../operations/floor';
+import type { TableOut } from '../../../../frontend/generated/operation-types/table';
 import { BOX, clampPosition, holdName, keyDelta, paintedStatus, planeSize, STATUS_TONE, tablesFrame, targetable } from './floor';
 
 /** A free table 1, as the server answers it. */

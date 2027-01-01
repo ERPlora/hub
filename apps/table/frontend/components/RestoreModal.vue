@@ -9,7 +9,7 @@ import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { usePartyLines, type Whose, whoseParty } from '../composables/usePartyLines';
-import type { SessionOut } from '../operations/sessions';
+import type { SessionOut } from '../../../../frontend/generated/operation-types/table';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 const props = defineProps<{ session: SessionOut | null; timeZone: string }>();

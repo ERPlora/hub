@@ -7,7 +7,7 @@ import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { toastError, useSession } from '@erplora/ui/shell';
 import { computed, type Ref, ref } from 'vue';
 
-import type { OverrideOut, SpecialDayOut } from '../operations';
+import type { OverrideOut, SpecialDayOut } from '../../../../frontend/generated/operation-types/schedule';
 import { useT } from './useT';
 
 /** Each list's rows, by the name its operations take. */

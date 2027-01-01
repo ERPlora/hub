@@ -56,7 +56,7 @@ import { useT } from '../composables/useT';
 import type { SaleComboOut } from '../../../../frontend/generated/operation-types/combo';
 import type { ProductOut } from '../../../inventory/frontend/operations/products';
 import type { TargetGroupOut } from '../../../../frontend/generated/operation-types/modifier';
-import type { ServiceSaleOut } from '../../../service/frontend/operations/catalog';
+import type { ServiceSaleOut } from '../../../../frontend/generated/operation-types/service';
 import type { PreviewOut } from '../operations/checkout';
 import type { ComboChoiceIn } from '../operations/lines';
 import type { OrderLineOut, OrderOut, OrderRow } from '../operations/orders';

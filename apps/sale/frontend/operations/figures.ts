@@ -1,5 +1,5 @@
 // Types of apps/sale/schemas/figures.py for the SDK; what they follow, in ./fields.ts.
-import type { TerritoryTaxKind } from '../../../tax/frontend/operations/jurisdiction';
+import type { TaxSettingsOut } from '../../../../frontend/generated/operation-types/tax';
 import type { MethodType } from './fields';
 
 export interface PeriodIn {
@@ -30,7 +30,7 @@ export interface StatsOut {
   voided_count: number;
   /** The tax the period's sales were declared with, what its tax figure is named by; `null` when they
    *  declared more than one (or another tax). Without sales, the business territory's. */
-  tax_kind: TerritoryTaxKind | null;
+  tax_kind: TaxSettingsOut['tax_kind'] | null;
   /** One row per payment method that moved money; what they are left with adds up to `total_revenue`. */
   by_payment_method: MethodTotal[];
 }
