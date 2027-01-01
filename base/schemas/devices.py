@@ -18,8 +18,8 @@ DEVICE_NAMES = ("label",)
 
 
 class PinSetIn(Schema):
-    pin: str = Field(max_length=16)
-    current: str = Field(default="", max_length=16, description="The PIN it replaces, when the person has one.")
+    pin: str = Field(title=gettext_noop("New PIN"), max_length=16)
+    current: str = Field(title=gettext_noop("Current PIN"), default="", max_length=16, description="The PIN it replaces, when the person has one.")
 
 
 class PinSetOut(Schema):

@@ -5,6 +5,7 @@ schemas give the data its card names (``names``, ``unless_given``, ``in_currency
 
 from typing import Annotated, Any, Literal
 
+from django.utils.translation import gettext_noop
 from live.assistant import OWN_WORDS
 from ninja import Schema
 from pydantic import Field, StringConstraints, field_validator
@@ -54,6 +55,18 @@ def held_in(mark: dict, **titles: str) -> dict:
 #: option of a select field, the value of a custom field, what an invoice line bills. The card says it as written, so
 #: a list of them is said item by item, never by how many it carries.
 IN_OWN_WORDS: dict = {OWN_WORDS: True}
+
+#: The mark of a datum of the system, which the page fills and the person never reads (the version of the record the page
+#: read, a step's key inside its automation, the state of a sign-in): the card of a write leaves it out, as it leaves
+#: out the key of an attempt.
+SYSTEM_DATUM: dict = {"system": True}
+
+
+def input_of(operation_datum: str) -> dict:
+    """The mark of an object that is the data of the operation the datum ``operation_datum`` beside it names (a step's
+    ``params``): the card says each of them with the words of that operation."""
+    return {"input_of": operation_datum}
+
 
 #: The mark of a datum that takes a whole file in base64 (base/ai/attachments.py): from the chat, the model gives
 #: the name of a file the person attached, and the turn gives the operation that file.
@@ -135,10 +148,10 @@ class AssistantCallIn(Schema):
     fingerprint of what that card showed, which the panel gives back with the calls that wait, so that the yes is
     for that card alone."""
 
-    call_id: str = Field(min_length=1, max_length=200)
+    call_id: str = Field(json_schema_extra=SYSTEM_DATUM, min_length=1, max_length=200)
     name: str = Field(min_length=1, max_length=200)
-    arguments: str = Field(default="{}", max_length=1_000_000)
-    shown: str = Field(
+    arguments: str = Field(json_schema_extra=SYSTEM_DATUM, default="{}", max_length=1_000_000)
+    shown: str = Field(json_schema_extra=SYSTEM_DATUM,
         default="",
         max_length=64,
         description="The fingerprint of what the card of this call showed the person; empty while no card was drawn "
@@ -150,10 +163,10 @@ class AssistantDecisionIn(Schema):
     """The person's answer to the card of the first pending write: ``accepted``, what it typed when the card asks to
     type (a word, or how many) and ``stop`` («Cancel all»: this write and the rest of the turn)."""
 
-    call_id: str = Field(min_length=1, max_length=200)
+    call_id: str = Field(json_schema_extra=SYSTEM_DATUM, min_length=1, max_length=200)
     accepted: bool
-    typed: str = Field(default="", max_length=200)
-    stop: bool = False
+    typed: str = Field(json_schema_extra=SYSTEM_DATUM, default="", max_length=200)
+    stop: bool = Field(False, json_schema_extra=SYSTEM_DATUM)
 
 
 class AssistantPageToolIn(Schema):
@@ -163,7 +176,7 @@ class AssistantPageToolIn(Schema):
 
     name: str = Field(max_length=64, pattern=r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
     description: str = Field(min_length=1, max_length=4000)
-    parameters: dict[str, Any]
+    parameters: dict[str, Any] = Field(json_schema_extra=SYSTEM_DATUM)
 
 
 class AssistantTurnIn(Schema):
@@ -173,17 +186,17 @@ class AssistantTurnIn(Schema):
     open page offers (``page_tools``) and what it says of itself (``page_now``)."""
 
     messages: list[dict[str, Any]] = Field(min_length=1, max_length=1000)
-    continuation: str | None = Field(default=None, max_length=4096)
+    continuation: str | None = Field(json_schema_extra=SYSTEM_DATUM, default=None, max_length=4096)
     pending: list[AssistantCallIn] = Field(default_factory=list, max_length=64)
-    decision: AssistantDecisionIn | None = None
-    setup: bool = False
-    page_tools: list[AssistantPageToolIn] = Field(
+    decision: AssistantDecisionIn | None = Field(None, json_schema_extra=SYSTEM_DATUM)
+    setup: bool = Field(False, json_schema_extra=SYSTEM_DATUM)
+    page_tools: list[AssistantPageToolIn] = Field(json_schema_extra=SYSTEM_DATUM,
         default_factory=list,
         max_length=16,
         description="The tools the page open in the browser offers: the model is offered them too, and the page does "
         "their calls, so they come back answered in the conversation and never in the calls that wait.",
     )
-    page_now: dict[str, Any] = Field(
+    page_now: dict[str, Any] = Field(json_schema_extra=SYSTEM_DATUM,
         default_factory=dict,
         description="What the open page said of itself when the person sent the message, by the name of the tool that "
         "says it: the model hears it beside that message, as data, and the conversation never keeps it.",
@@ -388,16 +401,18 @@ class FindToolsOut(Schema):
 class AssistantReportIn(Schema):
     """What erplora.com's ``report`` door takes, with its limits: a long answer is reported whole."""
 
-    message_id: str = Field(min_length=1, max_length=128)
-    reason: Literal["incorrect", "harmful", "instructions", "other"]
-    comment: str = Field(default="", max_length=20_000)
+    message_id: str = Field(json_schema_extra=SYSTEM_DATUM, min_length=1, max_length=128)
+    reason: Literal["incorrect", "harmful", "instructions", "other"] = Field(
+        title=gettext_noop("What is wrong with it"), json_schema_extra={"choices_of": "report_reason"}
+    )
+    comment: str = Field(title=gettext_noop("Comment"), default="", max_length=20_000)
     question: str = Field(default="", max_length=200_000)
     answer: str = Field(min_length=1, max_length=200_000)
     #: Whether the answer's turn brought pages of the web (its ``done.web``): erplora.com then does not mail its text.
     #: None, a browser that does not know.
-    web: bool | None = None
+    web: bool | None = Field(None, json_schema_extra=SYSTEM_DATUM)
     mode: Literal["server", "browser"] = Field(
-        default="server", description="Which assistant gave the answer: the one of the server or the one of the browser."
+        default="server", json_schema_extra=SYSTEM_DATUM, description="Which assistant gave the answer: the one of the server or the one of the browser."
     )
 
 

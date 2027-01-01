@@ -743,3 +743,9 @@ msgstr "Con errores"
 msgctxt "printer state"
 msgid "Inactive"
 msgstr "Inactiva"
+
+msgid "Reason"
+msgstr "Motivo"
+
+msgid "Test sheet"
+msgstr "Hoja de prueba"

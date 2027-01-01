@@ -6,7 +6,7 @@ from decimal import Decimal
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy as _, gettext_noop
 from django.utils.translation import ngettext_lazy
 from ninja import Field, Schema
 from pydantic import AfterValidator, BeforeValidator, model_validator
@@ -69,7 +69,7 @@ class BlockIn(Schema):
     kind: Literal["text", "annex", "lines"] = Field(
         description="text, annex or lines.", json_schema_extra={"choices_of": "block_kind"}
     )
-    title: _text(TITLE_MAX_LENGTH) = Field("", description="Its title; may be empty.", json_schema_extra=IN_OWN_WORDS)
+    title: _text(TITLE_MAX_LENGTH) = Field("", title=gettext_noop("Title"), description="Its title; may be empty.", json_schema_extra=IN_OWN_WORDS)
     body: _text(BODY_MAX_LENGTH) = Field(
         "", description="Its plain text, with its line breaks.", json_schema_extra=IN_OWN_WORDS
     )

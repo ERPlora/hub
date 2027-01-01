@@ -114,3 +114,43 @@ def test_optional_nested_and_recursive_data_are_told_and_end():
     assert words["currency"]["currency"] == {"read": "", "param": "", "code": ""}
     # An option nobody named is not told: the card says it as it is sent.
     assert words["size"]["options"] == {}
+
+
+class Keyed(BaseModel):
+    client_line_id: str = Field(json_schema_extra={"attempt_key": True})
+    order_version: int = Field(1, json_schema_extra={"system": True})
+    params: dict = Field(default_factory=dict, json_schema_extra={"input_of": "operation"})
+    operation: str = ""
+
+
+class Sent(BaseModel):
+    lines: list[Keyed] = []
+    note: str = ""
+    tools: list[Keyed] = Field(default_factory=list, json_schema_extra={"system": True})
+
+
+def test_the_key_of_an_attempt_and_a_datum_of_the_system_are_hidden_at_any_depth():
+    line = datum_words(get("sale.sale.complete"), Sent.model_json_schema())["lines"]["fields"]
+    assert (line["client_line_id"]["hidden"], line["order_version"]["hidden"], line["operation"]["hidden"]) == (True, True, False)
+    assert datum_words(get("sale.sale.complete"), Sent.model_json_schema())["tools"]["hidden"] is True
+
+
+def test_an_object_said_with_the_words_of_the_operation_beside_it_says_which_datum_names_it():
+    words = datum_words(get("sale.sale.complete"), Sent.model_json_schema())
+    assert words["lines"]["fields"]["params"]["input_of"] == "operation"
+    assert words["note"]["input_of"] is None
+
+
+def test_the_version_of_a_check_a_charge_is_read_with_is_hidden():
+    assert spanish("sale.sale.complete")["order_version"]["hidden"] is True
+
+
+def test_a_value_its_datum_alone_can_take_has_the_name_its_screen_gives_it():
+    """A step of an automation takes one kind each, and the editor names it («Do something»), not its code."""
+    assert spanish("flow.flow.create")["steps"]["fields"]["kind"]["options"]["command"] == "Hacer algo"
+
+
+def test_the_data_a_step_of_an_automation_sends_are_said_with_the_words_of_its_action():
+    """A new automation said «Priority: high» inside its step: those are data of the action the step names."""
+    step = spanish("flow.flow.create")["steps"]["fields"]
+    assert (step["params"]["input_of"], step["kind"]["options"]["command"]) == ("operation", "Hacer algo")

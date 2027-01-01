@@ -2,7 +2,7 @@
 import type { DatumWords } from '../operations/catalog';
 
 export function datumWords(label: string, said: Partial<DatumWords> = {}): DatumWords {
-  return { label, money: false, number: false, secret: false, options: {}, refers: null, currency: null, fields: {}, ...said };
+  return { label, money: false, number: false, secret: false, options: {}, refers: null, currency: null, fields: {}, hidden: false, input_of: null, ...said };
 }
 
 /** The mark of a record `read` names by its id; `beside`, the data of its object it is read with (`within`) and the ones
