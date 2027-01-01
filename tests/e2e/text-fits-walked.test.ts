@@ -9,7 +9,7 @@ describe('appsWithoutWindows', () => {
       { address: '/task/tasks', pressed: 4, windows: 0 },
       { address: '/task/projects', pressed: 2, windows: 0 },
       { address: '/customer/customers', pressed: 3, windows: 0 },
-      { address: '/customer/fields', pressed: 3, windows: 2 },
+      { address: '/customer/tags', pressed: 3, windows: 2 },
     ];
     expect(appsWithoutWindows(walked)).toEqual(['task']);
   });

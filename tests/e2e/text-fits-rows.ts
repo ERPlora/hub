@@ -57,7 +57,7 @@ export async function seedRows(context: BrowserContext): Promise<RecordScreen[]>
   psql(`update base_hub set name = '${BUSINESS}' where slug = 'a' and name = ''`);
   await post(context, '/files/folder', { parent: '', name: FOLDER }, 200);
   for (const name of INVOICES) await post(context, '/files/upload', { folder: FOLDER, name, content_base64: Buffer.from('%PDF-1.4').toString('base64') }, 200);
-  await post(context, '/customer/fields', FIELD);
+  await post(context, '/custom-fields', { entity: 'customer.customer', ...FIELD });
   await post(context, '/sale/departments', { name: SECTION, tax_category_key: 'restaurant.food' });
   await post(context, '/task/tasks', { title: TASK });
   await createProduct(context, SOLD);
