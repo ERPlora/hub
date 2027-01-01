@@ -5,7 +5,7 @@
 import { formatDateTime } from '@erplora/ui/components';
 
 import type { Translate } from '../../composables/useT';
-import type { OrderLineOut } from '../../operations/orders';
+import type { OrderLineOut } from '../../../../../frontend/generated/operation-types/sale';
 
 // The initials over the name's colour are the till's and every list's stand-in for a missing photo (INVENTORY-F32):
 // one source, in base.

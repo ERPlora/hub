@@ -1,6 +1,6 @@
 // Types of the staff's operations over Redsys's online payments, from apps/redsys/schemas/{listing,receipts}.py. Written
 // by hand: keep them in step with the schemas and with `frontend/generated/operations.json`. Money in cents.
-import type { LetterheadOut, PaperOut, SaleOut } from '../../../sale/frontend/operations/sales';
+import type { LetterheadOut, PaperOut, SaleOut } from '../../../../frontend/generated/operation-types/sale';
 import type { Environment } from '../operations';
 
 export type PaymentStatus =

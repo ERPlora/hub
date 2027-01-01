@@ -20,7 +20,7 @@ import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import type { Added, StepPart, StepProps } from '../../../sale/frontend/lib/checkout/steps';
 import { useMoneyText } from '../../../sale/frontend/composables/useMoneyText';
 import { useBusinessMoney } from '../../../sale/frontend/lib/format';
-import type { SaleOut } from '../../../sale/frontend/operations/sales';
+import type { SaleOut } from '../../../../frontend/generated/operation-types/sale';
 import { afterMethod, type Choice, opening, type Rechosen } from '../lib/choice';
 import type { SuggestedTip, SuggestionOut } from '../operations';
 

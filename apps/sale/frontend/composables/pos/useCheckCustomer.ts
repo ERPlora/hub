@@ -4,7 +4,7 @@ import { toastError, useSession } from '@erplora/ui/shell';
 import { computed, type Ref, shallowRef } from 'vue';
 
 import { type CustomerSnapshot, snapshotOf } from '../../../../customer/frontend/components/CustomerSearch.vue';
-import type { OrderOut } from '../../operations/orders';
+import type { OrderOut } from '../../../../../frontend/generated/operation-types/sale';
 import { useLocale } from '../useT';
 import { useCustomerLink } from './useCustomerLink';
 import { useFollowedCustomer } from './useFollowedCustomer';

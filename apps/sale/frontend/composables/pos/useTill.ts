@@ -2,9 +2,7 @@
 // order» mapping, server first).
 import type { ComputedRef, Ref } from 'vue';
 
-import type { ComboChoiceIn, OpenLineIn } from '../../operations/lines';
-import type { OrderLineOut, OrderOut } from '../../operations/orders';
-import type { SettingsOut } from '../../operations/settings';
+import type { ComboChoiceIn, OpenLineIn, OrderLineOut, OrderOut, SettingsOut } from '../../../../../frontend/generated/operation-types/sale';
 import { useAddLines } from './useAddLines';
 import { useCheckActions } from './useCheckActions';
 import { useCheckWrites } from './useCheckWrites';

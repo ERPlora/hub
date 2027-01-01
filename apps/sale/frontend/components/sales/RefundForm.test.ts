@@ -14,7 +14,7 @@ import { approvalDialog, approvalSettled, asksApproval, CANCELLED } from '../../
 import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
 import { click, EMPLOYEE, errorFrame, flush, ionValue, mountSale } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
-import type { LineOption, RefundOptionsOut, TenderOption } from '../../operations/refunds';
+import type { LineOption, RefundOptionsOut, TenderOption } from '../../../../../frontend/generated/operation-types/sale';
 import RefundForm from './RefundForm.vue';
 import RefundLines from './RefundLines.vue';
 import RefundTenderCard from './RefundTenderCard.vue';

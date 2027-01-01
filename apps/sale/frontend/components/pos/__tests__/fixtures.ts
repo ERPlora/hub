@@ -6,9 +6,7 @@ import type { ProductOut } from '../../../../../inventory/frontend/operations/pr
 import { item as kitchenDish } from '../../../../../kitchen/frontend/__tests__/kitchen';
 import type { ItemOut, TicketOut } from '../../../../../kitchen/frontend/operations/tickets';
 import type { ServiceSaleOut } from '../../../../../service/frontend/operations/catalog';
-import type { PreviewOut } from '../../../operations/checkout';
-import type { OrderLineOut, OrderOut, OrderRow } from '../../../operations/orders';
-import type { SettingsOut } from '../../../operations/settings';
+import type { OrderLineOut, OrderOut, OrderRow, PreviewOut, SettingsOut } from '../../../../../../frontend/generated/operation-types/sale';
 
 export const product = (over: Partial<ProductOut> = {}): ProductOut => ({
   id: 'p1',

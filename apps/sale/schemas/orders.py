@@ -285,7 +285,7 @@ class ComboDishOut(AllergyInDishOut):
 class ComboLineOut(Schema):
     combo_id: UUID = Field(description="The menu of Menus.")
     kitchen_name: str = Field(description="What the kitchen reads as the menu's name.")
-    supply_kind: str = Field(description="service (eaten in) or goods (to take away).")
+    supply_kind: Literal["service", "goods"] = Field(description="service (eaten in) or goods (to take away).")
     split: bool = Field(
         description="True: charged as one line per dish, each at its own tax category and part of the amount."
     )

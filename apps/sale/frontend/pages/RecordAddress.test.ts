@@ -14,7 +14,7 @@ import { saleRow } from '../__tests__/sale-row';
 import DepartmentFormModal from '../components/backoffice/DepartmentFormModal.vue';
 import QuickNoteFormModal from '../components/backoffice/QuickNoteFormModal.vue';
 import DocumentModal from '../components/document/DocumentModal.vue';
-import type { DepartmentOut, QuickNoteOut } from '../operations/settings';
+import type { DepartmentOut, QuickNoteOut } from '../../../../frontend/generated/operation-types/sale';
 import DepartmentsPage from './DepartmentsPage.vue';
 import QuickNotesPage from './QuickNotesPage.vue';
 import { onItsList } from '../../../../frontend/testing/list-screen';

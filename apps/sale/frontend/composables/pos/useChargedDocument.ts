@@ -3,7 +3,7 @@
 import { shallowRef } from 'vue';
 
 import { sayQueued } from '../../../../../base/frontend/lib/print-queued';
-import type { SaleOut } from '../../operations/sales';
+import type { SaleOut } from '../../../../../frontend/generated/operation-types/sale';
 import { useT } from '../useT';
 
 export function useChargedDocument() {

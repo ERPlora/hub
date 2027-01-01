@@ -19,8 +19,7 @@ import { onScopeDispose, readonly, shallowRef, watch } from 'vue';
 
 import { answerLost, newAttemptKey } from '../../../../../base/frontend/lib/attempt';
 import { throughManager } from '../../lib/approval';
-import type { CompleteIn } from '../../operations/checkout';
-import type { SaleOut } from '../../operations/sales';
+import type { CompleteIn, SaleOut } from '../../../../../frontend/generated/operation-types/sale';
 
 /** The wait between the two lookups of a lost answer (a restarting server needs a moment). */
 export const RECOVERY_DELAY_MS = 1500;

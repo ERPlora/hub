@@ -4,7 +4,7 @@ import { useCommand } from '@erplora/ui/sdk';
 import { toastError } from '@erplora/ui/shell';
 
 import type { CustomerSnapshot } from '../../../../customer/frontend/components/CustomerSearch.vue';
-import type { OrderOut } from '../../operations/orders';
+import type { OrderOut } from '../../../../../frontend/generated/operation-types/sale';
 import { useWordsOf } from './useWordsOf';
 
 /** `follow` takes the check as the server has it after the link. */

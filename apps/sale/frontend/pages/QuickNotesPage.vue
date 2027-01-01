@@ -13,7 +13,7 @@ import ListNotices, { blockingError, type ListRefusal } from '../components/back
 import QuickNoteFormModal from '../components/backoffice/QuickNoteFormModal.vue';
 import { refusal } from '../lib/refusal';
 import { useT } from '../composables/useT';
-import type { QuickNoteListIn, QuickNoteOut } from '../operations/settings';
+import type { QuickNoteListIn, QuickNoteOut } from '../../../../frontend/generated/operation-types/sale';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useListFailure } from '../../../../base/frontend/lib/live-read';
 

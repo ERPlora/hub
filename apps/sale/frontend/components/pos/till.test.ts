@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { countryOptions, snapshotOf } from '../../../../customer/frontend/components/CustomerSearch.vue';
-import type { OrderLineOut } from '../../operations/orders';
+import type { OrderLineOut } from '../../../../../frontend/generated/operation-types/sale';
 import { line } from './__tests__/fixtures';
 import { initials, mergeableLine, mergeableServiceLine, noteHasChip, parkedTitle, plusOne, shortTime, tileGradient, toggleNoteChip } from './till';
 
