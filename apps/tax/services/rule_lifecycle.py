@@ -3,6 +3,7 @@
 from collections.abc import Callable
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
@@ -75,25 +76,7 @@ def _latest_deactivated(rules: list[TaxRule]) -> TaxRule | None:
     input=RuleEndIn,
     output=RuleOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "end the 10 % VAT rule on 31 December",
-                "set an end date on the tax rule for books",
-                "the reduced rate stops applying after 30 June: end its tax rule",
-            ),
-            "es": (
-                "pon fecha de fin a la regla del IVA de los libros",
-                "en España el tipo reducido de hostelería vale hasta el 30 de junio: ponle fecha de fin a su regla",
-                "la regla del IVA de la comida no se aplica después del 31 de diciembre: termínala ese día",
-            ),
-        },
-        "description": "Set the last day (inclusive) a tax rule applies, named by its id or by its country, "
-        "region and category (the rule in force today). This is how a rate change is scheduled: end the current "
-        "rule the day before the new rate starts, then create the new rule from that day. Issued invoices do "
-        "not change.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def end_rule(ctx: OperationContext, data: RuleEndIn) -> dict:
     """Set the last day (inclusive) a tax rule applies, named by its id or by its country, region and category (the rule in
@@ -148,24 +131,7 @@ def _switch(ctx: OperationContext, rule: TaxRule, active: bool) -> dict:
     permission="tax.manage",
     input=RuleRefIn,
     output=RuleOut,
-    ai={
-        "asks": {
-            "en": (
-                "deactivate the tax rule for books",
-                "stop applying the 10 % VAT rule for now",
-                "deactivate the Portuguese tax rule for food for a while",
-            ),
-            "es": (
-                "desactiva la regla de IVA de los libros",
-                "deja de aplicar por ahora la regla fiscal del 10 %",
-                "desactiva de momento la regla de impuestos de España para la comida",
-            ),
-        },
-        "description": "Deactivate a tax rule so it no longer applies to new operations, named by its id or by its "
-        "country, region and category (the rule in force today). Its rate, dates and components are kept and "
-        "issued invoices do not change; tax.rule.activate brings it back.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def deactivate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
     """Deactivate a tax rule so it no longer applies to new operations, named by its id or by its country, region and
@@ -185,24 +151,7 @@ def deactivate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
     input=RuleRefIn,
     output=RuleOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "reactivate the tax rule for books",
-                "turn the 10 % VAT rule back on",
-                "bring back the deactivated tax rule of Portugal",
-            ),
-            "es": (
-                "reactiva la regla de IVA de los libros",
-                "vuelve a poner en marcha en España la regla de impuestos de la comida",
-                "recupera la regla fiscal de Portugal que está desactivada",
-            ),
-        },
-        "description": "Bring a deactivated tax rule back so it applies to new operations again, named by its id "
-        "or by its country, region and category (the most recent deactivated one). Refused if it would now "
-        "overlap another active rule of the same country, region and category.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def activate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
     """Bring a deactivated tax rule back so it applies to new operations again, named by its id or by its country, region
