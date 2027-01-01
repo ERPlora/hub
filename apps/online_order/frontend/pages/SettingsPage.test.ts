@@ -85,7 +85,9 @@ describe('SettingsPage', () => {
     const s = await setup();
     await s.show(FACTORY);
     await ionChecked(s.field('only_when_open'), true);
-    expect(s.field('hours')?.textContent).toContain('Monday to Friday');
+    expect(s.field('hours')?.textContent).toContain(
+      'Your opening hours are still the factory ones, Monday to Friday from 9:00\u202fAM to 6:00\u202fPM: the tables will only be able to order then.',
+    );
     await click(s.field('to-schedule'));
     await flush();
     expect(s.router.currentRoute.value.path).toBe('/schedule/hours');
@@ -194,6 +196,12 @@ describe('SettingsPage', () => {
     expect(s.inDoc('online-order-pickup-title')?.textContent?.trim()).toBe('Dirección para encargar');
     expect(s.field('to-schedule')?.textContent?.trim()).toBe('Ir a Horarios');
     expect(s.field('save')?.textContent?.trim()).toBe('Guardar');
+  });
+
+  it('says the factory week in Spanish with the hours as Spanish writes them', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show({ ...FACTORY, only_when_open: true });
+    expect(s.field('hours')?.textContent).toContain('Tu horario aún es el de fábrica, de lunes a viernes de 9:00 a 18:00: las mesas solo podrán pedir entonces.');
   });
 });
 

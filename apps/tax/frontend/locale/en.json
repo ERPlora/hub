@@ -132,7 +132,7 @@
         "regionPlaceholder": "Optional — ISO 3166-2, e.g. ES-CN",
         "categoryPlaceholder": "Choose a category",
         "ratePlaceholder": "21",
-        "rateNoTax": "This operation carries no tax, so its rate is 0 %.",
+        "rateNoTax": "This operation carries no tax, so its rate is 0%.",
         "exemptReason": "Exemption reason",
         "exemptReasonPlaceholder": "e.g. E1 (jurisdiction code)",
         "regimePlaceholder": "optional (jurisdiction code, e.g. 01)",
