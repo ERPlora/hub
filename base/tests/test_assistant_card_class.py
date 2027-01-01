@@ -484,6 +484,7 @@ NOT_DRAWN = {
     "combo.combo.renew:courses",
     "customer.customer.update:field_values",
     "expense.settings.update:send_to",
+    "expense.supplier.update:field_values",
     "flow.flow.create:steps",
     "flow.flow.update:steps",
     "inventory.product.create:field_values",
