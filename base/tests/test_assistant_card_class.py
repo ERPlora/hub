@@ -497,6 +497,8 @@ NOT_DRAWN = {
     "sales_order.order.deliver:weights",
     "sales_order.order.update:lines",
     "schedule.week.set_day:intervals",
+    "service.service.create:field_values",
+    "service.service.update:field_values",
     "schedule.week.set_days:days",
     "staff.schedule.create:days",
     "staff.schedule.update:days",
