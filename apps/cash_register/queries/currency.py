@@ -162,20 +162,6 @@ def count_total(denominations: dict, currency: str) -> int:
     input=EmptyIn,
     output=CurrencyOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what currency and decimals does the business use?",
-                "list the notes and coins to count the drawer",
-            ),
-            "es": (
-                "dime la divisa y los decimales del negocio",
-                "lista los valores de billetes y monedas del negocio",
-            ),
-        },
-        "description": "The business's currency, its decimals and its notes and coins (face values in major units, largest "
-        "first), which a count by notes and coins takes."
-    },
 )
 def get_currency(ctx: OperationContext, params: EmptyIn) -> dict:
     """Reads the business's currency (ISO 4217), its decimals and its notes and coins, largest first, by face value in
