@@ -96,6 +96,12 @@ def _latest_deactivated(rules: list[TaxRule]) -> TaxRule | None:
     },
 )
 def end_rule(ctx: OperationContext, data: RuleEndIn) -> dict:
+    """Set the last day (inclusive) a tax rule applies, named by its id or by its country, region and category (the rule in
+    force today).
+
+    This is how a rate change is scheduled: end the current rule the day before the new rate starts, then create the new
+    rule from that day with tax.rule.create. Issued invoices do not change.
+    """
     rule = _named_rule(data, _in_force_today)
     if rule.valid_from is not None and data.valid_to < rule.valid_from:
         raise Conflict(
@@ -162,6 +168,12 @@ def _switch(ctx: OperationContext, rule: TaxRule, active: bool) -> dict:
     },
 )
 def deactivate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
+    """Deactivate a tax rule so it no longer applies to new operations, named by its id or by its country, region and
+    category (the rule in force today).
+
+    Its rate, dates and components are kept and issued invoices do not change; tax.rule.activate brings it back. A
+    scheduled rate change ends the rule with tax.rule.end instead.
+    """
     return _switch(ctx, _named_rule(data, _in_force_today), active=False)
 
 
@@ -193,4 +205,9 @@ def deactivate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
     },
 )
 def activate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
+    """Bring a deactivated tax rule back so it applies to new operations again, named by its id or by its country, region
+    and category (the latest deactivated one).
+
+    Refused if it would now overlap another active rule of the same country, region and category.
+    """
     return _switch(ctx, _named_rule(data, _latest_deactivated), active=True)

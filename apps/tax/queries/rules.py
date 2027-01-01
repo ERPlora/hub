@@ -135,7 +135,13 @@ _RULE_COLUMNS = {"tax_category_key": "category_shown_name"}
     },
 )
 def list_rules(ctx: OperationContext, params: RuleListIn) -> dict:
-    """Sorted by the column asked (by category, a component follows its root); ``id`` as the tie-break."""
+    """List the tax rules: the rate of a category in a country or region between two dates, with its fiscal qualification
+    and its components.
+
+    Active rules by default; filter by country, part of the region, category, tax family, qualification, regime, root
+    rule, rate range or status. Sorted by the column asked, with id as the tie-break; by category, a component (such as
+    the equivalence surcharge) follows its root.
+    """
     with translation.override(ctx.language):
         rules = TaxRule.objects.select_related("category").annotate(
             category_shown_name=shown_category_text("name", via="category__")
@@ -200,11 +206,13 @@ def list_rules(ctx: OperationContext, params: RuleListIn) -> dict:
     },
 )
 def rule_status(ctx: OperationContext, params: RuleStatusIn) -> dict:
-    """Whether the business can price a sale today: an active root rule in force in its country (TAX-F17).
+    """Tell whether the business's taxes are set up: how many active root rules of its country, or of the one named, are in
+    force today.
 
-    Any qualification and any tax family count (an exempt physiotherapist, a Canary business). Only that
-    country's: a business of another country also keeps Spain's factory rules, which never price its sales
-    (hub#996), so they never tell it its taxes are set up.
+    Zero means the till cannot price a sale until rules are created in Rules; it also says whether Taxes brings that
+    country's rules ready (only Spain's). Any qualification and any tax family count (an exempt physiotherapist, a
+    business in the Canary Islands), but only that country's: a business of another country also keeps Spain's factory
+    rules, which never price its sales.
     """
     country = params.country_code or business_jurisdiction()[0]
     rules = _in_force(TaxRule.objects.filter(parent__isnull=True, is_active=True), business_today())
@@ -261,7 +269,12 @@ def parent_candidates(
     },
 )
 def list_parent_candidates(ctx: OperationContext, params: RuleParentIn) -> dict:
-    """Active first, the newest first; an unknown category has none."""
+    """List the root rules a new component (such as the equivalence surcharge) may hang from in a country, region and
+    category: tax.rule.create's parent_id.
+
+    Roots of that country, region and category whatever their dates and status, that charge tax unless the component is
+    at 0 %. Active first, then the newest first; an unknown category has none.
+    """
     with translation.override(ctx.language):
         category = category_by_reference(params.tax_category_key)
         if category is None:
@@ -303,6 +316,11 @@ def list_parent_candidates(ctx: OperationContext, params: RuleParentIn) -> dict:
     },
 )
 def rule_countries(ctx: OperationContext, params: RuleCountriesIn) -> dict:
+    """List the countries the business has tax rules for, once each and sorted: of all its rules, or only of the active or
+    the deactivated ones.
+
+    The Rules list offers these as its country filter.
+    """
     rules = TaxRule.objects.all()
     if params.status != "all":
         rules = rules.filter(is_active=params.status == "active")

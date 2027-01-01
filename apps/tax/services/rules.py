@@ -130,6 +130,13 @@ def _coherent_parent(data: RuleIn, category: TaxCategory) -> TaxRule:
     },
 )
 def create_rule(ctx: OperationContext, data: RuleIn) -> dict:
+    """Create a tax rule: the rate in % of a tax category in a country, or one of its regions, between two dates, with its
+    fiscal qualification.
+
+    A qualification other than subject (exempt, not subject or reverse charge) charges no tax and takes rate 0. With
+    parent_id it is a component, such as the equivalence surcharge, of that root rule. Two active rules of the same
+    country, region and category cannot apply on the same day: the old one is ended the day before with tax.rule.end.
+    """
     category = _category(data.tax_category_key)
     _lock([category])
     parent = _coherent_parent(data, category) if data.parent_id else None
@@ -172,6 +179,12 @@ def create_rule(ctx: OperationContext, data: RuleIn) -> dict:
     },
 )
 def bulk_create_rules(ctx: OperationContext, data: RuleBulkIn) -> dict:
+    """Create up to 100 root tax rules at once (for example a country's VAT rates for a year), each with the checks of
+    tax.rule.create.
+
+    Either all are saved or none, and every refusal names its row; components are created one by one with
+    tax.rule.create.
+    """
     categories: list[TaxCategory | None] = [
         category_by_reference(row.tax_category_key) for row in data.rules
     ]
