@@ -109,6 +109,10 @@ def _found(role: Role | None) -> dict:
     },
 )
 def list_roles(ctx: OperationContext, params: RoleListIn) -> dict:
+    """Lists the roles of the business (labels such as stylist or waiter; they grant no permission) with how many
+    active people hold each, filtered and sorted.
+
+    Active and retired roles are listed unless is_active picks one of them."""
     roles = with_member_count(Role.objects.all())
     if params.search:
         roles = roles.filter(contains_text(params.search, "name", "description"))
@@ -134,6 +138,10 @@ def list_roles(ctx: OperationContext, params: RoleListIn) -> dict:
     ai=INTERNAL,
 )
 def role_detail(ctx: OperationContext, data: ByIdIn) -> Role:
+    """Returns one role by its id, also a retired one: its name, description, colour, position and how many active
+    people hold it.
+
+    A role is found by its name with staff.role.list."""
     role = load_role(data.id)
     if role is None:
         raise NotFound(str(ROLE_NOT_FOUND))

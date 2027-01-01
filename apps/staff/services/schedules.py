@@ -60,7 +60,11 @@ DEFAULT_SCHEDULE_NAME = _("Regular schedule")
     },
 )
 def create_schedule(ctx: OperationContext, data: ScheduleIn) -> Schedule | None:
-    """STAFF-F13: a new default schedule demotes the member's others in the same transaction."""
+    """Creates a weekly work schedule for one staff member, named by id or by name, with the hours and break of each
+    working day.
+
+    A day sent without hours takes the business's default working day. A new usual (default) schedule makes the
+    person's other schedules non-default. The same attempt_key sent again returns the schedule it created."""
     week = _week(data.days)
     member = resolve_member(data.member_id, data.member, lock=True)
     if (already := schedule_before(data)) is not None:
@@ -111,7 +115,11 @@ def create_schedule(ctx: OperationContext, data: ScheduleIn) -> Schedule | None:
     },
 )
 def update_schedule(ctx: OperationContext, data: ScheduleUpdateIn) -> Schedule | None:
-    """STAFF-F14: what is not sent is kept, ``null`` clears a date, and the week is replaced."""
+    """Edits one work schedule, named by its id: its name, its validity and whether it is the usual one, and
+    replaces its whole week of working hours.
+
+    A field not sent keeps its value and null clears a validity date; the week is always sent whole. Making it the
+    usual schedule makes the person's others non-default."""
     week = _week(data.days)
     schedule = _locked_schedule(data.id)
     sent = data.model_dump(exclude_unset=True, exclude={"id", "days"})
@@ -171,7 +179,10 @@ def update_schedule(ctx: OperationContext, data: ScheduleUpdateIn) -> Schedule |
     },
 )
 def set_schedule_active(ctx: OperationContext, data: SetActiveIn) -> Schedule | None:
-    """STAFF-F15; no change, no event."""
+    """Activates or deactivates one work schedule, named by its id, without deleting it; an inactive schedule never
+    governs a day's availability.
+
+    Sending the state it already has changes nothing."""
     schedule = _locked_schedule(data.id)
     if schedule.is_active != data.is_active:
         schedule.is_active = data.is_active
@@ -209,7 +220,9 @@ def set_schedule_active(ctx: OperationContext, data: SetActiveIn) -> Schedule | 
     },
 )
 def delete_schedule(ctx: OperationContext, data: ScheduleRefIn) -> dict:
-    """STAFF-F15: deleting the default one does not make another one the default."""
+    """Deletes one work schedule, named by its id, with its working hours: they stop counting for availability.
+
+    Deleting the usual (default) schedule does not make another one the default."""
     schedule = _locked_schedule(data.id)
     member_id = schedule.member_id
     schedule.delete()

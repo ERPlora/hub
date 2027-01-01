@@ -45,6 +45,10 @@ ROLE_UNIQUE = "staff_role_name_unique"
     },
 )
 def create_role(ctx: OperationContext, data: RoleIn) -> Role | None:
+    """Creates a role of the business: a label such as stylist or waiter that groups the staff and grants no
+    permission.
+
+    Its name is unique in the business: a name another role has is refused."""
     role = Role(**data.model_dump())
     _save_role(role)
     record_event(ctx, events.ROLE_CREATED, {"id": str(role.id)})
@@ -77,6 +81,10 @@ def create_role(ctx: OperationContext, data: RoleIn) -> Role | None:
     },
 )
 def update_role(ctx: OperationContext, data: RolePatchIn) -> Role | None:
+    """Changes one role, named by its id: its name, description, colour or position; is_active false retires it so
+    it is no longer offered and true brings it back.
+
+    Only the fields sent change; null leaves a field as it is. A name another role has is refused."""
     role = Role.objects.select_for_update().filter(pk=data.id).first()
     if role is None:
         raise NotFound(str(ROLE_NOT_FOUND))

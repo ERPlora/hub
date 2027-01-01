@@ -30,7 +30,10 @@ from apps.staff.schemas.settings import SettingsGetIn, SettingsOut
     },
 )
 def get_settings(ctx: OperationContext, data: SettingsGetIn) -> dict:
-    """The saved settings, or the defaults while the business has saved none (STAFF-F22)."""
+    """Returns the default working day that a new schedule proposes: its start and end time (HH:MM) and its break in
+    minutes.
+
+    While the business has saved none, the defaults."""
     return settings_out(saved_settings())
 
 

@@ -67,7 +67,11 @@ TRANSITIONS = {
     },
 )
 def create_time_off(ctx: OperationContext, data: TimeOffIn) -> TimeOff | None:
-    """STAFF-F17: for any record that is not terminated; never over another pending or approved one."""
+    """Registers a time-off request for one staff member, named by id or by name: vacation, sick leave, personal,
+    training or other, as whole days or the same hours on each day; it starts pending.
+
+    Refused for a terminated record and over another pending or approved absence of the same person. The signed-in
+    user's own request is staff.time_off.request."""
     member = resolve_member(data.member_id, data.member, lock=True)
     return _register_time_off(ctx, member, data)
 
@@ -97,7 +101,11 @@ def create_time_off(ctx: OperationContext, data: TimeOffIn) -> TimeOff | None:
     },
 )
 def request_time_off(ctx: OperationContext, data: TimeOffRequestIn) -> TimeOff | None:
-    """STAFF-F24: the caller's own record, by their linked user."""
+    """Asks for time off for the signed-in user, on their own staff record: whole days or the same hours on each
+    day; it starts pending.
+
+    Refused when the user has no staff record, and over another pending or approved absence of theirs. Someone
+    else's is staff.time_off.create."""
     user_id = actor_user_id(ctx)
     member = None
     if user_id is not None:
@@ -163,7 +171,10 @@ def _register_time_off(
     },
 )
 def approve_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | None:
-    """STAFF-F18: refused over another approved absence of the same person; stamps who and when."""
+    """Approves one pending time-off request, named by its id, and records who approved it and when: its hours leave
+    the person's availability.
+
+    Refused when it is no longer pending or overlaps another approved absence of the same person."""
     time_off = refuse_to_approve(_locked_time_off(data.id))
     time_off.approved_by = acting_hub_user(ctx)
     time_off.approved_at = timezone.now()
@@ -196,7 +207,9 @@ def approve_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | Non
     },
 )
 def reject_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | None:
-    """STAFF-F18."""
+    """Rejects one pending time-off request, named by its id.
+
+    Refused when it is no longer pending."""
     return _finish_move(ctx, refuse_to_move(_locked_time_off(data.id), "reject"), "reject")
 
 
@@ -227,8 +240,10 @@ def reject_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | None
     },
 )
 def cancel_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | None:
-    """STAFF-F19: final; keeps who approved it. Judged on the locked row: a request approved while the employee was
-    cancelling it is refused."""
+    """Cancels one pending or approved time-off request, named by its id; it is final and keeps who approved it.
+
+    Without permission to manage time off, a person may only withdraw their own pending request, so one approved
+    while they were withdrawing it is refused."""
     return _finish_move(ctx, refuse_to_cancel(ctx, _locked_time_off(data.id)), "cancel")
 
 

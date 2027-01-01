@@ -50,6 +50,21 @@ D_ROLE_ID = (
     "Id of the role (a catalogue label such as «stylist»; it grants no permission)."
 )
 D_ROLE = "Name of the role, when its id is not known (an active role of this business)."
+# What several answers carry.
+D_RECORD_ID = "The staff member's id (their staff record)."
+D_FULL_NAME = "First name and last name(s)."
+D_RECORD_ROLE_ID = "Id of the record's role; null when it has none."
+D_ROLE_NAME = "Name of the record's role; null when it has none."
+D_MOMENT = " (ISO 8601 date and time, with its time zone)."
+D_LOCAL_TIME = " (HH:MM:SS), in the business's local time."
+# Examples the schemas show, from a hair salon; every id of the Hub is a UUIDv7.
+EXAMPLE_MEMBER_ID = "0193f4a2-7c1e-7b3a-9d2f-5e8c1a4b6d70"
+EXAMPLE_MEMBER = "Lucía Martín"
+EXAMPLE_ROLE_ID = "0193f4a2-6b0d-7a29-8c1e-4d7b0f3a5c61"
+EXAMPLE_USER_ID = "0193f1c8-2e4f-7d61-a0b3-9c5e7f1d2a84"
+EXAMPLE_SCHEDULE_ID = "0193f4a3-1a2b-7c3d-8e4f-5a6b7c8d9e01"
+EXAMPLE_TIME_OFF_ID = "0193f5b0-3c4d-7e5f-9a6b-7c8d9e0f1a23"
+EXAMPLE_MOMENT = "2026-03-02T08:15:00Z"
 # The assistant's card names the record a write acts on by these reads (base/assistant/cards.py ``REFERS``), run as whoever
 # asks, never by its id. A schedule says whose it is and a time-off request whose, of what kind and which days: everyone
 # may have a «Regular schedule», and one person can ask for several absences.
@@ -67,7 +82,10 @@ A_ROLE_UNLESS_SAID = unless_given(A_ROLE, "role")
 MEMBER = gettext_noop("Staff member")
 ROLE = gettext_noop("Role")
 #: A person of the team by their id, named on the card; or by their name in ``member`` (``_said_by``).
-MemberId = Annotated[UUID | None, Field(title=MEMBER, description=D_MEMBER_ID, json_schema_extra=A_MEMBER)]
+MemberId = Annotated[
+    UUID | None,
+    Field(title=MEMBER, description=D_MEMBER_ID, json_schema_extra=A_MEMBER, examples=[EXAMPLE_MEMBER_ID]),
+]
 
 
 def _member_named(value: str | None, info: ValidationInfo, id_field: str) -> str | None:
@@ -87,26 +105,30 @@ def _said_by(id_field: str):
 
 class PageIn(Schema):
     limit: int = Field(
-        50, ge=1, le=100, description="How many rows to return (1 to 100)."
+        50, ge=1, le=100, description="How many rows to return (1 to 100).", examples=[20]
     )
     offset: int = Field(
-        0, ge=0, description="How many rows to skip, for the next pages."
+        0, ge=0, description="How many rows to skip, for the next pages.", examples=[20]
     )
 
 
 class Page(Schema, Generic[T]):
-    rows: list[T]
-    total: int = Field(description="Rows that match, over all pages.")
-    limit: int
-    offset: int
+    rows: list[T] = Field(description="The rows of this page.")
+    total: int = Field(description="Rows that match, over all pages.", examples=[12])
+    limit: int = Field(description="How many rows a page holds, as asked.", examples=[50])
+    offset: int = Field(description="How many rows come before this page.", examples=[0])
 
 
 class ByIdIn(Schema):
-    id: UUID = Field(description="The id.")
+    id: UUID = Field(
+        description="The record's id: the role's, the schedule's or the time-off request's, as the operation's "
+        "name says.",
+        examples=[EXAMPLE_SCHEDULE_ID],
+    )
 
 
 class DeletedOut(Schema):
-    id: UUID
+    id: UUID = Field(description="The id of the record deleted.", examples=[EXAMPLE_SCHEDULE_ID])
 
 
 # A staff member, by id or by name
@@ -115,7 +137,8 @@ class DeletedOut(Schema):
 class MemberDetailIn(Schema):
     id: MemberId = None
     member: MemberName | None = Field(
-        None, validate_default=True, description=D_MEMBER, json_schema_extra={"name_of": "id"}
+        None, validate_default=True, description=D_MEMBER, json_schema_extra={"name_of": "id"},
+        examples=[EXAMPLE_MEMBER],
     )
 
     _named = _said_by("id")
@@ -123,7 +146,7 @@ class MemberDetailIn(Schema):
 
 class MemberOfIn(Schema):
     member_id: MemberId = None
-    member: MemberName | None = Field(None, validate_default=True, description=D_MEMBER)
+    member: MemberName | None = Field(None, validate_default=True, description=D_MEMBER, examples=[EXAMPLE_MEMBER])
 
     _named = _said_by("member_id")
 
@@ -131,12 +154,14 @@ class MemberOfIn(Schema):
 # The person a write acts on, by id or by name: the name read as the write finds them.
 class MemberRefIn(MemberDetailIn):
     member: MemberName | None = Field(
-        None, validate_default=True, description=D_MEMBER, json_schema_extra={**A_MEMBER_SAID, "name_of": "id"}
+        None, validate_default=True, description=D_MEMBER, json_schema_extra={**A_MEMBER_SAID, "name_of": "id"},
+        examples=[EXAMPLE_MEMBER],
     )
 
 
 # The person a new record is for, by id or by name: the name read as the write finds them.
 class SaidMemberOfIn(MemberOfIn):
     member: MemberName | None = Field(
-        None, validate_default=True, description=D_MEMBER, json_schema_extra=A_MEMBER_OF_SAID
+        None, validate_default=True, description=D_MEMBER, json_schema_extra=A_MEMBER_OF_SAID,
+        examples=[EXAMPLE_MEMBER],
     )

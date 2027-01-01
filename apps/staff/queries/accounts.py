@@ -64,7 +64,11 @@ def account(ctx: OperationContext, user_id: UUID) -> HubUser:
     },
 )
 def list_accounts(ctx: OperationContext, params: AccountListIn) -> dict:
-    """STAFF-F03: the accounts a record can hang from, by the name the rest of the Hub calls each person."""
+    """Lists the user accounts with access to this business that a staff record can be linked to, each by the name
+    the rest of the Hub shows for that person.
+
+    Accounts that have not signed in to the business yet are listed too. The user_id of each is what
+    staff.member.create and staff.member.update take; the search looks into the name and the email."""
     require_any(ctx, ACCOUNT_PERMISSIONS)
     people = by_shown_name(accounts(ctx))
     if params.user_id:
