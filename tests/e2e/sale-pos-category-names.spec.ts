@@ -14,7 +14,8 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { asOwnerAtTheTill, restoreDrawer, tillIn } from './sale-helpers';
-import { cutTexts, measureInOneFont } from './text-cut';
+import { measureInOneFont } from './one-font';
+import { cutTexts } from './text-cut';
 
 const SIZES = [
   { width: 375, height: 667 },

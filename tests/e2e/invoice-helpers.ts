@@ -345,13 +345,14 @@ export async function deliver(context: BrowserContext, name: keyof typeof REACTI
   return res.data.invoice!;
 }
 
-/** A manual invoice issued through the API (INVOICE-F03), recorded for `cleanInvoices()`. */
-export async function issueManualInvoice(context: BrowserContext, customerName = 'e2e Talleres Pérez SL'): Promise<InvoiceOut> {
+/** A manual invoice issued through the API (INVOICE-F03), dated today unless `issueDate` says an earlier day, recorded for `cleanInvoices()`. */
+export async function issueManualInvoice(context: BrowserContext, customerName = 'e2e Talleres Pérez SL', issueDate?: string): Promise<InvoiceOut> {
   const created = await api<InvoiceOut>(context, A, 'POST', '/invoice/invoices', {
     customer_name: customerName,
     customer_tax_id: '12345678Z',
     customer_address: 'Calle Sol 5, Madrid',
     lines: [{ description: 'e2e Course', quantity: '1', unit_price: 1000, tax_rate: '21' }],
+    ...(issueDate ? { issue_date: issueDate } : {}),
   });
   expect(created.status, JSON.stringify(created.data)).toBe(201);
   issuedIds.add(created.data.id);

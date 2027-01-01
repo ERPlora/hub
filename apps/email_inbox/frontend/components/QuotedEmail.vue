@@ -63,7 +63,6 @@ const text = computed(() => [props.message.text, props.message.quoted].filter(Bo
 }
 .ei-quoted p {
   margin: 0;
-  overflow-wrap: anywhere;
 }
 .ei-quoted p.ei-quoted__text {
   margin-top: 4px;

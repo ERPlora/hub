@@ -23,6 +23,7 @@ describe('UpcomingList', () => {
     const first = wrapper.get('[data-testid="expense-due-e1"]');
     expect(first.get('h3').text()).toBe('Iberdrola');
     expect(first.get('p').text()).toContain('F-1 · 28/11/2026');
+    expect(first.get('p .ep-text-whole').text()).toBe('F-1');
     expect(first.get('.expense-report-rows__amount').text()).toBe('342,18\u00a0€');
     expect(first.getComponent(StatusPill).props()).toMatchObject({ label: 'Vencido', tone: 'danger' });
     const second = wrapper.get('[data-testid="expense-due-e2"]');

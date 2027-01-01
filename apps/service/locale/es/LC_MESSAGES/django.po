@@ -811,3 +811,9 @@ msgstr "Se gasta primero porque se compró antes."
 
 msgid "Both vouchers are the same; this one always goes first."
 msgstr "Los dos bonos son equivalentes; este va siempre primero."
+
+msgid "Photo"
+msgstr "Foto"
+
+msgid "Custom fields"
+msgstr "Campos personalizados"

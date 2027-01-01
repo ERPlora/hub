@@ -17,6 +17,7 @@ OPERATION_ROUTES = {
     ("GET", "/operations/find", "base.operation.find"),
     ("GET", "/operations/words", "base.operation.words"),
     ("GET", "/operations/name", "base.operation.name"),
+    ("POST", "/operations/check", "base.operation.check"),
     ("GET", "/operations/reach", "base.operation.reach"),
     ("GET", "/operations/preview", "base.operation.preview"),
 }
@@ -82,6 +83,14 @@ def test_an_employee_reads_the_name_of_a_record_a_write_takes_over_http(client, 
     beside = '/api/operations/name?operation=reservation.reservation.update&datum=table&value=4&beside={"zone":"Terraza"}'
     assert client.get(beside, HTTP_HOST=HOST).status_code == 200
     assert client.get("/api/operations/name?operation=online_order.delivery_zone.delete&datum=id", HTTP_HOST=HOST).status_code == 422
+
+
+@HUB_DB
+def test_what_a_write_would_refuse_is_asked_over_http_and_bad_data_are_an_answer(client, make_user):
+    client.force_login(make_user("ana", host=A.key, role="hub_owner"))
+    asked = {"operation": "customer.tag.delete", "input": {"id": "0192f5a0-0000-7000-8000-000000000001"}}
+    response = client.post("/api/operations/check", asked, content_type="application/json", HTTP_HOST=HOST)
+    assert (response.status_code, response.json()["refused"]["code"]) == (200, "customer.tag_unavailable")
 
 
 @HUB_DB

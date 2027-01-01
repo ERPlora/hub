@@ -100,7 +100,8 @@
     "correct": {
       "title": "Corregir jornada",
       "clockIn": "Entrada",
-      "clockOut": "Salida (vacía = sigue abierta)",
+      "clockOut": "Salida",
+      "clockOutHelper": "Déjala vacía si la jornada sigue abierta.",
       "reason": "Motivo",
       "reasonHelper": "Obligatorio. Queda en el historial de la jornada con tu nombre.",
       "save": "Guardar corrección",

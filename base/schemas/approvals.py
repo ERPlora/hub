@@ -4,6 +4,7 @@ import datetime as dt
 from typing import Any, Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Schema
 from pydantic import Field
 from base.who_acted import PersonName, says_platform
@@ -18,8 +19,8 @@ class ApprovalIn(Schema):
     operation: str = Field(max_length=120)
     fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$", description="The refused request's, from requires_elevation.")
     person: str | None = Field(None, max_length=64, description="The id of who approves, from base.approval.approvers.")
-    pin: str | None = Field(None, max_length=16)
-    badge: str | None = Field(None, max_length=128)
+    pin: str | None = Field(None, title=gettext_noop("PIN"), max_length=16)
+    badge: str | None = Field(None, title=gettext_noop("Badge"), max_length=128)
 
 
 class ApprovalPassOut(Schema):

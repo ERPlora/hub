@@ -20,7 +20,7 @@ RectificationType = Literal["R1", "R2", "R3", "R4"]
 class RectificationPreviewIn(InvoiceRefIn):
     """The invoice to rectify, with the reason and the type the rectification will be sent with."""
 
-    reason: _text(500, min_length=1) = Field(
+    reason: _text(500, min_length=1) = Field(title=gettext_noop("Reason"),
         description="Why it is rectified; printed on the rectifying invoice."
     )
     rectification_type: RectificationType | None = Field(

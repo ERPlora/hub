@@ -15,7 +15,8 @@ import { THREE_SIZES } from './screen';
 import { ownerPage, post, rowAction, VIEWPORTS } from './service-helpers';
 import { A } from './stack';
 import { settled } from './still';
-import { type CutText, cutTexts, inRoboto } from './text-cut';
+import { inRoboto } from './one-font';
+import { type CutText, cutTexts } from './text-cut';
 import { WINDOW } from './text-fits-windows';
 
 const RUN = stamp();

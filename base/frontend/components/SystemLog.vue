@@ -105,7 +105,6 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .system-log-detail,

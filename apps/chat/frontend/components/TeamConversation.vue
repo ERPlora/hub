@@ -265,6 +265,9 @@ function onStatus(event: CustomEvent<{ value?: unknown }>): void {
   justify-content: space-between;
   gap: 8px 16px;
 }
+.team-conversation__who > * {
+  min-width: 0;
+}
 .team-conversation__who {
   display: flex;
   flex: 1 1 auto;
@@ -272,7 +275,6 @@ function onStatus(event: CustomEvent<{ value?: unknown }>): void {
   gap: 4px 12px;
   min-width: 0;
   margin: 0;
-  overflow-wrap: anywhere;
 }
 /* As wide as its two words, beside the customer's line while they fit. */
 .team-conversation__status {

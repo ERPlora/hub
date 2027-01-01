@@ -41,6 +41,25 @@ export interface DatumWords {
   currency: { read: string; param: string; code: string } | null;
   /** The data of an object. */
   fields: Record<string, DatumWords>;
+  /** Never on the card: the key of an attempt or a datum of the system. */
+  hidden: boolean;
+  /** The datum beside it that names the operation whose words say this object (the data a step sends). */
+  input_of: string | null;
+}
+
+/** The numbers of an answer that say another thing, by their path through its objects and lists (`rows.price`): an amount
+ *  in the minor unit of its currency, or a day of the week, from Monday 0 or (ISO 8601) from Monday 1. */
+export type AnswerMarks = Record<string, 'money' | 'weekday' | 'iso_weekday'>;
+
+/** `base.OperationRefusal`. */
+export interface OperationRefusal {
+  /** `refused` when the person may not do it, `error` otherwise. */
+  outcome: 'error' | 'refused';
+  code: string;
+  message: string;
+  fields: Record<string, string> | null;
+  /** The write that does the same with a manager's approval, when this person may ask for it. */
+  approved_as: string | null;
 }
 
 /** `base.OperationReachOut`: what the role of the person reaches. */
@@ -58,10 +77,12 @@ declare module '@erplora/ui/sdk' {
     /** The same words in the two languages of the manuals, English and Spanish. */
     'base.operation.find': { input: { english: string; spanish: string }; output: OperationsFound };
     /** `money`, the business's currency, which the card's amounts are said in unless a datum names another. */
-    'base.operation.words': { input: { operation: string }; output: { risk: 'normal' | 'high'; fields: Record<string, DatumWords>; money: Money } };
+    'base.operation.words': { input: { operation: string }; output: { risk: 'normal' | 'high'; fields: Record<string, DatumWords>; answer: AnswerMarks; money: Money } };
     /** The name of the record a datum of `operation` names (`datum`, by its path), as the person reads it; `beside`, the
      *  data of its own object as JSON. */
     'base.operation.name': { input: { operation: string; datum: string; value: string; beside?: string }; output: { name: string | null } };
+    /** Why the write `operation` would refuse `input`, as far as it is known before it runs; it writes nothing. */
+    'base.operation.check': { input: { operation: string; input: Record<string, unknown> }; output: { refused: OperationRefusal | null } };
     'base.operation.reach': { input: Record<string, never>; output: OperationReach };
     /** What the write `operation` will do with `input` (the data it would be sent with, as JSON), datum by datum as its
      *  card says it; none when its app declares no preview. */

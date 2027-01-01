@@ -484,6 +484,7 @@ NOT_DRAWN = {
     "combo.combo.renew:courses",
     "customer.customer.update:field_values",
     "expense.settings.update:send_to",
+    "expense.supplier.update:field_values",
     "flow.flow.create:steps",
     "flow.flow.update:steps",
     "inventory.product.create:field_values",
@@ -496,9 +497,13 @@ NOT_DRAWN = {
     "sales_order.order.deliver:weights",
     "sales_order.order.update:lines",
     "schedule.week.set_day:intervals",
+    "service.service.create:field_values",
+    "service.service.update:field_values",
     "schedule.week.set_days:days",
     "staff.schedule.create:days",
     "staff.schedule.update:days",
+    "staff.member.create:field_values",
+    "staff.member.update:field_values",
     "tax.rule.bulk_create:rules",
 }
 

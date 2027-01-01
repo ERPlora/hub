@@ -233,10 +233,10 @@ const shown = (text: string | undefined) => text || t('base.settingsBusiness.non
 }
 
 .settings-business__where {
+  min-width: 0;
   flex: 1 1 260px;
   margin: 0;
   color: var(--ion-color-medium);
   font-size: 0.875rem;
-  overflow-wrap: anywhere;
 }
 </style>

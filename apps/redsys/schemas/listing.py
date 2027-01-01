@@ -5,6 +5,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
 from apps.redsys.models import Refund
@@ -30,7 +31,7 @@ class PaymentListIn(In):
 
 
 class PaymentRefIn(In):
-    id: UUID = Field(description="The online payment, as redsys.payment.list gives it.", json_schema_extra=A_PAYMENT)
+    id: UUID = Field(title=gettext_noop("Card payment"), description="The online payment, as redsys.payment.list gives it.", json_schema_extra=A_PAYMENT)
 
 
 class PaymentFields(Schema):
