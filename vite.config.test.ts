@@ -193,6 +193,10 @@ describe('vite.config', () => {
     expect(config.test?.include).toEqual(expect.arrayContaining(['vitest.setup.test.ts']));
   });
 
+  it('collects the test of the clock a run can be moved to (TEST_CLOCK)', () => {
+    expect(config.test?.include).toEqual(expect.arrayContaining(['vitest.clock.test.ts']));
+  });
+
   // hub#765: on a loaded machine a test that reads files or imports a module cold runs many times slower, and fell
   // red at the fixed 5 s with nothing broken. A test that really hangs still fails: vitest.setup.test.ts proves it.
   describe('the time budgets, read from the machine when the run starts (hub#765)', () => {

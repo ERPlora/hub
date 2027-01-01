@@ -7,6 +7,7 @@ import { useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
+import ReconnectingNotice from './ReconnectingNotice.vue';
 import { saleStatus } from '../lib/home';
 import { formatValue } from '../lib/home-panels';
 import { useBaseI18n } from '../lib/i18n';
@@ -91,6 +92,7 @@ const columns = computed(() => [
 
 <template>
   <div class="page-fill home-activity">
+    <ReconnectingNotice :status="sales?.status.value" />
     <InlineFeedback
       v-if="failed"
       tone="warning"

@@ -38,7 +38,7 @@ const error = computed(() => (list.status.value === 'error' ? t('appointment.lis
     :rows="list.rows.value"
     :can-add="false"
     :can-delete="canDelete"
-    :loading="list.status.value === 'loading'"
+    :loading="list.pending.value"
     :error="error"
     with-date
     :empty-message="$t('appointment.toConfirm.empty')"

@@ -9,6 +9,7 @@
 import { expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
+import { expectApart } from './gaps';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
@@ -86,6 +87,7 @@ test('ONLINE_ORDER-F07: outside the opening hours the table’s page shows the m
   const code = await newTableCode(owner, await runTable(started, '932'));
   await phone.goto(`${A}/p/a/order/${code}`);
   await expect(shown(phone).locator('[data-testid=oo-menu-closed]')).toContainText('Orders are not being taken right now');
+  await expectApart(shown(phone).locator('[data-testid=oo-menu-closed]'), 'orders closed');
   await capturedAtEachSize(phone, 'ONLINE-ORDER-CLOSED', 'oo-menu-closed');
   await addDishAndOpenTheOrder(phone, run.productId);
   await expect(phone.locator('[data-testid=oo-order-closed]').last()).toBeVisible();

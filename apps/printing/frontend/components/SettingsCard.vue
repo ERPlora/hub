@@ -46,7 +46,7 @@ const AUTOMATIC = { value: (id: string) => id || null };
 const t = useT();
 const session = useSession();
 const live = useLive('printing.settings.get', {});
-const { status, error, refresh } = live;
+const { status, pending, error, refresh } = live;
 const printers = useLive('printing.printer.list', { limit: 100 });
 const update = useCommand('printing.settings.update');
 
@@ -86,7 +86,7 @@ function helperFor(usage: Usage): string | undefined {
 }
 
 const saleOn = computed(() => (session.me.value?.apps ?? []).some((app) => app.label === 'sale' && app.state === 'on'));
-const loading = computed(() => !form.value && status.value === 'loading');
+const loading = computed(() => !form.value && pending.value);
 const failed = computed(() => !form.value && status.value === 'error');
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 </script>

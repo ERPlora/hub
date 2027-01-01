@@ -20,7 +20,7 @@ const arrived = (value: string) => formatMoment(value, locale.value, { timeZone:
 
 <template>
   <ion-skeleton-text
-    v-if="!queue.data.value && queue.status.value === 'loading'"
+    v-if="!queue.data.value && queue.pending.value"
     animated
     class="expense-report-rows__bone"
   />

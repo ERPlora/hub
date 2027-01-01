@@ -1,6 +1,6 @@
-// How the staff screens paint and read money, rates, calendar dates and wall-clock times (pages never
-// format by hand). Money is whole minor units of the business's currency (`useBusinessMoney`, the
-// platform's: its country's currency with the decimals the server counts it in, never the browser's Intl,
+// How the staff screens paint and read money, rates (the platform's `formatPercent`), calendar dates and
+// wall-clock times (pages never format by hand). Money is whole minor units of the business's currency
+// (`useBusinessMoney`, the platform's: its country's currency with the decimals the server counts it in, never the browser's Intl,
 // which gives none to the forint), written with the platform's `formatMoney`: its thousands grouped from four
 // digits on, as every screen writes them. Until the business answers an amount is a dash,
 // never the euro by default nor guessed decimals. A calendar date (`YYYY-MM-DD`: a hire date, an absence, a
@@ -12,6 +12,7 @@ import type { Money } from '../../../../base/frontend/lib/money';
 
 export type { Money };
 export { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
+export { formatPercent } from '@erplora/ui/components';
 
 const DASH = '—';
 /** The decimals of an amount while the currency is unknown. */
@@ -50,13 +51,6 @@ export function centsFromText(text: string, money?: Money): number | null {
   if (trimmed === '') return 0;
   if (!/^-?\d+(?:[.,]\d+)?$/.test(trimmed)) return null;
   return Math.round(Number(trimmed.replace(',', '.')) * 10 ** moneyDecimals(money));
-}
-
-/** A percentage from the API («12.50») without trailing zeros, in the reader's decimal mark: «12,5 %». */
-export function formatPercent(value: string | number, locale: string): string {
-  const number = Number(value);
-  if (!Number.isFinite(number)) return String(value);
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(number)} %`;
 }
 
 function dateFormat(locale: string): Intl.DateTimeFormat {

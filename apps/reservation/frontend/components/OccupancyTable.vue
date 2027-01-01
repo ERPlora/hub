@@ -93,7 +93,7 @@ const columns = computed<DataTableColumn<SlotLoadOut>[]>(() => [
         :rows="figures?.slots ?? []"
         :columns="columns"
         :page-size="50"
-        :loading="occupancy.status.value === 'loading'"
+        :loading="occupancy.pending.value"
         :error="occupancy.status.value === 'error' ? $t('reservation.availability.occupancyError') : undefined"
         :labels="{ loadError: $t('reservation.availability.occupancyError'), retry: $t('reservation.retry') }"
         :empty-message="$t('reservation.availability.emptyOccupancy')"

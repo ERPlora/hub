@@ -328,7 +328,7 @@ def _connected(answer: dict) -> ChannelConnectOut | None:
             ),
         },
         "description": "Disconnect the business's WhatsApp number (erplora.com stops using it): the inbox no longer "
-        "receives nor sends until it is connected again from Settings; the conversations kept stay.",
+        "receives nor sends until it is connected again from Settings; the saved conversations are kept.",
         "risk": "high",
     },
 )

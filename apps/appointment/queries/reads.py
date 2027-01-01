@@ -11,7 +11,7 @@ from live.errors import NotFound
 
 from apps.appointment.models.appointments import Appointment
 from apps.schedule.queries.outputs import day_label
-from base.business import business_zone
+from base.business import business_zone, time_text
 
 from .access import for_caller
 from .ownership import APPOINTMENTS
@@ -101,10 +101,13 @@ def row(appointment: Appointment) -> dict:
 
 
 def start_labels(ctx: OperationContext, start: dt.datetime) -> dict:
-    """``start``'s day and hour ready to say (a flow's template has no clock nor formatter): the weekday and the date in
-    the caller's language, and the hour in 24 hours."""
+    """``start``'s day and hour ready to say (a flow's template has no clock nor formatter), in the caller's language as
+    the screens write them: «Tuesday, March 5, 2030» and «10:30 AM», «martes, 5 de marzo de 2030» and «10:30»."""
     wall = start.astimezone(business_zone())
-    return {"start_date_label": day_label(wall.date(), ctx.language), "start_time_label": f"{wall:%H:%M}"}
+    return {
+        "start_date_label": day_label(wall.date(), ctx.language),
+        "start_time_label": time_text(wall.time(), language=ctx.language),
+    }
 
 
 def appointment_label(appointment: Appointment, said: dict) -> str:

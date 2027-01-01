@@ -1,28 +1,21 @@
 // A pending order whose VAT changed in Taxes since it was taken, in the three viewports (390, 834 and 1440 wide), as the
 // owner of `a`, in Spanish: the run's own tax category goes from 21 % to 10 % from today, so the order's window and its
 // «Deliver and invoice» say that the VAT changed and show today's total, and the invoice comes out for that total. Every
-// row carries the run's tag; the orders and the invoices go away after the file.
+// row carries the run's tag; the orders, the invoices, the paper and its tax category go away after the file.
 // flow: SALES_ORDER-F06 SALES_ORDER-F09
 import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
-import { cleanInvoices, readyToInvoice } from './invoice-helpers';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { THREE_SIZES } from './page-on-view';
-import { cleanSalesOrders, hook, made, type Shop, shopFor, snapOrder, viewOnlyOrder } from './sales-order-helpers';
+import { hook, invoicingOrders, made, ownTaxCategories, type Shop, shopFor, snapOrder, viewOnlyOrder } from './sales-order-helpers';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
 
 const CHANGED = 'El IVA ha cambiado desde que se tomó el pedido: el total es el de hoy, el que tendrá su factura.';
 
-test.beforeAll(async ({ browser }) => {
-  await (await readyToInvoice(browser)).close();
-});
-
-test.afterAll(() => {
-  cleanSalesOrders();
-  cleanInvoices();
-});
+invoicingOrders();
+ownTaxCategories();
 
 /** The business's day `days` from today (YYYY-MM-DD), on the zone of the specs, the business's. */
 function day(days: number): string {

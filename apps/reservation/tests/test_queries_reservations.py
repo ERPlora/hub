@@ -143,13 +143,14 @@ def test_a_past_reservation_is_found_by_id_and_by_day_but_the_guest_alone_names_
 
 # RESERVATION-F19 — a flow's template prints a value as it comes, with no clock nor formatter: the WhatsApp
 # message that confirms a table says «el martes, 5 de marzo de 2030 a las 21:30» because the reservation gives
-# its day and its hour ready to read, in the language of whoever asks (not the thread's), as Appointments does.
+# its day and its hour ready to read, in the language of whoever asks (not the thread's), as Appointments does: «9:30 PM»
+# in English.
 def test_a_reservation_gives_its_day_and_hour_ready_to_read_in_the_callers_language():
     booked = make_reservation(date=dt.date(2030, 3, 5), time="21:30", status="confirmed")
     spanish = run("reservation.reservation.get", {"id": str(booked.id)}, ctx_for(language="es"))
     assert (spanish.date_label, spanish.time_label) == ("martes, 5 de marzo de 2030", "21:30")
     english = run("reservation.reservation.get", {"id": str(booked.id)}, ctx_for(language="en"))
-    assert (english.date_label, english.time_label) == ("Tuesday, March 5, 2030", "21:30")
+    assert (english.date_label, english.time_label) == ("Tuesday, March 5, 2030", "9:30\u202fPM")
     listed = run(
         "reservation.reservation.list", {"date_from": "2030-03-05"}, ctx_for(language="es")
     )
@@ -166,7 +167,7 @@ def test_the_day_and_hour_ready_to_read_are_the_wall_clock_whatever_the_zone():
     for zone in ("Pacific/Auckland", "Pacific/Honolulu"):
         with timezone.override(zone):
             read = run("reservation.reservation.get", {"id": str(late.id)})
-        assert (read.date_label, read.time_label) == ("Tuesday, March 5, 2030", "23:30")
+        assert (read.date_label, read.time_label) == ("Tuesday, March 5, 2030", "11:30\u202fPM")
 
 
 def test_a_listed_reservation_names_how_it_was_booked_in_the_callers_language():
