@@ -17,6 +17,7 @@ from live.screens import on_screen
 from ninja import Schema
 from pydantic.json_schema import JsonSchemaMode, models_json_schema
 
+from base.operation_call import written
 from base.operation_description import description_of
 from base.public_door import entry_of, pages
 from config.openapi import OwnerNamedJsonSchema, schema_owner
@@ -205,14 +206,15 @@ def given_by(component: str, components: dict[str, dict]) -> str | None:
 
 
 def routed(document: dict) -> dict[str, Call]:
-    """The operations with a route. One answers the same schema whatever its status (200, 201 or 202)."""
+    """The operations with a route. One answers the same schema whatever its status (200, 201 or 202);
+    what it is for is what it says of itself, without the tasks of the manual the documentation adds."""
     calls = {}
     for route in (route for methods in document["paths"].values() for route in methods.values()):
         name = route["operationId"]
         answers = [answer["content"]["application/json"]["schema"] for answer in route["responses"].values()]
         takes = route.get("parameters") or route.get("requestBody")
         given = given_by(component_of(registry[name].input), document["components"]["schemas"]) if takes else None
-        calls[name] = Call({"anyOf": answers}, given, route.get("description", ""))
+        calls[name] = Call({"anyOf": answers}, given, written(route.get("description", "")))
     return calls
 
 

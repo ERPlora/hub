@@ -9,6 +9,7 @@ from live.live_registry import live_registry
 from live.operations import Operation, registry
 from ninja import Router, Schema
 
+from base import workbook_tasks
 from base.operation_types import FOLDER, HEADER, Call, api_types, is_hand_written, render, routed, without_route
 from base.public_door import entry_of, pages
 from config.api import build_api
@@ -217,6 +218,14 @@ def test_an_operation_that_takes_nothing_admits_nothing_with_a_route_or_without_
     components = {}
     assert line in render("base", components, {"base.a.b": without_route(nothing, components)})
     assert line in render("base", document["components"]["schemas"], routed(document))
+
+
+def test_the_manual_is_not_in_the_types(monkeypatch):
+    """A change of a WORKBOOK changes what the API's documentation says of a route, never the types of the pages."""
+    before = api_types(REPO, every=True)
+    monkeypatch.setattr(workbook_tasks, "tasks_of", lambda name: [{"id": "SHOP-F99", "title": "Another task"}])
+    assert api_types(REPO, every=True) == before
+    assert "In the manual" not in "".join(before.values())
 
 
 def test_an_operation_that_takes_any_field_keeps_its_open_type():
