@@ -4,6 +4,7 @@ This module is also the URLconf of its own tests that need a probe API (``ROOT_U
 via the ``probe_urls`` fixture).
 """
 
+import json
 import re
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
@@ -180,6 +181,13 @@ def test_swagger_check_catches_a_script_or_stylesheet_from_a_cdn(probe_urls, cli
     )
     assert AssetTags(html).external_urls() == []
     assert AssetTags(planted).external_urls() == [cdn_style, cdn_script]
+
+
+@on_hub_a
+def test_swagger_shows_the_operation_each_route_calls(probe_urls, client):
+    html = client.get("/probe/docs", HTTP_HOST=HOST).content.decode()
+    [shown] = re.findall(r'<script type="application/json" id="swagger-settings"[^>]*>(.*?)</script>', html, re.DOTALL)
+    assert json.loads(shown)["displayOperationId"] is True
 
 
 # --- Mounting the routers of the apps ------------------------------------------------------------
