@@ -149,6 +149,5 @@ LIVE_ASSISTANT_ASKS_REQUIRED = (
     "tax",
     "tip",
     "verifactu",
-    "website",
     "whatsapp_inbox",
 )

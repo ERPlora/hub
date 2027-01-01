@@ -13,7 +13,7 @@ from typing import Any
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, Scope
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.website import other_pages, reviews
 from apps.website.models import Image, Site
@@ -162,22 +162,6 @@ def shown_reviews(slug: str, content: dict, snapshot: dict | None) -> dict | Non
     input=NoIn,
     output=SiteOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "show me the website",
-                "is my web page online?",
-                "which version of the website is published?",
-            ),
-            "es": (
-                "¿mi página web ya está en internet?",
-                "dime qué pone ahora en la web del negocio",
-                "¿la web tiene algo pendiente de publicar?",
-            ),
-        },
-        "description": "The business's website: its template, colours and the content of each section as it is being "
-        "edited, which version is published, whether it is online and whether the draft has unpublished changes."
-    },
 )
 def get_site(ctx: OperationContext, data: NoIn) -> dict:
     """The website's draft (template, theme and each section's content) and where it stands: the version published,
@@ -189,8 +173,7 @@ def get_site(ctx: OperationContext, data: NoIn) -> dict:
     return site_out(ctx, current_site())
 
 
-# Not an assistant tool (no ``ai=``): an HTML page for the editor's frame; the assistant reads website.site.get.
-# Not an assistant tool: the page as HTML, for the screen's preview.
+# The page as HTML, for the editor's frame; the draft's data are website.site.get.
 @operation(
     "website.site.preview",
     kind="query",
@@ -198,7 +181,7 @@ def get_site(ctx: OperationContext, data: NoIn) -> dict:
     input=NoIn,
     output=PreviewOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def preview_site(ctx: OperationContext, data: NoIn) -> dict:
     """The draft rendered as visitors would see the public page, as HTML for the editor's frame, with the catalog and
@@ -231,7 +214,7 @@ def business_day(scope: Scope) -> str:
     return local_day(hub.timezone if hub else "")
 
 
-# Not an assistant tool: an image the screen shows and prints.
+# An image the screen shows and prints.
 @operation(
     "website.qr.get",
     kind="query",
@@ -239,7 +222,7 @@ def business_day(scope: Scope) -> str:
     input=QrIn,
     output=QrOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def get_qr(ctx: OperationContext, data: QrIn) -> dict:
     """The QR of the business's public address, or of that address right at its catalog, as a PNG (to print) or an SVG
@@ -257,19 +240,6 @@ def get_qr(ctx: OperationContext, data: QrIn) -> dict:
     input=CategoriesIn,
     output=CategoriesOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which categories can the website's catalog show?",
-                "what categories can I choose for the catalog on my web page?",
-            ),
-            "es": (
-                "¿qué categorías se pueden enseñar en la página web?",
-                "¿qué categorías de servicios puede mostrar el catálogo de la web?",
-            ),
-        },
-        "description": "The categories of Inventory's products or Services' services the website's catalog can show.",
-    },
 )
 def list_categories(ctx: OperationContext, data: CategoriesIn) -> dict:
     """The categories the website's catalog may show: those of Inventory's products or of Services' services, as the
@@ -294,7 +264,6 @@ def list_categories(ctx: OperationContext, data: CategoriesIn) -> dict:
     input=ImageIn,
     output=ImageNameOut,
     expose_api=False,
-    ai=INTERNAL,
 )
 def get_image(ctx: OperationContext, data: ImageIn) -> dict:
     """An image of this business's website by the name of its file; one uploaded before it was kept, by its format and
@@ -313,7 +282,6 @@ def get_image(ctx: OperationContext, data: ImageIn) -> dict:
     input=ImageIn,
     output=ImageFileOut,
     expose_api=False,
-    ai=INTERNAL,
 )
 def download_image(ctx: OperationContext, data: ImageIn) -> dict:
     """An image of this business's website as the file it was uploaded as, with its type and its name; one whose file the
@@ -337,7 +305,6 @@ def download_image(ctx: OperationContext, data: ImageIn) -> dict:
     input=CategoryIn,
     output=CategoryOut,
     expose_api=False,
-    ai=INTERNAL,
 )
 def get_category(ctx: OperationContext, data: CategoryIn) -> dict:
     """A category the catalog can show, by its name: among Inventory's or Services' (the ones on in the business), as
