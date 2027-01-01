@@ -5968,7 +5968,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   nombrar herramienta (lo que la persona quizá quiera después) no cuentan.
 - **El asistente que trabaja desde el navegador** (BASE-F144) convive con el del servidor sin compartir nada suyo
   (ni catálogo, ni relevancia, ni tarjetas, ni instrucciones), para comparar los dos. Está en los negocios de
-  `ASSISTANT_BROWSER_HUBS` (`base/assistant/browser_mode.py`; `hub-home.assistant_browser`). El servidor solo reenvía
+  `ASSISTANT_BROWSER_HUBS` (`base/ai/browser_mode.py`; `hub-home.assistant_browser`). El servidor solo reenvía
   cada ronda a erplora.com (`base.assistant.browser_turn`), porque el navegador no puede llamarlo. Lo demás es
   `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas (de
   `operations.json`), cada app activa por su id, su nombre y para qué sirve, y las apagadas por su nombre
@@ -5982,7 +5982,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara su `ai=`, sin nada escrito por app) y con los nombres que leen esas
   lecturas, como la persona (`assistant-card-words.ts`): las pide todas a `base.operation.name`, que corre en el
   servidor la lectura que marca el dato de esa escritura (tenga ruta o no) con el permiso con el que la tarjeta del
-  servidor la lee (`base/assistant/card_reads.py`) y devuelve solo el nombre; un dato marcado `unless` no sale si viene
+  servidor la lee (`base/cards/card_reads.py`) y devuelve solo el nombre; un dato marcado `unless` no sale si viene
   el que nombra lo mismo por su identificador.
   Un fichero adjunto va en los datos como
   `{"$attachment": "<nombre>"}` (`assistant-attachments.ts`): el navegador pone ahí su contenido, de los ficheros que la
@@ -5996,7 +5996,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   en el servidor: `base.assistant.turn` responde 403 `base.assistant_server_off` y la librería recibe
   `browser.only`, que deja un solo botón con los destellos y manda toda conversación, también la de `usePageAssistant`,
   por el reenvío; las herramientas que una app ofrece solas (`assistant_page_tools_alone`) van solas también aquí. Lo
-  que no es el chat (`base/assistant/once.py`) no cambia. Va junto con `*`: un negocio fuera de la lista se quedaría sin
+  que no es el chat (`base/ai/once.py`) no cambia. Va junto con `*`: un negocio fuera de la lista se quedaría sin
   asistente que conteste. En los negocios de `ASSISTANT_CATALOG_HUBS` (`base/assistant_catalog_mode.py`;
   `hub-home.assistant_catalog`; misma forma, y solo donde ya está este asistente) no usa `operations.json` ni los tipos:
   el índice y lo que responde `hub_describe` salen del catálogo que escribe `collect_operations`, por
@@ -6082,7 +6082,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   catorce alérgenos los nombra la plataforma (`base.allergens.NAMED`); el paso del asistente de Automatizaciones lo
   lee igual); y cada registro que una respuesta nombra por su clave (la categoría fiscal de un producto, de una línea
   o de un cálculo) va escrito con el nombre que lee para la persona la misma lectura que la tarjeta, en lugar de la clave
-  (`reference`: `base.assistant.cards.record_name` con la marca `refers` del dato, en Impuestos `ITS_TAX_CATEGORY`, el
+  (`reference`: `base.cards.record_name` con la marca `refers` del dato, en Impuestos `ITS_TAX_CATEGORY`, el
   nombre solo, porque la línea o el cálculo dicen su propio tipo; ese nombre devuelto lo resuelve a su clave la lectura
   de la marca, `tax.category.get`), mientras que un registro que se nombra por su id conserva el id, con su nombre bajo
   `screen_names`: lo comprueba `base/tests/test_assistant_record_names.py`
@@ -6222,7 +6222,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   SaaS de verdad y su pasarela, detrás de la cual hay un proveedor falso que habla la API de OpenAI (receta en
   `tests/e2e/README.md`, «El asistente»).
 - **Resumen propio de una escritura** (hub#693): `ai["summary"]` es un callable
-  `(ctx, arguments, fields) -> list[dict]`; `base.assistant.cards.card` lo ejecuta solo con `ctx`, como esa persona y bajo
+  `(ctx, arguments, fields) -> list[dict]`; `base.cards.card` lo ejecuta solo con `ctx`, como esa persona y bajo
   `translation.override(language)`, con `fields` ya en ese idioma, y pone exactamente los campos que devuelve. Sin
   `ctx` o sin callable, deja el detalle normal. `website.site.save` es el primer uso; su contrato está en
   `base/tests/test_assistant.py`.
@@ -6410,7 +6410,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   la cuenta, «From: Hub» y el negocio). Un 429 del SaaS es 429 `base.too_many_attempts`; caído, fuera de tiempo o
   cualquier otra respuesta, 503 `base.report_not_sent` con `SUPPORT_EMAIL`. El hub no pone límite propio (el del SaaS ya
   va por cuenta) ni registra el texto. En el asistente es una herramienta distinta de `base.support.send`, cada una con sus
-  frases y con su sitio en la tarjeta y en el recibo (`BASE_SCREENS` de `base/assistant/cards.py`). Tests:
+  frases y con su sitio en la tarjeta y en el recibo (`BASE_SCREENS` de `base/cards/__init__.py`). Tests:
   `base/tests/test_support_report.py` y `test_support_tool.py`; Vitest de `base/frontend/lib/report-problem.test.ts`,
   `components/ReportProblemDialog.test.ts` y `frontend/main.test.ts`; e2e `tests/e2e/base-report-problem.spec.ts`
   contra el SaaS de la pila.

@@ -309,7 +309,7 @@ papel en ningún negocio.
   `called` y no como `item`: el turno sube 1 punto a cada herramienta que toma un dato que la frase nombra
   (`live.assistant.relevant`), e «item»/«elemento» nombran también las cosas de Carrito y Tarifas; con `item`, tres
   `asks` de `inventory.product.bulk_create` bajaban del 4.º al 8.º, y con `called` no se mueve ningún `ask` ni sonda
-  del Hub. Las tres escrituras declaran `check: demo.item.detail` (`base.assistant.cards.checked`): antes de dibujar la
+  del Hub. Las tres escrituras declaran `check: demo.item.detail` (`base.cards.checked`): antes de dibujar la
   tarjeta, el turno busca el elemento como lo hará la escritura, y un nombre que encaja con varios o con ninguno
   vuelve al modelo en lugar de una tarjeta que fallaría tras el sí.
 - La tarjeta de confirmación del asistente (BASE-F97, hub#670) nombra el elemento que una escritura señala por su id

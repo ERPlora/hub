@@ -34,7 +34,7 @@ from apps.reports.schemas import (
 )
 from base import operations as platform
 from base import outbound
-from base.assistant import once
+from base.ai import once
 from base.business import business_zone
 from base.queries.catalog_images import business_language
 from base.queries.people import hub_user_of

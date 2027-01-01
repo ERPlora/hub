@@ -8,7 +8,7 @@ from live.operations import INTERNAL, registry
 
 from apps.pricing import assistant_card, queries, services  # noqa: F401  (importing them registers the operations)
 from base import assistant
-from base.assistant.cards import check_of
+from base.cards import check_of
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
 

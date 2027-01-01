@@ -9,7 +9,7 @@ from apps.printing.models import Printer, PrintJob, Settings
 from apps.printing.tests.conftest import B, HUB_DB, ctx_for, enqueue, printer, run
 from apps.printing.tests.test_services import events
 from apps.printing.tests.test_sheet import ON_ITS_OWN, READ, read, wants
-from base.assistant import once
+from base.ai import once
 from base.tenancy.context import use_hub
 
 pytestmark = HUB_DB

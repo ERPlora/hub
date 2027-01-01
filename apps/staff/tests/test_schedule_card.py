@@ -9,8 +9,8 @@ from live.meta import all_live_app_configs, permissions_for_role
 from live.operations import get
 
 from apps.staff.models import StaffSettings
-from base import assistant
-from base.assistant.card_period import period
+from base import cards
+from base.cards.card_period import period
 
 from .conftest import HUB_DB, ctx_for, make_member, make_schedule, t
 
@@ -27,7 +27,7 @@ def salon_working_day():
 
 
 def its_data(name: str, arguments: dict, language: str = "es", ctx=None) -> list[dict]:
-    card = assistant.cards.card(get(name), arguments, language, ctx or ctx_for(language=language))
+    card = cards.card(get(name), arguments, language, ctx or ctx_for(language=language))
     return [field for field in card["fields"] if field["kind"] != "empty"]
 
 

@@ -1,5 +1,5 @@
 """The code of a block, written on the Hub's side. The chat only asks the notebook for a block in words; the model that
-writes its code is asked here, through erplora.com's door for a turn answered at once (``base.assistant.once``), so
+writes its code is asked here, through erplora.com's door for a turn answered at once (``base.ai.once``), so
 the code never travels to the screen nor stays in the conversation. It calls ``run_code`` with the code, the Hub runs
 it on the business's data and, if the code fails or shows nothing, tells the model its error and what it printed,
 which writes another, up to ``RUNS`` codes in the same turn: each round answers its tool and spends no message. Its first round, for a block the chat asked for, names the chat's call
@@ -11,7 +11,7 @@ import json
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from base.assistant import once
+from base.ai import once
 
 WRITE = """You write the Python (pandas) that calculates one block of a report of a business: the answer to what the \
 person asked, as a sentence, its figures and a chart or a table. Call `run_code` with the whole code; nothing else \

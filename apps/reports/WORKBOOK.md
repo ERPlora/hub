@@ -574,7 +574,7 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   `duration_ms` y `error` (`code_error`, `timeout`, `output_too_large`, `bad_request`).
 - **El código lo escribe el Hub, y nunca sale de él.** El chat solo pide el bloque con palabras (`run_block` lleva
   `request`, `sources` y, para un cambio, `block_id`). `reports.block.run` pide el código al modelo en el servidor
-  (`writer.py`), por la puerta de erplora.com de un turno que se contesta de una vez (`base.assistant.once`, la misma
+  (`writer.py`), por la puerta de erplora.com de un turno que se contesta de una vez (`base.ai.once`, la misma
   del paso «Pedírselo al asistente» de Automatizaciones): le da las instrucciones de cómo se escribe (`data`, `params`,
   `show.*`, sin red, un porcentaje es 21 para el 21 %, las columnas de importes y de porcentajes de una tabla
   marcadas en `formats` y los valores de un gráfico en `format`, los textos, las cabeceras y los importes en el

@@ -10,7 +10,7 @@ from live.context import system_context
 from live.operations import get
 
 from apps.sale.tests.conftest import HUB_DB, A, ctx_for, run
-from base import assistant
+from base import cards
 
 pytestmark = HUB_DB
 
@@ -20,7 +20,7 @@ def setup(name: str, data: dict):
 
 
 def field(write: str, arguments: dict, name: str, language: str = "en") -> dict:
-    fields = assistant.cards.card(get(write), arguments, language, ctx_for(language=language))["fields"]
+    fields = cards.card(get(write), arguments, language, ctx_for(language=language))["fields"]
     (said,) = [each for each in fields if each["name"] == name]
     return said
 

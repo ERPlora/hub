@@ -17,8 +17,8 @@ from apps.appointment import engine
 from apps.appointment.models.appointments import Appointment
 from apps.appointment.models.series import Recurring
 from apps.appointment.schemas.series import RecurringDetailOut, RecurringGetIn, RecurringListIn, RecurringPage
-from base.assistant.cards import moment
 from base.business import time_text
+from base.cards import moment
 from base.ordering import list_order_for
 from base.text_search import contains_text
 from base.weekdays import weekday_name

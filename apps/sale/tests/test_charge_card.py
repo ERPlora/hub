@@ -10,7 +10,7 @@ from live.errors import Conflict
 from live.operations import get
 
 from apps.sale.tests.conftest import HUB_DB, ctx_for, pay_with, run, voucher
-from base import assistant
+from base import cards
 
 pytestmark = HUB_DB
 
@@ -19,7 +19,7 @@ CHARGES = ("sale.sale.complete", "sale.sale.complete_over_limit")
 
 
 def drawn(arguments: dict, language: str = "es", write: str = "sale.sale.complete", ctx=None) -> dict:
-    return assistant.cards.card(
+    return cards.card(
         get(write), {"idempotency_key": KEY, **arguments}, language, ctx or ctx_for(language=language)
     )
 
@@ -195,9 +195,9 @@ def test_the_yes_is_for_that_total(check, espresso):
     """A line added to the check after the card was drawn changes what it charges: drawn again with the yes, the
     card is another one, and the yes runs nothing (``fingerprint``)."""
     arguments = {"order_id": str(check.id), "payments": [{"method": "cash"}]}
-    before = assistant.cards.fingerprint(drawn(arguments), [])
+    before = cards.fingerprint(drawn(arguments), [])
     run("sale.order.add_line", {"order_id": str(check.id), "product_id": str(espresso.id)})
-    assert assistant.cards.fingerprint(drawn(arguments), []) != before
+    assert cards.fingerprint(drawn(arguments), []) != before
 
 
 @pytest.fixture

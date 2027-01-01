@@ -18,6 +18,7 @@ from apps.whatsapp_inbox.models.conversations import Conversation, Message, Note
 from apps.whatsapp_inbox.models.templates import Template
 from apps.whatsapp_inbox.tests.conftest import HUB_DB, NOW, A, card, connect, ctx_for, receive, run, template
 from base import assistant
+from base import cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant_card_values_references import AN_ID
 
@@ -40,7 +41,7 @@ ON_A_TEMPLATE = ["whatsapp_inbox.template.delete", "whatsapp_inbox.template.retr
 
 
 def fields_of(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
-    card_ = assistant.cards.card(get(write), arguments, language, ctx or ctx_for(language=language))
+    card_ = cards.card(get(write), arguments, language, ctx or ctx_for(language=language))
     return {field["name"]: field for field in card_["fields"]}
 
 
@@ -246,7 +247,7 @@ def test_nobody_behind_the_request_reads_no_record():
     conversation = a_conversation()
     said = {
         field["name"]: field["value"]
-        for field in assistant.cards.card(get("whatsapp_inbox.note.add"), {"id": str(conversation.id), "text": "Hi"}, "en")[
+        for field in cards.card(get("whatsapp_inbox.note.add"), {"id": str(conversation.id), "text": "Hi"}, "en")[
             "fields"
         ]
     }
