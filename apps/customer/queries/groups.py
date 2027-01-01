@@ -2,7 +2,7 @@
 
 from django.db.models import QuerySet
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.customer.models import CustomerGroup
 from apps.customer.queries.reads import _customer_count, _ordered, page
@@ -21,13 +21,6 @@ def _groups() -> QuerySet:
     permission="customer.view",
     input=GroupListIn,
     output=GroupPage,
-    ai=AI(
-        "Lists the customer groups with how many customers are in each, active and inactive.",
-        asks={
-            "en": ("what customer groups are there?", "how many people are in the VIP group?"),
-            "es": ("¿qué grupos tenemos?", "¿cuánta gente hay en el grupo VIP?"),
-        },
-    ),
 )
 def list_groups(ctx: OperationContext, params: GroupListIn) -> dict:
     """Lists the customer groups, active and inactive, with how many customers are in each."""

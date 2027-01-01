@@ -1,6 +1,7 @@
 """A card deleted (CUSTOMER-F07): it leaves every list and keeps its data."""
 
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -17,17 +18,7 @@ from apps.customer.schemas.fields import CustomerRefIn, DeletedOut
     permission="customer.delete",
     input=CustomerRefIn,
     output=DeletedOut,
-    ai={
-        "description": "Deletes a customer's card: it leaves every list, the till and the phone lookup, but keeps its "
-        "data, purchases and orders (erasing personal data is customer.customer.erase). Repeating it on a card already "
-        "gone answers well.",
-        "risk": "high",
-        "check": "customer.customer.find",
-        "asks": {
-            "en": ("delete this customer", "remove Pedro from my clients"),
-            "es": ("borra a este cliente", "elimina la ficha de Pedro", "quita a Ana de clientes"),
-        },
-    },
+    confirm=Confirm(risk="high", check="customer.customer.find"),
 )
 def delete_customer(ctx: OperationContext, data: CustomerRefIn) -> dict:
     """Deletes a customer's card: it leaves every list, the till and the phone lookup, but its data, purchases and

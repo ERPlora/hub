@@ -1,6 +1,7 @@
 """A customer's personal data erased (CUSTOMER-F16)."""
 
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -33,17 +34,7 @@ ERASE_RETAINED = ["purchases", "orders"]
     permission="customer.erase",
     input=EraseIn,
     output=ErasedOut,
-    ai={
-        "description": "GDPR erasure of a customer's personal data: the card keeps its id and figures, its contact, tax "
-        "and address data, notes, activity, custom values and memberships are erased, and one audit entry (who, when, "
-        "why) stays. Purchases and orders are kept. Irreversible; repeating it changes nothing.",
-        "risk": "high",
-        "check": "customer.customer.find",
-        "asks": {
-            "en": ("Pedro wants all his data wiped", "GDPR request: erase Lucía's personal data"),
-            "es": ("aplica el derecho al olvido a Lucía", "borra los datos personales de Sara por la RGPD"),
-        },
-    },
+    confirm=Confirm(risk="high", check="customer.customer.find"),
 )
 def erase_customer(ctx: OperationContext, data: EraseIn) -> dict:
     """Erases a customer's personal data for good (GDPR): contact, tax and address data, notes, activity, custom
