@@ -2,7 +2,7 @@
 Online orders is on, and paints them Occupied (ONLINE_ORDER-F05)."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.online_order.models import Order
 from apps.online_order.schemas.waiting_tables import WaitingTablesIn, WaitingTablesOut
@@ -15,7 +15,6 @@ from apps.online_order.schemas.waiting_tables import WaitingTablesIn, WaitingTab
     input=WaitingTablesIn,
     output=WaitingTablesOut,
     # Tables' own read, as the business; a person asks the list of orders.
-    ai=INTERNAL,
 )
 def waiting_tables(ctx: OperationContext, data: WaitingTablesIn) -> dict:
     waiting = Order.objects.filter(status=Order.Status.PENDING, table_id__isnull=False)

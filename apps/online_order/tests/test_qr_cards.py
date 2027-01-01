@@ -9,7 +9,7 @@ from dataclasses import replace
 import pytest
 from live import assistant as shared
 from live.errors import OperationError, PermissionDenied
-from live.operations import INTERNAL, registry
+from live.operations import registry
 
 from base.queries import qr_cards as piece
 from base.tenancy.context import use_hub
@@ -131,5 +131,5 @@ def test_the_assistant_hands_the_person_the_file_and_the_model_hears_only_its_na
 
 def test_the_cards_are_the_piece_s_source_alone_never_an_assistant_tool_nor_a_route():
     op = registry[SOURCE]
-    assert (op.ai, op.expose_api) == (INTERNAL, False)
+    assert (op.not_for_models, op.expose_api) == (None, False)
     assert "online_order.qr_code.page" not in registry
