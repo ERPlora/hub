@@ -8,13 +8,14 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { ExpensePeriodSelection } from '../lib/expensePeriod';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const props = defineProps<{ period: ExpensePeriodSelection }>();
 
 const BANK = '/expense/bank';
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const dates = computed(() => ({ date_from: props.period.date_from, date_to: props.period.date_to }));
-const { data, status, pending, refresh } = useLive('expense.charge.summary', () => dates.value);
+const { data, status, pending, refresh, error } = useLive('expense.charge.summary', () => dates.value);
 
 const amount = (cents: number) => formatMoney(cents, locale.value, money.value);
 /** With no statement uploaded there is nothing to tell: the card invites to upload one instead of saying zero. */
@@ -42,7 +43,7 @@ const difference = computed<StatCardStatus | undefined>(() => (data.value?.diffe
     :status="difference"
     :to="to"
     :loading="!data && pending"
-    :error="status === 'error'"
+    :error="readFailed(status, error, data !== undefined)"
     :empty-label="$t('expense.bank.upload')"
     testid="expense-stat-bank"
     @retry="refresh()"

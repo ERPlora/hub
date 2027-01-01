@@ -34,6 +34,7 @@ import PaymentPrintJob from '../components/PaymentPrintJob.vue';
 import { type Decision, PAYMENT_STATUSES, type Settlement, settles, statusTone } from '../lib/payments';
 import type { PaymentListIn, PaymentRefundOut, PaymentRowOut, PaymentStatus } from '../operations/payments';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 /** The longest search the list takes (`PaymentListIn.search`). */
 const MAX_SEARCH = 100;
 
@@ -66,7 +67,7 @@ const table = useServerTable({
 });
 const { data: result, status, pending, error, refresh } = useLiveList('redsys.payment.list', () => table.query.value as PaymentListIn, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
-const tableError = computed(() => (status.value === 'error' ? (error.value?.message ?? t('redsys.payments.loadError')) : undefined));
+const tableError = computed(() => (readFailed(status.value, error.value, result.value !== undefined) ? (error.value?.message ?? t('redsys.payments.loadError')) : undefined));
 
 const amount = (cents: number): string => formatMoney(cents, locale.value, money.value);
 const RECEIPTS = ['pending', 'printed'] as const;

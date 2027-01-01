@@ -36,6 +36,7 @@ import type { AeatRecordListIn, AeatRecordOut } from '../operations/aeat_records
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('verifactu');
 
 const HASH = /^[0-9a-fA-F]{64}$/;
@@ -71,7 +72,7 @@ const aeatTable = useServerTable('verifactu.aeat_record.list', {
   narrowed: () => filtersInUse(aeatFilters.value) > 0,
 });
 const { data: aeat, status: aeatStatus, pending: aeatPending, error: aeatError, refresh: aeatRefresh } = aeatTable;
-const aeatTableError = computed(() => (aeatStatus.value === 'error' && !Object.keys(aeatError.value?.fields ?? {}).length ? aeatError.value?.message : undefined));
+const aeatTableError = computed(() => (readFailed(aeatStatus.value, aeatError.value, aeat.value !== undefined) && !Object.keys(aeatError.value?.fields ?? {}).length ? aeatError.value?.message : undefined));
 const aeatFilterErrors = computed<Record<string, string>>(() => ({
   ...(aeatError.value?.fields ?? {}),
   ...Object.fromEntries(backwardsDays(aeatFilters.value).map((name) => [name, t('verifactu.filters.dateOrder')])),

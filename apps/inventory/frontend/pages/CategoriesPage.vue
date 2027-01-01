@@ -32,6 +32,7 @@ import { addReport, chunk, emptyReport, failRows, type ImportReport } from '../l
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { type FileTable, readTableFile } from '../../../../base/frontend/lib/table-file';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 type Category = OutputOf<'inventory.category.list'>['rows'][number];
 
 const { t } = useT();
@@ -180,7 +181,7 @@ async function importFile(file: File): Promise<void> {
       :actions="actions"
       :addable="canAdd"
       :loading="pending"
-      :error="status === 'error' ? error?.message : undefined"
+      :error="readFailed(status, error, result !== undefined) ? error?.message : undefined"
       :search-placeholder="$t('inventory.categories.search')"
       :labels="{ add: $t('inventory.categories.new'), loadError: $t('inventory.categories.loadError'), retry: $t('inventory.live.retry') }"
       route-query

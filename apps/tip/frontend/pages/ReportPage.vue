@@ -26,6 +26,7 @@ import { dueCsv, dueFilename, lineName, REPORT_VIEWS, type ReportView, reportCsv
 import type { ReportBy, ReportIn, ReportRowOut } from '../operations';
 import type { PendingRowOut } from '../operations/pools';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 type Line = ReportRowOut & { key: string };
 type DueLine = PendingRowOut & { key: string };
 type Row = Line | DueLine;
@@ -54,7 +55,9 @@ const { data, status, pending, error, refresh } = useLive('tip.report.get', para
 const due = useLive('tip.payout.due', {});
 const blocked = computed(() => blockingError(error.value));
 const onScreen = computed(() => (owing.value ? due : { data, status, pending, error, refresh }));
-const tableError = computed(() => (onScreen.value.status.value === 'error' ? onScreen.value.error.value?.message : undefined));
+const tableError = computed(() => (readFailed(onScreen.value.status.value, onScreen.value.error.value, onScreen.value.data.value !== undefined)
+    ? onScreen.value.error.value?.message
+    : undefined));
 
 /** The view of the report on screen, which may lag behind the one just picked until the server answers. */
 const shown = computed<ReportBy>(() => data.value?.by ?? by.value);

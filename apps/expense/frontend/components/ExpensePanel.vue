@@ -10,6 +10,7 @@ import { useHomePeriod } from '../composables/useHomePeriod';
 import { ALL_DATES } from '../lib/expensePeriod';
 import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const review = useLive('expense.expense.list', { status: 'to_review', limit: 1, offset: 0 });
@@ -25,7 +26,7 @@ const dashboard = computed(() => ({ path: '/expense/dashboard', query: { period:
 const amount = (value: number | null | undefined) => value === null || value === undefined ? null : formatMoney(value, locale.value, money.value);
 const reading = computed(() => [review, owed].some((read) => !read.data.value && read.pending.value));
 const loading = computed(() => reading.value || (!shown.value && summary.status.value !== 'error'));
-const failed = computed(() => [review, owed].some((read) => read.status.value === 'error') || (summary.status.value === 'error' && !periodError.value));
+const failed = computed(() => [review, owed].some((read) => readFailed(read.status.value, read.error.value, read.data.value !== undefined)) || (readFailed(summary.status.value, summary.error.value, summary.data.value !== undefined) && !periodError.value));
 const trend = computed(() => {
   const result = shown.value?.result;
   if (result === null || result === undefined) return undefined;

@@ -15,20 +15,21 @@ import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
 import type { FailedEvent } from '../operations/failed_events';
 import { useBusinessZone } from '../lib/zone';
 
+import { readFailed } from '../../../base/frontend/lib/live-read';
 const { t, locale } = useBaseI18n();
 const zone = useBusinessZone();
 const { confirm } = useConfirm();
 
 const list = useTablePages();
 const tableLink = listLink('base.failed_event.list', () => ({}));
-const { data, status, refresh } = liveListOf('items')('base.failed_event.list', () => ({}), () => list.windows.value);
+const { data, status, error: readError, refresh } = liveListOf('items')('base.failed_event.list', () => ({}), () => list.windows.value);
 const retry = useCommand('base.failed_event.retry');
 const retryAll = useCommand('base.failed_event.retry_all');
 const discard = useCommand('base.failed_event.discard');
 
 const items = computed<FailedEvent[]>(() => data.value?.items ?? []);
 const total = computed(() => data.value?.total ?? 0);
-const failed = computed(() => status.value === 'error' && data.value === undefined);
+const failed = computed(() => readFailed(status.value, readError.value, data.value !== undefined) && data.value === undefined);
 const loading = computed(() => data.value === undefined && !failed.value);
 
 const columns = computed<DataTableColumn<FailedEvent>[]>(() => [

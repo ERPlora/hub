@@ -13,6 +13,7 @@ import { refusal } from '../lib/refusal';
 import type { RegisterOut } from '../operations/registers';
 import RegisterModal from './RegisterModal.vue';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const props = defineProps<{ editable: boolean }>();
 
 const t = useT();
@@ -20,7 +21,7 @@ const list = useLive('cash_register.register.list', { limit: 100 });
 const update = useCommand('cash_register.register.update');
 
 const rows = computed(() => list.data.value?.rows ?? []);
-const tableError = computed(() => (list.status.value === 'error' ? t('cash_register.registers.loadError') : undefined));
+const tableError = computed(() => (readFailed(list.status.value, list.error.value, list.data.value !== undefined) ? t('cash_register.registers.loadError') : undefined));
 
 const columns = computed<DataTableColumn<RegisterOut>[]>(() => [
   { key: 'name', label: t('cash_register.registers.columns.name') },

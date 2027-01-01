@@ -41,6 +41,7 @@ import { useAddressDay } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('reservation');
 
 /** The zone until the settings say the business's. */
@@ -268,7 +269,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('reservation.list.entity.one'), many: $t('reservation.list.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('reservation.list.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('reservation.list.loadError') : undefined"
       :filter-errors="filterErrors"
       :addable="canAdd"
       :row-clickable="canChange"

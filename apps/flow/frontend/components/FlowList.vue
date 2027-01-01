@@ -32,6 +32,7 @@ import { formatDate, runStatusPill, stateWords } from '../lib/phrasing';
 import { RUN_STATUSES, type TriggerKind } from '../operations/fields';
 import type { FlowListIn, FlowOut, FlowState } from '../operations/flows';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 defineProps<{ /** Automations of the business, unfiltered. */ allTotal: number }>();
 const emit = defineEmits<{ open: [flow: FlowOut]; ready: [] }>();
 const phrasing = usePhrasing();
@@ -194,7 +195,7 @@ const actions = computed<DataTableAction<FlowOut>[]>(() => [
   { id: 'delete', label: phrasing.value.t('flow.list.delete'), icon: 'ion:trash-outline', color: 'danger' },
 ]);
 
-const tableError = computed(() => (status.value === 'error' && listError.value ? wording(listError.value, phrasing.value.t('flow.errors.read')) : undefined));
+const tableError = computed(() => (readFailed(status.value, listError.value, result.value !== undefined) && listError.value ? wording(listError.value, phrasing.value.t('flow.errors.read')) : undefined));
 </script>
 
 <template>

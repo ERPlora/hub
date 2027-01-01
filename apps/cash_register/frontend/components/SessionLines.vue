@@ -13,6 +13,7 @@ import type { MovementListIn, MovementRow } from '../operations/movements';
 import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const props = defineProps<{
   /** Which lines: `{ session_id }` of a session, or `{ unassigned: true }`. */
   query: Pick<MovementListIn, 'session_id' | 'unassigned'>;
@@ -39,7 +40,7 @@ const table = useServerTable({
 });
 const { data: result, status, pending, error, refresh } = useLiveList('cash_register.movement.list', () => table.query.value as MovementListIn, () => table.windows.value);
 
-const tableError = computed(() => (status.value === 'error' ? (error.value?.message ?? t('cash_register.detail.loadError')) : undefined));
+const tableError = computed(() => (readFailed(status.value, error.value, result.value !== undefined) ? (error.value?.message ?? t('cash_register.detail.loadError')) : undefined));
 const when = (row: MovementRow): string => formatDateTime(row.created_at, locale.value, { timeZone: zone.value });
 
 const columns = computed<DataTableColumn<MovementRow>[]>(() => [

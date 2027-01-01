@@ -25,6 +25,7 @@ import { useT } from '../composables/useT';
 import type { ProjectListIn, ProjectOut, ProjectSort } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('task');
 
 const session = useSession();
@@ -126,7 +127,7 @@ const swatch = (row: unknown) => (row as ProjectOut).color;
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('task.projects.entity.one'), many: $t('task.projects.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('task.projects.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('task.projects.loadError') : undefined"
       :addable="canManage"
       row-clickable
       :actions="actions"

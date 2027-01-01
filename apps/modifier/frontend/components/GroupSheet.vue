@@ -29,6 +29,7 @@ import { formatDelta, useBusinessMoney } from '../lib/format';
 import type { GroupOut, OptionOut, OptionSort } from '../operations';
 import OptionFormModal from './OptionFormModal.vue';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const props = defineProps<{
   /** The group as the list painted it: what the sheet shows until its own read arrives. */
   group: GroupOut;
@@ -175,7 +176,7 @@ watch(
         :sort-dir="optionTable.dir.value"
         :entity-label="{ one: t('modifier.sheet.entity.option.one'), many: t('modifier.sheet.entity.option.many') }"
         :loading="options.pending.value"
-        :error="options.status.value === 'error' ? options.error.value?.message || t('modifier.sheet.optionsError') : undefined"
+        :error="readFailed(options.status.value, options.error.value, options.data.value !== undefined) ? options.error.value?.message || t('modifier.sheet.optionsError') : undefined"
         :addable="canManage"
         :actions="optionActions"
         :labels="{ add: t('modifier.sheet.addOption'), loadError: t('modifier.sheet.optionsError'), retry: t('modifier.live.retry') }"

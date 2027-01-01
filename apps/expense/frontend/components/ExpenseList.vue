@@ -33,6 +33,7 @@ import ExpenseListFigures from './ExpenseListFigures.vue';
 import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 import ExpenseUpload from './ExpenseUpload.vue';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const LIST_PATH = '/expense/expenses';
 const FILTER_KEYS = ['status', 'paid', 'kind', 'category', 'supplier_id', 'no_data'];
 const PERIOD_KEYS = ['period', 'date_from', 'date_to'];
@@ -260,7 +261,7 @@ async function send(files: File[]): Promise<void> {
         :sort="sort"
         :sort-dir="dir"
         :loading="!result && livePending"
-        :error="liveStatus === 'error' ? error?.message : undefined"
+        :error="readFailed(liveStatus, error, result !== undefined) ? error?.message : undefined"
         :columns="columns"
         :actions="actions"
         :search-placeholder="$t('expense.list.search')"

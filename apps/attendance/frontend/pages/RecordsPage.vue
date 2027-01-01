@@ -39,6 +39,7 @@ import type { RecordListIn, RecordOut, RecordStatus } from '../operations';
 import { useAddressValue } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('attendance');
 
 const STATUSES: readonly RecordStatus[] = ['open', 'closed', 'needs_review'];
@@ -227,7 +228,7 @@ function onCorrected(): void {
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('attendance.records.entity.one'), many: $t('attendance.records.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('attendance.records.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('attendance.records.loadError') : undefined"
       :actions="actions"
       :search-placeholder="$t('attendance.records.search')"
       :labels="{ loadError: $t('attendance.records.loadError'), retry: $t('attendance.live.retry'), loading: $t('attendance.records.loading') }"

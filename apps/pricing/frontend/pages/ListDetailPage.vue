@@ -41,6 +41,7 @@ import type { Kind } from '../operations/fields';
 import type { PriceItemListIn, PriceItemOut } from '../operations/prices';
 import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const KINDS: readonly Kind[] = ['product', 'service'];
 
 const props = defineProps<{ id: string }>();
@@ -321,7 +322,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
           :sort-dir="table.dir.value"
           :entity-label="{ one: $t('pricing.items.entity.one'), many: $t('pricing.items.entity.many') }"
           :loading="pending"
-          :error="status === 'error' && !blocked && !listGone(error) ? $t('pricing.items.loadError') : undefined"
+          :error="readFailed(status, error, result !== undefined) && !blocked && !listGone(error) ? $t('pricing.items.loadError') : undefined"
           :addable="canChangePrices"
           :row-clickable="canChangePrices"
           :actions="actions"

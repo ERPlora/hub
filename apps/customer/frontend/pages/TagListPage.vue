@@ -26,6 +26,7 @@ import { isThemeColor, THEME_COLORS } from '../lib/colors';
 import type { TagListIn, TagRow } from '../operations/tags';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('customer');
 
 const session = useSession();
@@ -124,7 +125,7 @@ const { actions, record, shown: editing, open: formOpen, show: edit, create, del
       :sort-dir="list.dir.value"
       :entity-label="{ one: $t('customer.tags.entity.one'), many: $t('customer.tags.entity.many') }"
       :loading="pending"
-      :error="status === 'error' ? error?.message : undefined"
+      :error="readFailed(status, error, result !== undefined) ? error?.message : undefined"
       :addable="canConfigure"
       :actions="actions"
       :search-placeholder="$t('customer.tags.search')"

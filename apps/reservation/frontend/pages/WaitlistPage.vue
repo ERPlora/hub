@@ -30,6 +30,7 @@ import type { WaitlistOut } from '../operations/waitlist';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('reservation');
 
 /** Until the settings answer with the business's zone: the day a new entry starts on. */
@@ -231,7 +232,7 @@ async function confirmRemove(): Promise<void> {
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('reservation.waitlist.entity.one'), many: $t('reservation.waitlist.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('reservation.waitlist.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('reservation.waitlist.loadError') : undefined"
       :addable="canChange"
       :actions="actions"
       :search-placeholder="$t(seesContact ? 'reservation.waitlist.search' : 'reservation.searchGuest')"

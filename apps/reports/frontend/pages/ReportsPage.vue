@@ -27,6 +27,7 @@ import { useAttempted } from '../../../../base/frontend/lib/attempted';
 import { actionFailed } from '../lib/action-failed';
 import type { ReportRowOut, ReportSort } from '../operations';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const t = useT();
 const locale = useLocale();
 const router = useRouter();
@@ -167,7 +168,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReportRowOut }): v
       :search-placeholder="$t('reports.search')"
       :entity-label="{ one: $t('reports.list.entity.one'), many: $t('reports.list.entity.many') }"
       :loading="listPending"
-      :error="status === 'error' ? error?.message || $t('reports.loadError') : undefined"
+      :error="readFailed(status, error, data !== undefined) ? error?.message || $t('reports.loadError') : undefined"
       :addable="canManage"
       :actions="actions"
       :labels="{ add: $t('reports.new'), loadError: $t('reports.loadError'), retry: $t('reports.retry') }"

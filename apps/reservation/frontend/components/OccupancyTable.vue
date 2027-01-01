@@ -12,6 +12,7 @@ import { spansLine } from '../lib/states';
 import type { SlotLoadOut } from '../operations/availability';
 import PageNotices, { blockingError } from './PageNotices.vue';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const props = defineProps<{ day: string }>();
 const emit = defineEmits<{ 'update:day': [day: string] }>();
 
@@ -94,7 +95,7 @@ const columns = computed<DataTableColumn<SlotLoadOut>[]>(() => [
         :columns="columns"
         :page-size="50"
         :loading="occupancy.pending.value"
-        :error="occupancy.status.value === 'error' ? $t('reservation.availability.occupancyError') : undefined"
+        :error="readFailed(occupancy.status.value, occupancy.error.value, occupancy.data.value !== undefined) ? $t('reservation.availability.occupancyError') : undefined"
         :labels="{ loadError: $t('reservation.availability.occupancyError'), retry: $t('reservation.retry') }"
         :empty-message="$t('reservation.availability.emptyOccupancy')"
         route-query

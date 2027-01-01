@@ -41,6 +41,7 @@ import { amountFilterErrors, formatMoney, formatQuantity, perUnitPrice, useBusin
 import { filterParams, filtersInUse, PRICE_ENDS, PRODUCT_STATUSES, type ProductStatus, quantityFilterErrors } from '../lib/productFilters';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 type Product = OutputOf<'inventory.product.list'>['rows'][number];
 
 const { t, locale } = useT();
@@ -87,7 +88,7 @@ const filterErrors = computed<Record<string, string>>(() => ({
 }));
 /** A refused filter is said under it and the rows stay; any other failure replaces them. */
 const tableError = computed(() =>
-  listStatus.value === 'error' && !Object.keys(error.value?.fields ?? {}).length ? error.value?.message : undefined,
+  readFailed(listStatus.value, error.value, result.value !== undefined) && !Object.keys(error.value?.fields ?? {}).length ? error.value?.message : undefined,
 );
 
 const STATUS_LABELS: Record<ProductStatus, string> = {

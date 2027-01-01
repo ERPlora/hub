@@ -29,6 +29,7 @@ import { formatDate, formatMoney, moneyOf } from '../lib/format';
 import { QUOTE_STATUS_FILTERS, quoteFilterQuery, quoteTone } from '../lib/quote';
 import type { QuoteListIn, QuoteRowOut } from '../operations/quotes';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('invoice');
 const session = useSession();
 const canAdd = computed(() => session.can('invoice.add_quote'));
@@ -50,7 +51,7 @@ const { data: result, status, pending, error, refresh } = useLiveList('invoice.q
 const paging = tablePaging(table);
 
 const blocked = computed(() => blockingError(error.value));
-const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
+const tableError = computed(() => (readFailed(status.value, error.value, result.value !== undefined) ? error.value?.message : undefined));
 
 const columns = computed<DataTableColumn<QuoteRowOut>[]>(() => [
   { key: 'number', label: t('invoice.quotes.list.columns.number'), sortable: true },

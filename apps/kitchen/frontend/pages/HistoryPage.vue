@@ -15,6 +15,7 @@ import type { LogAction } from '../operations/fields';
 import type { LogOut, LogSort } from '../operations/history';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('kitchen');
 
 const ACTIONS: readonly LogAction[] = [
@@ -118,7 +119,7 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
       v-bind="paging"
       :entity-label="{ one: $t('kitchen.history.entity.one'), many: $t('kitchen.history.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('kitchen.history.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('kitchen.history.loadError') : undefined"
       :search-placeholder="$t('kitchen.history.search')"
       :labels="{ loadError: $t('kitchen.history.loadError'), retry: $t('kitchen.live.retry') }"
       :columns="columns"

@@ -14,6 +14,7 @@ import { formatQuantity, formatShortDateTime, formatSignedQuantity } from '../li
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 type Row = OutputOf<'inventory.movement.list'>['rows'][number];
 type MovementType = Row['movement_type'];
 
@@ -138,7 +139,7 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
       v-bind="paging"
       :columns="columns"
       :loading="pending"
-      :error="status === 'error' ? error?.message : undefined"
+      :error="readFailed(status, error, result !== undefined) ? error?.message : undefined"
       :search-placeholder="$t('inventory.movements.search')"
       :empty-message="table.filtered.value ? $t('inventory.movements.noMatches') : $t('inventory.movements.empty')"
       :labels="{ loadError: $t('inventory.movements.loadError'), retry: $t('inventory.live.retry') }"

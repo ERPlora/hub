@@ -10,6 +10,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import type { ExpenseFiltersInput, ExpenseListStatus } from '../operations/expense';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 type Key = 'spent' | 'unpaid' | 'overdue';
 
 const props = defineProps<{
@@ -27,7 +28,7 @@ const asked = computed(() => {
   return rest;
 });
 const live = useLive('expense.expense.totals', asked);
-const failed = computed(() => live.status.value === 'error');
+const failed = computed(() => readFailed(live.status.value, live.error.value, live.data.value !== undefined));
 const totals = computed(() => (failed.value ? undefined : live.data.value));
 // Without the business's totals the amounts come empty: the list stays, with no figures that would read as nothing.
 const hidden = computed(() => totals.value?.spent_amount === null);

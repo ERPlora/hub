@@ -13,6 +13,7 @@ import { useT } from '../composables/useT';
 import { formatCount, formatMoney, formatQuantity, useBusinessMoney } from '../lib/format';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 type LowRow = OutputOf<'inventory.product.list_low_stock'>['rows'][number];
 type Kpi = { id: string; label: string; value: string; icon: string; to?: string; note?: string; status?: StatCardStatus };
 
@@ -159,7 +160,7 @@ const columns = computed<DataTableColumn<LowRow>[]>(() => [
           :sort-dir="table.dir.value"
           :columns="columns"
           :loading="lowPending"
-          :error="lowStatus === 'error' ? lowError?.message : undefined"
+          :error="readFailed(lowStatus, lowError, lowStock !== undefined) ? lowError?.message : undefined"
           :empty-message="$t('inventory.dashboard.lowStockEmpty')"
           :labels="{ loadError: $t('inventory.dashboard.lowStockLoadError'), retry: $t('inventory.live.retry') }"
           route-query

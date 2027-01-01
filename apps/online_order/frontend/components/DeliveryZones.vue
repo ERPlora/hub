@@ -22,6 +22,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import DeliveryZoneFormModal from './DeliveryZoneFormModal.vue';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 defineProps<{
   /** Whether «Orders ahead for delivery» is on in the settings form, saved or not. */
   deliveryOn: boolean;
@@ -116,7 +117,7 @@ function onAction({ actionId, row }: DataTableActionEvent<DeliveryZoneOut>): voi
       :entity-label="{ one: t('online_order.zones.entity.one'), many: t('online_order.zones.entity.many') }"
       addable
       :loading="list.pending.value"
-      :error="list.status.value === 'error' ? (list.error.value?.message ?? t('online_order.zones.loadError')) : undefined"
+      :error="readFailed(list.status.value, list.error.value, list.complete.value) ? (list.error.value?.message ?? t('online_order.zones.loadError')) : undefined"
       :labels="{ add: t('online_order.zones.add'), loadError: t('online_order.zones.loadError'), retry: t('online_order.zones.retry') }"
       route-query
       @add="openForm(null)"

@@ -32,6 +32,7 @@ import type { JobListIn, JobOut } from '../operations/jobs';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('printing');
 
 const STATUSES: readonly JobStatus[] = ['pending', 'sent', 'done', 'failed', 'unknown', 'cancelled'];
@@ -71,7 +72,7 @@ const retry = useCommand('printing.job.retry');
 const unknownListed = computed(() => (result.value?.rows ?? []).some((row) => row.status === 'unknown'));
 
 const blocked = computed(() => (error.value?.code === 'app_inactive' || error.value?.code === 'permission_denied' ? error.value.code : null));
-const tableError = computed(() => (status.value === 'error' && !blocked.value ? t('printing.jobs.loadError') : undefined));
+const tableError = computed(() => (readFailed(status.value, error.value, result.value !== undefined) && !blocked.value ? t('printing.jobs.loadError') : undefined));
 
 const columns = computed<DataTableColumn<JobOut>[]>(() => [
   { key: 'document', label: t('printing.jobs.columns.document'), exportKey: 'label', format: (_, row) => jobTitle(row, t, { locale: locale.value, timeZone: zone.value }) },

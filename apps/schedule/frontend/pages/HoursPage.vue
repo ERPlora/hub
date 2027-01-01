@@ -20,6 +20,7 @@ import { hoursSummary, statusOf } from '../lib/intervals';
 import type { WeekDayOut } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('schedule');
 
 const session = useSession();
@@ -29,7 +30,7 @@ const canChange = computed(() => session.can('schedule.change'));
 
 const { data: week, status, pending, error, refresh } = useLive('schedule.week.get', {});
 const blocked = computed(() => blockingError(error.value));
-const tableError = computed(() => (status.value === 'error' && !blocked.value ? error.value?.message : undefined));
+const tableError = computed(() => (readFailed(status.value, error.value, week.value !== undefined) && !blocked.value ? error.value?.message : undefined));
 /** The default week nobody confirmed: the notice of the old screen (only over a week that is there). */
 const unconfirmed = computed(() => !!week.value && !week.value.confirmed && week.value.days.some((d) => d.is_set));
 

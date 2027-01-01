@@ -8,6 +8,7 @@ import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { OrderRow } from '../operations/orders';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const props = defineProps<{ customerId: string }>();
 
 const { t, locale } = useCustomerI18n();
@@ -35,7 +36,7 @@ const columns = computed<DataTableColumn<OrderRow>[]>(() => [
     :page-size="list.pageSize.value"
     :entity-label="{ one: t('customer.orders.entity.one'), many: t('customer.orders.entity.many') }"
     :loading="live.pending.value"
-    :error="live.status.value === 'error' ? live.error.value?.message || t('customer.orders.loadError') : undefined"
+    :error="readFailed(live.status.value, live.error.value, live.data.value !== undefined) ? live.error.value?.message || t('customer.orders.loadError') : undefined"
     :labels="{ loadError: t('customer.orders.loadError'), retry: t('customer.live.retry') }"
     :columns="columns"
     route-query="orders"

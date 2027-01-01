@@ -18,6 +18,7 @@ import type { EventListIn, EventOut } from '../operations/events';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('verifactu');
 
 const router = useRouter();
@@ -41,7 +42,7 @@ const filterErrors = computed<Record<string, string>>(() => ({
   ...(error.value?.fields ?? {}),
   ...Object.fromEntries(backwardsDays(filters.value).map((name) => [name, t('verifactu.filters.dateOrder')])),
 }));
-const tableError = computed(() => (status.value === 'error' && !Object.keys(error.value?.fields ?? {}).length ? error.value?.message : undefined));
+const tableError = computed(() => (readFailed(status.value, error.value, result.value !== undefined) && !Object.keys(error.value?.fields ?? {}).length ? error.value?.message : undefined));
 
 const columns = computed<DataTableColumn<EventOut>[]>(() => [
   {

@@ -17,6 +17,7 @@ import GrantRedeemModal from './GrantRedeemModal.vue';
 import GrantVoidModal from './GrantVoidModal.vue';
 import SheetModal from './SheetModal.vue';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const props = defineProps<{ pkg: PackageOut }>();
 const open = defineModel<boolean>('open', { default: false });
 
@@ -129,7 +130,7 @@ function onAction({ actionId, row }: { actionId: string; row: ListedGrantOut }):
       :sort-dir="table.dir.value"
       :entity-label="{ one: t('service.grants.entity.one'), many: t('service.grants.entity.many') }"
       :loading="pending"
-      :error="status === 'error' ? error?.message || t('service.grants.error') : undefined"
+      :error="readFailed(status, error, result !== undefined) ? error?.message || t('service.grants.error') : undefined"
       :actions="actions"
       :labels="{ loadError: t('service.grants.error'), retry: t('service.live.retry') }"
       :columns="columns"

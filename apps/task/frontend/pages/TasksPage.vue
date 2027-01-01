@@ -36,6 +36,7 @@ import { keepCompletedInPlace } from '../lib/mine';
 import type { TaskListIn, TaskOut, TaskPriority, TaskSort, TaskStatus } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('task');
 
 const STATUSES: readonly TaskStatus[] = ['todo', 'in_progress', 'blocked', 'done', 'cancelled'];
@@ -253,7 +254,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
       v-bind="paging"
       :entity-label="{ one: $t('task.tasks.entity.one'), many: $t('task.tasks.entity.many') }"
       :loading="all.pending.value"
-      :error="all.status.value === 'error' && !blocked ? $t('task.tasks.loadError') : undefined"
+      :error="readFailed(all.status.value, all.error.value, all.data.value !== undefined) && !blocked ? $t('task.tasks.loadError') : undefined"
       :addable="canAdd"
       row-clickable
       :actions="actions"
@@ -313,7 +314,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
       :page-size="mineTable.pageSize.value"
       :entity-label="{ one: $t('task.tasks.entity.one'), many: $t('task.tasks.entity.many') }"
       :loading="mine.pending.value"
-      :error="mine.status.value === 'error' && !blocked ? $t('task.tasks.loadError') : undefined"
+      :error="readFailed(mine.status.value, mine.error.value, mine.data.value !== undefined) && !blocked ? $t('task.tasks.loadError') : undefined"
       row-clickable
       :actions="actions"
       :search-placeholder="$t('task.tasks.search')"

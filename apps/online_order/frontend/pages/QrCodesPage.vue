@@ -31,6 +31,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { qrCardsAsked, useQrCardsPdf } from '../../../../base/frontend/lib/qr-cards';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 /** Where the tables of the room are added. */
 const TABLES = '/table/tables';
 /** The read that gives the tables' cards to the window and the PDF. */
@@ -223,7 +224,7 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
       selectable
       :entity-label="{ one: $t('online_order.qrCodes.entity.one'), many: $t('online_order.qrCodes.entity.many') }"
       :loading="list.pending.value"
-      :error="list.status.value === 'error' ? (list.error.value?.message ?? $t('online_order.qrCodes.loadError')) : undefined"
+      :error="readFailed(list.status.value, list.error.value, list.complete.value) ? (list.error.value?.message ?? $t('online_order.qrCodes.loadError')) : undefined"
       :labels="{ loadError: $t('online_order.qrCodes.loadError'), retry: $t('online_order.qrCodes.retry') }"
       route-query
       @action="onAction"

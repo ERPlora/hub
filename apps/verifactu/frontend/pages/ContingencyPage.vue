@@ -21,6 +21,7 @@ import type { QueueRowOut } from '../operations/contingency';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('verifactu');
 
 const router = useRouter();
@@ -33,7 +34,7 @@ const zone = useBusinessZone();
 const table = useServerTable('verifactu.contingency.list', { sort: 'next_attempt_at', dir: 'asc', maxSearch: 120 });
 const { data: result, status, pending, error, refresh } = table;
 const blocked = computed(() => blockingError(error.value));
-const tableError = computed(() => (status.value === 'error' ? error.value?.message : undefined));
+const tableError = computed(() => (readFailed(status.value, error.value, result.value !== undefined) ? error.value?.message : undefined));
 
 const process = useCommand('verifactu.contingency.process');
 const retry = useCommand('verifactu.contingency.retry');

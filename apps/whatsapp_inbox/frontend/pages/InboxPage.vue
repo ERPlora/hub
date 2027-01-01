@@ -40,6 +40,7 @@ import type { ConversationListIn, ConversationOut, ConversationStatus } from '..
 import { useAddressWindow } from '../../../../base/frontend/lib/address-window';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('whatsapp_inbox');
 
 const STATUSES: readonly ConversationStatus[] = ['open', 'pending', 'closed'];
@@ -242,7 +243,7 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('whatsapp_inbox.inbox.entity.one'), many: $t('whatsapp_inbox.inbox.entity.many') }"
       :loading="pending"
-      :error="status === 'error' ? $t('whatsapp_inbox.inbox.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) ? $t('whatsapp_inbox.inbox.loadError') : undefined"
       :search-placeholder="$t(seesContact ? 'whatsapp_inbox.inbox.search' : 'whatsapp_inbox.inbox.searchWithoutContact')"
       :labels="{ loadError: $t('whatsapp_inbox.inbox.loadError'), retry: $t('whatsapp_inbox.live.retry') }"
       :actions="actions"

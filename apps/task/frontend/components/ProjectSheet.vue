@@ -21,6 +21,7 @@ import { useT } from '../composables/useT';
 import { STATUS_TONE } from '../lib/format';
 import type { ProjectPatchIn, TaskOut, TaskSort } from '../operations';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const props = defineProps<{ projectId: string }>();
 const open = defineModel<boolean>('open', { default: false });
 
@@ -284,7 +285,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
           :sort-dir="table.dir.value"
           :entity-label="{ one: t('task.tasks.entity.one'), many: t('task.tasks.entity.many') }"
           :loading="tasks.pending.value"
-          :error="tasks.status.value === 'error' ? tasks.error.value?.message || t('task.projects.sheet.tasksError') : undefined"
+          :error="readFailed(tasks.status.value, tasks.error.value, tasks.data.value !== undefined) ? tasks.error.value?.message || t('task.projects.sheet.tasksError') : undefined"
           :labels="{ loadError: t('task.projects.sheet.tasksError'), retry: t('task.live.retry') }"
           :columns="columns"
           @page-change="table.goToPage"

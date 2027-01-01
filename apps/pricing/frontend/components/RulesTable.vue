@@ -32,6 +32,7 @@ import type { RuleListIn, RuleOut, RuleScope } from '../operations/rules';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import RuleFormModal from './RuleFormModal.vue';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const TYPES: readonly RuleType[] = ['percent', 'fixed', 'buy_x_get_y', 'tiered'];
 const SCOPES: readonly RuleScope[] = ['all', 'products', 'services', 'category', 'product', 'service'];
 
@@ -188,7 +189,7 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('pricing.rules.entity.one'), many: $t('pricing.rules.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('pricing.rules.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('pricing.rules.loadError') : undefined"
       :addable="canManage"
       :row-clickable="canManage"
       :actions="actions"

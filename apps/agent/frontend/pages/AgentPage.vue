@@ -12,10 +12,11 @@ import AgentAssignments from '../components/AgentAssignments.vue';
 import AgentMissing from '../components/AgentMissing.vue';
 import AgentProhibitions from '../components/AgentProhibitions.vue';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const { locale } = useBaseI18n();
-const { data: plan, status, refresh } = useLive('agent.plan.get', {});
+const { data: plan, status, refresh, error } = useLive('agent.plan.get', {});
 
-const failed = computed(() => status.value === 'error' && !plan.value);
+const failed = computed(() => readFailed(status.value, error.value, plan.value !== undefined) && !plan.value);
 const replies = computed(() => plan.value?.replies_per_month ?? null);
 const figure = computed(() => (replies.value === null ? null : new Intl.NumberFormat(locale.value).format(replies.value)));
 </script>

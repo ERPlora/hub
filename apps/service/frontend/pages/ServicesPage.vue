@@ -31,6 +31,7 @@ import type { PricingType, ServiceListIn, ServiceOut, ServiceStatus } from '../o
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('service');
 
 const PRICING: readonly PricingType[] = ['fixed', 'hourly', 'from', 'variable', 'free'];
@@ -257,7 +258,7 @@ function onRowClick(row: ServiceOut): void {
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('service.services.entity.one'), many: $t('service.services.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('service.services.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('service.services.loadError') : undefined"
       :filter-errors="filterErrors"
       :addable="canAdd"
       :row-clickable="canChange && !archivedView"

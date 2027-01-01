@@ -16,6 +16,7 @@ import { useT } from '../composables/useT';
 import type { CategoryOut } from '../operations/categories';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('service');
 
 const session = useSession();
@@ -111,7 +112,7 @@ function onAction({ actionId, row }: { actionId: string; row: CategoryOut }): vo
       v-bind="paging"
       :entity-label="{ one: $t('service.categories.entity.one'), many: $t('service.categories.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('service.categories.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('service.categories.loadError') : undefined"
       :addable="canAdd"
       :row-clickable="canChange"
       :actions="actions"

@@ -13,6 +13,7 @@ import type { MovementKind, MovementOut } from '../operations/movements';
 import type { PackageOut } from '../operations/packages';
 import SheetModal from './SheetModal.vue';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const props = defineProps<{ pkg: PackageOut }>();
 const open = defineModel<boolean>('open', { default: false });
 
@@ -82,7 +83,7 @@ const columns = computed<DataTableColumn<MovementOut>[]>(() => [
       :page-size="table.pageSize.value"
       :entity-label="{ one: t('service.movements.entity.one'), many: t('service.movements.entity.many') }"
       :loading="pending"
-      :error="status === 'error' ? error?.message || t('service.movements.error') : undefined"
+      :error="readFailed(status, error, result !== undefined) ? error?.message || t('service.movements.error') : undefined"
       :labels="{ loadError: t('service.movements.error'), retry: t('service.live.retry') }"
       :columns="columns"
       @page-change="table.goToPage"

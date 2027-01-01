@@ -25,6 +25,7 @@ import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/format';
 import type { ComboListIn, ComboOut, SupplyKind } from '../operations';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const session = useSession();
 const router = useRouter();
 const t = useT();
@@ -174,7 +175,7 @@ function onRowClick(row: ComboOut): void {
       :sort-dir="table.dir.value"
       :entity-label="{ one: $t('combo.menus.entity.one'), many: $t('combo.menus.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('combo.menus.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('combo.menus.loadError') : undefined"
       :addable="canManage"
       :actions="actions"
       :search-placeholder="$t('combo.menus.search')"

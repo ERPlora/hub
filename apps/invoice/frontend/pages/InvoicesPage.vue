@@ -37,6 +37,7 @@ import { filterQuery, filtersInUse, reversedDates, TOTAL_ENDS } from '../lib/inv
 import type { InvoiceListIn, InvoiceRowOut } from '../operations/invoices';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('invoice');
 
 const session = useSession();
@@ -70,7 +71,7 @@ const filterParams = computed(() => ({ ...pageFilters.value, search: table.query
 const blocked = computed(() => blockingError(error.value));
 /** A filter the server refused (a 422 of the list): said under the filter, the rows stay. */
 const refusedFilters = computed(() => error.value?.fields ?? {});
-const tableError = computed(() => (status.value === 'error' && !Object.keys(refusedFilters.value).length ? error.value?.message : undefined));
+const tableError = computed(() => (readFailed(status.value, error.value, result.value !== undefined) && !Object.keys(refusedFilters.value).length ? error.value?.message : undefined));
 /** Under each filter: what it cannot read (an amount, as every amount filter of the Hub says it: hub#1196) or a
  *  reversed range, else what the server refused. */
 const filterErrors = computed<Record<string, string>>(() => ({

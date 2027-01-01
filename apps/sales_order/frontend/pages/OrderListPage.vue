@@ -37,6 +37,7 @@ import { about } from '../lib/estimated';
 import { statusIcon, statusTone } from '../lib/status';
 import type { OrderListIn, OrderOut, OrderRow, OrderStatus, Payment, Terms } from '../operations';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 type Sort = NonNullable<OrderListIn['sort']>;
 
 const tabs = useAppTabs('sales_order');
@@ -178,7 +179,7 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
       :total="data?.total ?? 0"
       v-bind="paging"
       :loading="listPending"
-      :error="status === 'error' ? error?.message : undefined"
+      :error="readFailed(status, error, data !== undefined) ? error?.message : undefined"
       :search-placeholder="$t('sales_order.orders.search')"
       :entity-label="{ one: $t('sales_order.orders.entity.one'), many: $t('sales_order.orders.entity.many') }"
       :labels="{ loadError: $t('sales_order.orders.loadError'), retry: $t('sales_order.retry') }"

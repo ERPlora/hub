@@ -19,6 +19,7 @@ import ReportSection from './ReportSection.vue';
 import ReviewList from './ReviewList.vue';
 import UpcomingList from './UpcomingList.vue';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const LIST = '/expense/expenses';
 const TO_REVIEW = { path: LIST, query: { status: 'to_review', period: ALL_DATES } };
 const UNPAID = { path: LIST, query: { status: 'unpaid', period: ALL_DATES } };
@@ -42,11 +43,11 @@ const shown = computed(() => (summary.data.value?.period === period.value.period
 const shownBreakdown = computed(() => (breakdown.data.value?.period === period.value.period ? breakdown.data.value : undefined));
 const inactive = computed(() => summary.error.value?.code === 'app_inactive');
 const failed = computed(() => summary.status.value === 'error' && !periodError.value);
-const breakdownFailed = computed(() => breakdown.status.value === 'error' && !fieldErrors(breakdown.error.value).period);
+const breakdownFailed = computed(() => readFailed(breakdown.status.value, breakdown.error.value, breakdown.data.value !== undefined) && !fieldErrors(breakdown.error.value).period);
 const loading = computed(() => !shown.value && summary.status.value !== 'error');
 const breakdownLoading = computed(() => !shownBreakdown.value && breakdown.status.value !== 'error');
 const owedLoading = computed(() => !owed.data.value && owed.pending.value);
-const owedFailed = computed(() => owed.status.value === 'error');
+const owedFailed = computed(() => readFailed(owed.status.value, owed.error.value, owed.data.value !== undefined));
 const restricted = computed(() => {
   const data = shown.value;
   const figures = data ? [data.income, data.expenses, data.result, data.vat_output, data.vat_input, data.vat_due, data.vat_to_offset] : [];

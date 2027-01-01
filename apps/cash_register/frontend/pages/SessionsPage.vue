@@ -41,6 +41,7 @@ import type { SessionListIn, SessionRow } from '../operations/sessions';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 const tabs = useAppTabs('cash_register');
 
 const session = useSession();
@@ -78,7 +79,7 @@ const filterErrors = computed<Record<string, string>>(() => ({
   ...amountFilterErrors(filters.value, AMOUNT_FILTERS, { t, locale: locale.value, money: business.value, signed: SIGNED }),
 }));
 const tableError = computed(() =>
-  status.value === 'error' && !Object.keys(error.value?.fields ?? {}).length ? (error.value?.message ?? t('cash_register.sessions.loadError')) : undefined,
+  readFailed(status.value, error.value, result.value !== undefined) && !Object.keys(error.value?.fields ?? {}).length ? (error.value?.message ?? t('cash_register.sessions.loadError')) : undefined,
 );
 
 // ── The open session ─────────────────────────────────────────────────────────────────────────────
