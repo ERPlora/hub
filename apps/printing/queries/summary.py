@@ -38,7 +38,7 @@ from .waiting import UNKNOWN, coverage, queue_counts, signed_out_usages, silent_
         "one chosen in the settings, how many jobs wait and since when, how many a device has, how many failed, how "
         "many are unknown (nobody knows whether they printed: a person prints them again or cancels them), how "
         "many have waited a minute with no device on to print them, how many have waited a minute on a printer that "
-        "does not answer and why, and whether the device set up for it lost its "
+        "is not responding and why, and whether the device set up for it lost its "
         "session because someone entered on another device and the plan covers no more devices at a time."
     },
 )
