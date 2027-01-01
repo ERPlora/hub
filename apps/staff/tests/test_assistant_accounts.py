@@ -9,7 +9,7 @@ import pytest
 from live.operations import get
 
 from apps.staff.models import Member
-from base import assistant
+from base import cards
 from base.models import Membership
 from base.tests.test_assistant_asks import assert_offered_or_found, place_of_no_ask
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, the_model_hears, turn_as, yes_to
@@ -83,7 +83,7 @@ def test_ana_s_record_is_linked_to_her_account_from_the_assistant(ana):
 
 @pytest.mark.parametrize("language", ["es", "en"])
 def test_the_card_of_a_new_record_names_the_account_it_links(ana, language):
-    card = assistant.cards.card(
+    card = cards.card(
         get("staff.member.create"),
         {"first_name": "Ana", "last_name": "Martín", "user_id": str(ana.person.id)},
         language,

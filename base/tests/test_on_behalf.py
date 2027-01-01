@@ -3,7 +3,7 @@ the assistant's."""
 
 import pytest
 
-from base.assistant import on_behalf
+from base.ai import on_behalf
 
 
 def test_nothing_runs_through_the_assistant_by_itself():

@@ -18,7 +18,7 @@ from live.operations import Operation, registry
 
 from apps.flow.document import TEMPLATE_RE, is_path, literal_origin, number
 from apps.flow.words import screen_words
-from base import assistant as hub_assistant
+from base import cards
 from base.business import babel_locale
 
 #: The units a wait is said in, the largest that divides it (``delayParts`` of ``frontend/lib/document.ts``).
@@ -84,7 +84,7 @@ def action_label(op: Operation, language: str) -> str:
         return curated
     _app, entity, verb = ([*op.name.split(".", 2), "", ""])[:3]
     verb_word = words["verbs"].get(verb) or verb.replace("_", " ")
-    return f"{verb_word} · {hub_assistant.cards.app_name(op)} ({entity.replace('_', ' ')})"
+    return f"{verb_word} · {cards.app_name(op)} ({entity.replace('_', ' ')})"
 
 
 def action_words(name: str, p: Phrasing) -> str:

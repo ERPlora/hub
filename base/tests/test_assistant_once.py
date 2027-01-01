@@ -5,7 +5,7 @@ three tries; final otherwise."""
 
 import pytest
 
-from base.assistant import once
+from base.ai import once
 from base.tests.fake_gateway import gateway, signed  # noqa: F401 - the fixture
 
 CHAT = "/internal/assistant/chat"

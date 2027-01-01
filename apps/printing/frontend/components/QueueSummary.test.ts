@@ -23,6 +23,8 @@ const usage = (name: UsageSummary['usage'], more: Partial<UsageSummary> = {}): U
   unknown: 0,
   unattended: 0,
   stalled: 0,
+  printer_silent: 0,
+  printer_error: null,
   signed_out: false,
   ...more,
 });
@@ -192,6 +194,31 @@ describe('QueueSummary by the clock', () => {
     expect(en.find('printing-summary-signed-out-kitchen').text()).toBe(
       'The device that prints it lost its session when someone entered on another one: your plan covers no more devices at a time. Enter on it again, or add devices to your plan.',
     );
+  });
+
+  it('a role whose printer does not answer says «With errors» and why, never «Ready»', async () => {
+    // The bell rings for it too: the device is on, but the kitchen printer is off and its orders have waited a minute.
+    const silent = 'La impresora no contesta. Comprueba que está encendida y conectada.';
+    const s = await setup('es');
+    const kitchen = { printers: 1, prints_on: 'Cocina', pending: 2, oldest_pending_at: ago(9) };
+    await s.result(OP, summary(usage('kitchen', { ...kitchen, printer_silent: 2, printer_error: silent })));
+    expect(words(s.find('printing-summary-card-kitchen').element)).toBe(
+      `Cocina Con errores En cola: 2 · el más antiguo lleva 9 min ${silent} Imprime en: Cocina.`,
+    );
+    expect(s.find('printing-summary-card-kitchen').find('.status-pill').attributes('data-tone')).toBe('danger');
+    expect(s.find('printing-summary-printer-silent-kitchen').text()).toBe(silent);
+    expect(s.wrapper.find('[data-testid="printing-summary-device-off-kitchen"]').exists()).toBe(false);
+    // The printer is back and printed what waited: the card says so by itself.
+    await s.result(OP, summary(usage('kitchen', { printers: 1, prints_on: 'Cocina' })));
+    expect(words(s.find('printing-summary-card-kitchen').element)).toMatch(/^Cocina Listo /);
+    expect(s.wrapper.find('[data-testid="printing-summary-printer-silent-kitchen"]').exists()).toBe(false);
+  });
+
+  it('a device off says so before a printer that does not answer: switching it on comes first', async () => {
+    const s = await setup();
+    await s.result(OP, summary(usage('bar', { printers: 1, pending: 2, oldest_pending_at: ago(2), stalled: 1, printer_silent: 1, printer_error: 'x' })));
+    expect(words(s.find('printing-summary-card-bar').element)).toMatch(/^Bar Device off /);
+    expect(s.find('printing-summary-printer-silent-bar').text()).toBe('x');
   });
 
   it('says the device is off in English too', async () => {

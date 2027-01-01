@@ -9,7 +9,7 @@ from live.operations import INTERNAL, get
 
 from apps.sale.models.orders import Order
 from apps.sale.tests.conftest import HUB_DB, ctx_for, run
-from base import assistant
+from base import cards
 
 pytestmark = HUB_DB
 
@@ -34,7 +34,7 @@ def checked(role: str, order_id: str):
 
 
 def test_the_void_is_checked_before_its_card_and_the_check_is_no_tool():
-    assert assistant.cards.check_of(get(VOID)) == CHECK
+    assert cards.check_of(get(VOID)) == CHECK
     assert get(CHECK).ai is INTERNAL
 
 

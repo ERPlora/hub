@@ -68,16 +68,6 @@
     ]
   },
   {
-    "path": "apps/inventory/queries/products.py",
-    "file_name": "products.py",
-    "functions": [
-      {
-        "name": "filter_products",
-        "complexity": 16
-      }
-    ]
-  },
-  {
     "path": "apps/inventory/tests/test_workbook.py",
     "file_name": "test_workbook.py",
     "functions": [
@@ -148,16 +138,6 @@
       {
         "name": "verdict",
         "complexity": 33
-      }
-    ]
-  },
-  {
-    "path": "apps/reservation/services/reservations.py",
-    "file_name": "reservations.py",
-    "functions": [
-      {
-        "name": "update_reservation",
-        "complexity": 29
       }
     ]
   },
@@ -299,7 +279,7 @@
     "functions": [
       {
         "name": "public_document",
-        "complexity": 21
+        "complexity": 17
       }
     ]
   },

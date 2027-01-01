@@ -63,7 +63,9 @@ class ApiSettings(UUIDModel):
 
     singleton = models.BooleanField(_("single row"), default=True, editable=False)
     docs_enabled = models.BooleanField(pgettext_lazy("api settings", "show the API documentation"), default=False)
-    mcp_enabled = models.BooleanField(pgettext_lazy("api settings", "let AI programs connect (MCP)"), default=False)
+    mcp_enabled = models.BooleanField(
+        pgettext_lazy("api settings", "let AI programs connect (MCP)"), default=False, db_default=False
+    )
     updated_at = models.DateTimeField(pgettext_lazy("api settings", "updated at"), auto_now=True)
     updated_by = models.CharField(pgettext_lazy("api settings", "updated by"), max_length=ACTOR_MAX_LENGTH, blank=True)
 

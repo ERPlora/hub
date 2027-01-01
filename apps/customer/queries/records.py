@@ -1,39 +1,36 @@
-"""What the card of a write says of a card, a group, a tag or a custom field: its own row, by its id or by the words
-its write finds it by (a group, a tag or a field also one no longer active), and what that write checks them with
+"""What the card of a write says of a card, a group or a tag: its own row, by its id or by the words
+its write finds it by (a group or a tag also one no longer active), and what that write checks them with
 before its card."""
 
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
-from apps.customer.models import Customer, CustomerGroup, CustomerTag, CustomField
+from apps.customer.models import Customer, CustomerGroup, CustomerTag
 from apps.customer.queries.groups import _groups
 from apps.customer.queries.reads import (
     GROUP_UNAVAILABLE,
     TAG_UNAVAILABLE,
     _by_id,
     find_customer,
-    find_field,
     find_group,
     find_tag,
 )
 from apps.customer.queries.said import said_customer
 from apps.customer.queries.tags import _tags
-from apps.customer.schemas.custom_fields import FieldRow
-from apps.customer.schemas.fields import CardFoundOut, CustomerRefIn, CustomerSaidIn, FieldRefIn, GroupRefIn, TagRefIn
+from apps.customer.schemas.fields import CardFoundOut, CustomerRefIn, CustomerSaidIn, GroupRefIn, TagRefIn
 from apps.customer.schemas.groups import GroupRow
 from apps.customer.schemas.merging import DuplicateRefIn
 from apps.customer.schemas.tags import TagRow
 from base.permissions import require_any
 
 #: What the writes each read below checks before its card ask for: the read asks for any of them, no more. Merging two
-#: cards and changing a group, a tag or a custom field are approved by a manager for whoever lacks their permission, so
+#: cards and changing a group or a tag are approved by a manager for whoever lacks their permission, so
 #: their reads also let in whoever sees the customers: the employee who asks for that approval gets the card naming the
 #: record, and whoever does not see the customers hears no name.
 CARD_WRITES = ("customer.manage", "customer.delete", "customer.erase")
 HUNG_FROM_A_CARD = ("customer.manage", "customer.record_activity")
 MERGE = ("customer.merge", "customer.view")
 GROUP_OR_TAG_WRITES = ("customer.configure", "customer.delete", "customer.view")
-FIELD_WRITES = ("customer.configure", "customer.view")
 
 
 def _group(data: GroupRefIn) -> CustomerGroup:
@@ -46,8 +43,8 @@ def _tag(data: TagRefIn) -> CustomerTag:
     return _by_id(_tags(), tag_id, missing=TAG_UNAVAILABLE, code="customer.tag_unavailable")
 
 
-# Not assistant tools: what names a group, a tag or a custom field on the card of a write (``schemas.A_GROUP``,
-# ``A_TAG``, ``A_FIELD``), also one no longer active, which a change brings back; the model finds them in their lists.
+# Not assistant tools: what names a group or a tag on the card of a write (``schemas.A_GROUP``,
+# ``A_TAG``), also one no longer active, which a change brings back; the model finds them in their lists.
 @operation(
     "customer.group.detail",
     kind="query",
@@ -72,20 +69,8 @@ def tag_detail(ctx: OperationContext, data: TagRefIn) -> CustomerTag:
     return _tag(data)
 
 
-@operation(
-    "customer.field.detail",
-    kind="query",
-    permission="customer.view",
-    input=FieldRefIn,
-    output=FieldRow,
-    ai=INTERNAL,
-)
-def field_detail(ctx: OperationContext, data: FieldRefIn) -> CustomField:
-    return find_field(data.id, data.field)
-
-
 # Not assistant tools either: what a write takes by its id or by the words a person said, as that write finds it
-# (``schemas.A_CARD_SAID``, ``A_CUSTOMER_OF_SAID``, ``A_GROUP_SAID``, ``A_TAG_SAID``, ``A_FIELD_SAID``, and
+# (``schemas.A_CARD_SAID``, ``A_CUSTOMER_OF_SAID``, ``A_GROUP_SAID``, ``A_TAG_SAID``, and
 # ``schemas.merging.A_MERGE_TARGET`` and ``A_DUPLICATE``), which the write checks before its card (hub#1280).
 @operation(
     "customer.group.find",
@@ -113,20 +98,6 @@ def find_said_tag(ctx: OperationContext, data: TagRefIn) -> CustomerTag:
     """The tag a change or a deletion takes."""
     require_any(ctx, GROUP_OR_TAG_WRITES)
     return _tag(data)
-
-
-@operation(
-    "customer.field.find",
-    kind="query",
-    permission=None,  # any of FIELD_WRITES, checked below
-    input=FieldRefIn,
-    output=FieldRow,
-    ai=INTERNAL,
-)
-def find_said_field(ctx: OperationContext, data: FieldRefIn) -> CustomField:
-    """The custom field a change or a deletion takes."""
-    require_any(ctx, FIELD_WRITES)
-    return find_field(data.id, data.field)
 
 
 @operation(

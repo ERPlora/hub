@@ -11,23 +11,35 @@ import pytest
 from live.operations import get
 
 from apps.reservation.models import Reservation
-from base import assistant
+from base import cards
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
 from base.tests.test_services_assistant import call
 
-from .conftest import HUB_DB, TOMORROW, WHEN, ctx_for, make_customer, make_entry, make_reservation, make_table, make_zone
+from .conftest import (
+    HUB_DB,
+    TOMORROW,
+    WHEN,
+    ctx_for,
+    make_customer,
+    make_entry,
+    make_reservation,
+    make_table,
+    make_zone,
+    open_week,
+)
 
 pytestmark = HUB_DB
 
 ANA = {"es": f"Ana García · {WHEN['es']}", "en": f"Ana García · {WHEN['en']}"}
 LUIS = {"es": f"Luis Pérez · {WHEN['es']}", "en": f"Luis Pérez · {WHEN['en']}"}
-BOOKING = {"guest_name": "Marta Ruiz", "date": TOMORROW.isoformat(), "time": "21:00", "party_size": 2}
+BOOKING = {"guest_name": "Marta Ruiz", "guest_phone": "600 222 555", "date": TOMORROW.isoformat(), "time": "21:00", "party_size": 2}
 
 
 @pytest.fixture
 def book():
     """Ana García's reservation and Luis Pérez's place on the waiting list, tomorrow at 21:00; table 5 in the Terrace
-    and in the Dining room, table 7 only in the Terrace."""
+    and in the Dining room, table 7 only in the Terrace; and slots for lunch and dinner."""
+    open_week()
     terrace, dining = make_zone("Terrace"), make_zone("Dining room")
     make_table("5", zone=terrace)
     make_table("5", zone=dining)
@@ -99,7 +111,7 @@ NONE = [
 
 
 def shown(write: str, arguments: dict, language: str) -> dict:
-    card = assistant.cards.card(get(write), arguments, language, ctx_for(language=language))
+    card = cards.card(get(write), arguments, language, ctx_for(language=language))
     return {field["name"]: field["value"] for field in card["fields"]}
 
 

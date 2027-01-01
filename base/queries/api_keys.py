@@ -176,7 +176,7 @@ def api_settings() -> ApiSettings:
     ),
 )
 def api_doc_settings(ctx: OperationContext, data: ApiDocSettingsIn) -> dict:
-    """The two switches of the API in Settings › General; off without a row."""
+    """Says whether the API's documentation is shown, whether AI programs may connect by MCP, and who may change it."""
     chosen = api_settings()
     return {
         "docs_enabled": chosen.docs_enabled,

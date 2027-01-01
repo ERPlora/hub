@@ -216,6 +216,7 @@ class TestTheRealScreens:
             "Ajustes · General",
             "Ajustes · Negocio",
             "Ajustes · Impresión",
+            "Ajustes · Campos",
             "Ajustes · Datos y copias",
             "Mi perfil",
             "Soporte",
@@ -243,6 +244,7 @@ class TestTheRealScreens:
             "Settings · General",
             "Settings · Business",
             "Settings · Printing",
+            "Settings · Fields",
             "Settings · Data and backups",
             "My profile",
             "Support",
@@ -259,12 +261,12 @@ class TestTheRealScreens:
             "F01 F02 F04 F05 F06 F07 F08 F09 F12 F14 F15 F16 F17 F20 F48 F49 F50 F64 F65 F81 F82 F119 F120 F135",
         ),
         (Membership.Role.EMPLOYEE, "F72 F74 F112 F136"),
-        (Membership.Role.MANAGER, "F03"),
+        (Membership.Role.MANAGER, "F03 F145"),
         (
             Membership.Role.ADMIN,
             "F18 F19 F21 F22 F23 F24 F25 F29 F30 F31 F32 F33 F34 F35 F36 F38 F39 F40 F41 F42 F43 F44 F45 F46 F51 F62 "
             "F66 F67 F68 F69 F70 F71 F73 F75 F76 F77 F78 F79 F80 F83 F85 F86 F87 F88 F89 F91 F116 F126 F127 "
-            "F128 F129 F130 F131 F133 F134 F137",
+            "F128 F129 F130 F131 F133 F134 F137 F146",
         ),
         (Membership.Role.OWNER, "F37"),
     )

@@ -6,7 +6,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_noop
 from ninja import Schema
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from base.schemas.assistant import names
 from base.who_acted import PersonName
@@ -103,6 +103,8 @@ class ApiDocSettingsOut(Schema):
 
 class ApiDocSettingsUpdateIn(Schema):
     """A switch left out stays as it was."""
+
+    model_config = ConfigDict(json_schema_extra={"examples": [{"mcp_enabled": True}]})
 
     docs_enabled: bool | None = Field(None, description="Show the documentation of the API.")
     mcp_enabled: bool | None = Field(

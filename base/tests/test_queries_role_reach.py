@@ -69,6 +69,13 @@ def test_what_only_who_runs_the_business_does_is_theirs_to_ask_of_the_owner_or_a
     assert any(line.startswith("- the «Propietario» or an «Administrador» can: ") for line in reach["told"].split("\n"))
 
 
+def test_the_accountancy_firm_is_told_that_no_approval_lifts_a_write(make_user):
+    member = make_user("gema", host=A.key, role=Membership.Role.ACCOUNTANT)
+    ctx = OperationContext(scope=A, actor=member, permissions=access_for(member, A), language="es")
+
+    assert {VOID, REFUND} <= set(role_reach.reach(ctx)["denied"])
+
+
 def test_the_owner_is_told_whom_it_serves_and_no_write_out_of_their_role(make_user):
     member = make_user("olga", host=A.key, role=Membership.Role.OWNER)
     ctx = OperationContext(scope=A, actor=member, permissions=access_for(member, A), language="en")

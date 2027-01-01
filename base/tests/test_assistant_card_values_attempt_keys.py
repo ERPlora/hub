@@ -10,7 +10,7 @@ from live import assistant as shared
 from live.operations import Operation, registry
 from ninja import Field, Schema
 
-from base import assistant
+from base import cards
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.card_values import ADMIN, VisitIn, ctx, is_attempt_key, values, writes
 from base.tests.test_services_assistant import call, turn
@@ -62,10 +62,10 @@ KEYED_ARGUMENTS = {
 def test_an_attempt_key_its_schema_marks_never_reaches_the_card_at_any_depth(language):
     """Its line is left out, inside an object and in each item of a list too (which still says how many it carries),
     and an empty one leaves no empty line: the person reads what the write does, not the key that makes it safe."""
-    card = assistant.cards.card(keyed(), KEYED_ARGUMENTS, language)
+    card = cards.card(keyed(), KEYED_ARGUMENTS, language)
     assert values(card) == {"note": "Mesa 4", "line": {"text": "Café"}, "lines": [{"text": "Té"}]}
     assert ATTEMPT not in json.dumps(card, ensure_ascii=False)
-    assert values(assistant.cards.card(keyed(), {"note": "Mesa 4", "idempotency_key": None}, language)) == {"note": "Mesa 4"}
+    assert values(cards.card(keyed(), {"note": "Mesa 4", "idempotency_key": None}, language)) == {"note": "Mesa 4"}
 
 
 class KeyedPreviewOut(Schema):
@@ -83,7 +83,7 @@ def test_an_attempt_key_never_reaches_a_preview_either(monkeypatch):
     write = declaring({"operation": read.name, "fields": ["name", "idempotency_key"]})
     monkeypatch.setitem(registry, read.name, read)
     monkeypatch.setitem(registry, write.name, write)
-    failure, fields = assistant.cards.preview(ctx({*ADMIN, "demo.view", "demo.manage"}), write, {"id": "7"})
+    failure, fields = cards.preview(ctx({*ADMIN, "demo.view", "demo.manage"}), write, {"id": "7"})
     assert failure is None
     assert [(field["name"], field["value"]) for field in fields] == [("name", "Item 7")]
 

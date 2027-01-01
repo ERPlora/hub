@@ -9,7 +9,7 @@ from live.errors import Conflict, InvalidPayload
 from live.operations import get
 
 from apps.inventory.models import Product
-from base import assistant
+from base import cards
 
 from .conftest import HUB_DB, ctx_for, make_combo, make_group, make_option, make_product, run
 from .test_renew import today
@@ -27,7 +27,7 @@ PHOTO = {
 
 def card(arguments: dict, language: str = "en") -> list[dict]:
     with translation.override(language):
-        return assistant.cards.card(get("combo.combo.renew"), arguments, language, ctx_for())["fields"]
+        return cards.card(get("combo.combo.renew"), arguments, language, ctx_for())["fields"]
 
 
 def test_the_card_says_course_by_course_what_comes_in_what_goes_out_and_what_stays():

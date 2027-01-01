@@ -282,7 +282,11 @@ def _held_by_its_maker(key: ApiKey, hub) -> frozenset[str] | None:
     ),
 )
 def api_doc_settings_update(ctx: OperationContext, data: ApiDocSettingsUpdateIn) -> dict:
-    """The two switches of the API in Settings › General: what is left out stays as it was."""
+    """Shows or hides the documentation of the business's API and lets AI programs connect to it by MCP, or stops it.
+
+    Each switch is on its own: the one left out stays as it was. Both come off, and only who runs the business changes
+    them.
+    """
     row = ApiSettings.objects.select_for_update().first()
     if row is None:
         try:
