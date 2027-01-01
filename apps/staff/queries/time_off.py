@@ -4,7 +4,7 @@ from babel.dates import format_date
 from django.db.models import Q
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.staff.models import TimeOff
 from apps.staff.schemas.fields import ByIdIn
@@ -62,22 +62,6 @@ TIME_OFF_DETAILS = Owned(
     permission="staff.view_time_off",
     input=TimeOffListIn,
     output=TimeOffPage,
-    ai={
-        "asks": {
-            "en": (
-                "list all the time off",
-                "which vacations are there this month?",
-                "Lucía's pending time off",
-            ),
-            "es": (
-                "lista todas las ausencias",
-                "vacaciones de este mes",
-                "ausencias pendientes de Lucía",
-            ),
-        },
-        "description": "Lists the time-off requests of the staff (without their reason), filtered by "
-        "person, status, type or dates."
-    },
 )
 def list_time_off(ctx: OperationContext, params: TimeOffListIn) -> dict:  # noqa: C901
     """Lists the staff's time-off requests, without their reason, filtered by person, status, type or dates. Sorted
@@ -119,22 +103,6 @@ def list_time_off(ctx: OperationContext, params: TimeOffListIn) -> dict:  # noqa
     permission="staff.view_time_off",
     input=ByIdIn,
     output=TimeOffDetailOut,
-    ai={
-        "asks": {
-            "en": (
-                "open Pablo's time off and tell me who approved it",
-                "what reason and notes does Ana's vacation have?",
-                "why is Lucía absent on Monday?",
-            ),
-            "es": (
-                "¿quién aprobó las vacaciones de Pablo?",
-                "¿qué motivo y notas tiene la ausencia de Ana?",
-                "¿por qué falta Lucía el lunes?",
-            ),
-        },
-        "description": "Returns one time-off request with its reason, notes and who approved it. Whoever may not "
-        "see the detail of everyone's time off opens only their own."
-    },
 )
 def time_off_detail(ctx: OperationContext, data: ByIdIn) -> TimeOff:
     """Returns one time-off request by its id, with its reason, notes and who approved it.
@@ -154,7 +122,6 @@ def time_off_detail(ctx: OperationContext, data: ByIdIn) -> TimeOff:
     permission="staff.view_time_off",
     input=ByIdIn,
     output=TimeOffNamedOut,
-    ai=INTERNAL,
 )
 def get_time_off(ctx: OperationContext, data: ByIdIn) -> TimeOff:
     return _named(ctx, data)
@@ -168,7 +135,6 @@ def get_time_off(ctx: OperationContext, data: ByIdIn) -> TimeOff:
     permission="staff.manage_time_off",
     input=ByIdIn,
     output=TimeOffNamedOut,
-    ai=INTERNAL,
 )
 def approvable_time_off(ctx: OperationContext, data: ByIdIn) -> TimeOff:
     return refuse_to_approve(_named(ctx, data))
@@ -180,7 +146,6 @@ def approvable_time_off(ctx: OperationContext, data: ByIdIn) -> TimeOff:
     permission="staff.manage_time_off",
     input=ByIdIn,
     output=TimeOffNamedOut,
-    ai=INTERNAL,
 )
 def rejectable_time_off(ctx: OperationContext, data: ByIdIn) -> TimeOff:
     return refuse_to_move(_named(ctx, data), "reject")
@@ -192,7 +157,6 @@ def rejectable_time_off(ctx: OperationContext, data: ByIdIn) -> TimeOff:
     permission="staff.request_time_off",
     input=ByIdIn,
     output=TimeOffNamedOut,
-    ai=INTERNAL,
 )
 def cancellable_time_off(ctx: OperationContext, data: ByIdIn) -> TimeOff:
     return refuse_to_cancel(ctx, _named(ctx, data))
@@ -224,21 +188,6 @@ def _days_of(time_off: TimeOff, language: str) -> str:
     permission="staff.view_time_off",
     input=TodayIn,
     output=TimeOffPage,
-    ai={
-        "asks": {
-            "en": (
-                "who is off today?",
-                "who is away today on approved leave?",
-                "is anyone on vacation today?",
-            ),
-            "es": (
-                "¿quién falta hoy?",
-                "¿quién libra hoy?",
-                "¿hay alguien de vacaciones hoy?",
-            ),
-        },
-        "description": "Lists the approved time off covering today: who is away today."
-    },
 )
 def away_today(ctx: OperationContext, params: TodayIn) -> dict:
     """Lists the approved time off covering today in the business's calendar, that is who is away today: whole days
@@ -256,21 +205,6 @@ def away_today(ctx: OperationContext, params: TodayIn) -> dict:
     input=MyTimeOffIn,
     output=TimeOffDetailPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "my time-off requests",
-                "have they approved my vacation?",
-                "what state are my days off in?",
-            ),
-            "es": (
-                "¿cómo están mis ausencias?",
-                "estado de mis vacaciones y días libres",
-                "¿me han aprobado mis días libres?",
-            ),
-        },
-        "description": "Lists the time-off requests of the current user, with their reason and notes."
-    },
 )
 def my_time_off(ctx: OperationContext, params: MyTimeOffIn) -> dict:
     """Lists the signed-in user's own time-off requests, the latest start first, with the reason, notes and approver

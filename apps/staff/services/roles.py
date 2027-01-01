@@ -26,23 +26,6 @@ ROLE_UNIQUE = "staff_role_name_unique"
     permission="staff.manage_settings",
     input=RoleIn,
     output=RoleOut,
-    ai={
-        "asks": {
-            "en": (
-                "create a Receptionist role",
-                "add the role Senior stylist in blue",
-                "new staff role for the kitchen helpers",
-            ),
-            "es": (
-                "crea el rol Recepcionista",
-                "añade el rol Estilista sénior en azul",
-                "rol nuevo del personal para los ayudantes de cocina",
-            ),
-        },
-        "description": "Creates a role of the business (a catalogue label such as stylist; it grants no "
-        "permission).",
-        "risk": "normal",
-    },
 )
 def create_role(ctx: OperationContext, data: RoleIn) -> Role | None:
     """Creates a role of the business: a label such as stylist or waiter that groups the staff and grants no
@@ -62,23 +45,6 @@ def create_role(ctx: OperationContext, data: RoleIn) -> Role | None:
     permission="staff.manage_settings",
     input=RolePatchIn,
     output=RoleOut,
-    ai={
-        "asks": {
-            "en": (
-                "change the name of the Waiter role to Floor staff",
-                "edit the Stylist role so it goes first in the list",
-                "retire the Trainee role so it is no longer offered",
-            ),
-            "es": (
-                "cambia el nombre del rol Camarero a Sala",
-                "edita el rol de Estilista para que vaya el primero",
-                "retira el rol de Becario para que no se ofrezca más",
-            ),
-        },
-        "description": "Changes a role (name, description, colour, order) or retires it (is_active false) "
-        "so it is no longer offered.",
-        "risk": "normal",
-    },
 )
 def update_role(ctx: OperationContext, data: RolePatchIn) -> Role | None:
     """Changes one role, named by its id: its name, description, colour or position; is_active false retires it so

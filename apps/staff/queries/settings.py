@@ -13,21 +13,6 @@ from apps.staff.schemas.settings import SettingsGetIn, SettingsOut
     permission="staff.view",
     input=SettingsGetIn,
     output=SettingsOut,
-    ai={
-        "asks": {
-            "en": (
-                "what working day does a new schedule propose by default?",
-                "what are the default shift hours?",
-                "which break does a new schedule suggest?",
-            ),
-            "es": (
-                "¿qué jornada propone por defecto un horario nuevo?",
-                "¿cuál es el horario por defecto de los turnos?",
-                "¿cuánto descanso trae por defecto un turno recién creado?",
-            ),
-        },
-        "description": "Returns the default working day that a new schedule proposes (start, end and break)."
-    },
 )
 def get_settings(ctx: OperationContext, data: SettingsGetIn) -> dict:
     """Returns the default working day that a new schedule proposes: its start and end time (HH:MM) and its break in

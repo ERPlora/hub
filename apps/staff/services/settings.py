@@ -18,23 +18,6 @@ from apps.staff.schemas.settings import SettingsIn, SettingsOut
     permission="staff.manage_settings",
     input=SettingsIn,
     output=SettingsOut,
-    ai={
-        "asks": {
-            "en": (
-                "change the default start and end of new schedules to 9 and 17",
-                "set the default break of new schedules to 45 minutes",
-                "change the default working day to 10 to 19",
-            ),
-            "es": (
-                "que los horarios nuevos empiecen a las 9 y acaben a las 17",
-                "cambia el descanso por defecto de los horarios nuevos a 45 minutos",
-                "cambia la jornada por defecto a de 10 a 19",
-            ),
-        },
-        "description": "Changes the default working day that a new schedule proposes (start, end and "
-        "break); only what is sent.",
-        "risk": "normal",
-    },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
     """Changes the default working day that a new schedule proposes (start, end and break); only the fields sent
