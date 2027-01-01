@@ -33,7 +33,7 @@ from apps.service.models.grants import Grant
 from apps.service.models.packages import Package
 from apps.service.schemas.fields import MAX_CENTS
 from base import assistant
-from base.business import business_zone
+from base.business import business_zone, time_text
 from base.tenancy.context import use_hub
 from base.tests.test_assistant import named_by_the_screen
 from base.tests.test_assistant_card_values_references import AN_ID, list_field, unnamed
@@ -371,9 +371,11 @@ def booked_on() -> dt.date:
 
 
 def as_appointments_says(day: dt.date, language: str) -> str:
-    """``day`` with its weekday first, as Appointments says the day of an appointment («martes, 2 de marzo de 2027»)."""
+    """``day`` at 10:00 as Appointments says when an appointment is: its weekday, its date and its hour, each as the
+    reader's language writes it («Tuesday, March 2, 2027 · 10:00 AM», «martes, 2 de marzo de 2027 · 10:00»)."""
     with translation.override(language):
-        return f"{formats.date_format(day, 'l')}, {formats.date_format(day, 'DATE_FORMAT')}"
+        date = f"{formats.date_format(day, 'l')}, {formats.date_format(day, 'DATE_FORMAT')}"
+    return f"{date} · {time_text(dt.time(10), language=language)}"
 
 
 def said_at_the_till(till: dict, language: str = "es") -> dict:
@@ -383,7 +385,7 @@ def said_at_the_till(till: dict, language: str = "es") -> dict:
     return {
         "sale": till["number"],
         "sale_line": "Tinte",
-        "appointment": f"Lucía Pérez · {as_appointments_says(till["day"], language)} · 10:00 · Ana López",
+        "appointment": f"Lucía Pérez · {as_appointments_says(till["day"], language)} · Ana López",
         "check_line": "Tinte",
         "refund": refund.format(till["number"]),
     }
