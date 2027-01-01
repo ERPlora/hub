@@ -17,11 +17,15 @@ from live.errors import Conflict, OperationError
 
 from apps.customer.models import Customer
 from apps.customer.tests.conftest import reads
+from apps.whatsapp_inbox.models.agent import AgentTurn
 from apps.whatsapp_inbox.models.conversations import Conversation, Message, Note
-from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, card, connect, ctx_for, receive, run, system, template
+from apps.whatsapp_inbox.services import agent_turns
+from apps.whatsapp_inbox.tests.conftest import HUB_DB_COMMITTED, NOW, A, card, connect, ctx_for, receive, run, system, template
 from apps.whatsapp_inbox.tests.test_attempts import KEY, note
 from base.tenancy.context import current_alias
 from base.tenancy.tests.concurrency import HOW, admin_delete, at_once, in_a_thread, meanwhile
+from base.tests.agent_turns import put_to_work, said
+from control.models.hubs import Hub
 
 #: Several sessions of the business at once, each committing: its plan has room for them all.
 pytestmark = [HUB_DB_COMMITTED, pytest.mark.usefixtures("plan_with_room")]
@@ -69,6 +73,23 @@ def test_two_people_taking_the_same_conversation_at_once(make_user):
         and lost[0].code == "whatsapp_inbox.already_assigned"
     )
     assert Conversation.objects.get().assigned_to_id == won[0].assigned_to_id
+
+
+def test_two_processes_at_the_same_conversation_never_answer_it_twice(gateway):
+    connect()
+    put_to_work(Hub.objects.get(slug=A.key))
+    receive("wamid.1", sent_at=NOW.isoformat())
+    message = Message.objects.get()
+    AgentTurn.objects.create(conversation=message.conversation, heard=message.id)
+    gateway.reply("/internal/agent/turn", json=said("Hola"))
+    for number in range(2):
+        gateway.reply("/internal/whatsapp/send", json={"wa_message_id": f"wamid.OUT{number}"})
+
+    results = at_once(*[lambda: agent_turns.attend(A, message.conversation_id) for _ in range(3)])
+
+    assert not [r for r in results if isinstance(r, Exception)], results
+    assert len(gateway.sent("/internal/agent/turn")) == 1
+    assert Message.objects.filter(direction="outbound", body="Hola").count() == 1
 
 
 SEND = "http://saas.test/internal/whatsapp/send"

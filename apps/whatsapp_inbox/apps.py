@@ -18,10 +18,12 @@ class WhatsappInboxConfig(LiveAppConfig):
     name = "apps.whatsapp_inbox"
     label = "whatsapp_inbox"
     blueprint_stays = {
+        "AgentTurn": "internal",
         "Channel": "outside",
         "Conversation": "history",
         "Message": "history",
         "Note": "history",
+        "Proposal": "history",
         "Settings": "settings",
         "TemplateSample": "outside",
         "Template": "outside",
@@ -43,9 +45,12 @@ class WhatsappInboxConfig(LiveAppConfig):
         "templates approved by Meta, and marketing ones only reach customers who gave their consent."
     )
     verticals = ["hair_salon", "restaurant"]
-    requires = ["customer"]
+    requires = ["customer", "agent"]
     # What the agent does here (apps.agent.work): the owner reads it before assigning it.
-    agent_work = _("Answers your customers: books their appointments and tables and answers questions about your business.")
+    agent_work = _(
+        "Answers your customers: books their appointments and tables, repeats their orders and answers questions about "
+        "your business."
+    )
     default_auto_field = "django.db.models.BigAutoField"
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). A «plantilla» and a «mensaje» are the
     # inbox's template and message (whatsapp_inbox.template, whatsapp_inbox.message), as «template» and «message»
@@ -77,6 +82,11 @@ class WhatsappInboxConfig(LiveAppConfig):
             ("not_connected", _("WhatsApp is not connected: connect the number in Settings to send.")),
             ("unconfigured", _("This Hub cannot reach erplora.com, so nothing can be sent from it.")),
         ),
+        "proposal_status": (
+            ("done", pgettext_lazy("whatsapp proposal", "Accepted and done")),
+            ("failed", pgettext_lazy("whatsapp proposal", "Accepted, could not be done")),
+            ("refused", pgettext_lazy("whatsapp proposal", "Refused")),
+        ),
         "button_type": (
             ("QUICK_REPLY", pgettext_lazy("whatsapp button", "Quick reply")),
             ("URL", pgettext_lazy("whatsapp button", "Link")),
@@ -106,7 +116,22 @@ class WhatsappInboxConfig(LiveAppConfig):
             "cron": "*/5 * * * *",
             "catch_up": "collapse",
             "pending": "whatsapp_inbox.delivery.next_resume",
-        }
+        },
+        # The agent's turns lost on their way or cut half-way, and the changes nobody of the team said yes to in time.
+        {
+            "name": "resume_agent_turns",
+            "operation": "whatsapp_inbox.agent_turn.resume",
+            "cron": "* * * * *",
+            "catch_up": "collapse",
+            "pending": "whatsapp_inbox.agent_turn.next_resume",
+        },
+        {
+            "name": "expire_proposals",
+            "operation": "whatsapp_inbox.proposal.expire_due",
+            "cron": "* * * * *",
+            "catch_up": "collapse",
+            "pending": "whatsapp_inbox.proposal.next_expiry",
+        },
     ]
     # Positional (id, label, icon, path): scripts/app-icons.mjs reads every line starting with
     # `icon =` as the module's own icon. Registered icons only (UI-REQUESTS.md asks for logo-whatsapp).
@@ -204,3 +229,11 @@ class WhatsappInboxConfig(LiveAppConfig):
             "WHATSAPP_INBOX-F17": {"es": ["9xHCJhfuBSQ"], "en": ["HKld-uf0njI"]},
         },
     )
+
+    agent_waiting_resume = "whatsapp_inbox.agent_turn.resume"
+
+    def agent_waiting_since(self):
+        """Since when the oldest turn of the agent nobody has begun waits (``base.agent_waits``)."""
+        from apps.whatsapp_inbox import queries  # the models are not loaded yet when this module is
+
+        return queries.agent_turns.waiting_since()

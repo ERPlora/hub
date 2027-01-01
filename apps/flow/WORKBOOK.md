@@ -37,7 +37,7 @@ Con el asistente del Hub se usa por voz o por texto, con la sesión de quien hab
 completar una venta de más de 100 € me cree una tarea» (lo deja como **borrador**, apagado, para que lo revises,
 FLOW-F17), «activa la automatización de bienvenida», «pausa la de la caja», «¿qué automatizaciones tengo?»,
 «ejecuta ahora la revisión semanal», «¿por qué falló la de bienvenida?». Y una automatización también le puede
-encargar un paso al asistente, sin nadie delante: **Pedírselo al asistente** (FLOW-F37 a F39).
+encargar un paso, sin nadie delante: **Pedírselo al agente**, que lo hace el agente del negocio (FLOW-F37 a F39).
 
 ## Referencia adoptada
 
@@ -83,6 +83,8 @@ que escribe el asistente nace **borrador**.
    ofrecen los de las apps activas en el negocio. Nueve de las diez tarjetas de la galería crean una
    **tarea**, así que necesitan la app **Tareas**; sin ella la galería las esconde y dice qué falta.
 3. Los horarios se leen en la hora del negocio, en su zona horaria.
+4. El paso **Pedírselo al agente** lo hace el **agente**: hace falta un plan que lo incluya, y trabaja en
+   Automatizaciones salvo que lo quites en la pantalla **Agente** (AGENT-F02). La app Agente se enciende sola con Automatizaciones.
 
 Configuración inicial, paso a paso:
 
@@ -108,7 +110,7 @@ Menú **Automatizaciones**, una sola entrada. De arriba abajo:
 - El botón **Nueva automatización**, arriba a la derecha: solo su **+**, con su nombre al pasar el ratón. En el
   teléfono va en el «⋮» de la barra, como una fila con su **+** y su nombre.
 - **Esperan tu respuesta** — solo si hay alguna pregunta que puedas contestar: cada tarjeta, de qué
-  automatización viene, la pregunta y sus detalles (en un cambio del asistente, además, justo debajo de la
+  automatización viene, la pregunta y sus detalles (en un cambio del agente, además, justo debajo de la
   pregunta, lo que quiere hacer —«Anular una reserva»— y cada dato que mandaría, en palabras), a quién se le hizo, qué pasa si nadie contesta y qué hace un no, **Añadir una nota
   (opcional)**, **Aprobar** y **No** (FLOW-F29). Un encargado o un empleado,
   que solo contestan, ven solo esto: «No hay nada esperando tu respuesta.» cuando no hay nada.
@@ -146,7 +148,7 @@ pestañas:
   despliegan al tocarlas; dentro, **Más opciones**: «Solo si…» y «Si falla, sigue», FLOW-F25), y los
   botones para añadir: **Hacer algo**, **Consultar algo**, **Solo sigue
   si…**, **Esperar**, **Enviar un mensaje** (FLOW-F31 y F32, con la Bandeja de WhatsApp), **Llamar a otro sistema**
-  (FLOW-F27), **Preguntar antes a alguien** (FLOW-F28) y **Pedírselo al asistente** (FLOW-F37). Sin pasos: «Todavía no hay pasos. Añade lo primero que debe hacer esta
+  (FLOW-F27), **Preguntar antes a alguien** (FLOW-F28) y **Pedírselo al agente** (FLOW-F37). Sin pasos: «Todavía no hay pasos. Añade lo primero que debe hacer esta
   automatización.»
 - **Probar**: lo que haría con lo último que pasó, sin hacer nada (FLOW-F13).
 - **Permisos**: una automatización se ejecuta con sus propios permisos, nunca con los tuyos, y nada de
@@ -213,8 +215,8 @@ la barra vuelve a las automatizaciones (FLOW-F08).
 | FLOW-F34 | Poner en pausa una automatización que trae otra app, sin borrarla | hecho |
 | FLOW-F35 | Restaurar la versión de fábrica de una automatización que trae otra app | hecho |
 | FLOW-F36 | Reparar una automatización montada con un fallo que su app ya corrigió | hecho |
-| FLOW-F37 | Paso «Pedírselo al asistente» | hecho |
-| FLOW-F38 | El asistente hace el paso que le toca dentro de una automatización | hecho |
+| FLOW-F37 | Paso «Pedírselo al agente» | hecho |
+| FLOW-F38 | El agente hace el paso que le toca dentro de una automatización | hecho |
 | FLOW-F39 | El SaaS atiende el paso de IA de una automatización | hecho |
 | FLOW-F40 | Enterarse de que una automatización espera tu respuesta | hecho |
 
@@ -536,7 +538,7 @@ Pasos:
    escribió» y «Origen»; en un gasto, «Proveedor» y «Nombre del proveedor»; en un paso que deja una lista y
    cuántos hay en ella, «Líneas» y «Número de líneas». Con ese mismo nombre sale el dato donde se enseñe después.
    Lo que deja «Preguntar antes a
-   alguien» o «Pedírselo al asistente» lleva delante el número y el tipo del paso («10. Pedírselo al asistente › Texto»),
+   alguien» o «Pedírselo al agente» lleva delante el número y el tipo del paso («10. Pedírselo al agente › Texto»),
    nunca su pregunta ni lo que se le pide, también en un «Solo sigue si…», en el «Solo si:» de un paso y en la tarjeta del
    asistente. Un dato elegido se ve como una pastilla; el resto del valor es texto, que se lee entero en las líneas
    que necesite, sin entrar en el campo. En lo que lee una
@@ -620,7 +622,7 @@ guardado no hay nada que autorizar: la pestaña lo dice y pide guardar.
 Si falla: si la lista nombra algo que no existe en el negocio, o algo que necesita a una persona delante
 (anular, devolver, borrar datos, enviar a Hacienda, sentar a un grupo que llega…), se rechaza entera y se
 dice qué. Las únicas excepciones son «Anular una reserva» y «Anular una cita»: se autorizan cuando un paso **Pedírselo
-al asistente** con «Que me lo pregunte» las usa, y solo así. Nadie concede lo
+al agente** con «Que me lo pregunte» las usa, y solo así. Nadie concede lo
 que no puede hacer él mismo: «No puedes permitir lo que tú no puedes hacer: «…».» (tampoco una
 integración con su clave). Cada paso actúa solo con el permiso que se le concedió, nunca con todos los
 de quien la montó. Reservar con solo el nombre y el teléfono de quien reserva busca o crea su ficha de
@@ -654,7 +656,7 @@ Pasos:
    puede saber porque sale de un paso que no ha corrido (por el campo del paso, como lo nombra el editor: «Qué
    envía», «La pregunta», «Qué le pides»), sin enseñar ese texto a medias, una espera
    y un paso sin permiso («Todavía no le has permitido …»).
-4. En un paso **Pedírselo al asistente**, debajo de «Se lo pediría al asistente: …», cada dato fijo del paso
+4. En un paso **Pedírselo al agente**, debajo de «Se lo pediría al agente: …», cada dato fijo del paso
    con el valor que tendría, dicho como lo dice la tarjeta de «Esperan tu respuesta», leído como
    quien prueba: una ficha por su nombre («Anular una reserva › En nombre del cliente» · «Lucía Pérez»), un día
    como lo escribe su idioma, un importe en la moneda del negocio, un sí o un no; nunca un id. Una ficha que no
@@ -733,7 +735,7 @@ Pasos:
    pasos en palabras («Hizo: Crear una tarea», «Encontró 3», «No encontró nada, y siguió», «Esperó 1
    hora», «Se paró aquí porque no se cumplió esto: Total mayor que 10000»), cada uno por lo que hace y nunca
    por su código («Llamar a api.example.com: No ha podido llegar…»). Una llamada a otro sistema o una petición
-   al asistente dice «Llamando a…» mientras sigue y, en cuanto acaba, solo cómo fue. Lo que contestó el asistente se
+   al agente dice «Llamando a…» mientras sigue y, en cuanto acaba, solo cómo fue. Lo que contestó el agente se
    lee con su formato, como en su panel: tablas, listas y citas.
    Cada paso se nombra tal como era cuando corrió esa ejecución: cambiar, quitar o sustituir después un paso no cambia
    cómo lo cuentan las ejecuciones anteriores.
@@ -748,10 +750,10 @@ espera o está en marcha no se borra nunca. Lo que leyeron sus pasos (la ficha d
 guarda al terminar: solo lo que traía el aviso que la arrancó y los ids de lo que leyeron, nunca sus
 datos; una parada por un error lo guarda 7 días, para poder reanudarla (FLOW-F24). Si se borran los datos
 personales de un cliente (CUSTOMER-F16), toda ejecución que nombra su ficha (lo que la arrancó o lo que leyeron
-sus pasos, también una lanzada a mano o por horario o cuyo asistente leyó la ficha), también una ya terminada,
+sus pasos, también una lanzada a mano o por horario o cuyo agente leyó la ficha), también una ya terminada,
 olvida en ese momento los nombres que traía lo que la arrancó y los textos libres de su historial que pueden
 llevar su nombre: la nota de
-una respuesta, lo que contestó el asistente o la app que hizo la acción (también de cada campo, y su texto
+una respuesta, lo que contestó el agente o la app que hizo la acción (también de cada campo, y su texto
 técnico) y el título de la pregunta en un «no» o en un silencio. Cada uno dice «[borrado con los datos personales del cliente]»; lo que pasó
 se queda (cómo terminó, quién contestó y qué). Las de los demás clientes no cambian. Igual con las que nombran una
 conversación de WhatsApp cuando se borran sus datos (WHATSAPP_INBOX-F10).
@@ -924,7 +926,7 @@ Pasos:
 2. Pulsa el botón y confirma: «¿Reanudarla desde el paso que falló?» con **Sí, reanúdala** o **Cancelar**.
 3. El aviso dice lo que hace la ejecución en ese momento, como el de **Ejecutar ahora**: «Reanudada: terminó
    bien.», «…terminó, no se cumplía la condición.», «…está esperando», «…está llamando a otro sistema», «…espera
-   una respuesta en «Esperan tu respuesta».» o «…el asistente está en ello»; nunca «terminó bien» de una que
+   una respuesta en «Esperan tu respuesta».» o «…el agente está en ello»; nunca «terminó bien» de una que
    sigue en marcha. Si vuelve a fallar, en el acto o cuando el otro sistema no responde, «Se reanudó y volvió a
    pararse por un error: …» junto a la ejecución, que se puede reanudar otra vez. En sus pasos queda
    «Reanudada aquí, desde el paso que había fallado». Si se ejecutó con **Ejecutar ahora** y el editor decía arriba
@@ -1069,7 +1071,7 @@ respuesta hasta el …». Cambiar después la automatización no cambia una preg
 «Preguntaría a … y esperaría hasta … horas» con la pregunta rellenada como saldrá, sin preguntar; si
 la pregunta o los detalles llevan un dato de un paso que no ha corrido, lo señala en su lugar (FLOW-F13). Un sí a esta
 pregunta no abre la puerta a lo que necesita a una persona delante: los pasos de después siguen sin poder anular,
-devolver ni borrar. Para anular una reserva o una cita cuando alguien dice que sí, pídeselo al asistente con «Que me
+devolver ni borrar. Para anular una reserva o una cita cuando alguien dice que sí, pídeselo al agente con «Que me
 lo pregunte» (FLOW-F37, F38).
 Si falla: una pregunta vacía, o una espera de menos de una hora o de más de 30 días («1.000» son mil horas, no
 una), no se guarda, con el motivo en rojo debajo de su campo, que sigue diciendo lo escrito; una pregunta que nombra
@@ -1085,8 +1087,8 @@ Pasos:
    antes primero: de qué automatización viene, la pregunta y sus detalles (con sus datos en palabras),
    «Preguntado a los encargados.
    Quien lleva el negocio también puede contestar.», qué pasa si nadie contesta («Si nadie contesta antes
-   del …, cuenta como un no.») y qué hace un no. Si es un cambio que quiere hacer el asistente, la
-   tarjeta dice primero qué quiere hacer: justo debajo de la pregunta («El asistente quiere cambiar algo en
+   del …, cuenta como un no.») y qué hace un no. Si es un cambio que quiere hacer el agente, la
+   tarjeta dice primero qué quiere hacer: justo debajo de la pregunta («El agente quiere cambiar algo en
    «Reservas»»), la acción con el nombre que le da el historial («Anular una reserva», «Reservar una cita»),
    las dos en tu idioma aunque la automatización esté escrita en otro, también en una pregunta que ya esperaba.
    Sus detalles son lo que dijo y, debajo, cada dato que mandaría, uno por línea, como lo dice su tarjeta en el
@@ -1097,7 +1099,7 @@ Pasos:
    una venta, una lista de códigos), por cuántos elementos lleva, y un registro por su nombre solo si tú puedes
    verlo; si no, no sale, y nunca por su código. Los datos fijos del paso salen ya puestos, como los
    mandará («En nombre del
-   cliente: Lucía Pérez»), aunque el asistente pidiera otro. Un dato vacío no sale. Se lee al abrir la bandeja,
+   cliente: Lucía Pérez»), aunque el agente pidiera otro. Un dato vacío no sale. Se lee al abrir la bandeja,
    con lo que cada persona puede ver.
 2. Si quieres, escribe en **Añadir una nota (opcional)**.
 3. Pulsa **Aprobar** o **No**. Sale «Aprobada: la automatización sigue.» o «Contestada que no.» y la tarjeta
@@ -1106,7 +1108,7 @@ Entra: la decisión y la nota (por voz: «aprueba la devolución de Ana»), con 
 tarjeta del asistente nombra la pregunta como «Pregunta: …», por lo que pregunta y nunca por su código.
 Sale: la respuesta con quién, cuándo y la nota (`flow.question.answered`). Un sí sigue con los pasos
 siguientes, que pueden leer «Aprobada», «Nota» y «Contestada por»; un no hace lo que dice el paso: para la
-ejecución («Cancelada: Marta contestó que no a «…».»; en un cambio del asistente, «…» es su acción, «Anular una
+ejecución («Cancelada: Marta contestó que no a «…».»; en un cambio del agente, «…» es su acción, «Anular una
 reserva», en el idioma de quien lee el historial) o sigue. El historial dice «Marta contestó que sí:
 «…»». Quien lleva el negocio ve todas; un encargado, las de los encargados y los empleados; un
 empleado, las de los empleados.
@@ -1129,7 +1131,7 @@ Pasos:
    seguir con los pasos siguientes.
 Entra: las preguntas que esperan, con su plazo.
 Sale: la pregunta caducada (`flow.question.expired`) y su ejecución cancelada («Cancelada: nadie contestó a
-tiempo «…».»; en un cambio del asistente, FLOW-F38, «…» es su acción, «Reservar una cita», en el idioma de quien
+tiempo «…».»; en un cambio del agente, FLOW-F38, «…» es su acción, «Reservar una cita», en el idioma de quien
 lee el historial) o seguida, con «Caducado» para un «Solo sigue si…» posterior; el historial dice «Nadie contestó
 a tiempo». Un segundo repaso no vuelve a cerrar nada.
 Si falla: una pregunta vencida que aún no ha cerrado el repaso ya no se puede contestar; si la automatización
@@ -1232,7 +1234,7 @@ Sale: la primera vez, una automatización nueva, encendida, con **exactamente** 
 la vez, es una sola automatización.
 Si falla: si quien la enciende no puede hacer él mismo algo de lo que pide («No puedes permitir lo que tú no
 puedes hacer: «…».»), no se crea nada; una que pide una app que el negocio no tiene (aunque solo la use el
-asistente de un paso **Pedírselo al asistente**) no sale en su sección y la línea de abajo dice cuál falta; el
+agente de un paso **Pedírselo al agente**) no sale en su sección y la línea de abajo dice cuál falta; el
 mensaje en rojo dentro de la tarjeta.
 Implicados: FLOW-F04, FLOW-F12, FLOW-F17, FLOW-F21, FLOW-F34, FLOW-F35
 
@@ -1278,12 +1280,12 @@ Pasos:
 1. No tienes que hacer nada: lo que su app corrigió después de que la montaras llega solo a tu automatización,
    aunque la hayas retocado, y sin ningún aviso encima de **Tus automatizaciones**. La tarjeta de **Viene con …**
    sigue diciendo «Versión nueva», como con cualquier otro cambio de su app.
-2. Si su app estrechó cuándo arranca, ya no arranca en los casos que su app dejó fuera: la respuesta por WhatsApp
-   montada antes de que su app dejara fuera los mensajes antiguos que trae la bandeja ya no contesta a ninguno. Al
+2. Si su app estrechó cuándo arranca, ya no arranca en los casos que su app dejó fuera: una que empieza
+   con cada mensaje, montada antes de que su app dejara fuera los antiguos, ya no empieza con ninguno de ellos. Al
    abrirla, su «Solo cuando…» ya lo dice.
-3. Si su app fijó un dato de su paso **Pedírselo al asistente**, ese paso ya lo lleva: al abrirla sale en
-   sus **Datos fijos**, y el asistente no lo ve ni puede cambiarlo. Así, la respuesta por WhatsApp
-   montada antes de que su app fijara la ficha de quien escribe tampoco anula ni cambia la reserva de otra persona,
+3. Si su app fijó un dato de su paso **Pedírselo al agente**, ese paso ya lo lleva: al abrirla sale en
+   sus **Datos fijos**, y el agente no lo ve ni puede cambiarlo. Así, una
+   montada antes de que su app fijara el cliente tampoco anula ni cambia la reserva de otra persona,
    ni siquiera tras el **Aprobar**.
 4. Lo que su app pone no se quita desde tu automatización: en el editor, esa condición del «Solo cuando…» («Por
    cliente · igual a · Sí») y ese dato fijo («Reservar una cita › Origen»: «WhatsApp») dicen «Lo fija …: puedes
@@ -1294,10 +1296,10 @@ Pasos:
    su app de ella, nunca lo supone: te dice qué añadiría la reparación, o que no le falta nada, sin proponerte
    otros permisos ni otros pasos.
 Entra: las automatizaciones montadas desde una tarjeta de **Viene con …**, cuando se montaran, cuyo «Solo cuando…»
-no tiene lo que su app le pone hoy mientras arrancan con el mismo aviso, o que dejan al asistente un dato que su
+no tiene lo que su app le pone hoy mientras arrancan con el mismo aviso, o que dejan al agente un dato que su
 app fija hoy en ese paso.
 Sale: lo que su app pone hoy, desde el primer momento y también en lo que ya estaba en marcha: cuenta al decidir si
-arranca, va en lo que el asistente pida desde entonces y en un cambio que ya esperaba tu sí, cuya tarjeta en
+arranca, va en lo que el agente pida desde entonces y en un cambio que ya esperaba tu sí, cuya tarjeta en
 **Esperan tu respuesta** dice en nombre de quién lo hará el sí. Solo lo que no pusiste tú: una condición que pusiste
 sobre el mismo dato y un dato que fijaste tú se quedan con lo tuyo, y nada más de la automatización cambia; una que
 hiciste arrancar con otro aviso no recibe ninguna condición de su app. Si un dato fijo queda vacío en una
@@ -1308,27 +1310,27 @@ fuera lo que su app pone, o deja vacío un dato que fija (pidiéndoselo al asist
 guarda, y nada cambia: junto a «Solo cuando…», ««…» pone una condición en «…»: dale otro valor, haz que empiece
 con otra cosa o haz una copia.»; junto a **Datos fijos**, ««…» fija «…» de «…»: dale otro valor, quita «…» de lo
 que puede usar o haz una copia.». Cada aviso nombra la app, el dato y la consulta o acción como los pinta el editor
-(««Bandeja de WhatsApp» fija «Cliente» de «Reservar una cita»…»), igual que el resto de avisos al guardar una
+(««Citas» fija «Cliente» de «Reservar una cita»…»), igual que el resto de avisos al guardar una
 automatización, nunca con sus nombres internos.
 Implicados: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
-### FLOW-F37 Paso «Pedírselo al asistente»
+### FLOW-F37 Paso «Pedírselo al agente»
 Estado: hecho
 Actor: propietario, administrador
 Pantalla: Editor de automatización
 Pasos:
-1. En **Pasos**, pulsa **Pedírselo al asistente**. Se abre su tarjeta.
+1. En **Pasos**, pulsa **Pedírselo al agente**. Se abre su tarjeta.
 2. En **Qué le pides**, escribe el encargo («Busca un hueco libre mañana para» y, con **Insertar un dato**, el
    «Nombre del cliente» del aviso). Los datos que insertas, del aviso o de los pasos anteriores, se rellenan en el
-   momento de pedírselo. Cerrado, el paso se llama «Pedírselo al asistente» y enseña debajo el comienzo del encargo,
+   momento de pedírselo. Cerrado, el paso se llama «Pedírselo al agente» y enseña debajo el comienzo del encargo,
    en dos líneas como mucho y cortado con «…», para que los pasos de después se vean sin desplazarse; el encargo
    entero se lee y se cambia al abrirlo.
-3. En **Qué puede usar**, elige con **Añadir una consulta o una acción** lo que el asistente podrá consultar o
-   hacer (solo salen las que el asistente sabe usar); × quita una. Sin ninguna, solo puede contestar con
+3. En **Qué puede usar**, elige con **Añadir una consulta o una acción** lo que el agente podrá consultar o
+   hacer (solo salen las que usan las pantallas del Hub, menos lo que el agente no hace nunca); × quita una. Sin ninguna, solo puede contestar con
    palabras: «Nada todavía: solo puede contestar con palabras.». «Anular una reserva» y «Anular una cita» solo salen
    con «Que me lo pregunte», y la tarjeta avisa: «Solo tras el sí de alguien que también puede hacerlo: «Anular una
    reserva».».
-4. Si quieres que una consulta o una acción reciba siempre un dato que no decide el asistente, en **Datos fijos**
+4. Si quieres que una consulta o una acción reciba siempre un dato que no decide el agente, en **Datos fijos**
    elige con **Fijar un dato** cuál («En nombre del cliente», de «Anular una reserva») y rellénalo, con
    **Insertar un dato** si quieres (la «Ficha» que leyó un paso anterior). Cada dato sale una sola vez y con su
    nombre, con la consulta o la acción debajo: un registro que se toma por su id o por sus palabras (el «Cliente»
@@ -1338,7 +1340,7 @@ Pasos:
    «WhatsApp»). Sale como «Anular una reserva › En nombre del cliente», y uno por el id de su registro, con el
    nombre de este («Anular una cita › Cliente»); × lo quita, y quitar algo de **Qué puede usar** quita también sus datos fijos. Uno que fija la
    app de la receta desde la que la montaste no tiene ×: dice «Lo fija …: puedes cambiarlo, pero no quitarlo.».
-   Sin ninguno: «Ninguno: el asistente rellena todos los datos.». La tarjeta lo explica: «El asistente no los ve ni
+   Sin ninguno: «Ninguno: el agente rellena todos los datos.». La tarjeta lo explica: «El agente no los ve ni
    puede cambiarlos: se rellenan al pedírselo, y una herramienta con un dato fijo vacío no se usa.».
 5. En **Cambios**, elige «Que me lo pregunte» (de fábrica) o «Que lo haga por su cuenta». La tarjeta lo explica:
    «Lo que quiera cambiar espera un sí en Automatizaciones, en «Esperan tu respuesta». Lo que solo consulta nunca
@@ -1348,136 +1350,130 @@ Pasos:
 Entra: el encargo, lo que puede usar, sus datos fijos, cómo hace los cambios y las vueltas.
 Sale: el paso. Los pasos de después pueden insertar «Texto», lo que ha contestado, sin las marcas de formato
 del chat (negritas, cursivas, tachados ni almohadillas de título), y, si un cambio esperó tu
-respuesta, «Aprobada», «Nota» y «Contestada por». **Probar** dice «Se lo pediría al asistente: …» con el encargo
+respuesta, «Aprobada», «Nota» y «Contestada por». **Probar** dice «Se lo pediría al agente: …» con el encargo
 rellenado, sin pedírselo, y cada dato fijo con el valor que tendría, o qué no se usaría por quedar vacío
 (FLOW-F13). Cada consulta o acción que nombra pasa a pedir su permiso.
 Si falla: un encargo vacío, unas vueltas fuera de 1 a 10 (con el motivo debajo de **Vueltas como mucho**, que sigue
 diciendo lo escrito) o un encargo con un secreto no se guardan; tampoco algo que el
-negocio no tiene, que necesita a una persona delante o que el asistente no puede usar («El asistente no puede
+negocio no tiene, que necesita a una persona delante o que el agente no puede usar («El agente no puede
 usar «…».»), junto a **Qué puede usar**. Con «Anular una reserva» o «Anular una cita» puesta y «Que lo haga por su
 cuenta», tampoco:
 ««…» necesita antes el sí de una persona: elige «Que me lo pregunte».». Junto a **Datos fijos**, no se guarda un
-dato fijo de algo que no puede usar (««…» tiene datos fijos, pero el asistente no puede usarla: añádela a lo que
+dato fijo de algo que no puede usar (««…» tiene datos fijos, pero el agente no puede usarla: añádela a lo que
 puede usar o quita sus datos fijos.»), uno que esa consulta o acción no tiene (««…» no es un dato de «…».»), uno
 sin valor («Dale un valor a «…» de «…», o quítalo.»), una cifra con decimales que se puede leer de dos maneras
 («1.000»: 1000 o 1), que dice sus dos lecturas, ni uno que lee un secreto o un paso de después, como el encargo. Uno
 que fija su app, sin valor o quitado, tampoco.
 Implicados: FLOW-F11, FLOW-F12, FLOW-F13, FLOW-F17, FLOW-F25, FLOW-F29, FLOW-F38, FLOW-F39
 
-### FLOW-F38 El asistente hace el paso que le toca dentro de una automatización
+### FLOW-F38 El agente hace el paso que le toca dentro de una automatización
 Estado: hecho
-Actor: la plataforma, asistente
+Actor: la plataforma, agente
 Pantalla: ninguna (se ve en Historial)
 Pasos:
-1. Una ejecución llega a un paso **Pedírselo al asistente**. **Ejecutar ahora** responde al momento: «Se ha
-   ejecutado y el asistente está en ello: míralo en Historial.»; el historial dice «Se lo ha pedido al
-   asistente; contesta en un momento.».
-2. El Hub se lo pide al asistente por detrás, sin nadie delante, con el encargo ya rellenado y solo lo que el paso
-   nombra **y** la automatización tiene concedido; nunca con los permisos de una persona. Los datos fijos del paso
+1. Una ejecución llega a un paso **Pedírselo al agente**. **Ejecutar ahora** responde al momento: «Se ha
+   ejecutado y el agente está en ello: míralo en Historial.»; el historial dice «Se lo ha pedido al
+   agente; contesta en un momento.».
+2. El Hub se lo da por detrás al agente del negocio, sin nadie delante (AGENT-F06), con el encargo ya rellenado y solo lo que
+   el paso nombra **y** la automatización tiene concedido; nunca con los permisos de una persona. Lo que cambia
+   queda apuntado como «Agente de ERPlora». Los datos fijos del paso
    (FLOW-F37) no se le enseñan: se rellenan con los datos de la ejecución, como el encargo, y van en cada consulta o
-   acción que los lleva, por encima de lo que el asistente mande para ellos o aunque no los mande. Así, la
-   respuesta por WhatsApp solo anula o cambia la reserva de quien escribe, aunque le pidan la de otra persona. En
+   acción que los lleva, por encima de lo que el agente mande para ellos o aunque no los mande. Así, una
+   que cambia reservas con el cliente fijo solo cambia las de ese cliente, aunque le pidan la de otra persona. En
    una automatización que trae otra app, también los que su app fijó después de montarla (FLOW-F36).
-   Aquí el asistente no busca en la web, aunque en el chat pueda: lo que contesta se guarda en la ejecución y en
-   el historial, y los términos del buscador no dejan guardar sus resultados, ni en parte (FLOW-F39). Sí tiene la
-   fecha y la hora del negocio con los siete días siguientes por su nombre (BASE-F93) y el tipo de cambio entre
-   monedas, como en el chat.
-3. Lo que el asistente consulta se hace en el acto y no se le pregunta a nadie; el historial dice «El asistente
+   Aquí no busca en la web ni conoce el tipo de cambio entre monedas, aunque en el chat el asistente pueda. Sí tiene la
+   fecha y la hora del negocio con los siete días siguientes por su nombre (BASE-F93).
+3. Lo que el agente consulta se hace en el acto y no se le pregunta a nadie; el historial dice «El agente
    ha usado «…».». Lo que consulta o cambia le llega como en el chat: las horas en la del negocio y los importes en
    su moneda, como los enseñan las pantallas (BASE-F93).
 4. Lo que quiere cambiar:
-   - con «Que me lo pregunte», no se hace: espera en **Esperan tu respuesta** como «El asistente quiere cambiar
+   - con «Que me lo pregunte», no se hace: espera en **Esperan tu respuesta** como «El agente quiere cambiar
      algo en «…»», con lo que quiere hacer justo debajo («Anular una reserva»), lo que dijo, sin marcas de formato, y los datos que
-     mandaría, dichos en palabras y en el idioma de quien la abre como en la tarjeta del chat (FLOW-F29), y la ejecución se para ahí («El asistente quiere «…»: espera un
+     mandaría, dichos en palabras y en el idioma de quien la abre como en la tarjeta del chat (FLOW-F29), y la ejecución se para ahí («El agente quiere «…»: espera un
      sí hasta el ….»). Espera un cambio cada vez: si pide varios a la vez, los de detrás del primero no se hacen.
-     Un sí lo hace en ese momento, como la automatización, y el paso vuelve al asistente con lo que ha pasado (el
+     Un sí lo hace en ese momento, como la automatización, y el paso vuelve al agente con lo que ha pasado (el
      cambio hecho, o lo que la acción no aceptó, y que los demás no se han hecho), para que lo cuente o pida el
      siguiente, que vuelve a esperar su sí; la ejecución no sigue hasta que contesta sin pedir nada. Esa vuelta no
-     gasta otro mensaje si el sí llega en 15 minutos; más tarde cuenta como una primera vuelta (un mensaje del mes,
+     gasta otra respuesta si el sí llega en 15 minutos; más tarde cuenta como una primera vuelta (una respuesta del mes,
      FLOW-F39). Un no, o nadie contesta en 72 horas, cancela la ejecución sin hacer nada, y el historial dice la
      acción que no se hizo («Cancelada: Marta contestó que no a «Anular una reserva».», FLOW-F29, F30).
      «Anular una reserva» solo la aprueba quien también puede anular reservas, y «Anular una cita», quien puede cambiar
      las citas de cualquier profesional (no vale quien solo puede con las suyas): a cualquier otro se le dice «Solo
      puede decir que sí a «Anular una reserva» quien también puede hacerlo.» y la pregunta sigue esperando. La tarjeta
      dice qué cita es (de quién, cuándo y con quién) a quien puede verla; la cita se anula como la anularía la clienta:
-     fuera de la política del negocio no se anula, y el asistente lo oye y lo puede decir (APPOINTMENT-F06).
+     fuera de la política del negocio no se anula, y el agente lo oye y lo puede decir (APPOINTMENT-F06).
      Una automatización que trae una app puede llevar además un aviso de espera: en cuanto el cambio queda esperando se
-     manda, una vez por cambio, con las palabras del asistente en el idioma de quien espera (o, si no las da, con las que
-     trae la app). Es otro de sus permisos, el historial lo dice («El asistente ha usado «…».») y, si no se puede mandar,
-     el cambio espera igual (WHATSAPP_INBOX-F24). Con un no, o si nadie contesta a tiempo, la automatización puede hacer
+     manda, una vez por cambio, con las palabras del agente en el idioma de quien espera (o, si no las da, con las que
+     trae la app). Es otro de sus permisos, el historial lo dice («El agente ha usado «…».») y, si no se puede mandar,
+     el cambio espera igual. Con un no, o si nadie contesta a tiempo, la automatización puede hacer
      además otra acción suya para que quien fue avisado no quede olvidado, como marcar su conversación.
-     Cuando cada mensaje de una conversación arranca una ejecución (WHATSAPP_INBOX-F24), el asistente oye además qué
+     Cuando cada mensaje de una conversación arranca una ejecución, el agente oye además qué
      cambios pidió ya en ella en las últimas 72 horas y cómo está cada uno: espera un sí, alguien dijo que no, nadie
      contestó a tiempo, está hecho o no se pudo hacer. Uno que haría lo mismo que otro que aún espera, aunque cambien
-     el motivo o las notas que escribe al lado, no se propone dos veces: el asistente oye que ya espera y el historial dice que lo ha intentado y no se ha aceptado;
+     el motivo o las notas que escribe al lado, no se propone dos veces: el agente oye que ya espera y el historial dice que lo ha intentado y no se ha aceptado;
    - con «Que lo haga por su cuenta», se hace en el acto, como la automatización, con las mismas comprobaciones
      que su botón en la pantalla; si pide varios a la vez, se hacen todos y se le devuelve lo que pasó con cada uno.
      Anular una reserva o una cita nunca se le ofrece así.
-5. Cuando contesta sin pedir nada más, el historial dice «El asistente ha contestado:» y, debajo, lo que contestó,
+5. Cuando contesta sin pedir nada más, el historial dice «El agente ha contestado:» y, debajo, lo que contestó,
    con el mismo formato que en su panel: tablas, listas, citas y enlaces a pantallas del negocio (BASE-F95). La
    ejecución sigue con los pasos de después. Lo que contesta lo entrega aparte de lo que se dice a sí mismo mientras
    trabaja, que ni se guarda ni se manda a nadie. En una automatización que trae una app puede entregar con ello otros
-   datos que la app le pide (qué parte de la carta mandar, qué no sabe), que leen los pasos de después
-   (WHATSAPP_INBOX-F43, F44).
+   datos que la app le pide (qué parte de la carta mandar, qué no sabe), que leen los pasos de después.
 Entra: el encargo, lo que el paso nombra y la automatización tiene concedido, y los datos de la ejecución.
 Sale: lo que contestó al final, después de los cambios, para los pasos de después y en el historial; con «Que me
 lo pregunte», además, la última respuesta de la persona. Lo que consulta o cambia avisa como si lo hiciera la
-automatización.
-Si falla: lo que no le has concedido no se le ofrece y, si lo pide, no se hace; lo que la acción rechaza
-(«El asistente ha intentado «…», que no lo ha aceptado.») se lo dice al asistente para que lo cuente. Si pide
-buscar en la web, no se busca: se le dice que en una automatización no puede, para que lo diga y conteste sin
-ello (FLOW-F39). Si un dato
+automatización: la que arranca con lo que hizo su propio paso no vuelve a empezar (FLOW-F21).
+Si falla: sin agente, el paso no corre y el historial dice por qué: «Este negocio no tiene agente, que es quien hace este
+paso: su plan no lo incluye. Sube de plan para tenerlo.», «El agente, que es quien hace este paso, no está asignado a
+Automatizaciones. Asígnalo en «Agente».», la app Agente apagada, o una demo, que no tiene agente. Lo que no le has concedido no se le ofrece y, si lo pide, no se hace; lo que la acción rechaza
+(«El agente ha intentado «…», que no lo ha aceptado.») se lo dice al agente para que lo cuente. Lo que el
+agente no hace nunca (AGENT-F04) no se le ofrece aunque lo tengas concedido. Si un dato
 fijo queda vacío en esa ejecución (no se encontró la ficha), esa consulta o acción no se hace ni espera un sí: el
-asistente lo sabe, para contarlo, y el historial dice «El asistente ha intentado «…», pero «…», que fija este paso,
+agente lo sabe, para contarlo, y el historial dice «El agente ha intentado «…», pero «…», que fija este paso,
 estaba vacío: no se ha hecho.». Si llega
-al tope de vueltas sin terminar, se para: «El asistente ha usado sus … vueltas sin terminar.».
+al tope de vueltas sin terminar, se para: «El agente ha usado sus … vueltas sin terminar.».
 Si erplora.com no contesta o falla, lo intenta tres veces en total (al segundo y a los tres segundos) sin
-repetir nada del negocio y, si sigue igual, se para con el motivo («El asistente no ha podido contestar ahora.»,
-«No ha podido llegar al asistente de erplora.com.») y, debajo, «Reanúdala dentro de un rato.»; los mensajes del mes acabados, o un negocio que no
-funciona, no se reintentan («Los mensajes del asistente de este mes se han acabado…»). Todas se pueden reanudar
+repetir nada del negocio y, si sigue igual, se para con el motivo («El agente no ha podido contestar ahora.»,
+«No ha podido llegar al agente de erplora.com.») y, debajo, «Reanúdala dentro de un rato.»; las respuestas del mes acabadas, o un negocio que no
+funciona, no se reintentan («Las respuestas del agente de este mes se han acabado…»). Todas se pueden reanudar
 (FLOW-F24) o seguir con «Si falla, sigue» (FLOW-F25). Si el proceso se cae mientras piensa, se lo vuelve a pedir a
 los 5 minutos, desde lo que ya había hecho. Si alguien dice que sí cuando la acción ya no está concedida, no se
 hace, y el aviso la nombra como el historial: ««…» ya no está permitida o disponible, así que el cambio del
-asistente no se ha hecho.»; si la acción ya no existe, «Esa acción ya no está permitida o disponible, así que el
-cambio del asistente no se ha hecho.».
-Implicados: APPOINTMENT-F06, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F39, FLOW-F40
+agente no se ha hecho.»; si la acción ya no existe, «Esa acción ya no está permitida o disponible, así que el
+cambio del agente no se ha hecho.».
+Implicados: AGENT-F01, AGENT-F06, APPOINTMENT-F06, FLOW-F16, FLOW-F21, FLOW-F24, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37,
+FLOW-F39, FLOW-F40
 
 ### FLOW-F39 El SaaS atiende el paso de IA de una automatización
 Estado: hecho
 Actor: la plataforma
 Pantalla: ninguna
 Pasos:
-1. Cada vez que el paso necesita al asistente, el Hub llama a erplora.com con la llave del negocio, sin persona
-   delante, igual que un turno del chat que no se pinta (en erplora.com, ASSISTANT-F13): no hay una puerta aparte.
-   Solo se distingue del chat en que no busca en la web: el Hub guarda lo que contesta (en la ejecución y en el
-   historial, FLOW-F38) y los términos del buscador no dejan guardar sus resultados, ni en parte, así que
-   erplora.com no se lo ofrece al asistente ni le habla de ello.
-2. erplora.com gasta los mismos mensajes del mes que el chat: la primera vuelta de cada paso, uno; las vueltas que
-   le devuelven lo que consultó o hizo en los 15 minutos siguientes, ninguno (pasado ese tiempo, por ejemplo tras
-   esperar el sí de una persona, la vuelta cuenta uno).
-3. Contesta lo que dice el asistente y lo que quiere consultar o hacer, y no guarda nada de la conversación.
+1. Cada vez que el paso necesita al modelo, el Hub llama con la llave del negocio, sin persona delante, a la puerta del
+   agente de erplora.com, que tiene su propio modelo y su propio cupo, aparte del asistente. No busca en la web.
+2. erplora.com gasta las respuestas del mes del agente, nunca los mensajes del asistente: la primera vuelta de cada paso,
+   una; las vueltas que le devuelven lo que consultó o hizo en los 15 minutos siguientes, ninguna (pasado ese tiempo, por
+   ejemplo tras esperar el sí de una persona, la vuelta cuenta una).
+3. Contesta lo que dice el agente y lo que quiere consultar o hacer, y no guarda nada de la conversación.
 Entra: el encargo, lo que el paso puede usar y, en las vueltas siguientes, lo ya hablado.
-Sale: la respuesta para el Hub y el gasto del mes del negocio (`assistant.message.claimed`, del lado de
-erplora.com).
-Si falla: dice si vale la pena repetir: el proveedor caído o un fallo interno, sí; los mensajes del mes acabados,
-un negocio que no funciona o una petición que no cuadra, no. Las automatizaciones y el chat comparten el mismo
-cupo del mes. Si el asistente pide buscar en la web aunque no se le ofrezca, no se busca: recibe el motivo, para
-decirlo, sin que el Hub vea nada ni se gaste nada de las búsquedas del negocio.
-Implicados: FLOW-F37, FLOW-F38
+Sale: la respuesta para el Hub y el gasto del mes, que se ve en la pantalla Agente (AGENT-F03).
+Si falla: dice si vale la pena repetir: el proveedor caído o un fallo interno, sí; las respuestas del mes acabadas, un
+negocio sin agente o que no funciona o una petición que no cuadra, no.
+Implicados: AGENT-F03, FLOW-F37, FLOW-F38
 
 ### FLOW-F40 Enterarse de que una automatización espera tu respuesta
 Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Automatizaciones
 Pasos:
-1. Una automatización se para a preguntar, o el asistente quiere hacer un cambio con «Que me lo pregunte». La campana
+1. Una automatización se para a preguntar, o el agente quiere hacer un cambio con «Que me lo pregunte». La campana
    del Hub cuenta las preguntas que puedes contestar tú, las mismas que enseña **Esperan tu respuesta**: «1 automatización espera tu respuesta» («2 automatizaciones esperan tu respuesta»), con
    «Nada sigue adelante hasta que digas que sí o que no.»; el aro de la campana enseña lo que queda para que caduque
    la primera.
 2. «Contestar ahora» abre **Automatizaciones**, con **Esperan tu respuesta** arriba del todo.
 3. En la app instalada avisa además una notificación del sistema, una por pregunta: «Una automatización espera tu
-   respuesta», con la automatización y lo que pregunta («Contestar por WhatsApp · Reservar una mesa»; en un cambio
-   del asistente, su acción en tu idioma). Al tocarla se abre **Automatizaciones**.
+   respuesta», con la automatización y lo que pregunta (en un cambio
+   del agente, su acción en tu idioma). Al tocarla se abre **Automatizaciones**.
 4. Al contestarla alguien, al caducar o al borrar la automatización, la campana deja de contarla sola; sin
    ninguna, no sale.
 Entra: las preguntas que esperan y lo que la persona puede contestar.
@@ -1524,7 +1520,7 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Lo que haría una automatización con el último aviso real, sin ejecutar nada | gestionar | F13 | `flow.flow.test` |
 | Cuántas automatizaciones de un aviso pueden hacer una acción, cuántas encendidas y cuántas a medias | ver | F20 | `flow.flow.status` |
 | Los nombres de los secretos del negocio, nunca su valor, y si el servidor puede guardarlos (en vivo) | gestionar | F26, F27 | `flow.secret.list` |
-| Las preguntas que espera contestar esta persona, las que caducan antes primero, hasta 100, y de cada cambio del asistente su acción y sus datos en palabras, leídos como esa persona y en su idioma (en vivo) | contestar | F01, F29, F38 | `flow.question.list` |
+| Las preguntas que espera contestar esta persona, las que caducan antes primero, hasta 100, y de cada cambio del agente su acción y sus datos en palabras, leídos como esa persona y en su idioma (en vivo) | contestar | F01, F29, F38 | `flow.question.list` |
 | Una pregunta que espera respuesta, como sale en «Esperan tu respuesta», solo para quien puede contestarla | contestar (su rol) | F29 | `flow.question.get` |
 | Cuántas preguntas esperan la respuesta de esta persona y cuándo caduca la primera: lo cuenta la campana; no es herramienta del asistente (en vivo) | contestar | F40 | `flow.question.count_pending` |
 | Las preguntas que esperan su respuesta hechas hace poco, de la más nueva a la más antigua, con su automatización y qué preguntan: los avisos del dispositivo; no es herramienta del asistente (en vivo) | contestar | F40 | `flow.question.notices` |
@@ -1559,7 +1555,7 @@ lo dicho, no se toca nada y sale la tarjeta nueva.
 | Enciende una automatización que trae otra app: la primera vez la crea encendida con exactamente sus permisos; después solo la enciende | gestionar | F33 | `flow.recipe.enable` |
 | La pone en pausa, sin borrarla | gestionar | F34 | `flow.recipe.disable` |
 | Le devuelve la versión que trae hoy su app, con sus permisos, encendida o en pausa como esté | gestionar | F35 | `flow.recipe.restore` |
-| Deja escrito lo que su app le corrigió y ya cuenta: lo que le falta a su «Solo cuando…» y los datos fijos de su paso del asistente (sin pantalla: no hay nada que esperar del dueño) | gestionar | F36 | `flow.recipe.repair` |
+| Deja escrito lo que su app le corrigió y ya cuenta: lo que le falta a su «Solo cuando…» y los datos fijos de su paso del agente (sin pantalla: no hay nada que esperar del dueño) | gestionar | F36 | `flow.recipe.repair` |
 
 ### Lo que avisa
 
@@ -1753,7 +1749,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   el lector de sus datos de `test_field_words.py` (`PayloadReader`, que falla ante uno que no sabe seguir) y caza uno
   sin declarar que su app marca como dinero en una operación, que acaba en `_cents` o que nombra `AMOUNTS_BY_NAME`;
   otra caza un nombre declarado que ningún aviso de su app trae. Lo que va a una
-  máquina — un dato de otra acción que no es texto, «Llamar a otro sistema», condiciones, el encargo al asistente — no cambia. Mercado: HubSpot
+  máquina — un dato de otra acción que no es texto, «Llamar a otro sistema», condiciones, el encargo al agente — no cambia. Mercado: HubSpot
   (los tokens salen con el formato de su tipo: fecha y moneda de la cuenta) y Mailchimp (formato de fecha de la
   audiencia en las etiquetas) dan el dato ya en palabras; Shopify Flow y Klaviyo (filtros `money`/`date` de Liquid),
   Zapier (paso Formatter), Make (`formatDate`, `formatNumber`) y n8n (expresiones) lo dejan crudo y piden un
@@ -1762,7 +1758,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   `flow.catalog.read` (por nombre) y `flow.event.sample` dan el `kind` de cada dato (`queries.event_data.kinds`): `amount` y
   `choice` cuando la app del aviso lo declara (`events.AMOUNTS`, `events.choices()`); si no, lo que es el valor que trajo.
 - **Los datos del cambio que espera un sí**:
-  `_propose` guarda en `Question.details` solo lo que dijo el asistente; `flow.question.list` añade `fields` con
+  `_propose` guarda en `Question.details` solo lo que dijo el agente; `flow.question.list` añade `fields` con
   `queries.questions.question_row`, que lee con `queries.questions.proposal_of` la propuesta que el paso `assistant` guarda en `run.outputs["_turn"]` (una a
   la vez, la misma que hace `_make_proposal` tras el sí) y la pasa por `base.cards.card` con el `ctx` de quien
   lee: fechas en su idioma y a la hora del negocio, listas cerradas por su etiqueta y registros por la lectura de
@@ -1814,7 +1810,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   (`apps.appointment.queries.ownership.is_own`), la única app con permisos «propios», no aquí: quien no es una persona
   (`base.queries.ownership.me`) toma lo concedido sobre «las suyas» para todo el equipo y se juzga como la clienta. `_step_context`
   no cambia: el techo sigue siendo `grants` (sin ellos no hay cita) y nada se eleva a «todos los permisos». Vale igual
-  para el paso de operación, el asistente que actúa solo y el cambio que hace tras el **Aprobar**, que corren con el
+  para el paso de operación, el agente que actúa solo y el cambio que hace tras el **Aprobar**, que corren con el
   mismo contexto (`test_services_appointment_steps.py`). Es como separa Square el permiso de comprador del de
   vendedor en su API de citas.
 - **El motivo de una parada, en el idioma de quien lo lee** (FLOW-F16; mismo patrón que `message_reason` de
@@ -1863,7 +1859,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   al terminar bien, por una condición o cancelada se vacía, y la poda programada vacía la de un fallo de
   más de 7 días, así que un historial terminado no guarda copias de datos de otras apps. Lo que trajo el
   aviso (`input`) sí se queda con la ejecución. Antes de olvidarlo (al terminar, al acabar cada turno del
-  asistente, cuya conversación guarda lo que leyeron sus herramientas, y en la poda) se guardan en `read_ids` los
+  agente, cuya conversación guarda lo que leyeron sus herramientas, y en la poda) se guardan en `read_ids` los
   ids que había en él, sin sus datos: así `flow.customer.erase` encuentra también una ejecución terminada que
   leyó la ficha sin que la arrancara un aviso suyo (hub#1240). Una que terminó antes de que existiera
   `read_ids` no los guardó.
@@ -1953,10 +1949,16 @@ Los avisos llevan ids, nunca nombres ni contenidos.
   ámbito del negocio, y `claim_assistant` y `claim_call` dejan que solo uno lo haga: ni dos turnos ni dos llamadas, caiga
   el tick en el minuto que caiga. Lo prueba `tests/test_worker_parked_runs.py` por el camino real del worker, con dos
   negocios con BD propia.
-- **La respuesta del asistente se entrega con su propia herramienta** (`assistant_answer.py`, FLOW-F38): todo turno ofrece,
-  además de las del paso, `answer`, y su `text` es lo único que leen los pasos siguientes. Si contesta con texto suelto,
-  se le pide otra vez obligándole a usarla (`once.fill`; cuesta un mensaje del mes). Su texto suelto no sale nunca: si esa
-  petición falla, falla el paso, y si vuelve sin nada que leer, la respuesta queda vacía. Las automatizaciones ya encendidas lo tienen sin actualizarse: lo hace el motor.
+- **El paso «Pedírselo al agente» es una tarea del agente** (`requires = ["agent"]`): `services/agent_task.py` dice qué puede
+  usar y qué se le cuenta (los contratos del catálogo, sin los datos fijos y con el aviso de espera), y
+  `services/assistant_steps.py` la da a `apps.agent.turn.run` haciendo él las llamadas de cada vuelta
+  (`flow.run.assistant_round`), para guardar la conversación y dejar un cambio esperando un sí. Lo que consulta o cambia va
+  por `apps.agent.acting.run`. En el outbox su evento lleva `flow_run:<id>`, como el de cualquier paso, y de ahí leen el
+  freno de bucles y la cadena (`_parent_chain`); en los registros firma el agente. Lo prueba
+  `tests/test_services_agent_task.py`.
+- **La respuesta se entrega con su propia herramienta** (`apps/agent/answer.py`, FLOW-F38): el `text` de `answer` es lo único que
+  leen los pasos siguientes. Si contesta con texto suelto, se le pide otra vez con esa sola herramienta (cuesta una
+  respuesta del mes); ese texto no sale nunca: si tampoco la entrega, falla el paso.
 - **Lo que ya no se puede leer** (hub#1766): un «Solo cuando…» o un «Solo sigue si…» guardado con una
   forma que el motor no entiende (escrito en crudo desde el admin o por una versión anterior) nunca se
   evalúa como «no se cumple»: la ejecución se para con `flow.filter_unreadable` o
@@ -2072,9 +2074,8 @@ Los avisos llevan ids, nunca nombres ni contenidos.
 - **No automatiza lo que necesita a una persona delante**: anular o devolver una venta, borrar los datos
   de un cliente, enviar o anular registros en Hacienda… no salen en la lista de acciones. Las únicas excepciones son
   anular una reserva y anular una cita con «Que me lo pregunte», tras el sí de quien puede anularla (FLOW-F37, F38).
-- **El paso del asistente no busca en la web**, aunque el chat pueda: lo que contesta se guarda en la ejecución
-  y en el historial, y los términos del buscador no dejan guardar sus resultados (FLOW-F38, F39; en erplora.com,
-  ASSISTANT-F13).
+- **El paso del agente no busca en la web**, aunque el chat pueda: lo que contesta se guarda en la ejecución
+  y en el historial, y los términos del buscador no dejan guardar sus resultados (FLOW-F38, F39).
 - **No ejecuta en pausa**: para eso está Probar.
 - **No reintenta sola** una ejecución que falló: se reanuda a mano desde el paso que falló (FLOW-F24).
 
@@ -2085,11 +2086,7 @@ Los avisos llevan ids, nunca nombres ni contenidos.
 - **«Necesita tu atención»** (eventos que no se entregaron): el reparto del worker ya entrega los avisos a esta
   app y, tras 8 intentos fallidos, da uno por perdido y lo deja anotado; la pantalla que los enseña y los vuelve a
   intentar es la administración de los avisos (PLAN-HUB bloque 7), de la plataforma, y todavía no existe.
-- **La tarjeta «Contestar los WhatsApp»** vuelve cuando la Bandeja declare su aviso. Las recetas de la Bandeja las
-  declara esa app en su `recipes.py` sobre este registro: el aviso de cita confirmada (WHATSAPP_INBOX-F23) y el de
-  reserva confirmada (F26), y las respuestas que piden cita y mesa (F14, F15), con el paso «Pedírselo al asistente»
-  (FLOW-F37): un paso ya pide cita para cualquier profesional (FLOW-F12, hub#699), y «WhatsApp → cita reservada» sale en
-  la galería (hub#514).
-- **Encender una receta desde la pantalla de su propia app**: hoy se enciende desde la galería de Automatizaciones; la pantalla de cada app puede llamar a `flow.recipe.enable`
-  cuando la tenga.
+- **Contestar los WhatsApp no es una automatización**: lo hace el agente desde la Bandeja (WHATSAPP_INBOX-F14), así que
+  quitarlo de Automatizaciones no deja a WhatsApp sin respuestas. De la Bandeja vienen aquí los avisos de cita confirmada
+  (WHATSAPP_INBOX-F23) y de reserva confirmada (F26), que también se encienden desde sus Ajustes.
 - **Límites en un permiso** («solo con este cliente»): se concede la acción entera.

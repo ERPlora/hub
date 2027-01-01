@@ -71,8 +71,15 @@
       "windowOpenUntil": "You can write freely until {time}.",
       "windowClosed": "More than 24 hours have passed since the customer's last message: WhatsApp only lets you write to them with an approved template.",
       "neverWrote": "This customer hasn't written to you yet: WhatsApp only lets you write to them first with an approved template. Once they reply, you can write to them freely for 24 hours.",
-      "autoReplyPaused": "The automatic answer is paused in this conversation. The pause ends: {time}.",
-      "autoReplyResume": "Resume the automatic answer"
+      "autoReplyPaused": "The agent is paused in this conversation. The pause ends: {time}.",
+      "autoReplyResume": "Let the agent answer again",
+      "proposal": {
+        "asks": "The customer asked the agent for this and it waits for your yes",
+        "yes": "Approve",
+        "no": "Reject",
+        "beyondYou": "Someone who may cancel it has to approve it.",
+        "loadError": "Could not load what waits for your yes."
+      }
     },
     "thread": {
       "label": "Messages",
@@ -303,55 +310,37 @@
       }
     },
     "autoReplies": {
-      "title": "What do you use it for?",
-      "loadError": "The automatic answers could not be loaded.",
-      "on": "On",
-      "off": "Off",
-      "turnOn": "Turn on",
-      "turnOff": "Turn off",
-      "notNow": "Not now",
-      "exclusive": "Only one automatic answer can answer on your number: turning this one on turns “{other}” off.",
-      "both": "“{other}” is on too: each message gets two automatic answers. Turn off the one you do not use.",
-      "onlyOwner": "Only an owner or an admin can turn it on.",
-      "needsApp": "“{name}” needs the app {apps}.",
-      "seeApps": "See apps",
-      "outdated": "There is an improved version of this automatic answer.",
-      "update": "Update",
-      "updateTitle": "Update the automatic answer",
-      "updateConfirm": "The new one replaces the current one, also the changes made by hand, and it stays on or paused as it is.",
-      "updated": "Done: this automatic answer already works with the latest version.",
-      "gone": "This automatic answer no longer exists here: turn it on again.",
-      "updateFailed": "Could not update. Try again.",
+      "title": "Automatic answers",
+      "answers": "The agent answers your customers",
+      "loadError": "Could not load whether the agent answers.",
+      "saveError": "Could not save the change. Try again.",
       "reviewFirst": "I review them first",
-      "apps": {
-        "flow": "Automations",
-        "appointment": "Appointments",
-        "reservation": "Reservations",
-        "customer": "Customers"
+      "noAgent": {
+        "heading": "There is no agent to answer by itself",
+        "plan": "Your plan does not include it.",
+        "demo": "A demo has no agent.",
+        "removed": "You removed it from WhatsApp.",
+        "spent": "It has no replies left to answer with this month.",
+        "apology": "Whoever writes gets an apology and their conversation is left as “Needs attention”.",
+        "byHand": "Whoever writes gets no automatic answer: your team answers them.",
+        "seePlans": "See plans",
+        "openAgent": "Open the agent"
+      },
+      "notices": {
+        "title": "When you confirm a booking",
+        "appointment": "Tell the customer by WhatsApp when their appointment is confirmed",
+        "reservation": "Tell the customer by WhatsApp when their reservation is confirmed",
+        "saveError": "Could not save the notice. Try again."
       },
       "appointments": {
-        "name": "Book appointments",
-        "explain": "WhatsApp answers by itself: it checks the free times, books, moves or cancels the appointment of the customer who writes once you say yes, and answers her. It also answers her questions about your business.",
-        "confirm": "WhatsApp will answer by itself: it checks the free times, books, moves or cancels the appointment of the customer who writes once you say yes, and answers her. It also answers her questions about your business. Turn it on?",
-        "done": "Done. Write to yourself from another phone: “I want an appointment tomorrow”.",
         "confirmSelf": "Appointments confirm by themselves",
         "review": "Each new appointment waits for you in the Diary with “Confirm”.",
         "confirmError": "Could not save how appointments confirm. Try again."
       },
       "tables": {
-        "name": "Book a table",
-        "explain": "WhatsApp answers by itself: it checks the free tables, books the table of whoever writes once you say yes, and answers them. It also answers their questions about your business.",
-        "confirm": "WhatsApp will answer by itself: it checks the free tables, books the table of whoever writes once you say yes, and answers them. It also answers their questions about your business. Turn it on?",
-        "done": "Done. Write to yourself from another phone: “I want a table for two tomorrow”.",
         "confirmSelf": "Reservations confirm by themselves",
         "review": "Each new reservation waits for you in Reservations with “Confirm”.",
         "confirmError": "Could not save how reservations confirm. Try again."
-      },
-      "questions": {
-        "name": "Answer questions",
-        "explain": "WhatsApp answers the questions about your business by itself (opening hours, address, menu or services and prices). It does not book: what it does not know is left to you.",
-        "confirm": "WhatsApp will answer the questions about your business by itself (opening hours, address, menu or services and prices). It does not book: what it does not know is left to you. Turn it on?",
-        "done": "Done. Write to yourself from another phone: “what time do you open?”."
       }
     }
   }
