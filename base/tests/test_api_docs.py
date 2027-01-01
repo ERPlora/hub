@@ -15,7 +15,6 @@ from live.operations import registry as operation_registry
 from base import entitlement
 from base.operation_description import description_of
 from base.models import Membership
-from base.operation_description import description_of
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
 
 __all__ = ["in_business_a"]
