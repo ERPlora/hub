@@ -10,7 +10,7 @@ from typing import Annotated, Any, Literal
 import pycountry
 from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
-from pydantic import AfterValidator, BeforeValidator, Field, ValidationInfo, field_validator
+from pydantic import AfterValidator, BeforeValidator, Field, ValidationInfo, WithJsonSchema, field_validator
 
 from apps.tax.choices import COUNTRY_CODES
 from apps.tax.models import TaxRule
@@ -54,7 +54,10 @@ CountryCode = Annotated[Literal[*COUNTRY_CODES], BeforeValidator(_upper)]
 #: An answer's country, declared as the closed list it is without checking it again.
 COUNTRY_LIST = {"enum": list(COUNTRY_CODES)}
 OptionalCountry = Annotated[CountryCode | None, BeforeValidator(_blank_to_none)]
-RegionCode = Annotated[str, AfterValidator(_iso_region), BeforeValidator(_upper)]
+#: No ISO 3166-2 code is longer than 6 characters (GB-ABE): said so for a form, the ISO list still judges it.
+RegionCode = Annotated[
+    str, AfterValidator(_iso_region), BeforeValidator(_upper), WithJsonSchema({"type": "string", "maxLength": 6})
+]
 OptionalRegion = Annotated[RegionCode | None, BeforeValidator(_blank_to_none)]
 
 COUNTRY = "Country, ISO 3166-1 alpha-2 (ES, PT…)."

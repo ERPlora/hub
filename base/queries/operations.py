@@ -8,7 +8,7 @@ from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound, OperationError, PermissionDenied
 from live.operations import Hidden, operation, registry
 
-from base import operation_words, operations_told
+from base import operation_form, operation_words, operations_told
 from base.apps_on import active_apps
 from base.cards import card_reads
 from base import cards
@@ -18,6 +18,8 @@ from base.permissions import VIEW_HOME
 from base.schemas.operations import (
     OperationDescribeIn,
     OperationDescribeOut,
+    OperationFormIn,
+    OperationFormOut,
     OperationIndexIn,
     OperationIndexOut,
     OperationNameIn,
@@ -78,6 +80,21 @@ def operation_words_get(ctx: OperationContext, data: OperationWordsIn) -> dict:
             "answer": operation_words.answered_marks(data.operation),
             "money": {"currency": currency, "decimals": currency_decimals(currency)},
         }
+
+
+@operation(
+    "base.operation.form",
+    kind="query",
+    permission=VIEW_HOME,
+    input=OperationFormIn,
+    output=OperationFormOut,
+    ai=Hidden(reason="system"),
+)
+def operation_form_get(ctx: OperationContext, data: OperationFormIn) -> dict:
+    """The form of an operation as a screen paints it, in the person's language. Each datum it takes, in the order of its
+    model: its label, its control, whether it is required, its limits, its options, an example and its default."""
+    with translation.override(ctx.language):
+        return operation_form.form_of(data.operation)
 
 
 @operation(

@@ -1,6 +1,6 @@
 // Types of base/schemas/operations.py for the SDK (`client.api.call`), written by hand: keep them in step with it and
 // with `frontend/generated/operations.json`.
-import type { AssistantField, Money } from '@erplora/ui/components';
+import type { AssistantField, Money, OperationFormModel } from '@erplora/ui/components';
 
 /** `base.OperationDescribeOut`. */
 export interface OperationsDescribed {
@@ -78,6 +78,8 @@ declare module '@erplora/ui/sdk' {
     'base.operation.find': { input: { english: string; spanish: string }; output: OperationsFound };
     /** `money`, the business's currency, which the card's amounts are said in unless a datum names another. */
     'base.operation.words': { input: { operation: string }; output: { risk: 'normal' | 'high'; fields: Record<string, DatumWords>; answer: AnswerMarks; money: Money } };
+    /** Each datum `operation` takes as a form paints it, in the order of its model and in the person's language. */
+    'base.operation.form': { input: { operation: string }; output: OperationFormModel };
     /** The name of the record a datum of `operation` names (`datum`, by its path), as the person reads it; `beside`, the
      *  data of its own object as JSON. */
     'base.operation.name': { input: { operation: string; datum: string; value: string; beside?: string }; output: { name: string | null } };

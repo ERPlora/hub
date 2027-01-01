@@ -692,7 +692,12 @@ recalculan con los cuatro de reglas y con el del territorio; en Facturación, el
 una línea de la factura manual, también.
 
 ### A qué reacciona y lo que necesita de otras apps
-Nada: Impuestos no depende de ninguna app ni reacciona a avisos de otras.
+Impuestos no reacciona a avisos de otras apps ni depende de ninguna. De la plataforma solo necesita cómo es cada
+formulario:
+
+| De | Para qué | Flujos | Servicio |
+|---|---|---|---|
+| Plataforma | Los campos de cada alta y corrección (su orden, su nombre en el idioma de la persona, cuáles son obligatorios, sus límites y sus opciones), tal como los define el servidor | F02, F04, F07, F14, F20 | `base.operation.form` |
 
 ### Quién la usa
 

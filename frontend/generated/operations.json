@@ -527,6 +527,10 @@
     "method": "get",
     "path": "/api/operations/find"
   },
+  "base.operation.form": {
+    "method": "get",
+    "path": "/api/operations/form"
+  },
   "base.operation.index": {
     "method": "get",
     "path": "/api/operations"

@@ -1,11 +1,10 @@
 <script setup lang="ts">
-// TAX-F02 (create a category of the business's own) and TAX-F20 (correct one): Key, Name and Description in a dialog,
-// «Add» for a new one and «Save» for one that exists, whose Key is shown but never changes. The server validates; the
-// dialog closes only when it saved, as it was (Ionic paints it while it leaves), and the live list paints the row by
-// itself; a new one opens blank. A refusal stays in the dialog, under its field.
-import { FormModal, missingOf } from '@erplora/ui/components';
+// TAX-F02 (create a category of the business's own) and TAX-F20 (correct one): the fields of a new category as the
+// server describes them, «Add» for a new one and «Save» for one that exists, whose Key is shown but never changes. The
+// server validates; the dialog closes only when it saved, as it was (Ionic paints it while it leaves), and the live list
+// paints the row by itself; a new one opens blank. A refusal stays in the dialog, under its field.
+import { FormModal, type OperationFieldValue, OperationFields, useOperationForm } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
-import { IonInput } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useT } from '../composables/useT';
@@ -16,45 +15,45 @@ const props = withDefaults(defineProps<{ category?: CategoryOut | null }>(), { c
 const open = defineModel<boolean>('open', { default: false });
 
 const t = useT();
-const blank = () => ({ key: '', name: '', description: '' });
-const form = ref(blank());
+const fields = useOperationForm('tax.category.create');
+const form = ref<Record<string, OperationFieldValue | undefined>>({});
 const creation = useCommand('tax.category.create');
 const update = useCommand('tax.category.rename');
 const editing = computed(() => props.category !== null);
 const command = computed(() => (editing.value ? update : creation));
 const pending = computed(() => command.value.pending.value);
 
-const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
+function reset(): void {
+  const opened = props.category;
+  form.value = opened ? { key: opened.key, name: opened.name, description: opened.description } : fields.rules.value.blank();
+  creation.error.value = null;
+  update.error.value = null;
+}
 
 watch(
   () => [open.value, props.category?.id] as const,
   ([isOpen]) => {
-    if (!isOpen) return;
-    const opened = props.category;
-    form.value = opened ? { key: opened.key, name: opened.name, description: opened.description } : blank();
-    creation.error.value = null;
-    update.error.value = null;
+    if (isOpen) reset();
   },
   { immediate: true },
 );
-
-function set(field: keyof ReturnType<typeof blank>, value: unknown): void {
-  form.value = { ...form.value, [field]: value == null ? '' : String(value) };
-}
+// Opened before its form arrived (it is read as the page mounts), it starts from that form once it comes.
+watch(fields.model, (model, before) => {
+  if (open.value && model && !before) reset();
+});
 
 async function save(): Promise<void> {
-  const key = form.value.key.trim();
-  const texts = { name: form.value.name.trim(), description: form.value.description.trim() };
+  const { key, ...rest } = fields.rules.value.sent(form.value);
   try {
-    if (editing.value) await update.run({ tax_category_key: key, ...texts });
-    else await creation.run({ key, ...texts });
+    if (editing.value) await update.run({ tax_category_key: String(key), ...rest });
+    else await creation.run({ key: String(key), ...rest } as Parameters<typeof creation.run>[0]);
   } catch {
     return; // `error` holds it and the dialog paints it.
   }
   open.value = false;
 }
 
-const canDismiss = useUnsavedFormOnOpen('tax-category-form', form, open);
+const canDismiss = useUnsavedFormOnOpen('tax-category-form', form, () => open.value && !!fields.model.value);
 </script>
 
 <template>
@@ -66,53 +65,16 @@ const canDismiss = useUnsavedFormOnOpen('tax-category-form', form, open);
     :submit-label="editing ? t('tax.save') : t('tax.add')"
     :pending="pending"
     :error="command.error.value"
-    :missing="missingOf({ key: form.key, name: form.name })"
+    :missing="fields.rules.value.missing(form)"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
-      <ion-input
-        data-testid="tax-category-form-key"
-        name="key"
-        :value="form.key"
-        :label="$t('tax.categories.columns.key')"
-        :placeholder="$t('tax.categories.form.keyPlaceholder')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="80"
-        :disabled="editing"
-        autocapitalize="off"
-        :error-text="fieldErrors.key"
-        :class="invalid(fieldErrors.key)"
-        @ion-input="set('key', $event.detail.value)"
-      />
-      <ion-input
-        data-testid="tax-category-form-name"
-        name="name"
-        :value="form.name"
-        :label="$t('tax.categories.columns.name')"
-        :placeholder="$t('tax.categories.form.namePlaceholder')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="255"
-        :error-text="fieldErrors.name"
-        :class="invalid(fieldErrors.name)"
-        @ion-input="set('name', $event.detail.value)"
-      />
-      <ion-input
-        data-testid="tax-category-form-description"
-        name="description"
-        :value="form.description"
-        :label="$t('tax.categories.columns.description')"
-        :placeholder="$t('tax.categories.form.descriptionPlaceholder')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="1000"
-        :error-text="fieldErrors.description"
-        :class="invalid(fieldErrors.description)"
-        @ion-input="set('description', $event.detail.value)"
+      <OperationFields
+        v-model="form"
+        :form="fields"
+        testid="tax-category-form"
+        :field-errors="fieldErrors"
+        :disabled="editing ? ['key'] : []"
       />
     </template>
   </FormModal>

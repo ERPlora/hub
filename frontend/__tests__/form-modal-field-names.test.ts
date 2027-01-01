@@ -319,6 +319,18 @@ describe('guardrail: every field of a FormModal window that paints its refusal c
     expect(scanOf(files)).toEqual(['apps/x/frontend/components/LinesEditor.vue:3: <ion-input> paints fieldErrors.description without name="description"']);
   });
 
+  it('follows the refusal into a component of the library, in its own file there', () => {
+    const library = 'packages/ui/src/components/OperationForm/OperationFields.vue';
+    const files = {
+      'apps/x/frontend/components/XFormModal.vue': windowWith(
+        '<OperationFields v-model="form" :field-errors="fieldErrors" />',
+        "import { FormModal, OperationFields } from '@erplora/ui/components';",
+      ),
+      [library]: '<template>\n  <div>\n    <ion-input :error-text="fieldErrors.description" />\n  </div>\n</template>\n',
+    };
+    expect(scanOf(files)).toEqual([`${library}:3: <ion-input> paints fieldErrors.description without name="description"`]);
+  });
+
   it('says so when the window hands its refusal to a component this guard cannot read', () => {
     const files = {
       'apps/x/frontend/components/XFormModal.vue': windowWith('<Lines :field-errors="fieldErrors" />', "import { Lines } from '@erplora/ui/components';"),

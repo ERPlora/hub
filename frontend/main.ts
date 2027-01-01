@@ -15,7 +15,7 @@ import {
   type ThemePalette,
   toastSuccess,
 } from '@erplora/ui/shell';
-import { assistantMessages, configureAssistant } from '@erplora/ui/components';
+import { assistantMessages, configureAssistant, configureOperationForms } from '@erplora/ui/components';
 import { createLiveClient, type LiveClient, provideLiveClient, readSpaConfig } from '@erplora/ui/sdk';
 import { defineAsyncComponent, ref, watch } from 'vue';
 import { createWebHistory, isNavigationFailure, type RouteRecordRaw } from 'vue-router';
@@ -185,6 +185,8 @@ export async function boot(
   const { reload, ...session } = loadSession(client, doc);
   // The shared assistant's panel as the Hub's: its routes, base's operations and words, who uses it.
   configureAssistant(hubAssistant(doc, { me: () => session.session.value, router: () => router, t: (key) => translate(key) }));
+  // A form reads its fields and rules from the model of its operation, as the server describes it.
+  configureOperationForms({ load: (live, operation) => live.api.call('base.operation.form', { operation }) });
   const chrome = chromeLoaded(CHROME, boardComponents(doc));
   const shellSession = createShellSession(session.session, session.status);
   const userMenu = hubUserMenu(doc, signOut);

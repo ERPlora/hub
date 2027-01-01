@@ -1,5 +1,6 @@
 """The catalogue of operations as the assistant of the browser reads it (``base.operation.index``,
-``describe``, ``words``, ``name``, ``check``, ``reach`` and ``preview``)."""
+``describe``, ``words``, ``name``, ``check``, ``reach`` and ``preview``), and the form of an operation as a screen paints
+it (``base.operation.form``)."""
 
 from typing import Any, Literal
 
@@ -117,6 +118,42 @@ class OperationWordsOut(Schema):
         )
     )
     money: BusinessMoney = Field(description="The business's currency, which its amounts are said in unless a datum names another.")
+
+
+class OperationFormIn(Schema):
+    """An operation, by its name."""
+
+    model_config = ConfigDict(json_schema_extra={"examples": [{"operation": "tax.category.create"}]})
+
+    operation: str = Field(max_length=100, description="The operation's name, as the index says it.")
+
+
+class OperationFormOption(Schema):
+    value: str = Field(description="The value that is sent.")
+    label: str = Field(description="Its name, in the person's language.")
+
+
+class OperationFormField(Schema):
+    name: str = Field(description="The datum's name, as it is sent.")
+    label: str = Field(description="Its name, in the person's language.")
+    kind: Literal["text", "integer", "number", "date", "time", "datetime", "choice", "switch"] = Field(
+        description="The control it is typed with."
+    )
+    required: bool = Field(description="It cannot be left out.")
+    min_length: int | None = Field(description="The fewest characters of a text.")
+    max_length: int | None = Field(description="The most characters of a text.")
+    minimum: float | None = Field(description="The least a number may be.")
+    maximum: float | None = Field(description="The most a number may be.")
+    options: list[OperationFormOption] = Field(description="The values of a closed list, in their order.")
+    placeholder: str = Field(description="An example of what goes in it, in the person's language; empty without one.")
+    default: str | int | float | bool | None = Field(description="What it is when it is left out.")
+
+
+class OperationFormOut(Schema):
+    operation: str = Field(description="The operation's name.")
+    fields: list[OperationFormField] = Field(
+        description="Each datum a form of the operation shows, in the order its model declares them."
+    )
 
 
 class OperationCheckIn(Schema):

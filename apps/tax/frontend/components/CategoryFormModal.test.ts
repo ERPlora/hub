@@ -3,10 +3,11 @@
 // refusal keeps it open with each message under its field (a malformed key, a 422; a key that
 // exists, the 409 `tax.category_exists` under Key) and nothing is lost of what was typed.
 // TAX-F20 (correct one): with a category it is «Edit tax category», the Key shown but never changed, and «Save».
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
+import { formsOfTheScreens } from '../../../../frontend/__tests__/operation-forms';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, ionValue, mountTax, settle } from '../__tests__/mount-tax';
 import type { CategoryOut } from '../operations/categories';
@@ -165,5 +166,36 @@ describe('CategoryFormModal with a category (TAX-F20)', () => {
     const s = await setup('es', BOOKS);
     expect(s.inDoc('tax-category-form')?.getAttribute('aria-label')).toBe('Editar categoría fiscal');
     expect(s.add().textContent?.trim()).toBe('Guardar');
+  });
+});
+
+describe('CategoryFormModal: its fields are the ones the server describes', () => {
+  afterEach(() => formsOfTheScreens());
+
+  const shown = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.findAll('ion-input').map((input) => input.attributes('data-testid'));
+
+  it('paints a field the server adds in its place, asks for it when required and sends it', async () => {
+    formsOfTheScreens({
+      'tax.category.create': (form) => ({
+        ...form,
+        fields: [...form.fields.slice(0, 2), { ...form.fields[1], name: 'shelf', label: 'Shelf', max_length: 20 }, form.fields[2]],
+      }),
+    });
+    const s = await setup();
+    expect(shown(s)).toEqual(['tax-category-form-key', 'tax-category-form-name', 'tax-category-form-shelf', 'tax-category-form-description']);
+    expect([s.field('shelf').label, (s.field('shelf') as Control & { maxlength?: number }).maxlength]).toEqual(['Shelf', 20]);
+    await s.fill({ key: 'product.books', name: 'Books' });
+    expect(await markedOnPress(s.add())).toEqual(['shelf']);
+
+    s.answer(201, { id: 'c9', key: 'product.books', name: 'Books' });
+    await s.fill({ shelf: ' Top ' });
+    await click(s.add());
+    expect(s.sent().map(({ body }) => body)).toEqual([{ key: 'product.books', name: 'Books', shelf: 'Top', description: '' }]);
+  });
+
+  it('keeps to the length the server takes', async () => {
+    formsOfTheScreens({ 'tax.category.create': (form) => ({ ...form, fields: form.fields.map((field) => ({ ...field, max_length: 12 })) }) });
+    const s = await setup();
+    expect(['key', 'name', 'description'].map((name) => (s.field(name) as Control & { maxlength?: number }).maxlength)).toEqual([12, 12, 12]);
   });
 });
