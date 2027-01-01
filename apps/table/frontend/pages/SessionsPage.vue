@@ -36,6 +36,7 @@ import { useAddressChoice } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('table');
 
@@ -269,7 +270,7 @@ async function confirmDelete(): Promise<void> {
       v-bind="paging"
       :entity-label="{ one: $t('table.sessions.entity.one'), many: $t('table.sessions.entity.many') }"
       :loading="pending"
-      :error="status === 'error' && !blocked ? $t('table.sessions.loadError') : undefined"
+      :error="readFailed(status, error, result !== undefined) && !blocked ? $t('table.sessions.loadError') : undefined"
       :actions="actions"
       :search-placeholder="$t('table.sessions.search')"
       :labels="{ loadError: $t('table.sessions.loadError'), retry: $t('table.live.retry') }"

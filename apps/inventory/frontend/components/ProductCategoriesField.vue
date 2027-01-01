@@ -13,7 +13,7 @@ import { IonButton, IonChip, IonLabel } from '@ionic/vue';
 import { computed, nextTick, ref, watch } from 'vue';
 
 import { useT } from '../composables/useT';
-import { readFailed } from '../lib/live-read';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = withDefaults(
   defineProps<{

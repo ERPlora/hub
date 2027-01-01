@@ -22,6 +22,7 @@ import { formatDate, hoursSummary } from '../lib/format';
 import type { ScheduleOut } from '../operations/schedules';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import ScheduleFormModal from './ScheduleFormModal.vue';
+import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{
   memberId: string;
@@ -140,7 +141,7 @@ async function remove(): Promise<void> {
     :rows="result?.rows ?? []"
     :entity-label="{ one: $t('staff.schedules.entity.one'), many: $t('staff.schedules.entity.many') }"
     :loading="pending"
-    :error="status === 'error' && !blocked ? error?.message : undefined"
+    :error="readFailed(status, error, result !== undefined) && !blocked ? error?.message : undefined"
     :addable="canManage"
     :row-clickable="canManage"
     :actions="actions"
