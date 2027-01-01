@@ -5,11 +5,11 @@ approves it there and then) or ``off``, the words a role of the business keeps i
 import json
 
 import pytest
-from live.assistant import description
 from live.context import OperationContext
 from live.errors import OperationError
 from live.operations import get as get_operation
 
+from base.operation_description import description_of
 from base import events, listing, queries
 from base.models import Membership
 from base.models.roles import BusinessRole
@@ -319,7 +319,7 @@ class TestHowItIsReached:
         op = get_operation("base.role.detail")
 
         assert op.permission == "base.view_home"
-        assert description(op)
+        assert description_of(op)
         assert get_operation("base.role.list").permission == "base.view_home"
 
 

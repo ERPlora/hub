@@ -6,7 +6,7 @@ from uuid import UUID
 from django.contrib.auth.hashers import check_password
 from django.http import HttpRequest
 from live.context import OperationContext
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 
 from base import access, saas_store
 from base.models.access import AccessSettings, Credential
@@ -112,10 +112,7 @@ def _enters_by_pin(mode: str, slug: str) -> bool:
     permission=None,
     input=AccessDoorIn,
     output=AccessDoorOut,
-    ai={
-        "description": "Not an assistant tool (what the browser of a till shows by itself, before anyone is in): the "
-        "people who can enter with a PIN on this shared device, by name and initials, and how many digits each PIN has."
-    },
+    not_for_models="system",
 )
 def access_door(ctx: OperationContext, data: AccessDoorIn) -> dict[str, Any]:
     """The people who can enter by PIN on the shared device that asks, by name and initials, with each PIN's length;
@@ -133,10 +130,7 @@ def access_door(ctx: OperationContext, data: AccessDoorIn) -> dict[str, Any]:
     permission=VIEW_HOME,
     input=AccessDoorIn,
     output=AccessDoorOut,
-    ai={
-        "description": "Not an assistant tool (the «Switch user» grid of the till in hand, followed live): the people "
-        "who can enter with a PIN on this device, by name and initials."
-    },
+    not_for_models="system",
 )
 def access_faces(ctx: OperationContext, data: AccessDoorIn) -> dict[str, Any]:
     """The door's grid for a session: «Switch user», live, so a new PIN shows up and a person removed
@@ -175,28 +169,6 @@ def has_pin(user) -> bool:
     permission=VIEW_HOME,
     input=AccessSettingsIn,
     output=AccessSettingsOut,
-    ai=AI(
-        description=(
-            "Reads how the business asks who is at the till, as the PIN pad card of Settings › General shows it: "
-            "showing the PIN pad is off when pin_policy is never; asking again after inactivity is "
-            "pin_inactivity_minutes min when pin_policy is always, and until signing out when it is per_shift (its "
-            "minutes then do not count); and how many digits a PIN has. With the PIN pad on, each person enters with "
-            "their own PIN and every sale carries their name. Say it to the person as that card does, in their "
-            "language."
-        ),
-        asks={
-            "en": (
-                "how many digits is the PIN?",
-                "does the till ask for the PIN again after a while?",
-                "when does the screen lock and ask who's there?",
-            ),
-            "es": (
-                "¿cada cuánto pide el PIN la caja?",
-                "¿se bloquea la caja si nadie la toca?",
-                "¿el PIN es de 4 o de 6 cifras?",
-            ),
-        },
-    ),
 )
 def access_settings_get(ctx: OperationContext, data: AccessSettingsIn) -> dict[str, Any]:
     """How the business asks who is at the till: when the PIN pad asks, after how many minutes without use it asks again
@@ -226,7 +198,7 @@ def shell_access(request: HttpRequest, slug: str) -> dict[str, Any]:
 
 
 # Not an assistant tool: what an open till follows to offer «Switch user» and to arm its idle lock again.
-@operation("base.session.idle", kind="query", permission=VIEW_HOME, input=SessionIdleIn, output=SessionIdleOut, ai=INTERNAL)
+@operation("base.session.idle", kind="query", permission=VIEW_HOME, input=SessionIdleIn, output=SessionIdleOut, not_for_models="system")
 def session_idle(ctx: OperationContext, data: SessionIdleIn) -> dict[str, Any]:
     """``shell_access``'s ``switch_user`` and ``idle_minutes`` for the device that asks, followed live: when somebody
     of the business chooses a PIN or loses theirs, people come or go, the business changes its PIN pad, or this device

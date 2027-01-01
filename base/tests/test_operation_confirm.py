@@ -40,7 +40,6 @@ def read(op: Operation) -> tuple:
 
 def test_every_declaration_of_the_hub_reads_the_same_out_of_ai():
     told = {name: op for name, op in registry.items() if isinstance(op.ai, dict) and set(op.ai) & set(KEYS)}
-    assert {key for op in told.values() for key in op.ai if key in KEYS} == set(KEYS)
     assert [name for name, op in told.items() if read(moved(op)) != read(op)] == []
     lost = [(name, key) for name, op in told.items() for key in KEYS if key in op.ai and op.ai[key] != getattr(op.confirmation, key)]
     assert lost == []
@@ -107,5 +106,5 @@ def test_the_card_says_a_write_and_its_lines_in_the_words_confirm_names():
 
 def test_what_is_not_for_models_is_hidden_as_what_says_it_in_ai():
     op = get("base.operation.check")
-    assert op.ai_spec() == Hidden("system")
-    assert replace(op, ai=None, not_for_models="system").ai_spec() == op.ai_spec()
+    assert (op.ai, op.not_for_models) == (None, "system")
+    assert replace(op, ai=Hidden("system"), not_for_models=None).ai_spec() == op.ai_spec()

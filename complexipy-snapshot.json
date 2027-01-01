@@ -382,20 +382,6 @@
     ]
   },
   {
-    "path": "base/tests/test_assistant_asks.py",
-    "file_name": "test_assistant_asks.py",
-    "functions": [
-      {
-        "name": "test_no_ask_copies_a_qa_probe_or_names_a_qa_record",
-        "complexity": 16
-      },
-      {
-        "name": "ranked_phrases",
-        "complexity": 29
-      }
-    ]
-  },
-  {
     "path": "base/tests/test_database_cut.py",
     "file_name": "test_database_cut.py",
     "functions": [

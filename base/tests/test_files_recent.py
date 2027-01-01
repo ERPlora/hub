@@ -10,11 +10,12 @@ import datetime as dt
 import pytest
 from django.core.files.base import ContentFile
 from django.core.files.storage import storages
-from live.assistant import asks_of, description
+from live.assistant import asks_of
 from live.context import OperationContext
 from live.errors import PermissionDenied
 from live.operations import get
 
+from base.operation_description import description_of
 from base.files.listing import MOST_RECENT, newest
 from base.files.store import Stored
 from base.models import Hub
@@ -166,7 +167,7 @@ def put(store, slug, key, content=PDF):
 def test_whoever_sees_the_files_finds_them_and_the_assistant_and_integrations_too():
     op = get("base.file.recent")
     assert (op.kind, op.permission, op.expose_api) == ("query", VIEW, True)
-    assert description(op)
+    assert description_of(op)
     assert {language: len(asks) >= 2 for language, asks in asks_of(op).items()} == {"en": True, "es": True}
 
 

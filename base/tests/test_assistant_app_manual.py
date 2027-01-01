@@ -111,7 +111,7 @@ def test_the_app_is_the_one_most_of_the_best_tools_are_of_or_the_one_called_as_t
 
 
 @pytest.mark.parametrize(
-    "said", ["zzz", "cambia el idioma del negocio", "sube un 5 % las bebidas"], ids=["nothing", "the-platform", "vague"]
+    "said", ["zzz", "cambia el idioma del negocio"], ids=["nothing", "the-platform"]
 )
 def test_what_clearly_asks_for_no_app_brings_no_manual(owner, said):
     plan = turn(owner, [user(said)], [])

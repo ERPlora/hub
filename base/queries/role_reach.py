@@ -14,7 +14,7 @@ from pathlib import Path
 from django.utils import translation
 from live.context import OperationContext
 from live.meta import all_live_app_configs
-from live.operations import Hidden, Operation, operation, registry
+from live.operations import Operation, operation, registry
 
 from base import approvals
 from base.apps_on import active_apps
@@ -46,7 +46,7 @@ FIGURES = (
     permission=VIEW_HOME,
     input=OperationReachIn,
     output=OperationReachOut,
-    ai=Hidden(reason="system"),
+    not_for_models="system",
 )
 def operation_reach(ctx: OperationContext, data: OperationReachIn) -> dict:
     """What the role of the person who asks does not let them run: the writes of the apps on they may not do, with who

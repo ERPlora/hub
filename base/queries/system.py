@@ -8,7 +8,7 @@ from django.utils.translation import gettext, ngettext, pgettext
 from live.context import OperationContext
 from live.errors import NotFound
 from live.models import OutboxEvent
-from live.operations import AI, operation
+from live.operations import operation
 
 from base import event_words, system
 from base.list_search import matching
@@ -35,20 +35,10 @@ FAILED_EVENT_ERROR_LENGTH = 300
     permission=ADMINISTER_HUB,
     input=SystemStatusIn,
     output=SystemStatusOut,
-    ai=AI(
-        description=(
-            "Reads the status of this hub's system: the version of ERPlora it runs and when that version was published "
-            "(the hub updates itself, nobody installs anything)."
-        ),
-        asks={
-            "en": ("which ERPlora version are we on?", "is the system up to date?"),
-            "es": ("¿qué versión de ERPlora tenemos?", "¿está actualizado el sistema?"),
-        },
-    ),
 )
 def system_status(ctx: OperationContext, data: SystemStatusIn) -> dict:
     """The release the business's Hub runs (its commit, short) and when it was published; never made up when not known.
-    """
+    The Hub updates itself: nobody installs anything."""
     return {"version": system.version(settings.APP_VERSION), "released_at": system.released_at(settings.APP_RELEASED_AT)}
 
 
@@ -58,18 +48,6 @@ def system_status(ctx: OperationContext, data: SystemStatusIn) -> dict:
     permission=ADMINISTER_HUB,
     input=EventListIn,
     output=EventListOut,
-    ai=AI(
-        description=(
-            "Reads the log of the last 50 events between this hub's apps (a sale charged, a round fired…), newest "
-            "first: when each happened, which app recorded it, its level (info, warning, error) and what happened to "
-            "it (delivered to each app, retrying, given up and waiting among System's failed events, discarded). "
-            "Never the content of an event."
-        ),
-        asks={
-            "en": ("what's been happening between the apps?", "show me the latest event log"),
-            "es": ("enséñame el registro de eventos", "¿qué ha pasado entre las apps últimamente?"),
-        },
-    ),
 )
 def event_list(ctx: OperationContext, data: EventListIn) -> dict:
     """The business's last 50 events between apps, newest first, with how their deliveries went; never their content.
@@ -142,22 +120,6 @@ def _delivery_detail(delivery: EventDelivery) -> str:
     permission=ADMINISTER_HUB,
     input=FailedEventListIn,
     output=FailedEventListOut,
-    ai=AI(
-        description=(
-            "Lists the failed events of this hub, newest first: messages between apps (a sale to Invoicing, a round to "
-            "Printing…) that could not be delivered after every retry. Each one says the event, the app that sent it "
-            "and the one that could not take it, the attempts, when it happened, the start of the last error and "
-            "whether it can be resent (not when the app it was for is no longer on). Pages of up to 100."
-        ),
-        asks={
-            "en": (
-                "is anything stuck between the apps?",
-                "list the failed events",
-                "what never got delivered to printing?",
-            ),
-            "es": ("¿hay algo atascado entre las apps?", "lista los eventos caídos"),
-        },
-    ),
 )
 def failed_event_list(ctx: OperationContext, data: FailedEventListIn) -> dict:
     """A page of the deliveries of events between apps that were given up on after every attempt, newest first, with the
@@ -179,16 +141,6 @@ def failed_event_list(ctx: OperationContext, data: FailedEventListIn) -> dict:
     permission=ADMINISTER_HUB,
     input=FailedEventIn,
     output=FailedEventOut,
-    ai=AI(
-        description=(
-            "Reads one failed event of this hub by its id, as the list of failed events shows it: the event, the app "
-            "that sent it and the one that could not take it, the attempts and whether it can be resent."
-        ),
-        asks={
-            "en": ("why did that failed event fail?", "show me the failed invoicing event"),
-            "es": ("¿por qué ha fallado ese evento?", "dame el detalle del evento caído de facturación"),
-        },
-    ),
 )
 def failed_event_detail(ctx: OperationContext, data: FailedEventIn) -> dict:
     """One delivery of an event between apps that was given up on, by its id, as the list of failed events shows it."""

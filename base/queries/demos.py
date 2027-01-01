@@ -5,7 +5,7 @@ from typing import Any
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from base.models import Hub
 from base.registry import internal_only
@@ -13,7 +13,7 @@ from base.schemas.demos import DemoSlugIn, DemoStatusOut
 
 
 # Not an assistant tool: the SaaS's door to the demo (/internal), no person.
-@operation("base.demo.get", kind="query", permission=None, input=DemoSlugIn, output=DemoStatusOut, ai=INTERNAL)
+@operation("base.demo.get", kind="query", permission=None, input=DemoSlugIn, output=DemoStatusOut)
 def demo_get(ctx: OperationContext, data: DemoSlugIn) -> dict[str, Any]:
     """The status of the demo ``data.slug``, for the platform only: ``manage.py demo_expire`` says it once done."""
     internal_only(ctx)

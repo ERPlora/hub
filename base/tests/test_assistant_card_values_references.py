@@ -543,7 +543,6 @@ TITLED_IN_SPANISH = {
     **{f"appointment.recurring.{action}:id": "Cita periódica" for action in (
         "activate", "deactivate", "delete", "materialize", "update",
     )},
-    "attendance.record.close_for_terminated:id": "Persona",
     "base.device.remove:id": "Dispositivo",
     "base.device.rename:id": "Dispositivo",
     "base.failed_event.discard:id": "Evento caído",
@@ -621,8 +620,6 @@ TITLED_IN_SPANISH = {
     **{f"service.grant.{action}:id": "Bono vendido" for action in ("adjust", "link", "redeem", "void")},
     **{f"service.package.{action}:id": "Paquete" for action in ("delete", "update")},
     **{f"service.service.{action}:id": "Servicio" for action in ("archive", "restore", "set_image", "update")},
-    "service.session.release:id": "Sesión del bono",
-    **{f"service.session.{action}:ids": "Sesiones del bono" for action in ("return", "settle")},
     **{f"staff.member.{action}:id": "Miembro del personal" for action in ("deactivate", "terminate", "update")},
     "staff.role.update:id": "Rol",
     **{f"staff.schedule.{action}:id": "Horario" for action in ("delete", "set_active", "update")},

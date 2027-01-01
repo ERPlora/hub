@@ -4,9 +4,10 @@
 from django.db import IntegrityError
 from django.utils import timezone
 from django.utils.translation import gettext
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, OperationError, PermissionDenied
-from live.operations import Hidden, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 
 from base import access, events, queries
@@ -50,7 +51,8 @@ def _person_answer(ctx: OperationContext, person_id: str) -> dict:
     permission=ADMINISTER_HUB,
     input=PersonIn,
     output=PersonDetailOut,
-    ai=Hidden(reason="secret", risk="high"),
+    confirm=Confirm(risk="high"),
+    not_for_models="secret",
 )
 def person_pin_remove(ctx: OperationContext, data: PersonIn) -> dict:
     """Removes a person's PIN at once: they can no longer enter at the shared tills with it; their account and badge
@@ -71,11 +73,8 @@ def person_pin_remove(ctx: OperationContext, data: PersonIn) -> dict:
     permission=ADMINISTER_HUB,
     input=BadgeSetIn,
     output=PersonDetailOut,
-    ai={
-        "description": "Not an assistant tool (a badge is a card passed through the reader): gives a person the badge "
-        "they will enter with at the shared tills.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
+    not_for_models="secret",
 )
 def person_badge_set(ctx: OperationContext, data: BadgeSetIn) -> dict:
     """Gives a person of the business a badge for the shared tills: the card's number, kept only as its digest.
@@ -118,7 +117,7 @@ def person_badge_set(ctx: OperationContext, data: BadgeSetIn) -> dict:
     permission=ADMINISTER_HUB,
     input=PersonIn,
     output=PersonDetailOut,
-    ai=Hidden(reason="secret"),
+    not_for_models="secret",
 )
 def person_badge_remove(ctx: OperationContext, data: PersonIn) -> dict:
     """Removes a person's badge: the card stops opening anything at once; their account and PIN stay."""

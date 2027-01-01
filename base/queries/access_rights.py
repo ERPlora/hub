@@ -18,10 +18,7 @@ from .people import people_of, signed_in_role, without_address
     permission=VIEW_HOME,
     input=GrantorsIn,
     output=GrantorsOut,
-    ai={
-        "description": "Not an assistant tool: names who of the business can give the person a screen it may not "
-        "open (by changing its role on erplora.com), for the «No access» screen."
-    },
+    not_for_models="system",
 )
 def access_grantors(ctx: OperationContext, data: GrantorsIn) -> dict[str, Any]:
     """The people of the business who can give the person who asks more access, by name only, from the top role down.

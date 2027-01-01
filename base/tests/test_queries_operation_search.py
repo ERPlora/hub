@@ -3,7 +3,7 @@
 import pytest
 from live.context import OperationContext
 from live.errors import PermissionDenied
-from live.operations import Hidden, get, registry
+from live.operations import get, registry
 from pydantic import ValidationError
 
 from base import activation, approvals, operations_catalog, operations_search, operations_search_index, operations_told
@@ -31,7 +31,7 @@ def names(told: dict) -> set[str]:
 
 def test_it_is_a_read_of_whoever_sees_the_home_and_no_tool_of_the_server_s_assistant():
     op = get("base.operation.find")
-    assert (op.kind, op.permission, op.ai) == ("query", VIEW_HOME, Hidden(reason="system"))
+    assert (op.kind, op.permission, op.not_for_models) == ("query", VIEW_HOME, "system")
     with pytest.raises(PermissionDenied):
         found({"sale.view"})
 

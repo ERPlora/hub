@@ -19,7 +19,7 @@ from .assistant import LAST_ROUND, linkable_screens
     permission=VIEW_HOME,
     input=BrowserTurnIn,
     output=BrowserTurnOut,
-    ai={"description": "Not an assistant tool (a round of the assistant's own model, from the browser)."},
+    not_for_models="system",
     # It only makes ready what goes to erplora.com.
     database=False,
 )

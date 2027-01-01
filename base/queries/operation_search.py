@@ -1,7 +1,7 @@
 """The search of the operations that do what a person asks (``base.operation.find``)."""
 
 from live.context import OperationContext
-from live.operations import Hidden, operation
+from live.operations import operation
 
 from base import operations_search, operations_search_index, operations_told
 from base.permissions import VIEW_HOME
@@ -15,7 +15,7 @@ from base.usable_operations import usable_by
     permission=VIEW_HOME,
     input=OperationFindIn,
     output=OperationFindOut,
-    ai=Hidden(reason="system"),
+    not_for_models="system",
 )
 def operation_find(ctx: OperationContext, data: OperationFindIn) -> dict:
     """Finds the operations that do what someone asks, by the words that say it, and the tasks of the manual they are used

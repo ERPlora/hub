@@ -14,7 +14,7 @@ from live.assistant import is_tool
 from live.context import OperationContext
 from live.errors import NotFound
 from live.meta import Help, all_live_app_configs
-from live.operations import AI, INTERNAL, get, registry
+from live.operations import INTERNAL, get, registry
 
 from base import activation, workbook_help
 from base.models import Membership
@@ -55,8 +55,7 @@ def table(monkeypatch, tmp_path):
 def test_it_is_a_read_of_whoever_sees_the_home_and_is_a_tool():
     op = get("base.help.get")
     assert (op.kind, op.permission) == ("query", "base.view_home")
-    assert isinstance(op.ai, AI) and is_tool(op)
-    assert set(op.ai.asks) == {"en", "es"}
+    assert is_tool(op)
 
 
 @pytest.fixture

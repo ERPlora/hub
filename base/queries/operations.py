@@ -6,7 +6,7 @@ from django.utils import translation
 from live.assistant import ToolOutcome
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound, OperationError, PermissionDenied
-from live.operations import Hidden, operation, registry
+from live.operations import operation, registry
 
 from base import operation_words, operations_told
 from base.apps_on import active_apps
@@ -37,7 +37,7 @@ from .app_help import ready_apps
     permission=VIEW_HOME,
     input=OperationIndexIn,
     output=OperationIndexOut,
-    ai=Hidden(reason="system"),
+    not_for_models="system",
 )
 def operation_index(ctx: OperationContext, data: OperationIndexIn) -> dict:
     """The index of the operations with a route of the platform and of the apps on in the business: a line per app, its
@@ -53,7 +53,7 @@ def operation_index(ctx: OperationContext, data: OperationIndexIn) -> dict:
     permission=VIEW_HOME,
     input=OperationDescribeIn,
     output=OperationDescribeOut,
-    ai=Hidden(reason="system"),
+    not_for_models="system",
 )
 def operation_describe(ctx: OperationContext, data: OperationDescribeIn) -> dict:
     """The contracts of an app's operations: what each is for and the JSON Schema of what it takes and answers, with the
@@ -69,7 +69,7 @@ def operation_describe(ctx: OperationContext, data: OperationDescribeIn) -> dict
     permission=VIEW_HOME,
     input=OperationWordsIn,
     output=OperationWordsOut,
-    ai=Hidden(reason="system"),
+    not_for_models="system",
 )
 def operation_words_get(ctx: OperationContext, data: OperationWordsIn) -> dict:
     """How the screens name each datum an operation takes, in the person's language. Also whether the operation is
@@ -93,7 +93,7 @@ def operation_words_get(ctx: OperationContext, data: OperationWordsIn) -> dict:
     permission=VIEW_HOME,
     input=OperationNameIn,
     output=OperationNameOut,
-    ai=Hidden(reason="system"),
+    not_for_models="system",
 )
 def operation_name(ctx: OperationContext, data: OperationNameIn) -> dict:
     """The name of the record a datum of an operation names (a product by its id, say), read as the person by the read
@@ -115,7 +115,7 @@ def operation_name(ctx: OperationContext, data: OperationNameIn) -> dict:
     permission=VIEW_HOME,
     input=OperationPreviewIn,
     output=OperationPreviewOut,
-    ai=Hidden(reason="system"),
+    not_for_models="system",
 )
 def operation_preview(ctx: OperationContext, data: OperationPreviewIn) -> dict:
     """What a dangerous write will do with the data given, datum by datum as its card says it before the person's yes;

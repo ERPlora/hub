@@ -8,7 +8,7 @@ from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.meta import module_configs
-from live.operations import AI, operation, registry as operation_registry
+from live.operations import operation, registry as operation_registry
 
 from base import activation, api_actions, api_docs, entitlement, listing
 from base.models.api_keys import ApiKey, ApiSettings
@@ -99,25 +99,6 @@ def grantable(ctx: OperationContext) -> dict[str, list[str]]:
     permission=ADMINISTER_HUB,
     input=ApiKeyListIn,
     output=ApiKeyListOut,
-    ai=AI(
-        description=(
-            "Lists this business's API keys for other systems: name, the start of the token (never the whole), what "
-            "each may do (read, create, update or delete, on every app or app by app), its requests a minute, when it "
-            "was last used and whether it was revoked; and the apps whose API a key can reach."
-        ),
-        asks={
-            "en": (
-                "which API keys do we have?",
-                "what systems are connected with a key?",
-                "when was the Holded key last used?",
-            ),
-            "es": (
-                "¿qué claves de API tenemos?",
-                "¿qué programas están conectados con clave?",
-                "¿cuándo se usó por última vez la clave de Holded?",
-            ),
-        },
-    ),
 )
 def api_key_list(ctx: OperationContext, data: ApiKeyListIn) -> dict:
     """Lists the business's API keys for other systems, newest first, with what each may do. Also the apps a key can
@@ -135,16 +116,6 @@ def api_key_list(ctx: OperationContext, data: ApiKeyListIn) -> dict:
     permission=ADMINISTER_HUB,
     input=ApiKeyIdIn,
     output=ApiKeyOut,
-    ai=AI(
-        description=(
-            "Reads one API key of this business by its id, as the list of keys shows it: its name, the start of its "
-            "token (never the whole), what it may do and whether it was revoked."
-        ),
-        asks={
-            "en": ("what can the accountant's API key do?", "show me the Shopify key"),
-            "es": ("¿qué permisos tiene la clave de la gestoría?", "dame los datos de la clave de Shopify"),
-        },
-    ),
 )
 def api_key_detail(ctx: OperationContext, data: ApiKeyIdIn) -> dict:
     """One API key of the business by its id, as the list of keys shows it. Its name, the start of its token, what it
@@ -169,15 +140,6 @@ def api_docs_enabled() -> bool:
     permission=VIEW_HOME,
     input=ApiDocSettingsIn,
     output=ApiDocSettingsOut,
-    ai=AI(
-        description=(
-            "Says whether this business shows the documentation of its API, and whether who asks may change it."
-        ),
-        asks={
-            "en": ("is our API documentation visible?", "can the developer see the API docs?"),
-            "es": ("¿está publicada la documentación de la API?", "¿el programador puede ver la doc de la API?"),
-        },
-    ),
 )
 def api_doc_settings(ctx: OperationContext, data: ApiDocSettingsIn) -> dict:
     """Whether the business shows its API's documentation, and whether the person who asks may change that.
@@ -192,10 +154,7 @@ def api_doc_settings(ctx: OperationContext, data: ApiDocSettingsIn) -> dict:
     permission=VIEW_HOME,
     input=ApiDocIn,
     output=ApiDocOut,
-    ai={
-        "description": "Not an assistant tool (a long technical document): the OpenAPI document of the API this "
-        "business's apps publish for other systems, when the business shows it."
-    },
+    not_for_models="system",
 )
 def api_doc_get(ctx: OperationContext, data: ApiDocIn) -> dict:
     """The OpenAPI document of what the apps this business has publish for other systems, with those apps by name.

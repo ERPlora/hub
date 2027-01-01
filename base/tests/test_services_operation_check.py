@@ -4,7 +4,7 @@ import pytest
 from live.context import OperationContext
 from live.errors import NotFound, PermissionDenied
 from live.meta import all_live_app_configs
-from live.operations import Hidden, get, registry
+from live.operations import get, registry
 
 from base import approvals
 from base.cards import card_reads, check_of
@@ -44,7 +44,7 @@ def made_tag() -> str:
 
 def test_whoever_sees_the_home_asks_it_and_the_assistant_of_the_server_does_not():
     op = get(CHECK)
-    assert (op.permission, op.ai) == (get("base.operation.words").permission, Hidden(reason="system"))
+    assert (op.permission, op.not_for_models) == (get("base.operation.words").permission, "system")
     with pytest.raises(PermissionDenied):
         op(asking(frozenset({"sale.view"})), op.input(operation="x", input={}))
 
