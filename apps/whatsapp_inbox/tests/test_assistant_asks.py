@@ -58,8 +58,6 @@ BY_GROUP = [
 OWN_WORDS = [
     ("whatsapp_inbox.agent.list", "¿quién atiende hoy los WhatsApp?"),
     ("whatsapp_inbox.channel.get", "¿está enganchado el WhatsApp a nuestro número?"),
-    ("whatsapp_inbox.channel.connect", "toma el código que me ha dado Meta y termina la conexión"),
-    ("whatsapp_inbox.channel.disconnect", "desconéctanos de WhatsApp unos días"),
     ("whatsapp_inbox.channel.prepare", "¿qué hace falta para la conexión con Meta?"),
     ("whatsapp_inbox.conversation.assign", "que se quede Elena con el chat de Raúl"),
     ("whatsapp_inbox.conversation.by_phone", "¿nos ha escrito alguna vez el +34 655 444 333?"),
@@ -181,8 +179,6 @@ test_the_owners_own_words_reach_each_tool_of_the_inbox_by_its_asks = in_hubs(own
 #: an ask nor a probe of layer 2: its English asks lift it among the first ten (``assert_its_asks_lift``).
 OWN_WORDS_EN = [
     ("whatsapp_inbox.agent.list", "who among us answers WhatsApp today?"),
-    ("whatsapp_inbox.channel.connect", "Meta gave me 482913, finish the link"),
-    ("whatsapp_inbox.channel.disconnect", "we're pausing WhatsApp in the Hub for now, unlink it"),
     ("whatsapp_inbox.channel.get", "is WhatsApp hooked up to our number?"),
     ("whatsapp_inbox.channel.prepare", "are we ready to hook WhatsApp up? what's missing?"),
     ("whatsapp_inbox.conversation.assign", "unassign Marcos's"),

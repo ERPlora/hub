@@ -2,12 +2,13 @@
 
 from uuid import UUID
 
+from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
 
 class AttachmentFetchIn(Schema):
     conversation_id: UUID = Field(description="The conversation the email is in.")
-    attachment_id: str = Field(max_length=64, description="The file's id, as the email's attachments list it.")
+    attachment_id: str = Field(title=gettext_noop("Attachment"), max_length=64, description="The file's id, as the email's attachments list it.")
 
 
 class AttachmentOut(Schema):

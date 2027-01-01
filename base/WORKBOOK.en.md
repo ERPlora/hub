@@ -312,15 +312,14 @@ which starts at "Files" (the very top), with the open folder highlighted; on a n
 folder" and "Upload file" (its cloud alone). Below, what the open folder holds: tapping a file opens it.
 
 #### The open folder
-<!-- from WORKBOOK.md sha256:df4db3467d43 -->
+<!-- from WORKBOOK.md sha256:eecb219b4297 -->
 On top, the folder's path, with ⋮ beside it if the person can rename, move or delete that folder; "Space", with what is
 used and the plan's limit ("{used} of {limit}") or "{used} used · No limit"; and what the folder holds: the folders first
 and then the files, each with its icon, its name, its size (in the list, also when it changed) and a ⋮ with what the
 person can do: "Open" and "Download", only on files, "Rename", "Move to…" and "Delete"; in the folder an app
 shows, "Open", "Download" and the option that leads to its record ("Open the expense"). A folder they can do none of that
-with has no ⋮. In the list, each name takes one line: what does not fit is cut with "…" and the
-extension always shows whole; on a phone, the size and the date go under the name, in grey. Tapping a file opens it in
-the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
+with has no ⋮. In the list, each name shows whole, over the lines it needs; on a phone, the size and the date go
+under the name, in grey. Tapping a file opens it in the viewer, with its name, "Download" and "Close" ("Zoom in" and "Zoom out" on images and PDFs).
 
 ### Employees · Staff
 <!-- from WORKBOOK.md sha256:c09a5761b418 -->
@@ -1632,7 +1631,7 @@ be exported.
 Involved: INVENTORY-F33, BASE-F35
 
 ### BASE-F37 Reset the business by sections
-<!-- from WORKBOOK.md sha256:cc68880b3de0 -->
+<!-- from WORKBOOK.md sha256:0de7aad868d3 -->
 Status: done
 Actor: owner
 Screen: Settings · Data and backups (Reset)
@@ -1648,7 +1647,8 @@ Steps:
      the done or cancelled tasks stay, like the rest of the history. Of Price lists, the active price lists with
      their prices are removed, the general one too, and the active discount rules; the deactivated ones stay.
   4. Tick the sections and tap "Reset the business": "This cannot be undone", with "120 rows will be removed for
-     good:" and the breakdown. Type the business's name ("Type «Casa Ramón» to confirm") and tap "Remove for good" (or
+     good:" and the breakdown. In "Business name", type the one the sentence above says ("To
+     confirm, type Casa Ramón:") and tap "Remove for good" (or
      "Cancel").
   5. "Copying the business's data before emptying…" shows, with "Then Inventory, Customers will be emptied. You can
      leave this screen: it goes on by itself.", and then "Emptying Inventory, Customers…". Meanwhile no other is
@@ -2808,9 +2808,9 @@ yet.".
 Involved: BASE-F81, BASE-F83
 
 ### BASE-F78 Remove a person's PIN
-<!-- from WORKBOOK.md sha256:223b30431f9d -->
+<!-- from WORKBOOK.md sha256:7dea527b2c36 -->
 Status: done
-Actor: owner, administrator, assistant
+Actor: owner, administrator
 Screen: A person's page
 Steps:
   1. In **Employees › Staff**, they tap the person: their page opens.
@@ -2819,17 +2819,13 @@ Steps:
      account they still get in.". They confirm with "Remove the PIN".
   4. "PIN removed." shows and the page says "No PIN: the person chooses it in “My profile” or the first time they
      enter a till.".
-  5. Through the assistant ("take Ana's PIN away, she forgot it"): the card says what is removed, in the button's
-     words, and names the person only once, the one it finds by what was said and by their full name, with their email
-     under "What will happen" ("Remove the PIN in Employees. Check each detail before you continue." · "Email:
-     ana@…" · "Person: Ana García"). It is confirmed by typing CONFIRM.
+  5. The assistant does not remove a PIN: if asked ("take Ana's PIN away, she forgot it"), it says it is done on the
+     person's page and gives the link to **Employees**.
 In: the person.
 Out: the person without a PIN: they leave the faces of the tills at once. Event `base.person.pin_removed`.
 If it fails: "The PIN could not be removed."; only the owner changes the owner's way in: "Only the owner changes
-the owner's way in.". To the assistant, if what was said fits several people ("Ana" matches several people: Ana
-García, Ana Pérez. Say which one.) or none ("That person is not in this business."), no card shows and it asks which
-one.
-Involved: BASE-F81, BASE-F55
+the owner's way in.".
+Involved: BASE-F81, BASE-F55, BASE-F98
 
 ### BASE-F79 Give a person a badge
 <!-- from WORKBOOK.md sha256:58aa53658f4d -->
@@ -2855,20 +2851,19 @@ owner's way in ("Only the owner changes the owner's way in.").
 Involved: BASE-F56, BASE-F81, BASE-F137
 
 ### BASE-F137 Take a person's badge away
-<!-- from WORKBOOK.md sha256:00233284951b -->
+<!-- from WORKBOOK.md sha256:e1fa39effa79 -->
 Status: done
-Actor: owner, administrator, assistant
-Screen: A person's page; assistant
+Actor: owner, administrator
+Screen: A person's page
 Steps:
   1. On the page of a person with a badge, "Remove the badge": "Badge removed." and "No badge.". That card no longer
      opens the till; their PIN and their account stay as they were.
-  2. With the assistant: "Luis lost his card, take his badge away". The card names the person it finds by what was
-     said, by their full name ("Person: Luis Gómez").
+  2. The assistant does not remove a badge: if asked ("Luis lost his card, take his badge away"), it says it is done on
+     the person's page and gives the link to **Employees**.
 In: the person.
 Out: the person without a badge. Event `base.person.badge_removed`.
-If it fails: "The badge could not be removed."; for somebody without a badge, "This person has no badge to remove.". To
-the assistant, if what was said fits several people or none, no card shows and it asks which one.
-Involved: BASE-F79, BASE-F81
+If it fails: "The badge could not be removed."; for somebody without a badge, "This person has no badge to remove.".
+Involved: BASE-F79, BASE-F81, BASE-F98
 
 ### BASE-F80 Bring back a person who left the business
 <!-- from WORKBOOK.md sha256:1e303da5c6da -->
@@ -3494,10 +3489,11 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:947f6c01b8bf -->
+<!-- from WORKBOOK.md sha256:e7cd48590e57 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
+Operations: `base.operation.check`
 Steps:
   1. The person asks it for something that changes data ("create the service Haircut at €15 for 30 minutes"). What
      the action needs and the person has not said, the assistant looks up with its tools; if none gives it, it asks
@@ -3689,7 +3685,7 @@ the card open nothing is done, and the answer ends in "The answer was cut off." 
 Involved: BASE-F98, BASE-F99, BASE-F101
 
 ### BASE-F98 Dangerous actions: type to confirm, or not from the chat
-<!-- from WORKBOOK.md sha256:93c276a305e1 -->
+<!-- from WORKBOOK.md sha256:d4e7748de98b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3698,9 +3694,8 @@ Steps:
      Services. Check each detail before you continue.", puts each datum on its own line with its name in the person's
      language and asks "To confirm, type CONFIRM:".
   2. If its app declares it, the card first says, under "What will happen", what the action is going to do, as its
-     app works it out for the person who asks and with their permissions. For example, when taking someone's PIN
-     away it says whose it is ("Name: …" and "Email: …"), not just the person's code. What the app does not show
-     that person does not appear on the card either.
+     app works it out for the person who asks and with their permissions. What the app does not show that person
+     does not appear on the card either.
   3. If the action names the records one by one, it says how many ("It acts on 3 records.") and asks to type that
      number instead of the word.
   4. If it does not name them (all of them, or those matching a filter), it is not done from the chat: no card shows, the answer reads "I
@@ -3709,7 +3704,11 @@ Steps:
   5. "Run it" can only be tapped when what was typed matches (regardless of capitals and of the spaces at the ends),
      and the business checks it again before doing it.
   6. Resetting the business and exporting a copy are never done from the chat: they are done in Settings › Data and
-     backups.
+     backups. Nor is what makes, changes, shows or deletes a secret: setting or removing a PIN or a badge, creating,
+     renewing or revoking an API key, uploading or removing the certificate, the keys of payments and of other
+     services, and connecting or disconnecting an email account or the WhatsApp number. Asked of the assistant, by the
+     owner too, it says in one sentence that it is done on its screen and gives the link ("Employees › API keys", "My
+     profile"). The assistant that works from the browser does the same (BASE-F144).
 In: the risk the app declares in each action, and its data; if it declares one, its preview, read with the action's
 permission, like the rest of the card (BASE-F97): whoever may email an invoice without being able to see the invoices
 sees which address it goes to.
@@ -3967,7 +3966,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:e859429c336e -->
+<!-- from WORKBOOK.md sha256:17f4820bc9f1 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3984,7 +3983,8 @@ Steps:
      Agent app, not the assistant itself. If what they ask belongs to an app the business has turned off, it tells
      them so and that it is turned on in Apps › "Add apps", without doing it with another app. It tells when something
      happened in the time of the business, as the
-     screens do. Before proposing a change it asks one short question, and proposes nothing, if the person tells
+     screens do; an amount, in its currency ("€25.00"), and a date or a series that repeats, with its day of the week.
+     Before proposing a change it asks one short question, and proposes nothing, if the person tells
      something without asking for anything ("3 bottles got broken"), if what they name fits more than one record or
      none for sure, if a required datum is missing that no read gives, or if it can be once or always ("we're closed
      on Friday"). What a read tells, it reads, and it does not ask for what is optional or has a default.
@@ -3995,8 +3995,14 @@ Steps:
      through: Phone", "Day of the week: Monday") and what is touched (the product, the category, the booking) by its own, to check that
      they match. It names it as the screen that keeps the change does, also when what is touched belongs to another
      screen or goes inside a list (the dish of a menu, an employee's time off, the method of a payment), and says it
-     once: if it goes by its identifier and by its name, only the record touched shows. A record whose name the person
-     cannot read shows its identifier, and a password is covered. The sentence is in the person's language, and a text
+     once: if it goes by its identifier and by its name, only the record touched shows. What goes inside a list or
+     inside another datum also has its label in their language ("Line: Draught beer", "Works: No"), and what the Hub
+     fills on its own and the person never reads (the version of the check the screen read, the key of a step inside its
+     automation, what Microsoft sends on the way back from signing in) does not show. An automation shows in the words
+     of its editor: how it starts ("Kind: Something happens"), what has to happen ("What happens: An item crosses its
+     minimum stock"), each step by what it does ("Step: Do something · Action: Create a task") and what each step sends
+     in the words of that action ("With: Priority: High"). A record whose name the person cannot read shows its
+     identifier, and a password is covered. The sentence is in the person's language, and a text
      of theirs that is saved (a reason, a note) keeps their words. With
      "Run it" it is done; with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they
      are asked right here (BASE-F100). A message the assistant sends (an answer in Chat, a WhatsApp) goes out only once
@@ -4024,7 +4030,8 @@ Steps:
      to and which actions of the apps that are on that role does not let them do, and who can (BASE-F100): if they ask
      for one, no card shows and nothing is done, and it says in one sentence that their role does not let them and who
      can, as the screen does when the button is pressed. One a manager can approve does show with its card, which asks
-     for the approval. What the Hub refuses for another reason, the assistant tries and says why it was not done.
+     for the approval. What the Hub refuses for another reason, the assistant tries and says why it was not done. What
+     is never done from the chat (BASE-F98) this one does not do either: it gives the link to its screen.
      If their role lets them see only their own in an app (their sales, their appointments), the assistant knows it: of
      another person's it says it can only see theirs, never that the other has none, and of the business's figures, that
      their role does not let them see them, never giving theirs as the business's.
@@ -4034,7 +4041,11 @@ Steps:
   8. Tapping the button again closes the panel. With both assistants, the device remembers which one was used last.
 In: the session, the message and the files they attach.
 Out: whatever was accepted, done as if the person did it. Each message counts towards the month's limit (BASE-F104).
-If it fails: as with the other assistant (BASE-F106). If a change is refused, the receipt says why and nothing is
+If it fails: as with the other assistant (BASE-F106). What the Hub is already known to refuse (a value that is not
+valid, a record that does not exist, what the action's app checks) never reaches the card: the assistant says why, or
+corrects the value and goes on; and if the app has another action that does the same with a manager's approval
+(deleting a check with something ordered on it, SALE-F18), it proposes that one and says the approval will be needed.
+If a change is refused later, the receipt says why and nothing is
 saved; if the assistant proposes it again, it changes only what the refusal names and keeps the rest of the data, also
 what it took from an attached file. A file attached before the page was reloaded is no longer there: no card shows and
 the assistant asks to attach it again.

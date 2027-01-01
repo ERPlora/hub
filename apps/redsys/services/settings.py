@@ -3,7 +3,7 @@
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
-from live.operations import AI, operation
+from live.operations import Hidden, operation
 from live.outbox import record_event
 
 from apps.redsys import events, signing_key
@@ -33,25 +33,7 @@ def _save(ctx: OperationContext, settings: Settings, fields: list[str]) -> None:
     input=SettingsIn,
     output=SettingsOut,
     expose_api=True,
-    ai=AI(
-        description="Changes the Redsys settings, the bank's online terminal customers pay their table's check with: "
-        "the merchant code, the terminal, the test or live environment, and whether customers pay their check by card "
-        "from their table's page. Only what is sent changes. The secret key is not among them: NEVER ask anybody for it, "
-        "say that it is typed in Redsys › Settings.",
-        risk="normal",
-        asks={
-            "en": (
-                "let customers pay their table's check by card from their phone",
-                "switch Redsys to the live environment",
-                "change the Redsys terminal to 002",
-            ),
-            "es": (
-                "deja que las mesas paguen con tarjeta desde su QR",
-                "pon Redsys en real",
-                "cambia el terminal de Redsys al 002",
-            ),
-        },
-    ),
+    ai=Hidden(reason="secret"),
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
     settings = locked_single_row(Settings)

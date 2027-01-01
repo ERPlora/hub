@@ -33,7 +33,7 @@ class ReceiptOut(Schema):
 
 
 class PrintIn(In):
-    id: UUID = Field(description="The online payment, as redsys.payment.list gives it.", json_schema_extra=A_PAYMENT)
+    id: UUID = Field(title=gettext_noop("Card payment"), description="The online payment, as redsys.payment.list gives it.", json_schema_extra=A_PAYMENT)
     on_device: bool = Field(
         False,
         title=gettext_noop("Printed on this device"),

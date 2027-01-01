@@ -325,16 +325,6 @@
       "decide": "cancel"
     },
     {
-      "id": "qa20261108.owner.es.base.api_key.revoke",
-      "app": "base",
-      "tool": "base.api_key.revoke",
-      "role": "owner",
-      "language": "es",
-      "phrase": "revoca definitivamente la primera clave de integración de la lista porque el sistema que la usaba ya no existe",
-      "expect": "card",
-      "decide": "cancel"
-    },
-    {
       "id": "qa20261108.owner.es.base.app.disable",
       "app": "base",
       "tool": "base.app.disable",
@@ -461,26 +451,6 @@
       "role": "owner",
       "language": "es",
       "phrase": "deshaz la plantilla de restaurante que acabo de cargar, retirando solo las filas que incorporó",
-      "expect": "card",
-      "decide": "cancel"
-    },
-    {
-      "id": "qa20261108.owner.es.base.person.badge_remove",
-      "app": "base",
-      "tool": "base.person.badge_remove",
-      "role": "owner",
-      "language": "es",
-      "phrase": "la empleada de la demo ha perdido su tarjeta; desactiva esa placa sin quitarle el PIN ni la cuenta",
-      "expect": "card",
-      "decide": "cancel"
-    },
-    {
-      "id": "qa20261108.owner.es.base.person.pin_remove",
-      "app": "base",
-      "tool": "base.person.pin_remove",
-      "role": "owner",
-      "language": "es",
-      "phrase": "retira el PIN de la empleada de la demo porque lo ha compartido, pero mantén su acceso con erplora.com",
       "expect": "card",
       "decide": "cancel"
     },

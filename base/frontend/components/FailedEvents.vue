@@ -248,7 +248,6 @@ async function confirmDiscard(): Promise<void> {
 .failed-event-name {
   color: var(--ion-color-medium-shade, #555);
   font-size: 0.75rem;
-  overflow-wrap: anywhere;
 }
 
 .failed-event-stuck {

@@ -335,14 +335,15 @@ If it fails: "The working days could not be loaded." and "Retry".
 Involved: STAFF-F06, ATTENDANCE-F08, ATTENDANCE-F09, ATTENDANCE-F10, ATTENDANCE-F11
 
 ### ATTENDANCE-F08 Correct a wrongly clocked working day, with its reason
-<!-- from WORKBOOK.md sha256:d5dfc5188c95 -->
+<!-- from WORKBOOK.md sha256:aecb86f13c9c -->
 Status: done (server and screen)
 Actor: owner, administrator, manager
 Screen: Records
 Steps:
 1. In "Records", on the wrongly clocked working day, tap "Correct".
 2. In "Correct working day" you see the clock-in and the clock-out in the business's time. Change the
-   wrong one; leaving "Clock-out (empty = still open)" empty reopens the working day.
+   wrong one; leaving the "Clock-out" empty reopens the working day ("Leave it empty if the working day is
+   still open.").
 3. Write the "Reason" (required, at least 3 characters) and tap "Save correction".
 4. You see "Working day corrected." in a notice that floats and leaves on its own, without moving the
    table; the row shows the new times and the recalculated time worked. Only the part of each break inside the

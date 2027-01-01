@@ -75,7 +75,7 @@ describe('SeriesFormModal: creating', () => {
     const s = await setup();
     expect(helpers(s)).toEqual({
       code: 'Internal identifier of the series (it cannot change once created). Sales number in TICKET, FACT and RECT.',
-      prefix: 'Text before the number (for example FAC → FAC-2026-000001); empty takes the code.',
+      prefix: 'Goes before the number, such as FAC; empty takes the code.',
       'next-number': '',
     });
     expect(looseParagraphs(s)).toEqual([]);
@@ -265,7 +265,7 @@ describe('SeriesFormModal: editing', () => {
     const s = await setup(SERIES, 'es');
     expect(helpers(s)).toEqual({
       code: '',
-      prefix: 'Texto antepuesto al número (ej. FAC → FAC-2026-000001); vacío toma el código.',
+      prefix: 'Va delante del número, como FAC; vacío toma el código.',
       'next-number': '',
     });
     expect(looseParagraphs(s)).toEqual(['Siguiente número: FACT-2026-000001']);

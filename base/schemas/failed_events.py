@@ -59,7 +59,7 @@ class FailedEventIn(Schema):
 class FailedEventDiscardIn(Schema):
     id: UUID = Field(title=gettext_noop("Failed event"), json_schema_extra=SAID)
     #: Why it is discarded (optional): kept with who and when.
-    reason: str = Field(default="", max_length=500)
+    reason: str = Field(title=gettext_noop("Reason"), default="", max_length=500)
 
 
 class FailedEventOutId(Schema):

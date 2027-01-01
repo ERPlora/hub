@@ -62,7 +62,7 @@ class AttachmentIn(Schema):
         description="The file's name, as the other side sees it (presupuesto.pdf)."
     )
     content_type: str = Field("application/octet-stream", max_length=255, description="Its type (application/pdf).")
-    data: Base64Data = Field(description="The file, in base64.")
+    data: Base64Data = Field(title=gettext_noop("File"), description="The file, in base64.")
 
 
 def refused(model: str, field: str, message: str, value: object) -> ValidationError:

@@ -37,7 +37,7 @@ LAST_ROUND = (
 OUT_OF_STEPS = f"Nothing was done. {LAST_ROUND}"
 
 
-def _assistant_screens(ctx: OperationContext, apps: dict) -> dict[str, str]:
+def linkable_screens(ctx: OperationContext, apps: dict) -> dict[str, str]:
     """The screens the assistant may link: the platform's, each of its tabs the person may open as its help names it
     (``platform_screens.SCREENS``) with the menu's «›», and the menus of the apps on (``apps``), by name. A tab of its
     own keeps a screen of the platform apart from an app's of the same name: Employees › Roles, not Staff › Roles."""
@@ -413,12 +413,13 @@ def _assistant_instructions(
     everything it writes (``prompt.language_rule``)."""
     apps = assistant.tools.active_apps(ctx.scope)
     held = queries.roles.signed_in_role_held(ctx)
+    screens = linkable_screens(ctx, apps)
     text = assistant.prompt.instructions(
         language=ctx.language,
         currency=business.get("currency") or "EUR",
         decimals=business.get("currency_decimals", 2),
         business=business.get("name") or "",
-        screens=_assistant_screens(ctx, apps),
+        screens=screens,
         # The role of their invitation, unless one the business made rules over it (hub#585).
         role=held.invitation if held and held.own is None else "",
         approvable=_needs_approval(ctx, offered),
@@ -427,6 +428,8 @@ def _assistant_instructions(
         text += "\n" + assistant.prompt.own_role(held.own.name, held.invitation, ctx.language)
     if any(op.name == assistant.relevance.FIND_TOOLS for op in offered):
         text += "\n" + assistant.prompt.SEARCH_FIRST
+    if never := assistant.not_from_chat.said(ctx, screens):
+        text += "\n\n" + never
     text += "\n\n" + assistant.business_facts.block(ctx, business, apps, now=timezone.now())
     for block in said:
         text += "\n\n" + block

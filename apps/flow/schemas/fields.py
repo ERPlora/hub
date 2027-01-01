@@ -75,7 +75,8 @@ StepId = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,23}$")]
 Time = Annotated[str, StringConstraints(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")]
 #: An action or a read of an app by its operation's name («task.task.create»), which the assistant hears as the
 #: Permissions tab and the History name it («Create a task»), never by that name.
-ActionName = Annotated[str, Field(json_schema_extra=names("flow.operation.get", by="operation", name=("label",)))]
+AN_ACTION = names("flow.operation.get", by="operation", name=("label",))
+ActionName = Annotated[str, Field(json_schema_extra=AN_ACTION)]
 
 #: How the Automations list names how an automation starts (the assistant's card names each datum by its title).
 STARTS_WITH = gettext_noop("Starts with")
@@ -89,6 +90,7 @@ AN_AUTOMATION_SAID = {"name_of": "id", **names("flow.flow.detail", by="flow")}
 A_DRAFT = names("flow.draft.get")
 A_RUN = names("flow.run.get", name=("label",))
 A_QUESTION = names("flow.question.get", name=("title",))
+AN_EVENT = names("flow.event.get", by="event", name=("label",))
 
 # Field descriptions shared by several schemas (the assistant reads them).
 D_FLOW_ID = "The automation's id. Give it, or its name in `flow`."

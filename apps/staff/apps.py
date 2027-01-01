@@ -12,6 +12,7 @@ from apps.staff.events import (
     TIME_OFF_APPROVED,
     TIME_OFF_CANCELLED,
 )
+from base.custom_fields import CustomFieldEntity
 
 #: What re-runs each panel's query (live.py): the Home follows the same figures Staff's screens read.
 FIGURE_EVENTS = [*MEMBER_ALL, *TIME_OFF_ALL]
@@ -44,6 +45,10 @@ class StaffConfig(LiveAppConfig):
         "weekly schedule with breaks. Employees ask for time off and a manager approves or rejects it; "
         "approved time off is taken out of their availability, and everyone sees who is away today. "
         "A record can be linked to the person's account, so they see their own record and requests."
+    )
+    # A person's data: only whoever manages the records sees it, and like the people it does not travel in an export.
+    custom_field_entities = (
+        CustomFieldEntity("Member", _("Staff"), permission="staff.change_member", personal=True),
     )
     # A hair salon books its professionals from sign-up; a restaurant may go without the app.
     verticals = ["hair_salon"]

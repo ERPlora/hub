@@ -300,6 +300,6 @@ for (const viewport of FLOW_VIEWPORTS) {
     await page.goto(`${A}/customer/preview/customer-search`);
     await shown(page).locator('[data-testid=customer-search-trigger]').click();
     const modal = page.locator('ion-modal[data-testid=customer-search-modal]');
-    await expect(modal.getByRole('searchbox', { name: 'Buscar por nombre, teléfono, email…', exact: true })).toBeVisible();
+    await expect(modal.getByRole('searchbox', { name: 'Nombre, teléfono o email…', exact: true })).toBeVisible();
   });
 }

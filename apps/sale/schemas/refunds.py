@@ -29,17 +29,17 @@ from base.who_acted import says_platform
 
 
 class AllocationIn(Closed):
-    payment_id: UUID = Field(description="The tender of the sale the money comes off.", json_schema_extra=A_TENDER)
+    payment_id: UUID = Field(title=gettext_noop("Payment"), description="The tender of the sale the money comes off.", json_schema_extra=A_TENDER)
     amount: PositiveCents = Field(description="What goes back on it, in cents.")
     to_method_id: UUID | None = Field(
-        None,
+        None, title=gettext_noop("Refund to"),
         description="Another payment method to give it back by; empty = the tender's own.",
         json_schema_extra=A_METHOD,
     )
 
 
 class RefundLineIn(Closed):
-    line_id: UUID = Field(description="A line of the sale that comes back.", json_schema_extra=A_SALE_LINE)
+    line_id: UUID = Field(title=gettext_noop("Line"), description="A line of the sale that comes back.", json_schema_extra=A_SALE_LINE)
     quantity: Quantity | None = Field(
         None, description="How many units come back; empty = all that is left."
     )

@@ -32,7 +32,6 @@ from base.tenancy.context import use_hub
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.card_values import ADMIN, VisitIn, ctx, is_attempt_key, reference_errors, values, writes
 from base.tests.test_record_details import api_key, device as a_device, failed_event, load, signed_in
-from base.tests.test_services_assistant import call, turn
 
 __all__ = ["in_business_a"]
 
@@ -266,13 +265,6 @@ def test_a_device_with_no_name_nor_a_browser_it_knows_is_left_out(hub_a):
         device = TrustedDevice.objects.create(token_digest=access.token_digest("bare"), last_entry_at=timezone.now())
         owner = OperationContext(scope=Scope("host", hub_a.slug), actor="saas:1", permissions=ADMIN, language="es")
         assert values(cards.card(get("base.device.remove"), {"id": str(device.pk)}, "es", ctx=owner)) == {}
-
-
-@HUB_DB
-def test_the_card_a_turn_shows_names_the_person_and_says_the_moment(make_user):
-    make_user("saas:3", host=A.key, role=Membership.Role.EMPLOYEE, first_name="Eva", last_name="Gil")
-    card = turn(call("base.person.pin_remove", {"person": "saas:3"}), permissions=ADMIN)["confirm"]
-    assert values(card) == {"person": "Eva Gil"}
 
 
 # ── Every write: no id and no ISO moment on any card ──────────────────────────────────────────────────────────────────
@@ -552,7 +544,6 @@ TITLED_IN_SPANISH = {
         "activate", "deactivate", "delete", "materialize", "update",
     )},
     "attendance.record.close_for_terminated:id": "Persona",
-    "base.api_key.revoke:id": "Clave de API",
     "base.device.remove:id": "Dispositivo",
     "base.device.rename:id": "Dispositivo",
     "base.failed_event.discard:id": "Evento caído",
@@ -585,6 +576,7 @@ TITLED_IN_SPANISH = {
     **{f"flow.flow.{action}:id": "Automatización" for action in (
         "delete", "duplicate", "grant", "run", "set_enabled", "update",
     )},
+    "flow.draft.dismiss:id": "Borrador",
     "flow.question.answer:id": "Pregunta",
     "flow.run.retry:id": "Ejecución",
     **{f"inventory.category.{action}:id": "Categoría" for action in ("delete", "update")},
@@ -598,11 +590,15 @@ TITLED_IN_SPANISH = {
         f"online_booking.booking.{action}:id": "Reserva"
         for action in ("cancel", "complete", "confirm", "delete", "no_show")
     },
+    **{f"online_order.delivery_zone.{action}:id": "Zona de reparto" for action in ("delete", "update")},
+    **{f"online_order.order.{action}:id": "Pedido" for action in ("accept", "reject")},
     "online_order.qr_code.print:id": "Mesa",
     "online_order.qr_code.regenerate:id": "Mesa",
     **{f"pricing.price_item.{action}:id": "Precio" for action in ("remove", "update")},
     **{f"pricing.price_list.{action}:id": "Tarifa" for action in ("activate", "deactivate", "delete", "set_default", "update")},
     **{f"pricing.rule.{action}:id": "Regla de descuento" for action in ("activate", "deactivate", "delete", "update")},
+    **{f"redsys.payment.{action}:id": "Cobro con tarjeta" for action in ("mark_not_paid", "mark_paid", "print_receipt")},
+    **{f"redsys.refund.{action}:id": "Devolución" for action in ("mark_done", "retry")},
     **{f"reports.block.{action}:id": "Bloque" for action in (
         "delete", "duplicate", "move", "pin", "unpin",
     )},

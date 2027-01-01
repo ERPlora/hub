@@ -510,3 +510,9 @@ msgstr "clave del intento"
 
 msgid "attempt content"
 msgstr "contenido del intento"
+
+msgid "Order"
+msgstr "Pedido"
+
+msgid "Delivery zone"
+msgstr "Zona de reparto"

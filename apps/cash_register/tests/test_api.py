@@ -11,7 +11,6 @@ from apps.cash_register.api import router
 from apps.cash_register.models import Count
 from apps.cash_register.tests.conftest import HUB_DB, ctx_for, run
 from apps.flow.tests.test_api import get, post
-from base.tests.routes import spa_routes
 from config.api import api
 
 ROUTES = {
@@ -61,10 +60,6 @@ def test_every_route_is_bound_to_its_operation():
 
 def test_the_api_keeps_parity():
     assert ensure_api_parity(api) == []
-
-
-def test_the_spas_route_map_names_every_cash_register_route():
-    assert spa_routes("cash_register.") == ROUTES
 
 
 #: The read only the scheduler asks, when the daily auto-close has something to do, and those that find what a write

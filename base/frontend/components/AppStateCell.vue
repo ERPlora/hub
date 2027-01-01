@@ -84,6 +84,6 @@ const retryName = computed(() => props.table.t('base.appsPage.toggle.retryApp', 
 .app-state__line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
 /* The reason wraps in the width its column has. The table measures it as 15rem and never as its whole sentence, so the
    column neither grows to it nor lends its room to another. */
-.app-state__why { display: block; margin-top: 0.25rem; contain: inline-size; contain-intrinsic-inline-size: 15rem; color: var(--ep-text-muted); font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+.app-state__why { display: block; margin-top: 0.25rem; contain: inline-size; contain-intrinsic-inline-size: 15rem; color: var(--ep-text-muted); font-size: 12px; line-height: 1.35; }
 .app-state__why--danger { color: var(--ep-danger-text, var(--ion-color-danger)); }
 </style>

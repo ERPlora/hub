@@ -9,6 +9,7 @@ from live.live_registry import live_registry
 from live.operations import get
 
 from apps.service import events
+from base.events import CUSTOM_FIELD_EVENTS
 
 EVENTS_SOURCE = Path(events.__file__).read_text()
 SERVICE = events.SERVICE_EVENTS
@@ -45,7 +46,7 @@ def test_the_registry_is_valid():
 def test_each_live_query_and_its_events():
     assert service_queries() == {
         "service.service.list": [*SERVICE, *CATEGORY_SHOWN, *TAX_SWITCH],
-        "service.service.get": [*SERVICE, *CATEGORY_SHOWN, *TAX_SWITCH],
+        "service.service.get": [*SERVICE, *CATEGORY_SHOWN, *TAX_SWITCH, *CUSTOM_FIELD_EVENTS],
         "service.service.list_for_sale": [*SERVICE, *CATEGORY_SHOWN, *TAX_SWITCH],
         "service.catalog.status": [*SERVICE, *TAX_SWITCH],
         "service.category.list": [*events.CATEGORY_EVENTS, *SERVICE],

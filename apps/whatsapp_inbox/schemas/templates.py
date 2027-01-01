@@ -5,7 +5,7 @@ from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy as _, gettext_noop
 from ninja import Field, Schema
 from pydantic import StringConstraints, ValidationInfo, field_validator
 
@@ -48,13 +48,13 @@ def template_variables(text: str) -> int:
 
 
 class TemplateButtonIn(Schema):
-    type: Literal["QUICK_REPLY", "URL", "PHONE_NUMBER"] = Field(
+    type: Literal["QUICK_REPLY", "URL", "PHONE_NUMBER"] = Field(title=gettext_noop("Button type"),
         description="QUICK_REPLY (an answer the customer taps), URL (opens a link) or PHONE_NUMBER (calls).",
         json_schema_extra={"choices_of": "button_type"},
     )
     text: _text(25, 1) = Field(description="What the button says, up to 25 characters.", json_schema_extra=IN_OWN_WORDS)
     url: _text(2000) = Field(
-        "", validate_default=True, description="For URL: the https:// address it opens (no variables).",
+        "", title=gettext_noop("Address"), validate_default=True, description="For URL: the https:// address it opens (no variables).",
         json_schema_extra=IN_OWN_WORDS,
     )
     phone_number: _text(16) = Field(

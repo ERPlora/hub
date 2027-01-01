@@ -22,7 +22,7 @@ from live.assistant import description
 from live.context import OperationContext
 from live.errors import OperationError
 from live.models import OutboxEvent
-from live.operations import AI
+from live.operations import AI, Hidden
 from live.operations import get as get_operation
 
 from base import access, services
@@ -34,7 +34,7 @@ from base.models import Hub, Membership
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import A, B, HOST, HUB_DB, in_business_a
 from base.tests.roles import a_role, held_by
-from base.tests.routes import bound_routes, spa_routes
+from base.tests.routes import bound_routes
 from base.tests.test_access_pin import a_device, door
 
 __all__ = ["in_business_a"]
@@ -529,18 +529,20 @@ PEOPLE_ROUTES = {
 
 
 class TestTheRoutes:
-    """The SPA calls each operation by its name: the hand-written map names the route ``base/api/people.py`` binds."""
+    """``base/api/people.py`` binds each route of people and roles to its operation."""
 
-    def test_the_spas_route_map_names_every_route_of_people_and_roles(self):
+    def test_base_api_binds_every_route_of_people_and_roles(self):
         from base.api.people import router
 
         assert PEOPLE_ROUTES <= bound_routes(router)
-        mine = {op for _, _, op in PEOPLE_ROUTES}
-        assert {route for route in spa_routes("base.") if route[2] in mine} == PEOPLE_ROUTES
 
     @pytest.mark.parametrize("name", sorted(op for _, _, op in PEOPLE_ROUTES))
     def test_each_tells_the_assistant_what_it_does(self, name):
         op = get_operation(name)
-        assert description(op)
+        if isinstance(op.ai, Hidden):
+            # Taking a PIN or a badge away is done on the person's page, never by the assistant.
+            assert op.ai.reason == "secret"
+        else:
+            assert description(op)
         if op.kind == "command":
-            assert (op.ai.risk if isinstance(op.ai, AI) else op.ai["risk"]) in {"normal", "high"}
+            assert (op.ai.risk if isinstance(op.ai, AI | Hidden) else op.ai["risk"]) in {"normal", "high"}
