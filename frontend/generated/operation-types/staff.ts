@@ -896,68 +896,77 @@ export interface TodayIn {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    /** STAFF-F03: the accounts a record can hang from, by the name the rest of the Hub calls each person. */
+    /** STAFF-F03: the accounts a record can hang from, by the name the rest of the Hub calls each person. **How to call it:** ```js client.api.call('staff.account.list', {...}) ``` With an API key: `GET /staff/accounts` **In the manual:** - Link the record to an account of the business (`STAFF-F03`) */
     'staff.account.list': { input: AccountListIn; output: Page_AccountOut_ };
-    /** Per day: the governing schedule, its shifts, the approved absences and what is left (STAFF-F16). It knows nothing about appointments: it answers «when could this person work»; the caller intersects it with the rest. ``schedule_id`` null means no schedule governs that day. */
+    /** Per day: the governing schedule, its shifts, the approved absences and what is left (STAFF-F16). It knows nothing about appointments: it answers «when could this person work»; the caller intersects it with the rest. ``schedule_id`` null means no schedule governs that day. **How to call it:** ```js client.api.call('staff.availability.for_member', {...}) ``` With an API key: `GET /staff/availability` **In the manual:** - Know when a professional can work (`STAFF-F16`) */
     'staff.availability.for_member': { input: AvailabilityIn; output: AvailabilityOut };
-    /** The commission each professional earned in a period of business days: today by default, yesterday, this week, this month or two given days. Per person: what they sold (refunds and the vouchers they sold taken off, the value of the voucher sessions they did added), their rate and their commission, in cents, and the totals. Lists everyone who can earn a commission, also without sales, and whoever sold in the period though no longer active; whoever lacks the team's pay or the business's totals gets only their own line. Without Sales in the business, sales_available is false and nobody is listed. */
+    /** The commission each professional earned in a period of business days: today by default, yesterday, this week, this month or two given days. Per person: what they sold (refunds and the vouchers they sold taken off, the value of the voucher sessions they did added), their rate and their commission, in cents, and the totals. Lists everyone who can earn a commission, also without sales, and whoever sold in the period though no longer active; whoever lacks the team's pay or the business's totals gets only their own line. Without Sales in the business, sales_available is false and nobody is listed. **How to call it:** ```js client.api.call('staff.commission.report', {...}) ``` With an API key: `GET /staff/commissions/report` **In the manual:** - Give each professional's rate and commission (`STAFF-F21`) */
     'staff.commission.report': { input: CommissionReportIn; output: CommissionReportOut };
+    /** **How to call it:** ```js client.api.call('staff.commission.summary', {...}) ``` With an API key: `GET /staff/commissions` **In the manual:** - Give each professional's rate and commission (`STAFF-F21`) */
     'staff.commission.summary': { input: CommissionSummaryIn; output: Page_CommissionOut_ };
-    /** STAFF-F07: tolerant per row, never silent; one «record created» per record that went in. */
+    /** STAFF-F07: tolerant per row, never silent; one «record created» per record that went in. **How to call it:** ```js client.api.call('staff.member.bulk_create', {...}) ``` With an API key: `POST /staff/members/bulk_create` **In the manual:** - Add several professionals at once (`STAFF-F07`) */
     'staff.member.bulk_create': { input: BulkCreateIn; output: BulkCreatedOut };
-    /** Pay and HR notes of each record, with both ids a person's sales can carry (STAFF-F21). Same filters, sort and pages as the directory: a screen reads the pay of exactly the rows it shows. */
+    /** Pay and HR notes of each record, with both ids a person's sales can carry (STAFF-F21). Same filters, sort and pages as the directory: a screen reads the pay of exactly the rows it shows. **How to call it:** ```js client.api.call('staff.member.compensation', {...}) ``` With an API key: `GET /staff/members/compensation` **In the manual:** - Give each professional's rate and commission (`STAFF-F21`) */
     'staff.member.compensation': { input: CompensationListIn; output: Page_CompensationOut_ };
-    /** Adds a staff member (a person who works in the business). Their role is one of the business's active roles, which staff.role.list gives: with a role the business does not have it is refused and nothing is created. */
+    /** Adds a staff member (a person who works in the business). Their role is one of the business's active roles, which staff.role.list gives: with a role the business does not have it is refused and nothing is created. **How to call it:** ```js client.api.call('staff.member.create', {...}) ``` With an API key: `POST /staff/members` **In the manual:** - Add a professional (`STAFF-F01`) - Link the record to an account of the business (`STAFF-F03`) - Fill in the business's own fields on a record and search by them (`STAFF-F25`) */
     'staff.member.create': { input: MemberCreateIn; output: MemberDetailOut };
+    /** **How to call it:** ```js client.api.call('staff.member.current', {}) ``` With an API key: `GET /staff/members/current` **In the manual:** - Attribute the check or a line to whoever serves (`SALE-F16`) */
     'staff.member.current': { input: Record<string, never>; output: CurrentMemberOut };
-    /** STAFF-F05: refused when already inactive or with time off that has not ended yet. */
+    /** STAFF-F05: refused when already inactive or with time off that has not ended yet. **How to call it:** ```js client.api.call('staff.member.deactivate', {...}) ``` With an API key: `POST /staff/members/deactivate` **In the manual:** - Deactivate a professional (`STAFF-F05`) */
     'staff.member.deactivate': { input: MemberRefIn; output: MemberDetailOut };
+    /** **How to call it:** ```js client.api.call('staff.member.detail', {...}) ``` With an API key: `GET /staff/members/detail` **In the manual:** - Edit a professional's record (`STAFF-F02`) - Fill in the business's own fields on a record and search by them (`STAFF-F25`) */
     'staff.member.detail': { input: MemberDetailIn; output: MemberDetailOut };
-    /** The directory with the old table's filters and sorts; its hourly rate only to whoever sees the pay (STAFF-F09). */
+    /** The directory with the old table's filters and sorts; its hourly rate only to whoever sees the pay (STAFF-F09). **How to call it:** ```js client.api.call('staff.member.list', {...}) ``` With an API key: `GET /staff/members` **In the manual:** - Add a professional (`STAFF-F01`) - Edit a professional's record (`STAFF-F02`) - Give the team to other apps (`STAFF-F09`) */
     'staff.member.list': { input: MemberListIn; output: Page_MemberRowOut_ };
+    /** **How to call it:** ```js client.api.call('staff.member.mine', {}) ``` With an API key: `GET /staff/members/mine` **In the manual:** - See my own record and my time off (`STAFF-F08`) */
     'staff.member.mine': { input: Record<string, never>; output: MineOut };
-    /** Head count by status, who is away today and how many requests wait (STAFF-F20, STAFF-F23). */
+    /** Head count by status, who is away today and how many requests wait (STAFF-F20, STAFF-F23). **How to call it:** ```js client.api.call('staff.member.stats', {}) ``` With an API key: `GET /staff/members/stats` **In the manual:** - See the figures of the staff and by role (`STAFF-F23`) */
     'staff.member.stats': { input: Record<string, never>; output: MemberStatsOut };
-    /** STAFF-F06: the only road to ``terminated``; irreversible, and it frees the linked user. */
+    /** STAFF-F06: the only road to ``terminated``; irreversible, and it frees the linked user. **How to call it:** ```js client.api.call('staff.member.terminate', {...}) ``` With an API key: `POST /staff/members/terminate` **In the manual:** - Terminate a professional (`STAFF-F06`) */
     'staff.member.terminate': { input: TerminateIn; output: TerminatedOut };
-    /** STAFF-F02: only what was sent; ``null`` clears the role, the user and the hire date. */
+    /** STAFF-F02: only what was sent; ``null`` clears the role, the user and the hire date. **How to call it:** ```js client.api.call('staff.member.update', {...}) ``` With an API key: `POST /staff/members/update` **In the manual:** - Edit a professional's record (`STAFF-F02`) - Link the record to an account of the business (`STAFF-F03`) - Fill in the business's own fields on a record and search by them (`STAFF-F25`) */
     'staff.member.update': { input: MemberPatchIn; output: MemberDetailOut };
+    /** **How to call it:** ```js client.api.call('staff.role.create', {...}) ``` With an API key: `POST /staff/roles` **In the manual:** - Create, edit and retire a role (`STAFF-F04`) */
     'staff.role.create': { input: RoleIn; output: RoleOut };
+    /** **How to call it:** ```js client.api.call('staff.role.detail', {...}) ``` With an API key: `GET /staff/roles/detail` **In the manual:** - Add a professional (`STAFF-F01`) - Edit a professional's record (`STAFF-F02`) - Create, edit and retire a role (`STAFF-F04`) - Add several professionals at once (`STAFF-F07`) */
     'staff.role.detail': { input: ByIdIn; output: RoleOut };
+    /** **How to call it:** ```js client.api.call('staff.role.list', {...}) ``` With an API key: `GET /staff/roles` **In the manual:** - Create, edit and retire a role (`STAFF-F04`) - See the figures of the staff and by role (`STAFF-F23`) */
     'staff.role.list': { input: RoleListIn; output: Page_RoleOut_ };
-    /** Only the fields sent are changed; ``null`` leaves a field as it is. */
+    /** Only the fields sent are changed; ``null`` leaves a field as it is. **How to call it:** ```js client.api.call('staff.role.update', {...}) ``` With an API key: `POST /staff/roles/update` **In the manual:** - Create, edit and retire a role (`STAFF-F04`) */
     'staff.role.update': { input: RolePatchIn; output: RoleOut };
-    /** STAFF-F13: a new default schedule demotes the member's others in the same transaction. */
+    /** STAFF-F13: a new default schedule demotes the member's others in the same transaction. **How to call it:** ```js client.api.call('staff.schedule.create', {...}) ``` With an API key: `POST /staff/schedules` **In the manual:** - Create a professional's weekly schedule (`STAFF-F13`) */
     'staff.schedule.create': { input: ScheduleIn; output: ScheduleOut };
-    /** STAFF-F15: deleting the default one does not make another one the default. */
+    /** STAFF-F15: deleting the default one does not make another one the default. **How to call it:** ```js client.api.call('staff.schedule.delete', {...}) ``` With an API key: `POST /staff/schedules/delete` **In the manual:** - Activate, deactivate or delete a schedule (`STAFF-F15`) */
     'staff.schedule.delete': { input: ScheduleRefIn; output: DeletedOut };
+    /** **How to call it:** ```js client.api.call('staff.schedule.detail', {...}) ``` With an API key: `GET /staff/schedules/detail` **In the manual:** - Edit a schedule (`STAFF-F14`) - Activate, deactivate or delete a schedule (`STAFF-F15`) */
     'staff.schedule.detail': { input: ByIdIn; output: ScheduleDetailOut };
-    /** A member's schedules, the default first, each with its week (STAFF-F13–F15). */
+    /** A member's schedules, the default first, each with its week (STAFF-F13–F15). **How to call it:** ```js client.api.call('staff.schedule.list', {...}) ``` With an API key: `GET /staff/schedules` **In the manual:** - Create a professional's weekly schedule (`STAFF-F13`) - Edit a schedule (`STAFF-F14`) - Activate, deactivate or delete a schedule (`STAFF-F15`) */
     'staff.schedule.list': { input: ScheduleListIn; output: Page_ScheduleOut_ };
-    /** STAFF-F15; no change, no event. */
+    /** STAFF-F15; no change, no event. **How to call it:** ```js client.api.call('staff.schedule.set_active', {...}) ``` With an API key: `POST /staff/schedules/set_active` **In the manual:** - Activate, deactivate or delete a schedule (`STAFF-F15`) */
     'staff.schedule.set_active': { input: SetActiveIn; output: ScheduleOut };
-    /** STAFF-F14: what is not sent is kept, ``null`` clears a date, and the week is replaced. */
+    /** STAFF-F14: what is not sent is kept, ``null`` clears a date, and the week is replaced. **How to call it:** ```js client.api.call('staff.schedule.update', {...}) ``` With an API key: `POST /staff/schedules/update` **In the manual:** - Edit a schedule (`STAFF-F14`) */
     'staff.schedule.update': { input: ScheduleUpdateIn; output: ScheduleOut };
-    /** The saved settings, or the defaults while the business has saved none (STAFF-F22). */
+    /** The saved settings, or the defaults while the business has saved none (STAFF-F22). **How to call it:** ```js client.api.call('staff.settings.get', {}) ``` With an API key: `GET /staff/settings` **In the manual:** - Change the Staff settings (`STAFF-F22`) */
     'staff.settings.get': { input: Record<string, never>; output: SettingsOut };
-    /** STAFF-F22: the first save creates the row; hours are stored without seconds. The resulting day must be a schedule's day: a problem goes under the field that caused it (a start sent alone that falls after the saved end, under the start). */
+    /** STAFF-F22: the first save creates the row; hours are stored without seconds. The resulting day must be a schedule's day: a problem goes under the field that caused it (a start sent alone that falls after the saved end, under the start). **How to call it:** ```js client.api.call('staff.settings.update', {...}) ``` With an API key: `POST /staff/settings` **In the manual:** - Change the Staff settings (`STAFF-F22`) */
     'staff.settings.update': { input: SettingsIn; output: SettingsOut };
-    /** STAFF-F18: refused over another approved absence of the same person; stamps who and when. */
+    /** STAFF-F18: refused over another approved absence of the same person; stamps who and when. **How to call it:** ```js client.api.call('staff.time_off.approve', {...}) ``` With an API key: `POST /staff/time_off/approve` **In the manual:** - Approve or reject time off (`STAFF-F18`) */
     'staff.time_off.approve': { input: TimeOffRefIn; output: TimeOffDetailOut };
-    /** STAFF-F19: final; keeps who approved it. Judged on the locked row: a request approved while the employee was cancelling it is refused. */
+    /** STAFF-F19: final; keeps who approved it. Judged on the locked row: a request approved while the employee was cancelling it is refused. **How to call it:** ```js client.api.call('staff.time_off.cancel', {...}) ``` With an API key: `POST /staff/time_off/cancel` **In the manual:** - Cancel time off (`STAFF-F19`) */
     'staff.time_off.cancel': { input: TimeOffRefIn; output: TimeOffDetailOut };
-    /** STAFF-F17: for any record that is not terminated; never over another pending or approved one. */
+    /** STAFF-F17: for any record that is not terminated; never over another pending or approved one. **How to call it:** ```js client.api.call('staff.time_off.create', {...}) ``` With an API key: `POST /staff/time_off` **In the manual:** - Register time off (`STAFF-F17`) */
     'staff.time_off.create': { input: TimeOffIn; output: TimeOffDetailOut };
-    /** Someone else's, to whoever reads only their own, is the same 404 as one that does not exist. */
+    /** Someone else's, to whoever reads only their own, is the same 404 as one that does not exist. **How to call it:** ```js client.api.call('staff.time_off.detail', {...}) ``` With an API key: `GET /staff/time_off/detail` **In the manual:** - See my own record and my time off (`STAFF-F08`) - Approve or reject time off (`STAFF-F18`) */
     'staff.time_off.detail': { input: ByIdIn; output: TimeOffDetailOut };
+    /** **How to call it:** ```js client.api.call('staff.time_off.list', {...}) ``` With an API key: `GET /staff/time_off` **In the manual:** - Register time off (`STAFF-F17`) - Approve or reject time off (`STAFF-F18`) - Cancel time off (`STAFF-F19`) */
     'staff.time_off.list': { input: TimeOffListIn; output: Page_TimeOffOut_ };
-    /** The caller's own time off; empty without a linked record (STAFF-F08). */
+    /** The caller's own time off; empty without a linked record (STAFF-F08). **How to call it:** ```js client.api.call('staff.time_off.mine', {...}) ``` With an API key: `GET /staff/time_off/mine` **In the manual:** - See my own record and my time off (`STAFF-F08`) */
     'staff.time_off.mine': { input: MyTimeOffIn; output: Page_TimeOffDetailOut_ };
-    /** STAFF-F18. */
+    /** STAFF-F18. **How to call it:** ```js client.api.call('staff.time_off.reject', {...}) ``` With an API key: `POST /staff/time_off/reject` **In the manual:** - Approve or reject time off (`STAFF-F18`) */
     'staff.time_off.reject': { input: TimeOffRefIn; output: TimeOffDetailOut };
-    /** STAFF-F24: the caller's own record, by their linked user. */
+    /** STAFF-F24: the caller's own record, by their linked user. **How to call it:** ```js client.api.call('staff.time_off.request', {...}) ``` With an API key: `POST /staff/time_off/request` **In the manual:** - Ask for my own time off (`STAFF-F24`) */
     'staff.time_off.request': { input: TimeOffRequestIn; output: TimeOffDetailOut };
-    /** Approved time off covering today: whole days first, then by name (STAFF-F20). */
+    /** Approved time off covering today: whole days first, then by name (STAFF-F20). **How to call it:** ```js client.api.call('staff.time_off.today', {...}) ``` With an API key: `GET /staff/time_off/today` **In the manual:** - See who is away today (`STAFF-F20`) */
     'staff.time_off.today': { input: TodayIn; output: Page_TimeOffOut_ };
   }
 }

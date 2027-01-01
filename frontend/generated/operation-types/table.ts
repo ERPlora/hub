@@ -758,47 +758,75 @@ export interface ZoneRefIn {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** **How to call it:** ```js client.api.call('table.floor.status', {}) ``` With an API key: `GET /table/floor/status` **In the manual:** - Add tables (`TABLE-F02`) */
     'table.floor.status': { input: Record<string, never>; output: FloorStatusOut };
+    /** **How to call it:** ```js client.api.call('table.hold.by_reservation', {...}) ``` With an API key: `GET /table/holds/by_reservation` **In the manual:** - Seat a party at a free or reserved table (`TABLE-F10`) - Seat the party of a booking (`TABLE-F28`) */
     'table.hold.by_reservation': { input: HoldByReservationIn; output: HoldOut };
-    /** The hold still on that a release takes by its reference, named as its card names it: the release checks it before its card, so one no longer there draws none. */
+    /** The hold still on that a release takes by its reference, named as its card names it: the release checks it before its card, so one no longer there draws none. **How to call it:** ```js client.api.call('table.hold.find', {...}) ``` With an API key: `GET /table/holds/find` */
     'table.hold.find': { input: HoldRefIn; output: HoldFoundOut };
+    /** **How to call it:** ```js client.api.call('table.hold.list', {...}) ``` With an API key: `GET /table/holds` **In the manual:** - Hold or release a table by hand (`TABLE-F30`) */
     'table.hold.list': { input: HoldListIn; output: HoldPage };
+    /** **How to call it:** ```js client.api.call('table.hold.place', {...}) ``` With an API key: `POST /table/holds` **In the manual:** - Hold or release a table by hand (`TABLE-F30`) */
     'table.hold.place': { input: HoldPlaceIn; output: HoldOut };
-    /** Releases a table set aside, by the hold's reference (table.hold.list gives those set aside by hand): its name is forgotten. */
+    /** Releases a table set aside, by the hold's reference (table.hold.list gives those set aside by hand): its name is forgotten. **How to call it:** ```js client.api.call('table.hold.release', {...}) ``` With an API key: `POST /table/holds/release` **In the manual:** - Hold or release a table by hand (`TABLE-F30`) */
     'table.hold.release': { input: HoldReleaseIn; output: HoldOut };
+    /** **How to call it:** ```js client.api.call('table.session.by_order', {...}) ``` With an API key: `GET /table/sessions/by_order` **In the manual:** - Take a check that is already open to a table (`TABLE-F12`) - Take the table away from a check (park it) (`TABLE-F13`) - Seat a parked check again (`TABLE-F24`) */
     'table.session.by_order': { input: ByOrderIn; output: SessionsOut };
+    /** **How to call it:** ```js client.api.call('table.session.close', {...}) ``` With an API key: `POST /table/sessions/close` **In the manual:** - Close a table by hand (`TABLE-F21`) */
     'table.session.close': { input: SessionCloseIn; output: SessionOut };
-    /** Deletes a finished table check from the history (an open or parked one is refused). It is kept as deleted, with its trail through the tables. It goes by its id, from table.session.list (status=closed). */
+    /** Deletes a finished table check from the history (an open or parked one is refused). It is kept as deleted, with its trail through the tables. It goes by its id, from table.session.list (status=closed). **How to call it:** ```js client.api.call('table.session.delete', {...}) ``` With an API key: `POST /table/sessions/delete` **In the manual:** - Delete a closed check from the history (`TABLE-F23`) */
     'table.session.delete': { input: ByIdIn; output: DeletedOut };
+    /** **How to call it:** ```js client.api.call('table.session.get', {...}) ``` With an API key: `GET /table/sessions/detail` **In the manual:** - Close a table by hand (`TABLE-F21`) - Look up the checks of the room (open and closed) (`TABLE-F22`) */
     'table.session.get': { input: SessionRefIn; output: SessionOut };
+    /** **How to call it:** ```js client.api.call('table.session.line', {...}) ``` With an API key: `GET /table/sessions/line` **In the manual:** - Split the check of a table (`TABLE-F17`) */
     'table.session.line': { input: LineRefIn; output: LineOut };
-    /** Links an open check of Sales (opened apart, at the till or the bar) to a table's open check that has none yet; it takes the table's title. The check of Sales goes by its id, from sale.order.list; at a table with two checks, the table's check goes by its own, from table.table.get. A party at a free table with a check of the till is seated with table.session.open. */
+    /** Links an open check of Sales (opened apart, at the till or the bar) to a table's open check that has none yet; it takes the table's title. The check of Sales goes by its id, from sale.order.list; at a table with two checks, the table's check goes by its own, from table.table.get. A party at a free table with a check of the till is seated with table.session.open. **How to call it:** ```js client.api.call('table.session.link_order', {...}) ``` With an API key: `POST /table/sessions/link_order` **In the manual:** - Take a check that is already open to a table (`TABLE-F12`) */
     'table.session.link_order': { input: SessionLinkOrderIn; output: SessionOut };
+    /** **How to call it:** ```js client.api.call('table.session.list', {...}) ``` With an API key: `GET /table/sessions` **In the manual:** - Free the table when the whole check is charged (`TABLE-F18`) - Void a charge of a table (`TABLE-F19`) - Delete the open check of a table in Sales (`TABLE-F20`) - Look up the checks of the room (open and closed) (`TABLE-F22`) */
     'table.session.list': { input: SessionListIn; output: Page_SessionOut_ };
+    /** **How to call it:** ```js client.api.call('table.session.merge', {...}) ``` With an API key: `POST /table/sessions/merge` **In the manual:** - Join the checks of two occupied tables (merge) (`TABLE-F16`) */
     'table.session.merge': { input: SessionMergeIn; output: SessionOut };
-    /** Seats a party at a free or reserved table: its check opens in Sales with the table's title. Without guests, the reservation's or the table's seats. order_id brings an open or parked check of Sales to the table. At a table reservations hold, reservation_id says whose party it is and walk_in that it has no reservation. */
+    /** Seats a party at a free or reserved table: its check opens in Sales with the table's title. Without guests, the reservation's or the table's seats. order_id brings an open or parked check of Sales to the table. At a table reservations hold, reservation_id says whose party it is and walk_in that it has no reservation. **How to call it:** ```js client.api.call('table.session.open', {...}) ``` With an API key: `POST /table/sessions/open` **In the manual:** - Seat a party at a free or reserved table (`TABLE-F10`) - Take a check that is already open to a table (`TABLE-F12`) - Put or remove the customer of a table (`TABLE-F32`) */
     'table.session.open': { input: SessionOpenIn; output: SessionOut };
+    /** **How to call it:** ```js client.api.call('table.session.park', {...}) ``` With an API key: `POST /table/sessions/park` **In the manual:** - Take the table away from a check (park it) (`TABLE-F13`) - Seat a parked check again (`TABLE-F24`) */
     'table.session.park': { input: SessionRefIn; output: SessionOut };
-    /** Seats a parked check at a free table again, with its guests, waiter and opening time; its check of Sales takes the table's title. The parked check goes by its id, from table.session.list (status=parked). At a table reservations hold, reservation_id says whose party it is and walk_in that it has no reservation. */
+    /** Seats a parked check at a free table again, with its guests, waiter and opening time; its check of Sales takes the table's title. The parked check goes by its id, from table.session.list (status=parked). At a table reservations hold, reservation_id says whose party it is and walk_in that it has no reservation. **How to call it:** ```js client.api.call('table.session.restore', {...}) ``` With an API key: `POST /table/sessions/restore` **In the manual:** - Take the table away from a check (park it) (`TABLE-F13`) - Seat a parked check again (`TABLE-F24`) */
     'table.session.restore': { input: SessionRestoreIn; output: SessionOut };
+    /** **How to call it:** ```js client.api.call('table.session.set_guests', {...}) ``` With an API key: `POST /table/sessions/set_guests` **In the manual:** - Correct the guests of an occupied table (`TABLE-F14`) */
     'table.session.set_guests': { input: SessionGuestsIn; output: SessionOut };
+    /** **How to call it:** ```js client.api.call('table.session.split', {...}) ``` With an API key: `POST /table/sessions/split` **In the manual:** - Split the check of a table (`TABLE-F17`) */
     'table.session.split': { input: SessionSplitIn; output: SplitOut };
-    /** Moves a table's check to a free or reserved table: the same check of Sales with that table's title, its guests, waiter and notes; the old table frees if nothing else sits there. At a table reservations hold, reservation_id says whose party it is and walk_in that it has no reservation. */
+    /** Moves a table's check to a free or reserved table: the same check of Sales with that table's title, its guests, waiter and notes; the old table frees if nothing else sits there. At a table reservations hold, reservation_id says whose party it is and walk_in that it has no reservation. **How to call it:** ```js client.api.call('table.session.transfer', {...}) ``` With an API key: `POST /table/sessions/transfer` **In the manual:** - Move the check to another table (transfer) (`TABLE-F15`) */
     'table.session.transfer': { input: SessionTransferIn; output: SessionOut };
+    /** **How to call it:** ```js client.api.call('table.settings.get', {}) ``` With an API key: `GET /table/settings` **In the manual:** - Set up the room: guests when seating and time warnings (`TABLE-F08`) */
     'table.settings.get': { input: Record<string, never>; output: SettingsOut };
+    /** **How to call it:** ```js client.api.call('table.settings.update', {...}) ``` With an API key: `POST /table/settings` **In the manual:** - Set up the room: guests when seating and time warnings (`TABLE-F08`) */
     'table.settings.update': { input: SettingsIn; output: SettingsOut };
+    /** **How to call it:** ```js client.api.call('table.table.bulk_create', {...}) ``` With an API key: `POST /table/tables/bulk_create` **In the manual:** - Add tables (`TABLE-F02`) - Place the tables on the plan (`TABLE-F03`) - Edit or delete a table (`TABLE-F04`) - Take a table out of service (block it) and bring it back (`TABLE-F05`) - Rename or delete a zone (`TABLE-F06`) - Create many tables at once (`TABLE-F07`) */
     'table.table.bulk_create': { input: TableBulkIn; output: TablesOut };
+    /** **How to call it:** ```js client.api.call('table.table.create', {...}) ``` With an API key: `POST /table/tables` **In the manual:** - Add tables (`TABLE-F02`) - Place the tables on the plan (`TABLE-F03`) - Edit or delete a table (`TABLE-F04`) - Take a table out of service (block it) and bring it back (`TABLE-F05`) - Rename or delete a zone (`TABLE-F06`) - Create many tables at once (`TABLE-F07`) */
     'table.table.create': { input: TableIn; output: TableOut };
+    /** **How to call it:** ```js client.api.call('table.table.delete', {...}) ``` With an API key: `POST /table/tables/delete` **In the manual:** - Add tables (`TABLE-F02`) - Place the tables on the plan (`TABLE-F03`) - Edit or delete a table (`TABLE-F04`) - Take a table out of service (block it) and bring it back (`TABLE-F05`) - Rename or delete a zone (`TABLE-F06`) - Create many tables at once (`TABLE-F07`) */
     'table.table.delete': { input: TableRefIn; output: DeletedOut };
+    /** **How to call it:** ```js client.api.call('table.table.get', {...}) ``` With an API key: `GET /table/tables/detail` **In the manual:** - See how the room is (`TABLE-F09`) - Seat a party at a free or reserved table (`TABLE-F10`) - Go back to an occupied table to order more or charge it (`TABLE-F11`) - Take a check that is already open to a table (`TABLE-F12`) - Take the table away from a check (park it) (`TABLE-F13`) - Correct the guests of an occupied table (`TABLE-F14`) - Move the check to another table (transfer) (`TABLE-F15`) - Join the checks of two occupied tables (merge) (`TABLE-F16`) - Split the check of a table (`TABLE-F17`) */
     'table.table.get': { input: TableRefIn; output: TableOut };
+    /** **How to call it:** ```js client.api.call('table.table.list', {...}) ``` With an API key: `GET /table/tables` **In the manual:** - Add tables (`TABLE-F02`) - See how the room is (`TABLE-F09`) - Free the table when the whole check is charged (`TABLE-F18`) - Delete the open check of a table in Sales (`TABLE-F20`) - See how much each table has run up (`TABLE-F33`) - See which tables have asked for the bill (`TABLE-F34`) */
     'table.table.list': { input: TableListIn; output: Page_TableOut_ };
+    /** **How to call it:** ```js client.api.call('table.table.move', {...}) ``` With an API key: `POST /table/tables/move` **In the manual:** - Add tables (`TABLE-F02`) - Place the tables on the plan (`TABLE-F03`) - Edit or delete a table (`TABLE-F04`) - Take a table out of service (block it) and bring it back (`TABLE-F05`) - Rename or delete a zone (`TABLE-F06`) - Create many tables at once (`TABLE-F07`) */
     'table.table.move': { input: TableMoveIn; output: TableOut };
+    /** **How to call it:** ```js client.api.call('table.table.update', {...}) ``` With an API key: `POST /table/tables/update` **In the manual:** - Add tables (`TABLE-F02`) - Place the tables on the plan (`TABLE-F03`) - Edit or delete a table (`TABLE-F04`) - Take a table out of service (block it) and bring it back (`TABLE-F05`) - Rename or delete a zone (`TABLE-F06`) - Create many tables at once (`TABLE-F07`) */
     'table.table.update': { input: TablePatchIn; output: TableOut };
+    /** **How to call it:** ```js client.api.call('table.waiter.list', {...}) ``` With an API key: `GET /table/waiters` **In the manual:** - Look up the checks of the room (open and closed) (`TABLE-F22`) */
     'table.waiter.list': { input: WaiterListIn; output: Page_WaiterOut_ };
+    /** **How to call it:** ```js client.api.call('table.zone.create', {...}) ``` With an API key: `POST /table/zones` **In the manual:** - Create and order the zones of the room (`TABLE-F01`) - Rename or delete a zone (`TABLE-F06`) */
     'table.zone.create': { input: ZoneIn; output: ZoneOut };
+    /** **How to call it:** ```js client.api.call('table.zone.delete', {...}) ``` With an API key: `POST /table/zones/delete` **In the manual:** - Create and order the zones of the room (`TABLE-F01`) - Rename or delete a zone (`TABLE-F06`) */
     'table.zone.delete': { input: ZoneRefIn; output: DeletedOut };
+    /** **How to call it:** ```js client.api.call('table.zone.get', {...}) ``` With an API key: `GET /table/zones/detail` **In the manual:** - Rename or delete a zone (`TABLE-F06`) */
     'table.zone.get': { input: ZoneRefIn; output: ZoneOut };
+    /** **How to call it:** ```js client.api.call('table.zone.list', {...}) ``` With an API key: `GET /table/zones` **In the manual:** - Create and order the zones of the room (`TABLE-F01`) - Rename or delete a zone (`TABLE-F06`) */
     'table.zone.list': { input: ZoneListIn; output: Page_ZoneOut_ };
+    /** **How to call it:** ```js client.api.call('table.zone.update', {...}) ``` With an API key: `POST /table/zones/update` **In the manual:** - Create and order the zones of the room (`TABLE-F01`) - Rename or delete a zone (`TABLE-F06`) */
     'table.zone.update': { input: ZonePatchIn; output: ZoneOut };
   }
 }

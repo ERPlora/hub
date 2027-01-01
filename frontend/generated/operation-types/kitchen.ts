@@ -707,43 +707,69 @@ export interface TicketsOut {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** **How to call it:** ```js client.api.call('kitchen.item.bump', {...}) ``` With an API key: `POST /kitchen/items/bump` **In the manual:** - A menu of the day on the ticket (`KITCHEN-F06`) - Mark dishes ready (`KITCHEN-F11`) */
     'kitchen.item.bump': { input: ItemBumpIn; output: TicketOut };
+    /** **How to call it:** ```js client.api.call('kitchen.item.recall', {...}) ``` With an API key: `POST /kitchen/items/recall` **In the manual:** - Recall what was marked by mistake (`KITCHEN-F12`) */
     'kitchen.item.recall': { input: ItemRecallIn; output: TicketOut };
+    /** **How to call it:** ```js client.api.call('kitchen.log.list', {...}) ``` With an API key: `GET /kitchen/log` **In the manual:** - Look up the kitchen history (`KITCHEN-F25`) */
     'kitchen.log.list': { input: LogListIn; output: Page_LogOut_ };
-    /** What a station's window offers in its two selections: every live category and product of Inventory, each with the station it goes to today. The model reads the routing from its list, so it is no tool of the assistant. */
+    /** What a station's window offers in its two selections: every live category and product of Inventory, each with the station it goes to today. The model reads the routing from its list, so it is no tool of the assistant. **How to call it:** ```js client.api.call('kitchen.routing.catalog', {}) ``` With an API key: `GET /kitchen/routing/catalog` **In the manual:** - Send products and categories to a station (and remove them) (`KITCHEN-F04`) */
     'kitchen.routing.catalog': { input: Record<string, never>; output: RoutingCatalogOut };
+    /** **How to call it:** ```js client.api.call('kitchen.routing.clear', {...}) ``` With an API key: `POST /kitchen/routing/clear` **In the manual:** - Send products and categories to a station (and remove them) (`KITCHEN-F04`) */
     'kitchen.routing.clear': { input: RoutingClearIn; output: RouteOut };
+    /** **How to call it:** ```js client.api.call('kitchen.routing.list', {...}) ``` With an API key: `GET /kitchen/routing` **In the manual:** - Send products and categories to a station (and remove them) (`KITCHEN-F04`) */
     'kitchen.routing.list': { input: RoutingListIn; output: Page_RouteOut_ };
-    /** Sets everything a station receives at once: exactly the categories and products listed go to it; what it had and is not listed stops going to it (it goes by its category, or to no station), and what went to another station moves to it. Both lists go in full, by the ids Inventory gives them. Only the rounds sent from now on follow it. A station switched off takes nothing new. */
+    /** Sets everything a station receives at once: exactly the categories and products listed go to it; what it had and is not listed stops going to it (it goes by its category, or to no station), and what went to another station moves to it. Both lists go in full, by the ids Inventory gives them. Only the rounds sent from now on follow it. A station switched off takes nothing new. **How to call it:** ```js client.api.call('kitchen.routing.replace', {...}) ``` With an API key: `POST /kitchen/routing/replace` **In the manual:** - Send products and categories to a station (and remove them) (`KITCHEN-F04`) */
     'kitchen.routing.replace': { input: RoutingReplaceIn; output: StationOut };
+    /** **How to call it:** ```js client.api.call('kitchen.routing.set', {...}) ``` With an API key: `POST /kitchen/routing` **In the manual:** - Send products and categories to a station (and remove them) (`KITCHEN-F04`) */
     'kitchen.routing.set': { input: RoutingSetIn; output: RouteOut };
+    /** **How to call it:** ```js client.api.call('kitchen.settings.get', {}) ``` With an API key: `GET /kitchen/settings` **In the manual:** - Adjust the kitchen display (`KITCHEN-F26`) */
     'kitchen.settings.get': { input: Record<string, never>; output: SettingsOut };
+    /** **How to call it:** ```js client.api.call('kitchen.settings.update', {...}) ``` With an API key: `POST /kitchen/settings` **In the manual:** - Adjust the kitchen display (`KITCHEN-F26`) */
     'kitchen.settings.update': { input: SettingsPatchIn; output: SettingsOut };
-    /** Creates a kitchen station (grill, bar, desserts) with its colour, whether it goes to the screen, to paper or both, and its printer: the kitchen or bar function prints it on the active printer of that function; printer_name only for one of the business's printers, by its name as Printing lists it. A new station gets nothing until products or categories are routed to it (kitchen.routing.replace): whatever has no route goes to no station. */
+    /** Creates a kitchen station (grill, bar, desserts) with its colour, whether it goes to the screen, to paper or both, and its printer: the kitchen or bar function prints it on the active printer of that function; printer_name only for one of the business's printers, by its name as Printing lists it. A new station gets nothing until products or categories are routed to it (kitchen.routing.replace): whatever has no route goes to no station. **How to call it:** ```js client.api.call('kitchen.station.create', {...}) ``` With an API key: `POST /kitchen/stations` **In the manual:** - Create a station (`KITCHEN-F01`) - Edit, rename or switch off a station (`KITCHEN-F02`) - Delete a station (`KITCHEN-F03`) */
     'kitchen.station.create': { input: StationIn; output: StationOut };
+    /** **How to call it:** ```js client.api.call('kitchen.station.delete', {...}) ``` With an API key: `POST /kitchen/stations/delete` **In the manual:** - Create a station (`KITCHEN-F01`) - Edit, rename or switch off a station (`KITCHEN-F02`) - Delete a station (`KITCHEN-F03`) */
     'kitchen.station.delete': { input: StationRefIn; output: DeletedOut };
-    /** One station by its id or its name, for the assistant's card (``schemas.A_STATION``) and for a link to a station's window, which reads it by its id; the model reads the stations from their list, so it is no tool of the assistant. */
+    /** One station by its id or its name, for the assistant's card (``schemas.A_STATION``) and for a link to a station's window, which reads it by its id; the model reads the stations from their list, so it is no tool of the assistant. **How to call it:** ```js client.api.call('kitchen.station.get', {...}) ``` With an API key: `GET /kitchen/stations/detail` **In the manual:** - Edit, rename or switch off a station (`KITCHEN-F02`) - Delete a station (`KITCHEN-F03`) - Send products and categories to a station (and remove them) (`KITCHEN-F04`) */
     'kitchen.station.get': { input: StationRefIn; output: StationOut };
+    /** **How to call it:** ```js client.api.call('kitchen.station.list', {...}) ``` With an API key: `GET /kitchen/stations` **In the manual:** - Create a station (`KITCHEN-F01`) - Edit, rename or switch off a station (`KITCHEN-F02`) - Delete a station (`KITCHEN-F03`) - Send products and categories to a station (and remove them) (`KITCHEN-F04`) */
     'kitchen.station.list': { input: StationListIn; output: Page_StationOut_ };
-    /** The printers a station's dialog offers. Given a printer's name, the refusal of one the business does not have: the check of a station's writes before the assistant's card. */
+    /** The printers a station's dialog offers. Given a printer's name, the refusal of one the business does not have: the check of a station's writes before the assistant's card. **How to call it:** ```js client.api.call('kitchen.station.printers', {...}) ``` With an API key: `GET /kitchen/stations/printers` */
     'kitchen.station.printers': { input: StationPrintersIn; output: StationPrintersOut };
+    /** **How to call it:** ```js client.api.call('kitchen.station.update', {...}) ``` With an API key: `POST /kitchen/stations/update` **In the manual:** - Create a station (`KITCHEN-F01`) - Edit, rename or switch off a station (`KITCHEN-F02`) - Delete a station (`KITCHEN-F03`) */
     'kitchen.station.update': { input: StationPatchIn; output: StationOut };
+    /** **How to call it:** ```js client.api.call('kitchen.ticket.all_day', {...}) ``` With an API key: `GET /kitchen/all_day` **In the manual:** - See how much is left to cook (`KITCHEN-F15`) */
     'kitchen.ticket.all_day': { input: AllDayIn; output: AllDayOut };
+    /** **How to call it:** ```js client.api.call('kitchen.ticket.board', {...}) ``` With an API key: `GET /kitchen/board` **In the manual:** - A menu of the day on the ticket (`KITCHEN-F06`) - Notes on each dish (`KITCHEN-F07`) - See the kitchen board (`KITCHEN-F10`) - Serve what is ready (`KITCHEN-F13`) - Give Cash register the tickets still under way (`KITCHEN-F31`) - Highlight the customer's allergy on the card and on paper (`KITCHEN-F32`) */
     'kitchen.ticket.board': { input: BoardIn; output: BoardOut };
+    /** **How to call it:** ```js client.api.call('kitchen.ticket.by_order', {...}) ``` With an API key: `GET /kitchen/tickets/by_order` **In the manual:** - Follow the check's tickets from the till (`KITCHEN-F19`) */
     'kitchen.ticket.by_order': { input: ByOrderIn; output: TicketsOut };
+    /** **How to call it:** ```js client.api.call('kitchen.ticket.cancel', {...}) ``` With an API key: `POST /kitchen/tickets/cancel` **In the manual:** - Cancel a ticket (`KITCHEN-F22`) */
     'kitchen.ticket.cancel': { input: TicketCancelIn; output: TicketOut };
+    /** **How to call it:** ```js client.api.call('kitchen.ticket.create', {...}) ``` With an API key: `POST /kitchen/tickets` **In the manual:** - Create a ticket by hand (`KITCHEN-F23`) */
     'kitchen.ticket.create': { input: TicketCreateIn; output: TicketOut };
+    /** **How to call it:** ```js client.api.call('kitchen.ticket.delete', {...}) ``` With an API key: `POST /kitchen/tickets/delete` **In the manual:** - Delete a ticket (`KITCHEN-F24`) */
     'kitchen.ticket.delete': { input: TicketRefIn; output: DeletedOut };
+    /** **How to call it:** ```js client.api.call('kitchen.ticket.get', {...}) ``` With an API key: `GET /kitchen/tickets/detail` **In the manual:** - Move a ticket from the Tickets list (`KITCHEN-F21`) - Highlight the customer's allergy on the card and on paper (`KITCHEN-F32`) */
     'kitchen.ticket.get': { input: TicketRefIn; output: TicketOut };
+    /** **How to call it:** ```js client.api.call('kitchen.ticket.list', {...}) ``` With an API key: `GET /kitchen/tickets` **In the manual:** - Move a ticket from the Tickets list (`KITCHEN-F21`) - Highlight the customer's allergy on the card and on paper (`KITCHEN-F32`) */
     'kitchen.ticket.list': { input: TicketListIn; output: Page_TicketRowOut_ };
+    /** **How to call it:** ```js client.api.call('kitchen.ticket.notices', {...}) ``` With an API key: `GET /kitchen/tickets/notices` **In the manual:** - Receive the round the till sends (`KITCHEN-F05`) - Ring when a ticket arrives (`KITCHEN-F16`) */
     'kitchen.ticket.notices': { input: NoticesIn; output: NoticesOut };
+    /** **How to call it:** ```js client.api.call('kitchen.ticket.ready', {...}) ``` With an API key: `POST /kitchen/tickets/ready` **In the manual:** - Move a ticket from the Tickets list (`KITCHEN-F21`) */
     'kitchen.ticket.ready': { input: TicketRefIn; output: TicketOut };
+    /** **How to call it:** ```js client.api.call('kitchen.ticket.recall', {...}) ``` With an API key: `POST /kitchen/tickets/recall` **In the manual:** - Move a ticket from the Tickets list (`KITCHEN-F21`) */
     'kitchen.ticket.recall': { input: TicketRefIn; output: TicketOut };
-    /** Prints a kitchen ticket again, as a copy, on its stations' printers. waits_for_device tells whether it waits in the queue for a device to print it. */
+    /** Prints a kitchen ticket again, as a copy, on its stations' printers. waits_for_device tells whether it waits in the queue for a device to print it. **How to call it:** ```js client.api.call('kitchen.ticket.reprint', {...}) ``` With an API key: `POST /kitchen/tickets/reprint` **In the manual:** - Reprint a ticket (`KITCHEN-F09`) */
     'kitchen.ticket.reprint': { input: TicketRefIn; output: TicketReprintOut };
+    /** **How to call it:** ```js client.api.call('kitchen.ticket.send', {...}) ``` With an API key: `POST /kitchen/tickets/send` **In the manual:** - A menu of the day on the ticket (`KITCHEN-F06`) - Notes on each dish (`KITCHEN-F07`) - Send the round from the till, normal or rush (`KITCHEN-F18`) - Highlight the customer's allergy on the card and on paper (`KITCHEN-F32`) */
     'kitchen.ticket.send': { input: TicketSendIn; output: TicketOut };
+    /** **How to call it:** ```js client.api.call('kitchen.ticket.serve', {...}) ``` With an API key: `POST /kitchen/tickets/serve` **In the manual:** - Serve what is ready (`KITCHEN-F13`) */
     'kitchen.ticket.serve': { input: TicketRefIn; output: TicketOut };
+    /** **How to call it:** ```js client.api.call('kitchen.ticket.set_rush', {...}) ``` With an API key: `POST /kitchen/tickets/set_rush` **In the manual:** - Mark a round rush from the kitchen display (`KITCHEN-F14`) - Mark a round rush from the till (`KITCHEN-F20`) */
     'kitchen.ticket.set_rush': { input: TicketRushIn; output: TicketOut };
+    /** **How to call it:** ```js client.api.call('kitchen.ticket.start', {...}) ``` With an API key: `POST /kitchen/tickets/start` **In the manual:** - Move a ticket from the Tickets list (`KITCHEN-F21`) */
     'kitchen.ticket.start': { input: TicketRefIn; output: TicketOut };
   }
 }

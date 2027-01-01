@@ -335,38 +335,43 @@ export interface WeekOut {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    /** SCHEDULE-F10; the rules are the server's own, the caller only says when. */
+    /** SCHEDULE-F10; the rules are the server's own, the caller only says when. **How to call it:** ```js client.api.call('schedule.business.is_open', {...}) ``` With an API key: `GET /schedule/is_open` **In the manual:** - Ask whether the business is open at a moment (`SCHEDULE-F10`) */
     'schedule.business.is_open': { input: IsOpenIn; output: IsOpenOut };
-    /** SCHEDULE-F11: what the appointment book crosses with each professional's availability (staff). */
+    /** SCHEDULE-F11: what the appointment book crosses with each professional's availability (staff). **How to call it:** ```js client.api.call('schedule.hours.for_range', {...}) ``` With an API key: `GET /schedule/hours` **In the manual:** - Give Appointments the hours of some days (`SCHEDULE-F11`) - The customer asks about the business on WhatsApp (`WHATSAPP_INBOX-F43`) */
     'schedule.hours.for_range': { input: HoursRangeIn; output: HoursRangeOut };
-    /** SCHEDULE-F05: two temporary changes never cover the same day. */
+    /** SCHEDULE-F05: two temporary changes never cover the same day. **How to call it:** ```js client.api.call('schedule.override.create', {...}) ``` With an API key: `POST /schedule/overrides` **In the manual:** - Add a temporary change (`SCHEDULE-F05`) */
     'schedule.override.create': { input: OverrideIn; output: OverrideOut };
-    /** SCHEDULE-F06. */
+    /** SCHEDULE-F06. **How to call it:** ```js client.api.call('schedule.override.delete', {...}) ``` With an API key: `POST /schedule/overrides/delete` **In the manual:** - Delete a special day or a temporary change (`SCHEDULE-F06`) */
     'schedule.override.delete': { input: OverrideRefIn; output: DeletedOut };
+    /** **How to call it:** ```js client.api.call('schedule.override.get', {...}) ``` With an API key: `GET /schedule/overrides/detail` **In the manual:** - Delete a special day or a temporary change (`SCHEDULE-F06`) - Correct a special day or a temporary change (`SCHEDULE-F13`) */
     'schedule.override.get': { input: ByIdIn; output: OverrideOut };
+    /** **How to call it:** ```js client.api.call('schedule.override.list', {...}) ``` With an API key: `GET /schedule/overrides` **In the manual:** - Add a temporary change (`SCHEDULE-F05`) - Delete a special day or a temporary change (`SCHEDULE-F06`) - Correct a special day or a temporary change (`SCHEDULE-F13`) */
     'schedule.override.list': { input: OverrideListIn; output: Page_OverrideOut_ };
-    /** SCHEDULE-F13; no change, no event. */
+    /** SCHEDULE-F13; no change, no event. **How to call it:** ```js client.api.call('schedule.override.update', {...}) ``` With an API key: `POST /schedule/overrides/update` **In the manual:** - Correct a special day or a temporary change (`SCHEDULE-F13`) */
     'schedule.override.update': { input: OverridePatchIn; output: OverrideOut };
+    /** **How to call it:** ```js client.api.call('schedule.settings.get', {}) ``` With an API key: `GET /schedule/settings` **In the manual:** - Confirm the default week (`SCHEDULE-F03`) - Choose which day the week starts on (`SCHEDULE-F08`) - See the time zone the schedule is read with (`SCHEDULE-F09`) */
     'schedule.settings.get': { input: Record<string, never>; output: SettingsOut };
-    /** SCHEDULE-F08: the first save creates the row; only a change says so. */
+    /** SCHEDULE-F08: the first save creates the row; only a change says so. **How to call it:** ```js client.api.call('schedule.settings.update', {...}) ``` With an API key: `POST /schedule/settings` **In the manual:** - Choose which day the week starts on (`SCHEDULE-F08`) */
     'schedule.settings.update': { input: SettingsIn; output: SettingsOut };
-    /** SCHEDULE-F07: tolerant per day, never silent; one «created» per day that went in. */
+    /** SCHEDULE-F07: tolerant per day, never silent; one «created» per day that went in. **How to call it:** ```js client.api.call('schedule.special_day.bulk_create', {...}) ``` With an API key: `POST /schedule/special_days/bulk_create` **In the manual:** - Load several special days at once (`SCHEDULE-F07`) */
     'schedule.special_day.bulk_create': { input: BulkSpecialDayIn; output: BulkCreatedOut };
-    /** SCHEDULE-F04: one special day per date. */
+    /** SCHEDULE-F04: one special day per date. **How to call it:** ```js client.api.call('schedule.special_day.create', {...}) ``` With an API key: `POST /schedule/special_days` **In the manual:** - Add a special day (`SCHEDULE-F04`) */
     'schedule.special_day.create': { input: SpecialDayIn; output: SpecialDayOut };
-    /** SCHEDULE-F06. */
+    /** SCHEDULE-F06. **How to call it:** ```js client.api.call('schedule.special_day.delete', {...}) ``` With an API key: `POST /schedule/special_days/delete` **In the manual:** - Delete a special day or a temporary change (`SCHEDULE-F06`) */
     'schedule.special_day.delete': { input: SpecialDayRefIn; output: DeletedOut };
+    /** **How to call it:** ```js client.api.call('schedule.special_day.get', {...}) ``` With an API key: `GET /schedule/special_days/detail` **In the manual:** - Delete a special day or a temporary change (`SCHEDULE-F06`) - Correct a special day or a temporary change (`SCHEDULE-F13`) */
     'schedule.special_day.get': { input: ByIdIn; output: SpecialDayOut };
+    /** **How to call it:** ```js client.api.call('schedule.special_day.list', {...}) ``` With an API key: `GET /schedule/special_days` **In the manual:** - Add a special day (`SCHEDULE-F04`) - Delete a special day or a temporary change (`SCHEDULE-F06`) - Correct a special day or a temporary change (`SCHEDULE-F13`) */
     'schedule.special_day.list': { input: SpecialDayListIn; output: Page_SpecialDayOut_ };
-    /** SCHEDULE-F13; no change, no event. */
+    /** SCHEDULE-F13; no change, no event. **How to call it:** ```js client.api.call('schedule.special_day.update', {...}) ``` With an API key: `POST /schedule/special_days/update` **In the manual:** - Correct a special day or a temporary change (`SCHEDULE-F13`) */
     'schedule.special_day.update': { input: SpecialDayPatchIn; output: SpecialDayOut };
-    /** SCHEDULE-F03: no hour travels; confirming twice says nothing. */
+    /** SCHEDULE-F03: no hour travels; confirming twice says nothing. **How to call it:** ```js client.api.call('schedule.week.confirm', {}) ``` With an API key: `POST /schedule/week/confirm` **In the manual:** - Confirm the default week (`SCHEDULE-F03`) */
     'schedule.week.confirm': { input: Record<string, never>; output: WeekOut };
-    /** SCHEDULE-F01: the seven days, from the one the settings say. */
+    /** SCHEDULE-F01: the seven days, from the one the settings say. **How to call it:** ```js client.api.call('schedule.week.get', {}) ``` With an API key: `GET /schedule/week` **In the manual:** - See the week's hours (`SCHEDULE-F01`) - Confirm the default week (`SCHEDULE-F03`) - The customer asks about the business on WhatsApp (`WHATSAPP_INBOX-F43`) */
     'schedule.week.get': { input: Record<string, never>; output: WeekOut };
-    /** SCHEDULE-F02: the day's intervals are replaced, and whoever saves a day has seen the week. */
+    /** SCHEDULE-F02: the day's intervals are replaced, and whoever saves a day has seen the week. **How to call it:** ```js client.api.call('schedule.week.set_day', {...}) ``` With an API key: `POST /schedule/week/set_day` **In the manual:** - Set a day's hours (`SCHEDULE-F02`) */
     'schedule.week.set_day': { input: SetDayIn; output: WeekOut };
-    /** SCHEDULE-F14: each day sent is saved as SCHEDULE-F02 saves one, all in one write. */
+    /** SCHEDULE-F14: each day sent is saved as SCHEDULE-F02 saves one, all in one write. **How to call it:** ```js client.api.call('schedule.week.set_days', {...}) ``` With an API key: `POST /schedule/week/set_days` **In the manual:** - Set the hours of several days at once (`SCHEDULE-F14`) */
     'schedule.week.set_days': { input: SetDaysIn; output: WeekOut };
   }
 }

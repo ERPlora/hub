@@ -507,38 +507,47 @@ export interface TaxSettingsOut {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
+    /** **How to call it:** ```js client.api.call('tax.alias.create', {...}) ``` With an API key: `POST /tax/aliases` **In the manual:** - Import products from a CSV or an Excel (`INVENTORY-F09`) - Teach a category alias by hand (`TAX-F14`) - Tell the Inventory importer which category a text is (`TAX-F15`) */
     'tax.alias.create': { input: AliasIn; output: AliasOut };
-    /** Sorted by the column asked, ``alias`` and ``id`` as the tie-break. */
+    /** Sorted by the column asked, ``alias`` and ``id`` as the tie-break. **How to call it:** ```js client.api.call('tax.alias.list', {...}) ``` With an API key: `GET /tax/aliases` **In the manual:** - View the category aliases (`TAX-F13`) - Tell the Inventory importer which category a text is (`TAX-F15`) */
     'tax.alias.list': { input: AliasListIn; output: Page_AliasOut_ };
+    /** **How to call it:** ```js client.api.call('tax.alias.resolve', {...}) ``` With an API key: `GET /tax/aliases/resolve` **In the manual:** - Import products from a CSV or an Excel (`INVENTORY-F09`) - Import categories from a CSV or an Excel (`INVENTORY-F10`) - Tell the Inventory importer which category a text is (`TAX-F15`) */
     'tax.alias.resolve': { input: AliasResolveIn; output: AliasResolveOut };
+    /** **How to call it:** ```js client.api.call('tax.category.activate', {...}) ``` With an API key: `POST /tax/categories/activate` **In the manual:** - Deactivate and restore a custom tax category (`TAX-F21`) */
     'tax.category.activate': { input: CategoryRefIn; output: CategoryOut };
+    /** **How to call it:** ```js client.api.call('tax.category.create', {...}) ``` With an API key: `POST /tax/categories` **In the manual:** - Import products from a CSV or an Excel (`INVENTORY-F09`) - Create a custom tax category (`TAX-F02`) - Tell the Inventory importer which category a text is (`TAX-F15`) */
     'tax.category.create': { input: CategoryIn; output: CategoryOut };
+    /** **How to call it:** ```js client.api.call('tax.category.deactivate', {...}) ``` With an API key: `POST /tax/categories/deactivate` **In the manual:** - Deactivate and restore a custom tax category (`TAX-F21`) */
     'tax.category.deactivate': { input: CategoryRefIn; output: CategoryOut };
+    /** **How to call it:** ```js client.api.call('tax.category.get', {...}) ``` With an API key: `GET /tax/categories/detail` **In the manual:** - Create a custom tax category (`TAX-F02`) - Hand the rules and the categories to Sales, Invoicing, Inventory and Services (`TAX-F19`) */
     'tax.category.get': { input: CategoryGetIn; output: CategoryNamedOut };
-    /** Sorted by the column asked, ``key`` and ``id`` as the tie-break; each row with today's rate. */
+    /** Sorted by the column asked, ``key`` and ``id`` as the tie-break; each row with today's rate. **How to call it:** ```js client.api.call('tax.category.list', {...}) ``` With an API key: `GET /tax/categories` **In the manual:** - Create a menu at a closed price (`COMBO-F02`) - Change the details of a menu, put it on sale or take it off sale (`COMBO-F03`) - Split the VAT of a menu (`COMBO-F09`) - Create a product (`INVENTORY-F01`) - Edit a product (`INVENTORY-F02`) - Create and edit a category (`INVENTORY-F06`) - Import products from a CSV or an Excel (`INVENTORY-F09`) - View the tax categories (`TAX-F01`) - Hand the rules and the categories to Sales, Invoicing, Inventory and Services (`TAX-F19`) - Deactivate and restore a custom tax category (`TAX-F21`) */
     'tax.category.list': { input: CategoryListIn; output: Page_CategoryRowOut_ };
-    /** A category of the business's own, corrected: its key never changes; what is left out stays as it is. */
+    /** A category of the business's own, corrected: its key never changes; what is left out stays as it is. **How to call it:** ```js client.api.call('tax.category.rename', {...}) ``` With an API key: `POST /tax/categories/rename` **In the manual:** - Correct a custom tax category (`TAX-F20`) */
     'tax.category.rename': { input: CategoryRenameIn; output: CategoryOut };
-    /** An amount in cents of a category; ``date`` defaults to the business's today. */
+    /** An amount in cents of a category; ``date`` defaults to the business's today. **How to call it:** ```js client.api.call('tax.rate.calculate', {...}) ``` With an API key: `GET /tax/rates/calculate` **In the manual:** - Take the order from the usual or the catalog (`SALES_ORDER-F02`) - Save the order to deliver it later (`SALES_ORDER-F05`) - Calculate the tax of an amount (`TAX-F18`) - Hand the rules and the categories to Sales, Invoicing, Inventory and Services (`TAX-F19`) */
     'tax.rate.calculate': { input: CalculateIn; output: CalculationOut };
-    /** Which rule: its ``id``, or its country, region and category (by voice). By its slot, deactivating or ending names the active root rule in force today, and reactivating the most recent deactivated root rule of that slot. */
+    /** Which rule: its ``id``, or its country, region and category (by voice). By its slot, deactivating or ending names the active root rule in force today, and reactivating the most recent deactivated root rule of that slot. **How to call it:** ```js client.api.call('tax.rule.activate', {...}) ``` With an API key: `POST /tax/rules/activate` **In the manual:** - Deactivate and restore a rule (`TAX-F08`) */
     'tax.rule.activate': { input: RuleRefIn; output: RuleOut };
+    /** **How to call it:** ```js client.api.call('tax.rule.bulk_create', {...}) ``` With an API key: `POST /tax/rules/bulk_create` **In the manual:** - Create several rules at once (`TAX-F12`) */
     'tax.rule.bulk_create': { input: RuleBulkIn; output: RuleBulkOut };
+    /** **How to call it:** ```js client.api.call('tax.rule.countries', {...}) ``` With an API key: `GET /tax/rules/countries` **In the manual:** - View and filter the rules (`TAX-F03`) - Set up a business in the Canary Islands, Ceuta or Melilla (`TAX-F11`) */
     'tax.rule.countries': { input: RuleCountriesIn; output: RuleCountriesOut };
-    /** A rule; with ``parent_id`` it is a component (the equivalence surcharge) of that root rule. */
+    /** A rule; with ``parent_id`` it is a component (the equivalence surcharge) of that root rule. **How to call it:** ```js client.api.call('tax.rule.create', {...}) ``` With an API key: `POST /tax/rules` **In the manual:** - Set the rate of a category in a country or region (`TAX-F04`) - Declare an exempt, not subject or reverse-charge operation (`TAX-F05`) - Add an equivalence surcharge to a rate (`TAX-F06`) - Set up a business in the Canary Islands, Ceuta or Melilla (`TAX-F11`) */
     'tax.rule.create': { input: RuleIn; output: RuleOut };
-    /** Which rule: its ``id``, or its country, region and category (by voice). By its slot, deactivating or ending names the active root rule in force today, and reactivating the most recent deactivated root rule of that slot. */
+    /** Which rule: its ``id``, or its country, region and category (by voice). By its slot, deactivating or ending names the active root rule in force today, and reactivating the most recent deactivated root rule of that slot. **How to call it:** ```js client.api.call('tax.rule.deactivate', {...}) ``` With an API key: `POST /tax/rules/deactivate` **In the manual:** - Deactivate and restore a rule (`TAX-F08`) */
     'tax.rule.deactivate': { input: RuleRefIn; output: RuleOut };
+    /** **How to call it:** ```js client.api.call('tax.rule.end', {...}) ``` With an API key: `POST /tax/rules/end` **In the manual:** - Change a rate from a date (`TAX-F07`) */
     'tax.rule.end': { input: RuleEndIn; output: RuleOut };
-    /** Sorted by the column asked (by category, a component follows its root); ``id`` as the tie-break. */
+    /** Sorted by the column asked (by category, a component follows its root); ``id`` as the tie-break. **How to call it:** ```js client.api.call('tax.rule.list', {...}) ``` With an API key: `GET /tax/rules` **In the manual:** - View and filter the rules (`TAX-F03`) */
     'tax.rule.list': { input: RuleListIn; output: Page_RuleOut_ };
-    /** Active first, the newest first; an unknown category has none. */
+    /** Active first, the newest first; an unknown category has none. **How to call it:** ```js client.api.call('tax.rule.parent_candidates', {...}) ``` With an API key: `GET /tax/rules/parent_candidates` **In the manual:** - Add an equivalence surcharge to a rate (`TAX-F06`) */
     'tax.rule.parent_candidates': { input: RuleParentIn; output: Page_RuleOut_ };
-    /** Whether the business can price a sale today: an active root rule in force in its country (TAX-F17). Any qualification and any tax family count (an exempt physiotherapist, a Canary business). Only that country's: a business of another country also keeps Spain's factory rules, which never price its sales (hub#996), so they never tell it its taxes are set up. */
+    /** Whether the business can price a sale today: an active root rule in force in its country (TAX-F17). Any qualification and any tax family count (an exempt physiotherapist, a Canary business). Only that country's: a business of another country also keeps Spain's factory rules, which never price its sales (hub#996), so they never tell it its taxes are set up. **How to call it:** ```js client.api.call('tax.rule.status', {...}) ``` With an API key: `GET /tax/rules/status` **In the manual:** - Warn that rates are missing for the business's country (`TAX-F17`) */
     'tax.rule.status': { input: RuleStatusIn; output: RuleStatusOut };
-    /** Nothing to say: a business has one set of tax settings. */
+    /** Nothing to say: a business has one set of tax settings. **How to call it:** ```js client.api.call('tax.settings.get', {}) ``` With an API key: `GET /tax/settings` **In the manual:** - Set up a business in the Canary Islands, Ceuta or Melilla (`TAX-F11`) */
     'tax.settings.get': { input: Record<string, never>; output: TaxSettingsOut };
-    /** The business's region: one of its country's tax territories, or none (the whole country). */
+    /** The business's region: one of its country's tax territories, or none (the whole country). **How to call it:** ```js client.api.call('tax.settings.update', {...}) ``` With an API key: `POST /tax/settings` **In the manual:** - Set up a business in the Canary Islands, Ceuta or Melilla (`TAX-F11`) */
     'tax.settings.update': { input: TaxSettingsIn; output: TaxSettingsOut };
   }
 }

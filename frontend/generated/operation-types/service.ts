@@ -1323,64 +1323,95 @@ export interface VoidIn {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    /** Assigning someone who already has the service changes their own duration and price. */
+    /** Assigning someone who already has the service changes their own duration and price. **How to call it:** ```js client.api.call('service.assignment.assign', {...}) ``` With an API key: `POST /service/assignments/assign` **In the manual:** - Assign a professional to a service (`SERVICE-F31`) */
     'service.assignment.assign': { input: AssignIn; output: AssignmentOut };
+    /** **How to call it:** ```js client.api.call('service.assignment.eligible', {...}) ``` With an API key: `GET /service/assignments/eligible` **In the manual:** - Know who can perform a service (`SERVICE-F33`) */
     'service.assignment.eligible': { input: EligibleIn; output: Page_EligibleOut_ };
+    /** **How to call it:** ```js client.api.call('service.assignment.get', {...}) ``` With an API key: `GET /service/assignments/detail` **In the manual:** - Change or remove a professional from a service (`SERVICE-F32`) */
     'service.assignment.get': { input: ByIdIn; output: AssignmentDetailOut };
+    /** **How to call it:** ```js client.api.call('service.assignment.list', {...}) ``` With an API key: `GET /service/assignments` **In the manual:** - Assign a professional to a service (`SERVICE-F31`) - Change or remove a professional from a service (`SERVICE-F32`) */
     'service.assignment.list': { input: AssignmentListIn; output: Page_AssignmentOut_ };
+    /** **How to call it:** ```js client.api.call('service.assignment.remove', {...}) ``` With an API key: `POST /service/assignments/remove` **In the manual:** - Change or remove a professional from a service (`SERVICE-F32`) */
     'service.assignment.remove': { input: AssignmentRefIn; output: DeletedOut };
-    /** Only the fields sent change; ``null`` removes an own duration or price. */
+    /** Only the fields sent change; ``null`` removes an own duration or price. **How to call it:** ```js client.api.call('service.assignment.update', {...}) ``` With an API key: `POST /service/assignments/update` **In the manual:** - Change or remove a professional from a service (`SERVICE-F32`) */
     'service.assignment.update': { input: AssignmentPatchIn; output: AssignmentOut };
+    /** **How to call it:** ```js client.api.call('service.catalog.status', {}) ``` With an API key: `GET /service/catalog/status` **In the manual:** - Add a service (`SERVICE-F01`) */
     'service.catalog.status': { input: Record<string, never>; output: CatalogStatusOut };
+    /** **How to call it:** ```js client.api.call('service.category.create', {...}) ``` With an API key: `POST /service/categories` **In the manual:** - Create and edit categories (`SERVICE-F07`) */
     'service.category.create': { input: CategoryIn; output: CategoryOut };
+    /** **How to call it:** ```js client.api.call('service.category.delete', {...}) ``` With an API key: `POST /service/categories/delete` **In the manual:** - Delete a category (`SERVICE-F08`) */
     'service.category.delete': { input: CategoryRefIn; output: DeletedOut };
+    /** **How to call it:** ```js client.api.call('service.category.get', {...}) ``` With an API key: `GET /service/categories/detail` **In the manual:** - Create and edit categories (`SERVICE-F07`) */
     'service.category.get': { input: CategoryRefIn; output: CategoryOut };
+    /** **How to call it:** ```js client.api.call('service.category.list', {...}) ``` With an API key: `GET /service/categories` **In the manual:** - Create and edit categories (`SERVICE-F07`) - Delete a category (`SERVICE-F08`) */
     'service.category.list': { input: CategoryListIn; output: Page_CategoryOut_ };
-    /** Only the fields sent change; ``parent_id: null`` makes it a root category. */
+    /** Only the fields sent change; ``parent_id: null`` makes it a root category. **How to call it:** ```js client.api.call('service.category.update', {...}) ``` With an API key: `POST /service/categories/update` **In the manual:** - Create and edit categories (`SERVICE-F07`) */
     'service.category.update': { input: CategoryPatchIn; output: CategoryOut };
+    /** **How to call it:** ```js client.api.call('service.grant.adjust', {...}) ``` With an API key: `POST /service/grants/adjust` **In the manual:** - Give sessions, extend the expiry or correct the balance (`SERVICE-F18`) */
     'service.grant.adjust': { input: AdjustIn; output: GrantOut };
+    /** **How to call it:** ```js client.api.call('service.grant.adjust_check', {...}) ``` With an API key: `GET /service/grants/adjust_check` **In the manual:** - Give sessions, extend the expiry or correct the balance (`SERVICE-F18`) */
     'service.grant.adjust_check': { input: ByIdIn; output: AdjustCheckOut };
-    /** Grants (sells) a voucher of the catalog to a customer (by name or phone), with the amount paid and the sale that charged it (and its line, if the sale charged several): its uses and validity are frozen and its expiry counts from the purchase. Without the sale that charged it at the till, its sessions count for nobody's commission. */
+    /** Grants (sells) a voucher of the catalog to a customer (by name or phone), with the amount paid and the sale that charged it (and its line, if the sale charged several): its uses and validity are frozen and its expiry counts from the purchase. Without the sale that charged it at the till, its sessions count for nobody's commission. **How to call it:** ```js client.api.call('service.grant.create', {...}) ``` With an API key: `POST /service/grants` **In the manual:** - Sell a voucher to a customer (`SERVICE-F14`) */
     'service.grant.create': { input: GrantIn; output: GrantOut };
+    /** **How to call it:** ```js client.api.call('service.grant.get', {...}) ``` With an API key: `GET /service/grants/detail` **In the manual:** - Void a voucher sold by mistake (`SERVICE-F17`) - Give sessions, extend the expiry or correct the balance (`SERVICE-F18`) - Spend a session outside the checkout (`SERVICE-F21`) - Pay a line with a voucher (`SERVICE-F22`) */
     'service.grant.get': { input: ByIdIn; output: GrantDetailOut };
-    /** Links a voucher granted without its sale to the sale (and the line, if it charged several) that charged it: from now on its sessions count for whoever does them, the ones already done stay at 0, and that much of the line stops counting for the seller, on the day of that sale. The voucher's id comes from service.grant.list (by its owner's name or phone, or its package). */
+    /** Links a voucher granted without its sale to the sale (and the line, if it charged several) that charged it: from now on its sessions count for whoever does them, the ones already done stay at 0, and that much of the line stops counting for the seller, on the day of that sale. The voucher's id comes from service.grant.list (by its owner's name or phone, or its package). **How to call it:** ```js client.api.call('service.grant.link', {...}) ``` With an API key: `POST /service/grants/link` **In the manual:** - Say later which sale charged a voucher (`SERVICE-F36`) */
     'service.grant.link': { input: GrantSaleIn; output: GrantOut };
+    /** **How to call it:** ```js client.api.call('service.grant.list', {...}) ``` With an API key: `GET /service/grants` **In the manual:** - Look up a customer's vouchers (`SERVICE-F15`) - See who has bought a voucher (`SERVICE-F16`) */
     'service.grant.list': { input: GrantListIn; output: Page_ListedGrantOut_ };
+    /** **How to call it:** ```js client.api.call('service.grant.list_orphans', {...}) ``` With an API key: `GET /service/grants/orphans` **In the manual:** - Rescue the vouchers with no customer (`SERVICE-F30`) */
     'service.grant.list_orphans': { input: PageIn; output: Page_OrphanOut_ };
+    /** **How to call it:** ```js client.api.call('service.grant.redeem', {...}) ``` With an API key: `POST /service/grants/redeem` **In the manual:** - Spend a session outside the checkout (`SERVICE-F21`) */
     'service.grant.redeem': { input: RedeemIn; output: RedemptionOut };
+    /** **How to call it:** ```js client.api.call('service.grant.redeem_check', {...}) ``` With an API key: `GET /service/grants/redeem_check` **In the manual:** - Spend a session outside the checkout (`SERVICE-F21`) */
     'service.grant.redeem_check': { input: RedeemCheckIn; output: RedeemCheckOut };
+    /** **How to call it:** ```js client.api.call('service.grant.tender_options', {...}) ``` With an API key: `GET /service/grants/tender_options` **In the manual:** - Pay a line with a voucher (`SERVICE-F22`) */
     'service.grant.tender_options': { input: TenderOptionsIn; output: Page_TenderOptionOut_ };
+    /** **How to call it:** ```js client.api.call('service.grant.void', {...}) ``` With an API key: `POST /service/grants/void` **In the manual:** - Void a voucher sold by mistake (`SERVICE-F17`) */
     'service.grant.void': { input: VoidIn; output: GrantOut };
+    /** **How to call it:** ```js client.api.call('service.grant.void_check', {...}) ``` With an API key: `GET /service/grants/void_check` **In the manual:** - Void a voucher sold by mistake (`SERVICE-F17`) */
     'service.grant.void_check': { input: ByIdIn; output: VoidCheckOut };
+    /** **How to call it:** ```js client.api.call('service.movement.list', {...}) ``` With an API key: `GET /service/movements` **In the manual:** - See a voucher's movements (`SERVICE-F19`) */
     'service.movement.list': { input: MovementListIn; output: Page_MovementOut_ };
+    /** **How to call it:** ```js client.api.call('service.package.create', {...}) ``` With an API key: `POST /service/packages` **In the manual:** - Create a voucher (`SERVICE-F12`) */
     'service.package.create': { input: PackageIn; output: PackageOut };
+    /** **How to call it:** ```js client.api.call('service.package.delete', {...}) ``` With an API key: `POST /service/packages/delete` **In the manual:** - Edit or delete a voucher (`SERVICE-F13`) */
     'service.package.delete': { input: PackageRefIn; output: DeletedOut };
+    /** **How to call it:** ```js client.api.call('service.package.get', {...}) ``` With an API key: `GET /service/packages/detail` **In the manual:** - Edit or delete a voucher (`SERVICE-F13`) */
     'service.package.get': { input: PackageRefIn; output: PackageOut };
+    /** **How to call it:** ```js client.api.call('service.package.list', {...}) ``` With an API key: `GET /service/packages` **In the manual:** - Create a voucher (`SERVICE-F12`) - Edit or delete a voucher (`SERVICE-F13`) */
     'service.package.list': { input: PackageListIn; output: Page_PackageOut_ };
-    /** Only the fields sent change; ``null`` removes the closed price, the validity or the uses limit. The lines are never changed: delete the package and create a new one. */
+    /** Only the fields sent change; ``null`` removes the closed price, the validity or the uses limit. The lines are never changed: delete the package and create a new one. **How to call it:** ```js client.api.call('service.package.update', {...}) ``` With an API key: `POST /service/packages/update` **In the manual:** - Edit or delete a voucher (`SERVICE-F13`) */
     'service.package.update': { input: PackagePatchIn; output: PackageOut };
-    /** One record of Sales or Appointments a write of Services names, by its id: exactly one (``service.record.get``). */
+    /** One record of Sales or Appointments a write of Services names, by its id: exactly one (``service.record.get``). **How to call it:** ```js client.api.call('service.record.get', {...}) ``` With an API key: `GET /service/records/name` **In the manual:** - Sell a voucher to a customer (`SERVICE-F14`) - Spend a session outside the checkout (`SERVICE-F21`) - Pay a line with a voucher (`SERVICE-F22`) - Mark the sessions as spent when charging (`SERVICE-F24`) - Give the session back when the sale is refunded (`SERVICE-F26`) - Give the session back when the sale is voided (`SERVICE-F27`) */
     'service.record.get': { input: RecordRefIn; output: BaseRecordNameOut };
+    /** **How to call it:** ```js client.api.call('service.service.archive', {...}) ``` With an API key: `POST /service/services/archive` **In the manual:** - Archive a service (`SERVICE-F04`) */
     'service.service.archive': { input: ServiceRefIn; output: ServiceOut };
+    /** **How to call it:** ```js client.api.call('service.service.bulk_create', {...}) ``` With an API key: `POST /service/services/bulk_create` **In the manual:** - Add many services in one go (`SERVICE-F06`) */
     'service.service.bulk_create': { input: ServiceBulkIn; output: ServicesOut };
-    /** Create a service of the catalog at its price. What it does not say takes the settings (service.settings.get): its duration, buffer after, online booking and tax category. Every service needs a tax category: when neither the request nor the settings (default_tax_category_key) give one, it is refused. Then, before offering it, give it the tax category the business's other services share (tax_category_key of service.service.list), or ask which one when they have none or differ. */
+    /** Create a service of the catalog at its price. What it does not say takes the settings (service.settings.get): its duration, buffer after, online booking and tax category. Every service needs a tax category: when neither the request nor the settings (default_tax_category_key) give one, it is refused. Then, before offering it, give it the tax category the business's other services share (tax_category_key of service.service.list), or ask which one when they have none or differ. **How to call it:** ```js client.api.call('service.service.create', {...}) ``` With an API key: `POST /service/services` **In the manual:** - Add a service (`SERVICE-F01`) - Give a service an open price (`SERVICE-F03`) - Fill in the business's own fields on a service and search by them (`SERVICE-F37`) */
     'service.service.create': { input: ServiceCreateIn; output: ServiceDetailOut };
+    /** **How to call it:** ```js client.api.call('service.service.get', {...}) ``` With an API key: `GET /service/services/detail` **In the manual:** - Edit a service (`SERVICE-F02`) - Give the catalogue to Appointments, Sales, Online booking and Price Lists (`SERVICE-F10`) - Fill in the business's own fields on a service and search by them (`SERVICE-F37`) */
     'service.service.get': { input: ServiceRefIn; output: ServiceDetailOut };
+    /** **How to call it:** ```js client.api.call('service.service.list', {...}) ``` With an API key: `GET /service/services` **In the manual:** - Add a service (`SERVICE-F01`) - Edit a service (`SERVICE-F02`) - Give a service an open price (`SERVICE-F03`) - Archive a service (`SERVICE-F04`) - See and restore the archived services (`SERVICE-F05`) - Fill in the business's own fields on a service and search by them (`SERVICE-F37`) */
     'service.service.list': { input: ServiceListIn; output: Page_ServiceListRow_ };
+    /** **How to call it:** ```js client.api.call('service.service.list_for_sale', {...}) ``` With an API key: `GET /service/services/for_sale` **In the manual:** - Sell a service at the till (`SERVICE-F09`) - Give the catalogue to Appointments, Sales, Online booking and Price Lists (`SERVICE-F10`) - The customer asks about the business on WhatsApp (`WHATSAPP_INBOX-F43`) - The customer asks for the menu or the prices on WhatsApp (`WHATSAPP_INBOX-F44`) */
     'service.service.list_for_sale': { input: ServiceForSaleIn; output: Page_ServiceSaleOut_ };
-    /** An archived service, to bring it back: by its name it is found among the archived ones. */
+    /** An archived service, to bring it back: by its name it is found among the archived ones. **How to call it:** ```js client.api.call('service.service.restore', {...}) ``` With an API key: `POST /service/services/restore` **In the manual:** - See and restore the archived services (`SERVICE-F05`) */
     'service.service.restore': { input: ArchivedServiceRefIn; output: ServiceOut };
-    /** SERVICE-F34: an image of the library or none; anything else (a photo of its own too, which only its upload writes) is refused before anything changes. The photo of its own it let go is deleted once this is saved. */
+    /** SERVICE-F34: an image of the library or none; anything else (a photo of its own too, which only its upload writes) is refused before anything changes. The photo of its own it let go is deleted once this is saved. **How to call it:** ```js client.api.call('service.service.set_image', {...}) ``` With an API key: `POST /service/services/image` **In the manual:** - Choose a service's image from the library (`SERVICE-F34`) */
     'service.service.set_image': { input: ServiceImageIn; output: ServiceOut };
-    /** Proposes images of ERPlora's shared image library for a service's photo, named by its id or its name: the best matches for its name first, each with its title and its reference (catalog:<folder>/<name>). It sets none: service.service.set_image does, with the reference chosen. */
+    /** Proposes images of ERPlora's shared image library for a service's photo, named by its id or its name: the best matches for its name first, each with its title and its reference (catalog:<folder>/<name>). It sets none: service.service.set_image does, with the reference chosen. **How to call it:** ```js client.api.call('service.service.suggest_image', {...}) ``` With an API key: `GET /service/services/image/suggest` **In the manual:** - Choose a service's image from the library (`SERVICE-F34`) */
     'service.service.suggest_image': { input: ServiceImageSuggestIn; output: ServiceImageSuggestOut };
-    /** Only the fields sent change. ``null`` empties the category and the minimum and maximum prices. Archiving and restoring are their own operations: ``is_active`` is not a field. */
+    /** Only the fields sent change. ``null`` empties the category and the minimum and maximum prices. Archiving and restoring are their own operations: ``is_active`` is not a field. **How to call it:** ```js client.api.call('service.service.update', {...}) ``` With an API key: `POST /service/services/update` **In the manual:** - Edit a service (`SERVICE-F02`) - Give a service an open price (`SERVICE-F03`) - Fill in the business's own fields on a service and search by them (`SERVICE-F37`) */
     'service.service.update': { input: ServicePatchIn; output: ServiceDetailOut };
-    /** Keeps a photo of the service, a JPG, PNG or WebP of 2 MB at most, as its image. */
+    /** Keeps a photo of the service, a JPG, PNG or WebP of 2 MB at most, as its image. **How to call it:** ```js client.api.call('service.service.upload_image', {...}) ``` With an API key: `POST /service/services/image/upload` **In the manual:** - Upload the service's own photo (`SERVICE-F35`) */
     'service.service.upload_image': { input: ServiceImageUploadIn; output: ServiceOut };
+    /** **How to call it:** ```js client.api.call('service.session.get', {...}) ``` With an API key: `GET /service/sessions/detail` **In the manual:** - Release the session if the line or the check goes away (`SERVICE-F23`) - Mark the sessions as spent when charging (`SERVICE-F24`) - Give the session back when the sale is refunded (`SERVICE-F26`) - Give the session back when the sale is voided (`SERVICE-F27`) */
     'service.session.get': { input: SessionRefIn; output: SessionDetailOut };
+    /** **How to call it:** ```js client.api.call('service.settings.get', {}) ``` With an API key: `GET /service/settings` **In the manual:** - Change the Services settings (`SERVICE-F11`) */
     'service.settings.get': { input: Record<string, never>; output: SettingsOut };
-    /** Only the fields sent change. */
+    /** Only the fields sent change. **How to call it:** ```js client.api.call('service.settings.update', {...}) ``` With an API key: `POST /service/settings` **In the manual:** - Change the Services settings (`SERVICE-F11`) */
     'service.settings.update': { input: SettingsIn; output: SettingsOut };
   }
 }
