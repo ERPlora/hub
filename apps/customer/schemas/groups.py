@@ -5,7 +5,7 @@ from uuid import UUID
 
 from ninja import Field, Schema
 
-from apps.customer.schemas.fields import GROUP_COLOR, INT4_MAX, GroupRefIn, Page, PageIn, _text
+from apps.customer.schemas.fields import GROUP_COLOR, INT4_MAX, NOT_IN_FORM, GroupRefIn, Page, PageIn, _text
 
 
 class GroupListIn(PageIn):
@@ -40,7 +40,10 @@ class GroupIn(Schema):
     )
     description: _text(1000) = Field("", description="What the group is for.")
     color: _text(20, 1) = Field(
-        "primary", title=GROUP_COLOR, description="The group's color, a name of the theme (primary)."
+        "primary",
+        title=GROUP_COLOR,
+        description="The group's color, a name of the theme (primary).",
+        json_schema_extra=NOT_IN_FORM,
     )
     sort_order: int = Field(0, ge=0, le=INT4_MAX, description="Its place in the lists, lowest first.")
 
@@ -48,7 +51,7 @@ class GroupIn(Schema):
 class GroupPatchIn(GroupRefIn):
     name: _text(100, 1) | None = Field(None, description="The new name.")
     description: _text(1000) | None = Field(None, description="The new description.")
-    color: _text(20, 1) | None = Field(None, title=GROUP_COLOR, description="The new color.")
+    color: _text(20, 1) | None = Field(None, title=GROUP_COLOR, description="The new color.", json_schema_extra=NOT_IN_FORM)
     sort_order: int | None = Field(None, ge=0, le=INT4_MAX, description="The new place in the lists.")
     is_active: bool | None = Field(
         None, description="Whether the group is offered on the cards."

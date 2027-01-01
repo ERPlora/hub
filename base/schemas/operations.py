@@ -133,12 +133,32 @@ class OperationFormOption(Schema):
     label: str = Field(description="Its name, in the person's language.")
 
 
+class OperationFormSearch(Schema):
+    """Where a person searches the record a datum names."""
+
+    read: str = Field(description="The list of its records, which takes a `search`.")
+    value: str = Field(description="The datum of each row that is sent.")
+    label: str = Field(description="The datum of each row that names it.")
+
+
 class OperationFormField(Schema):
     name: str = Field(description="The datum's name, as it is sent.")
     label: str = Field(description="Its name, in the person's language.")
-    kind: Literal["text", "integer", "number", "date", "time", "datetime", "choice", "switch"] = Field(
-        description="The control it is typed with."
-    )
+    kind: Literal[
+        "text",
+        "textarea",
+        "email",
+        "phone",
+        "integer",
+        "number",
+        "money",
+        "date",
+        "time",
+        "datetime",
+        "choice",
+        "switch",
+        "reference",
+    ] = Field(description="The control it is typed with.")
     required: bool = Field(description="It cannot be left out.")
     min_length: int | None = Field(description="The fewest characters of a text.")
     max_length: int | None = Field(description="The most characters of a text.")
@@ -147,6 +167,8 @@ class OperationFormField(Schema):
     options: list[OperationFormOption] = Field(description="The values of a closed list, in their order.")
     placeholder: str = Field(description="An example of what goes in it, in the person's language; empty without one.")
     default: str | int | float | bool | None = Field(description="What it is when it is left out.")
+    hint: str = Field(description="What is said under it, in the person's language; empty without it.")
+    search: OperationFormSearch | None = Field(description="Where the record it names is searched; none for any other.")
 
 
 class OperationFormOut(Schema):

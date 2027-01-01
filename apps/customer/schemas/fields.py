@@ -61,6 +61,8 @@ A_CARD_SAID = names("customer.customer.find", by="customer", as_said=True)
 A_CUSTOMER_OF_SAID = names("customer.customer.said", by="customer", as_said=True)
 A_GROUP_SAID = names("customer.group.find", by="group", as_said=True)
 A_TAG_SAID = names("customer.tag.find", by="tag", as_said=True)
+#: What no form asks (``base.operation_form``): the record a write acts on is its screen's, and a datum no screen shows.
+NOT_IN_FORM = {"form": False}
 #: A group or a tag of the card by its id, each named on the card.
 GroupId = Annotated[UUID, Field(json_schema_extra=A_GROUP)]
 TagId = Annotated[UUID, Field(json_schema_extra=A_TAG)]
@@ -119,6 +121,7 @@ Email = Annotated[
     StringConstraints(strip_whitespace=True, max_length=254),
     PRINTABLE,
     AfterValidator(_email),
+    Field(json_schema_extra={"format": "email"}),
 ]
 Country = Annotated[
     str,
@@ -204,12 +207,14 @@ CUSTOMER_REFERENCE = "The customer's name (or a part of it), phone or email, whe
 class CustomerRefIn(Schema):
     """A card by its ``id`` or by its name (or a part of it), phone or email (``customer``); the id wins."""
 
-    id: UUID | None = Field(None, title=CUSTOMER, description="The customer's id.", json_schema_extra=A_CUSTOMER)
+    id: UUID | None = Field(
+        None, title=CUSTOMER, description="The customer's id.", json_schema_extra={**A_CUSTOMER, **NOT_IN_FORM}
+    )
     customer: Reference | None = Field(
         None,
         validate_default=True,
         description=CUSTOMER_REFERENCE,
-        json_schema_extra={"name_of": "id", **unless_given(A_CARD_SAID, "id")},
+        json_schema_extra={"name_of": "id", **unless_given(A_CARD_SAID, "id"), **NOT_IN_FORM},
     )
 
     _named = field_validator("customer")(_named_unless("id", CUSTOMER_REF_MISSING))
@@ -238,26 +243,26 @@ class CustomerSaidIn(Schema):
 
 
 class GroupRefIn(Schema):
-    id: UUID | None = Field(None, title=GROUP, description="The group's id.", json_schema_extra=A_GROUP)
+    id: UUID | None = Field(None, title=GROUP, description="The group's id.", json_schema_extra={**A_GROUP, **NOT_IN_FORM})
     group: Reference | None = Field(
         None,
         validate_default=True,
         title=GROUP,
         description="The group's current name, when the id is not known.",
-        json_schema_extra={"name_of": "id", **unless_given(A_GROUP_SAID, "id")},
+        json_schema_extra={"name_of": "id", **unless_given(A_GROUP_SAID, "id"), **NOT_IN_FORM},
     )
 
     _named = field_validator("group")(_named_unless("id", GROUP_REF_MISSING))
 
 
 class TagRefIn(Schema):
-    id: UUID | None = Field(None, title=TAG, description="The tag's id.", json_schema_extra=A_TAG)
+    id: UUID | None = Field(None, title=TAG, description="The tag's id.", json_schema_extra={**A_TAG, **NOT_IN_FORM})
     tag: Reference | None = Field(
         None,
         validate_default=True,
         title=TAG,
         description="The tag's current name, when the id is not known.",
-        json_schema_extra={"name_of": "id", **unless_given(A_TAG_SAID, "id")},
+        json_schema_extra={"name_of": "id", **unless_given(A_TAG_SAID, "id"), **NOT_IN_FORM},
     )
 
     _named = field_validator("tag")(_named_unless("id", TAG_REF_MISSING))

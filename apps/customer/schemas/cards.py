@@ -13,6 +13,7 @@ from apps.customer.schemas.contact import EMAIL, PHONE
 from apps.customer.schemas.fields import (
     ANNUAL_DATE,
     CHANNEL,
+    NOT_IN_FORM,
     SOURCE,
     STAGE,
     AnnualDate,
@@ -29,6 +30,7 @@ from apps.customer.schemas.fields import (
 )
 from apps.customer.schemas.health import NOT_FOR_HEALTH_DATA
 from base.schemas.custom_fields import CustomFieldFiltersIn, CustomFieldsOnRow, CustomFieldValueIn, CustomFieldValueOut
+from base.phones import PHONE_FORMAT
 from base.sensitive import BUSINESS_TOTALS, CUSTOMER_CONTACT
 from base.attempt_key import AttemptIn
 
@@ -135,6 +137,7 @@ class CustomerIn(Schema):
         max_length=60,
         description="Their phone as typed; it is saved in international format (+34600111222), a number "
         "without prefix being read in the business's country.",
+        json_schema_extra=PHONE_FORMAT,
     )
     tax_id: _text(32) = Field("", description="Their tax id (NIF/CIF).")
     company_name: _text(200) = Field("", description="Their company.")
@@ -144,7 +147,7 @@ class CustomerIn(Schema):
     country: Country = Field(
         "", description="Country, as its ISO 3166 two-letter code (ES, FR)."
     )
-    avatar: _text(500) = Field("", description="The address (URL) of their picture.")
+    avatar: _text(500) = Field("", description="The address (URL) of their picture.", json_schema_extra=NOT_IN_FORM)
     birthday: AnnualDate = Field(None, description=f"Their birthday: {ANNUAL_DATE}")
     anniversary: AnnualDate = Field(None, description=f"An anniversary worth remembering: {ANNUAL_DATE}")
     source: Source = Field("walk_in", description=SOURCE)
@@ -163,7 +166,7 @@ class CustomerPatchIn(CustomerRefIn):
     name: Name | None = Field(None, description="The new name.")
     email: Email | None = Field(None, description="The new email; empty clears it.")
     phone: str | None = Field(
-        None, max_length=60, description="The new phone as typed; empty clears it."
+        None, max_length=60, description="The new phone as typed; empty clears it.", json_schema_extra=PHONE_FORMAT
     )
     tax_id: _text(32) | None = Field(None, description="The new tax id.")
     company_name: _text(200) | None = Field(None, description="The new company.")
@@ -174,7 +177,7 @@ class CustomerPatchIn(CustomerRefIn):
         None, description="The new country, as its ISO 3166 two-letter code."
     )
     avatar: _text(500) | None = Field(
-        None, description="The new address (URL) of their picture."
+        None, description="The new address (URL) of their picture.", json_schema_extra=NOT_IN_FORM
     )
     birthday: AnnualDate = Field(None, description=f"The new birthday: {ANNUAL_DATE} Null or empty clears it.")
     anniversary: AnnualDate = Field(None, description=f"The new anniversary: {ANNUAL_DATE} Null or empty clears it.")

@@ -3895,3 +3895,6 @@ msgstr "última actividad"
 
 msgid "Data"
 msgstr "Datos"
+
+msgid "With no prefix it is read as a number of this business's country; for another one, write its prefix (+44…)."
+msgstr "Sin prefijo se lee como un número del país del negocio; si es de otro, escribe su prefijo (+44…)."

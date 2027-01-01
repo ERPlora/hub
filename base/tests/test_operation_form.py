@@ -4,6 +4,7 @@ declares them, with its label in the person's language, its control and the rule
 import datetime as dt
 from decimal import Decimal
 from typing import Annotated, Literal
+from uuid import UUID
 
 import pytest
 from django.utils import translation
@@ -13,6 +14,7 @@ from live.operations import get
 from pydantic import BaseModel, Field, StringConstraints
 
 from base.operation_form import form_fields, form_of
+from base.schemas.assistant import names
 from base.schemas.operations import OperationFormOut
 
 
@@ -36,9 +38,19 @@ class Sent(BaseModel):
     attempt: str = Field("", json_schema_extra={"attempt_key": True})
 
 
-def fields(language: str = "en") -> dict[str, dict]:
+class Guest(BaseModel):
+    email: str = Field("", max_length=254, json_schema_extra={"format": "email"})
+    phone: str | None = Field(None, max_length=60, json_schema_extra={"format": "phone"})
+    notes: str = Field("", max_length=10000)
+    deposit: int = Field(0, ge=0, json_schema_extra={"money": True})
+    group: UUID | None = Field(None, json_schema_extra=names("customer.group.detail"))
+    category: str | None = Field(None, json_schema_extra=names("tax.category.get", by="key", name=("label",)))
+    unlisted: UUID | None = Field(None, json_schema_extra=names("nothing.thing.get"))
+
+
+def fields(language: str = "en", model: type[BaseModel] = Sent) -> dict[str, dict]:
     with translation.override(language):
-        return {field["name"]: field for field in form_fields(get("reservation.reservation.create"), Sent.model_json_schema())}
+        return {field["name"]: field for field in form_fields(get("reservation.reservation.create"), model.model_json_schema())}
 
 
 def test_each_datum_comes_in_the_order_its_model_declares_it_and_what_no_form_shows_is_left_out():
@@ -85,6 +97,36 @@ def test_the_example_of_a_datum_is_its_placeholder_in_the_person_s_language():
 
 def test_a_datum_is_named_as_the_screens_name_it_in_the_person_s_language():
     assert fields("es")["day"]["label"] != "Day"
+
+
+def test_an_email_and_a_phone_are_typed_as_such_and_a_phone_says_how_it_is_read():
+    english, spanish = fields("en", Guest), fields("es", Guest)
+    assert (english["email"]["kind"], english["phone"]["kind"]) == ("email", "phone")
+    assert english["phone"]["hint"] == (
+        "With no prefix it is read as a number of this business's country; for another one, write its prefix (+44…)."
+    )
+    assert spanish["phone"]["hint"] == "Sin prefijo se lee como un número del país del negocio; si es de otro, escribe su prefijo (+44…)."
+    assert english["email"]["hint"] == ""
+
+
+def test_a_text_its_model_keeps_as_a_long_text_is_typed_in_several_lines():
+    assert fields(model=Guest)["notes"]["kind"] == "textarea"
+    assert fields()["note"]["kind"] == "text"
+
+
+def test_an_amount_is_typed_as_money():
+    assert fields(model=Guest)["deposit"]["kind"] == "money"
+
+
+def test_a_datum_that_names_a_record_is_searched_among_the_records_of_its_list():
+    said = fields(model=Guest)
+    assert (said["group"]["kind"], said["group"]["search"]) == (
+        "reference",
+        {"read": "customer.group.list", "value": "id", "label": "name"},
+    )
+    assert said["category"]["search"] == {"read": "tax.category.list", "value": "key", "label": "display_name"}
+    assert (said["unlisted"]["kind"], said["unlisted"]["search"]) == ("text", None)
+    assert fields()["name"]["search"] is None
 
 
 def test_the_form_of_an_operation_is_its_input_and_answers_as_the_read_declares():

@@ -45,6 +45,10 @@ msgstr "orden"
 msgid "active"
 msgstr "activo"
 
+msgctxt "customer tag"
+msgid "active"
+msgstr "activa"
+
 msgid "created at"
 msgstr "creado el"
 
@@ -120,6 +124,10 @@ msgstr "Ninguno"
 
 msgid "Email"
 msgstr "Correo electrónico"
+
+msgctxt "customer channel"
+msgid "Email"
+msgstr "Email"
 
 msgid "SMS"
 msgstr "SMS"

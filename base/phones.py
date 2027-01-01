@@ -15,12 +15,21 @@ not the first sign. The contract, ported from the product's guest SDK
 """
 
 import phonenumbers
+from django.utils.translation import gettext_noop
 from phonenumbers import NumberParseException, PhoneNumberFormat
 
 from base.printable_text import printable
 
 #: The country a number without prefix belongs to while the business has not set its own.
 DEFAULT_COUNTRY = "ES"
+
+#: The mark of a datum that is a phone (``json_schema_extra``), as pydantic's phone numbers write it.
+PHONE_FORMAT = {"format": "phone"}
+
+#: What a form says under a phone: how these rules read the number typed.
+PHONE_HINT = gettext_noop(
+    "With no prefix it is read as a number of this business's country; for another one, write its prefix (+44…)."
+)
 
 #: What may separate the digits of a typed number (a no-break space included).
 _SEPARATORS = frozenset("  \t-./()")

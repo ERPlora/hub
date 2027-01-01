@@ -1,25 +1,33 @@
 """The form of an operation as a screen paints it: each datum it takes in the order its model declares them, with its
 name in the person's language, the control it is typed with, whether it is required, its limits, its options, an
-example and its default.
+example, its default, what it says under it and, for one that names a record, where that record is searched.
 
 All of it comes from the operation's schema and the models of its app, as its words do (``base.operation_words``): a
 screen that paints it repeats none of it. A datum the card never shows is left out, and so is one whose schema says
-``"form": False``; a list or an object is a screen's own to lay out.
+``"form": False``; a list or an object is a screen's own to lay out. A text its model keeps in a ``TextField`` is typed
+in several lines, as Django's own forms do.
 """
 
 from functools import cache
 
+from django.db import models
 from django.utils import translation
 from django.utils.translation import gettext
 from live import assistant as shared
-from live.operations import Operation
+from live.operations import Operation, registry
 
 from base import operation_words
+from base.phones import PHONE_HINT
 
 #: The mark of a datum no form shows (``json_schema_extra={"form": False}``); the API and the assistant still take it.
 FORM = "form"
-FORMATS = {"date": "date", "time": "time", "date-time": "datetime"}
+#: The controls of the formats a schema declares: JSON Schema's ``email`` and the ``phone`` of pydantic's phone numbers.
+FORMATS = {"date": "date", "time": "time", "date-time": "datetime", "email": "email", "phone": "phone"}
 TYPES = {"boolean": "switch", "integer": "integer", "number": "number"}
+#: What a form says under the datum of each control.
+HINTS = {"phone": PHONE_HINT}
+#: The data a row of a list names its record by, after the ones the read that names it answers.
+ROW_NAMES = ("display_name", "name")
 LIMITS = {"min_length": "minLength", "max_length": "maxLength", "minimum": "minimum", "maximum": "maximum"}
 SCALARS = (str, int, float, bool)
 
@@ -46,7 +54,7 @@ def form_fields(op: Operation, schema: dict) -> list[dict]:
         shape = _scalar(prop, defs)
         if shape is None or words[name]["hidden"] or prop.get(FORM) is False:
             continue
-        fields.append(_field(name, prop, shape, words[name], name in required))
+        fields.append(_field(op, name, prop, shape, words[name], name in required))
     return fields
 
 
@@ -58,14 +66,27 @@ def _scalar(prop: dict, defs: dict) -> dict | None:
     return shape
 
 
-def _kind(shape: dict) -> str:
+def _kind(op: Operation, name: str, shape: dict, words: dict) -> str:
+    if words["money"]:
+        return "money"
     if "enum" in shape or "const" in shape:
         return "choice"
-    return FORMATS.get(shape.get("format", "")) or TYPES.get(shape.get("type", ""), "text")
+    if shape.get("format") in FORMATS:
+        return FORMATS[shape["format"]]
+    if shape.get("type") == "string" and _long_text(op, name):
+        return "textarea"
+    return TYPES.get(shape.get("type", ""), "text")
 
 
-def _field(name: str, prop: dict, shape: dict, words: dict, required: bool) -> dict:
-    kind = _kind(shape)
+def _long_text(op: Operation, name: str) -> bool:
+    """Whether the model of the operation's records keeps the datum ``name`` as a long text (a ``TextField``)."""
+    found = shared.model_fields(op.app_label, op.name.split(".")[1], name)
+    return bool(found) and isinstance(found[0], models.TextField)
+
+
+def _field(op: Operation, name: str, prop: dict, shape: dict, words: dict, required: bool) -> dict:
+    search = _search(words["refers"])
+    kind = "reference" if search else _kind(op, name, shape, words)
     values = [*shape.get("enum", []), *([shape["const"]] if "const" in shape else [])]
     default = prop.get("default")
     return {
@@ -77,7 +98,36 @@ def _field(name: str, prop: dict, shape: dict, words: dict, required: bool) -> d
         "options": [{"value": str(value), "label": words["options"].get(str(value), str(value))} for value in values],
         "placeholder": _example(prop, shape),
         "default": default if isinstance(default, SCALARS) else None,
+        "hint": gettext(HINTS[kind]) if kind in HINTS else "",
+        "search": search,
     }
+
+
+def _search(refers: dict | None) -> dict | None:
+    """Where a person searches the record a datum names (``refers``): the list of its records, by the value the datum
+    takes and the name its rows give; nothing when no such list takes a search."""
+    listing = _listing(refers["read"]) if refers else None
+    if listing is None:
+        return None
+    read, row = listing
+    label = next((datum for datum in (*refers["name"], *ROW_NAMES) if datum in row), None)
+    if refers["param"] not in row or label is None:
+        return None
+    return {"read": read, "value": refers["param"], "label": label}
+
+
+@cache
+def _listing(read: str) -> tuple[str, frozenset[str]] | None:
+    """The list of the records ``read`` names one of (``<app>.<entity>.list``), when it takes a search: its name and the
+    data of its rows."""
+    app, entity, *_ = read.split(".")
+    listing = registry.get(f"{app}.{entity}.list")
+    if listing is None or "search" not in shared.input_schema(listing).get("properties", {}):
+        return None
+    answer = shared.output_schema(listing)
+    rows = answer.get("properties", {}).get("rows", {})
+    row = next(operation_words.shapes(rows, answer.get("$defs", {})), {})
+    return listing.name, frozenset(row.get("properties", {}))
 
 
 def _example(prop: dict, shape: dict) -> str:

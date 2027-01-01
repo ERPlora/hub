@@ -49,7 +49,7 @@ class CustomerGroup(UUIDModel):
 class CustomerTag(UUIDModel):
     name = models.CharField(_("name"), max_length=60)
     color = models.CharField(_("color"), max_length=20, default="primary")
-    is_active = models.BooleanField(_("active"), default=True)
+    is_active = models.BooleanField(pgettext_lazy("customer tag", "active"), default=True)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
 
@@ -99,7 +99,7 @@ class Customer(Attempted, UUIDModel):
 
     class PreferredChannel(models.TextChoices):
         NONE = "none", _("None")
-        EMAIL = "email", _("Email")
+        EMAIL = "email", pgettext_lazy("customer channel", "Email")
         SMS = "sms", _("SMS")
         WHATSAPP = "whatsapp", _("WhatsApp")
         PHONE = "phone", _("Phone")
