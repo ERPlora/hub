@@ -14,7 +14,9 @@ import pytest
 from django.contrib.sessions.models import Session
 from django.test import Client
 from django.utils import timezone
+from live.broker import broker
 from live.context import OperationContext, Scope
+from live.executor import Stream
 from live.operations import get as get_operation
 
 from base import meter
@@ -26,6 +28,7 @@ from base.tenancy.context import use_hub
 from base.tests.test_access_account import enter
 from base.tests.test_access_devices import get
 from base.tests.test_auth_views import A, B, ON_HUB_A
+from control.models.usage import HubVisit
 
 pytestmark = ON_HUB_A
 
@@ -160,6 +163,7 @@ def counting(monkeypatch):
     monkeypatch.setattr(meter, "_activity", {})
     monkeypatch.setattr(meter, "_seen", {})
     monkeypatch.setattr(meter, "_sessions", {})
+    monkeypatch.setattr(meter, "_hosts", set())
 
 
 class TestTheMeterNotesEachSession:
@@ -206,6 +210,95 @@ class TestTheMeterNotesEachSession:
         meter.flush()
         assert list(meter._sessions) == [kept.session_id]
         assert "base.meter.not_written" in caplog.text
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """The clock, moved by the test: ``clock(moment)``."""
+    moved = {"now": timezone.now()}
+    monkeypatch.setattr(meter.timezone, "now", lambda: moved["now"])
+
+    def move(moment: dt.datetime) -> None:
+        moved["now"] = moment
+
+    return move
+
+
+@pytest.fixture
+def live_streams(monkeypatch):
+    """The ``/api/live`` connections this process holds open: ``live_streams.append(connection_on(key))``."""
+    held: list[Stream] = []
+    monkeypatch.setattr(broker, "streams_for", lambda channel: [stream for stream in held if stream.channel == channel])
+    return held
+
+
+def connection_on(session_key: str, host: str = A) -> Stream:
+    request = type("Request", (), {"session": type("Session", (), {"session_key": session_key})()})()
+    return Stream(OperationContext(scope=Scope("host", host), actor="saas:7", request=request))
+
+
+class TestAnOpenLiveConnection:
+    """A screen that only looks, like Kitchen's, makes no request while it receives: its connection open is its use."""
+
+    def test_a_screen_left_open_stays_in_use_past_5_minutes(self, counting, clock, live_streams, client, owner, hub_a):
+        now = timezone.now()
+        with use_hub(hub_a):
+            kitchen = another_device()
+        screen = open_session(kitchen)
+        clock(now - dt.timedelta(minutes=6))
+        meter.note_seen(A, "7", screen.session_id)  # the request that opened its connection
+        meter.flush()
+        live_streams.append(connection_on(screen.session_id))
+        clock(now)
+        meter.flush()
+        assert row_of(client, kitchen)["in_use"] is True
+
+    def test_once_its_connection_closes_nothing_more_is_noted(self, counting, clock, live_streams, hub_a):
+        now = timezone.now()
+        with use_hub(hub_a):
+            kitchen = another_device()
+        screen = open_session(kitchen)
+        clock(now - dt.timedelta(minutes=6))
+        meter.note_seen(A, "7", screen.session_id)
+        meter.flush()
+        closed = now - dt.timedelta(minutes=6)
+        clock(now)
+        meter.flush()
+        screen.refresh_from_db()
+        assert screen.last_seen_at == closed
+
+    def test_an_open_connection_counts_only_on_its_own_business(self, counting, clock, live_streams, hub_a, hub_b):
+        now = timezone.now()
+        with use_hub(hub_a):
+            kitchen = another_device()
+        with use_hub(hub_b):
+            till = another_device()
+        here, there = open_session(kitchen), open_session(till, host=B)
+        clock(now - dt.timedelta(minutes=6))
+        meter.note_seen(A, "7", here.session_id)
+        meter.note_seen(B, "8", there.session_id)
+        meter.flush()
+        live_streams.append(connection_on(there.session_id, host=B))
+        clock(now)
+        meter.flush()
+        here.refresh_from_db()
+        there.refresh_from_db()
+        assert (here.last_seen_at, there.last_seen_at) == (now - dt.timedelta(minutes=6), now)
+
+    def test_it_is_a_device_s_use_not_a_person_s_activity(self, counting, clock, live_streams, hub_a):
+        """System's «Active now» counts activity, not presence: an open connection leaves the person's visit as it was."""
+        now = timezone.now()
+        with use_hub(hub_a):
+            kitchen = another_device()
+        screen = open_session(kitchen)
+        opened = now - dt.timedelta(minutes=6)
+        clock(opened)
+        meter.note_seen(A, "7", screen.session_id)
+        meter.flush()
+        live_streams.append(connection_on(screen.session_id))
+        clock(now)
+        meter.flush()
+        assert HubVisit.objects.get(host=A, saas_user_id="7").last_seen_at == opened
 
 
 def meter_services():

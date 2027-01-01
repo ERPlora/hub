@@ -2402,7 +2402,8 @@ Pasos:
      no el de su ficha de Personal, si no el de su cuenta y, sin ninguno, lo de antes de la @ de su correo; también si
      se puso el nombre después de entrar. Nunca su identificador.
      «En uso ahora mismo» es que alguien lo ha usado en los últimos 5 minutos, como cuenta Sistema las personas
-     «Activas ahora», y siempre el que estás usando. Los demás dicen cuándo se usaron por última vez aunque su sesión
+     «Activas ahora», o que tiene el negocio abierto y conectado aunque nadie lo toque (una pantalla que solo mira, como
+     la de Cocina), y siempre el que estás usando. Los demás dicen cuándo se usaron por última vez aunque su sesión
      siga abierta (su última actividad o, si alguien entró después, esa entrada; sin sesión abierta, su última
      entrada): un móvil que se cerró por la tarde no sale en uso, y así se sabe cuál quitar.
   3. Se pone al día sola cuando alguien cambia, nombra o quita un dispositivo.

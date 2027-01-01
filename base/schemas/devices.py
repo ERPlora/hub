@@ -55,7 +55,10 @@ class DeviceOut(Schema):
     )
     mode: Literal["shared", "personal"]
     current: bool = Field(description="The one the person who asks is using.")
-    in_use: bool = Field(description="Someone used it in the last 5 minutes, on a session still open.")
+    in_use: bool = Field(
+        description="Someone used it in the last 5 minutes, or it has the hub open and connected (a screen that only "
+        "looks, like Kitchen's), on a session still open."
+    )
     session_until: dt.datetime | None = Field(description="When its open session ends, if it has one.")
     last_used_at: dt.datetime = Field(
         title=gettext_noop("Last used"),
