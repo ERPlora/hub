@@ -24,6 +24,7 @@ from . import (
     home as home,
     hubs as hubs,
     list_export as list_export,
+    operation_search as operation_search,
     operations as operations,
     ownership as ownership,
     people as people,
