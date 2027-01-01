@@ -54,4 +54,6 @@ def issuer_row(issuer: Issuer | None) -> dict:
     },
 )
 def get_issuer(ctx: OperationContext, params: IssuerGetIn) -> dict:
+    """Read the issuer of the invoices: the business's legal name, tax ID and address. It also says whether it is set up
+    (without it no document is issued) and whether it came from the ERPlora account."""
     return issuer_row(Issuer.objects.first())

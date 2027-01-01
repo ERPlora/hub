@@ -33,10 +33,13 @@ from apps.invoice.schemas.payment_details import InvoicePaymentIn, PaymentDetail
 from apps.invoice.schemas.fields import (
     A_SERIES,
     CAN_OPEN,
+    CUSTOMER_ID_TYPE,
     DIRECTION,
     MAX_AMOUNT,
     DocumentAmountsOut,
     DocumentLinkOut,
+    EXAMPLE_CUSTOMER_ID,
+    EXAMPLE_SERIES_ID,
     SEARCH,
     Direction,
     InvoiceRefIn,
@@ -76,7 +79,7 @@ class InvoiceFiltersIn(Schema):
     """The invoice list's search and filters; the export takes the same."""
 
     search: str | None = Field(
-        None, max_length=120, description=SEARCH + " Number, customer's name or tax ID."
+        None, max_length=120, description=SEARCH + " Number, customer's name or tax ID.", examples=["Lema"]
     )
     status: StatusFilter | None = Field(
         None,
@@ -84,31 +87,29 @@ class InvoiceFiltersIn(Schema):
         "to be collected (issued and not paid, without rectifying invoices, tickets replaced by a full invoice or what "
         "erplora.com already collected); or overdue: still to be collected once their due date has passed.",
         json_schema_extra={"choices_of": "invoice_shown_status"},
+        examples=["pending"],
     )
-    invoice_type: InvoiceTypeCode | None = Field(
-        None, description="Only this type: F1, F2, F3 or R1–R5."
-    )
+    invoice_type: InvoiceTypeCode | None = Field(None, description="Only this type: F1, F2, F3 or R1–R5.", examples=["F1"])
     series_code: str | None = Field(
-        None, max_length=SERIES_CODE_MAX_LENGTH, description="Only this series code."
+        None, max_length=SERIES_CODE_MAX_LENGTH, description="Only this series code.", examples=["FACT"]
     )
     source_type: SourceType | None = Field(
         None,
         description="Only those born so: sale, manual, substitution, rectification, refund or void.",
+        examples=["manual"],
     )
-    customer_id: UUID | None = Field(
-        None, description="Only those of this customer card."
-    )
+    customer_id: UUID | None = Field(None, description="Only those of this customer card.", examples=[EXAMPLE_CUSTOMER_ID])
     issue_date_from: dt.date | None = Field(
-        None, description="Issued on this day or later (YYYY-MM-DD)."
+        None, description="Issued on this day or later (YYYY-MM-DD).", examples=["2026-10-01"]
     )
     issue_date_to: dt.date | None = Field(
-        None, description="Issued on this day or earlier (YYYY-MM-DD)."
+        None, description="Issued on this day or earlier (YYYY-MM-DD).", examples=["2026-10-31"]
     )
     total_amount_from: int | None = Field(
-        None, description="Total of at least this many cents.", json_schema_extra={"money": True}
+        None, description="Total of at least this many cents.", json_schema_extra={"money": True}, examples=[10000]
     )
     total_amount_to: int | None = Field(
-        None, description="Total of at most this many cents.", json_schema_extra={"money": True}
+        None, description="Total of at most this many cents.", json_schema_extra={"money": True}, examples=[50000]
     )
 
 
@@ -124,8 +125,8 @@ class InvoiceListIn(InvoiceFiltersIn, PageIn):
         "status",
         "invoice_type",
         "series_code",
-    ] = Field("issued_at", description="Column to sort by.")
-    dir: Direction = Field("desc", description=DIRECTION)
+    ] = Field("issued_at", description="Column to sort by.", examples=["issue_date"])
+    dir: Direction = Field("desc", description=DIRECTION, examples=["desc"])
 
 
 class InvoiceGetIn(InvoiceRefIn):
@@ -136,7 +137,7 @@ class DocumentIn(InvoiceRefIn):
     """The printable document of an invoice."""
 
     duplicate: bool = Field(
-        False, title=gettext_noop("Copy"), description="Mark the paper as a copy (a reprint)."
+        False, title=gettext_noop("Copy"), description="Mark the paper as a copy (a reprint).", examples=[False]
     )
 
 
@@ -154,7 +155,7 @@ class LineDefaultsOut(Schema):
 
     tax_rate: Decimal | None = Field(
         description="The territory's general rate, %, from its own rule in Taxes; none when the territory has no "
-        "rule of that tax."
+        "rule of that tax.", examples=["21.00"]
     )
 
 
@@ -163,22 +164,26 @@ LineUnit = Literal["", *(code for code, _label in LINE_UNITS)]
 
 
 class ManualLineIn(Schema):
-    kind: Kind = Field(LineKind.ITEM, description=KIND)
-    description: _text(255, min_length=1) = Field(description="What is invoiced.", json_schema_extra=IN_OWN_WORDS)
+    kind: Kind = Field(LineKind.ITEM, description=KIND, examples=["item"])
+    description: _text(255, min_length=1) = Field(
+        description="What is invoiced.", json_schema_extra=IN_OWN_WORDS, examples=["Set lunch menu"]
+    )
     quantity: Decimal | None = Field(
         None,
         gt=0,
         max_digits=15,
         decimal_places=3,
         description="Quantity, up to three decimals.",
+        examples=[12],
     )
-    unit: LineUnit = Field("", description=LINE_UNIT)
+    unit: LineUnit = Field("", description=LINE_UNIT, examples=["kg"])
     unit_price: int | None = Field(
         None,
         ge=0,
         le=MAX_AMOUNT,
         description="Unit price WITHOUT VAT, in cents.",
         json_schema_extra={"money": True},
+        examples=[1250],
     )
     tax_category_key: TaxCategoryIn = None
     tax_rate: Decimal | None = Field(
@@ -188,6 +193,7 @@ class ManualLineIn(Schema):
         max_digits=5,
         decimal_places=2,
         description="VAT % of the line when it has no tax category, such as 21, 10 or 4.",
+        examples=[10],
     )
     product_id: ProductIn = None
     service_id: ServiceIn = None
@@ -205,7 +211,8 @@ class ManualIssueIn(Schema):
     depend on."""
 
     series_id: UUID | None = Field(
-        None, description="Id of the series to number it in (F1 or F2, active).", json_schema_extra=A_SERIES
+        None, description="Id of the series to number it in (F1 or F2, active).", json_schema_extra=A_SERIES,
+        examples=[EXAMPLE_SERIES_ID]
     )
     series_code: Annotated[
         _text(SERIES_CODE_MAX_LENGTH) | None, BeforeValidator(_blank_to_none)
@@ -213,6 +220,7 @@ class ManualIssueIn(Schema):
         None,
         description="Code of the series of its year instead of its id (FACT for invoices, TICKET for tickets). "
         "Without series, the default one, also when its new year is not open yet, else FACT.",
+        examples=["FACT"],
     )
     issue_date: dt.date | None = Field(
         None,
@@ -220,14 +228,17 @@ class ManualIssueIn(Schema):
         ge=dt.date(2000, 1, 1),
         description="The invoice's date (YYYY-MM-DD): leave it out for today. Never a future day, nor one before the "
         "last invoice of its series.",
+        examples=["2026-11-14"],
     )
     due_date: dt.date | None = Field(
-        None, description="The day it has to be paid by (YYYY-MM-DD), if it says one: never before its date."
+        None, description="The day it has to be paid by (YYYY-MM-DD), if it says one: never before its date.",
+        examples=["2026-12-14"]
     )
     withholding_rate: WithholdingRate | None = Field(
         None,
         description="IRPF the customer withholds, % of the taxable base, if any: 15, 7, 1 or 19. It only takes from what is "
         "collected. Never on a ticket.",
+        examples=[15],
     )
 
 
@@ -249,10 +260,13 @@ ManualLines = Annotated[
 class InvoiceCreateIn(AttemptIn, ManualTermsIn):
     """A manual invoice: VAT on top of each price, closed once per rate."""
 
-    customer_contact: _text(NAME_MAX_LENGTH) = Field("", description=CONTACT, json_schema_extra=IN_OWN_WORDS)
+    customer_contact: _text(NAME_MAX_LENGTH) = Field(
+        "", description=CONTACT, json_schema_extra=IN_OWN_WORDS, examples=["Nuria Lema"]
+    )
     template_id: StartingTemplate = None
     notes: _text(2000) | None = Field(
-        None, description="Free notes printed on the invoice; leave it out for its template's footer note."
+        None, description="Free notes printed on the invoice; leave it out for its template's footer note.",
+        examples=["Company lunch for 12 people on 14 November."]
     )
     lines: ManualLines
     blocks: StartingBlocks = None
@@ -306,7 +320,7 @@ class BreakdownOut(Schema):
 
 
 class InvoiceLineOut(DocumentLineOut):
-    id: UUID
+    id: UUID = Field(description="Id of the row.")
     unit: LineUnit = Field(description=LINE_UNIT)
     unit_price: Decimal = Field(
         description="Unit price WITHOUT VAT and before any discount, in cents with two decimals."
@@ -314,43 +328,54 @@ class InvoiceLineOut(DocumentLineOut):
     discount_amount: int = Field(
         description="Discount of the line WITHOUT VAT, in cents, with the line's sign (0 = none).", json_schema_extra={"money": True}
     )
-    surcharge_rate: Decimal
+    surcharge_rate: Decimal = Field(description="Equivalence surcharge rate of the row, % (0 = none).")
 
 
 class InvoiceLinkOut(Schema):
-    id: UUID
-    number: str
-    invoice_type: str
-    status: str
-    issue_date: dt.date
-    total_amount: int = Field(json_schema_extra={"money": True})
+    id: UUID = Field(description="Id of the linked invoice.")
+    number: str = Field(description="Its number as printed, such as RECT-2026-000003.")
+    invoice_type: str = Field(description="Its type: F1, F2 (ticket), F3 or R1–R5.")
+    status: str = Field(description="issued (not paid yet), paid or cancelled (rectified in full).")
+    issue_date: dt.date = Field(description="Its issue date (YYYY-MM-DD).")
+    total_amount: int = Field(
+        description="Its total with tax, in cents; negative on a rectifying invoice.", json_schema_extra={"money": True}
+    )
     can_open: bool = Field(description=CAN_OPEN)
 
 
 class InvoiceRowOut(DocumentAmountsOut):
-    id: UUID
-    number: str
-    invoice_type: str
-    series_code: str
-    year: int
-    issue_date: dt.date
+    id: UUID = Field(description="Id of the invoice.")
+    number: str = Field(description="Its number as printed, such as FACT-2026-000045.")
+    invoice_type: str = Field(description="F1 invoice, F2 ticket, F3 invoice replacing a ticket, R1–R5 rectifying.")
+    series_code: str = Field(description="Code of the series that numbered it (FACT, TICKET, RECT…).")
+    year: int = Field(description="Year of the series that numbered it.")
+    issue_date: dt.date = Field(description="Its issue date (YYYY-MM-DD).")
     due_date: dt.date | None = Field(description="The day it has to be paid by; none if it does not say one.")
-    issued_at: dt.datetime
-    customer_name: str
-    customer_tax_id: str
-    status: str
-    source_type: str
-    rectifies_id: UUID | None
-    rectifies_number: str
+    issued_at: dt.datetime = Field(description="When it was issued: date and time, ISO 8601 with its UTC offset.")
+    customer_name: str = Field(description="Recipient's name or company name; empty on a ticket without one.")
+    customer_tax_id: str = Field(description="Recipient's tax ID; empty on a ticket without one.")
+    status: str = Field(description="issued (not paid yet), paid or cancelled (rectified in full).")
+    source_type: str = Field(
+        description="How it was born: sale, manual, substitution, rectification, refund, void, or platform (issued by "
+        "erplora.com)."
+    )
+    rectifies_id: UUID | None = Field(description="Id of the invoice it rectifies; none if it rectifies none.")
+    rectifies_number: str = Field(description="Number of the invoice it rectifies; empty if it rectifies none.")
     substituted: bool = Field(description="A ticket replaced by a full invoice (F3).")
     overdue: bool = Field(description="Issued and not paid, and its due date has passed.")
     shown_status: Literal[*Invoice.Status.values, "overdue"] = Field(
         description="Its status as the list shows it: overdue when it is, else status.",
         json_schema_extra={"choices_of": "invoice_shown_status"},
     )
-    can_mark_paid: bool
-    can_rectify: bool
-    can_substitute: bool
+    can_mark_paid: bool = Field(description="It can be marked paid: an ordinary invoice, issued and not paid yet.")
+    can_rectify: bool = Field(
+        description="It can be rectified: an ordinary invoice not from erplora.com, not cancelled nor replaced by a "
+        "full one."
+    )
+    can_substitute: bool = Field(
+        description="A full invoice (F3) can replace it: a ticket (F2) not from erplora.com, not cancelled, replaced "
+        "nor rectified."
+    )
 
 
 class WithholdingOut(Schema):
@@ -367,35 +392,35 @@ class WithholdingOut(Schema):
 
 
 class InvoiceOut(InvoiceRowOut, DocumentIssuerOut, WithholdingOut, PaymentDetailsOut):
-    series_id: UUID
-    sequence: int
-    operation_date: dt.date
-    customer_id: UUID | None
-    customer_address: str
-    customer_country: str
-    customer_id_type: str
-    description: str
-    customer_contact: str
-    notes: str
-    tax_breakdown: list[BreakdownOut]
-    rectification_kind: str
-    sale_id: UUID | None
-    sale_number: str
-    refund_id: UUID | None
-    rectifies: InvoiceLinkOut | None
-    substitutes: InvoiceLinkOut | None
-    substituted_by: InvoiceLinkOut | None
-    rectifications: list[InvoiceLinkOut]
+    series_id: UUID = Field(description="Id of the series that numbered it.")
+    sequence: int = Field(description="Its number within its series and year.")
+    operation_date: dt.date = Field(description="Date of the operation invoiced (YYYY-MM-DD).")
+    customer_id: UUID | None = Field(description="Id of the recipient's card in Customers; none without one.")
+    customer_address: str = Field(description="Recipient's address as printed; empty on a ticket without one.")
+    customer_country: str = Field(description="Recipient's country, ISO 3166-1 alpha-2; empty = the business's own.")
+    customer_id_type: str = Field(description=CUSTOMER_ID_TYPE)
+    description: str = Field(description="The reason of a rectifying invoice, printed on it; empty on any other.")
+    customer_contact: str = Field(description="The customer's contact person it is addressed to; empty without one.")
+    notes: str = Field(description="Free notes printed on it; empty without them.")
+    tax_breakdown: list[BreakdownOut] = Field(description="Base and quotas by tax, regime, qualification and rate.")
+    rectification_kind: str = Field(description="I: by differences; S: by substitution; empty if not rectifying.")
+    sale_id: UUID | None = Field(description="Id of the sale (Sales) it comes from; none for any other.")
+    sale_number: str = Field(description="Number of the sale it comes from, as its ticket prints it; else empty.")
+    refund_id: UUID | None = Field(description="Id of the refund (Sales) it rectifies; none for any other.")
+    rectifies: InvoiceLinkOut | None = Field(description="The invoice it rectifies; none if it rectifies none.")
+    substitutes: InvoiceLinkOut | None = Field(description="The ticket (F2) it replaces; else none.")
+    substituted_by: InvoiceLinkOut | None = Field(description="The full invoice (F3) that replaced it; else none.")
+    rectifications: list[InvoiceLinkOut] = Field(description="Its rectifying invoices, the oldest first.")
     quote: DocumentLinkOut | None = Field(description="The quote it was made from; none for any other invoice.")
     template: ShownTemplate
     remaining: int = Field(
         description="What is left of it after its rectifications, cents.", json_schema_extra={"money": True}
     )
-    paid_at: dt.datetime | None
-    created_by: str
+    paid_at: dt.datetime | None = Field(description="When it was marked paid, ISO 8601; none while it is not.")
+    created_by: str = Field(description="Who issued it; by_platform says whether it was erplora.com.")
     by_platform: bool = says_platform("created_by")
-    lines: list[InvoiceLineOut]
-    blocks: list[BlockOut]
+    lines: list[InvoiceLineOut] = Field(description="Its rows in their order: items, sections and notes.")
+    blocks: list[BlockOut] = Field(description="Its free blocks in their order (text, annex, lines).")
     verifactu_status: VerifactuStatus | None = Field(
         None, description=VERIFACTU_STATUS + " Only in the answer of the operation that issued it."
     )
@@ -415,14 +440,14 @@ class IssueOut(Schema):
 
 
 class BySourceOut(Schema):
-    found: bool
-    invoice: InvoiceOut | None
+    found: bool = Field(description="Whether the sale has an invoice in force.")
+    invoice: InvoiceOut | None = Field(description="Its document in force; none while it has none.")
     sale_number: str = Field(description="The sale's number of the day, as its ticket prints it.")
 
 
 class DocumentOut(Schema):
-    invoice_id: UUID
-    number: str
+    invoice_id: UUID = Field(description="Id of the invoice.")
+    number: str = Field(description="Its number as printed.")
     html: str = Field(
         description="The A4 document, a whole HTML page in the reader's language.", json_schema_extra=A_PAGE
     )

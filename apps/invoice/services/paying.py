@@ -47,6 +47,8 @@ CANNOT_MARK_PAID = _(
     },
 )
 def mark_paid(ctx: OperationContext, data: MarkPaidIn) -> dict:
+    """Mark an issued invoice, by its id or number, as paid now. No amount changes, no payment method is kept and the
+    till is not touched; a paid, cancelled or rectifying invoice is refused."""
     invoice = find_invoice(ctx, data.invoice_id, data.number, lock=True)
     if invoice.is_rectification or status_of(invoice) != Invoice.Status.ISSUED:
         raise Conflict(str(CANNOT_MARK_PAID), code="invoice.cannot_mark_paid")

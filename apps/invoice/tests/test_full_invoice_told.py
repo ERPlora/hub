@@ -36,7 +36,9 @@ RECIPIENT_TOLD = {
 def told(tmp_path_factory) -> dict:
     folder = tmp_path_factory.mktemp("catalogue") / "operations"
     write_catalog(folder)
-    return Catalog(folder).describe("invoice", [FROM_SALE, SUBSTITUTE])["operations"]
+    catalog = Catalog(folder)
+    # One at a time: with their outputs described, the two contracts are longer than one answer tells at once.
+    return {name: catalog.describe("invoice", [name])["operations"][name] for name in (FROM_SALE, SUBSTITUTE)}
 
 
 def plain(text: str) -> str:

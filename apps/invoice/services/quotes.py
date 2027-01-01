@@ -147,6 +147,10 @@ def _same_lines(quote: Quote, lines: list[QuoteLine]) -> bool:
     },
 )
 def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
+    """Make a quote (an estimate, not an invoice) for a customer, by name or customer card. Its rows are items (unit
+    price without tax, in cents), sections and notes, and the server computes the tax, closed once per rate. It takes
+    its own number (PRE-2026-000001), never one of an invoice series, and is born a draft that becomes pending once
+    sent."""
     card = _card(ctx, data)
     date = data.date or _today()
     valid_until = data.valid_until or date + VALIDITY
@@ -256,6 +260,9 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
     },
 )
 def update_quote(ctx: OperationContext, data: QuoteUpdateIn) -> dict:
+    """Change a draft or pending quote, by its id or number, only in what is sent. That is its customer, contact person,
+    date, validity, notes, free blocks or all its rows at once: the rows given replace the old ones. Its number never
+    changes; an accepted, rejected or invoiced quote is refused."""
     quote = find_quote(data.quote_id, data.number, lock=True)
     if quote.status not in OPEN:
         raise Conflict(str(NOT_PENDING_TO_CHANGE), code="invoice.quote_not_pending")
@@ -307,6 +314,8 @@ def _answer(ctx: OperationContext, data: QuoteDecisionIn, status: str, event: st
     },
 )
 def accept_quote(ctx: OperationContext, data: QuoteDecisionIn) -> dict:
+    """Mark a draft or pending quote, by its id or number, as accepted by the customer, also once it has expired.
+    Nothing else of it changes; invoice.quote.convert then invoices it."""
     return _answer(ctx, data, Quote.Status.ACCEPTED, events.QUOTE_ACCEPTED)
 
 
@@ -336,6 +345,8 @@ def accept_quote(ctx: OperationContext, data: QuoteDecisionIn) -> dict:
     },
 )
 def reject_quote(ctx: OperationContext, data: QuoteDecisionIn) -> dict:
+    """Mark a draft or pending quote, by its id or number, as rejected by the customer, also once it has expired.
+    Nothing else of it changes."""
     return _answer(ctx, data, Quote.Status.REJECTED, events.QUOTE_REJECTED)
 
 
@@ -375,6 +386,9 @@ def mark_draft_sent(ctx: OperationContext, quote: Quote) -> bool:
     },
 )
 def mark_quote_sent(ctx: OperationContext, data: QuoteDecisionIn) -> dict:
+    """Mark a draft quote as sent: the customer already has it, handed over in person or by other means, and it waits
+    for their answer as pending. Only a draft can be; emailing it with invoice.quote_email.send marks it sent on its
+    own."""
     quote = find_quote(data.quote_id, data.number, lock=True)
     if not mark_draft_sent(ctx, quote):
         raise Conflict(str(NOT_DRAFT), code="invoice.quote_not_draft")

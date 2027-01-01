@@ -153,6 +153,8 @@ def printed_quote(ctx: OperationContext, quote: Quote) -> bytes:
     },
 )
 def quote_pdf(ctx: OperationContext, params: QuoteRefIn) -> dict:
+    """Write one quote, by its id or number, as a PDF file for the person to download: the A4 page of an invoice, titled
+    quote and with its validity."""
     quote = find_quote(params.quote_id, params.number)
     return {
         "filename": file_name(quote.number),

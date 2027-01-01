@@ -19,21 +19,22 @@ class IssuerGetIn(Schema):
 
 class IssuerIn(IntraEuOperatorIn):
     legal_name: _text(NAME_MAX, min_length=1) = Field(
-        description="Legal name of the business."
+        description="Legal name of the business.", examples=["Restaurante La Brasa S.L."]
     )
     # Tax's closed list of countries, so the card says the country by its name («España»), never its code.
     country: str = Field(
         HOME_COUNTRY,
         description="Country of the business, ISO 3166-1 alpha-2; default ES.",
         json_schema_extra={"enum": list(COUNTRY_CODES), "choices_of": "tax.country_code"},
+        examples=["ES"],
     )
     tax_id: _text(TAX_ID_MAX, min_length=1) = Field(
-        description="Tax ID of the business (a Spanish NIF or CIF, checked)."
+        description="Tax ID of the business (a Spanish NIF or CIF, checked).", examples=["B87654323"]
     )
-    address: _text(255, min_length=1) = Field(description="Street and number.")
-    postal_code: _text(20) = Field("", description="Postal code.")
-    city: _text(100) = Field("", description="City.")
-    province: _text(100) = Field("", description="Province.")
+    address: _text(255, min_length=1) = Field(description="Street and number.", examples=["Calle de Toledo 45"])
+    postal_code: _text(20) = Field("", description="Postal code.", examples=["28005"])
+    city: _text(100) = Field("", description="City.", examples=["Madrid"])
+    province: _text(100) = Field("", description="Province.", examples=["Madrid"])
 
     @field_validator("country", mode="before")
     @classmethod
@@ -58,19 +59,34 @@ class IssuerSyncIn(IssuerIn):
 
 
 class IssuerOut(IntraEuOperatorOut, PaymentDetailsOut):
-    configured: bool
-    legal_name: str
-    tax_id: str
-    address: str
-    postal_code: str
-    city: str
-    province: str
-    country: str
-    address_line: str
-    source: str = Field(json_schema_extra={"enum": ["manual", "saas"], "choices_of": "invoice.issuer_source"})
-    synced_version: int | None
-    synced_at: dt.datetime | None
-    updated_at: dt.datetime | None
+    configured: bool = Field(
+        description="Whether its legal name, tax ID and address are set: without them no document is issued.",
+        examples=[True]
+    )
+    legal_name: str = Field(description="Legal name of the business.", examples=["Restaurante La Brasa S.L."])
+    tax_id: str = Field(description="Tax ID of the business (a Spanish NIF or CIF).", examples=["B87654323"])
+    address: str = Field(description="Street and number.")
+    postal_code: str = Field(description="Postal code.")
+    city: str = Field(description="City.")
+    province: str = Field(description="Province.")
+    country: str = Field(description="Country of the business, ISO 3166-1 alpha-2.")
+    address_line: str = Field(
+        description="The whole address in one line, as documents print it: «Calle de Toledo 45, 28005 Madrid (Madrid)».",
+        examples=["Calle de Toledo 45, 28005 Madrid (Madrid)"]
+    )
+    source: str = Field(
+        json_schema_extra={"enum": ["manual", "saas"], "choices_of": "invoice.issuer_source"},
+        description="Where it comes from: manual (typed in the Hub) or saas (from the ERPlora account)."
+    )
+    synced_version: int | None = Field(
+        description="Version of the ERPlora account's data it was last copied from; none if never."
+    )
+    synced_at: dt.datetime | None = Field(
+        description="When it was last copied from the ERPlora account: date and time, ISO 8601; none if never."
+    )
+    updated_at: dt.datetime | None = Field(
+        description="When it was last changed: date and time, ISO 8601; none while it is not set up."
+    )
 
 
 class IssuerSyncOut(Schema):

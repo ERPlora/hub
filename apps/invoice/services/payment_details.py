@@ -42,6 +42,9 @@ FIELDS = ("payment_method", "payment_iban")
     },
 )
 def update_payment_details(ctx: OperationContext, data: PaymentDetailsIn) -> dict:
+    """Set the business's payment details, only in what is sent: how a manual invoice is paid, as its customer reads it,
+    and the IBAN it is paid to. Every manual invoice issued from now on carries them, the ones issued keep theirs, and
+    nothing of it goes to VeriFactu."""
     issuer, _created = Issuer.objects.select_for_update().get_or_create(singleton=True)
     sent = {field: getattr(data, field) for field in FIELDS if getattr(data, field) is not None}
     changed = {field: value for field, value in sent.items() if value != getattr(issuer, field)}

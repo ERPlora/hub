@@ -72,6 +72,10 @@ NO_RULE_YET = _(
     },
 )
 def list_catalog_items(ctx: OperationContext, params: CatalogItemListIn) -> dict:
+    """Search the products (Inventory) and services (Services) a manual invoice or a quote can take as an item line,
+    with their price before tax and their tax rate. An item no tax rule applies to comes without price or rate
+    (no_tax_rule says why), and an app that is not on is not searched: apps_not_on names it. invoice.quote.catalog is
+    the same search for whoever only makes quotes."""
     priced = _pricer(tax_included=prices_carry_tax(ctx))
     named = cache(tax_category_name)
     sources, found, not_on = [], [], []

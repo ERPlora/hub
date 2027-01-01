@@ -58,6 +58,8 @@ def series_row(series: QuoteSeries) -> dict:
     },
 )
 def get_quote_numbering(ctx: OperationContext, params: QuoteNumberingGetIn) -> dict:
+    """Read this year's numbering of the quotes, apart from the invoice series: its prefix, its format and the number
+    the next quote will carry, without using it."""
     year = business_today().year
     series = QuoteSeries.objects.filter(year=year).first()
     if series is not None:

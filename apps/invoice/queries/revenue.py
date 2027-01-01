@@ -148,6 +148,9 @@ def change(base: int, previous: dict | None) -> int | None:
     },
 )
 def revenue(ctx: OperationContext, params: RevenueIn) -> dict:
+    """The business's income in a period, before tax: its invoices and tickets, rectifying ones taken off. It also gives
+    the tax, the total, what is still to be collected, how many were issued, the average one, the running total day by
+    day and the change against the stretch before; amounts in cents. invoice.invoice.revenue_breakdown splits it."""
     period = resolve(params.period, business_today())
     own = INVOICES.counted(ctx)
     documents = counted(own, period.start, period.up_to)

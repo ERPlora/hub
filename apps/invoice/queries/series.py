@@ -108,6 +108,8 @@ def series_row(series: InvoiceSeries) -> dict:
     },
 )
 def list_series(ctx: OperationContext, params: SeriesListIn) -> dict:
+    """List the numbering series, this year's first: code, name, type, year, prefix, format, the current number and the
+    number the next document will carry. Search by code or name."""
     series = business_series(ctx).annotate(
         started=Exists(Invoice.objects.filter(series=OuterRef("pk"))), shown_name=shown_series_name()
     )
@@ -167,6 +169,8 @@ def find_series(ctx: OperationContext, series_id, code: str | None, year: int | 
     },
 )
 def peek_next(ctx: OperationContext, params: SeriesPeekIn) -> dict:
+    """Preview the number the next document of a series will carry, written with its format, without using it. The
+    series is named by its code (this year) or its id; it also says whether its format can still change."""
     return peek_of(find_series(ctx, params.series_id, params.code, params.year))
 
 
@@ -233,7 +237,9 @@ def preview_next(ctx: OperationContext, params: SeriesPreviewIn) -> dict:
     },
 )
 def get_series(ctx: OperationContext, params: SeriesPeekIn) -> dict:
-    """Named as the Series screen's card titles it, with its name in the reader's language: «FACT · 2026 · Invoices»."""
+    """Read one numbering series, active or not, by its id or by its code (this year, or the year said). It gives its
+    format, its counter, whether it is active and how it is named: as the Series screen's card titles it, with its name
+    in the reader's language («FACT · 2026 · Invoices»)."""
     series = find_series(ctx, params.series_id, params.code, params.year)
     with translation.override(ctx.language):
         row = series_row(series)

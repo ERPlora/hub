@@ -92,6 +92,8 @@ def template_detail(scope: Scope, template: DocumentTemplate) -> dict:
     },
 )
 def list_templates(ctx: OperationContext, data: TemplateListIn) -> dict:
+    """List the business's templates of quotes and invoices by name: whether new documents start from it, its colour and
+    the logo it shows."""
     business_logo = logo_url(ctx.scope)
     return {"templates": [template_row(ctx.scope, row, business_logo) for row in DocumentTemplate.objects.all()]}
 
@@ -119,4 +121,6 @@ def list_templates(ctx: OperationContext, data: TemplateListIn) -> dict:
     },
 )
 def get_template(ctx: OperationContext, data: TemplateRefIn) -> dict:
+    """Read one template of quotes and invoices by its id: its name, colour, logo, and the free blocks and footer note
+    new documents start with."""
     return template_detail(ctx.scope, find_template(data.template_id))
