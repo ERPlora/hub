@@ -18,7 +18,8 @@ describe('signedIn', () => {
 const Probe = { template: '<p data-testid="probe">{{ $route.path }} {{ $t(\'probe.word\') }}</p>' };
 
 describe('appMount', () => {
-  const mount = appMount({ path: '/tax/rules', session: signedIn('tax', ['tax.view']), messages: { en: { probe: { word: 'Rules' } }, es: { probe: { word: 'Reglas' } } } });
+  const rules = { path: '/tax/rules', session: signedIn('tax', ['tax.view']), messages: { en: { probe: { word: 'Rules' } }, es: { probe: { word: 'Reglas' } } } };
+  const mount = appMount(rules);
 
   it('mounts on the app’s path, with its words', async () => {
     const screen = await mount(Probe);
@@ -29,6 +30,12 @@ describe('appMount', () => {
     const router = memoryRouter();
     const screen = await mount(Probe, { path: '/tax/aliases', locale: 'es', router });
     expect(screen.find('probe').text()).toBe('/tax/aliases Reglas');
+    expect(screen.router).toBe(router);
+  });
+
+  it('mounts on the router the app sets when the test brings none', async () => {
+    const router = memoryRouter();
+    const screen = await appMount({ ...rules, router })(Probe);
     expect(screen.router).toBe(router);
   });
 });
