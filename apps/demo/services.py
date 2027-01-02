@@ -16,6 +16,7 @@ from apps.demo import events
 from apps.demo.models import Item, ItemLine
 from apps.demo.queries import find_item, load_detail
 from apps.demo.schemas import DeletedOut, ItemDetailOut, ItemIn, ItemPatchIn, ItemRefIn, LineIn
+from base.services.row_writes import apply_changes, sent_fields
 
 ITEM_DONE = _("This item is closed: open it to add lines.")
 
@@ -52,11 +53,8 @@ def update_item(ctx: OperationContext, data: ItemPatchIn) -> Item | None:
     A `null` leaves a field as it is; `done` closes the item to new lines and `open` reopens it. When nothing changes,
     no event is announced."""
     item = find_item(data, lock=True)
-    sent = data.model_dump(exclude_unset=True, exclude_none=True, exclude={"id", "called"})
-    changes = {field: value for field, value in sent.items() if getattr(item, field) != value}
+    changes = apply_changes(item, sent_fields(data, exclude={"id", "called"}))
     if changes:
-        for field, value in changes.items():
-            setattr(item, field, value)
         item.save(update_fields=[*changes, "updated_at"])
         record_event(ctx, events.ITEM_UPDATED, {"id": str(item.id)})
     return load_detail(item.id)

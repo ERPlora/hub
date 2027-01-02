@@ -40,9 +40,8 @@ from base.blueprint.calls import (
     text_of,
 )
 from base.blueprint.photos import load_image
+from base.exports import typed_cell
 
-#: What a spreadsheet runs as a formula; the customers' export quotes a cell that starts with one (CUSTOMER-F09).
-FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
 PRODUCT_IMAGES = ("inventory.product.set_image", "inventory.product.upload_image")
 SERVICE_IMAGES = ("service.service.set_image", "service.service.upload_image")
 CATEGORY_MISSING = _("“%(row)s”: the category “%(category)s” is not there, so it was left without it.")
@@ -334,15 +333,10 @@ CUSTOMER_MARKS = ("is_active",)
 CUSTOMER_BATCH = 50
 
 
-def _uncell(text: str) -> str:
-    """A cell of the customers' CSV as it was typed: the quote the export puts before a formula's sign goes."""
-    return text[1:] if text[:1] == "'" and text[1:2] in FORMULA_STARTS and len(text) > 1 else text
-
-
 def _customer_rows(ctx: OperationContext) -> list[dict]:
     exported = call(ctx, "customer.customer.export")
     return [
-        {name: _uncell(line.get(name) or "") for name in (*CUSTOMER_FIELDS, *CUSTOMER_MARKS)}
+        {name: typed_cell(line.get(name) or "") for name in (*CUSTOMER_FIELDS, *CUSTOMER_MARKS)}
         for line in csv.DictReader(io.StringIO(exported.csv))
     ]
 

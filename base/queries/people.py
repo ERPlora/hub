@@ -422,6 +422,21 @@ def acting_name(ctx: OperationContext) -> str:
     return _ACTING[key]
 
 
+#: The characters most apps keep of whoever did something.
+ACTOR_LENGTH = 128
+
+
+def actor_label(ctx: OperationContext, length: int = ACTOR_LENGTH) -> str:
+    """Whoever acts, to keep on what they do and show as it is: the name a colleague reads, never their address."""
+    return acting_name(ctx)[:length]
+
+
+def actor_account(ctx: OperationContext, length: int = ACTOR_LENGTH) -> str:
+    """Whoever acts, to keep on what they do and compare or name when it is read: their account (``saas:<id>``), which
+    does not change with their name."""
+    return "" if ctx.actor is None else str(ctx.actor)[:length]
+
+
 def actor_names(users: Iterable[Any]) -> dict[str, str]:
     """:func:`actor_name` of each of ``users``, by username, with one read of Staff for all of them."""
     users = list(users)

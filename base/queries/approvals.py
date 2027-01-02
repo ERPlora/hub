@@ -7,10 +7,11 @@ from django.db.models import BooleanField, ExpressionWrapper, Q
 from django.utils import timezone
 from django.utils.translation import gettext, pgettext
 from live.context import OperationContext
+from live.list_files import text_cell
 from live.meta import all_live_app_configs
 from live.operations import operation
 
-from base import approvals as approval_rules, blueprint, business
+from base import approvals as approval_rules, business
 from base.models.approvals import Approval
 from base.ordering import list_order
 from base.permissions import ADMINISTER_HUB, VIEW_HOME, access_for
@@ -132,11 +133,6 @@ def _approvals_kept(data: ApprovalExportIn, currency: str | None):
     return rows
 
 
-def _approval_cell(text: str) -> str:
-    """A cell a spreadsheet must not run: an apostrophe in front of what it would read as a formula."""
-    return f"'{text}" if text.startswith(blueprint.datasets.FORMULA_STARTS) else text
-
-
 @operation(
     "base.approval.export",
     kind="query",
@@ -167,9 +163,9 @@ def approval_export(ctx: OperationContext, data: ApprovalExportIn) -> dict:
         writer.writerow(
             [
                 timezone.localtime(row.created_at, business.business_zone()).strftime("%Y-%m-%d %H:%M"),
-                _approval_cell(approval_action(row.operation, row.figures, currency)),
-                _approval_cell(row.approved_by_name),
-                _approval_cell(name_on_paper(row.requested_by_name)),
+                text_cell(approval_action(row.operation, row.figures, currency)),
+                text_cell(row.approved_by_name),
+                text_cell(name_on_paper(row.requested_by_name)),
                 str(Approval.Way(row.way).label),
                 pgettext("approvals export", "Done") if row.used_at else pgettext("approvals export", "Not done"),
             ]
