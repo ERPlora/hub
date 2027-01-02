@@ -14,13 +14,17 @@ from live.operations import operation
 from psycopg import sql
 
 from base.apps_on import active_apps
-from base.custom_fields import CustomFieldEntity, declared, entity_of, permission_of
+from base.custom_fields import CustomFieldEntity, declared, entity_of, permission_of, yes_or_no
 from base.models.custom_fields import CustomField
 from base.ordering import list_order
 from base.permissions import VIEW_HOME
 from base.schemas.custom_fields import (
     CustomFieldEntitiesIn,
     CustomFieldEntitiesOut,
+    CustomFieldEntityIn,
+    CustomFieldEntityNameOut,
+    CustomFieldValueSaidIn,
+    CustomFieldValueSaidOut,
     CustomFieldListIn,
     CustomFieldPage,
     CustomFieldRefIn,
@@ -56,6 +60,39 @@ def list_entities(ctx: OperationContext, data: CustomFieldEntitiesIn) -> dict:
     that are on."""
     with translation.override(ctx.language):
         return {"entities": [{"entity": name, "label": str(entity.label)} for name, entity in offered(ctx).items()]}
+
+
+@operation(
+    "base.record_field.entity",
+    kind="query",
+    permission=VIEW_HOME,
+    input=CustomFieldEntityIn,
+    output=CustomFieldEntityNameOut,
+    not_for_models="system",
+)
+def entity_name(ctx: OperationContext, data: CustomFieldEntityIn) -> dict:
+    """The name the screens give the records a field is of, for the card of a write that names them; no route."""
+    entity = offered(ctx).get(data.entity)
+    with translation.override(ctx.language):
+        return {"entity": data.entity, "label": None if entity is None else str(entity.label)}
+
+
+@operation(
+    "base.record_field.value",
+    kind="query",
+    permission=VIEW_HOME,
+    input=CustomFieldValueSaidIn,
+    output=CustomFieldValueSaidOut,
+    not_for_models="system",
+)
+def value_words(ctx: OperationContext, data: CustomFieldValueSaidIn) -> dict:
+    """A yes or no field's value as the record shows it, for the card of a write that sets it; none for any other value,
+    which the card says itself. No route."""
+    field = _fields(ctx).filter(id=data.field_id).first()
+    if field is None or field.field_type != CustomField.FieldType.BOOLEAN:
+        return {"label": None}
+    with translation.override(ctx.language):
+        return {"label": yes_or_no(data.value)}
 
 
 @operation(

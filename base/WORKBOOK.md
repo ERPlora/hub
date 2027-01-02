@@ -3850,11 +3850,13 @@ Pasos:
      que siguiera abierta no continúa: empieza una nueva.
   2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los
      datos y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas. Sabe el nombre de cada
-     app activa y para qué sirve, así que entiende de qué app le habla la persona: «el agente» es la app Agente, no el
-     propio asistente. Si lo que pide es de una app que el negocio tiene apagada, se lo dice y le indica que se
+     app activa y para qué sirve, también de las que su rol no le deja ver, así que entiende de qué app le habla la
+     persona: «el agente» es la app Agente, no el propio asistente, y a un empleado le dice que su rol no le deja
+     asignarlo y quién puede. Si lo que pide es de una app que el negocio tiene apagada, se lo dice y le indica que se
      enciende en Apps › «Añadir apps», sin hacerlo con otra app. La hora a la que pasó algo la dice en la hora del
-     negocio, como las pantallas; un importe, en su moneda («25,00 €»), y una fecha o una serie que se repite, con su día
-     de la semana. Antes de proponer un
+     negocio, como las pantallas; un importe, en su moneda («25,00 €»); una fecha o una serie que se repite, con su día
+     de la semana, y cada opción de una lista, por el nombre que le da su pantalla («Contacto», «En el local»,
+     «Esperando»), nunca por su código. Antes de proponer un
      cambio hace una pregunta corta, y no propone nada, si la persona cuenta algo sin pedir nada («se han roto 3
      botellas»), si lo que nombra encaja con más de un registro o con ninguno seguro, si falta un dato obligatorio que
      ninguna consulta da o si puede ser una vez o siempre («cerramos el viernes»). Lo que se sabe consultando lo
@@ -3875,7 +3877,8 @@ Pasos:
      la persona ha de ver antes de decir que sí, la tarjeta lo enseña entre esos datos, calculado por el Hub y no por el
      asistente: la frase que se le lee a un cliente al apuntar su consentimiento («Léelo en voz alta», CUSTOMER-F14), las
      apps que se apagan o se encienden con otra («Otras apps», BASE-F23 y BASE-F24) o, al cobrar en efectivo, el «Total» y
-     el «Cambio» (SALE-F01). Un
+     el «Cambio» (SALE-F01). Un campo propio nuevo dice de qué fichas es por su nombre
+     («En: Clientes»), y el valor de un campo de sí o no, como la ficha («Valor: Sí»). Un
      registro cuyo nombre la persona no puede leer sale con su identificador,
      y una contraseña, tapada. La frase va en el idioma de la persona, y un texto suyo que se guarda (un motivo, una nota)
      va con sus palabras. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo

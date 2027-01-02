@@ -1901,6 +1901,8 @@ export interface OperationWordsOut {
   fields: Record<string, DatumWords>;
   /** The numbers of its answer that say another thing, by their path through its objects and lists (`rows.price`): an amount in the minor unit of its currency, or a day of the week (from Monday, 0 or 1). */
   answer: Record<string, 'money' | 'weekday' | 'iso_weekday'>;
+  /** The name the screens give each code of a closed list of its answer, in the person's language, by the path of its datum through its objects and lists (`rows.status`) and at an object whose keys are open (`scopes{}`). */
+  names: Record<string, Record<string, string>>;
   /** The business's currency, which its amounts are said in unless a datum names another. */
   money: BusinessMoney;
 }
@@ -2788,7 +2790,7 @@ declare module '@erplora/ui/sdk' {
     'base.operation.preview': { input: OperationPreviewIn; output: OperationPreviewOut };
     /** What the role of the person who asks does not let them run: the writes of the apps on they may not do, with who of the business can, in a sentence and by name. */
     'base.operation.reach': { input: Record<string, never>; output: OperationReachOut };
-    /** How the screens name each datum an operation takes, in the person's language. Also whether the operation is dangerous, which numbers of its answer are amounts or days of the week, and the business's currency its amounts are said in. For drawing the confirmation card of a write before the person says yes. */
+    /** How the screens name each datum an operation takes, in the person's language. Also whether the operation is dangerous, which numbers of its answer are amounts or days of the week, the name of each code of a closed list of its answer, and the business's currency its amounts are said in. For drawing the confirmation card of a write before the person says yes. */
     'base.operation.words': { input: OperationWordsIn; output: OperationWordsOut };
     /** Removes a person's badge: the card stops opening anything at once; their account and PIN stay. */
     'base.person.badge_remove': { input: PersonIn; output: PersonDetailOut };
