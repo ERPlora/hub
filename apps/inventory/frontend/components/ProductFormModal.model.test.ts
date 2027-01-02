@@ -32,10 +32,10 @@ describe('ProductFormModal: what it asks comes from the model of its operation',
     expect(limits(s, ['name', 'sku', 'ean13', 'description'])).toEqual([201, 65, 14, 2001]);
   });
 
-  it('an edit limits them as the model of the edit says', async () => {
+  it('an edit limits them as the model of the edit says; the SKU, which only a new product takes, as the new one', async () => {
     formsOfTheScreens({ 'inventory.product.update': longer(2) });
     const s = await setup({ product: product() });
-    expect(limits(s, ['name', 'ean13', 'description'])).toEqual([202, 15, 2002]);
+    expect(limits(s, ['name', 'sku', 'ean13', 'description'])).toEqual([202, 64, 15, 2002]);
   });
 
   it('marks what the model of a new product requires; the price goes as 0 when left empty', async () => {

@@ -272,7 +272,7 @@ async function save(): Promise<void> {
           label-placement="floating"
           fill="outline"
           mode="md"
-          :maxlength="rules.maxLength('sku')"
+          :maxlength="created.rules.value.maxLength('sku')"
           :disabled="editing"
           :helper-text="editing ? $t('inventory.form.skuIdentity') : $t('inventory.form.skuAuto')"
           name="sku"
