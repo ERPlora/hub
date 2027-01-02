@@ -46,9 +46,11 @@ async function speaking(context: BrowserContext, language: Language): Promise<vo
   await context.addCookies([{ name: 'django_language', value: language, domain: new URL(A).hostname, path: '/' }]);
 }
 
-async function signedIn(page: Page, context: BrowserContext, language: Language, path: string): Promise<void> {
+/** Signed in on `path` in `language`, with what `before` makes through the API already there. */
+async function signedIn(page: Page, context: BrowserContext, language: Language, path: string, before?: () => Promise<unknown>): Promise<void> {
   await login(page, A, path);
   await speaking(context, language);
+  await before?.();
   await page.goto(`${A}${path}`);
 }
 
@@ -153,8 +155,7 @@ for (const language of ['en', 'es'] as const) {
     page,
     context,
   }) => {
-    await createCategory(context, `${CATEGORY} two`, 900_001);
-    await signedIn(page, context, language, '/inventory/categories');
+    await signedIn(page, context, language, '/inventory/categories', () => createCategory(context, `${CATEGORY} two`, 900_001));
     await categoriesReady(page);
     await shown(page).locator('[data-testid=inventory-categories-add]').click();
     let form = await opened(page, 'inventory-category-form');
@@ -217,10 +218,12 @@ for (const language of ['en', 'es'] as const) {
     page,
     context,
   }) => {
-    const own = await ownFields(context);
-    await createCategory(context, CATEGORY, 900_000);
-    await createProduct(context, { name: 'E2E Photo taken', ...TAKEN, field_values: [{ field_id: own.note, value: 'Nota' }] });
-    await signedIn(page, context, language, '/inventory/products');
+    let own = { note: '', checked: '', zone: '' };
+    await signedIn(page, context, language, '/inventory/products', async () => {
+      own = await ownFields(context);
+      await createCategory(context, CATEGORY, 900_000);
+      await createProduct(context, { name: 'E2E Photo taken', ...TAKEN, field_values: [{ field_id: own.note, value: 'Nota' }] });
+    });
     await productsReady(page);
     await shown(page).locator('[data-testid=inventory-products-add]').click();
     let form = await opened(page, 'inventory-product-form');
@@ -303,8 +306,10 @@ for (const language of ['en', 'es'] as const) {
     context,
   }) => {
     const sku = 'E2E-PHOTO-STOCK';
-    const flour = await createProduct(context, { name: 'E2E Photo flour', sku, initial_stock: '5', track_stock: true });
-    await signedIn(page, context, language, '/inventory/products');
+    let flour = { id: '' };
+    await signedIn(page, context, language, '/inventory/products', async () => {
+      flour = await createProduct(context, { name: 'E2E Photo flour', sku, initial_stock: '5', track_stock: true });
+    });
     await productsReady(page);
     const fills = {
       receive: { qty: '3', cost: '2', refusedQty: `0${DECIMAL[language]}5`, reason: '' },
@@ -388,7 +393,7 @@ for (const language of ['en', 'es'] as const) {
     await expect(taxes.locator('.error-text, [role=alert]').first()).toBeVisible();
     keep(`import-tax-refused-${language}`, await refusals(taxes));
     await threeSizes(page, `import-tax-refused-${language}`);
-    await taxes.locator('[data-testid=inventory-import-tax-mode] ion-segment-button[value=create]').click();
+    await taxes.locator('[data-testid=inventory-import-tax-mode] ion-segment-button', { hasText: /^\s*(Create|Crear)\s*$/ }).click();
     await inputOf(taxes, 'inventory-import-tax-new-key').fill('e2e.inv.photo');
     await inputOf(taxes, 'inventory-import-tax-new-name').fill('E2E photo wine tax');
     keep(`import-tax-create-fields-${language}`, await fieldsOf(taxes));
