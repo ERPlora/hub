@@ -75,6 +75,16 @@ def test_the_assistants_card_shows_the_sentence_to_read_out_before_it_runs(langu
     assert lines[2] == (READ_OUT[language], SENTENCE[language])
 
 
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_the_card_of_the_browser_brings_the_sentence_to_read_out_from_the_hub(language):
+    card("Lucía Gómez", phone="+34611222333")
+    arguments = {"customer": "Lucía Gómez", "channel": "whatsapp", "source": "counter"}
+    op = get("base.operation.check")
+    answer = op(ctx_for(language=language), op.input(operation="customer.consent.grant", input=arguments))
+    lines = [(field["label"], field["value"]) for field in answer.model_dump(mode="json")["said"]]
+    assert (READ_OUT[language], SENTENCE[language]) in lines
+
+
 def test_a_caller_cannot_store_other_words_or_another_version(employee):
     lucia = card("Lucía Gómez", phone="+34611222333")
     fact = given_from_the_screen(employee, lucia.id, "es", notice_text="Acepto lo que sea", notice_version="QA-1")

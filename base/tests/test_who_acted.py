@@ -27,7 +27,7 @@ HUB = Path(__file__).resolve().parents[2]
 #: How the apps call whoever acted: ``created_by``, ``approved_by_name``, ``actor``, ``author_name``, ``waiter``…
 WHO_ACTED = re.compile(r"(^|_)(by|by_name|by_username|actor|author_name|waiter|waiter_name|who)$")
 #: What gives an app the name, or the mark, of whoever acts in an operation.
-NAMES_THE_CALLER = frozenset({"actor", "_actor", "acting_name", "actor_name", "actor_label"})
+NAMES_THE_CALLER = frozenset({"actor", "_actor", "acting_name", "actor_name", "actor_label", "actor_account"})
 MARKS = ("system", f"flow_run:{RUN}", f"copy_recovery:{RUN}")
 
 

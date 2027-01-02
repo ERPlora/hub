@@ -1730,6 +1730,8 @@ export interface OperationCheckIn {
 export interface OperationCheckOut {
   /** Why the write would do nothing; none when nothing is known against it. */
   refused: OperationRefusal | null;
+  /** The data of the card in the words of the write's app, with the ones it works out (the change of a charge in cash); none when the write is refused or its app says none of its own. */
+  said: AssistantFieldOut[] | null;
 }
 
 /** An app, and which of its operations. */
@@ -2704,7 +2706,7 @@ declare module '@erplora/ui/sdk' {
     'base.location.list': { input: Record<string, never>; output: LocationListOut };
     /** The notices of the person's device: what the apps on tell, with their texts filled in, and support's answers to the person, newest first. */
     'base.notice.list': { input: Record<string, never>; output: NoticeListOut };
-    /** Says whether a write would be refused, without running it, and why. It is refused when its data do not fit what it takes or when its app already knows it cannot be done: a record that is not there, a time that cannot be booked. */
+    /** Says whether a write would be refused, without running it, and why. It is refused when its data do not fit what it takes or when its app already knows it cannot be done: a record that is not there, a time that cannot be booked. One that is not refused says too the data of its card, when its app says them in its own words: the sentence to read out to a customer, the apps that go off with another, the change of a charge in cash. */
     'base.operation.check': { input: OperationCheckIn; output: OperationCheckOut };
     /** The contracts of an app's operations: what each is for and the JSON Schema of what it takes and answers, with the app's other operations listed to ask for next. Only the operations with a route; empty asks for all of the app's, within a limit of size. */
     'base.operation.describe': { input: OperationDescribeIn; output: OperationDescribeOut };

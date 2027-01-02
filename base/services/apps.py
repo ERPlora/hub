@@ -28,7 +28,7 @@ from live.operations import on_commit as after_commit
 from live.operations import operation
 from live.outbox import record_event
 
-from base import activation, app_switch, blueprint, entitlement, events, home, listing, queries
+from base import activation, app_switch, blueprint, entitlement, events, home, queries
 from base.activation import CREATING, FAILED
 from base.models.activation import AppActivation
 from base.models import Hub
@@ -58,19 +58,6 @@ class AppLimitReached(OperationError):
     def envelope(self) -> dict:
         envelope = super().envelope()
         envelope["error"].update(max_apps=self.max_apps, enabled=self.enabled)
-        return envelope
-
-
-class AppRequired(Conflict):
-    """Turning off an app another app on needs: 409, with those apps (they go off first)."""
-
-    def __init__(self, message: str, *, required_by: list[str]) -> None:
-        super().__init__(message, code="base.app_required")
-        self.required_by = list(required_by)
-
-    def envelope(self) -> dict:
-        envelope = super().envelope()
-        envelope["error"]["required_by"] = list(self.required_by)
         return envelope
 
 
@@ -179,11 +166,6 @@ def _named(ctx: OperationContext, labels: Iterable[str]) -> list[dict[str, str]]
         return [{"id": label, "name": str(names.get(label, label))} for label in labels]
 
 
-def _names_said(ctx: OperationContext, labels: list[str]) -> str:
-    """«A», «A and B», «A, B, and C», in the language of who asks, as the screens order and join them."""
-    return listing.joined(listing.ordered(item["name"] for item in _named(ctx, labels)), ctx.language)
-
-
 def _app_answer(label: str, row: activation.Activation, along: list[dict[str, str]], *, already: bool) -> dict:
     """``already``: it was in that state before (on, or off), and nothing went on or off: the assistant says so."""
     return {"app": label, "state": row.state, "chosen": row.wanted and row.chosen, "along": along, "already": already}
@@ -217,8 +199,8 @@ def _enable_card(ctx: OperationContext, arguments: dict, fields: list[dict]) -> 
 
 def _disable_card(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
     """The card of turning an app off: what came along only with it goes off too (``app_switch``, never one the
-    business's country requires on). One another app on needs is only named: its yes is refused, saying which apps go
-    off first."""
+    business's country requires on). One another app on needs has no card: its check refuses it first
+    (``base.app.check_disable``)."""
     hub, config = _card_app(ctx, arguments)
     if config is None:
         return fields
@@ -349,13 +331,6 @@ def _disable(ctx: OperationContext, data: AppChangeIn) -> dict:
     queries.apps.refuse_off(ctx, app, current, graph, country)
     # What the business's country requires on never goes off, by itself nor along with this one (hub#997).
     kept = activation.mandatory_on(current, country)
-    needed = activation.required_by(app, current, graph)
-    if needed:
-        # The ones to turn off: those chosen (what came along goes off with them).
-        first = [label for label in needed if current[label].chosen] or needed
-        with translation.override(ctx.language):
-            message = gettext("Turn off %(apps)s first.") % {"apps": _names_said(ctx, first)}
-        raise AppRequired(message, required_by=needed)
     changes = activation.disabling(app, current, graph, kept)
     _write_states(ctx.scope.key, changes)
     along = [label for label in changes if label != app]

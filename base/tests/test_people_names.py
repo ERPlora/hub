@@ -29,6 +29,8 @@ from base.models.profile import Profile
 from base.permissions import VIEW_HOME
 from base.queries.people import (
     acting_name,
+    actor_account,
+    actor_label,
     actor_name,
     by_shown_name,
     face_in,
@@ -281,6 +283,23 @@ class TestWhoActed:
         assert any('"staff_member"' in query["sql"] for query in first.captured_queries)
         # The next operation, with its own context, reads the record as it is then.
         assert acting_name(as_person(ana)) == "Anita Estilista QA"
+
+    def test_the_label_kept_on_a_record_is_their_name_and_the_account_is_their_username(self, ana):
+        staff_record(ana)
+        ctx = as_person(ana)
+
+        assert (actor_label(ctx), actor_account(ctx)) == ("Ana Estilista QA", ana.username)
+        assert (actor_label(ctx, 3), actor_account(ctx, 3)) == ("Ana", ana.username[:3])
+
+    def test_neither_is_longer_than_the_field_the_apps_keep_it_in(self):
+        ctx = OperationContext(scope=A, actor="x" * 200)
+
+        assert (actor_label(ctx), actor_account(ctx)) == ("x" * 128, "x" * 128)
+
+    def test_with_nobody_acting_both_are_empty(self):
+        ctx = OperationContext(scope=A, actor=None)
+
+        assert (actor_label(ctx), actor_account(ctx)) == ("", "")
 
     def test_a_name_of_their_own_in_my_profile_signs_what_they_do(self, ana, olga):
         Profile.objects.create(username=ana.username, first_name="QA", last_name="Empleado")

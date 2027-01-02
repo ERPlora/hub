@@ -10,6 +10,9 @@ from pydantic import ConfigDict, Field, Json
 from base.schemas.assistant import AssistantFieldOut, input_of
 from base.written_as import WrittenAs
 
+#: A datum of a card, as the server writes it.
+CardDatum = Annotated[dict[str, Any], WrittenAs(AssistantFieldOut)]
+
 
 class OperationIndexIn(Schema):
     """The operations this business can use; it needs no data."""
@@ -163,6 +166,12 @@ class OperationRefusal(Schema):
 
 class OperationCheckOut(Schema):
     refused: OperationRefusal | None = Field(description="Why the write would do nothing; none when nothing is known against it.")
+    said: list[CardDatum] | None = Field(
+        description=(
+            "The data of the card in the words of the write's app, with the ones it works out (the change of a charge in "
+            "cash); none when the write is refused or its app says none of its own."
+        )
+    )
 
 
 class OperationReachIn(Schema):
@@ -194,7 +203,7 @@ class OperationPreviewIn(Schema):
 
 
 class OperationPreviewOut(Schema):
-    preview: list[Annotated[dict[str, Any], WrittenAs(AssistantFieldOut)]] | None = Field(
+    preview: list[CardDatum] | None = Field(
         description=(
             "What the write will do, datum by datum as its card says it (name, label, kind and value), read for the "
             "person by the read its app declares; none when its app declares no preview."
