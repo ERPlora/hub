@@ -61,6 +61,42 @@ def test_any_other_column_keeps_its_text(source, values):
     assert column.tolist() == values
 
 
+def test_a_column_of_json_lists_arrives_as_lists_so_a_block_counts_each_value(source):
+    """The Hub writes a product's categories as a JSON list in its cell: as text, a block found no category at all, or
+    joined it letter by letter («[, ", B, e, b, i, d, a, s, ", ]»)."""
+    csv = 'name,category_names\nAgua,"[""Bebidas""]"\nGambas,"[""Mariscos"", ""Principales""]"\nPan,[]\nSal,\n'
+
+    products = load({"products": source(csv)})["products"]
+
+    assert products["category_names"].iloc[:3].tolist() == [["Bebidas"], ["Mariscos", "Principales"], []]
+    assert pd.isna(products["category_names"].iloc[3])
+    assert products.explode("category_names")["category_names"].value_counts().to_dict() == {
+        "Bebidas": 1, "Mariscos": 1, "Principales": 1,
+    }
+    assert ", ".join(products["category_names"].iloc[1]) == "Mariscos, Principales"
+
+
+def test_a_column_of_json_objects_arrives_as_dicts(source):
+    csv = 'name,field_values\nAna,"{""allergy"": ""gluten"", ""visits"": 3}"\nLuis,{}\n'
+
+    column = load({"customers": source(csv)})["customers"]["field_values"]
+
+    assert column.tolist() == [{"allergy": "gluten", "visits": 3}, {}]
+
+
+@pytest.mark.parametrize(
+    "values",
+    [["[1, 2]", "soon"], ["[1, 2]", '"soon"'], ["[draft]", "[final]"], ["{", "}"], ['"VIP"', '"New"']],
+    ids=["not-all-lists", "a-list-among-quoted-words", "not-json", "broken-braces", "quoted-words"],
+)
+def test_a_text_column_that_is_not_all_json_lists_or_objects_keeps_its_values(source, values):
+    content = "note\n" + "".join('"{}"\n'.format(value.replace('"', '""')) for value in values)
+
+    column = load({"sales": source(content)})["sales"]["note"]
+
+    assert column.tolist() == values
+
+
 def test_a_source_without_rows_is_an_empty_dataframe_with_its_columns(source):
     assert list(load({"sales": source("ticket,total\n")})["sales"].columns) == ["ticket", "total"]
     assert load({"sales": source("")})["sales"].empty

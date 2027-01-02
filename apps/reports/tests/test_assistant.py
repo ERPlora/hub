@@ -9,7 +9,7 @@ import pytest
 from live.context import OperationContext
 from live.operations import registry
 
-from apps.reports import assistant, periods
+from apps.reports import assistant, periods, sources
 from apps.reports.models import Report
 from apps.reports.schemas import PeriodIn
 from base.assistant import page_tools
@@ -180,6 +180,29 @@ def test_the_kitchen_tickets_are_told_as_the_source_of_how_long_the_kitchen_take
     assert (
         "when the ticket was received, started, ready and served, so the kitchen's times can be measured by day, hour or type."
     ) in told
+
+
+def holds_json(prop: dict) -> bool:
+    """Whether a column holds several values or named fields, which its cell carries as a JSON list or object."""
+    return any(branch.get("type") in ("array", "object") or "$ref" in branch for branch in [prop, *prop.get("anyOf", [])])
+
+
+def test_every_column_of_several_values_or_of_fields_is_told_as_the_list_or_the_dict_the_block_reads():
+    """The function reads a cell written as a JSON list or object back as a list or a dict: told as text, a block asked
+    for each category's products found none with a category, or split «["Bebidas"]» letter by letter."""
+    ctx = ctx_for()
+    told_as_text = []
+    for name in sorted({*(source.operation for source in sources.SOURCES.values()), *sources.listed()}):
+        source = sources.source_of(sources.source_key(name))
+        told = assistant.source_text(ctx, source)
+        properties = sources.row_schema(source).model_json_schema()["properties"]
+        for column in sources.columns(ctx, source):
+            said = (f"{column} (list)", f"{column} (list of ids)", f"{column} (dict)")
+            if holds_json(properties.get(column, {})) and not any(kind in told for kind in said):
+                told_as_text.append(f"{name}: {column}")
+    assert told_as_text == []
+    assert "category_ids (list of ids)" in assistant.source_text(ctx, sources.SOURCES["products"])
+    assert "field_values (dict)" in assistant.source_text(ctx, sources.SOURCES["customers"])
 
 
 def test_the_notebooks_data_and_period_are_told_when_it_has_them():
