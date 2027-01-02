@@ -84,6 +84,8 @@ const SCHEDULED = {
 const ANSWER = 'Sí, os esperamos el viernes en la terraza.';
 const DRAFT_SUBJECT = '[data-testid=email-inbox-draft-subject]';
 
+/** The zone of the seed's tables (text-fits-seed.ts). */
+export const ZONE = 'Terraza cubierta del patio interior';
 /** Whose reservation of today the seed (text-fits-seed.ts) puts at a table: a phone as Customers writes it. */
 export const GUEST = { name: 'Concepción Arrieta Benavente', phone: '+34611100210' };
 /** Whose reservation is the next one of a table whose check is open. */
@@ -193,7 +195,7 @@ export async function seedRecords(context: BrowserContext): Promise<RecordScreen
     sheet('a group of extras', '/modifier/groups', GROUP, openRow('modifier-groups', group.id)),
     sheet('the sales of a voucher', '/service/packages', PACKAGE, (page) => rowAction(page, 'service-packages', voucher.id, 'grants')),
     sheet('the delivery of a sales order', '/sales_order/orders', 'Entregar y facturar', (page) => rowAction(page, 'sales-order-orders', order.id, 'deliver')),
-    ...(await tillScreens(context, dish, { reserved: GUEST.name, later: LATER })),
+    ...(await tillScreens(context, dish, { zone: ZONE, reserved: GUEST.name, later: LATER })),
     await seedFaces(context),
     ...(await stepScreens(context, BUYER)),
     { screen: 'email inbox', address: '/email_inbox/inbox', whole: '[data-testid=email-inbox-search]' },
