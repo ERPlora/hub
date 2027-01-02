@@ -72,19 +72,19 @@ test('BASE-F23 — the card of turning an app off names the apps that go off wit
 
 test('BASE-F23 — an app another one needs draws no card: the model hears which goes off first', async ({ browser }) => {
   const [context, page] = await ownerIn(browser, 'es');
-  const seen = await scripted(page, [[write('base.app.disable', { app: 'customer' })]]);
+  const seen = await scripted(page, [[write('base.app.disable', { app: 'table' })]]);
   await page.setViewportSize({ width: 1440, height: 900 });
   await openBrowserPanelAtHome(page);
   await ask(page, SAID);
   await expect(lastAnswer(page)).toContainText('Listo.');
   await expect(card(page)).toBeHidden();
-  expect(heardIn(seen, 1)[0]).toMatchObject({ error: { code: expect.stringMatching(/^base\.app_(required|vetoed)$/) }, card_shown: false });
+  expect(heardIn(seen, 1)[0]).toMatchObject({ error: { code: 'base.app_required', message: expect.stringContaining('Reservas') }, card_shown: false });
   await context.close();
 });
 
 test('SALE-F01 — the card of a charge in cash says its total and its change', async ({ browser }) => {
   const [context, page] = await ownerIn(browser, 'es');
-  const check = await api<{ id: string }>(context, A, 'POST', '/sale/orders', { label: 'E2E 5706', open_lines: [{ name: 'Menú del día', unit_price: 1070 }] });
+  const check = await api<{ id: string }>(context, A, 'POST', '/sale/orders', { label: 'E2E 5706', open_lines: [{ name: 'Menú del día', unit_price: 1070, tax_category_key: 'restaurant.food' }] });
   expect(check.status, JSON.stringify(check.data)).toBeLessThan(300);
   try {
     const call = write('sale.sale.complete', { order_id: check.data.id, payments: [{ method: 'cash', tendered: 5000 }] });

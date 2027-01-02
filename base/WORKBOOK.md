@@ -3870,9 +3870,8 @@ Pasos:
      dentro de una lista o de otro dato lleva también su etiqueta en su idioma («Línea: Caña de cerveza», «Trabaja: No»),
      y lo que el Hub pone por su cuenta y la persona no lee (la versión de la cuenta que leyó la pantalla, la clave de un
      paso dentro de su automatización, lo que manda Microsoft al volver de iniciar sesión) no sale. Una automatización
-     sale con las palabras de su editor: cómo arranca («Tipo: Pasa algo»), qué tiene que pasar («Qué pasa: Un
-     artículo cruza su stock mínimo»), cada paso por lo que hace («Paso: Hacer algo · Acción: Crear una tarea») y lo que
-     manda cada paso con las palabras de esa acción («Con: Prioridad: Alta»). Cuando la app de la acción tiene algo que
+     sale con las frases de su lista y de su editor (FLOW-F17): cuándo arranca («Arranca con: Cuando un artículo cruza su
+     stock mínimo») y cada paso («Pasos: Crear una tarea»). Cuando la app de la acción tiene algo que
      la persona ha de ver antes de decir que sí, la tarjeta lo enseña entre esos datos, calculado por el Hub y no por el
      asistente: la frase que se le lee a un cliente al apuntar su consentimiento («Léelo en voz alta», CUSTOMER-F14), las
      apps que se apagan o se encienden con otra («Otras apps», BASE-F23 y BASE-F24) o, al cobrar en efectivo, el «Total» y

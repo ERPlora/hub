@@ -3967,7 +3967,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:15ff3cc1cfcf -->
+<!-- from WORKBOOK.md sha256:1abb5b2418c6 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -4000,10 +4000,9 @@ Steps:
      once: if it goes by its identifier and by its name, only the record touched shows. What goes inside a list or
      inside another datum also has its label in their language ("Line: Draught beer", "Works: No"), and what the Hub
      fills on its own and the person never reads (the version of the check the screen read, the key of a step inside its
-     automation, what Microsoft sends on the way back from signing in) does not show. An automation shows in the words
-     of its editor: how it starts ("Kind: Something happens"), what has to happen ("What happens: An item crosses its
-     minimum stock"), each step by what it does ("Step: Do something · Action: Create a task") and what each step sends
-     in the words of that action ("With: Priority: High"). When the app of the action has something the person must see
+     automation, what Microsoft sends on the way back from signing in) does not show. An automation shows in the
+     phrases of its list and its editor (FLOW-F17): when it starts ("Starts with: When an item crosses its minimum
+     stock") and each step ("Steps: Create a task"). When the app of the action has something the person must see
      before saying yes, the card shows it among those data, worked out by the Hub and not by the assistant: the sentence
      to read out to a customer when their consent is noted ("Read it out loud", CUSTOMER-F14), the apps that turn off or
      on with another ("Other apps", BASE-F23 and BASE-F24) or, when charging in cash, the "Total" and the "Change"
