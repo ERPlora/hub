@@ -2,8 +2,8 @@
 // A figure that is not money is read in one place: `DecimalInput` and its readers in `@erplora/ui`. A field whose figure
 // can be large (a surface, a stock, an ordered quantity) has `thousands`: «1.250» in Spanish, which reads two ways, says
 // so instead of being saved as 1.25. A new decimal field chooses: `whole`, `thousands`, or a line in ALWAYS_SMALL. A
-// `whole` field is sent with `serverWhole`, which reads its thousands: by hand, «1.000» reaches the server and is saved
-// as 1. A box that is no `DecimalInput` (the value of a condition or of a datum of Automations, which can also be a text)
+// `whole` field is sent with `serverWhole`, which reads its thousands, or with the rules of its operation's model
+// (`rules.value.sent`), which read it with `serverWhole`: by hand, «1.000» reaches the server and is saved as 1. A box that is no `DecimalInput` (the value of a condition or of a datum of Automations, which can also be a text)
 // reads its figure with `readFigure`, and a whole one with `serverWhole`; the reader of a single mark, `serverDecimal`,
 // only reads a figure that is always small.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -71,7 +71,7 @@ const CHOSEN = /(?:^|\s):?(?:whole|thousands)(?=[\s=]|$)/;
 const WHOLE = /(?:^|\s):?whole(?=[\s=]|$)/;
 /** A text read into a number by hand; a choice's value (`$event.detail.value`) is no figure typed. */
 const BY_HAND = /\b(?:Number|parseInt|parseFloat)\((?!\$event\.detail\.value\))|\/\^-?\\d\+\$\/\.test\(/;
-const SENT_WHOLE = /\bserverWhole\(/;
+const SENT_WHOLE = /\bserverWhole\(|\brules\.value\.sent\(/;
 const SINGLE_MARK_READ = /\bserverDecimal\(/;
 const COMMA_TO_POINT = /\.replace(?:All)?\((?:','|\/,\/g?), ?'\.'\)/;
 
