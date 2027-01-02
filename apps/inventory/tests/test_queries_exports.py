@@ -9,8 +9,11 @@ from django.utils import translation
 from live.errors import PermissionDenied
 
 from apps.inventory.models import Category, Product
+from apps.inventory.queries.exports import PRODUCT_HEADERS
 from apps.inventory.schemas.categories import CategoryFiltersIn
 from apps.inventory.schemas.products import ProductFiltersIn
+from apps.tax.models import TaxCategory
+from apps.tax.schemas.aliases import AliasResolveIn
 
 from .conftest import HUB_DB, link, product, read_csv, run
 
@@ -58,7 +61,7 @@ def test_the_export_has_every_filtered_product_not_just_a_page_with_the_import_h
         "",
         "",
         "ud",
-        "product.general",
+        "Product — general",
         "Yes",
     ]
 
@@ -95,9 +98,25 @@ def test_the_spanish_export_reads_like_the_screen_and_uses_the_semicolon_of_exce
         "",
         "",
         "kg",
-        "product.general",
+        "Product — general",
         "No",
     ]
+
+
+@pytest.mark.parametrize(
+    ("language", "shown"),
+    [("es", "Producto — general"), ("en", "Product — generic")],
+)
+def test_the_tax_category_column_has_the_name_the_screen_shows_which_the_import_reads_back(language, shown):
+    generic = TaxCategory.objects.get(key="product.generic", is_system=True)
+    product("Tornillo", "TOR", tax=generic)
+
+    with translation.override(language):
+        [header, row] = read_csv(run("inventory.product.export", ProductFiltersIn()), ";" if language == "es" else ",")
+        cell = dict(zip(header, row, strict=True))[str(PRODUCT_HEADERS["tax_category"])]
+
+    assert cell == shown
+    assert run("tax.alias.resolve", AliasResolveIn(text=cell)).tax_category_key == "product.generic"
 
 
 @pytest.mark.parametrize(
