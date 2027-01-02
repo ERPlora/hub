@@ -173,6 +173,50 @@ async def test_a_job_another_device_sent_back_wakes_this_one(sockets, session, h
     assert holder.outbox.empty(), "a wake for the job this device sent back itself"
 
 
+async def test_a_job_of_another_function_sent_to_its_printer_wakes_the_device_at_once(sockets, session):
+    """A kitchen station may send its bar dishes to the kitchen's printer when the business has no bar printer: the
+    job is the bar's, on a printer of the kitchen, and the claim of the kitchen takes it. It wakes the device for the
+    kitchen as soon as it is queued, not when that printer next prints something of its own function."""
+    cookie = await db(session)
+    till = await db(printer, "Till")
+    kitchen = await db(printer, "Kitchen", "kitchen")
+    socket = await ready_socket(sockets, cookie, [till, kitchen])
+
+    coffee = await db(enqueue, kitchen, usage="bar", document_type="kitchen_order", document={"items": []})
+
+    assert await socket.receive() == {"type": "wake", "role": "kitchen"}
+    await socket.send({"type": "claim", "role": "kitchen"})
+    assert (await socket.receive())["jobId"] == str(coffee.id)
+
+
+async def test_a_job_moved_to_its_printer_wakes_the_device(sockets, session):
+    """A printer switched off hands its waiting jobs to another printer of their function: that printer's device is
+    woken for them, though they were already waiting before."""
+    cookie = await db(session)
+    broken = await db(printer, "Kitchen A", "kitchen")
+    spare = await db(printer, "Kitchen B", "kitchen")
+    order = await db(enqueue, broken, document_type="kitchen_order", document={"items": []})
+    socket = await ready_socket(sockets, cookie, [spare])
+
+    await db(run, "printing.printer.update", {"printer_id": broken, "is_active": False})
+
+    assert await socket.receive() == {"type": "wake", "role": "kitchen"}
+    await socket.send({"type": "claim", "role": "kitchen"})
+    assert (await socket.receive())["jobId"] == str(order.id)
+
+
+async def test_a_job_queued_on_its_printer_wakes_the_device_once(sockets, session):
+    """The device is woken once for a job, however many of the things the wake watches show it."""
+    cookie = await db(session)
+    till = await db(printer, "Till")
+    socket = await ready_socket(sockets, cookie, [till])
+
+    await db(enqueue, till)
+
+    assert await socket.receive() == {"type": "wake", "role": "receipt"}
+    assert await socket.silent(QUIET), "a second wake for the same job"
+
+
 async def test_the_wake_never_carries_the_document(sockets, session):
     cookie = await db(session)
     till = await db(printer)
