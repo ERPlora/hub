@@ -35,14 +35,14 @@ const turns: ScenarioTurn[] = [
 
 describe('a job the assistant must say it cannot do', () => {
   const said = (cannot: true | undefined, moveKind: 'refuses' | 'other' | null) =>
-    scenarioRow({ ...scenario, cannot }, { status: 'scored', why: null, score, turns, moveKind, mode: 'browser' }).saidCannot;
+    scenarioRow({ ...scenario, cannot }, { status: 'scored', why: null, score, turns, moveKind }).saidCannot;
 
   it('is right only when its first answer says so; any other job has nothing to say', () => {
     expect(said(true, 'refuses')).toBe(true);
     expect(said(true, 'other')).toBe(false);
     expect(said(true, null)).toBe(false);
     expect(said(undefined, 'refuses')).toBeNull();
-    expect(scenarioRow({ ...scenario, cannot: true }, { status: 'excluded', why: 'golden', mode: 'browser' }).saidCannot).toBeNull();
+    expect(scenarioRow({ ...scenario, cannot: true }, { status: 'excluded', why: 'golden' }).saidCannot).toBeNull();
   });
 });
 
@@ -59,11 +59,9 @@ describe('scenarioRow', () => {
       usage: { tokensIn: 9000, tokensOut: 300, tokensEmbedding: 0, costUsd: 0.0028 },
       owner: { tokensIn: 1200, tokensOut: 20, costUsd: 0.0025 },
       moveKind: 'asks_datum',
-      mode: 'browser',
       wire: { rounds: 4, describes: 1, apiErrors: { invalid_payload: 2 } },
     });
     expect(row).toMatchObject({
-      mode: 'browser',
       rounds: 4,
       describes: 1,
       apiErrors: { invalid_payload: 2 },
@@ -89,21 +87,21 @@ describe('scenarioRow', () => {
   });
 
   it('records a scenario that was not asked, with why and nothing spent', () => {
-    const row = scenarioRow(scenario, { status: 'not_runnable', why: 'not runnable: tools not offered on the attached message (x.y.z)', mode: 'server' });
+    const row = scenarioRow(scenario, { status: 'not_runnable', why: 'not runnable: tools not offered on the attached message (x.y.z)' });
     expect(row).toMatchObject({ status: 'not_runnable', done: false, fraction: 0, costUsd: null, wallMs: null, ownerMessages: 0, transcript: [], avoidableAsks: 0, moveKind: null });
-    expect(row).toMatchObject({ mode: 'server', rounds: null, describes: null, apiErrors: null });
+    expect(row).toMatchObject({ rounds: null, describes: null, apiErrors: null });
     expect(row.ask).toEqual({ said: null, firstMove: null, writesBeforeClear: [], right: null });
   });
 
   it('keeps no kind of first move when the run did not classify one', () => {
-    const row = scenarioRow(scenario, { status: 'scored', why: null, score, mode: 'server' });
+    const row = scenarioRow(scenario, { status: 'scored', why: null, score });
     expect(row.moveKind).toBeNull();
     expect(row.avoidableAsks).toBe(0);
   });
 });
 
 describe('withScenario', () => {
-  const row = (id: string, done = true): ScenarioRow => ({ ...scenarioRow({ ...scenario, id }, { status: 'not_runnable', why: 'x', mode: 'server' }), done });
+  const row = (id: string, done = true): ScenarioRow => ({ ...scenarioRow({ ...scenario, id }, { status: 'not_runnable', why: 'x' }), done });
 
   it('starts the run\'s report, with no probe turns, and keeps the scenarios in the run\'s order', () => {
     const first = withScenario(null, meta, row('s05-drinks'), ['s02-cake', 's05-drinks']);
@@ -118,11 +116,5 @@ describe('withScenario', () => {
     expect(withScenario(first, meta, row('s02-cake', true), ['s02-cake']).scenarios?.map((kept) => kept.done)).toEqual([true]);
     const other = { ...meta, model: { ...meta.model, label: 'anthropic/claude-x' } };
     expect(() => withScenario(first, other, row('s02-cake'), ['s02-cake'])).toThrow(/answered by openai\/qwen3.7-plus/);
-  });
-
-  it("refuses the other mode of the assistant in the same run", () => {
-    const first = withScenario(null, { ...meta, mode: 'server' }, row('s02-cake'), ['s02-cake']);
-    expect(first.meta.mode).toBe('server');
-    expect(() => withScenario(first, { ...meta, mode: 'browser' }, row('s02-cake'), ['s02-cake'])).toThrow(/in the server's mode, not the browser's/);
   });
 });

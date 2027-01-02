@@ -1,9 +1,8 @@
 // flow: BASE-F144 REPORTS-F02
-// Where the chat does not run on the server, the assistant that works from the browser is the only one (BASE-F144):
-// the bar has one button, the assistant's sparkles; a read and a write with its card go through the page and the
-// API; a report's notebook asks through it and keeps its block; and the page never posts to the server's turn. The
-// model is a script in the page's requests. The server's turn itself answers 403 only in a stack run with
-// ASSISTANT_SERVER_CHAT_ENABLED=false, the last test.
+// The assistant that works from the browser is the Hub's only chat (BASE-F144): the bar has one button, the
+// assistant's sparkles; a read and a write with its card go through the page and the API; a report's notebook asks
+// through it and keeps its block; and the page never posts to the route of the chat the Hub ran on its server, which it
+// no longer has. The model is a script in the page's requests.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { askForACard, assistantsSaid, card, decide, lastAnswer, panel, receipts, shots } from './assistant-panel';
@@ -15,10 +14,9 @@ import { answerBlock, askNotebook, newNotebook } from './reports-blocks';
 import { localOwner } from './reports-local-auth';
 import { A } from './stack';
 
-const ONLY = { assistant_browser: true, assistant_server: false };
-const BROWSER_TURN = '**/api/assistant/browser/turn';
+const ON = { assistant_browser: true };
 
-/** Counts what the page posts to the server's turn, which it must never do here. */
+/** Counts what the page posts to the route of the chat the Hub ran on its server, which it must never do. */
 function serverTurns(page: Page): () => number {
   let posted = 0;
   void page.route('**/api/assistant/turn', async (route) => {
@@ -36,9 +34,9 @@ appsOnForTheFile(['sale', 'reports']);
 test('BASE-F144 — the only assistant: one button with the sparkles, a read and a write with its card, nothing to the server’s turn', async ({ page, context }) => {
   const name = `Mesa solo navegador ${Date.now().toString(36)}`;
   await login(page, A, '/');
-  await assistantsSaid(page, ONLY);
+  await assistantsSaid(page, ON);
   const posted = serverTurns(page);
-  const turn = playedTurn(page, BROWSER_TURN);
+  const turn = playedTurn(page);
   turn.script.push(
     asks(call('r1', 'hub_read', { operation: 'demo.item.list', input: { search: name } })),
     asks(call('w1', 'hub_write', { operation: 'demo.item.create', input: { name }, summary: 'A new item for the garden' })),
@@ -69,9 +67,9 @@ test('BASE-F144 — the only assistant: one button with the sparkles, a read and
 test('BASE-F144 — the only assistant: a report’s notebook asks through it, with its own tools, and keeps its block', async ({ browser }) => {
   const { context, page } = await localOwner(browser, { width: 1440, height: 900 });
   try {
-    await assistantsSaid(page, ONLY);
+    await assistantsSaid(page, ON);
     const posted = serverTurns(page);
-    const turn = playedTurn(page, BROWSER_TURN);
+    const turn = playedTurn(page);
     const asked: { report_id: string; for_call?: { continuation: string; call_id: string } }[] = [];
     await page.route('**/api/reports/blocks/run', async (route) => {
       const body = route.request().postDataJSON() as (typeof asked)[number];
@@ -89,15 +87,4 @@ test('BASE-F144 — the only assistant: a report’s notebook asks through it, w
   } finally {
     await context.close();
   }
-});
-
-test('BASE-F144 — where the stack runs the chat off the server, its turn answers 403 and the bar has the one assistant', async ({ page, context }) => {
-  await login(page, A, '/');
-  const home = JSON.parse((await page.locator('#hub-home').textContent()) ?? '{}') as { assistant_server?: boolean; assistant_browser?: boolean };
-  test.skip(home.assistant_server !== false, 'this stack runs the chat on the server (ASSISTANT_SERVER_CHAT_ENABLED is on)');
-  const refused = await api<{ error: { code: string } }>(context, A, 'POST', '/assistant/turn', { messages: [{ role: 'user', content: 'Hola' }] });
-  expect([refused.status, refused.data.error.code]).toEqual([403, 'base.assistant_server_off']);
-  expect(home.assistant_browser).toBe(true);
-  await expect(page.getByTestId('assistant-button')).toBeVisible();
-  await expect(page.getByTestId('assistant-button-browser')).toHaveCount(0);
 });

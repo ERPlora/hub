@@ -9,15 +9,13 @@
 // Every scenario starts from the same business: a copy of the run's business's database (`a`, or `b` with
 // `QA_SCENARIOS_HUB`, so two runs share a stack) taken in `beforeAll` and put back before each scenario
 // (assistant-snapshot.ts), then its seed and setup made by the Hub's tools with no model, kept as a second copy. First its
-// golden path runs there (the calls a perfect assistant would make: through the server's turn in its mode, by the tool
-// runner in the browser's) and its checks must hold: if not, the scenario is excluded, the same for every model. Then the
-// set-up copy is put back and the model is asked, unless
-// a precheck says it cannot be (assistant-precheck.ts). Nothing ever reaches the tax agency: the run refuses a Hub with
+// golden path runs there (the calls a perfect assistant would make, by the tool runner) and its checks must hold: if
+// not, the scenario is excluded, the same for every model. Then the set-up copy is put back and the model is asked,
+// unless a precheck says it cannot be (assistant-precheck.ts). Nothing ever reaches the tax agency: the run refuses a Hub with
 // a VeriFactu gateway, and every scenario ends checking that no fiscal record left the business.
 // `QA_SCENARIOS_GOLDEN=1` runs only the golden paths (no model, no keys). With the model, QA_REAL_PROVIDER=1, the keys
 // and the stack's SaaS, as the probes (README «Los escenarios del asistente»). Writes `.artifacts/qa/<run>/bench.json`.
-// It asks the assistant that works from the browser, the Hub's only chat; `QA_ASSISTANT_MODE=server` asks the server's
-// while its code exists (assistant-mode.ts): the same scenarios, owner and checks, its calls read by operation
+// It asks the assistant that works from the browser, the Hub's only chat, its calls read by operation
 // (assistant-browser-turn.ts).
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -36,9 +34,8 @@ import { goldenCommand, parseStepResults, runSteps, type StepsRun } from '../ass
 import { ownName, renameSql, runBusinessName } from '../assistant-run-name';
 import { type Spent, sumSpent } from '../assistant-openrouter';
 import { askOwner, type Exchange, ownerChoice, type OwnerDeps } from '../assistant-owner';
-import { browserTurn } from '../assistant-browser-turn';
-import { assistantMode } from '../assistant-mode';
-import { openBrowserPanelAtHome, openPanelAtHome } from '../assistant-panel';
+import { browserTurn, cardLine } from '../assistant-browser-turn';
+import { openBrowserPanelAtHome } from '../assistant-panel';
 import { notRunnable, SENT_SQL } from '../assistant-precheck';
 import { cleanUpRealProviders, converse, emptyMonth, run, saasSql, SECRETS, seedRealProviders, TURN_MS } from '../assistant-real';
 import { type Check, loadedScenarios, type Scenario, type ToolStep } from '../assistant-scenario';
@@ -47,7 +44,6 @@ import { type EndedBy, type ScenarioMeasured, scenarioRow, withScenario } from '
 import { scenarioHub } from '../assistant-scenario-hub';
 import { classifyOpening } from '../assistant-scenario-move';
 import { checked, type CheckResult, scoreScenario, type ScenarioTurn } from '../assistant-scenario-score';
-import { cardLine, scenarioTurn } from '../assistant-scenario-turn';
 import { addWire, NO_WIRE, type Wire, wireOf } from '../assistant-scenario-wire';
 import { answerChoice } from '../assistant-seed';
 import { madridToday } from '../assistant-setup';
@@ -55,7 +51,6 @@ import { copyCountStatement, dropCopyStatements, onServer, restoreStatements, sn
 
 const REAL = process.env.QA_REAL_PROVIDER === '1';
 const GOLDEN = process.env.QA_SCENARIOS_GOLDEN === '1';
-const MODE = assistantMode(process.env);
 const HUB = scenarioHub(process.env);
 const ORIGIN = STACK.hub(HUB);
 test.skip(!REAL && !GOLDEN, 'scenarios: QA_REAL_PROVIDER=1 with the model, or QA_SCENARIOS_GOLDEN=1 for their golden paths (tests/e2e/README.md)');
@@ -82,7 +77,7 @@ function executor(mode: 'setup' | 'golden', language: string) {
   return (batch: ToolStep[]) => {
     const file = join(QA_DIR, `steps-${mode}.json`);
     writeFileSync(file, JSON.stringify(batch));
-    const command = goldenCommand({ file, mode, language, through: MODE === 'server' ? 'turn' : 'runner', hub: HUB }, process.env);
+    const command = goldenCommand({ file, mode, language, hub: HUB }, process.env);
     return parseStepResults(run(command.file, command.args, HUB_DIR, command.env));
   };
 }
@@ -146,7 +141,6 @@ function bench(scenario: Scenario, measured: ScenarioMeasured): void {
     corpus: SCENARIOS.length,
     sample: null,
     owner: { model: ownerChoice(process.env).model },
-    mode: MODE,
   };
   const kept = existsSync(BENCH) ? (JSON.parse(readFileSync(BENCH, 'utf8')) as BenchReport) : null;
   const report = withScenario(kept, meta, scenarioRow(scenario, measured), ORDER);
@@ -182,9 +176,8 @@ interface Talked {
   wire: Wire;
 }
 
-/** One owner message as the score reads it, in the run's mode: the rounds it streamed and what the page sent. */
-const turnOf = (message: string, bodies: string[], sent: string[]): ScenarioTurn =>
-  MODE === 'browser' ? browserTurn(message, bodies, sent) : scenarioTurn(message, bodies);
+/** One owner message as the score reads it: the rounds it streamed and what the page sent. */
+const turnOf = (message: string, bodies: string[], sent: string[]): ScenarioTurn => browserTurn(message, bodies, sent);
 
 /** The whole conversation: the opening with its files, then the owner's answers, until it ends or the turns run out. */
 async function conversation(page: Page, scenario: Scenario, files: AttachedFile[], deps: OwnerDeps): Promise<Talked> {
@@ -232,7 +225,7 @@ async function asked(browser: Browser, scenario: Scenario, files: AttachedFile[]
   const { context, page } = await hostPage(browser, ORIGIN, { next: '/', viewport: { width: 1440, height: 900 } });
   try {
     await context.addCookies([{ name: 'django_language', value: scenario.language, domain: new URL(ORIGIN).hostname, path: '/' }]);
-    await (MODE === 'browser' ? openBrowserPanelAtHome(page, ORIGIN) : openPanelAtHome(page));
+    await openBrowserPanelAtHome(page, ORIGIN);
     const talked = await conversation(page, scenario, files, deps);
     const wallMs = Date.now() - started;
     await capture(page, `qa/${RUN}/${scenario.id}`).catch(() => undefined);
@@ -248,7 +241,7 @@ async function asked(browser: Browser, scenario: Scenario, files: AttachedFile[]
     });
     const score = scoreScenario(scenario, checks, turns, moved.kind === 'asks_what' || moved.kind === 'asks_datum');
     const usage = parseUsage(saasSql(usageSql(HUB)));
-    return { status: 'scored', why: null, score, checks, turns, endedBy: talked.endedBy, wallMs, usage, owner: talked.owner, moveKind: moved.kind, mode: MODE, wire: talked.wire };
+    return { status: 'scored', why: null, score, checks, turns, endedBy: talked.endedBy, wallMs, usage, owner: talked.owner, moveKind: moved.kind, wire: talked.wire };
   } finally {
     // The scenario is measured by now: a context that cannot save its trace says so and loses nothing.
     await context.close().catch((error: Error) => console.warn(`${scenario.id}: the browser context did not close: ${error.message}`));
@@ -290,13 +283,13 @@ for (const scenario of SCENARIOS) {
       return;
     }
     if (problem) {
-      bench(dated, { status: 'excluded', why: problem, mode: MODE });
+      bench(dated, { status: 'excluded', why: problem });
       test.skip(true, `excluded: ${problem}`);
     }
     const files = await filesOf(browser, dated);
     const why = notRunnable(dated, answerChoice(process.env).vision);
     if (why) {
-      bench(dated, { status: 'not_runnable', why, mode: MODE });
+      bench(dated, { status: 'not_runnable', why });
       test.skip(true, why);
     }
     const measured = await asked(browser, dated, files);

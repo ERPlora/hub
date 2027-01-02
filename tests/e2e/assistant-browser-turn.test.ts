@@ -5,8 +5,7 @@
 // modes alike.
 import { describe, expect, it } from 'vitest';
 
-import { browserTurn, pendingOf, resultsOf } from './assistant-browser-turn';
-import { cardLine } from './assistant-scenario-turn';
+import { browserTurn, cardLine, pendingOf, resultsOf } from './assistant-browser-turn';
 
 const sse = (...frames: unknown[]): string => frames.map((frame) => `data: ${JSON.stringify(frame)}\n\n`).join('');
 const call = (call_id: string, name: string, args: unknown) => ({ call_id, name, arguments: JSON.stringify(args) });
@@ -109,5 +108,24 @@ describe('browserTurn', () => {
     const broken = { call_id: 'c8', name: 'hub_read', arguments: '{"operation": ' };
     const [made] = browserTurn('x', [round('', broken)], []).calls;
     expect(made).toEqual({ name: 'hub_read', arguments: '{"operation": ', outcome: 'pending', code: '' });
+  });
+});
+
+describe('cardLine', () => {
+  it('says the card as the owner reads it: what it does and its plain values, money in euros', () => {
+    const card = {
+      operation: 'inventory.product.create',
+      title: 'Crear producto (Inventario)',
+      risk: 'normal',
+      arguments: {},
+      fields: [
+        { name: 'name', label: 'Nombre', kind: 'text', value: 'Tarta de zanahoria' },
+        { name: 'price', label: 'Precio', kind: 'money', value: 550 },
+        { name: 'category_ids', label: 'Categorías', kind: 'list', value: ['Postres'] },
+        { name: 'extra', label: 'Más', kind: 'object', value: { a: 1 } },
+      ],
+    };
+    expect(cardLine(card, 'es')).toBe('Crear producto (Inventario) — Nombre: Tarta de zanahoria; Precio: 5,50 €; Categorías: Postres');
+    expect(cardLine(card, 'en')).toContain('Precio: 5.50 €');
   });
 });

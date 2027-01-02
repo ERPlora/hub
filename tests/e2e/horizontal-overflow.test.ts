@@ -192,7 +192,7 @@ describe('the e2e checks for a horizontal scroll go through horizontalOverflow()
   it('the files of the e2e are all read: the count is on every spec and helper but page-on-view.ts and Vitest’s own tests', () => {
     const names = E2E_SOURCES.map(([name]) => name);
     expect(names.length).toBeGreaterThan(200);
-    expect(names).toContain('pricing-assistant.spec.ts');
+    expect(names).toContain('invoice-sheet-narrow-figures.spec.ts');
     expect(names.filter((name) => name === MEASURE_FILE || name.endsWith('.test.ts'))).toEqual([]);
   });
 

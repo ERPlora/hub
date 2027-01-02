@@ -5056,8 +5056,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`along_said`, de `base/app_switch.py`, la misma frase que la tarjeta del asistente), que deja fuera la obligatoria
   encendida. Tests: `test_activation.py` (las reglas), `test_app_activation.py` (409, cascada y dos hubs reales),
   `test_app_switch.py`, `test_assistant_app_cascade.py`, `test_queries_apps.py`,
-  `apps/verifactu/tests/test_app_disable.py`, `pages/AppsPage.test.ts` y las e2e
-  `tests/e2e/base-app-activation.spec.ts` y `tests/e2e/base-assistant-app-card.spec.ts`.
+  `apps/verifactu/tests/test_app_disable.py`, `pages/AppsPage.test.ts` y la e2e
+  `tests/e2e/base-app-activation.spec.ts`.
   Al alta nacen encendidas (hub#997, parte 3; BASE-F63, F14, F01): `activation.born_on(país)` da las obligatorias del
   país que dicen `platform_turns_on`, y `activation.born_apps(país)` les suma lo que necesitan. `provision._prepare` hace
   sus tablas en `migrating` (junto a las del vertical) y, en `seeding`, tras la semilla y antes de la foto del SaaS

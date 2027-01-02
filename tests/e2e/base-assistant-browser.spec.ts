@@ -1,5 +1,5 @@
-// The assistant that works from the browser (BASE-F144), beside the server's: its model asks for an operation and the
-// page calls the Hub's API as the person. The model is a script here, in the page's requests: what it asks for, round by
+// The assistant that works from the browser (BASE-F144), the Hub's chat: its model asks for an operation and the page
+// calls the Hub's API as the person. The model is a script here, in the page's requests: what it asks for, round by
 // round. The API, the card and the database are the stack's own.
 import { copyFileSync } from 'node:fs';
 
@@ -52,7 +52,7 @@ test('BASE-F144 — it describes, reads and writes with the API: the row is ther
   await expect(lastAnswer(page)).toContainText('Listo.');
   await expect(receipts(page).last()).toContainText('Done: Create in Demo');
   expect(await named(context, name)).toBe(1);
-  expect(seen[0].page_tools.map((tool) => tool.name).slice(0, 5)).toEqual(['hub_describe', 'hub_read', 'hub_write', 'screen_read', 'screen_fill']);
+  expect(seen[0].page_tools.map((tool) => tool.name).slice(0, 6)).toEqual(['hub_describe', 'hub_read', 'hub_write', 'hub_find', 'screen_read', 'screen_fill']);
   expect(seen[0].index).toMatch(/^demo: item\(/m);
   // Each app on goes by its id, its name and what it is for, as the Apps screen says them.
   expect(seen[0].index).toMatch(
@@ -195,12 +195,12 @@ test('BASE-F144 — what the person may not do shows no card and reaches no API:
   await page.context().close();
 });
 
-test('BASE-F144 — where it is off, the bar has the assistant of the server alone', async ({ page }) => {
+test('BASE-F144 — where it is off for the business, the bar has no assistant', async ({ page }) => {
   await login(page, A, '/');
-  await assistantsSaid(page, { assistant_browser: false, assistant_server: true });
+  await assistantsSaid(page, { assistant_browser: false });
   await page.reload();
-  await expect(page.getByTestId('assistant-button')).toBeVisible();
-  await expect(page.getByTestId('assistant-button-browser')).toHaveCount(0);
+  await expect(page.getByTestId('help-button')).toBeVisible();
+  await expect(page.getByTestId('assistant-button')).toHaveCount(0);
 });
 
 test('BASE-F144 — an automation is said in the words of its editor, and the key of each step is not on its card', async ({ page, context }) => {

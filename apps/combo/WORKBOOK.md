@@ -1123,8 +1123,7 @@ vende, y si Menús no está activo el TPV no ofrece menús.
 - En el navegador: `tests/e2e/combo-menus.spec.ts` (oculto, con Inventario e Impuestos de verdad), que
   borra lo suyo (`E2E Combo …`, `E2E-CMB-…`) antes y después, y `tests/e2e/combo-till.spec.ts` (el TPV de
   Ventas, Cocina e Inventario de verdad y un paso del relay: COMBO-F07–F11), que borra `e2e Combo …` y
-  `E2E-CMT-…`; y `tests/e2e/combo-assistant-card.spec.ts` (la tarjeta del asistente en español e inglés, en tres
-  tamaños), que borra lo suyo (`E2E …`) antes y después.
+  `E2E-CMT-…`.
 
 ## Cómo son las páginas (para quien lo mantiene)
 

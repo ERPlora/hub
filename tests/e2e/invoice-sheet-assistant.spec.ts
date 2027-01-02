@@ -63,7 +63,6 @@ for (const size of SIZES) {
     turn.script.push(asks(call('p1', TOOL, PAINT)), says('He propuesto «Pintura» al final de la tabla.'));
     await ask(page, 'añade una partida de pintura de 45 €');
     expect(turn.offered(0)).toEqual([TOOL]);
-    expect(turn.bodies[1].pending).toBeUndefined();
     expect(turn.bodies[1].messages.at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'p1', content: expect.stringContaining('"where":"at the end of the table"') });
     await expect(lastAnswer(page)).toContainText('He propuesto');
     if (size.width > 400) {
@@ -115,11 +114,12 @@ test('«Stop» while the round after the page’s call, with a read of the Hub, 
   const turn = playedTurn(page);
   await newQuote(page);
   await openAssistant(page);
-  turn.script.push(asks(call('h1', 'invoice__quote__list', {}), call('p1', TOOL, PAINT)), null);
+  turn.script.push(asks(call('h1', 'hub_read', { operation: 'invoice.quote.list', input: {} }), call('p1', TOOL, PAINT)), null);
   await ask(page, 'mira mis presupuestos y añade una partida de pintura de 45 €', { settle: false });
   await expect.poll(() => turn.bodies.length).toBe(2);
-  expect(turn.bodies[1].pending?.map((pending) => pending.name)).toEqual(['invoice__quote__list']);
-  expect(turn.bodies[1].messages.at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'p1' });
+  // The page ran both, the read of the Hub and its own call, and sends what each answered with the next round.
+  const answered = turn.bodies[1].messages.filter((message) => message.role === 'tool').map((message) => message.tool_call_id);
+  expect(answered).toEqual(['h1', 'p1']);
   await panel(page).locator('[data-testid="assistant-stop"]').click();
   await expect(send(page)).toBeVisible();
   turn.release();

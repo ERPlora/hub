@@ -4,7 +4,6 @@
 // owner confirmed, and the money and time of the assistant (the business's usage row) apart from the simulated owner's
 // (assistant-owner.ts). Pure, so Vitest proves it (assistant-scenario-bench.test.ts).
 import { type BenchCall, type BenchMeta, type BenchReport, keptReport, type Usage } from './assistant-bench.ts';
-import type { AssistantMode } from './assistant-mode.ts';
 import type { Exchange } from './assistant-owner.ts';
 import type { Scenario } from './assistant-scenario.ts';
 import type { AskScore } from './assistant-scenario-ask.ts';
@@ -53,8 +52,7 @@ export interface ScenarioRow {
   cards: SeenCard[];
   errors: string[];
   transcript: Exchange[];
-  /** The mode of the assistant the run measured, and what its conversation cost on the wire (null when not asked). */
-  mode: AssistantMode;
+  /** What its conversation cost on the wire (null when not asked). */
   rounds: number | null;
   describes: number | null;
   apiErrors: Record<string, number> | null;
@@ -71,7 +69,6 @@ export interface ScenarioMeasured {
   usage?: Usage | null;
   owner?: { tokensIn: number; tokensOut: number; costUsd: number | null };
   moveKind?: MoveKind | null;
-  mode: AssistantMode;
   wire?: Wire;
 }
 
@@ -126,7 +123,6 @@ export function scenarioRow(scenario: Scenario, measured: ScenarioMeasured): Sce
     cards: turns.flatMap((turn) => turn.cards),
     errors: turns.flatMap((turn) => turn.errors),
     transcript: transcriptOf(turns),
-    mode: measured.mode,
     ...wireColumns(measured.wire),
   };
 }

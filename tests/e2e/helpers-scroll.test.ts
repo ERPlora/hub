@@ -141,7 +141,7 @@ const OWN_RETRIES_LEFT: Record<string, number> = {
 describe('the e2e scrolls past a repaint one way, with scrolledTo of page-on-view.ts (hub#1303)', () => {
   it('there are helpers and specs to look at, the shared helper and the lists that scrolled their own way among them', () => {
     expect(helpersAndSpecs()).toEqual(
-      expect.arrayContaining(['page-on-view.ts', 'reservation-book.spec.ts', 'tax-helpers.ts', 'website-flows.spec.ts', 'qa/assistant-battery.spec.ts']),
+      expect.arrayContaining(['page-on-view.ts', 'reservation-book.spec.ts', 'tax-helpers.ts', 'website-flows.spec.ts', 'qa/assistant-scenarios.spec.ts']),
     );
     expect(helpersAndSpecs().filter((name) => name.endsWith('.test.ts'))).toEqual([]);
   });

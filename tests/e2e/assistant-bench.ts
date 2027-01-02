@@ -4,7 +4,6 @@
 // probe's tool was among the tools the turn offered (a ranking failure is the same for every model). The report is
 // `.artifacts/qa/<run>/bench.json`; assistant-bench-compare.ts reads several of them. Pure, so Vitest proves it.
 import { type Frame, observe, parseFrames } from './assistant-battery.ts';
-import type { AssistantMode } from './assistant-mode.ts';
 import { type Catalog, catalogKey, type Probe, type ProbeOutcome } from './assistant-probes.ts';
 import { probeVerdict } from './assistant-probes-verdict.ts';
 import type { ScenarioRow } from './assistant-scenario-bench.ts';
@@ -85,8 +84,6 @@ export interface BenchMeta {
   setup?: { file: string; failed: { step: number; tool: string; why: string }[] } | null;
   /** A scenario run's simulated owner (assistant-owner.ts), the same model for every assistant compared. */
   owner?: { model: string } | null;
-  /** A scenario run's mode of the assistant (assistant-mode.ts); a report without it is of the server's. */
-  mode?: AssistantMode;
 }
 
 export interface BenchReport {
@@ -288,8 +285,6 @@ export function keptReport(report: BenchReport | null, meta: BenchMeta): BenchRe
   if (kept && kept.meta.model.label !== meta.model.label) {
     throw new Error(`the run ${meta.run} was answered by ${kept.meta.model.label}, not ${meta.model.label}: ask it in a new run`);
   }
-  const [was, now] = [kept?.meta.mode ?? 'server', meta.mode ?? 'server'];
-  if (kept && was !== now) throw new Error(`the run ${meta.run} was asked in the ${was}'s mode, not the ${now}'s: ask it in a new run`);
   return kept;
 }
 

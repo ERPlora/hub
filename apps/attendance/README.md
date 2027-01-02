@@ -50,5 +50,5 @@ que queda en su historial y saca el mes en CSV. Ninguna jornada se borra y se co
   real del worker, integración con Personal, asistente e Inicio).
 - `pnpm exec vitest run apps/attendance/frontend`.
 - e2e: `tests/e2e/attendance-flows.spec.ts`, `attendance-device-location.spec.ts` (F03 con un dispositivo
-  compartido y otro personal), `attendance-clock.spec.ts`, `attendance-settings-location.spec.ts`,
-  `attendance-assistant.spec.ts` y `fix-attendance-setup-hooks.spec.ts`, en 390, 834 y 1440.
+  compartido y otro personal), `attendance-clock.spec.ts`, `attendance-settings-location.spec.ts`
+  y `fix-attendance-setup-hooks.spec.ts`, en 390, 834 y 1440.

@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { GOLDEN_PY, goldenCommand, parseStepResults, resolved, runEveryStep, runSteps, type StepRun } from './assistant-golden';
 import type { ToolStep } from './assistant-scenario';
 
-const ok = (content: unknown): StepRun => ({ tool: '', outcome: 'ok', code: '', content: JSON.stringify(content), card: false });
+const ok = (content: unknown): StepRun => ({ tool: '', outcome: 'ok', code: '', content: JSON.stringify(content) });
 
 describe('resolved', () => {
   const results = { cats: { rows: [{ id: 'c1', name: 'Bebidas' }, { id: 'c2', name: 'Cafés' }] }, sale: { id: 's1', lines: [{ id: 'l1', product_name: 'Agua mineral' }] } };
@@ -44,7 +44,7 @@ describe('runSteps', () => {
   });
 
   it('stops at the first step that did not run, saying which and why', () => {
-    const run = runSteps(steps, (batch) => batch.map((step, index) => (index === 1 ? { tool: step.tool, outcome: 'error', code: 'invalid_payload', content: '{"error":{"message":"bad"}}', card: false } : { ...ok({}), tool: step.tool })));
+    const run = runSteps(steps, (batch) => batch.map((step, index) => (index === 1 ? { tool: step.tool, outcome: 'error', code: 'invalid_payload', content: '{"error":{"message":"bad"}}' } : { ...ok({}), tool: step.tool })));
     expect(run.failed).toEqual({ step: 2, tool: 'tax.category.list', why: 'error invalid_payload: {"error":{"message":"bad"}}' });
     expect(run.results).toHaveLength(2);
   });
@@ -67,7 +67,7 @@ describe('runEveryStep', () => {
     const asked: ToolStep[][] = [];
     const results = runEveryStep(steps, (batch) => {
       asked.push(batch);
-      return batch.map((step) => (step.id === 'order' ? { tool: step.tool, outcome: 'error', code: 'sale.closed', content: '{}', card: false } : { ...ok({ id: 'z1' }), tool: step.tool }));
+      return batch.map((step) => (step.id === 'order' ? { tool: step.tool, outcome: 'error', code: 'sale.closed', content: '{}' } : { ...ok({ id: 'z1' }), tool: step.tool }));
     });
     expect(results.map((result) => [result.tool, result.outcome])).toEqual([['sale.order.open', 'error'], ['table.zone.create', 'ok'], ['sale.sale.complete', 'not_run'], ['table.table.create', 'ok']]);
     expect(results[2].code).toMatch(/no step order ran before/);
@@ -77,31 +77,24 @@ describe('runEveryStep', () => {
 });
 
 describe('goldenCommand and GOLDEN_PY', () => {
-  it('runs a batch in the business as its owner: the setup by the tool runner, the golden path through the assistant\'s turn', () => {
-    const command = goldenCommand({ file: '/tmp/steps.json', mode: 'golden', language: 'es', through: 'turn' }, { PATH: '/bin', GONE: undefined });
+  it('runs a batch in the business as its owner, the setup and the golden path by the tool runner, with no chat of the server', () => {
+    const command = goldenCommand({ file: '/tmp/steps.json', mode: 'golden', language: 'es' }, { PATH: '/bin', GONE: undefined });
     expect(command).toEqual({
       file: 'uv',
       args: ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', GOLDEN_PY],
-      env: { PATH: '/bin', QA_GOLDEN_FILE: '/tmp/steps.json', QA_GOLDEN_MODE: 'golden', QA_GOLDEN_LANGUAGE: 'es', QA_GOLDEN_THROUGH: 'turn', QA_GOLDEN_HUB: 'a' },
+      env: { PATH: '/bin', QA_GOLDEN_FILE: '/tmp/steps.json', QA_GOLDEN_MODE: 'golden', QA_GOLDEN_LANGUAGE: 'es', QA_GOLDEN_HUB: 'a' },
     });
-    expect(GOLDEN_PY).toContain('get_operation("base.assistant.turn")');
     expect(GOLDEN_PY).toContain('shared.run_tool(ctx, get_operation(step["tool"])');
-    expect(GOLDEN_PY).toContain('"accepted": True');
-    expect(GOLDEN_PY).toContain('confirm_word');
+    expect(GOLDEN_PY).not.toContain('base.assistant.turn');
+    expect(GOLDEN_PY).not.toContain('AssistantTurnIn');
     const parsed = spawnSync('python3', ['-c', 'import ast, sys; ast.parse(sys.stdin.read())'], { input: GOLDEN_PY, encoding: 'utf8' });
     expect(parsed.status, parsed.stderr).toBe(0);
   });
 
-  it('runs the golden path by the tool runner when it is not through the turn, so it never needs the server\'s chat', () => {
-    const command = goldenCommand({ file: '/tmp/steps.json', mode: 'golden', language: 'es', through: 'runner' }, {});
-    expect(command.env.QA_GOLDEN_THROUGH).toBe('runner');
-    expect(GOLDEN_PY).toMatch(/run_one = through_turn if golden and os\.environ\["QA_GOLDEN_THROUGH"\] == "turn" else by_runner/);
-  });
-
-  it('runs the batch in the business of the run, as its owner, and by the tool runner unless told otherwise', () => {
+  it('runs the batch in the business of the run, as its owner', () => {
     const command = goldenCommand({ file: '/tmp/steps.json', mode: 'setup', language: 'es', hub: 'b' }, {});
     expect(command.args.slice(4, 6)).toEqual(['--hub', 'b']);
-    expect(command.env).toMatchObject({ QA_GOLDEN_HUB: 'b', QA_GOLDEN_THROUGH: 'runner' });
+    expect(command.env).toMatchObject({ QA_GOLDEN_HUB: 'b' });
     expect(GOLDEN_PY).toContain('scope = Scope("host", os.environ["QA_GOLDEN_HUB"])');
     expect(GOLDEN_PY).toContain('Membership.objects.filter(host=os.environ["QA_GOLDEN_HUB"], role=Membership.Role.OWNER)');
   });
@@ -116,7 +109,7 @@ describe('goldenCommand and GOLDEN_PY', () => {
   });
 
   it('reads what each step answered from the shell\'s last line', () => {
-    expect(parseStepResults('9 objects imported\n[{"tool": "a.b.c", "outcome": "ok", "code": "", "content": "{}", "card": true}]')).toEqual([{ tool: 'a.b.c', outcome: 'ok', code: '', content: '{}', card: true }]);
+    expect(parseStepResults('9 objects imported\n[{"tool": "a.b.c", "outcome": "ok", "code": "", "content": "{}"}]')).toEqual([{ tool: 'a.b.c', outcome: 'ok', code: '', content: '{}' }]);
     expect(() => parseStepResults('Traceback: boom')).toThrow(/did not answer/);
   });
 });

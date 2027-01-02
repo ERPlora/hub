@@ -1,5 +1,5 @@
 // The examination of the assistant's scenarios reads a turn of the assistant that works from the browser as the page ran
-// it (qa/assistant-scenarios.spec.ts with QA_ASSISTANT_MODE=browser): each read or write of the API by its operation and
+// it (qa/assistant-scenarios.spec.ts): each read or write of the API by its operation and
 // how it ended, the cards the person confirmed, and the rounds and errors on the wire. The model is a script in the
 // page's requests (assistant-browser-script.ts); the panel, the API and the database are the stack's own, and the turn
 // is followed with the examination's own `converse`.

@@ -36,7 +36,7 @@ export const heardIn = (seen: Turn[], at: number): unknown[] =>
  *  «Listo.»; what each round received is in the list it returns. */
 export async function scripted(page: Page, rounds: Call[][]): Promise<Turn[]> {
   const seen: Turn[] = [];
-  await assistantsSaid(page, { assistant_browser: true, assistant_server: true });
+  await assistantsSaid(page, { assistant_browser: true });
   await page.route('**/api/assistant/browser/turn', async (route) => {
     seen.push(route.request().postDataJSON() as Turn);
     const calls = rounds[seen.length - 1] ?? [];
@@ -49,6 +49,6 @@ export async function scripted(page: Page, rounds: Call[][]): Promise<Turn[]> {
 export async function openBrowserAssistant(page: Page): Promise<void> {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${A}/`);
-  await page.getByTestId('assistant-button-browser').click();
+  await page.getByTestId('assistant-button').click();
   await expect(panel(page)).toBeVisible();
 }

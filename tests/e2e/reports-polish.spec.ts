@@ -170,7 +170,7 @@ async function askWithoutReloading(page: Page, size: Size, reportId: string): Pr
   // The assistant's first round waits, as when the model takes its time to decide what to calculate.
   let decided = () => {};
   let deciding = true;
-  await page.route('**/api/assistant/turn', async (route) => {
+  await page.route('**/api/assistant/browser/turn', async (route) => {
     if (!deciding) return route.fallback();
     deciding = false;
     await new Promise<void>((resolve) => (decided = resolve));

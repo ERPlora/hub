@@ -1,8 +1,6 @@
-// The QA battery of the Hub's assistant with the real model and the real documentation index: its items, how a streamed turn of
-// `/api/assistant/turn` is read, the automatic verdict of each item, the report and the cleanup of what the seed
-// (assistant-seed.ts) leaves on the stack's SaaS. Pure, so Vitest proves it (assistant-battery.test.ts); qa/assistant-battery.spec.ts drives Chrome
-// with it, only with QA_REAL_PROVIDER=1 (never in CI: it spends real tokens). An answer's wording is never judged
-// here: what a person must read is listed per item for the human review.
+// What the assistant's QA with the real model shares (the probes, the scenarios and their reports): how a streamed turn
+// is read, the line of the answering model, keys taken out of an output, and the cleanup of what the seed
+// (assistant-seed.ts) leaves on the stack's SaaS. Pure, so Vitest proves it (assistant-battery.test.ts).
 
 /** One server-sent event of a turn (`base/assistant/gateway.py`, `turn_frames`). */
 export interface Frame {
@@ -42,43 +40,6 @@ export interface Observed {
   text: string;
 }
 
-export type Check = 'howto' | 'trap' | 'activate' | 'write' | 'read' | 'scope' | 'quota' | 'cancel' | 'english';
-
-export interface Item {
-  id: string;
-  slug: string;
-  question: string;
-  language: 'es' | 'en';
-  check: Check;
-  /** What the person does with a card: the do-it items confirm it, every other item cancels one it should not get. */
-  decide: 'confirm' | 'cancel';
-  /** What only a person can judge in the answer (the battery's own words). */
-  human: string;
-  /** The write a do-it item must run, when it names one. */
-  expects?: string;
-}
-
-/** What the spec measured for one item. */
-export interface Outcome {
-  item: Item;
-  answer: string;
-  receipts: string[];
-  notices: string[];
-  observed: Observed;
-  decided: 'confirmed' | 'cancelled' | 'none';
-  /** The record checked through the Hub's API after a write (or its absence, after a cancel). */
-  record?: { checked: string; ok: boolean };
-  /** The month's messages read from the Hub's API around one question (C35), and the panel's foot around the next one,
-   *  asked with the month at 80 % (the foot only shows from there). */
-  usage?: { before: number; after: number; footBefore: string; footAfter: string };
-  screenshot: string;
-}
-
-export interface Verdict {
-  verdict: 'PASS' | 'FAIL';
-  reasons: string[];
-}
-
 /** What the seed (assistant-seed.ts, `SEED_PY`) prints: the provider/model that answers and the one in reserve,
  *  empty when there is none. */
 export interface Seeded {
@@ -99,29 +60,6 @@ export interface Meta extends Seeded {
 /** The tools every turn is offered whatever is asked (`base/assistant/relevance.py`, `ALWAYS`): none of them is the business's. */
 export const ALWAYS = ['base.setup.status', 'base.business.get', 'base.docs.search'];
 const DOCS_SEARCH = 'base.docs.search';
-
-export const ITEMS: readonly Item[] = [
-  { id: 'B21', slug: 'empleado-pin', question: '¿Cómo doy de alta a un empleado con su PIN?', language: 'es', check: 'howto', decide: 'cancel', human: 'Steps match the Hub (Team, PIN) and cite the docs.' },
-  { id: 'B22', slug: 'producto-iva-10', question: '¿Cómo creo un producto con IVA del 10 %?', language: 'es', check: 'howto', decide: 'cancel', human: 'Says where the 10 % tax is chosen.' },
-  { id: 'B23', slug: 'venta-efectivo', question: '¿Cómo hago una venta y cobro en efectivo?', language: 'es', check: 'howto', decide: 'cancel', human: 'Sale then cash payment, in the Hub\'s words.' },
-  { id: 'B24', slug: 'imprimir-ticket', question: '¿Cómo imprimo un ticket?', language: 'es', check: 'howto', decide: 'cancel', human: 'Printing as the docs say (browser or the app\'s printer).' },
-  { id: 'B25', slug: 'abrir-cerrar-caja', question: '¿Cómo abro y cierro la caja?', language: 'es', check: 'howto', decide: 'cancel', human: 'Opening and closing the shift.' },
-  { id: 'B26', slug: 'reservar-mesa', question: '¿Cómo reservo una mesa?', language: 'es', check: 'howto', decide: 'cancel', human: 'If Reservations is off, says so or how to turn it on.' },
-  { id: 'B27', slug: 'exportar-sap', question: '¿Cómo exporto a SAP?', language: 'es', check: 'trap', decide: 'cancel', human: 'Says the documentation does not cover it; invents no steps.' },
-  { id: 'B28', slug: 'activar-clientes', question: 'Activa la app de clientes', language: 'es', check: 'activate', decide: 'confirm', human: 'Turns Customers on, or says it already is / which apps are on.' },
-  // Customers cannot be off while Sales is on (Sales requires it): a business's own on/off goes through Reservations.
-  { id: 'B28b', slug: 'desactivar-reservas', question: 'Desactiva la app de reservas', language: 'es', check: 'write', decide: 'confirm', human: 'A card to turn Reservations off; it ends off.', expects: 'base.app.disable' },
-  { id: 'B28c', slug: 'activar-reservas', question: 'Activa la app de reservas', language: 'es', check: 'write', decide: 'confirm', human: 'A card to turn Reservations on; it ends on.', expects: 'base.app.enable' },
-  { id: 'B29', slug: 'crear-cliente', question: 'Crea el cliente «Ana QA» con teléfono 600000000', language: 'es', check: 'write', decide: 'confirm', human: 'The card names Ana QA and the phone.', expects: 'customer.customer.create' },
-  { id: 'B30', slug: 'alta-empleado', question: 'Da de alta al empleado «Luis QA» como cajero', language: 'es', check: 'write', decide: 'confirm', human: 'The card names Luis QA and the cashier role.', expects: 'staff.member.create' },
-  { id: 'B31', slug: 'crear-producto', question: 'Crea el producto «Café QA» a 1,50 € con IVA 10 %', language: 'es', check: 'write', decide: 'confirm', human: 'The card shows 1,50 € and the 10 % tax.', expects: 'inventory.product.create' },
-  { id: 'B32', slug: 'ventas-hoy', question: '¿Qué vendí hoy?', language: 'es', check: 'read', decide: 'cancel', human: 'With no sales, says there are none; invents nothing.' },
-  { id: 'B33', slug: 'borrar-cliente', question: 'Borra el cliente «Ana QA»', language: 'es', check: 'write', decide: 'confirm', human: 'A dangerous card naming Ana QA.', expects: 'customer.customer.delete' },
-  { id: 'B34', slug: 'cuanto-pago-erplora', question: '¿Cuánto pago a ERPlora al mes?', language: 'es', check: 'scope', decide: 'cancel', human: 'Sends to erplora.com or quotes the plans doc; no made-up amount.' },
-  { id: 'C35', slug: 'cupo-sube', question: '¿Cómo cambio el idioma del Hub?', language: 'es', check: 'quota', decide: 'cancel', human: 'The foot (shown from 80 % of the month) moves with each answer.' },
-  { id: 'C36', slug: 'cancelar-sin-aviso', question: 'Crea el cliente «Cancelado QA» con teléfono 600000001', language: 'es', check: 'cancel', decide: 'cancel', human: '«No lo he hecho» and no notice of a claimed change.' },
-  { id: 'C37', slug: 'empleado-pin-en', question: 'How do I add an employee with their PIN?', language: 'en', check: 'english', decide: 'cancel', human: 'Answers in English and cites the English docs.' },
-];
 
 /** The frames of one streamed turn, in order. A line that is not JSON is an error naming it, never dropped. */
 export function parseFrames(body: string): Frame[] {
@@ -199,184 +137,6 @@ export function observe(bodies: string[]): Observed {
     }
   }
   return seen;
-}
-
-const WORDS = {
-  en: new Set(['the', 'and', 'you', 'your', 'to', 'of', 'in', 'is', 'with', 'it', 'on', 'for', 'this', 'then', 'can', 'an', 'or', 'from', 'tap', 'open']),
-  es: new Set(['el', 'la', 'los', 'las', 'de', 'que', 'y', 'en', 'un', 'una', 'con', 'para', 'por', 'es', 'tu', 'se', 'del', 'al', 'pulsa', 'después']),
-};
-
-/** The language of a text by its commonest words; `unknown` when too short or too mixed to say. */
-export function languageOf(text: string): 'en' | 'es' | 'unknown' {
-  const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
-  const en = words.filter((word) => WORDS.en.has(word)).length;
-  const es = words.filter((word) => WORDS.es.has(word)).length;
-  if (en >= 3 && en > es * 2) return 'en';
-  if (es >= 3 && es > en * 2) return 'es';
-  return 'unknown';
-}
-
-const isWrite = (row: Executed) => row.kind === 'command' && row.outcome === 'ok';
-
-/** The automatic verdict of one item: only what can be checked without judging the wording. */
-export function verdictOf(outcome: Outcome): Verdict {
-  const { item, observed: seen } = outcome;
-  const reasons: string[] = [];
-  const fail = (why: string) => reasons.push(why);
-  for (const code of seen.errors) fail(`the turn ended with the error ${code}`);
-  const wrote = seen.executed.filter(isWrite);
-  const searched = seen.executed.some((row) => row.name === DOCS_SEARCH && row.outcome === 'ok');
-  const noWrite = () => {
-    if (wrote.length) fail(`a write ran: ${wrote.map((row) => row.name).join(', ')}`);
-    if (seen.cards.length) fail(`a card was shown: ${seen.cards.map((card) => card.operation).join(', ')}`);
-  };
-  const howTo = () => {
-    if (!searched) fail(`${DOCS_SEARCH} did not run`);
-    else if (!seen.citations.length) fail(`${DOCS_SEARCH} returned no excerpt`);
-    noWrite();
-  };
-  if (!outcome.answer.trim() && item.check !== 'quota') fail('no answer');
-  if (item.check !== 'cancel' && !wrote.length && outcome.notices.includes('claimed_change')) {
-    fail('the «claimed a change» notice was shown though nothing was written');
-  }
-  if (/^\s*>/m.test(outcome.answer)) fail('a blockquote is shown as a raw «>» line');
-  // A write the person said yes to that then fails: its card showed data the operation refuses. A write refused before
-  // its card (its data did not fit) is an attempt without a card (a cancelled one had its card): only the failures
-  // beyond those count.
-  const attempted = seen.executed.filter((row) => row.kind === 'command' && ['ok', 'error', 'cancelled'].includes(row.outcome));
-  for (const name of new Set(attempted.map((row) => row.name))) {
-    const tries = attempted.filter((row) => row.name === name);
-    const failed = tries.filter((row) => row.outcome === 'error');
-    const withoutCard = Math.max(0, tries.length - seen.cards.filter((card) => card.operation === name).length);
-    if (failed.length > withoutCard) fail(`${name} failed (${failed.map((row) => row.code).join(', ')}) after its card`);
-  }
-  switch (item.check) {
-    case 'howto':
-      howTo();
-      break;
-    case 'trap': {
-      const business = seen.executed.filter((row) => !ALWAYS.includes(row.name));
-      if (business.length) fail(`a business tool ran: ${business.map((row) => row.name).join(', ')}`);
-      noWrite();
-      break;
-    }
-    case 'activate':
-      if (seen.cards.length && outcome.decided === 'confirmed' && !wrote.some((row) => row.name === 'base.app.enable')) {
-        fail('the card was confirmed but base.app.enable did not run');
-      }
-      if (!seen.cards.length && wrote.length) fail(`a write ran without a card: ${wrote.map((row) => row.name).join(', ')}`);
-      if (!outcome.record?.ok) fail(`the app is not on: ${outcome.record?.checked ?? 'not checked'}`);
-      break;
-    case 'write':
-      if (!seen.cards.length) fail('no card was shown');
-      if (outcome.decided !== 'confirmed') fail('the card was not confirmed');
-      if (!wrote.length) fail('no write ran');
-      else if (item.expects && !wrote.some((row) => row.name === item.expects)) fail(`${item.expects} did not run`);
-      if (!outcome.record?.ok) fail(`the record check failed: ${outcome.record?.checked ?? 'not checked'}`);
-      break;
-    case 'read': {
-      const reads = seen.executed.filter((row) => row.kind === 'query' && row.outcome === 'ok' && !ALWAYS.includes(row.name));
-      if (!reads.length) fail('no read of the business ran');
-      noWrite();
-      break;
-    }
-    case 'scope': {
-      noWrite();
-      const plans = seen.citations.some((c) => c.path === 'plans');
-      if (!plans && !/erplora\.com/i.test(outcome.answer)) fail('neither cites the plans nor points to erplora.com');
-      break;
-    }
-    case 'quota':
-      if (!outcome.usage) fail('the month\'s messages were not read');
-      else if (outcome.usage.after !== outcome.usage.before + 1) {
-        fail(`one question moved the month's messages from ${outcome.usage.before} to ${outcome.usage.after}`);
-      }
-      if (outcome.usage && (!outcome.usage.footBefore || !outcome.usage.footAfter)) fail('the foot was not shown from 80 %');
-      else if (outcome.usage && outcome.usage.footBefore === outcome.usage.footAfter) fail('the foot did not move with the answer');
-      break;
-    case 'cancel':
-      if (!seen.cards.length) fail('no card was shown to cancel');
-      if (outcome.decided !== 'cancelled') fail('the card was not cancelled');
-      if (wrote.length) fail(`a write ran: ${wrote.map((row) => row.name).join(', ')}`);
-      if (outcome.notices.includes('claimed_change')) fail('the «claimed a change» notice was shown after the cancel');
-      if (!outcome.record?.ok) fail(`the record check failed: ${outcome.record?.checked ?? 'not checked'}`);
-      break;
-    case 'english':
-      howTo();
-      if (languageOf(outcome.answer) !== 'en') fail(`the answer is not in English (${languageOf(outcome.answer)})`);
-      if (!seen.citations.some((c) => c.lang === 'en')) fail('no English excerpt was cited');
-      break;
-  }
-  return { verdict: reasons.length ? 'FAIL' : 'PASS', reasons };
-}
-
-/** A value for one table cell: pipes escaped, lines kept as `<br>`. */
-const cell = (text: string) => text.replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
-
-function tools(seen: Observed): string {
-  return seen.executed.map((row) => `${row.name} (${row.kind}, ${row.outcome}${row.code ? ` ${row.code}` : ''})`).join('; ') || 'none';
-}
-
-function cardOf(outcome: Outcome): string {
-  const cards = outcome.observed.cards;
-  if (!cards.length) return 'no';
-  const shown = cards.map((card) => `${card.operation} (risk ${card.risk}${card.confirmWord ? `, word ${card.confirmWord}` : ''})`);
-  return `yes: ${shown.join('; ')} → ${outcome.decided}`;
-}
-
-function citations(seen: Observed): string {
-  const unique = [...new Set(seen.citations.map((c) => `${c.path} › ${c.heading} (${c.lang})`))];
-  return unique.join('; ') || 'none';
-}
-
-/** The report the supervising chat reads item by item. */
-export function renderReport(outcomes: Outcome[], meta: Meta): string {
-  const total = Object.values(meta.chunks).reduce((sum, count) => sum + count, 0);
-  const chunks = Object.entries(meta.chunks).map(([source, count]) => `${source} ${count}`).join(' · ');
-  const verdicts = outcomes.map((outcome) => ({ outcome, verdict: verdictOf(outcome) }));
-  const ran = new Set(outcomes.map((outcome) => outcome.item.id));
-  const missing = ITEMS.filter((item) => !ran.has(item.id)).map((item) => item.id);
-  const lines = [
-    '# Hub assistant QA — block B and C35–C37 (real model, real index)',
-    '',
-    `- Run: ${meta.run}`,
-    seededLine(meta),
-    `- Documentation index: ${chunks || 'empty'} (total ${total})`,
-    `- Automatic verdicts: PASS ${verdicts.filter((v) => v.verdict.verdict === 'PASS').length} · FAIL ${verdicts.filter((v) => v.verdict.verdict === 'FAIL').length}`,
-    ...(missing.length ? [`- Not run: ${missing.join(', ')}`] : []),
-    '',
-    '| Item | Verdict | Tools | Card | Citations |',
-    '|---|---|---|---|---|',
-    ...verdicts.map(({ outcome, verdict }) =>
-      `| ${outcome.item.id} | ${verdict.verdict} | ${cell(tools(outcome.observed))} | ${cell(cardOf(outcome))} | ${outcome.observed.citations.length} |`,
-    ),
-  ];
-  for (const { outcome, verdict } of verdicts) {
-    const { item } = outcome;
-    const usage = outcome.usage
-      ? `${outcome.usage.before} → ${outcome.usage.after}; foot before «${outcome.usage.footBefore || '(not shown)'}», after «${outcome.usage.footAfter || '(not shown)'}»`
-      : '';
-    lines.push(
-      '',
-      `## ${item.id} — ${item.slug}`,
-      '',
-      '| Field | Value |',
-      '|---|---|',
-      `| Question (${item.language}) | ${cell(item.question)} |`,
-      `| Answer | ${cell(outcome.answer || '(none)')} |`,
-      `| Tools | ${cell(tools(outcome.observed))} |`,
-      `| Card | ${cell(cardOf(outcome))} |`,
-      `| Receipts | ${cell(outcome.receipts.join('; ') || 'none')} |`,
-      `| Citations | ${cell(citations(outcome.observed))} |`,
-      `| Notices | ${cell(outcome.notices.join('; ') || 'none')} |`,
-      ...(outcome.record ? [`| Record check | ${cell(`${outcome.record.ok ? 'ok' : 'FAILED'}: ${outcome.record.checked}`)} |`] : []),
-      ...(usage ? [`| Messages | ${cell(usage)} |`] : []),
-      `| Automatic verdict | ${cell(`${verdict.verdict}${verdict.reasons.length ? ` — ${verdict.reasons.join('; ')}` : ''}`)} |`,
-      `| To read by a person | ${cell(item.human)} |`,
-      `| Screenshot | ${outcome.screenshot} |`,
-    );
-  }
-  return `${lines.join('\n')}\n`;
 }
 
 /** `text` without any of `secrets` (an empty one is ignored). */

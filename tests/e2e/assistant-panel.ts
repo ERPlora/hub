@@ -1,6 +1,6 @@
 // How the specs of the Hub's assistant drive its panel and its card, as a person does: open the panel, ask, decide
-// the card, and wait for the dangerous card to settle before its capture; and the card as the server sends it. The
-// hooks of a spec of the panel are in provider-helpers.ts, those of a spec of the card in assistant-card-helpers.ts.
+// the card, and wait for the dangerous card to settle before its capture. The hooks of a spec of the panel are in
+// provider-helpers.ts.
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
@@ -15,8 +15,8 @@ import { assistantDoor, openAssistant } from './topbar';
 
 // ── The panel ──
 
-/** What the Hub says in `page` of its assistants (`hub-home`: `assistant_browser`, `assistant_server`), changed by `said`
- *  before the app reads it; from the next page it loads. */
+/** What the Hub says in `page` of its assistant (`hub-home`: `assistant_browser`), changed by `said` before the app reads
+ *  it; from the next page it loads. */
 export async function assistantsSaid(page: Page, said: Record<string, unknown>): Promise<void> {
   await page.addInitScript((changed) => {
     document.addEventListener('readystatechange', () => {
@@ -52,12 +52,6 @@ export async function decide(page: Page, button: 'submit' | 'cancel'): Promise<v
 /** Cancels the card: nothing is done. */
 export const cancel = (page: Page): Promise<void> => decide(page, 'cancel');
 
-/** Cancels the Spanish card: nothing was done, and the answer says so. */
-export async function cancelInSpanish(page: Page): Promise<void> {
-  await cancel(page);
-  await expect(lastAnswer(page)).toContainText('No lo he hecho.');
-}
-
 /** The word typed in the card that asks for it and the card confirmed: the assistant says it is done. */
 export async function confirmedWithTheWord(page: Page, done: string = DONE.en): Promise<void> {
   await card(page).locator('[data-testid="assistant-confirm-input"] input').fill('confirm');
@@ -83,14 +77,12 @@ export async function openPanelAtHome(page: Page): Promise<void> {
   await openPanel(page);
 }
 
-/** The home of `origin` (`a`'s unless given), loaded again, with the panel of the assistant that works from the browser open: from its own button beside
- *  the server's, or from the assistant's only one when it is the Hub's only chat (`ASSISTANT_SERVER_CHAT_ENABLED=false`). */
+/** The home of `origin` (`a`'s unless given), loaded again, with the assistant's panel open from its button. */
 export async function openBrowserPanelAtHome(page: Page, origin = A): Promise<void> {
   await page.goto(`${origin}/`);
-  const own = page.getByTestId('assistant-button-browser');
-  const only = page.getByTestId('assistant-button');
-  await expect(own.or(only).first(), 'the bar has no button of the browser’s assistant: start the Hub with ASSISTANT_BROWSER_HUBS=a').toBeVisible();
-  await ((await own.isVisible()) ? own : only).click();
+  const button = page.getByTestId('assistant-button');
+  await expect(button, 'the bar has no button of the assistant: start the Hub with ASSISTANT_BROWSER_HUBS=*').toBeVisible();
+  await button.click();
   await expect(panel(page)).toHaveAttribute('data-open', 'true');
   await expect(box(page)).toBeVisible();
 }
@@ -143,40 +135,6 @@ export async function ask(page: Page, text: string, options: { settle?: boolean 
 export async function askForACard(page: Page, text: string, options: { timeout?: number } = {}): Promise<void> {
   await ask(page, text, { settle: false });
   await expect(card(page)).toBeVisible(options);
-}
-
-/** A card as the server sends it: each datum by its label and in words, a list `named` when the screen says its items
- *  (live.assistant.NAMED). */
-export type SentCard = { fields: { name: string; label: string; kind: string; value: unknown; named?: boolean; money?: unknown }[] };
-
-/** The card of the confirm frame of a turn's answer (`text/event-stream`: one `data: <JSON>` per frame), if any. */
-export function confirmedCard(stream: string): SentCard | undefined {
-  const frames = stream
-    .split('\n')
-    .filter((line) => line.startsWith('data:'))
-    .map((line) => JSON.parse(line.slice(5)) as { type: string; card?: SentCard });
-  return frames.find((frame) => frame.type === 'confirm')?.card;
-}
-
-/** The card the server sends for the person to confirm, as it arrives: the answer of the turn that carries it (a first
- *  turn may only ask for the tool). */
-export async function sentCard(page: Page): Promise<SentCard> {
-  const answer = await page.waitForResponse(
-    async (response) => response.url().endsWith('/api/assistant/turn') && confirmedCard(await response.text()) !== undefined,
-  );
-  return confirmedCard(await answer.text())!;
-}
-
-/** Asks for the price write `tool` with `data`: its card comes up, and the server sends its price as 15.00 in the minor
- *  unit of a list in dollars, with that currency's two decimals. */
-export async function askForAPriceInDollars(page: Page, tool: string, data: Record<string, unknown>): Promise<void> {
-  const sent = sentCard(page);
-  await askForACard(page, `E2E-ASK ${tool} ${JSON.stringify(data)}`);
-  expect((await sent).fields.find((field) => field.name === 'price')).toMatchObject({
-    kind: 'money',
-    value: 1500,
-    money: { currency: 'USD', decimals: 2 },
-  });
 }
 
 /** The last answer captured at each size, as `<key>-<size>`. */
@@ -250,23 +208,9 @@ export async function signedInWith(browser: Browser, needed: readonly string[]):
   return { context, page, turnedOn };
 }
 
-/** Cancels the Spanish card at a computer's size: nothing was done, and the answer says so. */
-export async function cancelAtComputerSize(page: Page): Promise<void> {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await cancelInSpanish(page);
-}
-
 /** The page saved as `name` once nothing moves. */
 export async function captureStill(page: Page, name: string): Promise<void> {
   await untilStill(page);
-  await capture(page, name);
-}
-
-/** The dangerous card saved as `name`, with «Confirmation» focused and nothing moving. */
-export async function captureConfirmation(page: Page, name: string): Promise<void> {
-  await confirmationReady(page);
-  await untilStill(page);
-  expect(await confirmationSettled(page), `${name} caught before it settled`).toBe(true);
   await capture(page, name);
 }
 
