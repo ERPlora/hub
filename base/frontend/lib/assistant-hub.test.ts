@@ -114,6 +114,16 @@ describe('HUB_ASSISTANT: at boot', () => {
     expect(bootedWith({ assistant_browser: true }).browser?.only).toBe(false);
   });
 
+  it("an answer may take the person to their account on erplora.com, by the name of the user menu, and to nowhere else outside; without it, nowhere", () => {
+    const block = Object.assign(document.createElement('script'), { type: 'application/json', id: 'hub-home' });
+    document.body.append(block);
+    block.textContent = JSON.stringify({ account_url: 'https://erplora.com/dashboard/account' });
+    expect(HUB_ASSISTANT.outsidePages!()).toEqual([{ url: 'https://erplora.com/dashboard/account', nameKey: 'base.userMenu.account' }]);
+    block.textContent = JSON.stringify({ account_url: '' });
+    expect(HUB_ASSISTANT.outsidePages!()).toEqual([]);
+    block.remove();
+  });
+
   it('with both assistants, a report says which one gave the answer', async () => {
     const { report } = bootedWith({ assistant_browser: true });
     const assistant = createAssistant({ storage: memoryStorage(), openStorage: memoryStorage(), post: async () => undefined });

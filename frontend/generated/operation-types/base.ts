@@ -1000,7 +1000,7 @@ export interface CustomFieldListIn {
   is_required?: boolean | null;
   /** Only active (true) or inactive (false) fields. */
   is_active?: boolean | null;
-  /** The column to order by; the id breaks ties. */
+  /** The column to order by; ties go by their place on the record and then by name. */
   sort?: 'name' | 'field_type' | 'is_required' | 'sort_order' | 'is_active';
   /** Order from the highest to the lowest (Z to A). */
   descending?: boolean;

@@ -56,7 +56,7 @@ class CustomFieldListIn(Schema):
     is_required: bool | None = Field(None, description="Only required (true) or optional (false) fields.")
     is_active: bool | None = Field(None, description="Only active (true) or inactive (false) fields.")
     sort: Literal["name", "field_type", "is_required", "sort_order", "is_active"] = Field(
-        "name", description="The column to order by; the id breaks ties."
+        "name", description="The column to order by; ties go by their place on the record and then by name."
     )
     descending: bool = Field(False, description="Order from the highest to the lowest (Z to A).")
     limit: int = Field(50, ge=1, le=100, description="How many rows to return, at most 100.")

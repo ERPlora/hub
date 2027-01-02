@@ -1903,8 +1903,8 @@ Pasos:
      admiten.
   2. Pulsa «Añadir» («Nuevo campo personalizado»): «Nombre», «Tipo» («Texto», «Número», «Fecha», «Sí/No», «Selección»
      o «Texto largo»), las «Opciones» si es de selección, «Orden» y, si hace falta, «Obligatorio».
-  3. Pulsa «Guardar»: sale «Campo creado», y el campo aparece en todas esas fichas, al verlas y al editarlas, con su
-     forma.
+  3. Pulsa «Guardar»: sale «Campo creado», y el campo aparece en todas esas fichas, al crearlas, al verlas y al editarlas,
+     con su forma. Los campos salen siempre en el mismo orden: por «Orden» y, si dos tienen el mismo, por nombre.
   4. Al editar («Editar · Talla») aparece «Activo»: un campo inactivo no sale en las fichas ni se exige, y sus valores
      se quedan. Se cambia todo menos el tipo, si ya hay fichas con un valor. Quitar una opción no toca las fichas que la
      tenían: la conservan y se siguen pudiendo editar. Esa ventana tiene su propia dirección y «Copiar enlace».
@@ -3571,7 +3571,8 @@ Pantalla: Tarjeta de confirmación del asistente
 Pasos:
   1. Una acción que su app marca como peligrosa no se confirma con un clic: la tarjeta dice, por ejemplo, «Borrar en
      Servicios. Revisa cada dato antes de seguir.», pone cada dato en su línea con su nombre en el idioma de la
-     persona y pide «Para confirmar, escribe CONFIRMAR:».
+     persona y pide «Para confirmar, escribe CONFIRMAR:». Con ratón, el cursor ya está en esa casilla; en una pantalla
+     táctil la tarjeta empieza por lo que confirma y el teclado no sale hasta que se toca la casilla.
   2. Si su app lo declara, la tarjeta dice antes, bajo «Lo que va a pasar», lo que la acción va a hacer, tal como su
      app lo calcula para quien pregunta y con sus permisos. Lo que la app no le enseña a esa persona tampoco sale en la
      tarjeta.
@@ -3586,7 +3587,10 @@ Pasos:
      Tampoco lo que crea, cambia, enseña o borra un secreto: poner o quitar un PIN o una placa, crear, renovar o revocar
      una API key, subir o quitar el certificado, las claves de los pagos y de otros servicios, y conectar o desconectar
      una cuenta de correo o el número de WhatsApp. Pedido al asistente, tampoco por el propietario, dice en una frase que
-     se hace en su pantalla y da el enlace («Empleados › API keys», «Mi perfil»). Lo mismo hace el asistente que trabaja
+     se hace en su pantalla y da el enlace («Empleados › API keys», «Mi perfil»). La contraseña con la que se entra es la
+     de la cuenta de erplora.com, y en Mi perfil solo está el PIN: si se le pide cambiarla, lo dice y pone debajo «Ir a
+     Mi cuenta», que abre esa cuenta en otra pestaña; a quien no la recuerda le dice que
+     ponga una nueva desde la pantalla de entrada de erplora.com. En una caja abierta con PIN lo dice sin el botón. Lo mismo hace el asistente que trabaja
      desde el navegador (BASE-F144).
 Entra: el riesgo que la app declara en cada acción y sus datos; si la declara, su vista previa, leída con el permiso
 de la acción, como lo demás de la tarjeta (BASE-F97): quien puede enviar una factura por correo sin poder ver las
@@ -3852,8 +3856,11 @@ Pasos:
      datos y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas. Sabe el nombre de cada
      app activa y para qué sirve, también de las que su rol no le deja ver, así que entiende de qué app le habla la
      persona: «el agente» es la app Agente, no el propio asistente, y a un empleado le dice que su rol no le deja
-     asignarlo y quién puede. Si lo que pide es de una app que el negocio tiene apagada, se lo dice y le indica que se
-     enciende en Apps › «Añadir apps», sin hacerlo con otra app. La hora a la que pasó algo la dice en la hora del
+     asignarlo y quién puede. Si le pide encender una app apagada, diga o no «app» («actívame la reserva online»,
+     «vuelve a poner Reservas en el menú»), saca la tarjeta de BASE-F24 a quien administra el negocio, y a quien no
+     puede encenderla le dice quién puede. Si lo que pide es de una app que el negocio tiene apagada, se lo dice y le indica que se
+     enciende en Apps › «Añadir apps», sin hacerlo con otra app. Una pantalla la nombra como la ve la persona, con su
+     «Ir a …» debajo, y nunca escribe su dirección interna. La hora a la que pasó algo la dice en la hora del
      negocio, como las pantallas; un importe, en su moneda («25,00 €»); una fecha o una serie que se repite, con su día
      de la semana, y cada opción de una lista, por el nombre que le da su pantalla («Contacto», «En el local»,
      «Esperando»), nunca por su código. Antes de proponer un

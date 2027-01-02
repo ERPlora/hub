@@ -15,6 +15,7 @@ from base import custom_fields, events
 from base.api.custom_fields import router
 from base.models.custom_fields import CustomField
 from base.permissions import permissions_of_role
+from base.queries.custom_fields import fields_of
 from base.tenancy.tests.business import A, HUB_DB, in_business_a
 from base.tests.routes import bound_routes
 from base.tests.custom_field_cards import ENTITY, card, custom_field, values
@@ -223,3 +224,23 @@ def test_deleting_a_field_takes_its_values_and_no_other_from_every_record_a_dele
     assert run("delete", id=pet.id).id == pet.id
     assert (values(ana), values(gone)) == ({"Size": "M"}, {})
     assert told() == [(events.CUSTOM_FIELD_DELETED, {"id": str(pet.id), "entity": ENTITY})]
+
+
+# ── Their order ──
+
+
+def test_a_new_record_and_one_being_edited_give_the_fields_in_the_same_order_by_place_and_then_by_name():
+    for name, place in (("Taquilla", 0), ("Carnet", 0), ("Altura", 1)):
+        custom_field(name, sort_order=place)
+    shown = ["Carnet", "Taquilla", "Altura"]
+
+    asked = {"entity": ENTITY, "is_active": True, "sort": "sort_order"}
+    assert [row.name for row in run("list", **asked).rows] == shown
+    assert [field.name for field in fields_of(card())] == shown
+    assert [row.name for row in run("list", **asked, descending=True).rows] == shown[::-1]
+
+
+def test_the_fields_any_other_column_leaves_tied_keep_their_order_on_the_record():
+    for name, place in (("Taquilla", 1), ("Carnet", 1), ("Zapato", 0)):
+        custom_field(name, sort_order=place)
+    assert [row.name for row in run("list", sort="field_type").rows] == ["Zapato", "Carnet", "Taquilla"]
