@@ -2,7 +2,7 @@
 // person's own draft already answering that email that way they only open it, keeping the copies the person changed;
 // another way asks the Hub, and a draft that was there before the button is never thrown away when the composer goes.
 // Pressed before the draft kept is read (a composer that has just come back from a forward, a slow network), they
-// decide once it is.
+// decide once it is; pressed while the reply before is on its way, once it has left or is undone.
 import { describe, expect, it } from 'vitest';
 
 import { draftOut as draft } from '../__tests__/draft-out';
@@ -59,6 +59,39 @@ describe('EmailComposer: an email’s buttons', () => {
     await again;
     await flush();
     expect([saves(one), prop(one.wrapper.findComponent(EmailFields), 'cc')]).toEqual([[], [ASESORA]]);
+  });
+
+  it('pressed while the reply before is on its way, open once it has left and ask the Hub whom the new one goes to', async () => {
+    const onItsWay = draft({ status: 'sending', send_at: '2026-12-03T12:00:10Z', reply_all: true, cc: [JORGE], text: 'La primera' });
+    const m = await mountReply(onItsWay, { '/api/email_inbox/drafts/save': [200, draft({ id: 'd2', reply_all: true, cc: [JORGE], text: '' })] });
+    const pressing = pressed(m, 'replyAll', 'm1');
+    await flush();
+    expect(saves(m), 'nothing is asked while it is on its way').toEqual([]);
+    await m.read(null);
+    await pressing;
+    await flush();
+    expect([saves(m).map((call) => call.body), prop(m.composer(), 'open')]).toEqual([[expect.objectContaining({ reply_all: true, cc: null })], true]);
+  });
+
+  it('pressed while the reply before is on its way, open once it has left also when the new reply starts blank', async () => {
+    const m = await mountReply(draft({ status: 'sending', send_at: '2026-12-03T12:00:10Z', text: 'La primera' }), {
+      '/api/email_inbox/drafts/save': [200, draft({ id: 'd2', text: '' })],
+    });
+    const pressing = pressed(m, 'reply', 'm1');
+    await flush();
+    await m.read(null);
+    await pressing;
+    await flush();
+    expect([saves(m).length, prop(m.composer(), 'open')]).toEqual([1, true]);
+  });
+
+  it('pressed while the reply before is on its way, only open it when it is undone and already answers that way', async () => {
+    const m = await mountReply(draft({ status: 'sending', send_at: '2026-12-03T12:00:10Z', reply_all: true, cc: [JORGE], text: 'La primera' }));
+    const pressing = pressed(m, 'replyAll', 'm1');
+    await m.read(draft({ reply_all: true, cc: [JORGE], text: 'La primera', version: 3 }));
+    await pressing;
+    await flush();
+    expect([saves(m), prop(m.composer(), 'open'), prop(m.wrapper.findComponent(EmailFields), 'cc')]).toEqual([[], true, [JORGE]]);
   });
 
   it('never throw away a draft read after they were pressed, also when they change its way', async () => {

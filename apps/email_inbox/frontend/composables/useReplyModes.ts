@@ -5,7 +5,9 @@
 // answers that email only opens it. Leaving the note, folding and reopening, or taking up a draft never touches To, Cc
 // nor Bcc. A draft a button created is thrown away when the composer goes if it was left as the button left it; one
 // that was there before, taken from somebody else or brought back with «Undo» never goes by itself. What is picked or
-// pressed before the draft kept is read (a composer just back from a forward, a slow network) is decided once it is.
+// pressed before the draft kept is read (a composer just back from a forward, a slow network) is decided once it is, and
+// what is pressed while the reply before is on its way, once it has left or is undone: until then the Hub keeps no
+// other draft in the conversation.
 import type { InboxComposerMode } from '@erplora/ui/components';
 import { computed, onBeforeUnmount, ref, type Ref, watch } from 'vue';
 
@@ -73,6 +75,14 @@ async function forwardAnswered(options: ReplyModesOptions): Promise<void> {
   if (message) options.onForward(message);
 }
 
+/** Once the reply before is no longer on its way (it has left, or it is undone), the composer open again: the Hub keeps
+ *  no other draft in the conversation until then. */
+async function afterItsWay(options: ReplyModesOptions): Promise<void> {
+  if (!options.draft.onItsWay.value) return;
+  await once(computed(() => !options.draft.onItsWay.value));
+  options.open.value = true;
+}
+
 export function useReplyModes(options: ReplyModesOptions) {
   const { draft } = options;
   const t = useT();
@@ -86,6 +96,7 @@ export function useReplyModes(options: ReplyModesOptions) {
    *  thread: the menu only for another way, a button unless the person's own draft already answers that way. */
   async function settle(how: Answering, button: boolean, messageId?: string): Promise<void> {
     await once(draft.ready);
+    await afterItsWay(options);
     const another = messageId && messageId !== options.answered()?.id ? messageId : undefined;
     if (how === answering.value && !another && (!button || draft.mine.value)) return;
     await request(askFor(how, another));

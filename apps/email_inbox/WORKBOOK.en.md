@@ -1145,7 +1145,7 @@ If it fails: if on retrying it still cannot leave, it says so with the reason an
 Involved: EMAIL_INBOX-F03, EMAIL_INBOX-F28, EMAIL_INBOX-F29
 
 ### EMAIL_INBOX-F31 Reply all
-<!-- from WORKBOOK.md sha256:8f0209bd9aed -->
+<!-- from WORKBOOK.md sha256:f5c959afe0c1 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -1160,7 +1160,9 @@ Steps:
    touch **To**, **Cc** or **Bcc**. If you already have a draft answering that email that way, the button only opens
    the composer, as you left it; who it goes to is worked out again when there is no draft, when you switch between
    **Reply** and **Reply all** or when you answer another email of the thread. A draft a button opens and you leave
-   untouched is thrown away when you leave; one you already had is never thrown away by itself.
+   untouched is thrown away when you leave; one you already had is never thrown away by itself. If you press it while
+   the conversation's reply before still shows «Sending…», the composer opens as soon as it leaves, with the new reply
+   to whom it goes; if you undo it, it opens that one, as a draft you already had.
 3. Write and send as when replying: it goes out in the same thread, quoting the email you answer.
 In: the conversation, the email being answered and the text.
 Out: the reply, as in EMAIL_INBOX-F12, with the others in copy.
