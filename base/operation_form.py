@@ -24,7 +24,9 @@ FORM = "form"
 #: The controls of the formats a schema declares: JSON Schema's ``email`` and the ``phone`` of pydantic's phone numbers.
 FORMATS = {"date": "date", "time": "time", "date-time": "datetime", "email": "email", "phone": "phone"}
 TYPES = {"boolean": "switch", "integer": "integer", "number": "number"}
-#: What a form says under the datum of each control.
+#: The mark of what a form says under a datum (``json_schema_extra={"hint": gettext_noop(…)}``), as the catalogs say it.
+HINT = "hint"
+#: What a form says under the datum of each control, when its schema says nothing.
 HINTS = {"phone": PHONE_HINT}
 #: The data a row of a list names its record by, after the ones the read that names it answers.
 ROW_NAMES = ("display_name", "name")
@@ -98,9 +100,15 @@ def _field(op: Operation, name: str, prop: dict, shape: dict, words: dict) -> di
         "options": [{"value": str(value), "label": words["options"].get(str(value), str(value))} for value in values],
         "placeholder": _example(prop, shape),
         "default": default if isinstance(default, SCALARS) else None,
-        "hint": gettext(HINTS[kind]) if kind in HINTS else "",
+        "hint": _hint(prop, kind),
         "search": search,
     }
+
+
+def _hint(prop: dict, kind: str) -> str:
+    """What the form says under the datum, in the active language: what its schema says, else what its control says."""
+    hint = prop.get(HINT) or HINTS.get(kind)
+    return gettext(hint) if hint else ""
 
 
 def _search(refers: dict | None) -> dict | None:

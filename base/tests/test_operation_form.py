@@ -46,6 +46,7 @@ class Guest(BaseModel):
     group: UUID | None = Field(None, json_schema_extra=names("customer.group.detail"))
     category: str | None = Field(None, json_schema_extra=names("tax.category.get", by="key", name=("label",)))
     unlisted: UUID | None = Field(None, json_schema_extra=names("nothing.thing.get"))
+    seats: int | None = Field(None, json_schema_extra={"hint": gettext_noop("Name")})
 
 
 def fields(language: str = "en", model: type[BaseModel] = Sent) -> dict[str, dict]:
@@ -107,6 +108,12 @@ def test_an_email_and_a_phone_are_typed_as_such_and_a_phone_says_how_it_is_read(
     )
     assert spanish["phone"]["hint"] == "Sin prefijo se lee como un número del país del negocio; si es de otro, escribe su prefijo (+44…)."
     assert english["email"]["hint"] == ""
+
+
+def test_a_datum_says_the_hint_its_schema_gives_it_in_the_person_s_language():
+    assert fields("en", Guest)["seats"]["hint"] == "Name"
+    assert fields("es", Guest)["seats"]["hint"] == "Nombre"
+    assert fields("en", Guest)["deposit"]["hint"] == ""
 
 
 def test_a_text_its_model_keeps_as_a_long_text_is_typed_in_several_lines():
