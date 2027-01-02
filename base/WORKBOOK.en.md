@@ -3414,7 +3414,7 @@ does not undo an action that had already been done.
 Involved: BASE-F24, BASE-F102, BASE-F104, BASE-F106
 
 ### BASE-F94 Attach a file
-<!-- from WORKBOOK.md sha256:78fc9c809e98 -->
+<!-- from WORKBOOK.md sha256:f7a1789df91a -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3488,7 +3488,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:e7cd48590e57 -->
+<!-- from WORKBOOK.md sha256:c4f23b593dd3 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
