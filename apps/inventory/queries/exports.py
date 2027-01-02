@@ -99,7 +99,7 @@ def _product_cells(product, currency: str) -> dict[str, str]:
         "description": _text_cell(product.description),
         "allergens": allergens.names(product.allergens),
         "unit": product.unit,
-        "tax_category": _text_cell(product.tax_category.key if product.tax_category else ""),
+        "tax_category": _text_cell(product.tax_category.display_name if product.tax_category else ""),
         "active": str(YES if product.is_active else NO),
     }
 
