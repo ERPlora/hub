@@ -15,12 +15,12 @@ CONTACT_TOLD = (
 )
 PHONE_NEEDED = ("Needed unless the restaurant turned it off", "without it the booking is refused")
 LOOKED_FOR_FIRST = (
-    "A guest the request names without a phone is looked for first as customer, by the name said, before the phone is "
-    "asked for: her card's counts, and only a name no card fits (customer.customer_unavailable) goes as guest_name."
+    "A guest named without a phone is first looked up in customer, by the name said, before their phone is asked for: "
+    "the phone on their card counts, and only a name no card has (customer.customer_unavailable) goes in guest_name."
 )
 CUSTOMER_TOLD = (
-    "The guest's customer card by name, phone or email, when its id is not known: a guest named without a phone goes "
-    "here first, so her card's phone counts."
+    "The guest's customer card by name, phone or email, when its id is not known. A guest named without a phone is "
+    "looked up here first, so the phone on their card counts."
 )
 
 
