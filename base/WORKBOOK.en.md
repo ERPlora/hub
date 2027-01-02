@@ -3687,14 +3687,15 @@ the card open nothing is done, and the answer ends in "The answer was cut off." 
 Involved: BASE-F98, BASE-F99, BASE-F101
 
 ### BASE-F98 Dangerous actions: type to confirm, or not from the chat
-<!-- from WORKBOOK.md sha256:d4e7748de98b -->
+<!-- from WORKBOOK.md sha256:e9238b9c5571 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
 Steps:
   1. An action its app marks as dangerous is not confirmed with one click: the card says, for example, "Delete in
      Services. Check each detail before you continue.", puts each datum on its own line with its name in the person's
-     language and asks "To confirm, type CONFIRM:".
+     language and asks "To confirm, type CONFIRM:". With a mouse the cursor is already in that box; on a touch screen
+     the card starts on what it confirms and the keyboard does not come up until the box is tapped.
   2. If its app declares it, the card first says, under "What will happen", what the action is going to do, as its
      app works it out for the person who asks and with their permissions. What the app does not show that person
      does not appear on the card either.

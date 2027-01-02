@@ -3571,7 +3571,8 @@ Pantalla: Tarjeta de confirmación del asistente
 Pasos:
   1. Una acción que su app marca como peligrosa no se confirma con un clic: la tarjeta dice, por ejemplo, «Borrar en
      Servicios. Revisa cada dato antes de seguir.», pone cada dato en su línea con su nombre en el idioma de la
-     persona y pide «Para confirmar, escribe CONFIRMAR:».
+     persona y pide «Para confirmar, escribe CONFIRMAR:». Con ratón, el cursor ya está en esa casilla; en una pantalla
+     táctil la tarjeta empieza por lo que confirma y el teclado no sale hasta que se toca la casilla.
   2. Si su app lo declara, la tarjeta dice antes, bajo «Lo que va a pasar», lo que la acción va a hacer, tal como su
      app lo calcula para quien pregunta y con sus permisos. Lo que la app no le enseña a esa persona tampoco sale en la
      tarjeta.
