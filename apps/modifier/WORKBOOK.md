@@ -125,8 +125,8 @@ no existe.» y deja la lista.
   dice debajo y el resto del grupo se guarda igual, sin tocar a qué se aplica.
 - **Opción** («Nueva opción» / «Editando opción — {nombre}»): Nombre, «Nombre en la comanda»,
   «Suplemento (<moneda>)» (la del negocio: «Suplemento (PLN)» en Polonia; negativo descuenta; vacío o 0,
-  gratis), «Categoría fiscal propia» (se busca; vacía = la del plato), Orden, «Elegida por defecto» y, debajo,
-  «Alérgenos» (los catorce: se marcan los que la opción añade al plato).
+  gratis), «Categoría fiscal propia» (se busca; vacía = la del plato), «Elegida por defecto», «Alérgenos» (los
+  catorce: se marcan los que la opción añade al plato) y Orden.
 - **Borrar** grupo u opción: pide confirmación diciendo qué se va con ello.
 
 ## Estados de cada pantalla

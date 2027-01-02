@@ -115,7 +115,7 @@ the phone's Back closes it and leaves the list as it was. A link to a group that
 does not exist." and leaves the list.
 
 #### Forms
-<!-- from WORKBOOK.md sha256:0d138b6c0cbf -->
+<!-- from WORKBOOK.md sha256:a5e6b4e1f624 -->
 - **Group** ("New group" / "Editing group — {name}"): Name, "Kitchen ticket name", "Minimum" (under it, "0,
   optional; 1 or more, required."), "Maximum" (under it, "0, no ceiling."), "An option can be chosen more than once",
   Order and, under them, "Applies to": "Categories" and "Products", two lists where several are marked, with Inventory's categories and products
@@ -124,8 +124,8 @@ does not exist." and leaves the list.
   read, it says so underneath and the rest of the group is saved anyway, without touching what it applies to.
 - **Option** ("New option" / "Editing option — {name}"): Name, "Kitchen ticket name",
   "Supplement (<currency>)" (the business's: "Supplement (PLN)" in Poland; negative is a discount; empty
-  or 0, free), "Own tax category" (searched; empty = the dish's), Order, "Chosen by default" and, under it,
-  "Allergens" (the fourteen: the ones the option adds to the dish are marked).
+  or 0, free), "Own tax category" (searched; empty = the dish's), "Chosen by default", "Allergens" (the fourteen:
+  the ones the option adds to the dish are marked) and Order.
 - **Delete** group or option: it asks for confirmation saying what goes with it.
 
 ## States of each screen
