@@ -47,6 +47,7 @@ interface Opened {
   record: Ref<{ name: string } | null>;
   onOpen: ReturnType<typeof vi.fn>;
   overlay: HTMLElement;
+  held: Ref<string[]>;
 }
 
 async function setup(model: Promise<OperationFormModel> = Promise.resolve(MODEL), edit?: string): Promise<Opened> {
@@ -57,6 +58,7 @@ async function setup(model: Promise<OperationFormModel> = Promise.resolve(MODEL)
   const open = ref(false);
   const record = ref<{ name: string } | null>(null);
   const onOpen = vi.fn();
+  const held = ref<string[]>([]);
   let dialog!: OperationFormDialog;
   const Window = defineComponent({
     setup() {
@@ -68,13 +70,14 @@ async function setup(model: Promise<OperationFormModel> = Promise.resolve(MODEL)
         start: (rules) => (record.value ? { name: record.value.name, active: false } : rules.blank()),
         record: () => record.value,
         onOpen,
+        held: () => held.value,
       });
       return () => h('p');
     },
   });
   await mountBase(Window);
   await flush();
-  return { dialog, open, record, onOpen, overlay };
+  return { dialog, open, record, onOpen, overlay, held };
 }
 
 describe('useOperationFormDialog', () => {
@@ -120,6 +123,7 @@ describe('useOperationFormDialog', () => {
     await flush();
     expect(dialog.form.model.value?.operation).toBe('test.thing.update');
     expect([dialog.form.rules.value.required('name'), dialog.form.rules.value.minLength('name')]).toEqual([false, 1]);
+    expect(dialog.created.rules.value.blank()).toEqual({ name: '', active: true });
     record.value = null;
     await flush();
     expect(dialog.values.value).toEqual({ name: '', active: true });
@@ -134,5 +138,17 @@ describe('useOperationFormDialog', () => {
     await flush();
     expect(unsavedChangesIn(overlay)).toBeDefined();
     await expect(Promise.race([dialog.canDismiss(), flush().then(() => 'asked')])).resolves.toBe('asked');
+  });
+
+  it('holds Back too once what else the window holds changed since it opened', async () => {
+    const { open, overlay, held } = await setup();
+    open.value = true;
+    await flush();
+    held.value = ['p1'];
+    await flush();
+    expect(unsavedChangesIn(overlay)).toBeDefined();
+    held.value = [];
+    await flush();
+    expect(unsavedChangesIn(overlay)).toBeUndefined();
   });
 });

@@ -3,7 +3,8 @@
 // either opens with its own. Each opening starts its values from `start`, given the rules of the form it paints
 // (`rules.blank()` for a new record, the record's own values for one that exists). A window opened before its form
 // arrived starts once it comes, and one open when another record comes starts from that one. Its `canDismiss` asks
-// «Discard changes?» only once something changed since it opened (`useUnsavedFormOnOpen`).
+// «Discard changes?» only once something changed since it opened (`useUnsavedFormOnOpen`): its values, or what else
+// the window holds (`held`).
 import { type OperationFieldValue, type OperationRules, useOperationForm, type UseOperationForm } from '@erplora/ui/components';
 import { computed, type Ref, ref, watch } from 'vue';
 
@@ -24,11 +25,15 @@ export interface OperationFormDialogOptions {
   record?: () => unknown;
   /** What else each opening starts again (the last refusal, an attempt). */
   onOpen?: () => void;
+  /** What else the window holds that the person changes, beside the fields of its form. */
+  held?: () => unknown;
 }
 
 export interface OperationFormDialog {
   /** The form it paints: the edit's for a record, the create's otherwise. */
   form: UseOperationForm;
+  /** The form of `create`, which says what a new record starts with. */
+  created: UseOperationForm;
   values: Ref<OperationFormValues>;
   /** The `canDismiss` of its `FormModal`. */
   canDismiss: () => Promise<boolean>;
@@ -69,6 +74,7 @@ export function useOperationFormDialog(options: OperationFormDialogOptions): Ope
     if (open.value && model && !before) reset();
   });
 
-  const canDismiss = useUnsavedFormOnOpen(options.inside, values, () => open.value && !!form.model.value);
-  return { form, values, canDismiss };
+  const unsaved = () => [values.value, options.held?.()];
+  const canDismiss = useUnsavedFormOnOpen(options.inside, unsaved, () => open.value && !!form.model.value);
+  return { form, created, values, canDismiss };
 }
