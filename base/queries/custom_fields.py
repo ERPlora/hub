@@ -15,7 +15,7 @@ from psycopg import sql
 
 from base.apps_on import active_apps
 from base.custom_fields import CustomFieldEntity, declared, entity_of, permission_of, yes_or_no
-from base.models.custom_fields import CustomField
+from base.models.custom_fields import SHOWN_ORDER, CustomField
 from base.ordering import list_order
 from base.permissions import VIEW_HOME
 from base.schemas.custom_fields import (
@@ -109,7 +109,8 @@ def list_fields(ctx: OperationContext, params: CustomFieldListIn) -> dict:
     if params.search:
         fields = fields.filter(contains_text(params.search, "name"))
     wanted = params.model_dump(include={"entity", "field_type", "is_required", "is_active"}, exclude_none=True)
-    fields = fields.filter(**wanted).order_by(*list_order(params.sort, descending=params.descending, nulls_last=True))
+    order = list_order(params.sort, *SHOWN_ORDER, descending=params.descending, nulls_last=True)
+    fields = fields.filter(**wanted).order_by(*order)
     return {
         "rows": list(fields[params.offset : params.offset + params.limit]),
         "total": fields.count(),
@@ -218,12 +219,13 @@ def values_in_copy(conn, model: type[Model]) -> list[tuple[UUID, dict]]:
     query = sql.SQL(
         "SELECT r.{pk}, {columns}, r.custom_data ->> f.id::text FROM {records} r "
         "JOIN {fields} f ON f.entity = %s AND f.is_active AND (r.custom_data ->> f.id::text) IS NOT NULL "
-        "ORDER BY f.sort_order, f.name, f.id"
+        "ORDER BY {order}"
     ).format(
         pk=sql.Identifier(record.pk.column),
         columns=sql.SQL(", ").join(columns),
         records=sql.Identifier(record.db_table),
         fields=sql.Identifier(field.db_table),
+        order=sql.SQL(", ").join(sql.Identifier("f", field.get_field(name).column) for name in SHOWN_ORDER),
     )
     found = []
     for row in conn.execute(query, [entity_of(model)]):
