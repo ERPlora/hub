@@ -62,9 +62,9 @@ DatumKind = Annotated[
 
 class EventDatumOut(Schema):
     name: str = Field(description="Its name on the screens, in the reader's language.")
-    kind: DatumKind = Field(
+    kind: DatumKind | None = Field(
         description="What it is: an `amount` is in cents; a `choice` takes the values of a list; `empty` came with "
-        "no value."
+        "no value; none when the event has not happened here yet and its app does not declare it."
     )
 
 
@@ -79,8 +79,9 @@ class CatalogEventOut(Schema):
     )
     data: dict[str, EventDatumOut] | None = Field(
         None,
-        description="Of an event read by its name (`names`), the data it brought the last time it happened here, by path "
-        "(`input.difference`), each with its name on the screens and what it is; empty when it has not happened yet or brought nothing.",
+        description="Of an event read by its name (`names`), the data it brought the last time it happened here or, when it "
+        "has not happened yet, the data its app sends, by path (`input.difference`), each with its name on the screens and "
+        "what it is; empty when it brings nothing.",
     )
 
 
