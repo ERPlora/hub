@@ -14,7 +14,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import SeriesFormModal from '../components/SeriesFormModal.vue';
 import { useT } from '../composables/useT';
 import { firstNumber } from '../lib/numberFormats';
-import type { SeriesListIn, SeriesOut } from '../operations/series';
+import type { SeriesListIn, SeriesOut } from '../../../../frontend/generated/operation-types/invoice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailure } from '../../../../base/frontend/lib/live-read';
 

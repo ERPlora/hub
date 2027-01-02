@@ -2,18 +2,18 @@ import { Combo, FormModal } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { BANK_OWNER, flush, mountExpense } from '../__tests__/mount-expense';
-import type { BankCharge, LinkCandidate } from '../operations/bank';
+import type { CandidateOut, ChargeOut } from '../../../../frontend/generated/operation-types/expense';
 import BankChargeLinkModal from './BankChargeLinkModal.vue';
 
-const CHARGE: BankCharge = {
+const CHARGE: ChargeOut = {
   id: 'c1', date: '2026-10-24', description: 'COMPRA CLOUD HOSTING', details: '', amount: 1032, status: 'missing',
   expense: null, difference: null, statement_id: 's1', statement_name: 'october.csv',
 };
-const HOSTING: LinkCandidate = {
+const HOSTING: CandidateOut = {
   id: 'e1', status: 'to_review', supplier_name: 'Cloud Hosting LLC', number: 'INV-77', issue_date: '2026-10-23', total: 1085,
   file_name: 'hosting.pdf',
 };
-const UNREAD: LinkCandidate = { ...HOSTING, id: 'e2', supplier_name: '', number: '', issue_date: null, file_name: 'scan.jpg' };
+const UNREAD: CandidateOut = { ...HOSTING, id: 'e2', supplier_name: '', number: '', issue_date: null, file_name: 'scan.jpg' };
 
 async function setup(answers: Record<string, [number, unknown]> = {}) {
   const s = await mountExpense(BankChargeLinkModal, { session: BANK_OWNER, props: { charge: CHARGE, open: true } });

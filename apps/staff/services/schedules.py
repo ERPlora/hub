@@ -3,6 +3,7 @@
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound
 from live.operations import operation
@@ -39,28 +40,14 @@ DEFAULT_SCHEDULE_NAME = _("Regular schedule")
     permission="staff.manage_settings",
     input=ScheduleIn,
     output=ScheduleOut,
-    ai={
-        "asks": {
-            "en": (
-                "create a schedule for Lucía from Monday to Friday, 10 to 18",
-                "give Pablo a weekend schedule",
-                "new summer schedule for Ana with a break at 14:00",
-            ),
-            "es": (
-                "crea un horario para Lucía de lunes a viernes de 10 a 18",
-                "crea a Pablo un horario de fin de semana",
-                "horario nuevo de verano para Ana con descanso a las 14:00",
-            ),
-        },
-        "description": "Creates a weekly work schedule for a staff member (by id or by name), with the "
-        "hours and break of each working day.",
-        "risk": "normal",
-        "summary": schedule_card.created,
-        "check": "staff.member.holder",
-    },
+    confirm=Confirm(check="staff.member.holder", summary=schedule_card.created),
 )
 def create_schedule(ctx: OperationContext, data: ScheduleIn) -> Schedule | None:
-    """STAFF-F13: a new default schedule demotes the member's others in the same transaction."""
+    """Creates a weekly work schedule for one staff member, named by id or by name, with the hours and break of each
+    working day.
+
+    A day sent without hours takes the business's default working day. A new usual (default) schedule makes the
+    person's other schedules non-default. The same attempt_key sent again returns the schedule it created."""
     week = _week(data.days)
     member = resolve_member(data.member_id, data.member, lock=True)
     if (already := schedule_before(data)) is not None:
@@ -91,27 +78,14 @@ def create_schedule(ctx: OperationContext, data: ScheduleIn) -> Schedule | None:
     permission="staff.manage_settings",
     input=ScheduleUpdateIn,
     output=ScheduleOut,
-    ai={
-        "asks": {
-            "en": (
-                "change Lucía's schedule so she starts at 9 on Mondays",
-                "Pablo's schedule: Saturdays off from now on",
-                "edit Ana's schedule to end at 20:00",
-            ),
-            "es": (
-                "actualiza el horario de Lucía: los lunes empieza a las 9",
-                "en el horario de Pablo, los sábados libres a partir de ahora",
-                "edita el horario de Ana para que acabe a las 20:00",
-            ),
-        },
-        "description": "Edits a work schedule (name, validity, default) and replaces its whole week of "
-        "working hours.",
-        "risk": "normal",
-        "summary": schedule_card.updated,
-    },
+    confirm=Confirm(summary=schedule_card.updated),
 )
 def update_schedule(ctx: OperationContext, data: ScheduleUpdateIn) -> Schedule | None:
-    """STAFF-F14: what is not sent is kept, ``null`` clears a date, and the week is replaced."""
+    """Edits one work schedule, named by its id: its name, its validity and whether it is the usual one, and
+    replaces its whole week of working hours.
+
+    A field not sent keeps its value and null clears a validity date; the week is always sent whole. Making it the
+    usual schedule makes the person's others non-default."""
     week = _week(data.days)
     schedule = _locked_schedule(data.id)
     sent = data.model_dump(exclude_unset=True, exclude={"id", "days"})
@@ -151,27 +125,12 @@ def update_schedule(ctx: OperationContext, data: ScheduleUpdateIn) -> Schedule |
     permission="staff.manage_settings",
     input=SetActiveIn,
     output=ScheduleOut,
-    ai={
-        "asks": {
-            "en": (
-                "deactivate Lucía's summer schedule for now",
-                "turn Pablo's winter schedule back on",
-                "pause Ana's schedule without deleting it",
-            ),
-            "es": (
-                "desactiva de momento el horario de verano de Lucía",
-                "vuelve a activar el horario de invierno de Pablo",
-                "pausa el horario de Ana sin borrarlo",
-            ),
-        },
-        "description": "Activates or deactivates a work schedule; an inactive schedule never governs "
-        "availability.",
-        "risk": "normal",
-        "does": ("deactivate",),  # Its name says it activates a schedule; it also deactivates one.
-    },
 )
 def set_schedule_active(ctx: OperationContext, data: SetActiveIn) -> Schedule | None:
-    """STAFF-F15; no change, no event."""
+    """Activates or deactivates one work schedule, named by its id, without deleting it; an inactive schedule never
+    governs a day's availability.
+
+    Sending the state it already has changes nothing."""
     schedule = _locked_schedule(data.id)
     if schedule.is_active != data.is_active:
         schedule.is_active = data.is_active
@@ -191,25 +150,12 @@ def set_schedule_active(ctx: OperationContext, data: SetActiveIn) -> Schedule | 
     permission="staff.manage_settings",
     input=ScheduleRefIn,
     output=DeletedOut,
-    ai={
-        "asks": {
-            "en": (
-                "delete Lucía's summer schedule",
-                "remove Pablo's old schedule",
-                "get rid of Ana's weekend schedule",
-            ),
-            "es": (
-                "borra el horario de verano de Lucía",
-                "elimina el horario antiguo de Pablo",
-                "quita el horario de fin de semana de Ana",
-            ),
-        },
-        "description": "Deletes a work schedule and its working hours; they stop counting for availability.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def delete_schedule(ctx: OperationContext, data: ScheduleRefIn) -> dict:
-    """STAFF-F15: deleting the default one does not make another one the default."""
+    """Deletes one work schedule, named by its id, with its working hours: they stop counting for availability.
+
+    Deleting the usual (default) schedule does not make another one the default."""
     schedule = _locked_schedule(data.id)
     member_id = schedule.member_id
     schedule.delete()

@@ -5,7 +5,7 @@ import type { Component } from 'vue';
 
 import { type BusinessMountOptions, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { business } from '../../../../base/frontend/__tests__/business';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -14,7 +14,7 @@ import es from '../locale/es.json';
 export { business, IN_YEN as JAPANESE, POLISH } from '../../../../base/frontend/__tests__/business';
 
 /** A business in Hungary: the server counts the forint in two decimals, where the browser's Intl gives it none. */
-export const HUNGARIAN: Partial<Business> = {
+export const HUNGARIAN: Partial<BusinessOut> = {
   country: 'HU',
   country_name: 'Hungary',
   currency: 'HUF',

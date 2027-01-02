@@ -9,8 +9,7 @@ import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { clockTime, durationMinutes, formatMoney, recordMoney } from '../lib/format';
-import type { SessionOut } from '../operations/sessions';
-import type { SettingsOut } from '../operations/settings';
+import type { SessionOut, SettingsOut } from '../../../../frontend/generated/operation-types/table';
 
 const props = defineProps<{ session: SessionOut | null; settings: SettingsOut; now: Date }>();
 const open = defineModel<boolean>('open', { default: false });

@@ -1,6 +1,6 @@
 // Fixtures of the customer app's tests: a card as `customer.customer.detail` returns it, and a row of
 // the list. Data of the tests only.
-import type { CustomerDetailOut, CustomerRow } from '../operations/cards';
+import type { CustomerDetailOut, CustomerListRow } from '../../../../frontend/generated/operation-types/customer';
 
 export const DETAIL: CustomerDetailOut = {
   id: 'c1',
@@ -40,7 +40,7 @@ export const DETAIL: CustomerDetailOut = {
 };
 
 /** A row of `customer.customer.list`. */
-export function customerRow(id: string, name: string, extra: Partial<CustomerRow> = {}): CustomerRow {
+export function customerRow(id: string, name: string, extra: Partial<CustomerListRow> = {}): CustomerListRow {
   return {
     id,
     name,
@@ -48,12 +48,14 @@ export function customerRow(id: string, name: string, extra: Partial<CustomerRow
     phone: '+34600111222',
     tax_id: '',
     company_name: '',
+    city: '',
     lifecycle_stage: 'active',
     source: 'walk_in',
     is_active: true,
     total_purchases: 2,
     total_spent: 4550,
     last_purchase_at: null,
+    field_values: {},
     ...extra,
   };
 }

@@ -7,7 +7,7 @@ import { toastError } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { flush, mountBase } from '../__tests__/mount-base';
-import type { FileItem, FilesListing } from '../operations/files';
+import type { FileItemOut, FileListOut } from '../../../frontend/generated/operation-types/base';
 import HubFilesWindow from './HubFilesWindow.vue';
 
 vi.mock('@erplora/ui/sdk', async (importOriginal) => ({
@@ -17,15 +17,15 @@ vi.mock('@erplora/ui/sdk', async (importOriginal) => ({
 
 const TID = 'hub-files';
 
-function item(path: string, content_type: string, modified = '2026-12-12T10:00:00Z', size = 2048): FileItem {
-  return { path, name: path.split('/').at(-1) ?? path, size, modified, content_type, preview: content_type === 'application/pdf' ? 'pdf' : '' };
+function item(path: string, content_type: string, modified = '2026-12-12T10:00:00Z', size = 2048): FileItemOut {
+  return { path, name: path.split('/').at(-1) ?? path, size, modified, content_type, preview: content_type === 'application/pdf' ? 'pdf' : '', opens: '', read: null };
 }
 
 const MAKRO = item('Facturas/Factura Makro.pdf', 'application/pdf');
 const PRICES = item('Precios.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '2026-12-10T10:00:00Z');
 const PHOTO = item('Fotos/Bravas.jpg', 'image/jpeg', '2026-12-09T10:00:00Z');
 
-function listing(folder = '', files: FileItem[] = []): FilesListing {
+function listing(folder = '', files: FileItemOut[] = []): FileListOut {
   return {
     folder,
     crumbs: folder ? folder.split('/').map((name, at, parts) => ({ path: parts.slice(0, at + 1).join('/'), name })) : [],
@@ -36,12 +36,14 @@ function listing(folder = '', files: FileItem[] = []): FilesListing {
     files,
     space: { used_bytes: 0, limit_bytes: null },
     can: { upload: true, delete: true },
+    app: '',
+    app_folders: [],
   };
 }
 
 type Reply = (params: URLSearchParams) => Response | Promise<Response>;
 /** `base.file.recent` answers no preview code: the window draws each icon from the file's type. */
-const recentOf = (files: FileItem[]) => files.map((file) => Object.fromEntries(Object.entries(file).filter(([key]) => key !== 'preview')));
+const recentOf = (files: FileItemOut[]) => files.map((file) => Object.fromEntries(Object.entries(file).filter(([key]) => key !== 'preview')));
 const RECENT: Reply = (params) => Response.json({ files: params.get('search') === 'zzz' ? [] : recentOf([MAKRO, PRICES, PHOTO]) });
 const LIST: Reply = (params) => Response.json(listing(params.get('folder') ?? '', params.get('folder') ? [MAKRO] : [PRICES]));
 

@@ -1496,19 +1496,12 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   reacciona, como el sistema, en el hub del aviso y en su propia transacción; las tres son
   idempotentes (un aviso entregado otra vez no escribe nada ni anota otro evento). Sus operaciones
   piden `service.system`, que no tiene ningún papel.
-- Asistente: toda operación declara `ai` (descripción; en las acciones, `risk`: `high` en archivar,
-  eliminar categorías y bonos, anular, ajustar, alta de golpe y ajustes) y todo campo de entrada su
-  `description`. Cada herramienta dice además sus `asks`, las frases en `en` y `es` con que una persona la
-  pide (`live.E020`: Servicios está en `LIVE_ASSISTANT_ASKS_REQUIRED`, hub#1104), y los `SYNONYMS` del Hub
-  (`base/assistant/relevance.py`) leen «bono» como el bono del catálogo y el vendido (`service.package`,
-  `service.grant`) y «asignación», o lo que se «asigna», como la asignación de un profesional a un servicio
-  (`service.assignment`). Así ver, vender, gastar, anular y ajustar bonos, retener y soltar sesiones,
-  restaurar un servicio y asignar, cambiar o quitar un profesional desde el chat (SERVICE-F04, F05, F14 a
-  F20, F31 y F32) llegan a su operación: las frases reales de la QA del asistente
-  (`tests/e2e/qa/probes/owner-es-service-2026-11-08.json`) quedan entre las 15 herramientas que ofrece el
-  turno o, las de quitar un profesional y ver el estado del catálogo, las encuentra la búsqueda de su tarea, cada herramienta tiene una frase propia que solo llega a ella por sus `asks`, y ni las `asks` ni
-  los grupos de Servicios adelantan sus bonos, sesiones o asignaciones a una petición de Citas o de las
-  cuentas de Ventas (`tests/test_assistant_asks.py`). Lo que solo se toma por su
+- Asistente: lo que hace cada operación lo dice su docstring, que sale en el OpenAPI, y todo campo de entrada
+  lleva `description`. Son de riesgo alto (`confirm=Confirm(risk="high")`) archivar, eliminar categorías y bonos,
+  anular, ajustar, el alta de golpe y los ajustes. Las palabras propias de Servicios (`assistant_synonyms`, en
+  `apps.py`) leen «bono» como el del catálogo y el vendido, y «asignación» como la de un profesional a un
+  servicio.
+  Lo que solo se toma por su
   id (un bono vendido, una sesión, una asignación) dice en su descripción qué lectura lo encuentra
   (`service.grant.list`, la línea de `sale.order.get`, `service.assignment.list`), para que el asistente lo
   busque en vez de pedir un id.
@@ -1522,7 +1515,7 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   «Paquete», «Profesional del servicio», «Bono vendido», «Sesión del bono», «Sesiones del bono»), nunca «Registro». Sin
   persona detrás, sin permiso o con un id de otro negocio, el registro queda fuera, nunca su id (hub#676).
 - Lo que es de Ventas o de Citas, que no son requisito de Servicios (`base.E009` no deja marcar sus lecturas), lo
-  nombra la lectura propia `service.record.get` (`ai=INTERNAL`) con las marcas `A_SALE`, `A_SALE_LINE`,
+  nombra la lectura propia `service.record.get` (`not_for_models="system"`) con las marcas `A_SALE`, `A_SALE_LINE`,
   `AN_APPOINTMENT`, `A_CHECK_LINE` y `A_RETURN`: la pide a la app dueña por la puerta de la plataforma (BASE-F84),
   como `customer.order.get` en Clientes. Sus títulos son los de los modelos («Venta», «Línea de venta», «Cita»,
   «Línea de la cuenta») y el de la escritura («Devolución o anulación»). La lectura de Ventas o de Citas corre como
@@ -1572,7 +1565,7 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   `Service.image` guarda una referencia lógica, nunca una URL: `catalog:<carpeta>/<nombre>` (la librería
   compartida de `ERPlora/blueprints`; para la peluquería, `beauty_hair/` y `beauty_body/`) o
   `file:service/services/<uuid>.webp` (en `hub_files` bajo `hub-<id>/service/services/`, servida por
-  `/p/media/<hub>/service/services/…` declarando esa carpeta en `members_media`). Operaciones con `ai=` y nombres
+  `/p/media/<hub>/service/services/…` declarando esa carpeta en `members_media`). Operaciones con nombres
   de tres partes: `service.service.suggest_image` (consulta), `service.service.set_image` y
   `service.service.upload_image` (acciones, permiso `service.change_service`; ≤ 2 MB, WebP 512×512, 409
   `base.file_no_space`), más la búsqueda común `base.catalog_image.search`; reutilizan `service.service.updated`

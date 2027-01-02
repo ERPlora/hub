@@ -7,7 +7,7 @@ stations may not see Printing's settings, and a station keeps nothing of a print
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, system_context
 from live.errors import AppInactive, InvalidPayload
-from live.operations import INTERNAL, UnknownOperation, get, operation
+from live.operations import UnknownOperation, get, operation
 
 from apps.kitchen.schemas.stations import StationPrintersIn, StationPrintersOut
 
@@ -55,11 +55,13 @@ def station_printer(ctx: OperationContext, name: str) -> str:
     input=StationPrintersIn,
     output=StationPrintersOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def list_station_printers(ctx: OperationContext, params: StationPrintersIn) -> dict:
-    """The printers a station's dialog offers. Given a printer's name, the refusal of one the business does not have:
-    the check of a station's writes before the assistant's card."""
+    """Lists the printers a kitchen station can name: the active receipt printers of Printing, A to Z.
+
+    Given a printer's name, it refuses one the business does not have; while Printing is off the list is empty and any
+    name is kept."""
     if params.printer_name:
         station_printer(ctx, params.printer_name)
     return {"names": station_printers(ctx) or []}

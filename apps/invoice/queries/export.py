@@ -14,6 +14,7 @@ import xlsxwriter
 from babel.numbers import get_currency_precision
 from django.utils import translation
 from django.utils.translation import pgettext_lazy
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 
@@ -66,29 +67,14 @@ TEXT, DAY, AMOUNT, PERCENT = "text", "day", "amount", "percent"
     input=InvoiceExportIn,
     output=InvoiceExportOut,
     expose_api=True,
-    ai={
-        # Every customer's name and tax ID in a file for a person to download: no automation runs it alone.
-        "risk": "high",
-        "asks": {
-            "en": (
-                "download the invoices of October in Excel for my accountant",
-                "give me an Excel file with this quarter's invoices",
-                "export what we invoiced this month to a spreadsheet",
-            ),
-            "es": (
-                "descárgame en Excel las facturas de octubre para la gestoría",
-                "pásame un Excel con las facturas emitidas este trimestre",
-                "exporta a una hoja de cálculo lo que hemos facturado este mes",
-            ),
-        },
-        "description": "Writes an Excel file of the issued invoices for the accountant, as the invoice list shows them "
-        "for the same search and filters (issue dates, status, type, series, source), cancelled and rectifying ones "
-        "included: a row per invoice and tax rate with its number, date, customer, tax ID, taxable base, rate, tax and, "
-        "if any, equivalence surcharge and IRPF withholding. A full invoice that replaced a ticket names it and, with "
-        "the ticket in the file, carries no amounts, so the sale adds up once.",
-    },
+    # Every customer's name and tax ID in a file for a person to download: no automation runs it alone.
+    confirm=Confirm(risk="high"),
 )
 def export_invoices(ctx: OperationContext, params: InvoiceExportIn) -> dict:
+    """Write an Excel file of the issued invoices for the accountant, with the invoice list's search and filters,
+    cancelled and rectifying ones included. One row per invoice and tax rate: number, date, customer, tax ID, taxable
+    base, rate, tax and any equivalence surcharge and IRPF withholding. A full invoice that replaced a ticket names
+    it and, with the ticket in the file, carries no amounts, so the sale adds up once."""
     listed = filter_invoices(ctx, params)
     invoices = list(
         listed.select_related("substitutes")

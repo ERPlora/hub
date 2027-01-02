@@ -991,13 +991,10 @@ la que solo se le autorizó reservar.
   acaban a las 02:07 (la segunda) y desde las 01:30 del 29/03, a las 04:00. Una hora que se repite es la
   primera (aún en horario de verano) y una que no existe pasa a la de después del salto (02:30 → 03:30),
   como la retención de Mesas (TABLE-F25).
-- **Asistente**: cada operación declara `ai` (descripción; `risk: "high"` en cancelar, no presentado y
-  todo borrado; y `asks`, las frases en `en` y `es` con que una persona pide cada herramienta: Reservas está
-  en `LIVE_ASSISTANT_ASKS_REQUIRED` y `base/tests/test_assistant_asks.py` exige que cada una traiga su
-  herramienta entre las diez primeras, rol por rol) y cada campo de `schemas/` su `description`. Ninguna
-  descripción le dice al modelo que pregunte antes: la tarjeta es la confirmación (BASE-F97), y un «Ask
-  first.» hacía que contestara en el chat sin sacarla (hub#1105; lo vigila
-  `tests/test_assistant_asks.py`). Cada id que nombra un registro en una
+- **Asistente**: lo que hace cada operación lo dice su docstring, que sale en el OpenAPI, y todo campo de entrada
+  lleva `description`. Son de riesgo alto (`confirm=Confirm(risk="high")`) cancelar, el no presentado y todo
+  borrado. Ningún docstring le dice al modelo que pregunte antes: la tarjeta es la confirmación (BASE-F97).
+  Cada id que nombra un registro en una
   escritura lleva su marca `refers` (`names` de `base/schemas/assistant.py`; `base.E009` la comprueba al arrancar):
   los de Reservas, la lectura por id de su registro (`reservation.reservation.get`, `.waitlist.get`,
   `.time_slot.get`, `.blocked_date.get`), que da su `label` en el idioma de quien la pide (`queries/`,

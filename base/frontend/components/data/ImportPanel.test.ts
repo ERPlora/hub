@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { load, summary, template, waitingLoad } from '../../__tests__/data-fixtures';
 import { accessibleName, EMPLOYEE, flush, mountBase } from '../../__tests__/mount-base';
-import type { ImportRow } from '../../operations/blueprints';
+import type { ImportOut } from '../../../../frontend/generated/operation-types/base';
 import { SESSION_CHANGED } from '../../lib/access';
 import { BLUEPRINT_FILE } from '../../lib/data';
 import BlueprintReview from './BlueprintReview.vue';
@@ -27,14 +27,14 @@ function api(answers: Record<string, () => Response>, calls: Calls) {
 const refused = (message: string) => () =>
   Response.json({ error: { code: 'invalid_payload', message } }, { status: 422 });
 
-const UNFINISHED: ImportRow = load({
+const UNFINISHED: ImportOut = load({
   status: 'partial',
   retry: true,
   retry_blocked: '',
-  report: { status: 'partial', dropped: [], apps: [{ id: 'table', label: 'Tables', status: 'failed', datasets: [] }] },
+  report: { status: 'partial', dropped: [], apps: [{ id: 'table', label: 'Tables', status: 'failed', reason: '', datasets: [] }] },
 });
 
-async function panel(answers: Record<string, () => Response> = {}, imports: { imports: ImportRow[]; unfinished: ImportRow | null } = { imports: [], unfinished: null }) {
+async function panel(answers: Record<string, () => Response> = {}, imports: { imports: ImportOut[]; unfinished: ImportOut | null } = { imports: [], unfinished: null }) {
   const calls: Calls = [];
   const m = await mountBase(ImportPanel, { path: '/settings#data', routes: ['/settings'], onApi: api(answers, calls) });
   const call = await m.live();
@@ -56,7 +56,7 @@ async function press(m: Panel, testid: string): Promise<void> {
 }
 
 /** The panel past its review: the template chosen and imported, the import answered by `answer`. */
-async function importAnswered(answer: () => Response, imports?: { imports: ImportRow[]; unfinished: ImportRow | null }) {
+async function importAnswered(answer: () => Response, imports?: { imports: ImportOut[]; unfinished: ImportOut | null }) {
   const m = await panel({ '/api/settings/data/blueprints/inspect': () => Response.json(summary()), '/api/settings/data/blueprints/import': answer }, imports);
   await press(m, 'templates-row-restaurant.es-use');
   await press(m, 'review-import');
@@ -64,7 +64,7 @@ async function importAnswered(answer: () => Response, imports?: { imports: Impor
 }
 
 /** The panel past its review, the import answered with `row`. */
-function imported(row: ImportRow, imports?: { imports: ImportRow[]; unfinished: ImportRow | null }) {
+function imported(row: ImportOut, imports?: { imports: ImportOut[]; unfinished: ImportOut | null }) {
   return importAnswered(() => Response.json(row), imports);
 }
 

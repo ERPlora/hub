@@ -16,6 +16,8 @@ from apps.schedule.schemas.fields import (
     D_INTERVALS,
     D_IS_CLOSED,
     D_SEARCH,
+    D_SORT,
+    EXAMPLE_OVERRIDE_ID,
     T_INTERVALS,
     T_OVERRIDE,
     Direction,
@@ -38,12 +40,16 @@ D_OVERRIDE_REF = "The temporary change by its reason (Summer hours) or a date it
 
 
 class OverrideOut(Schema):
-    id: UUID
-    start_date: dt.date
-    end_date: dt.date
-    reason: str
-    is_closed: bool
-    intervals: list[IntervalOut]
+    id: UUID = Field(description="The id of the temporary change.", examples=[EXAMPLE_OVERRIDE_ID])
+    start_date: dt.date = Field(description="First day it applies, YYYY-MM-DD (included).", examples=["2027-08-01"])
+    end_date: dt.date = Field(description="Last day it applies, YYYY-MM-DD (included).", examples=["2027-08-15"])
+    reason: str = Field(description="Why, as the business wrote it.", examples=["Summer holidays"])
+    is_closed: bool = Field(
+        description="True: closed every day of the range. False: open in its intervals every day.", examples=[True]
+    )
+    intervals: list[IntervalOut] = Field(
+        description="The opening intervals of each day of the range, sorted by opening time; empty when closed."
+    )
 
 
 OverridePage = Page[OverrideOut]
@@ -53,13 +59,13 @@ class OverrideIn(_CheckedIntervals, Schema):
     model_config = ConfigDict(extra="forbid")
 
     start_date: dt.date = Field(
-        description="First day it applies, YYYY-MM-DD (included)."
+        description="First day it applies, YYYY-MM-DD (included).", examples=["2027-07-01"]
     )
     end_date: dt.date = Field(
-        description="Last day it applies, YYYY-MM-DD (included); the same date for one day."
+        description="Last day it applies, YYYY-MM-DD (included); the same date for one day.", examples=["2027-08-31"]
     )
-    reason: Name = Field(description="Why (Holidays, Summer hours, Works).")
-    is_closed: bool = Field(True, description=D_IS_CLOSED + " Closed by default.")
+    reason: Name = Field(description="Why (Holidays, Summer hours, Works).", examples=["Summer hours"])
+    is_closed: bool = Field(True, description=D_IS_CLOSED + " Closed by default.", examples=[False])
     intervals: list[IntervalIn] = _intervals_field()
 
     _end_date = field_validator("end_date")(_not_before("start_date"))
@@ -70,8 +76,10 @@ class OverrideIn(_CheckedIntervals, Schema):
 class OverrideSaidIn(Schema):
     model_config = ConfigDict(extra="forbid")
 
-    id: UUID | None = Field(None, description=D_OVERRIDE_ID)
-    override: Reference | None = Field(None, validate_default=True, description=D_OVERRIDE_REF)
+    id: UUID | None = Field(None, description=D_OVERRIDE_ID, examples=[EXAMPLE_OVERRIDE_ID])
+    override: Reference | None = Field(
+        None, validate_default=True, description=D_OVERRIDE_REF, examples=["Summer hours", "2027-08-10"]
+    )
 
     @field_validator("override")
     @classmethod
@@ -83,10 +91,14 @@ class OverrideSaidIn(Schema):
 
 class OverrideRefIn(OverrideSaidIn):
     id: UUID | None = Field(
-        None, title=T_OVERRIDE, description=D_OVERRIDE_ID, json_schema_extra=A_OVERRIDE
+        None, title=T_OVERRIDE, description=D_OVERRIDE_ID, json_schema_extra=A_OVERRIDE, examples=[EXAMPLE_OVERRIDE_ID]
     )
     override: Reference | None = Field(
-        None, validate_default=True, description=D_OVERRIDE_REF, json_schema_extra={"name_of": "id", **A_OVERRIDE_SAID}
+        None,
+        validate_default=True,
+        description=D_OVERRIDE_REF,
+        json_schema_extra={"name_of": "id", **A_OVERRIDE_SAID},
+        examples=["Summer hours", "2027-08-10"],
     )
 
 
@@ -94,40 +106,50 @@ class OverridePatchIn(OverrideRefIn):
     """Only what is sent changes; sent intervals replace them all."""
 
     start_date: dt.date | None = Field(
-        None, description="The new first day, YYYY-MM-DD."
+        None, description="The new first day, YYYY-MM-DD.", examples=["2027-08-03"]
     )
-    end_date: dt.date | None = Field(None, description="The new last day, YYYY-MM-DD.")
-    reason: Name | None = Field(None, description="The new reason.")
-    is_closed: bool | None = Field(None, description=D_IS_CLOSED)
+    end_date: dt.date | None = Field(
+        None, description="The new last day, YYYY-MM-DD; not before the first.", examples=["2027-08-20"]
+    )
+    reason: Name | None = Field(None, description="The new reason.", examples=["Summer holidays"])
+    is_closed: bool | None = Field(
+        None, description=D_IS_CLOSED + " Sending intervals without it opens a closed change.", examples=[False]
+    )
     intervals: list[IntervalIn] | None = Field(
-        None, max_length=MAX_INTERVALS, title=T_INTERVALS, description=D_INTERVALS
+        None,
+        max_length=MAX_INTERVALS,
+        title=T_INTERVALS,
+        description=D_INTERVALS + " They replace all the ones it had.",
+        examples=[[{"open_time": "08:00", "close_time": "15:00"}]],
     )
 
 
 class OverrideListIn(PageIn):
-    search: Search | None = Field(None, description=D_SEARCH + " Reason.")
+    search: Search | None = Field(None, description=D_SEARCH + " Reason.", examples=["summer"])
     start_from: dt.date | None = Field(
-        None, description="Only the changes starting on or after this date."
+        None, description="Only the changes starting on or after this date, YYYY-MM-DD.", examples=["2027-06-01"]
     )
     start_to: dt.date | None = Field(
-        None, description="Only the changes starting on or before this date."
+        None, description="Only the changes starting on or before this date, YYYY-MM-DD.", examples=["2027-09-30"]
     )
     end_from: dt.date | None = Field(
-        None, description="Only the changes ending on or after this date."
+        None,
+        description="Only the changes ending on or after this date, YYYY-MM-DD (today: the ones not over yet).",
+        examples=["2027-03-06"],
     )
     end_to: dt.date | None = Field(
-        None, description="Only the changes ending on or before this date."
+        None, description="Only the changes ending on or before this date, YYYY-MM-DD.", examples=["2027-12-31"]
     )
     reason: Search | None = Field(
-        None, description="Only the changes whose reason contains this."
+        None, description="Only the changes whose reason contains this.", examples=["Works"]
     )
     is_closed: bool | None = Field(
-        None, description="True: only the closed ones; false: only the open ones."
+        None, description="True: only the closed ones; false: only the open ones.", examples=[True]
     )
     sort: Literal["start_date", "end_date", "reason", "is_closed", "id"] = Field(
-        "start_date", description="Column to sort by."
+        "start_date", description=D_SORT, examples=["start_date"]
     )
-    dir: Direction = Field("asc", description=D_DIRECTION)
+    dir: Direction = Field("asc", description=D_DIRECTION, examples=["asc"])
 
     _start_to = field_validator("start_to")(_not_before("start_from"))
     _end_to = field_validator("end_to")(_not_before("end_from"))

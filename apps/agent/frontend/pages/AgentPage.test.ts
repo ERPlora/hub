@@ -1,14 +1,14 @@
 import { applySurface } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { AgentPlan } from '../operations';
+import type { AgentPlanOut } from '../../../../frontend/generated/operation-types/agent';
 import { BYE, errorFrame, flush, mountAgent, NEVER, PAID, READER, subId, WHATSAPP } from '../__tests__/mount-agent';
 import AgentPage from './AgentPage.vue';
 
 const PLAN = 'agent.plan.get';
 const PLAN_URL = 'http://localhost:8001/store/plans?business=1';
 
-async function setup(plan?: AgentPlan, options: Parameters<typeof mountAgent>[1] = {}) {
+async function setup(plan?: AgentPlanOut, options: Parameters<typeof mountAgent>[1] = {}) {
   document.head.innerHTML = `<script id="hub-home" type="application/json">${JSON.stringify({ name: 'Bar', plan_url: PLAN_URL })}</script>`;
   const m = await mountAgent(AgentPage, {
     answers: { '/api/agent/prohibitions': [200, { groups: NEVER }], '/api/agent/usage': [200, { used: 340, limit: 1500, resets_at: null, spent: false }] },
@@ -87,7 +87,7 @@ describe('AgentPage', () => {
 });
 
 describe('AgentPage without the agent', () => {
-  const NO_PLAN: AgentPlan = { included: false, replies_per_month: 0, missing: 'plan' };
+  const NO_PLAN: AgentPlanOut = { included: false, replies_per_month: 0, missing: 'plan' };
 
   it('a plan without it says what the agent does and offers the owner the plans', async () => {
     const m = await setup(NO_PLAN);

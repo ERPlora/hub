@@ -4,8 +4,8 @@ import { nextTick } from 'vue';
 import { GENERIC, genericAt } from '../__tests__/category-rates';
 import { business, mountComposable } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
-import { RENOVATIONS } from '../__tests__/template';
-import type { QuoteOut } from '../operations/quotes';
+import { RENOVATIONS, RENOVATIONS_SENT } from '../__tests__/template';
+import type { QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 import { type QuoteDraft, useQuoteDraft } from './useQuoteDraft';
 
 const DEFAULTS = 'invoice.quote.line_defaults';
@@ -16,7 +16,7 @@ const SECTIONED: QuoteOut = {
   ...QUOTE,
   customer_contact: 'Coral Verde',
   notes: '',
-  blocks: [{ kind: 'text', title: 'Object', body: 'Move the shop' }, { kind: 'lines' }],
+  blocks: [{ kind: 'text', title: 'Object', body: 'Move the shop' }, { kind: 'lines', title: '', body: '' }],
   lines: [
     { position: 1, kind: 'section', description: 'Migration', quantity: '0.000', unit_price: '0.00', tax_rate: '0.00', base_amount: 0, tax_amount: 0, total_amount: 0, subtotal: 80000, invoiced_quantity: '0.000', invoice_tax_rate: null, tax_category_key: '', product_id: null, service_id: null },
     QUOTE.lines[0],
@@ -212,7 +212,7 @@ describe('useQuoteDraft: its template', () => {
     expect(d.blocks.value.map((block) => block.kind)).toEqual(['text', 'lines']);
     expect([d.notes.value, d.noteShown.value, d.dirty.value]).toEqual(['Thank you', true, false]);
     d.lines.lines.value = [{ uid: 1, kind: 'item', description: 'Work', quantity: '1', price: '40', taxRate: '21' }];
-    expect(d.payload(false)).toMatchObject({ template_id: 't1', notes: 'Thank you', blocks: RENOVATIONS.blocks });
+    expect(d.payload(false)).toMatchObject({ template_id: 't1', notes: 'Thank you', blocks: RENOVATIONS_SENT });
   });
 
   it('starts blank again without one, and then names none', async () => {

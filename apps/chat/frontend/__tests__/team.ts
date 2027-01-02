@@ -3,7 +3,7 @@
 import { DataTable } from '@erplora/ui/components';
 import type { Component } from 'vue';
 
-import type { ConversationOut, MessageOut } from '../operations';
+import type { ConversationOut, MessageOut } from '../../../../frontend/generated/operation-types/chat';
 import { type BusinessMountOptions, mountTeam } from './mount-chat';
 
 export const CONVERSATION = '01a16000-0000-7000-8000-0000000000c1';

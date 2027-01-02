@@ -233,31 +233,6 @@ LEFT_OUT = [
 ]
 
 
-@pytest.mark.parametrize(("language", "said", "tasks", "expected"), LEFT_OUT)
-def test_the_tool_a_phrase_left_out_is_offered_once_the_model_searches_for_it(
-    make_user, language, said, tasks, expected
-):
-    context = owner_of_a(make_user, language)
-    assert expected in assistant.tools.catalog(context)  # the owner holds it: only the selection can leave it out
-    assert shared.tool_name(SEARCH) in names(turn(context, user(said))["tools"])
-    for task in tasks:
-        # What the search answers is how the model learns which tool to call next.
-        assert shared.tool_name(expected) in names(searched(context, task)), task
-        call = search_call(task)
-        plan = turn(context, user(said), asked(call), pending=(call,))
-        assert [row["outcome"] for row in plan["executed"]] == ["ok"], task
-        assert shared.tool_name(expected) in names(plan["tools"]), task
-        assert len(ranked_in(plan)) <= 2 * assistant.relevance.PLACES + 1
-
-
-def test_a_search_the_model_wrote_wrong_finds_nothing_and_the_turn_goes_on(make_user):
-    context = owner_of_a(make_user, "es")
-    call = {"call_id": "s1", "name": shared.tool_name(SEARCH), "arguments": "list the products"}
-    plan = turn(context, user("Sube un 5 % las bebidas"), asked(call), pending=(call,))
-    assert [row["outcome"] for row in plan["executed"]] != ["ok"]  # the model hears its search was not done
-    assert names(plan["tools"]) == names(turn(context, user("Sube un 5 % las bebidas"))["tools"])
-
-
 def test_a_search_of_a_request_already_done_no_longer_takes_a_place_in_the_turn(make_user):
     """A write the model asked for closes the request: what it searched for before is not what is asked now."""
     context = owner_of_a(make_user, "es")

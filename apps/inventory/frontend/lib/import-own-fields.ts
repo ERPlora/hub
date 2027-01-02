@@ -3,7 +3,7 @@
 // language; what cannot be read goes as written, for the server to say why.
 import { readFigure, twoWaysText } from '@erplora/ui/components';
 
-import type { CustomFieldValueIn, CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueIn, CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import type { FileRow } from '../../../../base/frontend/lib/table-file';
 import { normalizeHeader, type OwnFieldColumn, type ProductColumn } from './import-mapping';
 

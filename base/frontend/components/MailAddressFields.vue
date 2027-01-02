@@ -6,8 +6,7 @@ import { computed, shallowRef, watch } from 'vue';
 
 import { addressList, fieldError } from '../lib/addresses';
 import { useBaseI18n } from '../lib/i18n';
-import type { MailRecipient } from '../operations/people';
-import MailRecipientSelect from './MailRecipientSelect.vue';
+import MailRecipientSelect, { type MailRecipient } from './MailRecipientSelect.vue';
 
 const props = withDefaults(
   defineProps<{

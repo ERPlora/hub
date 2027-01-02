@@ -2,10 +2,9 @@
 // carry on» leave the step, on screen and in what «Save» sends.
 import { expect, it } from 'vitest';
 
-import type { FlowOut } from '../operations/flows';
-import type { Step } from '../operations/document';
+import type { FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { click, ionChecked, mountFlow, settle } from '../__tests__/mount-flow';
-import { fromFlow } from '../lib/document';
+import { fromFlow, type Step } from '../lib/document';
 import FlowEditor from './FlowEditor.vue';
 
 const CALL: Step = { id: 's1', kind: 'http', method: 'GET', url: 'https://example.com/', headers: {}, body: '', timeout: 10 };

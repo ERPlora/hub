@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { expectAmountLeftWaitsForMoney, expectSaveWaitsForMoney } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { choice as option } from '../__tests__/menu-view';
 import { business, click, EMPLOYEE, ionValue, JAPANESE, type MountOptions, mountCombo, page, POLISH, settle } from '../__tests__/mount-combo';
-import type { GroupOut } from '../operations';
+import type { GroupOut } from '../../../../frontend/generated/operation-types/combo';
 import BulkAddModal from './BulkAddModal.vue';
 import CourseCard from './CourseCard.vue';
 

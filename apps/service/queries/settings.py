@@ -38,17 +38,8 @@ def settings_row(settings: ServiceSettings) -> dict:
     input=NoIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "description": "The service settings: the duration, buffer, tax category and online booking a new service "
-        "takes.",
-        "asks": {
-            "en": ("how long does a new service last by default?", "what buffer do new services get by default?"),
-            "es": (
-                "¿qué duración por defecto tiene un servicio nuevo?",
-                "¿qué margen tienen por defecto los servicios?",
-            ),
-        },
-    },
 )
 def get_settings(ctx: OperationContext, data: NoIn) -> dict:
+    """The service settings: the duration, buffer, tax category and online booking a new service takes, and whether the
+    public booking page shows prices and durations."""
     return settings_row(current_settings())

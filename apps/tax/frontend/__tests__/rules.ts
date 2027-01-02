@@ -1,4 +1,4 @@
-import type { RuleOut } from '../operations/rules';
+import type { RuleOut } from '../../../../frontend/generated/operation-types/tax';
 
 /** A root rule of Spain at 10 % for restaurant food since 2012, as `tax.rule.list` answers it, with what `over` changes. */
 export const ruleRow = (over: Partial<RuleOut> = {}): RuleOut => ({

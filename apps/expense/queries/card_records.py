@@ -5,7 +5,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.expense import assistant_card
 from apps.expense.models import BankCharge, Expense
@@ -21,7 +21,7 @@ READ_AGAIN = ("unavailable", "quota")
 
 
 @operation(
-    "expense.charge.get", kind="query", permission=VIEW_BANK, input=ChargeRefIn, output=ChargeNameOut, ai=INTERNAL
+    "expense.charge.get", kind="query", permission=VIEW_BANK, input=ChargeRefIn, output=ChargeNameOut,
 )
 def charge_get(ctx: OperationContext, data: ChargeRefIn) -> dict:
     charge = find_charge(data.id)
@@ -37,7 +37,6 @@ def charge_get(ctx: OperationContext, data: ChargeRefIn) -> dict:
     permission=VIEW_BANK,
     input=StatementRefIn,
     output=StatementNameOut,
-    ai=INTERNAL,
 )
 def statement_get(ctx: OperationContext, data: StatementRefIn) -> dict:
     statement = find_statement(data.id)
@@ -45,7 +44,7 @@ def statement_get(ctx: OperationContext, data: StatementRefIn) -> dict:
 
 
 @operation(
-    "expense.charge.link_check", kind="query", permission=VIEW_BANK, input=ChargeLinkIn, output=FoundOut, ai=INTERNAL
+    "expense.charge.link_check", kind="query", permission=VIEW_BANK, input=ChargeLinkIn, output=FoundOut,
 )
 def link_check(ctx: OperationContext, data: ChargeLinkIn) -> dict:
     charge = find_charge(data.id)
@@ -54,7 +53,7 @@ def link_check(ctx: OperationContext, data: ChargeLinkIn) -> dict:
 
 
 @operation(
-    "expense.reading.retry_check", kind="query", permission=VIEW, input=ExpenseRefIn, output=FoundOut, ai=INTERNAL
+    "expense.reading.retry_check", kind="query", permission=VIEW, input=ExpenseRefIn, output=FoundOut,
 )
 def retry_check(ctx: OperationContext, data: ExpenseRefIn) -> dict:
     expense = find_expense(data.id)

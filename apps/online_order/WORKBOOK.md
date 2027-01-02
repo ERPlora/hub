@@ -1020,7 +1020,7 @@ más.
   del negocio, la de `base.qr.public_url`, en `queries/addresses.py`), que no lleva código y no cambia. La pinta
   `components/PickupShare.vue`: la dirección se copia con `CopyField` de `@erplora/ui` y su QR se abre en la ventana
   común de la plataforma (`QrCardsWindow`, BASE-F141) con la fuente `online_order.pickup.cards` (`queries/pickup_qr.py`,
-  `ai=INTERNAL`, sin ruta, con el permiso de los ajustes), que da su tarjeta en el idioma de quien la pide. Al pie,
+  sin ruta, con el permiso de los ajustes), que da su tarjeta en el idioma de quien la pide. Al pie,
   `QrShareActions` de la plataforma copia la dirección y baja la imagen de `online_order.pickup.qr`
   (`GET /api/online_order/pickup/qr?format=png|svg`, dibujada con `base.qr`).
 - **Las zonas de reparto** (ONLINE_ORDER-F13) son un modelo propio (`models_delivery.py`): `DeliveryZone` (UUIDv7: el

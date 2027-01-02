@@ -68,7 +68,7 @@ describe('MemberSchedules', () => {
 
   it('paints each run of days of Hours in a box of its own, never cut with «…»: beside each other while they fit, one under the other when they do not', async () => {
     const s = await setup();
-    const week = [0, 1, 2, 3, 4].map((weekday) => ({ weekday, start_time: '09:00:00', end_time: '18:00:00', break_start: '13:00:00', break_end: '14:00:00' }));
+    const week = ([0, 1, 2, 3, 4] as const).map((weekday) => ({ weekday, start_time: '09:00:00', end_time: '18:00:00', break_start: '13:00:00', break_end: '14:00:00' }));
     await s.show(page([schedule('s1', { days: [...week, { weekday: 5, start_time: '10:00:00', end_time: '14:00:00', break_start: null, break_end: null }] })], 1, 100));
     const hours = s.rows()[0].findAll('[data-testid="staff-schedules-hours"]');
     expect(hours.map((stretch) => stretch.text())).toEqual(['Mon–Fri 9:00 AM–6:00 PM (1:00 PM–2:00 PM)', '· Sat 10:00 AM–2:00 PM']);

@@ -3,7 +3,7 @@
 import { decimalMark } from '@erplora/ui/components';
 
 import { formatPercent } from '../../../sale/frontend/lib/format';
-import type { RuleIn, RuleOut, SplitBy, TipOutBase } from '../operations/split';
+import type { RuleIn, RuleOut, TipOutOut } from '../../../../frontend/generated/operation-types/tip';
 
 type Translate = (key: string, named?: Record<string, unknown>) => string;
 
@@ -16,12 +16,12 @@ export interface TipOutLine {
   fromRoleId: string;
   toRoleId: string;
   percent: string;
-  base: TipOutBase;
+  base: TipOutOut['base'];
 }
 
 export interface RuleDraft {
   name: string;
-  splitBy: SplitBy;
+  splitBy: RuleOut['split_by'];
   roles: PoolLine[];
   tipOuts: TipOutLine[];
 }

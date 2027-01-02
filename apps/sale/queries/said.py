@@ -5,7 +5,7 @@ same read before its card: words several records fit, or none, draw no card and 
 no route: each read takes its data by the names its writes give them."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.customer.queries.said import said_customer
 from apps.sale.queries.departments import find_department, find_quick_note, line_department
@@ -39,7 +39,6 @@ CHARGING = (TAKE_PAYMENT, "sale.discount_over_limit")
     permission="sale.view_sale",
     input=DepartmentRefIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_department(ctx: OperationContext, data: DepartmentRefIn) -> dict:
     """The section of the open price a change of the settings takes."""
@@ -53,7 +52,6 @@ def find_said_department(ctx: OperationContext, data: DepartmentRefIn) -> dict:
     permission="sale.view_sale",
     input=QuickNoteRefIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_quick_note(ctx: OperationContext, data: QuickNoteRefIn) -> dict:
     """The quick note a change of the settings takes."""
@@ -67,7 +65,6 @@ def find_said_quick_note(ctx: OperationContext, data: QuickNoteRefIn) -> dict:
     permission="sale.view_sale",
     input=LineDepartmentIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_line_department(ctx: OperationContext, data: LineDepartmentIn) -> dict:
     """The section an open-price line is charged at; none said, none (it goes at a tax category)."""
@@ -81,7 +78,6 @@ def find_line_department(ctx: OperationContext, data: LineDepartmentIn) -> dict:
     permission="sale.view_sale",
     input=LineServiceIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_line_service(ctx: OperationContext, data: LineServiceIn) -> dict:
     """The service of Services a line sells."""
@@ -95,7 +91,6 @@ def find_line_service(ctx: OperationContext, data: LineServiceIn) -> dict:
     permission=None,
     input=LineMenuIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_line_menu(ctx: OperationContext, data: LineMenuIn) -> dict:
     """The menu of Menus a line sells, as Menus finds it to price the line."""
@@ -110,7 +105,6 @@ def find_line_menu(ctx: OperationContext, data: LineMenuIn) -> dict:
     permission=None,
     input=LineDishIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_line_dish(ctx: OperationContext, data: LineDishIn) -> dict:
     """A dish picked for the menu of a line, as Menus finds it to price the line (``combo.option.get``)."""
@@ -126,7 +120,6 @@ def find_line_dish(ctx: OperationContext, data: LineDishIn) -> dict:
     permission="sale.view_sale",
     input=MethodSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_method(ctx: OperationContext, data: MethodSaidIn) -> dict:
     """The payment method a tender of a charge is paid with."""
@@ -140,7 +133,6 @@ def find_said_method(ctx: OperationContext, data: MethodSaidIn) -> dict:
     permission="sale.view_sale",
     input=ChargeCustomerIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_charge_customer(ctx: OperationContext, data: ChargeCustomerIn) -> dict:
     """The customer a charge is for; none said, none (a check is charged to the customer it has)."""

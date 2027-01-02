@@ -125,22 +125,10 @@ RECURRING_ORDER = {
     input=RecurringListIn,
     output=RecurringPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which repeating appointments do we have?",
-                "list the recurring appointments that are still running",
-            ),
-            "es": (
-                "¿qué citas fijas que se repiten tenemos?",
-                "las citas recurrentes que siguen en marcha",
-            ),
-        },
-        "description": "List the repeating appointments (series) with customer, services, professional, rule and "
-        "whether they are active; search by a name, filter by active, repetition or professional."
-    },
 )
 def list_series(ctx: OperationContext, params: RecurringListIn) -> dict:
+    """Lists the repeating appointments with their customer, services, professional, rule and whether they are
+    active. It filters by a name, by active or paused, by repetition and by professional."""
     rows = series_rows(ctx)
     if params.search:
         text = params.search
@@ -209,22 +197,11 @@ def series_reach(series: Recurring, from_date: dt.date) -> dict[str, int]:
     input=RecurringGetIn,
     output=RecurringDetailOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "when is the next date of Paula's weekly appointment?",
-                "show me Paula's repeating appointment in detail",
-            ),
-            "es": (
-                "¿cuándo toca la próxima cita fija de Paula?",
-                "dame el detalle de la cita fija de Paula",
-            ),
-        },
-        "description": "One repeating appointment with its next date and how many booked appointments an edit from a "
-        "date would change, and how many it would leave alone: charged, with their check open at the till, or already started."
-    },
 )
 def get_series(ctx: OperationContext, data: RecurringGetIn) -> dict:
+    """One repeating appointment, by its id, with its rule and its next date. With from_date it also says how many
+    booked appointments an edit from that date would change, and how many it would leave alone: charged, with their
+    check open at the till, or already started."""
     series = find_series(ctx, data.id, lines=True)
     dates, upcoming_date = engine.dates(pattern_of(series), until=today())
     remaining = [day for day in dates if day >= today()]

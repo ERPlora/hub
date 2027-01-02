@@ -1,10 +1,9 @@
 // The till settings as the Settings page paints them (SALE-F34): one control per field of the server's
 // `SettingsFields` (apps/sale/schemas/settings.py), in its order, with the limits the server takes. Labels and
 // explanations live in the catalogue under `sale.settings.fields.<key>.label` / `.description`.
-import type { DocumentType } from '../../operations/fields';
-import type { SettingsFields } from '../../operations/settings';
+import type { SaleOut, SettingsOut } from '../../../../../frontend/generated/operation-types/sale';
 
-export type SettingsKey = keyof SettingsFields;
+export type SettingsKey = keyof Omit<SettingsOut, 'updated_at'>;
 
 interface Base {
   key: SettingsKey;
@@ -15,7 +14,7 @@ interface Base {
 export type SettingsField =
   | (Base & { control: 'toggle' })
   | (Base & { control: 'number'; min: number; max: number })
-  | (Base & { control: 'select'; options: readonly DocumentType[] })
+  | (Base & { control: 'select'; options: readonly SaleOut['document_type'][] })
   | (Base & { control: 'textarea'; maxlength: number })
   | (Base & { control: 'text'; type: 'text' | 'url'; maxlength: number });
 

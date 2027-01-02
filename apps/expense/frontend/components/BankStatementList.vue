@@ -19,11 +19,22 @@ import { computed } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { formatDate } from '../../../invoice/frontend/lib/format';
-import { type BankStatement, STATEMENT_FAILURES, type StatementSort, type StatementStatus } from '../operations/bank';
+import type { StatementListIn, StatementOut } from '../../../../frontend/generated/operation-types/expense';
 import { readFailure } from '../../../../base/frontend/lib/live-read';
 
+/** Why a statement was not read. */
+const STATEMENT_FAILURES: readonly Exclude<StatementOut['reading_failure'], ''>[] = [
+  'quota',
+  'unsupported',
+  'too_large',
+  'unreadable',
+  'unavailable',
+  'cut',
+  'empty',
+];
+
 const emit = defineEmits<{ open: [id: string]; files: [files: File[]] }>();
-const PILL: Record<StatementStatus, { label: string; tone: StatusPillTone }> = {
+const PILL: Record<StatementOut['status'], { label: string; tone: StatusPillTone }> = {
   reading: { label: 'reading', tone: 'info' },
   read: { label: 'read', tone: 'success' },
   not_read: { label: 'notRead', tone: 'danger' },
@@ -33,12 +44,12 @@ const session = useSession();
 const zone = useBusinessZone();
 const { confirm } = useConfirm();
 const canManage = computed(() => session.can('expense.manage_bank'));
-const table = useServerTable<StatementSort, 'split'>({ operation: 'expense.statement.list', sort: '-created_at', sortForm: 'split' });
+const table = useServerTable<NonNullable<StatementListIn['sort']>, 'split'>({ operation: 'expense.statement.list', sort: '-created_at', sortForm: 'split' });
 const paging = tablePaging(table);
 const { data, status, pending, error, refresh } = useLiveList('expense.statement.list', () => table.query.value, () => table.windows.value);
 const remove = useCommand('expense.statement.delete');
 
-const columns = computed<DataTableColumn<BankStatement>[]>(() => [
+const columns = computed<DataTableColumn<StatementOut>[]>(() => [
   { key: 'file_name', label: t('expense.bank.name'), identity: { icon: () => 'ion:document-text-outline' }, sortable: true },
   { key: 'created_at', label: t('expense.bank.uploaded'), cell: 'uploaded', priority: 4, minWidth: '4.5rem', sortable: true },
   { key: 'period_from', label: t('expense.bank.period'), cell: 'period', priority: 2, minWidth: '9rem', sortable: true },
@@ -47,7 +58,7 @@ const columns = computed<DataTableColumn<BankStatement>[]>(() => [
   { key: 'charges_read', label: t('expense.bank.chargesRead'), align: 'right', priority: 3, minWidth: '4rem', sortable: true },
   {
     key: 'status', label: t('expense.bank.status'), cell: 'status', priority: 1, minWidth: '7rem',
-    exportOptions: (Object.keys(PILL) as StatementStatus[]).map((value) => ({ value, label: t(`expense.bank.${PILL[value].label}`) })),
+    exportOptions: (Object.keys(PILL) as StatementOut['status'][]).map((value) => ({ value, label: t(`expense.bank.${PILL[value].label}`) })),
   },
   // «Status» paints it under «Not read»; its own column only in the file.
   {
@@ -55,11 +66,11 @@ const columns = computed<DataTableColumn<BankStatement>[]>(() => [
     exportOptions: STATEMENT_FAILURES.map((value) => ({ value, label: t(`expense.bank.failures.${value}`) })),
   },
 ]);
-const actions = computed<DataTableAction<BankStatement>[]>(() => (canManage.value
+const actions = computed<DataTableAction<StatementOut>[]>(() => (canManage.value
   ? [{ id: 'delete', label: t('expense.bank.delete'), icon: 'ion:trash-outline', color: 'danger', loading: () => remove.pending.value }]
   : []));
 
-async function act(event: DataTableActionEvent<BankStatement>): Promise<void> {
+async function act(event: DataTableActionEvent<StatementOut>): Promise<void> {
   const sure = await confirm({
     title: t('expense.bank.deleteTitle'),
     message: t('expense.bank.deleteMessage'),
@@ -110,8 +121,8 @@ async function act(event: DataTableActionEvent<BankStatement>): Promise<void> {
       <template #status="{ row }">
         <span class="bank-statements__status">
           <StatusPill
-            :label="$t(`expense.bank.${PILL[row.status as StatementStatus].label}`)"
-            :tone="PILL[row.status as StatementStatus].tone"
+            :label="$t(`expense.bank.${PILL[row.status as StatementOut['status']].label}`)"
+            :tone="PILL[row.status as StatementOut['status']].tone"
             :busy="row.status === 'reading'"
           />
           <small v-if="row.status === 'not_read'">{{ $t(`expense.bank.failures.${row.reading_failure || 'unreadable'}`) }}</small>

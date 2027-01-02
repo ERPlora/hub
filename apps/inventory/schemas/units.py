@@ -9,7 +9,7 @@ from apps.inventory.schemas.fields import Page, PageIn, UnitCode
 
 class UnitListIn(PageIn):
     search: str | None = Field(
-        None, max_length=50, description="Part of the code or the name of the unit."
+        None, max_length=50, description="Part of the code or the name of the unit.", examples=["kg"]
     )
 
 

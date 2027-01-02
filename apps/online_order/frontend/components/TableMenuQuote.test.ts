@@ -7,7 +7,7 @@ import { addDish, MENU, QUOTE, setupPickup } from '../__tests__/menu-page';
 import { click, settle } from '../__tests__/mount-online-order';
 import { words } from '../__tests__/table-page';
 import { QUOTE_DELAY_MS } from '../composables/useOrderQuote';
-import type { PublicMenuOut } from '../operations';
+import type { PublicMenuOut } from '../../../../frontend/generated/operation-types/online_order';
 
 const PICKUP_MENU: PublicMenuOut = { ...MENU, table_number: null, zone_name: null };
 

@@ -8,10 +8,8 @@
 // calendar's: `DayGrid.hours.test.ts`.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { LaneOut } from '../operations/agenda';
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow, BlockedTimeOut, LaneOut } from '../../../../frontend/generated/operation-types/appointment';
 import { appointmentRow } from '../__tests__/rows';
-import type { BlockedTimeOut } from '../operations/blocked_times';
 import type { DayHours } from './DayGrid.vue';
 import { click, mountAppointment, settle } from '../__tests__/mount-appointment';
 import DayGrid from './DayGrid.vue';

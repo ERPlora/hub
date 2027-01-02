@@ -4,7 +4,7 @@
 // Only the lines of the check on screen count, so what another check left behind never stops this one.
 import { inject, type InjectionKey, provide, shallowRef } from 'vue';
 
-import type { OrderLineOut, OrderOut } from '../../operations/orders';
+import type { OrderLineOut, OrderOut } from '../../../../../frontend/generated/operation-types/sale';
 import type { WriteResult } from './useTill';
 
 export type TypedQuantities = ReturnType<typeof createTypedQuantities>;

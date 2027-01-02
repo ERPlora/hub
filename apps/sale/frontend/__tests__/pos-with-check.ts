@@ -5,7 +5,7 @@ import type { Ref } from 'vue';
 
 import PosCatalog from '../components/pos/PosCatalog.vue';
 import { product, settings } from '../components/pos/__tests__/fixtures';
-import type { OrderOut } from '../operations/orders';
+import type { OrderOut } from '../../../../frontend/generated/operation-types/sale';
 import PosPage from '../pages/PosPage.vue';
 import { MANAGER, mountSale, settle } from './mount-sale';
 

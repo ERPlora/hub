@@ -12,7 +12,7 @@ import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 
-import type { SaleComboOut } from '../../../../combo/frontend/operations';
+import type { SaleComboOut } from '../../../../../frontend/generated/operation-types/combo';
 import { useLocale, useT } from '../../composables/useT';
 import { useAppOn } from '../../../../../base/frontend/lib/use-app-on';
 import { useDishGroups } from '../../composables/pos/useDishGroups';
@@ -34,7 +34,7 @@ import { formatMoney, useBusinessMoney } from '../../lib/format';
 import { bringPointedIntoView } from '../../lib/pointedIntoView';
 import { refusal } from '../../lib/refusal';
 import { choose, unchoose } from '../../lib/modifierChoice';
-import type { ComboChoiceIn } from '../../operations/lines';
+import type { ComboChoiceIn } from '../../../../../frontend/generated/operation-types/sale';
 import ChoiceGroupSection, { type SectionGroup } from './ChoiceGroupSection.vue';
 import ComboDishOptions from './ComboDishOptions.vue';
 import PosSheet from './PosSheet.vue';

@@ -6,7 +6,7 @@ its card: words several records fit, or none, draw no card and the model asks wh
 read takes its data by the names its writes give them, and asks for the permission its writes ask for, no other."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.customer.queries.said import said_customer
 from apps.reservation.models import Reservation
@@ -54,7 +54,6 @@ def _table(data: BookedTableIn) -> dict:
     permission=None,  # changing or deleting reservations, checked below: what the writes it checks ask for
     input=ReservationRefIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_named_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     """The reservation confirmed, seated, completed, marked a no-show or deleted."""
@@ -68,7 +67,6 @@ def find_named_reservation(ctx: OperationContext, data: ReservationRefIn) -> dic
     permission=CHANGE,
     input=HerReservationIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_reservation(ctx: OperationContext, data: HerReservationIn) -> dict:
     """The reservation a change or a cancellation takes."""
@@ -81,7 +79,6 @@ def find_said_reservation(ctx: OperationContext, data: HerReservationIn) -> dict
     permission="reservation.change_waitlistentry",
     input=WaitlistRefIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_entry(ctx: OperationContext, data: WaitlistRefIn) -> dict:
     """The place on the waiting list marked as called, changed, converted or taken off."""
@@ -95,7 +92,6 @@ def find_said_entry(ctx: OperationContext, data: WaitlistRefIn) -> dict:
     permission="reservation.add_reservation",
     input=BookedTableIn,
     output=BookedTableOut,
-    ai=INTERNAL,
 )
 def find_booked_table(ctx: OperationContext, data: BookedTableIn) -> dict:
     """The table a booking takes; a zone alone takes none."""
@@ -108,7 +104,6 @@ def find_booked_table(ctx: OperationContext, data: BookedTableIn) -> dict:
     permission=CHANGE,
     input=BookedTableIn,
     output=BookedTableOut,
-    ai=INTERNAL,
 )
 def find_new_table(ctx: OperationContext, data: BookedTableIn) -> dict:
     """The table a change moves a reservation to; a zone alone moves it to none."""
@@ -121,7 +116,6 @@ def find_new_table(ctx: OperationContext, data: BookedTableIn) -> dict:
     permission="reservation.add_reservation",
     input=CustomerSaidIn,
     output=FoundCustomerOut,
-    ai=INTERNAL,
 )
 def find_booking_customer(ctx: OperationContext, data: CustomerSaidIn) -> dict:
     """The customer card a booking is for; none said, none."""
@@ -134,7 +128,6 @@ def find_booking_customer(ctx: OperationContext, data: CustomerSaidIn) -> dict:
     permission="reservation.change_waitlistentry",
     input=CustomerSaidIn,
     output=FoundCustomerOut,
-    ai=INTERNAL,
 )
 def find_entry_customer(ctx: OperationContext, data: CustomerSaidIn) -> dict:
     """The customer card a place on the waiting list is for; none said, none."""

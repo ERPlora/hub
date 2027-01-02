@@ -9,15 +9,14 @@ import { byWhom } from '../../../../base/frontend/lib/who-acted';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, sessionsAndDays } from '../lib/format';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
-import type { MovementKind, MovementOut } from '../operations/movements';
-import type { PackageOut } from '../operations/packages';
+import type { MovementOut, PackageOut } from '../../../../frontend/generated/operation-types/service';
 import SheetModal from './SheetModal.vue';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ pkg: PackageOut }>();
 const open = defineModel<boolean>('open', { default: false });
 
-const TONE: Record<MovementKind, 'success' | 'info' | 'warning' | 'neutral'> = {
+const TONE: Record<MovementOut['kind'], 'success' | 'info' | 'warning' | 'neutral'> = {
   held: 'info',
   consumed: 'success',
   released: 'neutral',
@@ -27,7 +26,7 @@ const TONE: Record<MovementKind, 'success' | 'info' | 'warning' | 'neutral'> = {
   corrected: 'warning',
 };
 /** The steps of a session (SERVICE-F22–F27): what is shown is its service. */
-const SESSION: readonly MovementKind[] = ['held', 'consumed', 'released', 'expired', 'returned'];
+const SESSION: readonly MovementOut['kind'][] = ['held', 'consumed', 'released', 'expired', 'returned'];
 
 const t = useT();
 const locale = useLocale();

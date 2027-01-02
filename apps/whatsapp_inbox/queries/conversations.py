@@ -225,25 +225,11 @@ _SORTS = {
     input=ConversationListIn,
     output=ConversationPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "show me all the WhatsApp conversations",
-                "which chats assigned to me are unread?",
-                "list the closed conversations of the inbox",
-            ),
-            "es": (
-                "muéstrame todas las conversaciones de la bandeja",
-                "¿qué chats tengo asignados sin leer?",
-                "enséñame las conversaciones cerradas de WhatsApp",
-            ),
-        },
-        "description": "Lists the business's WhatsApp conversations, latest activity first: search by the "
-        "customer's or profile's name or by the number written any way; filter by status (open, pending, "
-        "closed), assignment (me, none, a person), unread, or the customers waiting for an answer (the bell's count)."
-    },
 )
 def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dict:
+    """Lists the business's WhatsApp conversations, latest activity first, by the customer's name or the number
+    written any way. It filters by status, by who has it (me, none or a person), by unread and by the customers waiting
+    for an answer."""
     rows = with_shown_names(live_conversations().select_related("customer", "assigned_to"), "assigned_to")
     rows = _searched(ctx, rows, (params.search or "").strip())
     if params.status:
@@ -284,25 +270,12 @@ def list_conversations(ctx: OperationContext, params: ConversationListIn) -> dic
     input=ConversationRefIn,
     output=ConversationDetailOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "open Nuria's WhatsApp conversation",
-                "who has Jorge's chat and what status is it in?",
-                "can I still write freely to Elena or only with a template?",
-            ),
-            "es": (
-                "abre el chat de WhatsApp de Nuria",
-                "¿quién lleva la conversación de Jorge y en qué estado está?",
-                "¿a Elena todavía le puedo escribir sin plantilla?",
-            ),
-        },
-        "description": "One WhatsApp conversation, named by its id, its number or the customer's name: its "
-        "customer card, who has it, its status, and whether a free text can be sent now (within 24 hours of "
-        "the customer's last message) or only an approved template."
-    },
 )
 def conversation_get(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """One WhatsApp conversation, by its id, its number or the customer's name: its customer card, who has it and
+    its status. It also says whether a free text can be sent now (within 24 hours of the customer's last message) or
+    only an approved template, and whether the business's number can send at all. What was written is in
+    whatsapp_inbox.message.list."""
     return conversation_detail(ctx, find_conversation(ctx, data.id, data.conversation))
 
 
@@ -313,24 +286,11 @@ def conversation_get(ctx: OperationContext, data: ConversationRefIn) -> dict:
     input=ByPhoneIn,
     output=ByPhoneOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "is there a WhatsApp chat with +34 600 123 456?",
-                "find the live conversation of +44 7700 900123",
-                "has +34 622 000 111 written to us on WhatsApp?",
-            ),
-            "es": (
-                "¿tenemos un chat abierto con el +34 600 123 456?",
-                "busca la conversación del +34 622 000 111",
-                "¿nos ha escrito por WhatsApp el +34 699 555 444?",
-            ),
-        },
-        "description": "The live conversation of an exact international number (+34600111222), or none. A "
-        "number not in international format matches nobody: used to tell a customer something by WhatsApp."
-    },
 )
 def conversation_by_phone(ctx: OperationContext, data: ByPhoneIn) -> dict:
+    """The live WhatsApp conversation of an exact international number (+34600111222), or none. A number not in
+    international format matches nobody. By a name or a number written any way, use
+    whatsapp_inbox.conversation.detail."""
     text = data.phone.strip()
     if not re.fullmatch(r"\+[1-9]\d{6,14}", text):
         return {"phone_is_international": False, "phone": "", "conversation_id": None}
@@ -351,24 +311,10 @@ def conversation_by_phone(ctx: OperationContext, data: ByPhoneIn) -> dict:
     input=SummaryIn,
     output=SummaryOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "how is the WhatsApp inbox doing?",
-                "give me a summary of the inbox",
-                "give me the inbox figures: open, unread and waiting chats",
-            ),
-            "es": (
-                "¿cómo va la bandeja de WhatsApp?",
-                "dame un resumen de la bandeja de entrada",
-                "¿cuántos chats hay abiertos, sin leer o esperándonos?",
-            ),
-        },
-        "description": "How the WhatsApp inbox stands: open conversations, those with unread messages and those "
-        "waiting for an answer from the business."
-    },
 )
 def conversation_summary(ctx: OperationContext, data: SummaryIn) -> dict:
+    """How the WhatsApp inbox stands, in figures: the open ones, those with unread messages and those waiting for an
+    answer from the business."""
     return live_conversations().aggregate(
         open=Count("id", filter=Q(status=Conversation.Status.OPEN)),
         unread_conversations=Count("id", filter=Q(unread_count__gt=0)),

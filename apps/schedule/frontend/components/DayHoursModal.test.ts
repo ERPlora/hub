@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { WeekDayOut } from '../operations';
+import type { WeekDayOut } from '../../../../frontend/generated/operation-types/schedule';
 import { unsavedChangesIn } from '../../../../base/frontend/lib/system-back';
 import { click, ionChecked, ionValue, mountSchedule, settle } from '../__tests__/mount-schedule';
 import DayHoursModal from './DayHoursModal.vue';

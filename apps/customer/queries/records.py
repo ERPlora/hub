@@ -3,7 +3,7 @@ its write finds it by (a group or a tag also one no longer active), and what tha
 before its card."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.customer.models import Customer, CustomerGroup, CustomerTag
 from apps.customer.queries.groups import _groups
@@ -43,7 +43,7 @@ def _tag(data: TagRefIn) -> CustomerTag:
     return _by_id(_tags(), tag_id, missing=TAG_UNAVAILABLE, code="customer.tag_unavailable")
 
 
-# Not assistant tools: what names a group or a tag on the card of a write (``schemas.A_GROUP``,
+# What names a group or a tag on the card of a write (``schemas.A_GROUP``,
 # ``A_TAG``), also one no longer active, which a change brings back; the model finds them in their lists.
 @operation(
     "customer.group.detail",
@@ -51,9 +51,10 @@ def _tag(data: TagRefIn) -> CustomerTag:
     permission="customer.view",
     input=GroupRefIn,
     output=GroupRow,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def group_detail(ctx: OperationContext, data: GroupRefIn) -> CustomerGroup:
+    """One customer group, by its id or its name: its description, its color, its order and whether it is active."""
     return _group(data)
 
 
@@ -63,13 +64,14 @@ def group_detail(ctx: OperationContext, data: GroupRefIn) -> CustomerGroup:
     permission="customer.view",
     input=TagRefIn,
     output=TagRow,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def tag_detail(ctx: OperationContext, data: TagRefIn) -> CustomerTag:
+    """One customer tag, by its id or its name: its color and whether it is active."""
     return _tag(data)
 
 
-# Not assistant tools either: what a write takes by its id or by the words a person said, as that write finds it
+# What a write takes by its id or by the words a person said, as that write finds it
 # (``schemas.A_CARD_SAID``, ``A_CUSTOMER_OF_SAID``, ``A_GROUP_SAID``, ``A_TAG_SAID``, and
 # ``schemas.merging.A_MERGE_TARGET`` and ``A_DUPLICATE``), which the write checks before its card (hub#1280).
 @operation(
@@ -78,7 +80,6 @@ def tag_detail(ctx: OperationContext, data: TagRefIn) -> CustomerTag:
     permission=None,  # any of GROUP_OR_TAG_WRITES, checked below
     input=GroupRefIn,
     output=GroupRow,
-    ai=INTERNAL,
 )
 def find_said_group(ctx: OperationContext, data: GroupRefIn) -> CustomerGroup:
     """The group a change or a deletion takes."""
@@ -92,7 +93,6 @@ def find_said_group(ctx: OperationContext, data: GroupRefIn) -> CustomerGroup:
     permission=None,  # any of GROUP_OR_TAG_WRITES, checked below
     input=TagRefIn,
     output=TagRow,
-    ai=INTERNAL,
 )
 def find_said_tag(ctx: OperationContext, data: TagRefIn) -> CustomerTag:
     """The tag a change or a deletion takes."""
@@ -106,7 +106,6 @@ def find_said_tag(ctx: OperationContext, data: TagRefIn) -> CustomerTag:
     permission=None,  # any of CARD_WRITES, checked below
     input=CustomerRefIn,
     output=CardFoundOut,
-    ai=INTERNAL,
 )
 def find_card(ctx: OperationContext, data: CustomerRefIn) -> Customer:
     """The card a change, a deletion, an erasure or a card's groups and tags take: by its id also one already deleted,
@@ -121,7 +120,6 @@ def find_card(ctx: OperationContext, data: CustomerRefIn) -> Customer:
     permission=None,  # any of MERGE, checked below
     input=CustomerRefIn,
     output=CardFoundOut,
-    ai=INTERNAL,
 )
 def find_merge_target(ctx: OperationContext, data: CustomerRefIn) -> Customer:
     """The card that stays in a merge, as the merge finds it."""
@@ -135,7 +133,6 @@ def find_merge_target(ctx: OperationContext, data: CustomerRefIn) -> Customer:
     permission=None,  # any of MERGE, checked below
     input=DuplicateRefIn,
     output=CardFoundOut,
-    ai=INTERNAL,
 )
 def find_duplicate(ctx: OperationContext, data: DuplicateRefIn) -> Customer:
     """The duplicate a merge absorbs, as the merge finds it."""
@@ -149,7 +146,6 @@ def find_duplicate(ctx: OperationContext, data: DuplicateRefIn) -> Customer:
     permission=None,  # any of HUNG_FROM_A_CARD, checked below
     input=CustomerSaidIn,
     output=CardFoundOut,
-    ai=INTERNAL,
 )
 def find_said_card(ctx: OperationContext, data: CustomerSaidIn) -> dict:
     """The card a note, an activity or a consent hangs from, or the one put on an order; nobody when none is said."""

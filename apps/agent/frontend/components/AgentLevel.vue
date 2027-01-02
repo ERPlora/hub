@@ -7,23 +7,23 @@ import { IonButton, IonSkeletonText } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import '../../../../base/frontend/settings.css';
-import type { AgentLevel } from '../operations';
+import type { Level } from '../../../../frontend/generated/operation-types/agent';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
-const LEVELS: AgentLevel[] = ['normal', 'deep'];
+const LEVELS: Level[] = ['normal', 'deep'];
 
 const emit = defineEmits<{ saved: [] }>();
 
 const session = useSession();
 const { data, status, refresh, error: readError } = useLive('agent.settings.get', {});
 const { run, error: refused, pending } = useCommand('agent.settings.update');
-const chosen = ref<AgentLevel>();
+const chosen = ref<Level>();
 watch(data, (saved) => (chosen.value = saved?.level), { immediate: true });
 
 const editable = computed(() => session.can('agent.manage'));
 const failed = computed(() => readFailed(status.value, readError.value, data.value !== undefined) && !data.value);
 
-async function choose(level: AgentLevel): Promise<void> {
+async function choose(level: Level): Promise<void> {
   const before = chosen.value;
   if (level === before) return;
   chosen.value = level;

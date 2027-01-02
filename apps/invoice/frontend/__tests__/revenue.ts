@@ -1,6 +1,6 @@
 // The revenue of a period as `invoice.invoice.revenue` and its breakdown answer it, for the tests of the panel and the
 // report: Obrador Santa Ana at 18 December 2026, with 5 invoices and 38 tickets, against November.
-import type { RevenueBreakdownOut, RevenueOut } from '../operations/revenue';
+import type { RevenueBreakdownOut, RevenueOut } from '../../../../frontend/generated/operation-types/invoice';
 
 export function revenueOf(fields: Partial<RevenueOut> = {}): RevenueOut {
   return {

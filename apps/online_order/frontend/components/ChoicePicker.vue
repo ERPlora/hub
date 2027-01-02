@@ -10,7 +10,7 @@ import { computed } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { type Choice, countOf } from '../../../sale/frontend/lib/modifierChoice';
 import { choiceRule } from '../lib/choice-rule';
-import type { ChoiceOut } from '../operations';
+import type { OptionOut } from '../../../../frontend/generated/operation-types/online_order';
 
 /** A dish's modifier group or a set menu's course, with its choices: a course's dishes say their product. */
 export interface PickGroup {
@@ -19,7 +19,7 @@ export interface PickGroup {
   min_choices: number;
   max_choices: number;
   allow_repeat: boolean;
-  options: (ChoiceOut & { product_id?: string })[];
+  options: (OptionOut & { product_id?: string })[];
 }
 
 const props = defineProps<{ group: PickGroup; choice: Choice; money: Money | undefined }>();

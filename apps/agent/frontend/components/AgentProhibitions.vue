@@ -9,12 +9,12 @@ import { shallowRef, useId, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import '../../../../base/frontend/settings.css';
-import type { ProhibitionGroup } from '../operations';
+import type { ProhibitionGroupOut } from '../../../../frontend/generated/operation-types/agent';
 
 const headingId = useId();
 const client = useLiveClient();
 const { locale } = useBaseI18n();
-const groups = shallowRef<ProhibitionGroup[]>();
+const groups = shallowRef<ProhibitionGroupOut[]>();
 const failed = shallowRef(false);
 
 async function load(): Promise<void> {

@@ -18,30 +18,13 @@ from .reads import resolve_member
     input=AvailabilityIn,
     output=AvailabilityOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "can Lucía work on Saturday afternoon?",
-                "which days is Pablo free this month, counting his vacation?",
-                "at what times can Ana see clients on Monday?",
-            ),
-            "es": (
-                "¿Lucía puede trabajar el sábado por la tarde?",
-                "¿qué días tiene libres Pablo este mes, contando sus vacaciones?",
-                "¿a qué horas puede atender Ana el lunes?",
-            ),
-        },
-        "description": "Returns when a staff member can work on each day of a date range: the shifts of "
-        "the schedule that governs the day minus their approved time off. The authoritative answer to "
-        "when a professional can work."
-    },
 )
 def member_availability(ctx: OperationContext, data: AvailabilityIn) -> dict:
-    """Per day: the governing schedule, its shifts, the approved absences and what is left (STAFF-F16).
+    """Returns, day by day over a date range, when one staff member can work: the shifts of the schedule that
+    governs each day minus their approved time off.
 
-    It knows nothing about appointments: it answers «when could this person work»; the caller
-    intersects it with the rest. ``schedule_id`` null means no schedule governs that day.
-    """
+    It knows nothing about appointments: whoever books intersects it with them. A day no active schedule governs has
+    schedule_id null and no shifts. At most 731 days per call."""
     member = resolve_member(data.member_id, data.member)
     schedules = list(
         Schedule.objects.filter(member=member, is_active=True).prefetch_related("days")

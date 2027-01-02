@@ -8,11 +8,10 @@
 import type { DataTableFilterOption, DataTableFilters } from '@erplora/ui/components';
 import type { LiveClient } from '@erplora/ui/sdk';
 
-import type { SaleStatus } from '../operations/fields';
-import type { SaleListIn } from '../operations/sales';
+import type { SaleListIn, SaleOut } from '../../../../frontend/generated/operation-types/sale';
 import { filterCents, type Money } from './format';
 
-export const SALE_STATUSES: readonly SaleStatus[] = ['completed', 'voided', 'refunded'];
+export const SALE_STATUSES: readonly SaleOut['status'][] = ['completed', 'voided', 'refunded'];
 
 /** The two ends of «Total», in the business's money as typed. */
 export const TOTAL_ENDS = ['total_min', 'total_max'] as const;
@@ -36,7 +35,7 @@ export function hasDateRange(values: DataTableFilters): boolean {
 /** What the list query takes from the filters; «Total» is typed in the business's `money`. */
 export function filterQuery(values: DataTableFilters, money?: Money): Partial<SaleListIn> {
   const query: Partial<SaleListIn> = {};
-  if (SALE_STATUSES.includes(values.status as SaleStatus)) query.status = values.status as SaleStatus;
+  if (SALE_STATUSES.includes(values.status as SaleOut['status'])) query.status = values.status as SaleOut['status'];
   const method = typed(values, 'payment_method_name');
   if (method) query.payment_method_name = method;
   if (hasDateRange(values)) {

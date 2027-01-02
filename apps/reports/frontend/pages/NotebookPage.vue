@@ -21,7 +21,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useT } from '../../../../base/frontend/lib/translate';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
-import type { BlockOut, BlockRunOut, Output, ReportPeriodIn } from '../operations';
+import type { BlockOut, BlockResultOut, BlockRunOut, ReportPeriodIn } from '../../../../frontend/generated/operation-types/reports';
 import NotebookComposer from '../components/NotebookComposer.vue';
 import NotebookMenu from '../components/NotebookMenu.vue';
 import NotebookNotices from '../components/NotebookNotices.vue';
@@ -189,7 +189,7 @@ async function exportReport(kind: ReportExportKind): Promise<void> {
   }
 }
 
-async function download(file: Extract<Output, { type: 'file' }>): Promise<void> {
+async function download(file: Extract<BlockResultOut['outputs'][number], { type: 'file' }>): Promise<void> {
   try {
     await saveFile(file.name, base64ToBlob(file.data, file.media_type), t);
   } catch (failure) {

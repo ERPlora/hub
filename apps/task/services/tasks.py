@@ -7,6 +7,7 @@ from uuid import UUID
 from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
 from live.operations import operation
@@ -91,24 +92,14 @@ def _record_created(ctx: OperationContext, task: Task) -> None:
     input=TaskIn,
     output=TaskOut,
     expose_api=True,
-    ai={
-        "description": "Create a task for the team («clean the store room tomorrow, assign it to Ana»), "
-        "optionally inside a project or as a subtask of another task. It is born to do, numbered TSK-…",
-        "risk": "normal",
-        "check": ("task.task.assignee", "task.task.project", "task.task.parent"),
-        "asks": {
-            "en": (
-                "create a task to clean the store room tomorrow",
-                "add a task for Ana: call the technician",
-            ),
-            "es": (
-                "crea una tarea: limpiar el almacén mañana",
-                "apunta una tarea para Ana: llamar al técnico",
-            ),
-        },
-    },
+    confirm=Confirm(check=("task.task.assignee", "task.task.project", "task.task.parent")),
 )
 def create_task(ctx: OperationContext, data: TaskIn) -> dict:
+    """Creates a task for the team, born to do and numbered TSK-<day>-<NNNN>, optionally assigned, dated, tagged, in a
+    project or as a subtask of another task.
+
+    A subtask with no project of its own takes its parent's. The project, the parent and the assignee may be named by id
+    or in words; a retry with the same ``attempt_key`` answers the task it made."""
     # Who creates it signs it (made if their session came before their person): first, so the caller owns it.
     creator = acting_hub_user(ctx)
     caller = Caller(ctx)
@@ -144,25 +135,14 @@ def create_task(ctx: OperationContext, data: TaskIn) -> dict:
     input=TaskPatchIn,
     output=TaskOut,
     expose_api=True,
-    ai={
-        "description": "Change a task's title, description, priority, due date, project or tags; only the "
-        "fields sent change (null clears the due date or the project).",
-        "risk": "normal",
-        "yes_permission": CHANGE_ALL,
-        "check": ("task.task.detail", "task.task.new_project"),
-        "asks": {
-            "en": (
-                "move the due date of the task order ice to Friday",
-                "raise task TSK-0042 to high priority",
-            ),
-            "es": (
-                "cambia la fecha límite de la tarea pedir hielo al viernes",
-                "sube la prioridad de la tarea TSK-0042 a alta",
-            ),
-        },
-    },
+    confirm=Confirm(check=("task.task.detail", "task.task.new_project"), yes_permission=CHANGE_ALL),
 )
 def update_task(ctx: OperationContext, data: TaskPatchIn) -> dict:
+    """Changes a task's title, description, priority, due date, project or tags; only the fields sent change, and null
+    clears the due date or the project.
+
+    The status, the assignee and the comments have their own operations: ``task.task.set_status``, ``task.task.assign``
+    and ``task.comment.add``."""
     caller = Caller(ctx)
     sent = data.model_fields_set
     # The project it is moved to is held before the task, in the order its deletion takes them.
@@ -197,25 +177,13 @@ def update_task(ctx: OperationContext, data: TaskPatchIn) -> dict:
     input=SetStatusIn,
     output=TaskOut,
     expose_api=True,
-    ai={
-        "description": "Change a task's status: todo, in_progress (start it), blocked, done or cancelled. "
-        "Done stamps the completion date and leaving done clears it.",
-        "risk": "normal",
-        "yes_permission": CHANGE_ALL,
-        "check": "task.task.detail",
-        "asks": {
-            "en": (
-                "put the task tidy the cold room in progress, I have started it",
-                "set task TSK-0042 to blocked",
-            ),
-            "es": (
-                "pon en curso la tarea de ordenar la cámara",
-                "la tarea TSK-0042 está bloqueada, cámbiale el estado",
-            ),
-        },
-    },
+    confirm=Confirm(check="task.task.detail", yes_permission=CHANGE_ALL),
 )
 def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
+    """Moves a task to any status: todo, in_progress, blocked, done or cancelled; done stamps when it was completed and
+    leaving done clears it.
+
+    Unlike ``task.task.complete`` it also reopens a closed task; the status it already has changes nothing."""
     caller = Caller(ctx)
     task = _changeable(caller, data.id, data.task)
     if task.status != data.status:
@@ -231,25 +199,11 @@ def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
     input=TaskRefIn,
     output=TaskOut,
     expose_api=True,
-    ai={
-        "description": "Mark an open task as done («complete the task clean the store room»). A task "
-        "already done or cancelled is left as it was.",
-        "risk": "normal",
-        "yes_permission": CHANGE_ALL,
-        "check": "task.task.detail",
-        "asks": {
-            "en": (
-                "complete the task scrub the patio",
-                "task TSK-0042 is finished, tick it off as done",
-            ),
-            "es": (
-                "da por hecha la tarea de fregar el patio",
-                "ya he terminado la TSK-0042, márcala como hecha",
-            ),
-        },
-    },
+    confirm=Confirm(check="task.task.detail", yes_permission=CHANGE_ALL),
 )
 def complete_task(ctx: OperationContext, data: TaskRefIn) -> dict:
+    """Marks an open task as done and stamps when; a task already done or cancelled is refused with 409
+    ``task.task_already_closed`` and left as it was."""
     caller = Caller(ctx)
     task = _changeable(caller, data.id, data.task)
     if task.is_closed:
@@ -266,25 +220,11 @@ def complete_task(ctx: OperationContext, data: TaskRefIn) -> dict:
     input=AssignIn,
     output=TaskOut,
     expose_api=True,
-    ai={
-        "description": "Assign a task to a person of the team (by id or name, or to the caller with "
-        "to_me), or unassign it when no person is given.",
-        "risk": "normal",
-        "yes_permission": CHANGE_ALL,
-        "check": ("task.task.detail", "task.task.member"),
-        "asks": {
-            "en": (
-                "assign the task restock the napkins to Ana",
-                "leave task TSK-0042 with nobody assigned",
-            ),
-            "es": (
-                "asigna a Ana la tarea de reponer servilletas",
-                "deja la tarea TSK-0042 sin nadie asignado",
-            ),
-        },
-    },
+    confirm=Confirm(check=("task.task.detail", "task.task.member"), yes_permission=CHANGE_ALL),
 )
 def assign_task(ctx: OperationContext, data: AssignIn) -> dict:
+    """Assigns a task to one active staff member, by id, by name or to the caller (``to_me``), in place of whoever had
+    it; with no person given, nobody is assigned."""
     caller = Caller(ctx)
     if data.to_me:
         if caller.member is None:
@@ -313,23 +253,10 @@ def assign_task(ctx: OperationContext, data: AssignIn) -> dict:
     input=TaskRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "description": "Delete a task for good, with its subtasks and its comments.",
-        "risk": "high",
-        "check": "task.task.detail",
-        "asks": {
-            "en": (
-                "delete the task hang the poster",
-                "remove task TSK-0042 for good",
-            ),
-            "es": (
-                "borra la tarea de colgar el cartel",
-                "quita del todo la tarea TSK-0042",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="task.task.detail"),
 )
 def delete_task(ctx: OperationContext, data: TaskRefIn) -> dict:
+    """Deletes a task for good, with every subtask under it and all their comments."""
     task = _locked(Caller(ctx), data.id, data.task)
     lock_tasks([task.pk])  # and its subtasks, before Django gathers what goes with it
     payload = {"id": str(task.pk), "number": task.number}

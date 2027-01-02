@@ -16,7 +16,7 @@ import { computed } from 'vue';
 import { taxNameKey, useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useLocale, useT } from '../../composables/useT';
 import { formatMoney, formatQuantity, useBusinessMoney } from '../../lib/format';
-import type { StatsOut } from '../../operations/figures';
+import type { StatsOut } from '../../../../../frontend/generated/operation-types/sale';
 import type { DayBounds } from './period';
 
 const props = defineProps<{ bounds: DayBounds }>();

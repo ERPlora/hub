@@ -661,7 +661,7 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   `held()` en el orden de sus ids, como un movimiento de stock bloquea sus productos, para no esperarse en círculo, y,
   si uno no existe o está borrado, no cambia nada (404); `tests/test_concurrency_link_replace.py` lo prueba con
   sesiones de verdad. Un enganche a algo ya borrado no lo toca: lo suelta
-  F09. `modifier.link.catalog` (`INTERNAL`) lee en una sola consulta por lista las categorías y los productos no
+  F09. `modifier.link.catalog` lee en una sola consulta por lista las categorías y los productos no
   borrados, por nombre, sin páginas, con `linked` del grupo dicho.
 - **Borrar es borrar**: un grupo arrastra sus opciones y enganches por `CASCADE`; Ventas guarda su
   copia congelada. Un producto o categoría de Inventario se borra lógicamente y el relay del outbox del
@@ -700,25 +700,16 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   ya está en el suyo); las dos lecturas comparten `_links_in_copy` y las dos parejas `_not_hung`; la plataforma los crea
   con `modifier.link.attach` como la recuperación (`copy_recovery:<id>`), y lo que `attach` rechaza sale «sin crear»
   con su motivo. Pruebas: `tests/test_recovery.py`.
-- **Asistente**: cada operación declara `ai` (descripción; en las escrituras, `risk`: `high` al borrar
+- **Asistente**: cada operación dice lo que hace en su docstring y su riesgo en `confirm=` (`high` al borrar
   un grupo o una opción) y cada campo de `schemas/` su `description`. Los datos que ningún modelo
   nombra llevan además un `title` en inglés con su `es` en el catálogo de la app (`option` «Opción»,
   `tax_category_key` «Categoría fiscal propia», el nombre del formulario de opción): así los nombra la
   tarjeta de confirmación del asistente, nunca por el título que pydantic inventa del campo
   (`tests/test_integration_assistant.py`). `kitchen_name` también lleva el suyo, «Kitchen ticket name» /
   «Nombre en la comanda», el de los formularios de grupo y opción: el modelo lo llama «kitchen name», que solo
-  queda para el admin de Django (hub#958). `expose_api` en las nueve consultas. Cada herramienta dice además sus
-  `asks`, las frases en `en` y `es` con que una persona la pide (`live.E020`: Suplementos está en
-  `LIVE_ASSISTANT_ASKS_REQUIRED`, hub#1092), con platos y opciones de ejemplo que ninguna otra app usa (pizzas,
-  salsas, el punto de la carne; nunca «Café» ni «hamburguesa», que ya dicen las frases y sondas de Ventas), y los
+  queda para el admin de Django (hub#958). `expose_api` en las nueve consultas. Los
   `SYNONYMS` del Hub (`base/assistant/relevance.py`) leen «predeterminada» como el `default` de una opción (nunca «por defecto»,
-  que también es el de un turno o un umbral). Así consultar los grupos, las opciones y los enganches, engancharlos y
-  soltarlos, y cambiar o borrar grupos y opciones desde el chat (MODIFIER-F03 a F07) llegan a su operación: las frases
-  reales de la QA del asistente (`tests/e2e/qa/probes/*-es-modifier-2026-11-08.json`, del dueño y del empleado) quedan
-  entre las 15 herramientas que ofrece el turno o, las de ver una asignación y ver un grupo, las encuentra la
-  búsqueda de su tarea; una frase propia por herramienta solo llega con sus `asks`
-  (`tests/test_assistant_asks.py`), también la de borrar un grupo «sin cambiar los pedidos antiguos», desde que live
-  deja de leer «sin cambiar» como una orden de cambiar (ERPlora/live#60).
+  que también es el de un turno o un umbral).
 - **La tarjeta de confirmación del asistente** (BASE-F97) nombra cada registro que una escritura señala por su id con
   las marcas `refers` de `schemas/fields.py` (`A_GROUP`, `AN_OPTION`, `A_LINK`, `A_PRODUCT`, `A_CATEGORY`), leídas como quien
   pregunta: el grupo, el producto y la categoría por su nombre, la opción por su nombre y su grupo, porque dos grupos
@@ -735,7 +726,7 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   `modifier.link.get` (su `id` es la opción o el enganche: `modifier.group.get` lo leería como el de un grupo);
   `modifier.option.create` y `modifier.link.replace`, `modifier.group.find`, y `modifier.link.attach`, `modifier.group.find`,
   `modifier.link.product` y `modifier.link.category` (hub#3364). Esas tres son consultas internas de
-  `queries/said.py` (`INTERNAL`, sin herramienta ni ruta) que toman sus datos con los nombres de las escrituras
+  `queries/said.py` (sin herramienta ni ruta) que toman sus datos con los nombres de las escrituras
   (`group_id` y `group`, `product_id` y `product`, `category_id` y `category`: `base.E012` solo deja comprobar con
   lecturas de la app cuya entrada quepa en la de la escritura) y buscan con los mismos `find_group`, `find_product` y
   `find_category`; un producto o una categoría que no se dicen no buscan nada, porque se aplica a uno de los dos. Piden

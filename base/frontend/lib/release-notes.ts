@@ -1,8 +1,8 @@
 import type { StatusPillTone } from '@erplora/ui/components';
 
-import type { ReleaseNote } from '../operations/system';
+import type { ReleaseNoteOut } from '../../../frontend/generated/operation-types/base';
 
-export const KIND_TONE: Record<ReleaseNote['kind'], StatusPillTone> = {
+export const KIND_TONE: Record<ReleaseNoteOut['kind'], StatusPillTone> = {
   new: 'success',
   improved: 'info',
   fixed: 'neutral',

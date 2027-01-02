@@ -1,6 +1,6 @@
 // What the tests of the template editor share: a template as Meta approved it and `setup()`, which opens the editor.
 import TemplateFormModal from '../components/TemplateFormModal.vue';
-import type { TemplateOut } from '../operations/templates';
+import type { TemplateOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import { ionValue, mountInbox, settle } from './mount-inbox';
 
 export const ID = 'whatsapp-inbox-template-editor';

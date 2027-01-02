@@ -5,7 +5,7 @@ answer is, and none of those written meanwhile, which never waited for an email.
 
 from django.utils import timezone, translation
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.chat import events
@@ -17,9 +17,9 @@ from apps.chat.schemas.public import PublicEmailsIn, PublicEmailsOut
 UNSENT = (Message.EmailStatus.QUEUED, Message.EmailStatus.SENDING)
 
 
-# Not an assistant tool: the chat page's write, for its visitor. It sends nothing to anybody: no reCAPTCHA.
+# The chat page's write, for its visitor. It sends nothing to anybody: no reCAPTCHA.
 @operation(
-    "chat.public.set_emails", kind="command", permission=PUBLIC, input=PublicEmailsIn, output=PublicEmailsOut, ai=INTERNAL
+    "chat.public.set_emails", kind="command", permission=PUBLIC, input=PublicEmailsIn, output=PublicEmailsOut,
 )
 def set_emails(ctx: OperationContext, data: PublicEmailsIn) -> dict:
     with translation.override(ctx.language):

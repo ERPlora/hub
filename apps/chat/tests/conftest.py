@@ -16,7 +16,7 @@ from django.utils import timezone
 from live.context import OperationContext, Scope, system_context
 from live.meta import all_live_app_configs, permissions_for_role
 from live.models import OutboxEvent
-from live.operations import INTERNAL, get
+from live.operations import get
 from pydantic import BaseModel
 
 from apps.chat.keys import hash_key, key_for
@@ -158,7 +158,7 @@ def assert_task_operations(next_due: str, commands: list[tuple[str, type[BaseMod
         assert (op.kind, op.input, op.output) == ("command", op_input, op_output)
     for name in (next_due, *(name for name, _, _ in commands)):
         op = get(name)
-        assert (op.permission, op.ai_spec(), op.expose_api) == ("chat.receive", INTERNAL, False)
+        assert (op.permission, op.ai_spec(), op.expose_api) == ("chat.receive", None, False)
         assert not ctx_for("hub_owner").has(op.permission)
 
 

@@ -1,6 +1,7 @@
 """The writes on what a group applies to: a product or a category of Inventory, one at a time or all of them at once
 (MODIFIER-F05, F09)."""
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
@@ -26,24 +27,11 @@ from apps.modifier.services.writes import LINK_EXISTS, SYSTEM, _actor, _save
     permission="modifier.manage",
     input=LinkIn,
     output=LinkOut,
-    ai={
-        "description": "Apply a modifier group (named by its id or name) to a product (by its id, SKU or name) or to "
-        "a category (by its id or name), so that the till asks for it when that is sold.",
-        "risk": "normal",
-        "check": ("modifier.group.find", "modifier.link.product", "modifier.link.category"),
-        "asks": {
-            "en": (
-                "make the till ask for doneness with the sirloin",
-                "apply the Sauces group to the whole Pizzas category",
-            ),
-            "es": (
-                "que el TPV pregunte siempre la salsa al vender una pizza",
-                "aplica el grupo Salsas a toda la familia Pizzas",
-            ),
-        },
-    },
+    confirm=Confirm(check=("modifier.group.find", "modifier.link.product", "modifier.link.category")),
 )
 def attach_link(ctx: OperationContext, data: LinkIn) -> dict:
+    """Applies a modifier group, by its id or name, to one product (by id, SKU or name) or one category (by id or name),
+    so the till asks for it when that is sold."""
     # The group's row is locked: a deletion at the same time waits, or is waited for and then said.
     group = find_group(data.group_id, data.group, lock=True)
     product, category = _target(data, hold=True)
@@ -65,24 +53,11 @@ def attach_link(ctx: OperationContext, data: LinkIn) -> dict:
     permission="modifier.manage",
     input=LinkRefIn,
     output=DeletedOut,
-    ai={
-        "description": "Stop applying a modifier group to a product or a category: by the link's id, or by the group "
-        "and the product (id, SKU or name) or category (id or name). It can be applied again later.",
-        "risk": "normal",
-        "check": "modifier.link.get",
-        "asks": {
-            "en": (
-                "stop asking for sauces with the pizza",
-                "unlink the Extras group from the sirloin",
-            ),
-            "es": (
-                "deja de preguntar las salsas con la pizza",
-                "suelta el grupo Extras del entrecot pero consérvalo para los demás productos",
-            ),
-        },
-    },
+    confirm=Confirm(check="modifier.link.get"),
 )
 def detach_link(ctx: OperationContext, data: LinkRefIn) -> dict:
+    """Stops applying a modifier group to a product or a category, by the link's id or by the group and the product or
+    category. It can be applied again later."""
     if data.id is not None:
         link = ModifierLink.objects.select_for_update().filter(pk=data.id).first()
     else:
@@ -107,25 +82,11 @@ def detach_link(ctx: OperationContext, data: LinkRefIn) -> dict:
     permission="modifier.manage",
     input=LinkReplaceIn,
     output=GroupOut,
-    ai={
-        "description": "Set everything a modifier group (named by its id or name) applies to at once: the categories "
-        "and the products of its two lists, by id. What it applies to now and is left out stops asking for it; empty "
-        "lists apply it to nothing.",
-        "risk": "normal",
-        "check": "modifier.group.find",
-        "asks": {
-            "en": (
-                "make Sauces apply only to the pizzas and the salads",
-                "replace everything Extras applies to with the burger and the hot dog",
-            ),
-            "es": (
-                "deja el grupo Salsas solo en las pizzas y las ensaladas",
-                "aplica Extras solo a la hamburguesa y al perrito, y quítalo del resto",
-            ),
-        },
-    },
+    confirm=Confirm(check="modifier.group.find"),
 )
 def replace_links(ctx: OperationContext, data: LinkReplaceIn) -> dict:
+    """Sets at once every category and product a modifier group applies to, by id. What is left out stops asking for the
+    group; empty lists apply it to nothing."""
     group = find_group(data.group_id, data.group, lock=True)
     # Held in the order of their ids, as a sale's stock movement locks its products: never waiting in a circle.
     wanted = {
@@ -148,12 +109,9 @@ def replace_links(ctx: OperationContext, data: LinkReplaceIn) -> dict:
     permission=SYSTEM,
     input=DropIn,
     output=DropOut,
-    ai={
-        "description": "Platform reaction to a product deleted in Inventory: drop the groups hung from it.",
-        "risk": "normal",
-    },
 )
 def drop_product_links(ctx: OperationContext, data: DropIn) -> dict:
+    """Platform reaction to a product deleted in Inventory: drop the groups hung from it."""
     return {"dropped": _drop(ctx, ModifierLink.objects.filter(product_id=data.id))}
 
 
@@ -163,12 +121,9 @@ def drop_product_links(ctx: OperationContext, data: DropIn) -> dict:
     permission=SYSTEM,
     input=DropIn,
     output=DropOut,
-    ai={
-        "description": "Platform reaction to a category deleted in Inventory: drop the groups hung from it.",
-        "risk": "normal",
-    },
 )
 def drop_category_links(ctx: OperationContext, data: DropIn) -> dict:
+    """Platform reaction to a category deleted in Inventory: drop the groups hung from it."""
     return {"dropped": _drop(ctx, ModifierLink.objects.filter(category_id=data.id))}
 
 

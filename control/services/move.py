@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from base.business import zone_of
@@ -91,7 +91,7 @@ def _move_answer(hub: Hub) -> dict:
 
 
 # Not an assistant tool: the platform's admins, in the Hub admin («Move to cluster…»).
-@operation("control.hub.move", kind="command", permission=None, input=HubMoveIn, output=HubMoveOut, ai=INTERNAL)
+@operation("control.hub.move", kind="command", permission=None, input=HubMoveIn, output=HubMoveOut)
 def hub_move(ctx: OperationContext, data: HubMoveIn) -> dict:
     """Ask the worker to move the ready hub ``data.hub``'s own database to the cluster ``data.cluster``: now, or in the
     business's next night (``data.when``)."""
@@ -123,7 +123,7 @@ def hub_move(ctx: OperationContext, data: HubMoveIn) -> dict:
 
 # Not an assistant tool: the platform's admins, in the Hub admin («Cancel the move»).
 @operation(
-    "control.hub.move_cancel", kind="command", permission=None, input=HubIdIn, output=HubMoveOut, ai=INTERNAL
+    "control.hub.move_cancel", kind="command", permission=None, input=HubIdIn, output=HubMoveOut
 )
 def hub_move_cancel(ctx: OperationContext, data: HubIdIn) -> dict:
     """Ask the worker to undo the move of ``data.id``, started or not: the hub is marked (``move_undo_asked_at``) and the

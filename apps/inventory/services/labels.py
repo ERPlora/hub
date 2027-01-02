@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from babel.numbers import get_currency_precision
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import AppInactive, Conflict, PermissionDenied
 from live.operations import UnknownOperation, get, operation
@@ -28,28 +29,16 @@ SKU_NOT_BARCODE = _(
     input=ProductRefIn,
     output=PrintLabelOut,
     expose_api=True,
-    ai={
-        "description": "Print the barcode label of a product (its name, its SKU as the code and its price) on the "
-        "printer of the label function, named by its id, SKU or name; each call prints one label. When the answer "
-        "says no device that prints that printer is on, say it stays in the queue until a device set up in Printing › "
-        "Devices prints it, never that it was printed.",
-        "risk": "normal",
-        "check": "inventory.product.get",
-        "asks": {
-            "en": (
-                "print a label for the coffee",
-                "I need the barcode label of the croissant",
-            ),
-            "es": (
-                "imprime una etiqueta del café",
-                "necesito la etiqueta con el código de barras del cruasán",
-            ),
-        },
-    },
+    confirm=Confirm(check="inventory.product.get"),
 )
 def print_label(ctx: OperationContext, data: ProductRefIn) -> dict:
-    """INVENTORY-F25: Printing's queue takes the label (PRINTING-F12); a person who cannot reach it gets
-    ``inventory.label_queue_unavailable`` and nothing queued, so the screen prints from the browser."""
+    """Prints one barcode label of a product, named by its id, SKU or name, on the label printer: its name, its SKU
+    as the barcode and its price.
+
+    The label goes to the print queue, and waits_for_device says whether it waits there for a device to print it. A SKU
+    with characters a barcode cannot carry is refused, and whoever cannot reach the print queue gets
+    inventory.label_queue_unavailable with nothing queued.
+    """
     product = find_product(data.id, data.product)
     currency = platform.business_currency(ctx.scope)
     # Code 128, the code the label printer draws, carries the printable ASCII only.

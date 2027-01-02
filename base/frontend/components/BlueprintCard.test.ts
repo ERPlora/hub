@@ -108,7 +108,7 @@ describe('BlueprintCard', () => {
   it('a load that did not go in whole says what did not, with «See the report»', async () => {
     const partial = load({
       status: 'partial',
-      report: { status: 'partial', dropped: [], apps: [{ id: 'table', label: 'Tables', status: 'failed', datasets: [] }] },
+      report: { status: 'partial', dropped: [], apps: [{ id: 'table', label: 'Tables', status: 'failed', reason: '', datasets: [] }] },
     });
     const m = await card(() => Response.json(partial));
     await m.wrapper.get('[data-testid="blueprint-card-use-restaurant.es"]').trigger('click');

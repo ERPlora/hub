@@ -7,8 +7,8 @@ import { computed, ref, watch } from 'vue';
 
 import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { itemField, listOf, listValues } from '../lib/lists';
-import type { CatalogOut, FieldOut, ItemOut } from '../operations/catalog';
-import type { Step } from '../operations/document';
+import type { CatalogOut, FieldOut, ItemOut } from '../../../../frontend/generated/operation-types/flow';
+import type { Step } from '../lib/document';
 import ParamBox from './ParamBox.vue';
 import RemoveButton from './RemoveButton.vue';
 import './list-box.css';

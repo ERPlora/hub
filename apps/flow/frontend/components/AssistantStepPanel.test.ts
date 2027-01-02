@@ -3,20 +3,19 @@
 // yes («Ask me first») or it makes it on its own, and its most turns. Refusals show by field.
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogOut } from '../operations/catalog';
-import type { AssistantStep, Step } from '../operations/document';
-import type { FixedByAppOut } from '../operations/flows';
+import type { FixedByAppOut } from '../../../../frontend/generated/operation-types/flow';
+import type { AssistantStep, Step } from '../lib/document';
 import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from '../__tests__/internal-codes';
 import { ionValue, mountFlow } from '../__tests__/mount-flow';
 import AssistantStepPanel from './AssistantStepPanel.vue';
 import ValueBox from './ValueBox.vue';
+import { actionOf, catalogOf, fieldOf } from '../__tests__/catalog';
 
 const STEP: Step = { id: 's1', kind: 'assistant', prompt: 'Book {{input.name}}', tools: ['task.task.list'], mode: 'ask', max_rounds: 6 };
 
-const action = (name: string, kind: 'command' | 'query', assistant: boolean, ask_first = false) => ({
-  name, kind, app: 'task', app_name: 'Tasks', description: '', fields: [], outputs: [], assistant, ask_first,
-});
-const CATALOG: CatalogOut = {
+const action = (name: string, kind: 'command' | 'query', assistant: boolean, ask_first = false) =>
+  actionOf({ name, kind, app: 'task', app_name: 'Tasks', assistant, ask_first });
+const CATALOG = catalogOf({
   off_apps: [],
   events: [],
   actions: [
@@ -25,7 +24,7 @@ const CATALOG: CatalogOut = {
     action('customer.health.detail', 'query', false),
     action('reservation.reservation.cancel', 'command', true, true),
   ],
-};
+});
 const options = (s: Awaited<ReturnType<typeof setup>>) =>
   (s.wrapper.findComponent({ name: 'Combo' }).props('options') as { id: string }[]).map((option) => option.id);
 
@@ -125,8 +124,8 @@ describe('AssistantStepPanel', () => {
 // Fixed data: a datum a tool always gets, filled in when it runs, that the assistant never sees nor changes —
 // «On behalf of the customer» = their card.
 describe('AssistantStepPanel fixed data', () => {
-  const field = (name: string, required = false) => ({ name, type: 'string', required, description: '', choices: [] });
-  const BOOKING: CatalogOut = {
+  const field = (name: string, required = false) => fieldOf({ name, required });
+  const BOOKING = catalogOf({
     off_apps: [],
     events: [],
     actions: [
@@ -134,7 +133,7 @@ describe('AssistantStepPanel fixed data', () => {
       { ...action('reservation.reservation.update', 'command', true), app: 'reservation', app_name: 'Reservations', fields: [field('id'), field('on_behalf_of')] },
       action('task.task.list', 'query', true),
     ],
-  };
+  });
   const TABLE: Step = { ...STEP, tools: ['reservation.reservation.cancel', 'reservation.reservation.update'] };
   const PINNED: Step = { ...TABLE, pinned: { 'reservation.reservation.cancel': { on_behalf_of: '{{steps.s0.id}}' } } };
 
@@ -260,14 +259,14 @@ describe('AssistantStepPanel fixed data', () => {
 
   it('a fixed yes or no and a fixed value of a closed list are chosen by their words, never «true» or «whatsapp» (FLOW-F36)', async () => {
     const choice = (name: string, type: string, choices: string[] = []) => ({ ...field(name), type, choices });
-    const APPOINTMENTS: CatalogOut = {
+    const APPOINTMENTS = catalogOf({
       off_apps: [],
       events: [],
       actions: [
         { ...action('appointment.appointment.create', 'command', true), app: 'appointment', app_name: 'Citas', fields: [field('customer_id'), choice('source', 'choice', ['manual', 'whatsapp'])] },
         { ...action('appointment.appointment.cancel', 'command', true, true), app: 'appointment', app_name: 'Citas', fields: [field('id'), choice('on_behalf_of_customer', 'boolean')] },
       ],
-    };
+    });
     const step: Step = {
       ...STEP,
       tools: ['appointment.appointment.create', 'appointment.appointment.cancel'],
@@ -301,8 +300,8 @@ describe('AssistantStepPanel fixed data', () => {
 describe('AssistantStepPanel «Fix a datum» (hub#4355)', () => {
   const SLOTS = 'appointment.availability.slots';
   const CANCEL = 'appointment.appointment.cancel';
-  const datum = (name: string, { required = false, type = 'string', by_id = null as string | null } = {}) => ({ name, type, required, description: '', choices: [], by_id });
-  const APPOINTMENTS: CatalogOut = {
+  const datum = (name: string, { required = false, type = 'string', by_id = null as string | null } = {}) => fieldOf({ name, type, required, by_id });
+  const APPOINTMENTS = catalogOf({
     off_apps: [],
     events: [],
     actions: [
@@ -319,7 +318,7 @@ describe('AssistantStepPanel «Fix a datum» (hub#4355)', () => {
         fields: [datum('on_behalf_of_customer', { type: 'boolean' }), datum('customer_id', { type: 'uuid' }), datum('customer', { by_id: 'customer_id' }), datum('id', { type: 'uuid' }), datum('number', { by_id: 'id' }), datum('reason')],
       },
     ],
-  };
+  });
   const BOTH: Step = { ...STEP, tools: [SLOTS, CANCEL] };
 
   async function mount(step: Step, fixedByApp: FixedByAppOut | null = null) {

@@ -63,21 +63,9 @@ BLOCKED_SORTS = {
     input=BlockedDateListIn,
     output=BlockedDatePage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which days are closed to bookings?",
-                "show me the blocked dates",
-            ),
-            "es": (
-                "¿qué días tengo cerrados a las reservas?",
-                "enséñame las fechas bloqueadas",
-            ),
-        },
-        "description": "Lists the days (or hours) the book takes no reservations, with their reason, by date."
-    },
 )
 def list_blocked(ctx: OperationContext, params: BlockedDateListIn) -> dict:
+    """Lists the days, or the hours of a day, when the book takes no reservations, with their reason, by date."""
     rows = BlockedDate.objects.filter(is_deleted=False)
     if params.date_from:
         rows = rows.filter(date__gte=params.date_from)
@@ -97,23 +85,10 @@ def list_blocked(ctx: OperationContext, params: BlockedDateListIn) -> dict:
     input=BlockedDateRefIn,
     output=BlockedDateDetailOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "why is Christmas Day blocked?",
-                "show me the Christmas closure block",
-            ),
-            "es": (
-                "¿por qué está bloqueado el día de Navidad?",
-                "enséñame el bloqueo del cierre por vacaciones",
-                "¿qué horas cubre el bloqueo del sábado?",
-            ),
-        },
-        "description": "Reads one blocked date (a day, or some hours of it, the book takes no reservations) with its "
-        "reason: by id, or by its date when it is blocked once. A block named by its reason («the Christmas closure») is "
-        "found in reservation.blocked_date.list."
-    },
 )
 def get_blocked(ctx: OperationContext, params: BlockedDateRefIn) -> dict:
+    """One blocked date, a day or some hours of it when the book takes no reservations, with its reason. It goes by
+    its id, or by its day when it is blocked once; one known by its reason is found in
+    reservation.blocked_date.list."""
     block = find_block(params.id, params.date)
     return {**blocked_out(block), "label": blocked_label(block, ctx.language)}

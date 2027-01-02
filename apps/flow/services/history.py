@@ -99,17 +99,14 @@ def _forget_texts(run: FlowRun) -> bool:
     permission=SYSTEM,
     input=CustomerErasedIn,
     output=ChangedOut,
-    ai={
-        "description": "System only: the platform's reaction to customer.customer.erased (Customers) and to "
-        "whatsapp_inbox.conversation.erased (WhatsApp inbox): every run that could still go on with that customer's "
-        "data (waiting, calling another system, asking someone, or stopped by an error and resumable) is cancelled, "
-        "saying why; every run naming the customer, also one that has ended, forgets the names in what started it, "
-        "what its steps read and the free texts of its history and of its questions (an answer's note, what the "
-        "assistant or another app answered, the title of a question).",
-        "risk": "normal",
-    },
 )
 def erase_customer(ctx: OperationContext, data: CustomerErasedIn) -> dict:
+    """The platform's reaction to customer.customer.erased (Customers) and to whatsapp_inbox.conversation.erased
+    (WhatsApp inbox): every run that could still go on with that customer's data (waiting, calling another system,
+    asking someone, or stopped by an error and resumable) is cancelled, saying why; every run naming the customer,
+    also one that has ended, forgets the names in what started it, what its steps read and the free texts of its
+    history and of its questions (an answer's note, what the assistant or another app answered, the title of a
+    question)."""
     now = timezone.now()
     # Every run that names the card, however it is: also one that has ended keeps its History 90 days (FLOW-F16).
     naming = _naming(str(data.id))
@@ -157,14 +154,11 @@ def erase_customer(ctx: OperationContext, data: CustomerErasedIn) -> dict:
     permission=SYSTEM,
     input=DueIn,
     output=DueOut,
-    ai={
-        "description": "System only, a scheduled task, at most once an hour and only when the history has something "
-        "to forget (flow.run.next_prune): deletes the finished runs older than 90 days (the history keeps 90 days); "
-        "a run that is waiting or running is never touched.",
-        "risk": "normal",
-    },
 )
 def prune_runs(ctx: OperationContext, data: DueIn) -> dict:
+    """A scheduled task, at most once an hour and only when the history has something to forget (flow.run.next_prune):
+    deletes the finished runs older than 90 days (the history keeps 90 days); a run that is waiting or running is
+    never touched."""
     cutoff = timezone.now() - dt.timedelta(days=HISTORY_DAYS)
     doomed = list(
         finished_runs()

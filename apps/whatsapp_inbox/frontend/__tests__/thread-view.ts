@@ -3,7 +3,7 @@ import type { SessionMe } from '@erplora/ui/shell';
 import { vi } from 'vitest';
 
 import ThreadView from '../components/ThreadView.vue';
-import type { MessageOut } from '../operations/messages';
+import type { MessageOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import { mountInbox } from './mount-inbox';
 
 export const NOW = new Date('2026-10-15T10:00:00Z');

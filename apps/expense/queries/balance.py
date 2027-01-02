@@ -27,38 +27,6 @@ MONTHS = 12
 #: How many suppliers the breakdown ranks.
 TOP_SUPPLIERS = 5
 
-_ASKS_SUMMARY = {
-    "en": (
-        "how much did I spend this quarter and what is left after income?",
-        "how much VAT will I have to pay this quarter?",
-        "how much did I spend in the first half of 2026?",
-    ),
-    "es": (
-        "¿cuánto he gastado este trimestre y cuánto me queda?",
-        "¿cuánto IVA me va a tocar pagar este trimestre?",
-        "¿cuánto gasté en el primer semestre de 2026?",
-    ),
-}
-_ASKS_BREAKDOWN = {
-    "en": (
-        "what did I spend most on this year, by category?",
-        "which supplier bills fall due next?",
-        "what did my expenses go on in the second quarter of 2025?",
-        "who did I spend the most with this year?",
-    ),
-    "es": (
-        "¿en qué categoría he gastado más este año?",
-        "¿qué facturas de proveedores vencen pronto?",
-        "¿en qué se me fueron los gastos en el segundo trimestre de 2025?",
-        "¿con quién he gastado más este año?",
-    ),
-}
-#: The periods both operations take, as their descriptions say them.
-_PERIODS = (
-    "this month, last month, this quarter, this year, a given month, quarter, half-year or year, also past ones, or "
-    "any range of dates, counted by each document's issue date"
-)
-
 
 @operation(
     "expense.balance.summary",
@@ -67,15 +35,13 @@ _PERIODS = (
     input=BalanceIn,
     output=BalanceOut,
     expose_api=True,
-    ai={
-        "description": f"Income and expenses of a period ({_PERIODS}): income invoiced without VAT, confirmed expenses "
-        "without the VAT that is deducted, the result (what the business is left with: income less expenses, the "
-        "VAT to pay already taken off and the VAT to offset already counted), output and input VAT with the VAT to pay "
-        "or to offset (an estimate), and what is owed to suppliers today. Amounts in cents.",
-        "asks": _ASKS_SUMMARY,
-    },
 )
 def summary(ctx: OperationContext, data: BalanceIn) -> dict:
+    """Income and expenses of a period, in cents: income and confirmed expenses without VAT, the result, the VAT to pay or
+    to offset and what is owed today. The period, this month by default, counts each document by its issue date. A
+    received invoice costs its bases, as its VAT is deducted, and a receipt its whole total. The result is income less
+    expenses with the VAT to pay already taken off, or the VAT to offset already counted. The split by category, month
+    and supplier is expense.balance.breakdown. The amounts are null for whoever may not see the business's totals."""
     income = call(ctx, "invoice.invoice.revenue", {"period": data.period})
     issued = _confirmed().filter(issue_date__range=(income.date_from, income.date_to))
     invoices = ExpenseTaxLine.objects.filter(expense__in=issued.filter(kind=Expense.Kind.INVOICE))
@@ -111,14 +77,12 @@ def summary(ctx: OperationContext, data: BalanceIn) -> dict:
     input=BalanceIn,
     output=BreakdownOut,
     expose_api=True,
-    ai={
-        "description": f"The confirmed expenses of a period ({_PERIODS}) by category and by who issued them (the "
-        "five with the most), most first, by month for the year up to it, and the next due dates of the unpaid ones, "
-        "overdue first. Amounts in cents.",
-        "asks": _ASKS_BREAKDOWN,
-    },
 )
 def breakdown(ctx: OperationContext, data: BalanceIn) -> dict:
+    """How the confirmed expenses of a period split, in cents: by category, by the five suppliers with the most and by
+    month over the year up to it. It also brings the next due dates of the unpaid expenses, overdue first, whatever the
+    period. The period, this month by default, counts each document by its issue date; the totals and the result are
+    expense.balance.summary. The amounts are null for whoever may not see the business's totals."""
     period = call(ctx, "invoice.invoice.revenue", {"period": data.period})
     issued = _confirmed().filter(issue_date__range=(period.date_from, period.date_to))
     return {
@@ -142,7 +106,8 @@ def breakdown(ctx: OperationContext, data: BalanceIn) -> dict:
 )
 def payable(ctx: OperationContext, data: NothingIn) -> dict:
     """What the business owes its suppliers today, whatever the date of each bill: the total in cents, how many bills they
-    are, and the next due dates, overdue first."""
+    are, and the next due dates, overdue first. It takes no period, unlike the summary of a period's income and
+    expenses; the amounts are null for whoever may not see the business's totals."""
     owed = _owed()
     return {"payable": owed["total"], "payable_count": owed["count"], "upcoming": _upcoming()}
 

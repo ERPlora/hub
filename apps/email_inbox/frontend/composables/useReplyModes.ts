@@ -12,7 +12,7 @@ import { computed, onBeforeUnmount, ref, type Ref, watch } from 'vue';
 import { useT } from '../../../../base/frontend/lib/translate';
 import { type Answering, askFor } from '../lib/answering';
 import { formOf } from '../lib/draftForm';
-import type { MessageOut } from '../operations/messages';
+import type { MessageOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import type { SaveAsk } from './draftState';
 import { once, type UseDraft } from './useDraft';
 

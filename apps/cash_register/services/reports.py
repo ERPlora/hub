@@ -7,6 +7,7 @@ from decimal import Decimal
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import AppInactive, Conflict
 from live.operations import UnknownOperation, operation
@@ -88,28 +89,16 @@ def _report(ctx: OperationContext, session: Session, report: str) -> dict:
     input=SessionGetIn,
     output=SessionPrintOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "print the X report of the till",
-                "print the Z of last night's close",
-            ),
-            "es": (
-                "saca el informe X de cómo va la caja",
-                "imprime la Z del cierre de anoche",
-            ),
-        },
-        "description": "Print the report of a cash session (by its id or number) on the receipt printer: the partial "
-        "report (X) while it is open, the closing (Z) once closed, with its float, sales by payment method, refunds, cash "
-        "in and out, tips, comps, expected, counted and difference. Without an active receipt printer it fails and "
-        "says why: nothing printed. A blind count keeps an open session's report from whoever may not see the "
-        "expected cash. When the answer says no device is printing it now, say it stays in its queue, never that it "
-        "is printed.",
-        "risk": "normal",
-        "check": "cash_register.session.get",
-    },
+    confirm=Confirm(check="cash_register.session.get"),
 )
 def print_session(ctx: OperationContext, data: SessionGetIn) -> dict:
+    """Prints the report of a cash session (by its id or number) on the receipt printer: the partial report (X) while
+    it is open, the closing (Z) once closed.
+
+    The report carries its float, sales by payment method, refunds, cash in and out, tips, comps, expected, counted
+    and difference. Without an active receipt printer it fails with the reason and nothing is printed. A blind count
+    keeps an open session's report from whoever may not see the expected cash. waits_for_device is true when it waits
+    in the queue for a device to print it."""
     session = find_session(ctx, data.session_id, data.session)
     if hides_expected(ctx, session, current_settings()):
         raise Conflict(str(REPORT_HIDDEN), code="cash_register.report_hidden")

@@ -3,14 +3,13 @@
 // other). The sheet asks for it with «Invoice» and above the ticket limit; the server refuses an invoice
 // without the three (`sale.invoice_recipient_incomplete`) whatever the screen says.
 import type { CustomerSnapshot } from '../../../../customer/frontend/components/CustomerSearch.vue';
-import type { CompleteIn } from '../../operations/checkout';
-import type { IdType } from '../../operations/fields';
+import type { CompleteIn } from '../../../../../frontend/generated/operation-types/sale';
 
 /** The business's country while the platform has no setting for it (WORKBOOK «Antes de empezar»). */
 export const HOME_COUNTRY = 'ES';
 
 /** The kinds of document offered abroad, in the order of the old screen. */
-export const ID_TYPES = ['02', '04', '03', '06'] as const satisfies readonly IdType[];
+export const ID_TYPES = ['02', '04', '03', '06'] as const satisfies readonly NonNullable<CompleteIn['customer_id_type']>[];
 
 const EU_MEMBERS = new Set('AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK'.split(' '));
 
@@ -20,11 +19,11 @@ export interface Recipient {
   address: string;
   /** ISO 3166-1 alpha-2. */
   country: string;
-  idType: IdType;
+  idType: NonNullable<CompleteIn['customer_id_type']>;
 }
 
 /** The kind of document a country starts with: none at home, the EU VAT number in the EU, else 04. */
-export function defaultIdType(country: string): IdType {
+export function defaultIdType(country: string): NonNullable<CompleteIn['customer_id_type']> {
   if (country === HOME_COUNTRY) return '';
   return EU_MEMBERS.has(country) ? '02' : '04';
 }

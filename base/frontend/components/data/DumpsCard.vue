@@ -12,11 +12,11 @@ import { ref } from 'vue';
 import { downloadFrom } from '../../lib/data';
 import { formatSize } from '../../lib/files';
 import { useBaseI18n } from '../../lib/i18n';
-import type { HubDump, HubDumps } from '../../operations/dumps';
+import type { HubDumpOut, HubDumpsOut } from '../../../../frontend/generated/operation-types/base';
 import '../../data.css';
 import { useBusinessZone } from '../../lib/zone';
 
-defineProps<{ dumps?: HubDumps; failed?: boolean }>();
+defineProps<{ dumps?: HubDumpsOut; failed?: boolean }>();
 const emit = defineEmits<{ retry: [] }>();
 
 const { t, locale } = useBaseI18n();
@@ -30,7 +30,7 @@ function when(iso: string): string {
   return formatDateTime(iso, locale.value, { timeZone: zone.value });
 }
 
-async function download(dump: HubDump): Promise<void> {
+async function download(dump: HubDumpOut): Promise<void> {
   asking.value = dump.id;
   const left = { ...refused.value };
   delete left[dump.id];

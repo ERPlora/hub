@@ -6,7 +6,7 @@ import { FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { watch } from 'vue';
 
-import type { ZoneOut } from '../operations/zones';
+import type { ZoneOut } from '../../../../frontend/generated/operation-types/table';
 
 const props = defineProps<{ zone: ZoneOut; testid: string }>();
 const open = defineModel<boolean>('open', { default: false });

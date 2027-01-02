@@ -10,7 +10,7 @@ import { computed, useId } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/money';
-import type { CountOut } from '../operations/counts';
+import type { CountOut } from '../../../../frontend/generated/operation-types/cash_register';
 import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { readFailed } from '../../../../base/frontend/lib/live-read';

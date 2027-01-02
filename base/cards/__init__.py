@@ -7,7 +7,7 @@ named by ``ids``, how many. Its preview (``preview``) says the amounts of its re
 is for that card (``fingerprint``: what it showed and the ids of the records it read, by its marked data and its
 check): drawn again with the yes, a card that changed runs nothing and is shown anew. A platform action is named by the
 screen where the person would do it (``screen``, ``app_name``). An operation may replace the detailed fields with its
-own summary (``ai={"summary": …}``), computed as the person and in their language.
+own summary (``confirm=Confirm(summary=…)``), computed as the person and in their language.
 """
 
 import dataclasses
@@ -233,7 +233,7 @@ def card(
     moment at the business's hour, a record by its name read as ``ctx``'s person, an amount in the currency the write
     names (``CURRENCY``) or the business's; its app by its name, a platform action by its screen (``app_name``).
     With ``ctx``, a list of objects whose write names who says its items is said in those words (``card_items``); and
-    with a callable ``ai["summary"]``, its fields are exactly what that callable returns; it receives
+    with a ``summary`` in what it confirms, its fields are exactly what that callable returns; it receives
     ``(ctx, arguments, fields) -> list[dict]``, with the detailed fields already in ``language``, and runs in it too.
     ``found`` gathers the ids of the records it read to name them (``fingerprint``). Each datum is said as the write
     takes it, and as its screen says it (``card_marks``); a record held in another, with what holds it (``card_holders``);
@@ -244,7 +244,7 @@ def card(
     shown["fields"] = card_marks.marked(op, shown["fields"], card_marks.with_units(op, taken, ctx), language)
     if ctx is None:
         return shown
-    summary = op.ai.get("summary") if isinstance(op.ai, dict) else None
+    summary = op.confirmation.summary
     with translation.override(language):
         shown["fields"] = card_items.said(op, ctx, shown["fields"], taken)
         shown["fields"] = card_holders.said(op, ctx, shown["fields"], taken)
@@ -364,7 +364,7 @@ def preview(
 ) -> tuple[ToolOutcome | None, list[dict] | None]:
     """What comes before the card of the write ``op`` with ``arguments``, run as ``ctx``'s person: first its check
     (``checked``, which adds the id of what it found to ``found``), whose refusal is the write's outcome; then what the
-    dangerous write will do (``live.assistant.preview``: the read its ``ai=`` names), in the Hub's words: its amounts
+    dangerous write will do (``live.assistant.preview``: the read it names), in the Hub's words: its amounts
     in the currency the read answers (``_answer_money``), else the business's; ``signed`` when its schema declares it
     so. ``base.E005`` and ``base.E012`` check the declarations at start."""
     refused = checked(ctx, op, arguments, found=found)
@@ -384,10 +384,8 @@ def will_do(ctx: OperationContext, op: Operation, arguments: dict) -> tuple[Tool
 
 
 def check_of(op: Operation) -> Any:
-    """The read ``op``'s ``ai=`` names to check its data before its card (``check``), or the reads, in order; or
-    ``None``."""
-    declared = op.ai
-    return declared.get("check") if isinstance(declared, dict) else getattr(declared, "check", None)
+    """The read ``op`` names to check its data before its card, or the reads, in order; or ``None``."""
+    return op.confirmation.check
 
 
 def checked(

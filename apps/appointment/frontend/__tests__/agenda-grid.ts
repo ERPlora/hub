@@ -6,8 +6,7 @@ import AgendaToolbar from '../components/AgendaToolbar.vue';
 import BlockedTimeModal from '../components/BlockedTimeModal.vue';
 import DayGrid from '../components/DayGrid.vue';
 import SlotMenu from '../components/SlotMenu.vue';
-import type { LanesOut } from '../operations/agenda';
-import type { SettingsOut } from '../operations/settings';
+import type { LanesOut, SettingsOut } from '../../../../frontend/generated/operation-types/appointment';
 import AgendaPage from '../pages/AgendaPage.vue';
 import { mountAppointment, OWNER, settle } from './mount-appointment';
 

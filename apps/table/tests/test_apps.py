@@ -152,7 +152,7 @@ def test_each_task_of_the_help_window_shows_its_short_videos_in_the_person_s_lan
     assert help_videos.shown("table", language) == help_videos.by_task(TASK_VIDEOS, language)
 
 
-#: Done at the table by the waiter with the party in front (``ai.in_person``): seating a party, taking the table
+#: Done at the table by the waiter with the party in front (``in_person``): seating a party, taking the table
 #: away from a check, seating it again, splitting it and bringing an open check to a table. Never granted to an
 #: automation, and still of normal risk, so the assistant does them by voice without a confirmation card.
 IN_PERSON = {
@@ -178,7 +178,7 @@ INTERNAL_READS = {
 #: The read that names the hold a release takes has a route, for the card of the assistant in the browser, and says
 #: why it is no tool.
 ROUTED_CARD_READ = "table.hold.find"
-#: The writes that check what they take by the words said before their card (``ai={"check": …}``), with the reads that
+#: The writes that check what they take by the words said before their card (``confirm=Confirm(check=…)``), with the reads that
 #: find it as the write will: words several records fit, or none, draw no card and the model asks which one.
 CHECKED = {
     **dict.fromkeys(("table.zone.update", "table.zone.delete"), "table.zone.get"),
@@ -210,43 +210,26 @@ def test_what_is_done_at_the_table_is_in_person_and_of_normal_risk():
 
     for name in IN_PERSON:
         op = get(name)
-        assert op.ai["in_person"] is True, name
+        assert op.confirmation.in_person is True, name
         assert risk(op) == "normal", name
 
 
-def test_every_operation_is_a_tool_of_the_assistant():
-    # The assistant uses the app by voice and text with the user's own session: the operation's
-    # permission is its only door. A command says its risk; a read has none. A tool says what a
-    # person types to ask for it (table is in LIVE_ASSISTANT_ASKS_REQUIRED, hub#1081); the
-    # platform's own writes and the read the scheduler asks (permission ``table.system``) are no tool and say none.
-    # Where many checks sit at once is no tool either: Sales asks it to name a page of checks, and the model asks
-    # by one check.
-    from live.operations import INTERNAL, Hidden, registry
+def test_each_write_declares_what_its_card_checks_says_and_asks_in_person():
+    from live.operations import registry
 
-    from base.assistant.tools import is_tool
+    told = {name: op.confirmation for name, op in registry.items() if name.startswith("table.")}
+    assert len(told) == 49
+    assert {name: confirm.check for name, confirm in told.items() if confirm.check} == CHECKED
+    assert {name for name, confirm in told.items() if confirm.in_person} == IN_PERSON
+    # Its card says a table without its number (base.cards.card_order).
+    assert {name for name, confirm in told.items() if confirm.summary} == {"table.table.create"}
 
-    operations = [op for name, op in registry.items() if name.startswith("table.")]
-    assert len(operations) == 49
-    assert {op.name for op in operations if op.ai is INTERNAL} == INTERNAL_READS
-    assert registry[ROUTED_CARD_READ].ai == Hidden(reason="system")
-    operations = [op for op in operations if op.ai is not INTERNAL and op.name != ROUTED_CARD_READ]
-    assert sum(is_tool(op) for op in operations) == 34  # positive control: the platform's 7 are left out
-    for op in operations:
-        assert isinstance(op.ai, dict) and op.ai.get("description"), op.name
-        expected = {"description", "risk"} if op.kind == "command" else {"description"}
-        if op.name in IN_PERSON:
-            expected = expected | {"in_person"}
-        if is_tool(op):
-            expected = expected | {"asks"}
-        if op.name == "table.table.create":  # its card says a table without its number (base.cards.card_order)
-            expected = expected | {"summary"}
-        if op.name in CHECKED:
-            expected = expected | {"check"}
-            assert op.ai["check"] == CHECKED[op.name], op.name
-        assert set(op.ai) == expected, op.name
-        assert op.ai.get("in_person", False) is (op.name in IN_PERSON), op.name
-        if op.kind == "command":
-            assert op.ai["risk"] in {"normal", "high"}, op.name
+
+def test_what_only_the_card_reads_has_no_route_or_is_offered_to_no_model():
+    from live.operations import get
+
+    assert not any(get(name).expose_api for name in INTERNAL_READS)
+    assert get(ROUTED_CARD_READ).not_for_models == "system"
 
 
 def test_the_delicate_writes_are_high_risk():
@@ -260,7 +243,7 @@ def test_the_delicate_writes_are_high_risk():
         "table.table.delete",
         "table.zone.delete",
     ):
-        assert get(name).ai["risk"] == "high", name
+        assert get(name).confirmation.risk == "high", name
 
 
 def test_every_input_field_says_what_it_is():

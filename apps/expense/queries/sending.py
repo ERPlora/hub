@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from django.db.models import Min
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.expense.models import PeriodEmail, Settings
 from apps.expense.queries.expenses import SYSTEM
@@ -92,7 +92,6 @@ def oldest(status: str) -> dt.datetime | None:
     permission=SYSTEM,
     input=NothingIn,
     output=PendingOut,
-    ai=INTERNAL,
 )
 def next_due(ctx: OperationContext, data: NothingIn) -> dict:
     """The first of: the 1st after the period to send, an email nobody took and one stuck sending."""

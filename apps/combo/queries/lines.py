@@ -260,23 +260,14 @@ def resolve_line(combo: Combo, data: ResolveIn, targets: frozenset[str]) -> dict
     input=ResolveIn,
     output=ResolvedOut,
     expose_api=True,
-    ai={
-        "description": "Price a menu line with what the customer picked («menu of the day with lentils, hake and "
-        "water»): checks each course, adds the supplements and says how its VAT is billed — one line, or one "
-        "line per dish with the amount split. It saves nothing; the till charges with it.",
-        "asks": {
-            "en": (
-                "how much is the tasting menu with the steak and water?",
-                "work out the kids' menu with pasta and juice, without charging it",
-            ),
-            "es": (
-                "¿cuánto sale el menú degustación con el entrecot y agua?",
-                "calcula el menú infantil con macarrones y zumo, sin cobrarlo",
-            ),
-        },
-    },
 )
 def resolve(ctx: OperationContext, data: ResolveIn) -> dict:
+    """Prices one menu line with what the customer picked: checks the picks of each course, adds the supplements and the
+    dishes' options.
+
+    The answer says how its VAT is billed: one line at the menu's tax category, or one line per dish with the amount
+    split among them. It saves nothing; the till charges the line it answers. A menu that no longer exists answers 409
+    combo.combo_missing."""
     try:
         combo = find_combo(data.id, data.combo, rows=with_tree(Combo.objects.all()))
     except NotFound as missing:

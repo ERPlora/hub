@@ -10,7 +10,6 @@ import pytest
 from django.apps import apps
 from django.utils import translation
 from live.assistant import SCREEN_NAMES
-from live.assistant.tools import tool_spec
 from live.operations import get
 
 from base import assistant
@@ -68,11 +67,3 @@ def test_the_list_of_tables_tells_each_shown_status_by_its_name():
     said = on_screen("es")
     assert sorted(row["shown_status"] for row in answer["rows"]) == sorted(said[code] for code in ("available", "inactive", "blocked", "occupied"))
     assert SCREEN_NAMES not in answer
-
-
-@pytest.mark.parametrize("name", ["table.table.list", "table.table.get", "table.table.update"])
-def test_a_tool_that_answers_both_statuses_says_which_one_the_screens_show(name):
-    assert (
-        "Of its two statuses, shown_status is the one the screens show: inactive when the table is out of the service view "
-        "with no check open at it, whatever its status."
-    ) in tool_spec(get(name))["description"]

@@ -9,7 +9,7 @@ import { ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
-import type { BlockedDateIn } from '../operations/blocked_dates';
+import type { BlockedDateIn } from '../../../../frontend/generated/operation-types/reservation';
 
 const props = defineProps<{ day: string }>();
 const open = defineModel<boolean>('open', { default: false });

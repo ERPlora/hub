@@ -3966,7 +3966,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:c73e995e5470 -->
+<!-- from WORKBOOK.md sha256:ef815866e3df -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -4036,6 +4036,8 @@ Steps:
      If their role lets them see only their own in an app (their sales, their appointments), the assistant knows it: of
      another person's it says it can only see theirs, never that the other has none, and of the business's figures, that
      their role does not let them see them, never giving theirs as the business's.
+     Emptying the business and downloading a copy of its data it never does, not for the owner either: the person does
+     them, in Settings › Data and backups.
   7. If they ask for a file («Sácame la carta entera en un CSV», an invoice's PDF, a list in Excel), «Download» with the
      file's name shows under the answer: the same file its screen's button gives, saved as any download (BASE-F112).
      The assistant says it is there, without pasting its content into the chat.

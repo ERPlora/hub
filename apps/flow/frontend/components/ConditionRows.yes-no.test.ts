@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { click, ionValue, mountFlow } from '../__tests__/mount-flow';
-import type { CatalogOut } from '../operations/catalog';
-import type { Step } from '../operations/document';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
+import type { Step } from '../lib/document';
 import ConditionRows from './ConditionRows.vue';
 
 // hub#5188: «Active equal to» on the customer a look-up found was a box to type in, and the «Sí» typed never held.

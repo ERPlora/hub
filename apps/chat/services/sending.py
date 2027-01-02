@@ -18,7 +18,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, OperationError
-from live.operations import INTERNAL, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.chat import events
@@ -66,8 +66,8 @@ BUSY = _("%(business)s is receiving many messages right now. Try again in a few 
 THIS_BUSINESS = _("This business")
 
 
-# Not an assistant tool: the chat page's write, for its visitor.
-@operation("chat.public.send", kind="command", permission=PUBLIC, input=PublicSendIn, output=PublicSentOut, ai=INTERNAL)
+# The chat page's write, for its visitor.
+@operation("chat.public.send", kind="command", permission=PUBLIC, input=PublicSendIn, output=PublicSentOut)
 def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     with translation.override(ctx.language):
         already = kept_before(ctx, data.client_key, data.text, data.attachments)

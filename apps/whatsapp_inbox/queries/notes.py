@@ -5,7 +5,7 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.whatsapp_inbox.models.conversations import Note
 from apps.whatsapp_inbox.queries.conversations import find_conversation
@@ -41,23 +41,9 @@ def note_out(ctx: OperationContext, row: Note, me: UUID | None) -> dict:
     input=NoteListIn,
     output=NotePage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what notes does Nuria's conversation have?",
-                "show me the internal notes on Jorge's chat",
-                "did anyone leave a note on this WhatsApp?",
-            ),
-            "es": (
-                "¿qué notas tiene la conversación de Nuria?",
-                "enséñame las notas internas del chat de Jorge",
-                "¿alguien dejó una nota en este WhatsApp?",
-            ),
-        },
-        "description": "The internal notes of a WhatsApp conversation, newest first: what the team wrote about it."
-    },
 )
 def list_notes(ctx: OperationContext, params: NoteListIn) -> dict:
+    """The internal notes the team wrote on a WhatsApp conversation, newest first."""
     conversation = find_conversation(ctx, params.id, params.conversation)
     rows = Note.objects.filter(conversation=conversation).order_by("-created_at", "-id")
     me = actor_id(ctx)
@@ -72,7 +58,6 @@ def list_notes(ctx: OperationContext, params: NoteListIn) -> dict:
     permission="whatsapp_inbox.view",
     input=NoteRefIn,
     output=NoteOut,
-    ai=INTERNAL,
 )
 def get_note(ctx: OperationContext, data: NoteRefIn) -> dict:
     note = Note.objects.filter(pk=data.id, conversation__erased_at__isnull=True).first()

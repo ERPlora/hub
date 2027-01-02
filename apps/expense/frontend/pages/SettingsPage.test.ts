@@ -17,12 +17,12 @@ import {
   SETTINGS_MANAGER,
   words,
 } from '../__tests__/mount-expense';
-import type { ExpenseSettings } from '../operations/settings';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/expense';
 import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import SettingsPage from './SettingsPage.vue';
 
 const OP = 'expense.settings.get';
-const SETTINGS: ExpenseSettings = {
+const SETTINGS: SettingsOut = {
   send_enabled: true,
   send_to: ['ana@gestoria.es', 'luis@gestoria.es'],
   send_from: '',

@@ -15,13 +15,14 @@ from live.meta import (
     module_configs,
     permissions_for_role,
 )
-from live.operations import INTERNAL, Hidden, registry
+from live.operations import registry
 
 from apps.invoice import events as E
 from base import assistant, home
 from base.queries import app_help
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
+from base.operation_description import description_of
 from base.tests.till_words import till_words
 
 PERMISSIONS = [
@@ -245,7 +246,7 @@ def test_every_operation_is_described_for_the_assistant():
     # a line's product or service, what a manual invoice will be and the records a write takes by the words a person said
     # (queries/said.py) are the assistant's card's own; what each customer owes is a read of Sales orders' screen; the rows
     # of the list's files are its download's; moving the documents of a merged card is a reaction of the platform.
-    assert ops.pop("invoice.record.get").ai == Hidden(reason="system")
+    assert ops.pop("invoice.record.get").not_for_models == "system"
     for internal in (
         "invoice.invoice.create_preview",
         "invoice.invoice.find",
@@ -260,7 +261,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.invoice.owed",
         "invoice.invoice.downloaded",
     ):
-        assert ops.pop(internal).ai is INTERNAL, internal
+        assert not ops.pop(internal).ai_spec(), internal
     # What a screen opens to the assistant: its docstring tells the model what it does.
     for opened in (
         "invoice.invoice.category_rates",
@@ -274,13 +275,11 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.template.logo_remove",
     ):
         op = ops.pop(opened)
-        assert op.ai is None and assistant.tools.is_tool(op) and op.ai_spec().description, opened
+        assert assistant.tools.is_tool(op) and op.ai_spec().description, opened
     for name, op in ops.items():
-        assert isinstance(op.ai, dict) and str(op.ai.get("description", "")).strip(), (
-            name
-        )
+        assert description_of(op), name
         if op.kind == "command":
-            assert op.ai.get("risk") == ("high" if name in high else "normal"), name
+            assert op.confirmation.risk == ("high" if name in high else "normal"), name
         elif name in (
             "invoice.invoice.export",
             "invoice.invoice.pdf",
@@ -289,9 +288,9 @@ def test_every_operation_is_described_for_the_assistant():
             "invoice.quote_email.copy",
         ):
             # A file with customers' names and tax IDs, for a person to download: no automation runs it alone.
-            assert op.ai.get("risk") == "high"
+            assert op.confirmation.risk == "high"
         else:
-            assert "risk" not in op.ai, name
+            assert op.confirmation.risk == "normal", name
 
 
 def test_every_input_field_says_what_it_is():

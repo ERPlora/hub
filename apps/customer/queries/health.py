@@ -1,7 +1,7 @@
 """A card's health data (CUSTOMER-F32): its allergies and sensitivity test, and its permission to keep them."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.customer.models import Consent, Customer, HealthRecord
 from apps.customer.queries.reads import find_customer
@@ -38,7 +38,7 @@ def load_health(customer: Customer) -> dict:
     }
 
 
-# No ``ai`` and no ``expose_api``: health data never reaches the assistant nor an API key (GDPR art. 9).
+# No ``expose_api``: health data never reaches the assistant nor an API key (GDPR art. 9).
 # Not an assistant tool: health data (GDPR art. 9), for the screen only and never sent to a model.
 @operation(
     "customer.health.detail",
@@ -46,7 +46,9 @@ def load_health(customer: Customer) -> dict:
     permission="customer.view",
     input=HealthDetailIn,
     output=HealthOut,
-    ai=INTERNAL,
+    not_for_models="health",
 )
 def health_detail(ctx: OperationContext, data: HealthDetailIn) -> dict:
+    """A customer's health and allergies data, and whether the customer gave permission to keep them: allergies and
+    the last sensitivity (patch) test."""
     return load_health(find_customer(ctx, data.customer_id, data.customer))

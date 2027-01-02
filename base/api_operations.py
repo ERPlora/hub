@@ -1,10 +1,11 @@
 """Ninja routes of the catalogue of operations: they hold no logic. ``config/api.py`` mounts them."""
 
+from django.http import HttpResponse
 from live.ninja import bind, run_operation
 from ninja import Query, Router
 from ninja.decorators import decorate_view
 
-from base import services
+from base import release_cache, services
 from base.api.assistant import MAX_ASSISTANT_TURN_BODY
 from base.queries import operation_search, operations, role_reach
 from base.request_body import accept_body_up_to
@@ -26,8 +27,9 @@ async def operation_index(request):
 
 
 @bind(router, "base.operation.describe", "/operations/describe")
-async def operation_describe(request, params: Query[OperationDescribeIn]):
-    return await run_operation(request, operations.operation_describe, params)
+async def operation_describe(request, response: HttpResponse, params: Query[OperationDescribeIn]):
+    told = await run_operation(request, operations.operation_describe, params)
+    return release_cache.kept_by_release(request, response, told)
 
 
 @bind(router, "base.operation.find", "/operations/find")

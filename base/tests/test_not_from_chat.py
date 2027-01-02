@@ -31,11 +31,11 @@ def test_none_is_a_tool_of_the_assistant():
 
 
 def test_each_operation_with_a_secret_says_by_itself_that_it_is_no_tool():
-    """Its own ``ai=``, and not only the list, keeps it out: whatever offers the platform's tools without the list
+    """Its own declaration, and not only the list, keeps it out: whatever offers the platform's tools without the list
     (``live.assistant``) does not offer it either. The new ones say why (``Hidden``)."""
     assert [name for name in SECRET_OPERATIONS if shared.is_tool(get(name))] == []
     decided = ["base.person.pin_remove", "base.api_key.revoke", "flow.secret.delete", "whatsapp_inbox.channel.connect"]
-    assert [name for name in decided if not (isinstance(get(name).ai, Hidden) and get(name).ai.reason == "secret")] == []
+    assert [name for name in decided if get(name).ai_spec() not in (Hidden("secret"), Hidden("secret", "high"))] == []
 
 
 def test_each_is_done_on_a_screen_the_assistant_links_for_whoever_may_do_it():

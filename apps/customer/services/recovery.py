@@ -4,7 +4,7 @@ again, with what hung from it in the copy."""
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.customer import events
@@ -40,7 +40,7 @@ FIELD_OPTION_LEFT = _('came back without its value of the field "%(field)s": no 
 FIELD_TYPE_LEFT = _('came back without its value of the field "%(field)s": no longer of its type')
 
 
-# Not an assistant tool, and declared by no app: only the system holds its permission, as the purchase commands. Its
+# Declared by no app: only the system holds its permission, as the purchase commands. Its
 # one door is the recovery from a separate copy (BASE-F114): no screen of the business undoes a deletion.
 @operation(
     "customer.customer.restore",
@@ -49,7 +49,6 @@ FIELD_TYPE_LEFT = _('came back without its value of the field "%(field)s": no lo
     permission="customer.restore",
     input=CustomerRestoreIn,
     output=CustomerRecoveredOut,
-    ai=INTERNAL,
 )
 def restore_customer(ctx: OperationContext, data: CustomerRestoreIn) -> dict:
     """CUSTOMER-F33: a deleted card back in every list, the same card with all that hangs from it (deleting keeps it,
@@ -81,7 +80,7 @@ def restore_customer(ctx: OperationContext, data: CustomerRestoreIn) -> dict:
     return load_detail(ctx, customer) | {"left_out": left_out}
 
 
-# Not an assistant tool, and declared by no app, as the restore: its one door is the recovery from a separate copy
+# Declared by no app, as the restore: its one door is the recovery from a separate copy
 # (BASE-F114), for a card the business no longer has at all.
 @operation(
     "customer.customer.recover",
@@ -90,7 +89,6 @@ def restore_customer(ctx: OperationContext, data: CustomerRestoreIn) -> dict:
     permission="customer.restore",
     input=CustomerRecoverIn,
     output=CustomerRecoveredOut,
-    ai=INTERNAL,
 )
 def recover_customer(ctx: OperationContext, data: CustomerRecoverIn) -> dict:
     """hub#1285: a card of a separate copy the business no longer has, made again by ``customer.customer.create`` with

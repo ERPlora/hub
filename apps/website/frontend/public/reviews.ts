@@ -7,12 +7,12 @@
 // text. A failed read (offline, the visit limit) or an answer with nothing to show keeps what is there. The browser
 // never talks to Google: the Hub does. The editor's preview (`data-ep-preview`) is never refreshed, nor is a page on
 // the business's own domain (`data-ep-static`), where `/api` is not: what the server painted stays.
-import type { ReviewOut, ReviewsOut, StarKind } from '../operations';
+import type { ReviewOut, ReviewsOut } from '../../../../frontend/generated/operation-types/website';
 
 export const REVIEWS_URL = '/api/website/public/reviews';
 
 /** The class each star takes besides `ws-icon ws-icon-star`: on, half (site.css) or off. */
-const STAR_CLASS: Record<StarKind, string> = { on: 'text-warning', half: 'ws-star-half', off: 'text-body-tertiary' };
+const STAR_CLASS: Record<ReviewOut['stars'][number], string> = { on: 'text-warning', half: 'ws-star-half', off: 'text-body-tertiary' };
 const NEW_TAB = { target: '_blank', rel: 'noopener noreferrer' };
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string): HTMLElementTagNameMap[K] {
@@ -30,7 +30,7 @@ function link(className: string, href: string, text: string): HTMLAnchorElement 
 }
 
 /** Five stars in a row, read out as one label. */
-function starRow(className: string, stars: StarKind[], label: string): HTMLElement {
+function starRow(className: string, stars: ReviewOut['stars'][number][], label: string): HTMLElement {
   const row = element('div', className);
   row.setAttribute('role', 'img');
   row.setAttribute('aria-label', label);

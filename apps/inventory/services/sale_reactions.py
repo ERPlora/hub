@@ -6,6 +6,7 @@ from decimal import Decimal
 from uuid import UUID
 
 from django.db import IntegrityError
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import AppInactive, NotFound, PermissionDenied
 from live.operations import UnknownOperation, atomic, get, operation
@@ -30,19 +31,14 @@ from apps.inventory.services.writes import SYSTEM
     permission=SYSTEM,
     input=SaleCompletedIn,
     output=SaleStockOut,
-    ai={
-        "description": "Lower the stock of a paid sale's articles and of its menus' components (run by the "
-        "platform when Sales reports a paid sale).",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def apply_sale(ctx: OperationContext, data: SaleCompletedIn) -> dict:
     """Each line (or each component of a menu) lowers its article once, with the sale as reference.
 
-    Services, free-price lines, unknown or deleted products and articles without stock control move
-    nothing; without «selling without stock» an article that does not reach is not lowered. A sale
-    seen before, or voided before it arrived, changes nothing.
-    """
+    Services, free-price lines, unknown or deleted products and articles without stock control move nothing; without
+    «selling without stock» an article that does not reach is not lowered. A sale seen before, or voided before it
+    arrived, changes nothing. The platform runs it when Sales reports a paid sale."""
     sale, created = sale_stock(data.sale_id, SaleStock.State.UNMOVED)
     if not created:
         return sale_result(sale, applied=False, movements=0)
@@ -90,18 +86,13 @@ def lower_once(ctx: OperationContext, sale: SaleStock, units: list[tuple[UUID, D
     permission=SYSTEM,
     input=SaleVoidedIn,
     output=SaleStockOut,
-    ai={
-        "description": "Give back to each article exactly what a voided sale took, read from the ledger (run by "
-        "the platform when Sales reports a void).",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def restore_sale(ctx: OperationContext, data: SaleVoidedIn) -> dict:
     """Restores once what the ledger says the sale lowered, even if the article stopped tracking stock.
 
-    A void that arrives before its sale is noted, so the late sale lowers nothing. A product deleted
-    after the sale gets nothing back.
-    """
+    A void that arrives before its sale is noted, so the late sale lowers nothing. A product deleted after the sale
+    gets nothing back. The platform runs it when Sales reports a void."""
     sale, created = sale_stock(data.sale_id, SaleStock.State.VOIDED)
     if not created and sale.state == SaleStock.State.VOIDED:
         return sale_result(sale, applied=False, movements=0)
@@ -129,21 +120,16 @@ def restore_sale(ctx: OperationContext, data: SaleVoidedIn) -> dict:
     permission=SYSTEM,
     input=SaleRefundedIn,
     output=RefundStockOut,
-    ai={
-        "description": "Put back in the stock the units a refund of Sales returns, never more than its sale took "
-        "(run by the platform when Sales reports a refund).",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def restore_refund(ctx: OperationContext, data: SaleRefundedIn) -> dict:
     """Each returned line gives its article back once per refund (INVENTORY-F24).
 
-    Never more than the sale still has out according to the ledger (what it lowered minus what earlier
-    refunds gave back), so nothing it did not lower comes back: a service, a free-price line, an article
-    without stock control or one that did not reach. An article that no longer tracks its stock is left
-    as it is. A refund of a sale voided (or not seen) gives nothing back. The movement «refund» carries
-    the sale as reference, so a later void restores only what is still out.
-    """
+    Never more than the sale still has out according to the ledger (what it lowered minus what earlier refunds gave
+    back), so nothing it did not lower comes back: a service, a free-price line, an article without stock control or
+    one that did not reach. An article that no longer tracks its stock is left as it is. A refund of a sale voided
+    (or not seen) gives nothing back. The movement «refund» carries the sale as reference, so a later void restores
+    only what is still out. The platform runs it when Sales reports a refund."""
     note, created = _refund_stock(data.refund_id, data.sale_id)
     if not created:
         return _refund_result(note, applied=False, movements=0)

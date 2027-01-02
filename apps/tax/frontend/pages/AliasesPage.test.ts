@@ -8,8 +8,7 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { AliasOut } from '../operations/aliases';
-import type { CategoryRowOut } from '../operations/categories';
+import type { AliasOut, CategoryRowOut } from '../../../../frontend/generated/operation-types/tax';
 import { withFirstEntries } from '../../../../base/frontend/__tests__/app-menu';
 import {
   BYE,

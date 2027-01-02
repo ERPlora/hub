@@ -3,8 +3,7 @@
 // the first answer; a failed read says so, never the figures it had; `retry` asks again.
 import { type ApiError, type LiveStatus, useLive } from '@erplora/ui/sdk';
 import { computed, type Ref } from 'vue';
-import type { InvoiceFiltersIn } from '../operations/invoices';
-import type { RevenuePeriod } from '../operations/revenue';
+import type { InvoiceFiltersIn, RevenueIn } from '../../../../frontend/generated/operation-types/invoice';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 interface Followed<T> {
@@ -24,10 +23,10 @@ function states<T>(live: Followed<T>) {
   };
 }
 
-export const useRevenue = (period: () => RevenuePeriod) =>
+export const useRevenue = (period: () => NonNullable<RevenueIn['period']>) =>
   states(useLive('invoice.invoice.revenue', () => ({ period: period() })));
 
-export const useRevenueBreakdown = (period: () => RevenuePeriod) =>
+export const useRevenueBreakdown = (period: () => NonNullable<RevenueIn['period']>) =>
   states(useLive('invoice.invoice.revenue_breakdown', () => ({ period: period() })));
 
 export const useInvoiceTotals = (filters: () => InvoiceFiltersIn) =>

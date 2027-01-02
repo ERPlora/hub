@@ -2,8 +2,7 @@
 // or, while it has none, the sale's), a void and a refund by theirs, and a line written by hand shows its concept; the
 // payment method is the name the server says, in the reader's language, and a line without one reads its kind. A line another app recorded (Tips, F18) has that app as
 // its type, as the server names it: it is neither cash in nor cash out by hand.
-import type { MethodType } from '../operations/fields';
-import type { MovementRow } from '../operations/movements';
+import type { MovementRow } from '../../../../frontend/generated/operation-types/cash_register';
 
 type Translate = (key: string, named?: Record<string, unknown>) => string;
 
@@ -20,7 +19,7 @@ export function conceptOf(row: Pick<MovementRow, 'type' | 'description' | 'sale_
 }
 
 /** The payment method of a line as the person reads it. */
-export function methodOf(row: { method_type: MethodType; method_name: string }, t: Translate): string {
+export function methodOf(row: { method_type: MovementRow['method_type']; method_name: string }, t: Translate): string {
   return row.method_name || t(`cash_register.methods.${row.method_type}`);
 }
 

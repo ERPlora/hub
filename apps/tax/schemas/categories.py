@@ -43,9 +43,10 @@ class CategoryListIn(_RegionOfTheCountry, PageIn):
         None,
         max_length=120,
         description=SEARCH + " Key, name or description, stored or translated.",
+        examples=["alcohol"],
     )
     key: str | None = Field(
-        None, max_length=CATEGORY_KEY_MAX_LENGTH, description="Part of the key."
+        None, max_length=CATEGORY_KEY_MAX_LENGTH, description="Part of the key.", examples=["restaurant"]
     )
     name: str | None = Field(
         None, max_length=255, description="Part of the stored name."
@@ -59,11 +60,12 @@ class CategoryListIn(_RegionOfTheCountry, PageIn):
         description="Part of the description as the reader sees it.",
     )
     is_system: bool | None = Field(
-        None, description="True: factory categories only; false: the business's own."
+        None, description="True: factory categories only; false: the business's own.", examples=[False]
     )
     status: Literal["active", "inactive", "all"] = Field(
         "active",
         description="active (the ones offered to choose), inactive (the deactivated ones) or all.",
+        examples=["active"],
     )
     sort: Literal[
         "key",
@@ -78,71 +80,84 @@ class CategoryListIn(_RegionOfTheCountry, PageIn):
     country_code: OptionalCountry = Field(
         None,
         description=COUNTRY + " Where the rate column is read; empty = the business's country and region.",
+        examples=["ES"],
     )
-    region_code: OptionalRegion = Field(None, description=REGION)
+    region_code: OptionalRegion = Field(None, description=REGION, examples=["ES-CN"])
 
 
 class CategoryGetIn(Schema):
-    key: CategoryRef = Field(description=CATEGORY_REF)
+    key: CategoryRef = Field(description=CATEGORY_REF, examples=["restaurant.food"])
 
 
 class CategoryIn(Schema):
     key: NewCategoryKey = Field(
         description="The key products and services link to; lowercase, starting with a letter; letters, digits, "
-        "dots and underscores (product.books). It never changes."
+        "dots and underscores (product.books). It never changes.",
+        examples=["food.takeaway"],
     )
-    name: Name = Field(description="The name shown.")
-    description: Description = Field("", description="An optional description.")
+    name: Name = Field(description="The name shown.", examples=["Takeaway food"])
+    description: Description = Field(
+        "", description="An optional description.", examples=["Prepared food sold to take away."]
+    )
     is_system: bool = Field(
-        False, description="Mark it as a factory category (shown as «System»)."
+        False, description="Mark it as a factory category (shown as «System»).", examples=[False]
     )
 
 
 class CategoryRefIn(Schema):
-    tax_category_key: CategoryRef = Field(title=CATEGORY, description=CATEGORY_REF, json_schema_extra=A_TAX_CATEGORY)
+    tax_category_key: CategoryRef = Field(
+        title=CATEGORY, description=CATEGORY_REF, json_schema_extra=A_TAX_CATEGORY, examples=["food.takeaway"]
+    )
 
 
 class CategoryRenameIn(CategoryRefIn):
     """A category of the business's own, corrected: its key never changes; what is left out stays as it is."""
 
-    name: Name | None = Field(None, description="The new name; left out, it is kept.")
+    name: Name | None = Field(None, description="The new name; left out, it is kept.", examples=["Takeaway and delivery food"])
     description: Description | None = Field(
-        None, description="The new description; left out, it is kept, and empty, it is cleared."
+        None,
+        description="The new description; left out, it is kept, and empty, it is cleared.",
+        examples=["Prepared food sold to take away or delivered."],
     )
 
 
 class CategoryOut(Schema):
-    id: UUID = Field(description="The category's id.")
-    key: str = Field(description="The key products and services link to.", json_schema_extra=ITS_TAX_CATEGORY)
-    name: str = Field(description="The stored name (English for a factory category).")
-    description: str = Field(description="The stored description.")
-    display_name: str = Field(description="The name to show, in the reader's language.")
+    id: UUID = Field(description="The category's id.", examples=["0194f3a1-2b6d-7e40-8c15-3f9a7d2e6b41"])
+    key: str = Field(
+        description="The key products and services link to.", json_schema_extra=ITS_TAX_CATEGORY, examples=["restaurant.food"]
+    )
+    name: str = Field(description="The stored name (English for a factory category).", examples=["Restaurant — food"])
+    description: str = Field(description="The stored description.", examples=[""])
+    display_name: str = Field(description="The name to show, in the reader's language.", examples=["Restaurant — food"])
     display_description: str = Field(
-        description="The description to show, in the reader's language."
+        description="The description to show, in the reader's language.", examples=[""]
     )
     is_system: bool = Field(
-        description="A factory category («System»); otherwise the business's own."
+        description="A factory category («System»); otherwise the business's own.", examples=[True]
     )
-    is_active: bool = Field(description="Active.")
+    is_active: bool = Field(description="Active: offered to choose for a product, a service or a menu.", examples=[True])
 
 
 class CategoryNamedOut(CategoryOut):
     label: str = Field(
         description="How a person names the category, in the reader's language: its name and the rate it charges today "
-        "in the business's country and region (Restaurant — food · 10%); its name alone without a rule."
+        "in the business's country and region (Restaurant — food · 10%); its name alone without a rule.",
+        examples=["Restaurant — food · 10%"],
     )
 
 
 class CategoryRowOut(CategoryOut):
     rate_pct: Decimal | None = Field(
-        description="The rate in force today where asked, components included; empty without a rule."
+        description="The rate in force today where asked, in %, components included; empty without a rule.",
+        examples=["10.00"],
     )
     operation_class: OperationClass | None = Field(
-        description="Its qualification; empty without a rule."
+        description="Its qualification; empty without a rule.", examples=["subject"]
     )
     rate_label: str = Field(
         description="What it charges today as its list says it, in the reader's words: its rate («21 %»), or the "
-        "qualification of one that charges no tax («Exempt»); empty without a rule."
+        "qualification of one that charges no tax («Exempt»); empty without a rule.",
+        examples=["10 %"],
     )
 
 

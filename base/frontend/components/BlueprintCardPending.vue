@@ -8,11 +8,11 @@ import { computed, watch } from 'vue';
 
 import { pendingApps, somethingPending } from '../lib/data';
 import { useBaseI18n } from '../lib/i18n';
-import type { ImportRow } from '../operations/blueprints';
+import type { ImportOut } from '../../../frontend/generated/operation-types/base';
 import '../home.css';
 
-const props = defineProps<{ load: ImportRow }>();
-const emit = defineEmits<{ settled: [load: ImportRow] }>();
+const props = defineProps<{ load: ImportOut }>();
+const emit = defineEmits<{ settled: [load: ImportOut] }>();
 
 const { t } = useBaseI18n();
 const imports = useLive('base.import.list', {});

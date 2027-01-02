@@ -17,7 +17,7 @@ import GrantsSheet from '../components/GrantsSheet.vue';
 import MovementsSheet from '../components/MovementsSheet.vue';
 import OrphansSheet from '../components/OrphansSheet.vue';
 import PackageFormModal from '../components/PackageFormModal.vue';
-import type { PackageOut } from '../operations/packages';
+import type { PackageOut } from '../../../../frontend/generated/operation-types/service';
 import PackagesPage from './PackagesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';

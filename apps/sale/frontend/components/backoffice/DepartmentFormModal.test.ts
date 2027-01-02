@@ -12,7 +12,7 @@ import { itTellsTheCorrectedFieldApart, refusedWithTheSameWords, SAME_WORDS } fr
 import { unsavedChangesIn } from '../../../../../base/frontend/lib/system-back';
 import { click, ionValue, mountSale, settle, taxSettings } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
-import type { DepartmentOut } from '../../operations/settings';
+import type { DepartmentOut } from '../../../../../frontend/generated/operation-types/sale';
 import DepartmentFormModal from './DepartmentFormModal.vue';
 
 type Control = HTMLElement & {

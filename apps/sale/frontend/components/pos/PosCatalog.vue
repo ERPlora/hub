@@ -20,10 +20,9 @@ import { IonButton } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
-import type { SaleComboOut } from '../../../../combo/frontend/operations';
-import type { CategoryOut } from '../../../../inventory/frontend/operations/categories';
-import type { ProductOut } from '../../../../inventory/frontend/operations/products';
-import type { ServiceOut, ServiceSaleOut } from '../../../../service/frontend/operations/catalog';
+import type { CategoryOut, ProductOut } from '../../../../../frontend/generated/operation-types/inventory';
+import type { SaleComboOut } from '../../../../../frontend/generated/operation-types/combo';
+import type { ServiceOut, ServiceSaleOut } from '../../../../../frontend/generated/operation-types/service';
 import { useLoadMoreList } from '../../composables/useLoadMoreList';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useT } from '../../composables/useT';

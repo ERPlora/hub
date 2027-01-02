@@ -15,7 +15,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import { withApproval } from '../../../../base/frontend/lib/approval';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { GroupRow } from '../operations/groups';
+import type { GroupRow } from '../../../../frontend/generated/operation-types/customer';
 
 const open = defineModel<boolean>('open', { default: false });
 

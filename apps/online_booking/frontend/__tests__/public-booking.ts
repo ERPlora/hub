@@ -1,5 +1,5 @@
 // The booking a customer has just made on the public page and what her personal link says of it, as the server answers them.
-import type { BookedOut, PublicBookingOut } from '../operations';
+import type { BookedOut, PublicBookingOut } from '../../../../frontend/generated/operation-types/online_booking';
 
 export const BOOKED: BookedOut = {
   number: 'APT-20300304-0001',

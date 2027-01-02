@@ -3,7 +3,7 @@
 import { HubIcon } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
-import type { ConfigOut } from '../operations-config';
+import type { ConfigOut } from '../../../../frontend/generated/operation-types/verifactu';
 import OwnCertificateStatus from './OwnCertificateStatus.vue';
 
 const props = defineProps<{

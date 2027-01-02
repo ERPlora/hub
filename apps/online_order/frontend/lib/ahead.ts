@@ -1,4 +1,4 @@
-import type { DeliveryIn, MenuZoneOut, PickupIn, PublicMenuOut } from '../operations';
+import type { DeliveryIn, MenuZoneOut, PickupIn, PublicMenuOut } from '../../../../frontend/generated/operation-types/online_order';
 
 /** How an order ahead reaches the customer. */
 export type Way = 'pickup' | 'delivery';

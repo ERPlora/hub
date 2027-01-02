@@ -14,7 +14,7 @@ import { attemptAt } from '../../../../base/frontend/lib/attempt';
 
 import { refusal } from '../lib/refusal';
 import { refusedOnSheet } from '../lib/sheetProblems';
-import type { InvoiceCreateIn } from '../operations/invoices';
+import type { InvoiceCreateIn } from '../../../../frontend/generated/operation-types/invoice';
 import type { InvoiceDraft } from './useInvoiceDraft';
 import { useSheetStop } from './useSheetStop';
 import { useT } from './useT';

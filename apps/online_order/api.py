@@ -5,14 +5,16 @@ from ninja import Query, Router
 
 from apps.online_order import queries, services
 from apps.online_order.schemas import (
-    DeliveryZoneIn,
-    DeliveryZoneListIn,
-    DeliveryZonePatchIn,
-    DeliveryZoneRefIn,
     OrderListIn,
     OrderRefIn,
     SettingsIn,
     TableCodeListIn,
+)
+from apps.online_order.schemas.delivery_zones import (
+    DeliveryZoneIn,
+    DeliveryZoneListIn,
+    DeliveryZonePatchIn,
+    DeliveryZoneRefIn,
 )
 from apps.online_order.schemas.qr_cards import TableQrCardsIn
 from apps.online_order.schemas.said import QrTableRefIn
@@ -41,13 +43,7 @@ async def qr_code_pdf(request, params: Query[TableQrCardsIn]):
     return await run_operation(request, queries.qr_cards.tables_qr_pdf, params)
 
 
-@bind(
-    router, "online_order.qr_code.print", "/online_order/qr_codes/print",
-    description="Sends a table's QR card to the business's receipt machine, as a ticket: what scanning does, the QR "
-    "of the table's ordering page, the table and its zone. The table goes by its id or its name, with its zone if it "
-    "repeats. Without a QR yet, or with nowhere to send it (its app off, no receipt machine), it fails with the reason "
-    "and nothing comes out. waits_for_device tells whether it waits in the queue for a device to print it.",
-)
+@bind(router, "online_order.qr_code.print", "/online_order/qr_codes/print")
 async def qr_code_print(request, data: QrTableRefIn):
     return await run_operation(request, services.qr_print.print_qr_code, data)
 

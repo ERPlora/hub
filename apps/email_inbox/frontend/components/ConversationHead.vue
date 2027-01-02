@@ -5,13 +5,13 @@ import { UserAvatar } from '@erplora/ui/components';
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
-import type { ConversationOut, ViewName } from '../operations/conversations';
+import type { ConversationListIn, ConversationOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import MessageActions from './MessageActions.vue';
 import MoveMenu from './MoveMenu.vue';
 
 const props = defineProps<{ conversation: ConversationOut; busy?: boolean }>();
 const emit = defineEmits<{
-  move: [change: { view: ViewName; always: boolean }];
+  move: [change: { view: NonNullable<ConversationListIn['view']>; always: boolean }];
   answer: [mode: 'reply' | 'replyAll' | 'forward'];
 }>();
 

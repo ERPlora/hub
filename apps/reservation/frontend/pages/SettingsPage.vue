@@ -16,7 +16,7 @@ import { computed } from 'vue';
 
 import PageNotices from '../components/PageNotices.vue';
 import { useT } from '../composables/useT';
-import type { SettingsOut } from '../operations/settings';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/reservation';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 

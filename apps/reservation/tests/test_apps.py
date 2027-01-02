@@ -3,9 +3,7 @@
 import pytest
 from django.apps import apps
 from live.meta import Category, LiveAppConfig, Nav, module_configs
-from live.operations import INTERNAL
 
-from base import assistant
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
 from base.tests.roles import grants_by_role
@@ -85,7 +83,7 @@ OPERATIONS = {
     "reservation.waitlist.customer",
     "reservation.reservation.next_release",
 }
-#: What only the assistant's card reads before it is shown: no tool, no route (``ai=INTERNAL``).
+#: What only the assistant's card reads before it is shown: no route.
 INTERNAL_READS = {
     "reservation.reservation.check",
     "reservation.reservation.check_change",
@@ -98,7 +96,7 @@ INTERNAL_READS = {
     "reservation.reservation.customer",
     "reservation.waitlist.customer",
 }
-#: The writes the assistant's card checks first by a read of the app (``ai["check"]``): what they take by the words a
+#: The writes the assistant's card checks first by a read of the app (``confirm=Confirm(check=…)``): what they take by the words a
 #: person said, found as they will find it.
 CHECKED = {
     "reservation.reservation.create": (
@@ -199,10 +197,10 @@ def test_navigation_is_the_three_sections_of_the_old_module_and_the_settings_wit
     ]
 
 
-#: Done at the door by whoever receives the party (``ai.in_person``): never granted to an automation (FLOW-F12), and
+#: Done at the door by whoever receives the party (``in_person``): never granted to an automation (FLOW-F12), and
 #: still of normal risk, so the assistant seats by voice without a confirmation card.
 IN_PERSON = {"reservation.reservation.seat"}
-#: The writes whose card says their data in an order of their own (``ai["summary"]``): for whom, the day and the time.
+#: The writes whose card says their data in an order of their own (``confirm=Confirm(summary=…)``): for whom, the day and the time.
 SUMMARISED = {"reservation.reservation.create", "reservation.waitlist.create"}
 
 
@@ -212,7 +210,7 @@ def test_seating_is_done_in_person_and_of_normal_risk():
     from live.assistant import risk
 
     seat = get("reservation.reservation.seat")
-    assert seat.ai["in_person"] is True
+    assert seat.confirmation.in_person is True
     assert risk(seat) == "normal"
 
 
@@ -222,44 +220,19 @@ def test_the_operations_are_the_workbook_ones():
     assert {name for name in registry if name.startswith("reservation.")} == OPERATIONS
 
 
-def declared_to_the_assistant(op) -> set[str]:
-    """What an operation of reservation declares to the assistant: a command says its risk; a read has none."""
-    expected = {"description", "risk"} if op.kind == "command" else {"description"}
-    if assistant.tools.is_tool(op):  # what a person types to ask for it (live.E020: reservation is listed)
-        expected = expected | {"asks"}
-    if op.name in IN_PERSON:
-        expected = expected | {"in_person"}
-    if op.name in SUMMARISED:
-        expected = expected | {"summary"}
-    if op.name in CHECKED:
-        expected = expected | {"check"}
-    return expected
-
-
-def test_every_operation_is_a_tool_of_the_assistant():
-    # The assistant uses the app by voice and text with the user's own session: the operation's
-    # permission is its only door.
+def test_each_write_declares_what_its_card_checks_says_and_asks_in_person():
     from live.operations import registry
 
-    operations = [
-        op for name, op in registry.items() if name.startswith("reservation.") and name not in INTERNAL_READS
-    ]
-    assert len(operations) == len(OPERATIONS - INTERNAL_READS)
-    for op in operations:
-        assert isinstance(op.ai, dict) and op.ai.get("description"), op.name
-        assert set(op.ai) == declared_to_the_assistant(op), op.name
-        assert op.ai.get("in_person", False) is (op.name in IN_PERSON), op.name
-        assert op.ai.get("check") == CHECKED.get(op.name), op.name
-        if op.kind == "command":
-            assert op.ai["risk"] in {"normal", "high"}, op.name
+    told = {name: op.confirmation for name, op in registry.items() if name.startswith("reservation.")}
+    assert {name: confirm.check for name, confirm in told.items() if confirm.check} == CHECKED
+    assert {name for name, confirm in told.items() if confirm.in_person} == IN_PERSON
+    assert {name for name, confirm in told.items() if confirm.summary} == SUMMARISED
 
 
-def test_what_only_the_assistants_card_reads_is_no_tool_and_has_no_route():
+def test_what_only_the_assistants_card_reads_has_no_route():
     from live.operations import registry
 
-    internal = {name for name, op in registry.items() if name.startswith("reservation.") and op.ai is INTERNAL}
-    assert internal == INTERNAL_READS
-    assert not any(registry[name].expose_api for name in internal)
+    assert not any(registry[name].expose_api for name in INTERNAL_READS)
 
 
 def test_cancelling_marking_a_no_show_and_deleting_are_high_risk():
@@ -270,7 +243,7 @@ def test_cancelling_marking_a_no_show_and_deleting_are_high_risk():
         for name, op in registry.items()
         if name.startswith("reservation.")
         and op.kind == "command"
-        and op.ai["risk"] == "high"
+        and op.confirmation.risk == "high"
     }
     assert high == {
         "reservation.reservation.cancel",

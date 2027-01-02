@@ -2,7 +2,7 @@
 // «Save» (FLOW-F19, the address of «Call another system»; hub#3322).
 import { describe, expect, it } from 'vitest';
 
-import type { FlowOut } from '../operations/flows';
+import type { FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { click, ionValue, mountFlow, settle } from '../__tests__/mount-flow';
 import { fromFlow } from '../lib/document';
 import FlowEditor from './FlowEditor.vue';
@@ -26,9 +26,12 @@ const CALL_FLOW: FlowOut = {
   created_at: '2026-12-09T10:00:00+01:00',
   updated_at: '2026-12-09T10:00:00+01:00',
   created_by: '',
+  created_by_platform: false,
   updated_by: '',
+  updated_by_platform: false,
   gallery_card: '',
   last_run: null,
+  fixed_by_app: null,
 };
 
 /** The editor over `flow` after a «Save» refused with `fields`. */

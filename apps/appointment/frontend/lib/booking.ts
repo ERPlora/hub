@@ -3,10 +3,13 @@ import type { FormModalError } from '@erplora/ui/components';
 import type { ApiError } from '@erplora/ui/sdk';
 
 import { refusalWithFields } from '../../../../base/frontend/lib/refusal-fields';
-import type { AppointmentOut, AppointmentRow } from '../operations/appointments';
-import type { AppointmentCreateIn } from '../operations/booking';
-import type { UpdateIn } from '../operations/changes';
-import type { RecurringUpdateIn } from '../operations/series';
+import type {
+  AppointmentCreateIn,
+  AppointmentOut,
+  AppointmentRow,
+  RecurringUpdateIn,
+  UpdateIn,
+} from '../../../../frontend/generated/operation-types/appointment';
 import { dayOf, wallInput } from './clock';
 
 /** What the panel holds. */

@@ -7,6 +7,7 @@ from uuid import UUID
 from django.db import IntegrityError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.operations import atomic, operation
@@ -76,27 +77,15 @@ def _new_card(ctx: OperationContext, arguments: dict, fields: list[dict]) -> lis
     input=ProductCreateIn,
     output=ProductDetailOut,
     expose_api=True,
-    ai={
-        "description": "Create a product of the catalog with its tax category, its categories and, if given, "
-        "its initial stock and its custom fields.",
-        "risk": "normal",
-        "summary": _new_card,
-        "asks": {
-            "en": (
-                "add a new product: Iced Coffee, 3.50",
-                "create the product Croissant at 2 euros",
-                "add a lemon tart to my catalog at 4 euros",
-            ),
-            "es": (
-                "crea un producto nuevo: Café helado a 3,50",
-                "da de alta el cruasán, vale 2 euros",
-                "añade una tarta de limón al catálogo a 4 euros",
-            ),
-        },
-    },
+    confirm=Confirm(summary=_new_card),
 )
 def create_product(ctx: OperationContext, data: ProductCreateIn) -> dict:
-    """Saved whole or not at all: the product, its categories and its initial stock (an «initial» movement)."""
+    """Creates a product of the catalog with its price, tax category, unit, categories and, if given, initial stock, all
+    saved in one step or none.
+
+    An empty SKU takes the catalog's next number, from 10000, and the initial stock leaves an «initial» movement in the
+    ledger. Repeating the call with the same attempt_key answers the product it already created.
+    """
     already = product_before(data)
     if already is not None:
         return load_detail(ctx, already.id)
@@ -159,31 +148,15 @@ def _new_product(ctx: OperationContext, data: ProductCreateIn, **attempt: str) -
     input=ProductPatchIn,
     output=ProductDetailOut,
     expose_api=True,
-    ai={
-        "description": "Change a product, named by its id, SKU or name: its data, active or not, its stock "
-        "control, its categories, its custom fields (field_values) and whether the website's catalog shows it. The SKU, the type and the stock are not "
-        "changed here.",
-        "risk": "normal",
-        "check": "inventory.product.get",
-        "asks": {
-            "en": (
-                "change the price of the coffee to 1.80",
-                "rename the Tea product and make it inactive",
-                "the croissant now costs 2.20",
-                "hide the product Coffee from the website",
-            ),
-            "es": (
-                "cámbiale el precio al café a 1,80",
-                "renombra el producto Té y desactívalo",
-                "el cruasán ahora cuesta 2,20",
-                "oculta el producto Café de la página web",
-            ),
-        },
-        "summary": said_values,
-    },
+    confirm=Confirm(check="inventory.product.get", summary=said_values),
 )
 def update_product(ctx: OperationContext, data: ProductPatchIn) -> dict:
-    """Changes only the fields sent, with its categories, in one step; no change, no event."""
+    """Changes a product, named by its id, SKU or name: its data, whether it is active, its stock control, its
+    categories and whether the website shows it.
+
+    Only the fields sent change, in one step, and category_ids replaces every category it had. The SKU, the type and the
+    stock cannot be changed here, and the unit only while its stock is zero.
+    """
     hold_sent(Product, data.field_values)
     product = find_product(data.id, data.product, lock=True)
     sent = data.model_dump(exclude_unset=True, exclude_none=True, exclude={"id", "product", "category_ids", "field_values"})
@@ -231,26 +204,15 @@ def update_product(ctx: OperationContext, data: ProductPatchIn) -> dict:
     input=ProductRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "description": "Delete a product of the catalog, named by its id, SKU or name (logically: its movements "
-        "stay and its SKU and EAN-13 are freed).",
-        "risk": "high",
-        "check": "inventory.product.get",
-        "asks": {
-            "en": (
-                "delete the product Old Tea",
-                "remove the croissant from the catalog",
-            ),
-            "es": (
-                "borra el producto Té viejo",
-                "quita el cruasán del catálogo",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="inventory.product.get"),
 )
 def delete_product(ctx: OperationContext, data: ProductRefIn) -> dict:
-    """INVENTORY-F04: its movements stay; its photo of its own goes with it (INVENTORY-F31), once this is saved. An
-    image of the library is ERPlora's, not the business's: it stays, so that restoring it (INVENTORY-F34) shows it."""
+    """Deletes a product of the catalog, named by its id, SKU or name: it leaves the lists and the till, its stock
+    movements stay and its SKU and EAN-13 are freed.
+
+    A photo of its own is deleted with it; an image of the shared library stays linked, so the product shows it again if
+    it is restored.
+    """
     product = find_product(data.id, data.product, lock=True)
     photo = product.image
     product.is_deleted, product.is_active, product.deleted_at = True, False, timezone.now()
@@ -269,20 +231,15 @@ def delete_product(ctx: OperationContext, data: ProductRefIn) -> dict:
     permission=SYSTEM,
     input=ProductRestoreIn,
     output=ProductOut,
-    ai={
-        "description": "Bring a deleted product back to the catalog, the same product with its stock movements and "
-        "its image of the library (run by the platform when ERPlora's staff recovers the business from a separate "
-        "copy).",
-        "risk": "normal",
-    },
 )
 def restore_product(ctx: OperationContext, data: ProductRestoreIn) -> dict:
     """INVENTORY-F34: a deleted product back in every list and in the till, the same product (deleting keeps it,
-    INVENTORY-F04): its id, its codes, its categories, its stock and its image of the library, with every movement that
-    hangs from it. One deleted before deleting kept that image has none: it gets back the one it showed in the copy,
-    as one made again does (``base.images.from_copy``). Active and on sale, as unarchiving does: the «sold out» it had
-    was another day's. Not while another live product holds its SKU or its EAN-13 (it was made again since). Repeating
-    it on a product already back answers well and announces again, as deleting does, and changes nothing of it."""
+    INVENTORY-F04): its id, its codes, its categories, its stock and its image of the library, with every movement
+    that hangs from it. One deleted before deleting kept that image has none: it gets back the one it showed in the
+    copy, as one made again does (``base.images.from_copy``). Active and on sale, as unarchiving does: the «sold out»
+    it had was another day's. Not while another live product holds its SKU or its EAN-13 (it was made again since).
+    Repeating it on a product already back answers well and announces again, as deleting does, and changes nothing of
+    it. The platform runs it when ERPlora's staff recovers the business from a separate copy."""
     product = find_product(data.id, None, lock=True, rows=Product.objects.all())
     if product.is_deleted:
         product.is_deleted, product.deleted_at, product.is_active, product.is_sold_out = False, None, True, False
@@ -304,27 +261,14 @@ def restore_product(ctx: OperationContext, data: ProductRestoreIn) -> dict:
     input=ProductSoldOutIn,
     output=ProductOut,
     expose_api=True,
-    ai={
-        "description": "Mark a product sold out («86»: the till stops offering it, it stays active) or put it "
-        "back on sale, named by its id, SKU or name.",
-        "risk": "normal",
-        "check": "inventory.product.get",
-        "asks": {
-            "en": (
-                "mark the Tea as sold out for today",
-                "we ran out of croissants, stop offering them",
-                "put the coffee back on sale",
-            ),
-            "es": (
-                "marca el té con hielo como agotado",
-                "se nos han acabado los cruasanes, que no se vendan",
-                "vuelve a poner a la venta el café",
-            ),
-        },
-    },
+    confirm=Confirm(check="inventory.product.get"),
 )
 def set_sold_out(ctx: OperationContext, data: ProductSoldOutIn) -> dict:
-    """INVENTORY-F29: the till's catalog (INVENTORY-F27) re-runs on the event; no change, no event."""
+    """Marks a product sold out («86»: it stays active, but the till stops offering it) or puts it back on sale, named
+    by its id, SKU or name.
+
+    Sending the state it already has changes nothing.
+    """
     product = find_product(data.id, data.product, lock=True)
     if product.is_sold_out != data.sold_out:
         product.is_sold_out = data.sold_out
@@ -341,16 +285,12 @@ def set_sold_out(ctx: OperationContext, data: ProductSoldOutIn) -> dict:
     permission=SYSTEM,
     input=ProductRecoverIn,
     output=ProductOut,
-    ai={
-        "description": "Make again a product the business no longer holds, with the image of the library it had (run "
-        "by the platform when ERPlora's staff recovers the business from a separate copy).",
-        "risk": "normal",
-    },
 )
 def recover_product(ctx: OperationContext, data: ProductRecoverIn) -> dict:
     """BASE-F114: a product of a separate copy made again as its screen makes it, all or nothing: the product by
-    ``inventory.product.create``, then the image of the library it showed there (INVENTORY-F30), unless the library no
-    longer has it; never a photo of its own, deleted with the product (``base.images.from_copy``)."""
+    ``inventory.product.create``, then the image of the library it showed there (INVENTORY-F30), unless the library
+    no longer has it; never a photo of its own, deleted with the product (``base.images.from_copy``). The platform
+    runs it when ERPlora's staff recovers the business from a separate copy."""
     made = create_product(ctx, ProductCreateIn.model_validate(data.model_dump(include=set(ProductIn.model_fields))))
     if image := images.from_copy(ctx, data.image):
         _change_image(ctx, find_product(made.id, None), image)

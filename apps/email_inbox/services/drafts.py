@@ -5,6 +5,7 @@ that starts from an older version, or that is not its author's, is refused: noth
 from django.db import IntegrityError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
 from live.operations import atomic, operation
@@ -43,8 +44,6 @@ REPLY_ON_ITS_WAY_CODE = "email_inbox.reply_on_its_way"
 REPLY_ON_ITS_WAY = _("A reply to this conversation is on its way: wait until it leaves or until it is undone.")
 SCHEDULED_CODE = "email_inbox.draft_scheduled"
 SCHEDULED = _("This email is scheduled: cancel its sending to change it.")
-
-NOT_A_TOOL = {"description": "Not an assistant tool: the inbox's composer keeps what is written.", "risk": "high"}
 
 
 def told(ctx: OperationContext, name: str, draft: Draft, **extra) -> None:
@@ -220,9 +219,15 @@ def _existing(ctx: OperationContext, data: DraftSaveIn, person) -> Draft | None:
     permission="email_inbox.reply",
     input=DraftSaveIn,
     output=DraftOut,
-    ai=NOT_A_TOOL,
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def save_draft(ctx: OperationContext, data: DraftSaveIn) -> dict:
+    """Saves a draft as it is written: a reply in a conversation or a new email, also a forward, with its files.
+
+    The first save of a send_key creates it; each later one starts from the version it read, and one changed since is
+    refused instead of written over. Only its author changes it, and only while it is a draft.
+    """
     person = acting_hub_user(ctx)
     draft = _existing(ctx, data, person)
     created = draft is None
@@ -246,9 +251,14 @@ def save_draft(ctx: OperationContext, data: DraftSaveIn) -> dict:
     permission="email_inbox.reply",
     input=DraftRefIn,
     output=DraftRefIn,
-    ai=NOT_A_TOOL,
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def discard_draft(ctx: OperationContext, data: DraftRefIn) -> dict:
+    """Throws away one of the caller's drafts for good.
+
+    One on its way or scheduled is refused until it is taken back.
+    """
     draft = reachable_draft(ctx, data.id, lock=True)
     if draft is None:
         raise gone()
@@ -266,11 +276,15 @@ def discard_draft(ctx: OperationContext, data: DraftRefIn) -> dict:
     permission="email_inbox.reply",
     input=DraftRefIn,
     output=DraftOut,
-    ai=NOT_A_TOOL,
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def take_draft(ctx: OperationContext, data: DraftRefIn) -> dict:
-    """Somebody else's reply being written, or a scheduled email whose author is gone or no longer reaches its
-    account (which keeps its state and its time), becomes the caller's."""
+    """Takes a draft over for the caller: somebody else's reply being written, or a scheduled email left without its
+    author.
+
+    A scheduled email whose author is gone or no longer reaches its account keeps its state and its time.
+    """
     draft = reachable_draft(ctx, data.id, lock=True)
     if draft is None:
         raise gone()

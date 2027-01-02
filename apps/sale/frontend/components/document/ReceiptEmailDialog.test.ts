@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { errorFrame } from '../../../../../packages/ui/src/sdk/__tests__/live-harness';
 import { expectUnsavedFormAsksBeforeClosing, expectUntouchedWindowClosesAtOnce } from '../../../../../base/frontend/__tests__/unsaved-form';
 import { click, flush, ionValue, mountSale } from '../../__tests__/mount-sale';
-import type { ReceiptEmailListOut, ReceiptEmailOut } from '../../operations/sales';
+import type { ReceiptEmailListOut, ReceiptEmailOut } from '../../../../../frontend/generated/operation-types/sale';
 import ReceiptEmailDialog from './ReceiptEmailDialog.vue';
 
 const LIST = 'sale.email.list';

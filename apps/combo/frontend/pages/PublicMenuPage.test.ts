@@ -20,7 +20,7 @@ import PublicMenuCard from '../components/PublicMenuCard.vue';
 import { openDoor } from '../lib/door';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { PublicPageOut } from '../operations-public';
+import type { PublicPageOut } from '../../../../frontend/generated/operation-types/combo';
 import PublicMenuPage from './PublicMenuPage.vue';
 
 vi.mock('../lib/door', () => ({ openDoor: vi.fn() }));

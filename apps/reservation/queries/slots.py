@@ -69,22 +69,10 @@ SLOT_SORTS = {
     input=TimeSlotListIn,
     output=TimeSlotPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what booking slots do we have?",
-                "at what times do we take reservations on weekends?",
-            ),
-            "es": (
-                "lista las franjas horarias de la semana",
-                "¿en qué horarios aceptamos reservas los fines de semana?",
-            ),
-        },
-        "description": "Lists the slots the book takes reservations in (weekday 0 = Monday … 6 = Sunday, from, to, "
-        "maximum reservations and guests), by weekday and start."
-    },
 )
 def list_slots(ctx: OperationContext, params: TimeSlotListIn) -> dict:
+    """Lists the slots the book takes reservations in, by weekday and start: from, to and the most reservations and
+    guests of each. What is left of them on a given day is in reservation.availability.day."""
     rows = TimeSlot.objects.filter(is_deleted=False)
     if params.day_of_week is not None:
         rows = rows.filter(day_of_week=params.day_of_week)
@@ -98,21 +86,8 @@ def list_slots(ctx: OperationContext, params: TimeSlotListIn) -> dict:
     input=TimeSlotRefIn,
     output=TimeSlotDetailOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "how many bookings fit in the Saturday 8 pm slot?",
-                "show me the Sunday lunch slot",
-            ),
-            "es": (
-                "¿cuántas reservas caben en la franja del domingo a las 13:30?",
-                "enséñame la franja del domingo a mediodía",
-            ),
-        },
-        "description": "Reads one slot the book takes reservations in: by id, or by its weekday (0 = Monday … 6 = "
-        "Sunday) and its start."
-    },
 )
 def get_slot(ctx: OperationContext, params: TimeSlotRefIn) -> dict:
+    """One slot the book takes reservations in, by its id or by its weekday and its start."""
     slot = find_slot(params.id, params.day_of_week, params.start_time)
     return {**slot_out(slot), "label": slot_label(slot, ctx.language)}

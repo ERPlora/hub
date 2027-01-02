@@ -11,7 +11,7 @@ from apps.verifactu.schemas.fields import SEARCH, Direction, KindCode, OptionalT
 
 class EventOut(Schema):
     id: UUID = Field(description="Id of the event.")
-    created_at: dt.datetime = Field(description="When it happened.")
+    created_at: dt.datetime = Field(description="When it happened: ISO 8601, in UTC.")
     kind: KindCode = Field(description="What happened.")
     severity: SeverityCode = Field(
         description="debug, info, warning, error or critical."
@@ -23,13 +23,13 @@ class EventOut(Schema):
 
 class EventListIn(PageIn):
     search: OptionalText(120) = Field(
-        None, description=SEARCH + " In the type or the message, in Spanish or English."
+        None, description=SEARCH + " In the type or the message, in Spanish or English.", examples=["rejected"]
     )
-    kind: KindCode | None = Field(None, description="Only this type.")
-    severity: SeverityCode | None = Field(None, description="Only this severity.")
-    date_from: dt.date | None = Field(None, description="On this day or later.")
-    date_to: dt.date | None = Field(None, description="On this day or earlier.")
+    kind: KindCode | None = Field(None, description="Only this type.", examples=["failed"])
+    severity: SeverityCode | None = Field(None, description="Only this severity.", examples=["error"])
+    date_from: dt.date | None = Field(None, description="On this day (YYYY-MM-DD) or later.", examples=["2026-12-01"])
+    date_to: dt.date | None = Field(None, description="On this day (YYYY-MM-DD) or earlier.", examples=["2026-12-31"])
     sort: Literal["created_at", "kind", "severity"] | None = Field(
-        None, description="Column to sort by (the newest first by default)."
+        None, description="Column to sort by (the newest first by default).", examples=["severity"]
     )
-    dir: Direction = Field("desc", description="asc or desc.")
+    dir: Direction = Field("desc", description="asc or desc.", examples=["desc"])

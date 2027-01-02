@@ -70,25 +70,13 @@ def _flag(value: bool | None) -> str:
     input=RecordExportIn,
     output=ExportOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "export this month's clock-ins to CSV",
-                "download October's working days for the labour inspection",
-                "give me last week's working days as a CSV",
-            ),
-            "es": (
-                "exporta los fichajes del mes en CSV",
-                "descarga las jornadas de octubre para la inspección de trabajo",
-                "saca en CSV las jornadas de la semana pasada",
-            ),
-        },
-        "description": "Exports the working days of the filter (every page) as a CSV for the accountant or a "
-        "labour inspection: date, person, clock-in, clock-out, break and worked minutes, status and "
-        "whether it was clocked within the workplace radius. An employee exports only their own."
-    },
 )
 def export_records(ctx: OperationContext, params: RecordExportIn) -> dict:
+    """Exports the working days of a filter, every page of it, as a CSV file for the accountant or a labour inspection.
+
+    It takes the filters of attendance.record.list, and an employee exports only their own days. One row per day:
+    date, person, local clock-in and clock-out, break and worked minutes, status and whether each mark was within the
+    radius."""
     as_of = timezone.now()
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\r\n")

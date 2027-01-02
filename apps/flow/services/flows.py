@@ -3,6 +3,7 @@ they may do."""
 
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import InvalidPayload, PermissionDenied
 from live.operations import operation
@@ -36,30 +37,13 @@ NUMBERED = "%(name)s (%(n)s)"
     permission=MANAGE,
     input=CreateIn,
     output=FlowOut,
-    ai={
-        "asks": {
-            "en": (
-                "create the automation from the assistant's draft",
-                "set up a new automation that runs every Monday at 9",
-            ),
-            "es": (
-                "crea la automatización a partir del borrador que me propusiste",
-                "monta una automatización nueva que arranque cada lunes a las 9",
-            ),
-        },
-        "description": "Create an automation from scratch, from a gallery card or from the assistant's draft "
-        "(`draft_id`, which is marked as used in the same step). It is born paused and with no permission "
-        "(`flow.flow.set_enabled` turns it on); prefer `flow.draft.propose` when somebody asks you for one, and before "
-        "either see whether a ready-made automation an app brings does it (`flow.recipe.list`): then turn that one on "
-        "with `flow.recipe.enable`. A key the person tells you for a call never goes in a step as it is (a "
-        "call's `headers`).",
-        "risk": "normal",
-        "summary": assistant_card.automation,
-        "items": {"steps": assistant_card.steps},
-        "check": "flow.flow.check",
-    },
+    confirm=Confirm(check="flow.flow.check", summary=assistant_card.automation, items={"steps": assistant_card.steps}),
 )
 def create_flow(ctx: OperationContext, data: CreateIn) -> dict:
+    """Creates an automation from scratch, from a gallery card or from a draft (draft_id, marked as used in the same
+    step). It is born paused and with no permissions: flow.flow.grant allows what it may run and
+    flow.flow.set_enabled turns it on. When a ready-made automation does it (flow.recipe.list), flow.recipe.enable
+    turns that one on instead."""
     if (already := flow_before(ctx, data)) is not None:
         return flow_row(already)
     now = timezone.now()
@@ -96,31 +80,18 @@ def create_flow(ctx: OperationContext, data: CreateIn) -> dict:
     permission=MANAGE,
     input=UpdateIn,
     output=FlowOut,
-    ai={
-        "asks": {
-            "en": (
-                "change the name of the welcome automation to «New customers»",
-                "change the steps of the birthday automation",
-            ),
-            "es": (
-                "cambia el nombre de la automatización de bienvenida a «Clientes nuevos»",
-                "modifica los pasos de la automatización de cumpleaños",
-            ),
-        },
-        "description": "Change an automation, by its id or its name: its name, what starts it or its steps (to turn "
-        "it on or pause it, `flow.flow.set_enabled`). Only what is sent changes; its permissions stay. Changing the trigger or the steps "
-        "raises its version, and what is already running goes on with the version it started with. What its app fixes "
-        "on one built from a recipe (`fixed_by_app` of `flow.flow.detail`) cannot be left out: give it another value. "
-        "What one an app brings lacks of what its app brings today is said by `flow.recipe.list` and repaired with "
-        "`flow.recipe.repair`, never guessed. A key the person tells you for a call never goes in a step as it is (a "
-        "call's `headers`).",
-        "risk": "normal",
-        "summary": assistant_card.change,
-        "items": {"steps": assistant_card.steps},
-        "check": ("flow.flow.detail", "flow.flow.check"),
-    },
+    confirm=Confirm(
+        check=("flow.flow.detail", "flow.flow.check"),
+        summary=assistant_card.change,
+        items={"steps": assistant_card.steps},
+    ),
 )
 def update_flow(ctx: OperationContext, data: UpdateIn) -> dict:
+    """Changes the name, the trigger or the steps of an automation, by its id or its name; only what is sent changes,
+    and its permissions and its switch stay. Changing the trigger or the steps raises its version, and the runs
+    already under way go on with the version they started with. What its app fixes on one built from a recipe
+    (fixed_by_app of flow.flow.detail) cannot be left out, only given another value. What one built from a recipe
+    lacks of what its app brings today is in flow.recipe.list, and flow.recipe.repair adds it."""
     now = timezone.now()
     flow = resolve_flow(data.id, data.flow, lock=True)
     _taken_off(ctx, flow, data.trigger, data.steps)
@@ -173,26 +144,11 @@ def update_flow(ctx: OperationContext, data: UpdateIn) -> dict:
     permission=MANAGE,
     input=EnabledIn,
     output=FlowOut,
-    ai={
-        "asks": {
-            "en": (
-                "turn on the welcome automation",
-                "pause the birthday automation",
-            ),
-            "es": (
-                "enciende la automatización que salta al cobrar una venta",
-                "pausa la automatización de cumpleaños",
-                "vuelve a encender la automatización de reseñas",
-            ),
-        },
-        "description": "Turn an automation on or pause it, by its id or its name («activate the welcome "
-        "automation», «pause the cash close one»). A schedule turned on counts from now. Turning on one that "
-        "lacks permissions leaves it doing nothing until they are granted: say so.",
-        "risk": "high",
-        "check": "flow.flow.detail",
-    },
+    confirm=Confirm(risk="high", check="flow.flow.detail"),
 )
 def set_enabled(ctx: OperationContext, data: EnabledIn) -> dict:
+    """Turns an automation on or pauses it, by its id or its name. A schedule turned on counts from now, and one turned
+    on without every permission it needs does nothing until they are granted."""
     flow = resolve_flow(data.id, data.flow, lock=True)
     _switch(ctx, flow, data.enabled)
     return flow_row(flow)
@@ -216,25 +172,11 @@ def _switch(ctx: OperationContext, flow: Flow, enabled: bool) -> None:
     permission=MANAGE,
     input=DuplicateIn,
     output=FlowOut,
-    ai={
-        "asks": {
-            "en": (
-                "make a copy of the welcome automation",
-                "duplicate the birthday automation",
-                "make another automation like the welcome one",
-            ),
-            "es": (
-                "haz una copia de la automatización de bienvenida",
-                "duplica la automatización de cumpleaños",
-            ),
-        },
-        "description": "Copy an automation: «Copy of …», paused, with the same trigger and steps and none of its "
-        "permissions or history.",
-        "risk": "normal",
-        "check": "flow.flow.detail",
-    },
+    confirm=Confirm(check="flow.flow.detail"),
 )
 def duplicate_flow(ctx: OperationContext, data: DuplicateIn) -> dict:
+    """Copies an automation as «Copy of …», paused, with the same trigger and steps and none of its permissions or
+    history. Sending the same attempt key again returns the copy already made."""
     if (already := flow_before(ctx, data, COPY_REUSED)) is not None:
         return flow_row(already)
     original = resolve_flow(data.id, data.flow)
@@ -273,24 +215,11 @@ def duplicate_flow(ctx: OperationContext, data: DuplicateIn) -> dict:
     permission=MANAGE,
     input=FlowRefIn,
     output=DeletedOut,
-    ai={
-        "asks": {
-            "en": (
-                "delete the birthday automation",
-                "get rid of the welcome automation but keep its history",
-            ),
-            "es": (
-                "borra la automatización de cumpleaños",
-                "quita la automatización de bienvenida, ya no la uso",
-            ),
-        },
-        "description": "Delete an automation, by its id or its name: it stops at once, what was waiting is "
-        "cancelled and its history stays. Cannot be undone.",
-        "risk": "high",
-        "check": "flow.flow.detail",
-    },
+    confirm=Confirm(risk="high", check="flow.flow.detail"),
 )
 def delete_flow(ctx: OperationContext, data: FlowRefIn) -> dict:
+    """Deletes an automation by its id or its name: it stops at once, its waiting runs and their questions are
+    cancelled and its history stays. It cannot be undone; flow.flow.set_enabled pauses one for a while instead."""
     flow = resolve_flow(data.id, data.flow, lock=True)
     now = timezone.now()
     with translation.override(flow.language):
@@ -325,26 +254,12 @@ def delete_flow(ctx: OperationContext, data: FlowRefIn) -> dict:
     permission=MANAGE,
     input=GrantIn,
     output=FlowOut,
-    ai={
-        "asks": {
-            "en": (
-                "grant the welcome automation the permission to create tasks",
-                "give the birthday automation permission to send WhatsApp messages",
-            ),
-            "es": (
-                "dale permiso a la automatización de bienvenida para crear tareas",
-                "deja que la automatización de cumpleaños mande WhatsApp a los clientes",
-                "autoriza a la automatización de las ventas cobradas a leer los clientes",
-            ),
-        },
-        "description": "Set the whole list of actions and reads an automation may run, by name: what is not in "
-        "the list is withdrawn. A list that names something this business does not have is refused whole. "
-        "An automation does nothing it was not allowed.",
-        "risk": "high",
-        "check": "flow.flow.detail",
-    },
+    confirm=Confirm(risk="high", check="flow.flow.detail"),
 )
 def grant(ctx: OperationContext, data: GrantIn) -> dict:
+    """Sets the whole list of actions and reads an automation may run, by name; whatever is not in the list is
+    withdrawn. A list that names something this business does not have, or that the caller may not do, is refused
+    whole."""
     flow = resolve_flow(data.id, data.flow, lock=True)
     problems: dict[str, str] = {}
     code = "invalid_payload"

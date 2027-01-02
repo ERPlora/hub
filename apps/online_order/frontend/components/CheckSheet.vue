@@ -10,7 +10,7 @@ import { computed } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import CheckDiscountItem from '../../../sale/frontend/components/CheckDiscountItem.vue';
 import CheckLineItems from '../../../sale/frontend/components/CheckLineItems.vue';
-import type { TableCheckOut } from '../operations/table-payment';
+import type { TableCheckOut } from '../../../../frontend/generated/operation-types/online_order';
 
 const props = defineProps<{
   check: TableCheckOut | null;

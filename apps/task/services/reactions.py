@@ -19,13 +19,9 @@ SYSTEM = "task.system"
     permission=SYSTEM,
     input=MemberReleaseIn,
     output=ReleasedOut,
-    ai={
-        "description": "Platform reaction to staff.member.terminated: the open tasks of the person who "
-        "left are left without an assignee.",
-        "risk": "normal",
-    },
 )
 def release_member(ctx: OperationContext, data: MemberReleaseIn) -> dict:
+    """Leaves the open tasks of a person who left the team without an assignee."""
     tasks = list(
         Task.objects.select_for_update()
         .filter(assigned_to_id=data.id)

@@ -9,9 +9,9 @@ names it, the tools that do it and the screen where it is done."""
 import re
 
 from django.apps import apps
-from live import assistant as shared
 from live.operations import get, registry
 
+from base.operation_description import description_of
 from base import assistant
 
 CREATE = "modifier.group.create"
@@ -22,13 +22,11 @@ SCREEN = re.compile(r"\(\s*(/[a-z_/-]+)\s*\)")
 
 
 def test_creating_a_group_names_the_tools_that_finish_it():
-    """A new group has no options and applies to nothing: both are writes the assistant has, named so that it offers
-    them, and the search that brings them when they are not at hand."""
-    text = " ".join(shared.description(get(CREATE)).split())
+    """A new group has no options and applies to nothing: both are writes the assistant has."""
+    text = " ".join(description_of(get(CREATE)).split())
     cited = set(OPERATION.findall(text))
 
-    assert "You can do both: offer it." in text
-    assert {"modifier.option.create", "modifier.link.attach", "base.assistant.find_tools"} <= cited
+    assert {"modifier.option.create", "modifier.link.attach"} <= cited
     for name in cited:
         assert name in registry, f"{CREATE} names {name}, which is no operation"
     assert assistant.tools.is_tool(get("modifier.option.create"))
@@ -38,7 +36,7 @@ def test_creating_a_group_names_the_tools_that_finish_it():
 def test_creating_a_group_sends_the_person_to_the_modifiers_screen_only():
     """Where the person applies a group is the group's own form, on the screen of Modifiers: the description cites
     that path and no screen of another app, and it tells that a product's own form in Inventory has no groups."""
-    text = " ".join(shared.description(get(CREATE)).split())
+    text = " ".join(description_of(get(CREATE)).split())
     screens = SCREEN.findall(text)
     own = {item.path for item in apps.get_app_config("modifier").navigation}
 

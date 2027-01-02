@@ -3,7 +3,7 @@
 // and a section with its notes while one of its items lacks something; a section with only text keeps coming. An item of
 // the catalog starts with the rate its invoice takes today, which is the one issuing it applies.
 import type { DraftLine } from '../components/lines';
-import type { QuoteLineOut } from '../operations/quotes';
+import type { QuoteLineOut } from '../../../../frontend/generated/operation-types/invoice';
 import type { CategoryRates } from './categoryRates';
 import type { Money } from './format';
 import { draftLinesOf } from './quote';

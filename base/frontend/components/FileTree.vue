@@ -4,11 +4,11 @@
 import { HubIcon } from '@erplora/ui/shell';
 import { ref } from 'vue';
 
-import type { FileFolder } from '../operations/files';
+import type { FileFolderOut } from '../../../frontend/generated/operation-types/base';
 
 defineOptions({ name: 'FileTree' });
 
-const props = defineProps<{ nodes: FileFolder[]; selected: string; droppable: boolean; dragging: string | null }>();
+const props = defineProps<{ nodes: FileFolderOut[]; selected: string; droppable: boolean; dragging: string | null }>();
 const emit = defineEmits<{ select: [path: string]; drop: [path: string] }>();
 
 const target = ref<string | null>(null);

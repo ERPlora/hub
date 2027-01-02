@@ -19,9 +19,7 @@ from apps.inventory.tests.test_assistant_card_records import fields_of
 from apps.modifier import events
 from apps.modifier.models import ModifierOption
 from apps.modifier.schemas.options import OptionIn, OptionPatchIn
-from base.models import Membership
 from base.tenancy.context import current_alias, use_hub
-from base.tests.test_assistant_asks import assert_offered_with_room, comparable, probe_phrases
 
 from .conftest import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, catalog_of, ctx_for, make_product, received, run
 
@@ -174,11 +172,6 @@ def test_the_assistants_card_says_the_allergens_by_their_names_in_spanish(extras
 def test_the_assistants_card_of_a_new_option_says_them_too(extras):
     fields = fields_of("modifier.option.create", {"group": "Extras", "name": "Queso", "allergens": ["milk"]}, "es")
     assert (fields["allergens"]["label"], fields["allergens"]["value"]) == ("Alérgenos", ["Leche"])
-
-
-def test_asking_the_assistant_to_mark_an_allergen_on_an_option_offers_its_change(catalog_of):
-    assert comparable(MARK_MILK) not in probe_phrases()
-    assert_offered_with_room(catalog_of(Membership.Role.OWNER, "es"), "modifier.option.update", MARK_MILK)
 
 
 # Every read of an option carries them

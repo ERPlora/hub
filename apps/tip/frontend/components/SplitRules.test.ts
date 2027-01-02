@@ -9,7 +9,7 @@ import type { Component } from 'vue';
 import { BYE, errorFrame, flush } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { confirm } from '../__tests__/confirm-spy';
 import { MANAGER, mountTip } from '../__tests__/mount-tip';
-import type { PolicyOut, RuleOut } from '../operations/split';
+import type { PolicyOut, RuleOut } from '../../../../frontend/generated/operation-types/tip';
 import RuleFormModal from './RuleFormModal.vue';
 import SplitRules from './SplitRules.vue';
 import { layOutPhone } from '../../../../frontend/testing/table-box';

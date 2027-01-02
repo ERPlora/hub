@@ -37,22 +37,12 @@ def _words(text: str | None) -> list[str]:
     permission=VIEW,
     input=EventListIn,
     output=Page[EventOut],
-    ai={
-        "description": "VeriFactu's audit events, newest first, each message in the reader's language: search by the "
-        "words shown (in Spanish or English), filter by type, severity and day.",
-        "asks": {
-            "en": (
-                "search VeriFactu's audit trail for errors",
-                "which serious warnings did VeriFactu note down?",
-            ),
-            "es": (
-                "busca errores en el historial de auditoría de VeriFactu",
-                "¿qué incidencias graves ha apuntado VeriFactu?",
-            ),
-        },
-    },
 )
 def list_events(ctx: OperationContext, data: EventListIn) -> dict:
+    """Lists VeriFactu's audit events, newest first, each message in the reader's language, searched by the words shown
+    in Spanish or English.
+
+    Filtered by type, severity and day, a page at a time; verifactu.stats.events_recent gives only the latest few."""
     queryset = Event.objects.select_related("record")
     words = _words(data.search)
     if words:

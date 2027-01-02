@@ -3,6 +3,7 @@
 from typing import Annotated
 
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from apps.appointment.schemas.fields import In, Minutes
 from base.schemas.assistant import no_limit
@@ -12,6 +13,10 @@ AdvanceDays = Annotated[int, Field(ge=0, le=365, json_schema_extra=no_limit())]
 
 
 class SettingsIn(In):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"min_booking_notice": 120, "auto_confirm_online": True}]}
+    )
+
     default_duration: Minutes | None = Field(
         None, description="Minutes of a booking with no service length."
     )
@@ -56,15 +61,23 @@ class SettingsIn(In):
 
 
 class SettingsOut(Schema):
-    default_duration: int
-    min_booking_notice: int
-    max_advance_booking: int
-    allow_overlapping: bool
-    allow_customer_cancellation: bool
-    cancellation_notice_hours: int
-    calendar_start_hour: int
-    calendar_end_hour: int
-    slot_interval: int
-    auto_confirm_online: bool
-    offer_rebooking: bool
-    timezone: str
+    default_duration: int = Field(description="Minutes of a booking whose services have no length.")
+    min_booking_notice: int = Field(
+        description="Minutes ahead the customer must book; the front desk may book for now."
+    )
+    max_advance_booking: int = Field(description="Days ahead one may book; 0 = no limit.")
+    allow_overlapping: bool = Field(
+        description="True: the front desk is warned of an overlap and may book anyway; false: never."
+    )
+    allow_customer_cancellation: bool = Field(description="Whether the customer may cancel her own appointment.")
+    cancellation_notice_hours: int = Field(description="Hours before the start until which the customer may cancel.")
+    calendar_start_hour: int = Field(description="The hour the calendar starts at (0 to 23).")
+    calendar_end_hour: int = Field(description="The hour the calendar ends at.")
+    slot_interval: int = Field(description="Minutes between one free time and the next.")
+    auto_confirm_online: bool = Field(
+        description="Whether the customer's own bookings are born confirmed; false: pending, to review."
+    )
+    offer_rebooking: bool = Field(
+        description="Whether charging an appointment at the till offers to book the next one."
+    )
+    timezone: str = Field(description="The business's time zone (IANA).")

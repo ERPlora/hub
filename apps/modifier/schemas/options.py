@@ -6,7 +6,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
 from ninja import Field
-from pydantic import model_validator
+from pydantic import ConfigDict, model_validator
 
 from apps.modifier.schemas.fields import (
     A_GROUP,
@@ -60,10 +60,10 @@ class _OwningGroup(_Input):
 class OptionListIn(PageIn):
     group_id: UUID | None = Field(None, description="Only the options of this group.")
     group: Said | None = Field(
-        None, description="Only the options of the group with this name."
+        None, description="Only the options of the group with this name.", examples=["Extras"]
     )
     search: Search | None = Field(
-        None, description="Part of the name or of the kitchen name."
+        None, description="Part of the name or of the kitchen name.", examples=["cheese"]
     )
     sort: OptionSort = Field(
         "sort_order",
@@ -72,12 +72,19 @@ class OptionListIn(PageIn):
 
 
 class OptionRefIn(_Input):
-    id: UUID | None = Field(None, title=OPTION, description="The option's id.", json_schema_extra=AN_OPTION)
+    id: UUID | None = Field(
+        None,
+        title=OPTION,
+        description="The option's id.",
+        json_schema_extra=AN_OPTION,
+        examples=["0193a1c3-4d5e-7f6a-9b7c-8d9e0f1a2b3c"],
+    )
     option: Said | None = Field(
         None,
         title=OPTION,
         description="The option's name, when its id is not known (e.g. «No onion»).",
         json_schema_extra=unless_given(AN_OPTION_BY_NAME, "id"),
+        examples=["No onion"],
     )
     group_id: UUID | None = Field(
         None,
@@ -88,6 +95,7 @@ class OptionRefIn(_Input):
         None,
         description="Its group's name, when two groups have an option with that name.",
         json_schema_extra=A_GROUP_OF_AN_OPTION,
+        examples=["Extras"],
     )
 
     @model_validator(mode="after")
@@ -127,7 +135,20 @@ class _OptionFields(_Input):
 
 # Bases in this order keep the group's fields first in the schema, as they have always come, and the allergens last.
 class OptionIn(AllergensIn, _OptionFields, _OwningGroup):
-    pass
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "group": "Extras",
+                    "name": "Cheese",
+                    "kitchen_name": "+CHEESE",
+                    "price_delta": 150,
+                    "allergens": ["milk"],
+                },
+                {"group": "Doneness", "name": "Medium rare", "price_delta": 0, "is_default": True},
+            ],
+        }
+    )
 
 
 class OptionOfCopyIn(AllergensIn, _OptionFields):
@@ -136,6 +157,15 @@ class OptionOfCopyIn(AllergensIn, _OptionFields):
 
 class OptionPatchIn(AllergensPatchIn, OptionRefIn):
     """Only the fields sent are changed; ``null`` leaves one as it is; ``tax_category_key: ""`` clears it."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"option": "Cheese", "group": "Extras", "price_delta": 200},
+                {"id": "0193a1c3-4d5e-7f6a-9b7c-8d9e0f1a2b3c", "allergens": ["milk", "egg"]},
+            ],
+        }
+    )
 
     name: Name | None = Field(None, description="New name.")
     kitchen_name: KitchenName | None = Field(

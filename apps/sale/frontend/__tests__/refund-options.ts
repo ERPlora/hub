@@ -1,5 +1,5 @@
 // What `sale.refund.options` answers for a sale of one euro in cash, with nothing refunded yet.
-import type { RefundOptionsOut } from '../operations/refunds';
+import type { RefundOptionsOut } from '../../../../frontend/generated/operation-types/sale';
 
 export const REFUND_OPTIONS: RefundOptionsOut = {
   sale_id: 's1',

@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { click, mountAttendance, settle } from '../__tests__/mount-attendance';
-import type { CorrectionOut, RecordOut } from '../operations';
+import type { CorrectionOut, RecordOut } from '../../../../frontend/generated/operation-types/attendance';
 import HistoryModal from './HistoryModal.vue';
 
 const DAY = { id: 'r1', member_name: 'Bea Ruiz', work_date: '2026-10-05', status: 'closed' } as RecordOut;

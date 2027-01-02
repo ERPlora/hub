@@ -5,7 +5,7 @@ import type { Router } from 'vue-router';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { type Answers, memoryRouter, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -40,7 +40,7 @@ export const VIEWER: SessionMe = withMenu('expense', {
   permissions: ['expense.view'],
 });
 
-export function business(fields: Partial<Business> = {}): Business {
+export function business(fields: Partial<BusinessOut> = {}): BusinessOut {
   return {
     name: 'Bar Plaza',
     country: 'ES',
@@ -72,7 +72,7 @@ export interface MountOptions {
   /** Mounted into this element of the document, where Ionic loads its elements and draws their native parts. */
   attachTo?: HTMLElement;
   /** What `base.business.get` answers in place of Bar Plaza (`business()`); `null`: it never answers. */
-  business?: Business | null;
+  business?: BusinessOut | null;
 }
 
 export async function mountExpense(component: Component, options: MountOptions = {}) {

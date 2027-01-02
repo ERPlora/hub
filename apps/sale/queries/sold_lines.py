@@ -57,9 +57,10 @@ def sold_line_row(line: SaleLine, revenue: int, sold_quantity: Decimal) -> dict:
     expose_api=True,
 )
 def list_sold_lines(ctx: OperationContext, params: SaleLineListIn) -> dict:
-    """The products and services customers took, a row each, a page at a time, by name, by customer or by the same filters
-    as the list they belong to: its number and day, quantity, price and amount, less what came back. It says when and
-    where something went; never add a page up to say what goes best, which Reports calculates over every row."""
+    """The products and services customers took, one row per line, a page at a time: its number and day, quantity,
+    price and amount, less what came back. Searched by name, number or customer, with the same filters as the list
+    they belong to. It says when and where something went; a page is never added up for what goes best, which
+    Reports calculates over every line."""
     # The search finds lines, not sales: a product's name finds only its lines, a sale's number or customer all of its.
     # The sales list's own search, which finds sales, is ``sale_search``.
     sales = filtered_sales(ctx, params.model_copy(update={"search": params.sale_search}))

@@ -12,7 +12,7 @@ alike, by two reads because two permissions ask for them."""
 from uuid import UUID
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.kitchen.queries.catalog import find_category, find_product
 from apps.kitchen.schemas.said import CategorySaidIn, DishesFoundOut, DishesSaidIn, FoundOut, ProductSaidIn
@@ -33,7 +33,6 @@ def _product(product_id: UUID | None, said: str | None) -> dict:
     permission="kitchen.manage_station",
     input=ProductSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_routed_product(ctx: OperationContext, data: ProductSaidIn) -> dict:
     """The product a route sends to a station or takes away; none said, none (the route is a category's)."""
@@ -46,7 +45,6 @@ def find_routed_product(ctx: OperationContext, data: ProductSaidIn) -> dict:
     permission="kitchen.manage_station",
     input=CategorySaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_routed_category(ctx: OperationContext, data: CategorySaidIn) -> dict:
     """The category a route sends to a station or takes away; none said, none (the route is a product's)."""
@@ -62,7 +60,6 @@ def find_routed_category(ctx: OperationContext, data: CategorySaidIn) -> dict:
     permission="kitchen.add_ticket",
     input=ProductSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_dish_product(ctx: OperationContext, data: ProductSaidIn) -> dict:
     """The product of one dish of a ticket made by hand, as its card names it; none said, none (a dish in the cook's own
@@ -76,7 +73,6 @@ def find_dish_product(ctx: OperationContext, data: ProductSaidIn) -> dict:
     permission="kitchen.add_ticket",
     input=DishesSaidIn,
     output=DishesFoundOut,
-    ai=INTERNAL,
 )
 def find_dish_products(ctx: OperationContext, data: DishesSaidIn) -> dict:
     """The products of the dishes of a ticket made by hand, as the write checks them all before its card; a dish in

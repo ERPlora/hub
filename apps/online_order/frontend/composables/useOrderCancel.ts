@@ -7,7 +7,7 @@ import { ref } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import type { BasketLine } from '../lib/basket';
-import type { PublicOrderOut } from '../operations';
+import type { PublicOrderOut } from '../../../../frontend/generated/operation-types/online_order';
 
 export function useOrderCancel(cancel: (id: string) => Promise<BasketLine[]>, restore: (lines: BasketLine[]) => void) {
   const { t } = useBaseI18n();

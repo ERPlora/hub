@@ -5,18 +5,20 @@ from uuid import UUID
 
 from ninja import Field, Schema
 
+from apps.invoice.schemas.fields import EXAMPLE_REFUND_ID
+
 
 class RefundGetIn(Schema):
     """A refund of the Sales app, by its id."""
 
-    refund_id: UUID = Field(description="Id of the refund document of the Sales app.")
+    refund_id: UUID = Field(description="Id of the refund document of the Sales app.", examples=[EXAMPLE_REFUND_ID])
 
 
 class RefundOut(Schema):
     """A refund of the Sales app as Invoicing names it: the sale it gives back and what it gave back."""
 
-    id: UUID
-    sale_id: UUID
+    id: UUID = Field(description="Id of the refund of the Sales app.")
+    sale_id: UUID = Field(description="Id of the sale it gives back.")
     sale_number: str = Field(description="Number of the sale it gives back, as printed on its ticket.")
     total: int = Field(
         description="What it gave back, in the minor unit of its currency.",

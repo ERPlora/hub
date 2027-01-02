@@ -10,7 +10,7 @@ import type { Component } from 'vue';
 
 import { filtersSaid } from '../../../../base/frontend/__tests__/list-download';
 import { errorFrame, flush, mountInbox, prop, words } from '../__tests__/mount-inbox';
-import type { DraftRowOut } from '../operations/drafts';
+import type { DraftRowOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import DraftsTable from './DraftsTable.vue';
 
 const row = (over: Partial<DraftRowOut> = {}): DraftRowOut => ({

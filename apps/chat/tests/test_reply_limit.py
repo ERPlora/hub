@@ -5,7 +5,7 @@ import uuid
 
 import pytest
 from live.errors import Conflict, NotFound, PermissionDenied
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.chat.models import Message
 from apps.chat.schemas.conversations import ConversationOut, ReplyCheckIn
@@ -20,7 +20,7 @@ CHECK = "chat.message.check"
 def test_declaration():
     op = get(CHECK)
     assert (op.kind, op.permission, op.input, op.output) == ("query", "chat.reply", ReplyCheckIn, ConversationOut)
-    assert (op.ai_spec(), op.expose_api) == (INTERNAL, False)
+    assert (op.ai_spec(), op.expose_api) == (None, False)
 
 
 @pytest.mark.parametrize("sent", [0, 2])

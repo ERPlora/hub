@@ -29,9 +29,10 @@ import { useFirstAnswer } from '../composables/useFirstAnswer';
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
 import { formatDate, runStatusPill, stateWords } from '../lib/phrasing';
-import { RUN_STATUSES, type TriggerKind } from '../operations/fields';
-import type { FlowListIn, FlowOut, FlowState } from '../operations/flows';
+import type { FlowListIn, FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+
+const RUN_STATUSES: readonly NonNullable<FlowOut['last_run']>['status'][] = ['running', 'waiting', 'calling', 'asking', 'succeeded', 'stopped', 'failed', 'cancelled'];
 
 defineProps<{ /** Automations of the business, unfiltered. */ allTotal: number }>();
 const emit = defineEmits<{ open: [flow: FlowOut]; ready: [] }>();
@@ -45,7 +46,7 @@ const table = useServerTable<NonNullable<FlowListIn['sort']>>({
   sort: '-updated_at',
   filters: () => ({
     ...(filters.value.state ? { enabled: filters.value.state === 'active' } : {}),
-    ...(filters.value.trigger_kind ? { trigger_kind: filters.value.trigger_kind as TriggerKind } : {}),
+    ...(filters.value.trigger_kind ? { trigger_kind: filters.value.trigger_kind as FlowOut['trigger']['kind'] } : {}),
   }),
 });
 const paging = tablePaging(table);
@@ -158,7 +159,7 @@ function when(iso: string): string {
   return formatDate(iso, phrasing.value.locale, phrasing.value.timeZone);
 }
 
-const STATES: readonly FlowState[] = ['active', 'paused', 'unfinished'];
+const STATES: readonly FlowOut['state'][] = ['active', 'paused', 'unfinished'];
 const columns = computed<DataTableColumn<FlowOut>[]>(() => [
   { key: 'name', label: phrasing.value.t('flow.list.columns.name'), cell: 'name', minWidth: '12rem', sortable: true },
   // When it starts, which its row says under its name, in a column of its own in the downloaded file.

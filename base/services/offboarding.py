@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from base import events, registry
@@ -216,7 +216,7 @@ def final_copy(hub: Hub, now: dt.datetime) -> HubDump | None:
 
 
 # Not an assistant tool: the worker's last step of a business past its 90 days, no person.
-@operation("base.hub.purge", kind="command", permission=None, input=HubGetIn, output=HubOut, ai=INTERNAL)
+@operation("base.hub.purge", kind="command", permission=None, input=HubGetIn, output=HubOut)
 def hub_purge(ctx: OperationContext, data: HubGetIn) -> dict:
     """The database and the files of the business ``data.id`` went (``base.tenancy.offboarding``): its people lose their
     way in and the row stays ``purged`` as a tombstone (its host answers 410, forever), with nothing of the business on

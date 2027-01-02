@@ -1,5 +1,5 @@
 // A line of an invoice as the API gives it, for the tests: two courses at 10 € before 21 % VAT.
-import type { InvoiceLineOut } from '../operations/invoices';
+import type { InvoiceLineOut } from '../../../../frontend/generated/operation-types/invoice';
 
 export const invoiceLine = (over: Partial<InvoiceLineOut> = {}): InvoiceLineOut => ({
   id: 'l1',

@@ -12,7 +12,7 @@ import { forgetPageTools, offered, proposeOnPage } from '../__tests__/page-tools
 import { expectNextTurnHearsSettled } from '../__tests__/settled-proposals';
 import SheetLineRow from '../components/SheetLineRow.vue';
 import { plain } from '../lib/format';
-import type { QuoteLineOut, QuoteOut } from '../operations/quotes';
+import type { QuoteLineOut, QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 import QuoteSheetPage from './QuoteSheetPage.vue';
 
 vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/page-tools')).componentsCatchingPageTools(importOriginal));

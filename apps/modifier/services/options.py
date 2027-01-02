@@ -2,6 +2,7 @@
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.operations import operation
@@ -29,25 +30,11 @@ TAX_CATEGORY_UNKNOWN = _("This tax category does not exist in Taxes.")
     permission="modifier.manage",
     input=OptionIn,
     output=OptionOut,
-    ai={
-        "description": "Add an option to a modifier group (named by its id or name) with its supplement in cents "
-        "(negative is a discount, 0 is free); a tax category of its own only when it taxes differently from the "
-        "dish; optionally chosen by default, and the allergens it adds to the dish.",
-        "risk": "normal",
-        "check": "modifier.group.find",
-        "asks": {
-            "en": (
-                "add barbecue sauce to the Sauces group for 50 cents",
-                "add Double cheese to Extras at one euro",
-            ),
-            "es": (
-                "mete una opción gratis de salsa de yogur en Salsas",
-                "que Salsas tenga una opción nueva, Alioli, que venga por defecto",
-            ),
-        },
-    },
+    confirm=Confirm(check="modifier.group.find"),
 )
 def create_option(ctx: OperationContext, data: OptionIn) -> dict:
+    """Adds an option to a modifier group, by its id or name, with its supplement in cents (negative is a discount, 0 is
+    free). It may take its own tax category, come chosen by default and add allergens."""
     group = find_group(data.group_id, data.group, lock=True)
     if group.options.count() >= MAX_OPTIONS:
         message = GROUP_FULL % {"max": MAX_OPTIONS}
@@ -78,25 +65,11 @@ def create_option(ctx: OperationContext, data: OptionIn) -> dict:
     permission="modifier.manage",
     input=OptionPatchIn,
     output=OptionOut,
-    ai={
-        "description": "Change an option, named by its id or its name (and its group when two have one so named): "
-        "its name, its supplement, its own tax category, whether it comes chosen by default or the allergens it adds "
-        "to the dish; what is not sent is kept, and an empty tax category gives it back the dish's.",
-        "risk": "normal",
-        "check": "modifier.option.get",
-        "asks": {
-            "en": (
-                "raise the extra cheese to one euro",
-                "the house sauce should no longer come preselected",
-            ),
-            "es": (
-                "sube a un euro el extra de queso",
-                "que la opción Sin gluten deje de ser la predeterminada",
-            ),
-        },
-    },
+    confirm=Confirm(check="modifier.option.get"),
 )
 def update_option(ctx: OperationContext, data: OptionPatchIn) -> dict:
+    """Changes an option, by its id or its name, only in what is sent: name, supplement in cents, own tax category,
+    default choice, order or allergens. An empty tax category gives it back the dish's."""
     found = find_option(data.id, data.option, data.group_id, data.group)
     group = find_group(found.group_id, None, lock=True)
     option = find_option(found.id, None, lock=True)
@@ -136,24 +109,11 @@ def update_option(ctx: OperationContext, data: OptionPatchIn) -> dict:
     permission="modifier.manage",
     input=OptionRefIn,
     output=DeletedOut,
-    ai={
-        "description": "Delete an option, named by its id or its name (and its group when two have one so named); "
-        "what was already ordered keeps its copy.",
-        "risk": "high",
-        "check": "modifier.option.get",
-        "asks": {
-            "en": (
-                "remove barbecue sauce from the Sauces group",
-                "delete the Gluten free option from Extras",
-            ),
-            "es": (
-                "quita la salsa barbacoa del grupo Salsas",
-                "borra la opción Sin gluten de Extras, las comandas ya enviadas se quedan como están",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="modifier.option.get"),
 )
 def delete_option(ctx: OperationContext, data: OptionRefIn) -> dict:
+    """Deletes an option of a modifier group, by its id or its name, and its group when two groups share that name.
+    Lines already ordered keep their copy."""
     option = find_option(data.id, data.option, data.group_id, data.group, lock=True)
     payload, option_id = _option_payload(option), option.id
     option.delete()

@@ -32,15 +32,15 @@ class DishOptionIn(Schema):
 
 
 class DishOptionOut(Schema):
-    option_id: UUID
-    name: str
-    kitchen_name: str
+    option_id: UUID = Field(description="The option of Modifiers.")
+    name: str = Field(description="Its name, as the ticket prints it.")
+    kitchen_name: str = Field(description="Its name for the kitchen.")
     price_delta: int = Field(description="Its price in cents, per pick of the dish.", json_schema_extra={"money": True})
     tax_category_key: str | None = Field(
         description="Its own tax category, as Modifiers gave it.", json_schema_extra=ITS_TAX_CATEGORY
     )
-    own_line: bool
-    allergens: list[str]
+    own_line: bool = Field(description="True: it taxes apart from its dish (another tax category).")
+    allergens: list[str] = Field(description="The allergens it adds to the dish.")
     line_tax_category_key: str | None = Field(
         description="The tax category of its own line when the menu is split; null when it goes inside its dish.",
         json_schema_extra=ITS_TAX_CATEGORY,

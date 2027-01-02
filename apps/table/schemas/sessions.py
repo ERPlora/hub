@@ -33,6 +33,9 @@ from apps.table.schemas.fields import (
     CHECK,
     DESTINATION_TABLE,
     DESTINATION_ZONE,
+    EXAMPLE_CHECK_ID,
+    EXAMPLE_LINE_ID,
+    EXAMPLE_ORDER_ID,
     MAX_GUESTS,
     SAY_WHICH_TABLE,
     In,
@@ -82,11 +85,13 @@ class SessionRefIn(In):
         None,
         description="The number of the table the check is open at, when its id is not known.",
         json_schema_extra={"name_of": "id", **A_CHECK_SAID},
+        examples=["4"],
     )
     zone: Said | None = Field(
         None,
         description="The table's zone, when the same number is in several zones.",
         json_schema_extra=A_CHECK_ZONE_SAID,
+        examples=["Terrace"],
     )
 
     @model_validator(mode="after")
@@ -98,21 +103,25 @@ class SessionRefIn(In):
 class ByIdIn(In):
     """Deleting a closed check names it by its id alone."""
 
-    id: UUID = Field(title=CHECK, description="The table check's id.", json_schema_extra=A_CHECK)
+    id: UUID = Field(
+        title=CHECK, description="The table check's id.", json_schema_extra=A_CHECK, examples=[EXAMPLE_CHECK_ID]
+    )
 
 
 class SessionListIn(PageIn):
     search: str | None = Field(
-        None, max_length=20, description="Part of the table's number."
+        None, max_length=20, description="Part of the table's number.", examples=["4"]
     )
     table_number: str | None = Field(
         None,
         max_length=20,
         description="Part of the table's number (the column filter).",
+        examples=["12"],
     )
     status: SessionStatus | None = Field(
         None,
         description="open, closed, transferred, merged or parked; without it, every check.",
+        examples=["closed"],
     )
     zone_id: UUID | None = Field(
         None, description="Only the checks of this zone's tables."
@@ -122,13 +131,13 @@ class SessionListIn(PageIn):
     )
     table_id: UUID | None = Field(None, description="Only the checks of this table.")
     opened_from: dt.date | None = Field(
-        None, description="Opened on this business day or later."
+        None, description="Opened on this business day or later.", examples=["2026-12-31"]
     )
     opened_to: dt.date | None = Field(
-        None, description="Opened on this business day or earlier."
+        None, description="Opened on this business day or earlier.", examples=["2026-12-31"]
     )
     sort: SessionSort = Field(
-        "-opened_at", description="Order; a leading '-' reverses it."
+        "-opened_at", description="Order; a leading '-' reverses it.", examples=["-paid_total"]
     )
 
 
@@ -210,14 +219,18 @@ def _one_party(walk_in: bool, reservation_id: UUID | None) -> None:
 class SessionOpenIn(In):
     table_id: UUID | None = Field(None, description="The table to seat.", json_schema_extra=A_TABLE)
     table: Said | None = Field(
-        None, description="The number of the table to seat, e.g. «4».", json_schema_extra=A_SEAT_SAID
+        None, description="The number of the table to seat, e.g. «4».", json_schema_extra=A_SEAT_SAID, examples=["4"]
     )
     zone: Said | None = Field(
-        None, description="Its zone, when the same number is in several zones.", json_schema_extra=A_SEAT_ZONE_SAID
+        None,
+        description="Its zone, when the same number is in several zones.",
+        json_schema_extra=A_SEAT_ZONE_SAID,
+        examples=["Terrace"],
     )
     guests_count: Guests | None = Field(
         None,
         description="How many sit; empty = the reservation's guests, else the table's seats.",
+        examples=[3],
     )
     notes: Notes = Field("", description="Notes of the check.")
     order_id: UUID | None = Field(
@@ -231,6 +244,7 @@ class SessionOpenIn(In):
         title=gettext_noop("Customer"),
         description="The customer's name or phone, when the id is not known.",
         json_schema_extra=A_CUSTOMER_SAID,
+        examples=["Laura Gómez", "+34 612 345 678"],
     )
     reservation_id: PartyReservation = None
     walk_in: WalkIn = False
@@ -239,6 +253,7 @@ class SessionOpenIn(In):
         "pos",
         description="Where a new check comes from: pos, the till; online, a customer's order from their phone.",
         json_schema_extra={"choices_of": "sale.source"},
+        examples=["pos"],
     )
 
     @model_validator(mode="after")
@@ -266,12 +281,14 @@ class SessionTransferIn(SessionRefIn):
         title=DESTINATION_TABLE,
         description="The number of the table it goes to.",
         json_schema_extra=A_DESTINATION_SAID,
+        examples=["6"],
     )
     to_zone: Said | None = Field(
         None,
         title=DESTINATION_ZONE,
         description="That table's zone, when its number repeats.",
         json_schema_extra=A_DESTINATION_ZONE_SAID,
+        examples=["Dining room"],
     )
     reservation_id: PartyReservation = None
     walk_in: WalkIn = False
@@ -298,12 +315,14 @@ class SessionMergeIn(SessionRefIn):
         title=DESTINATION_TABLE,
         description="The number of the table whose check stays.",
         json_schema_extra=A_MERGE_TARGET_SAID,
+        examples=["5"],
     )
     into_zone: Said | None = Field(
         None,
         title=DESTINATION_ZONE,
         description="That table's zone, when its number repeats.",
         json_schema_extra=A_MERGE_TARGET_ZONE_SAID,
+        examples=["Terrace"],
     )
 
     @model_validator(mode="after")
@@ -320,20 +339,25 @@ class SessionSplitIn(SessionRefIn):
         title=gettext_noop("Lines to move"),
         description="The lines of its check of Sales that move to the new check; none = a blank one.",
     )
-    guests_count: Guests = Field(1, description="Guests of the new check.")
+    guests_count: Guests = Field(1, description="Guests of the new check.", examples=[2])
     notes: Notes = Field("", description="Notes of the new check.")
 
 
 class SessionGuestsIn(SessionRefIn):
-    guests_count: Guests = Field(description="How many sit now.")
+    guests_count: Guests = Field(description="How many sit now.", examples=[5])
 
 
 class SessionRestoreIn(In):
     id: UUID = Field(title=CHECK, description="The parked check.", json_schema_extra=A_CHECK)
     table_id: UUID | None = Field(None, description="The table it sits at.", json_schema_extra=A_TABLE)
-    table: Said | None = Field(None, description="The number of the table it sits at.", json_schema_extra=A_SEAT_SAID)
+    table: Said | None = Field(
+        None, description="The number of the table it sits at.", json_schema_extra=A_SEAT_SAID, examples=["8"]
+    )
     zone: Said | None = Field(
-        None, description="That table's zone, when its number repeats.", json_schema_extra=A_SEAT_ZONE_SAID
+        None,
+        description="That table's zone, when its number repeats.",
+        json_schema_extra=A_SEAT_ZONE_SAID,
+        examples=["Dining room"],
     )
     reservation_id: PartyReservation = None
     walk_in: WalkIn = False
@@ -352,7 +376,7 @@ class SessionLinkOrderIn(SessionRefIn):
 
 
 class ByOrderIn(In):
-    order_id: UUID = Field(description="The check of Sales.")
+    order_id: UUID = Field(description="The check of Sales.", examples=[EXAMPLE_ORDER_ID])
 
 
 class OrderEndedIn(Reaction):
@@ -366,7 +390,7 @@ class ByOrdersIn(In):
 
 
 class LineRefIn(In):
-    id: UUID = Field(description="The line's id, in the check of Sales of a table check.")
+    id: UUID = Field(description="The line's id, in the check of Sales of a table check.", examples=[EXAMPLE_LINE_ID])
 
 
 class LineOut(Schema):

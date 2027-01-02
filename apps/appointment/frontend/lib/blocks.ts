@@ -2,19 +2,23 @@
 // as the server reads them; a whole-day block is stored up to the midnight after its last day.
 import type { ComboOption } from '@erplora/ui/components';
 
-import type { BlockedTimeCreateIn, BlockedTimeOut, BlockedTimeUpdateIn, BlockType } from '../operations/blocked_times';
-import type { Frequency } from '../operations/series';
+import type {
+  BlockedTimeCreateIn,
+  BlockedTimeOut,
+  BlockedTimeUpdateIn,
+  RecurringOut,
+} from '../../../../frontend/generated/operation-types/appointment';
 import { addDays, dayOf, timeOf, wallInput } from './clock';
 
 /** What the dialog offers; a holiday and a vacation belong to Schedules and Staff, and only a block that already has
  *  one keeps it. */
-const KINDS: readonly BlockType[] = ['break', 'lunch', 'meeting', 'maintenance', 'other'];
+const KINDS: readonly BlockedTimeOut['block_type'][] = ['break', 'lunch', 'meeting', 'maintenance', 'other'];
 const NEW_LENGTH_MINUTES = 60;
 const LAST_MINUTE = '23:59';
 
 export interface BlockDraft {
   title: string;
-  blockType: BlockType;
+  blockType: BlockedTimeOut['block_type'];
   /** `null`: the whole business. */
   staff: ComboOption | null;
   day: string;
@@ -24,7 +28,7 @@ export interface BlockDraft {
   end: string;
   allDay: boolean;
   /** `''`: once. */
-  repeats: Frequency | '';
+  repeats: RecurringOut['frequency'] | '';
   until: string;
 }
 
@@ -120,6 +124,6 @@ export function repeatChanged(block: BlockedTimeOut, draft: BlockDraft): boolean
   return draft.repeats !== block.repeat.frequency || draft.until !== block.repeat.until;
 }
 
-export function blockKinds(block: BlockedTimeOut | null): BlockType[] {
+export function blockKinds(block: BlockedTimeOut | null): BlockedTimeOut['block_type'][] {
   return block && !KINDS.includes(block.block_type) ? [...KINDS, block.block_type] : [...KINDS];
 }

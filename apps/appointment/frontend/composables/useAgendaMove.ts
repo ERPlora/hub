@@ -5,7 +5,7 @@ import { computed, type Ref, ref, shallowRef } from 'vue';
 
 import { asksScope, type Move, movedSlot } from '../lib/booking';
 import { sayOutcome } from '../lib/say-outcome';
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow } from '../../../../frontend/generated/operation-types/appointment';
 import { useSeriesEdit } from './useSeriesEdit';
 import { useT } from './useT';
 

@@ -1,6 +1,6 @@
 import { computed, shallowRef } from 'vue';
 
-import type { BlockOut, ReportOut } from '../operations';
+import type { BlockOut, ReportOut } from '../../../../frontend/generated/operation-types/reports';
 import { replaceBlock } from '../lib/blocks';
 
 export function useNotebookState() {

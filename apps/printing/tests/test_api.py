@@ -113,7 +113,7 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys_but_the_windows_own
         "printing.job.check",
     }
     assert platform <= ops
-    assert all(not registry[name].expose_api and not registry[name].ai for name in platform)
+    assert all(not registry[name].expose_api for name in platform)
     ops -= platform
     assert ops == {operation for _m, _p, operation in ROUTES}
     # The reading of a WiFi printer's sheet is the set-up window's own: it spends the business's assistant messages and
@@ -121,7 +121,6 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys_but_the_windows_own
     window = {"printing.printer.read_sheet"}
     assert not any(registry[name].expose_api for name in window)
     assert all(registry[name].expose_api for name in ops - window)
-    assert all(registry[name].ai and registry[name].ai["description"] for name in ops)
 
 
 @HUB_DB

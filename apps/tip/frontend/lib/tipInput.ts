@@ -5,9 +5,7 @@
 import { parseMoney } from '@erplora/ui/components';
 
 import type { Money } from '../../../../base/frontend/lib/money';
-import type { TipOut, TipPatchIn, TipRecordIn } from '../operations';
-import type { PayoutIn, PayoutWay } from '../operations/pools';
-import type { DeclarationIn } from '../operations/split';
+import type { DeclarationIn, PayoutIn, PayoutOut, TipAddIn, TipOut, TipPatchIn } from '../../../../frontend/generated/operation-types/tip';
 
 /** The key of the sentence under the amount when it is no tip. */
 export const AMOUNT_INVALID = 'tip.form.amountInvalid';
@@ -38,7 +36,7 @@ function cents(text: string, money: Money | undefined): number | null {
   return read.ok && read.cents !== null && read.cents > 0 ? read.cents : null;
 }
 
-export function recordInput(form: RecordForm, money: Money | undefined): Built<Partial<TipRecordIn>> {
+export function recordInput(form: RecordForm, money: Money | undefined): Built<Partial<TipAddIn>> {
   const amount = cents(form.amount, money);
   if (amount === null) return { errors: { amount: AMOUNT_INVALID } };
   if (form.target === 'pool') return { input: { pool: true, amount } };
@@ -67,7 +65,7 @@ export function declareInput(amount: string, money: Money | undefined): Built<De
 
 export interface PayoutForm {
   memberId: string;
-  way: PayoutWay;
+  way: PayoutOut['way'];
   amount: string;
 }
 

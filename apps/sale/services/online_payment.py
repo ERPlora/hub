@@ -1,7 +1,7 @@
 """The method online payments are charged with: the till does not offer it, so an app that charges online asks for it."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.sale import events
@@ -24,7 +24,6 @@ def _online_method() -> PaymentMethod | None:
     permission=TAKE_ONLINE_PAYMENT,
     input=EmptyIn,
     output=OnlineMethodOut,
-    ai=INTERNAL,
 )
 def ensure_online_method(ctx: OperationContext, data: EmptyIn) -> dict:
     method = _online_method()

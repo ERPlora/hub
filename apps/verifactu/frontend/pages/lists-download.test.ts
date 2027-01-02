@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { flush, mountVerifactu } from '../__tests__/mount-verifactu';
-import type { ConfigOut } from '../operations-config';
+import type { ConfigOut } from '../../../../frontend/generated/operation-types/verifactu';
 import ContingencyPage from './ContingencyPage.vue';
 import EventsPage from './EventsPage.vue';
 import RecordsPage from './RecordsPage.vue';

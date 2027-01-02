@@ -5,7 +5,7 @@
 import { sayQueued } from '../../../../base/frontend/lib/print-queued';
 import { leftToTheMainTill } from '../composables/useReceiptsHere';
 import type { Translate } from '../composables/useT';
-import type { PaperOut } from '../operations/sales';
+import type { PaperOut } from '../../../../frontend/generated/operation-types/sale';
 
 /** `true` when a printer took the paper (a toast says where); `false` when the screen prints its own. */
 export async function queuedForPrinting(send: () => Promise<PaperOut>, t: Translate): Promise<boolean> {

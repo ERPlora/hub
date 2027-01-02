@@ -5,7 +5,7 @@ from typing import Literal
 
 from django.utils.translation import gettext_noop
 from ninja import Schema
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from apps.agent.models import Settings
 from base.schemas.assistant import names
@@ -16,6 +16,8 @@ class AssignmentListIn(Schema):
 
 
 class AssignmentRefIn(Schema):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"app": "whatsapp_inbox"}]})
+
     app: str = Field(
         min_length=1,
         max_length=64,
@@ -90,6 +92,8 @@ class SettingsGetIn(Schema):
 
 
 class SettingsUpdateIn(Schema):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"level": "deep"}]})
+
     level: Settings.Level = Field(
         title=LEVEL, description="normal, or deep: it thinks each reply more, and each one counts as two of the month's."
     )

@@ -32,7 +32,8 @@ def settings_row(settings: Settings) -> dict:
     expose_api=True,
 )
 def get_settings(ctx: OperationContext, data: NothingIn) -> dict:
-    """The settings of Expenses: whether each period's listing is emailed to the accountant, to whom, how often and when the
-    next one goes; and the reminder of what falls due, with how many days before."""
+    """The settings of Expenses: the listing of each period emailed to the accountant and the reminder of the bills falling
+    due. It gives whether the listing is sent, to whom, from which address, how often, when the next one goes and how
+    the last one ended; and whether the reminder is on, how many days before and what it reminds of now."""
     row = settings_row(current_settings())
     return {**row, "recipients": business_mail.recipients(ctx), "senders": business_mail.sender_addresses(ctx)}

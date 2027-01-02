@@ -10,7 +10,7 @@ import { computed, ref } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { scheduledFor, threadTime } from '../lib/time';
-import type { DraftOut } from '../operations/drafts';
+import type { DraftOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import MessageHead from './MessageHead.vue';
 
 const props = withDefaults(

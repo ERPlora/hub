@@ -49,24 +49,13 @@ def correction_out(trail: Correction) -> dict:
     input=CorrectionListIn,
     output=CorrectionPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "who corrected Elena's working day?",
-                "show me this week's corrections of clock-ins",
-                "what was changed in yesterday's clock-in and why?",
-            ),
-            "es": (
-                "¿quién corrigió la jornada de Elena?",
-                "muéstrame las correcciones de fichajes de esta semana",
-                "¿qué se cambió en el fichaje de ayer y por qué?",
-            ),
-        },
-        "description": "The history of corrections of a working day (or of all of them): the times before "
-        "and after, the reason, who and when, newest first. An employee sees the history of their own days."
-    },
 )
 def list_corrections(ctx: OperationContext, params: CorrectionListIn) -> dict:
+    """Lists the corrections of one working day, or of every day the caller may see: times and status before and
+    after, the reason, who made it and when.
+
+    Newest first. Without `record_id`, an employee gets those of their own days and whoever sees the team, everyone's.
+    For the day itself, attendance.record.detail."""
     trails = Correction.objects.all()
     if params.record_id is not None:
         trails = trails.filter(record=visible_record(ctx, params.record_id))

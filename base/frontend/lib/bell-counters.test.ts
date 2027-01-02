@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import type { BellCounter } from '../operations-bell';
+import type { BellCounterOut } from '../../../frontend/generated/operation-types/base';
 import { clockReads, withFakeTimers } from '../__tests__/clock-reads';
 import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
 import { type BellReading, useBellCounters } from './bell-counters';
@@ -14,7 +14,7 @@ const Host = defineComponent({
   },
 });
 
-function counter(key: string, count: number, route = '/demo/items'): BellCounter {
+function counter(key: string, count: number, route = '/demo/items'): BellCounterOut {
   const label = `Counter ${key}`;
   return {
     key,

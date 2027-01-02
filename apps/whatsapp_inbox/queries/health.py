@@ -1,7 +1,7 @@
 """Whether the business's number is connected, in the words of the Home's health row."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.whatsapp_inbox.models.channel import Channel
 from apps.whatsapp_inbox.queries.channel import channel
@@ -17,7 +17,6 @@ STATES = {Channel.Status.CONNECTED: "ok", Channel.Status.RECONNECT_NEEDED: "no_s
     permission="whatsapp_inbox.view",
     input=ChannelHealthIn,
     output=ChannelHealthOut,
-    ai=INTERNAL,
 )
 def channel_health(ctx: OperationContext, data: ChannelHealthIn) -> dict:
     row = channel(ctx.scope)

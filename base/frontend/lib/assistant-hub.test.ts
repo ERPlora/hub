@@ -23,7 +23,7 @@ import { ADMIN, EMPLOYEE, flush, memoryStorage, mountBase, OWNER, tap } from '..
 import { spaDocument } from '../__tests__/spa-document';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { SetupItem, SetupStatus } from '../operations/home';
+import type { SetupItemOut, SetupStatusOut } from '../../../frontend/generated/operation-types/base';
 import { approvalPass, withApproval } from './approval';
 import { BLUEPRINT_FILE, MAX_FILE_BYTES } from './data';
 import {
@@ -106,14 +106,6 @@ describe('HUB_ASSISTANT: at boot', () => {
     expect(on).toEqual({ ...HUB_ASSISTANT, browser: expect.objectContaining({ turnUrl: '/api/assistant/browser/turn' }), report: expect.any(Function) });
     const own = bootedWith({ assistant_browser: true, platform: true });
     expect([own.browser !== undefined, own.spentNoteKey]).toEqual([true, 'base.system.usage.platform']);
-  });
-
-  it('learns the operations from the catalogue only where the Hub says so', () => {
-    const described = (home: Record<string, unknown>) => bootedWith(home).browser?.tools({} as LiveClient)[0].description;
-    expect(described({ assistant_browser: true, assistant_catalog: true })).toContain('JSON Schema');
-    expect(described({ assistant_browser: true, assistant_catalog: false })).toContain('TypeScript');
-    expect(described({ assistant_browser: true })).toContain('TypeScript');
-    expect(bootedWith({ assistant_browser: false, assistant_catalog: true })).toBe(HUB_ASSISTANT);
   });
 
   it('where the chat does not run on the server, the assistant of the browser is the only one; where it does, beside it', () => {
@@ -316,7 +308,7 @@ describe("the platform's screens (base's catalogue)", () => {
   });
 });
 
-function item(fields: Partial<SetupItem>): SetupItem {
+function item(fields: Partial<SetupItemOut>): SetupItemOut {
   return {
     key: 'base.x',
     app: 'base',
@@ -333,8 +325,8 @@ function item(fields: Partial<SetupItem>): SetupItem {
   };
 }
 
-function status(items: SetupItem[]): SetupStatus {
-  return { total: items.length, pending: items.filter((row) => row.state === 'pending').length, unavailable: 0, blocking_pending: 0, items };
+function status(items: SetupItemOut[]): SetupStatusOut {
+  return { title: '', total: items.length, pending: items.filter((row) => row.state === 'pending').length, unavailable: 0, blocking_pending: 0, items };
 }
 
 describe('setupShortcuts', () => {

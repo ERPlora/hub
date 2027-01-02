@@ -1,12 +1,12 @@
 import { StatCard } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { WidgetDef } from '../operations/home';
+import type { WidgetOut } from '../../../frontend/generated/operation-types/base';
 import { openItemsPanel } from '../__tests__/home-fixtures';
 import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
 import WidgetPanel from './WidgetPanel.vue';
 
-async function panel(fields: Partial<WidgetDef> = {}, props: { variant?: 'live' | 'soft' } = {}, locale: 'en' | 'es' = 'en') {
+async function panel(fields: Partial<WidgetOut> = {}, props: { variant?: 'live' | 'soft' } = {}, locale: 'en' | 'es' = 'en') {
   return mountBase(WidgetPanel, { props: { widget: openItemsPanel(fields), ...props }, locale });
 }
 

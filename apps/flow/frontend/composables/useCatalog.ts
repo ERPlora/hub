@@ -4,7 +4,7 @@
 import { type ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { ref, shallowRef } from 'vue';
 
-import type { CatalogOut } from '../operations/catalog';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
 
 export function useCatalog() {
   const client = useLiveClient();

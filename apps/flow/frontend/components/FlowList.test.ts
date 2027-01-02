@@ -7,7 +7,7 @@ import { listQueryOf } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import type { FlowOut } from '../operations/flows';
+import type { FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { click, flush, ionChecked, ionValue, mountFlow, page, settle } from '../__tests__/mount-flow';
 import FlowList from './FlowList.vue';
 

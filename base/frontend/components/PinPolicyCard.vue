@@ -8,18 +8,18 @@ import { IonLabel, IonSegment, IonSegmentButton, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
-import type { AccessSettings, IdleMinutes } from '../operations/access';
+import type { AccessSettingsOut } from '../../../frontend/generated/operation-types/base';
 import '../settings.css';
 import { readFailed } from '../lib/live-read';
 
-const STOPS: IdleMinutes[] = [1, 5, 10, 15, 30];
+const STOPS: AccessSettingsOut['pin_inactivity_minutes'][] = [1, 5, 10, 15, 30];
 const SHIFT = 'shift';
 
 const { t } = useBaseI18n();
 const { data, status, error: readError } = useLive('base.access.settings', {});
 const { run, pending, error } = useCommand('base.access.settings_update');
 
-const confirmed = ref<AccessSettings | null>(null);
+const confirmed = ref<AccessSettingsOut | null>(null);
 /** Bumped after a refusal: the controls are painted again with the Hub's values. */
 const repaint = ref(0);
 watch(
@@ -55,9 +55,9 @@ function onAgain(value: unknown): void {
   if (stop === again.value) return;
   const minutes = Number(stop);
   void save(
-    stop === SHIFT || !STOPS.includes(minutes as IdleMinutes)
+    stop === SHIFT || !STOPS.includes(minutes as AccessSettingsOut['pin_inactivity_minutes'])
       ? { pin_policy: 'per_shift' }
-      : { pin_policy: 'always', pin_inactivity_minutes: minutes as IdleMinutes },
+      : { pin_policy: 'always', pin_inactivity_minutes: minutes as AccessSettingsOut['pin_inactivity_minutes'] },
   );
 }
 

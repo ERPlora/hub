@@ -41,7 +41,8 @@ optimista e idempotente, permisos por papel) y es la que se copia para escribir 
 | `requires` | ninguno; no lee ni llama a otras apps |
 | Permisos | `demo.view` (todos los papeles) y `demo.manage` (todos menos el empleado) |
 | Pantallas | `/demo/items`, `/demo/items/new`, `/demo/items/:id`, `/demo/items/:id/edit` |
-| Operaciones | 4 consultas (`queries.py`: `list`, `detail`, `stats` y `open_count`, la del contador de la campana) y 4 acciones (`services.py`: `create`, `update`, `delete`, `add_line`), todas con `ai=` (`risk = "high"` solo en `delete`); 7 rutas en `/api/demo/items…`, sin parámetros en la ruta (`open_count` no tiene ruta) |
+| Operaciones | 4 consultas (`queries.py`: `list`, `detail`, `stats` y `open_count`, la del contador de la campana) y 4 acciones (`services.py`: `create`, `update`, `delete`, `add_line`) (`confirm=Confirm(risk="high", …)` solo en `delete`); 7 rutas en `/api/demo/items…`, sin parámetros en la ruta (`open_count` no tiene ruta) |
+| Descripciones y tipos | el docstring de cada operación y los `description` y `examples` de `schemas.py`; los tipos de sus pantallas se generan de ahí (`frontend/generated/operation-types/demo.ts`) |
 | Eventos | 4, `demo.item.<hecho>` (`events.py`); sin `REACTIONS`: no escucha a nadie |
 | Ganchos del Inicio | `setup` (`first_item`), `widgets` (`open_items`, `kpi`) y `bell` (`open_items`) |
 | Tareas programadas | ninguna |
@@ -50,7 +51,7 @@ optimista e idempotente, permisos por papel) y es la que se copia para escribir 
 
 Las decisiones de diseño (rutas sin parámetros, línea idempotente por `(elemento, client_line_id)` con
 la fila bloqueada, errores y sus códigos, qué deja de pintar la ficha, papeles con prefijo `hub_`, ámbito
-de la fase 1, el tope de 100 filas de la lista, `ai=` y el admin) están en «Para quien lo mantiene» del WORKBOOK; las de la migración, en la ronda
+de la fase 1, el tope de 100 filas de la lista y el admin) están en «Para quien lo mantiene» del WORKBOOK; las de la migración, en la ronda
 2026-10-21 (CLOSE-DEMO) de `PLAN-HUB.md` (raíz de erplora-next).
 
 ## Tests
@@ -75,4 +76,4 @@ pnpm e2e tests/e2e/demo-flows.spec.ts tests/e2e/two-tabs-live.spec.ts tests/e2e/
 
 - Borrar o reordenar líneas, precios e impuestos: «Lo que NO hace, a propósito» del WORKBOOK.
 - Ya no están fuera: los datos de `a` y `b` van separados, cada negocio en su base de datos (tenencia, S5), y el
-  asistente del Hub llama a las operaciones de Demo por su `ai=` (BASE-F92 … F106).
+  asistente del Hub llama a las operaciones de Demo (BASE-F92 … F106).

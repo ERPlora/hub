@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import { guessOwnFields, ownFieldColumn, ownFieldOf, ownFieldValues } from './import-own-fields';
 
 const field = (id: string, name: string, field_type: CustomFieldValueOut['field_type']): CustomFieldValueOut => ({

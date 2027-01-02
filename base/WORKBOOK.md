@@ -3906,6 +3906,8 @@ Pasos:
      Si su rol solo le deja ver lo suyo en una app (sus ventas, sus citas), el asistente lo sabe: de lo de otra persona
      dice que solo puede ver lo suyo, nunca que la otra no tiene nada, y por las cifras del negocio, que su rol no le deja
      verlas, nunca da las suyas como las del negocio.
+     Vaciar el negocio y descargar una copia de sus datos no los hace nunca él, tampoco para el propietario: son de la
+     persona, en Ajustes › Datos y copias.
   7. Si pide un fichero («Sácame la carta entera en un CSV», el PDF de una factura, una lista en Excel), bajo la
      respuesta sale «Descargar» con el nombre del fichero: el mismo que da el botón de su pantalla, que baja como
      cualquier descarga (BASE-F112). El asistente dice que lo tiene ahí, sin pegar su contenido en el chat.
@@ -4910,7 +4912,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `base/tests/ordering.py`.
 - Las tres consultas vivas del Inicio son de `base/queries/`, con permiso `base.view_home` y ruta ninja en
   `base/api/home.py` (`GET /api/home/setup`, `/home/widgets`, `/home/bell`): `base.setup.status` (también
-  herramienta del asistente, `ai=`), `base.widget.list` y `base.bell.counters`. Las reglas puras viven en
+  herramienta del asistente), `base.widget.list` y `base.bell.counters`. Las reglas puras viven en
   `base/home/` (sin ORM).
 - Punto de extensión: cada módulo declara en su `LiveAppConfig` `setup` (`SetupStep`), `widgets`
   (`Widget`) y `bell` (`BellCounter`), dataclasses de `live.meta` comprobadas por `live.checks`
@@ -4972,7 +4974,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   de la plataforma (`FAILED_EVENTS`, urgente, y `PLAN_LIMITS`); `base.bell.counters` los devuelve en el idioma de la
   persona, y un plazo que no es una fecha y hora ISO deja el contador fuera, como un número que no es entero.
   `live.E024` comprueba la gravedad, los textos y que `due` nombre un campo de la respuesta. El esquema vive en
-  `base/schemas/bell.py` y sus tipos en `base/frontend/operations-bell.ts`. Tests: `test_bell.py` (también que cada
+  `base/schemas/bell.py` y sus tipos en `frontend/generated/operation-types/base.ts`. Tests: `test_bell.py` (también que cada
   contador de los módulos dice sus palabras en inglés y en español y que los tipos siguen al esquema),
   `test_queries_home_bell.py` y los de cada app (`test_integration_home.py` de Citas e Impresión, `test_home_hooks.py`
   de WhatsApp).
@@ -5293,7 +5295,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (`activation.mandatory_off`, el mismo `MANDATORY_OFF`). Tests: `base/tests/test_assistant_mandatory_apps.py`. Si no es de ninguna, 404 «Ninguna app tiene ese nombre o identificador.» (la plataforma no
   es una app); si vale para varias («reserva»), 409 `base.app_ambiguous` nombrándolas en el idioma de quien pide.
   `base.app.enable`, `base.app.disable` y `base.app.retry` resuelven `AppChangeIn.app` con la misma `find_app` y declaran
-  `"check": "base.app.get"` en su `ai=` (hub#542): el asistente la lee antes de la tarjeta, y un nombre de varias apps o
+  `check="base.app.get"` en su `confirm=` (hub#542): el asistente la lee antes de la tarjeta, y un nombre de varias apps o
   de ninguna no saca tarjeta, vuelve al modelo, que pregunta cuál. `AppChangeIn.app` la marca `REFERS`, así que la
   tarjeta nombra la app por su nombre entero, nunca por su id. Tests: `base/tests/test_app_activation.py`,
   `test_app_activation_tables.py` y `test_api.py`.
@@ -5411,7 +5413,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - **Sistema (BASE-F39…F47).** Pestañas por hash en `base/frontend/lib/system.ts` (`#resources`, `#plan`,
   `#updates`, `#events`, `#logs`; `#backups` → `/settings#data`, la pestaña «Datos y copias» de Ajustes). La pantalla
   no tiene vista para quien no administra el negocio: la guarda le dice «Sin acceso» antes de montarla (BASE-F118).
-- Consultas (`base/queries/`, `base.administer_hub`, `ai=`): `base.system.status` (`GET /api/system/status`: motor,
+- Consultas (`base/queries/`, `base.administer_hub`): `base.system.status` (`GET /api/system/status`: motor,
   `shared`/`own` según `Hub.db_name`, `version` y `released_at` de `base/system.py`, que lee `APP_VERSION` y
   `APP_RELEASED_AT` del entorno del despliegue; sin ellos, `dev` y `null`), `base.event.list` (`GET /api/system/events`:
   las 50 últimas `live.OutboxEvent` del host con su `EventDelivery` resumida y traducida; nunca el `payload`) y
@@ -5419,7 +5421,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `retryable` = su app está en `base.apps_on.active_apps`). Las tres filtran por `scope_kind`/`scope_key` del contexto
   (test de dos hubs en `base/tests/test_queries_system.py`).
 - Novedades (BASE-F116): `base.release_note.list` (`GET /api/system/release-notes`, `base.view_home`,
-  `database=False`, `ai=`) devuelve una página (`limit` hasta 100, 20 por defecto; `offset`; `total`) de las notas que
+  `database=False`) devuelve una página (`limit` hasta 100, 20 por defecto; `offset`; `total`) de las notas que
   trae la imagen, la más reciente primero, en el idioma de la persona (sin él, en inglés). Cada nota es un fichero de
   `base/release-notes/` llamado `<AAAA-MM-DD>-<nombre-en-minúsculas>.toml` (el día en que el cambio llega a los
   negocios), con `kind` (`new`, `improved` o `fixed`) y una tabla por idioma del despliegue con `title` (hasta 80
@@ -5429,7 +5431,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   arreglo que se ve), en su lenguaje: nunca el título del commit ni los cambios internos. La pantalla
   (`base/frontend/components/SystemReleaseNotes.vue`) la pide una vez con la página por defecto, y otra vez si la
   persona cambia de idioma, porque el Hub contesta en el suyo.
-- Comandos (`base/services/`, `base.administer_hub`, `ai=` con `risk`), con el id en el cuerpo:
+- Comandos (`base/services/`, `base.administer_hub`, `confirm=` con `risk`), con el id en el cuerpo:
   `base.failed_event.retry` (`POST /api/system/failed-events/retry`: `pending`, `attempts` 0, solo a su `app_label`;
   409 `base.failed_event_app_off` si la app no está activa), `base.failed_event.retry_all` (`POST
   /api/system/failed-events/retry_all`: `SKIP LOCKED`, todas las reenviables del host) y `base.failed_event.discard`
@@ -5673,7 +5675,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   sesión: `AVATARS_FOLDER` de `base/media.py`). Eventos
   `base.pin.set`, `base.device.mode_changed|renamed|removed|pruned`, `base.access.settings_changed` y
   `base.profile.updated`; `base/live.py` sigue con ellos las caras, los dispositivos, el dial y el perfil.
-- El pase a erplora.com (BASE-F11; ACCOUNTS-F29 del SaaS): `base.saas_pass.create` (`base/services/`, `ai=INTERNAL`:
+- El pase a erplora.com (BASE-F11; ACCOUNTS-F29 del SaaS): `base.saas_pass.create` (`base/services/`, `not_for_models="secret"`:
   en un chat se quedaría en su historial; `database=False`) firma al pulsar, nunca en el HTML de `hub-home`, donde
   caducaría en un minuto y lo leería cualquier script: `signing.dumps({user, hub, next, nonce}, key=INTERNAL_SHARED_SECRET,
   salt="erplora.hub-pass.v1")`, y devuelve `SAAS_URL/hub-pass/?pass=…`. Solo en una sesión abierta con la cuenta
@@ -5746,7 +5748,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - Archivos (BASE-F72…F76) no tiene modelo ni tabla: lista el almacén `STORAGES["hub_files"]` (`base/storage.py`: S3
   con bucket, si no disco bajo `MEDIA_ROOT`) bajo `hub-<hex>/files/<ruta>` con `base/files/` (sin ORM: nombres y
   rutas, el `.keep` de una carpeta vacía, listar, subir, carpeta, renombrar, mover, borrar y `file_response`). Las
-  operaciones, todas con `ai=`: `base.file.list` y `base.file.read` (`queries.py`, `base.view_files`), y en
+  operaciones: `base.file.list` y `base.file.read` (`queries.py`, `base.view_files`), y en
   `services.py` `base.file.upload`, `create_folder` y `rename` (`base.upload_files`), `move` (`base.delete_files` y
   además `base.upload_files`) y `delete` (`base.delete_files`). Rutas `/api/files`, `/api/files/raw` (los bytes con
   `Cache-Control: private, no-store`, adjunto salvo `inline` en un tipo que se puede enseñar, CSP `sandbox`; su
@@ -5853,13 +5855,13 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   toda `@operation` de las apps activas que es una herramienta (`Operation.ai_spec()` es un `AI`) y cuyo permiso
   tiene la persona, o que su app deja aprobar a un responsable (`approvals.label_of`) y el rol propio de la persona no
   le niega (`permissions.refused_outright`). Lo que hace una pantalla lo hace también el asistente: una operación con
-  ruta o consulta viva y con un permiso que declara una app es herramienta sin escribir `ai=`, y el modelo lee su
+  ruta o consulta viva y con un permiso que declara una app es herramienta, y el modelo lee su
   docstring; sin pantalla solo lo es la que lo dice con `AI(description=…, risk=…)`. Dejar fuera algo con pantalla pide
-  `ai=Hidden(reason=…)`, con un motivo de `live.hidden.REASONS`: secreto, dato de salud, tarea del sistema o puerta
+  `not_for_models="<motivo>"`, con un motivo de `live.hidden.REASONS`: secreto, dato de salud, tarea del sistema o puerta
   pública sin sesión, vacía el negocio o documento de identidad; lleva su `risk`, que Automatizaciones respeta. Lo exige
-  `base/tests/test_assistant_open_by_default.py`; las que aún se ocultan sin motivo (`ai=INTERNAL`, «Not an assistant
-  tool», «System only» o un permiso que ninguna app declara) están, por app, en
-  `base/tests/assistant_hidden_known.json`, que solo encoge (`tests/test_guardrails_assistant_hidden.py`). Lo que solo
+  `base/tests/test_assistant_open_by_default.py`. Qué se ofrece a un modelo lo dice una sola pieza,
+  `base.usable_operations.offered_to_a_model` (pantalla, permiso que declara una app, sin `not_for_models=` y fuera de
+  `NOT_FROM_CHAT`): la leen Informes y lo que el rol no deja hacer (`base.operation.reach`). Lo que solo
   corre la plataforma (sin permiso, o con uno que ninguna app declara: `live.meta.declared_permissions`) no se abre
   nunca, ni para un superusuario. Fuera también las `base.assistant.*` y `NOT_FROM_CHAT`: `base.hub.reset`,
   `base.blueprint.export` y las que crean, cambian, enseñan o borran un secreto (`base/secret_operations.py`, la lista
@@ -5880,7 +5882,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   Tareas», «put Tasks back on the menu»), es la app (`base.app`), y lo que sale del menú la apaga y lo que entra o
   está en él la enciende; nunca la frase suelta, porque «los postres del menú vegano» o «quita la tarta del menú» son
   de Menús y combos. Lo comprueba `base/tests/test_assistant_synonyms.py`; cuentan en todo turno, salvo las de una app fuera de
-  la tienda, `listed = False` como Demo, que solo cuentan donde se ofrecen sus herramientas), la tarjeta (`card`: `ai={"risk": "high"}` pide
+  la tienda, `listed = False` como Demo, que solo cuentan donde se ofrecen sus herramientas), la tarjeta (`card`: `confirm=Confirm(risk="high")` pide
   `CONFIRM_WORD`, «CONFIRMAR» por `pgettext` con contexto `assistant` del catálogo de `live`, o el número de `ids`; sin `ids`, `blocked`; cada
   dato con su nombre en el idioma de la persona, `_label`: el `title` del esquema si un catálogo lo traduce, o tal
   cual en inglés; si no, el `verbose_name` del campo del mismo nombre en los modelos de su app, primero el de la
@@ -5969,7 +5971,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `test_every_currency_a_write_names_beside_its_amount_is_marked_but_the_known_ones` (`UNMARKED_CURRENCIES`, que
   solo baja: un texto llamado `currency` o `<x>_currency`, o cuya descripción dice ISO 4217, junto a un importe
   marcado de una escritura, sin la marca; hoy vacío) y `test_a_currency_is_marked_only_on_a_text`; la vista previa de una
-  escritura peligrosa (BASE-F98, `preview`: su `ai=` lleva `"preview": {"operation": "<una query de su app>",
+  escritura peligrosa (BASE-F98: su `confirm` lleva `preview={"operation": "<una query de su app>",
   "fields": [<datos de su respuesta>]}`; el turno la corre como la persona, `_run` con su `ctx`, con los datos de la
   escritura que su entrada toma, antes de la tarjeta; quita los vacíos y los `None`, lo que la lectura oculta; si no
   se puede leer, su error es el de la escritura y no sale tarjeta; `base.E005` comprueba al arrancar que es una
@@ -5982,7 +5984,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   con el HMAC de `base.signing`). No hay dictado ni lectura en voz alta propios: para hablar, el micrófono del
   teclado del dispositivo escribe en el cuadro, y el cuadro no lleva nada que lo estorbe (`autocomplete`,
   `inputmode` ni `spellcheck`).
-- **La tarjeta es la confirmación** (hub#1140, hub#1175, hub#3394): ninguna descripción `ai=` de una herramienta, ni
+- **La tarjeta es la confirmación** (hub#1140, hub#1175, hub#3394): ninguna descripción de una herramienta, ni
   ningún texto que el chat añade a las instrucciones de un turno, manda preguntar, confirmar, ofrecer o esperar un sí en
   el chat antes de llamarla («Ask first.», «confirm it first», «tell the person…, then…», «offer to turn it on with
   `…`» y, en la lectura previa de una escritura, «Read it before … and tell the person …»): con esa frase el modelo
@@ -5999,16 +6001,16 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   (ni catálogo, ni relevancia, ni tarjetas, ni instrucciones), para comparar los dos. Está en los negocios de
   `ASSISTANT_BROWSER_HUBS` (`base/ai/browser_mode.py`; `hub-home.assistant_browser`). El servidor solo reenvía
   cada ronda a erplora.com (`base.assistant.browser_turn`), porque el navegador no puede llamarlo. Lo demás es
-  `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas (de
-  `operations.json`), cada app activa por su id, su nombre y para qué sirve, y las apagadas por su nombre
-  (`assistant-apps.ts`, con el `name` y el `summary` de `base.app.list`, leídos una vez por idioma), las instrucciones,
-  los tipos de cada app (`pnpm build:definitions`, un trozo del frontend por app)
-  y cinco herramientas: `hub_describe`, `hub_read` y `hub_write`, que llaman a la API con la sesión de la persona, y
-  `screen_read` y `screen_fill` (`base/frontend/lib/screen/`), que leen y rellenan la pantalla sin guardar. Los
+  `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas, cada app
+  activa por su id, su nombre y para qué sirve, y las apagadas por su nombre (`assistant-apps.ts`, con el `name` y el
+  `summary` de `base.app.list`, leídos una vez por idioma), las instrucciones y seis herramientas: `hub_describe`,
+  `hub_read` y `hub_write`, que llaman a la API con la sesión de la persona, `hub_find`, que busca la operación que
+  hace lo que le piden, y `screen_read` y `screen_fill` (`base/frontend/lib/screen/`), que leen y rellenan la pantalla
+  sin guardar. Los
   permisos los decide la API; toda escritura por la API pide antes el sí. La tarjeta (`assistant-card.ts`) lleva la frase
   del modelo (`summary`) y, debajo, los datos que se mandan de verdad, con las palabras de su operación
   (`base.operation.words`, `base/operation_words.py`: etiqueta, importe, opciones, secreto y la lectura que nombra un
-  registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara su `ai=`, sin nada escrito por app;
+  registro, sacadas de su esquema y de los modelos de su app, y el riesgo que declara (`confirm`), sin nada escrito por app;
   y, en `answer`, qué números de su respuesta son un importe o un día de la semana, con los que `assistant-answer.ts` le
   da al modelo lo que lee: el importe en su moneda y cada fecha con su día, que no calcula él) y con los nombres que leen esas
   lecturas, como la persona (`assistant-card-words.ts`): las pide todas a `base.operation.name`, que corre en el
@@ -6017,11 +6019,15 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   el que nombra lo mismo por su identificador.
   Antes de la tarjeta, la página pregunta a `base.operation.check` (`assistant-check.ts`,
   `base/services/operation_check.py`) con los mismos datos que mandaría: valida la entrada de la escritura y corre las
-  lecturas que declara en `ai={"check": …}`, como la persona. Un rechazo no saca tarjeta y lo oye el modelo; el de
-  permiso deja además su recibo, salvo que la escritura declare en `ai={"approved_as": …}` la que hace lo mismo con la
+  lecturas que declara en `confirm=Confirm(check=…)`, como la persona. Un rechazo no saca tarjeta y lo oye el modelo; el de
+  permiso deja además su recibo, salvo que la escritura declare en `confirm=Confirm(approved_as=…)` la que hace lo mismo con la
   aprobación de un responsable, que es la que el modelo propone entonces. Quien necesita esa aprobación para la propia
   escritura recibe su tarjeta. No se pregunta por una escritura repetida tras perderse su respuesta (la misma clave de
   intento): la contesta el servidor con lo que ya hizo. Si la pregunta no llega, sale la tarjeta y decide la escritura.
+  Lo que se resuelve antes del sí tiene su sitio en la operación, `@operation(confirm=Confirm(…))` (`live.confirm`):
+  `risk`, `check`, `preview`, `approved_as`, `summary`, `items`, `in_person` y `yes_permission`. Todo el Hub lo lee de
+  `Operation.confirmation` (`base/tests/test_operation_confirm.py`). `ai=` solo la llevan las dos herramientas propias del
+  chat del servidor, `base.assistant.find_tools` y `base.docs.search`; lo mismo dicho en `confirm=` y en `ai=` no arranca.
   Un fichero adjunto va en los datos como
   `{"$attachment": "<nombre>"}` (`assistant-attachments.ts`): el navegador pone ahí su contenido, de los ficheros que la
   librería da en `PageCall.files`, y solo va a la API. Una respuesta que trae un fichero entero (`filename`,
@@ -6035,26 +6041,34 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `browser.only`, que deja un solo botón con los destellos y manda toda conversación, también la de `usePageAssistant`,
   por el reenvío; las herramientas que una app ofrece solas (`assistant_page_tools_alone`) van solas también aquí. Lo
   que no es el chat (`base/ai/once.py`) no cambia. Va junto con `*`: un negocio fuera de la lista se quedaría sin
-  asistente que conteste. En los negocios de `ASSISTANT_CATALOG_HUBS` (`base/assistant_catalog_mode.py`;
-  `hub-home.assistant_catalog`; misma forma, y solo donde ya está este asistente) no usa `operations.json` ni los tipos:
-  el índice y lo que responde `hub_describe` salen del catálogo que escribe `collect_operations`, por
+  asistente que conteste. Lo que hay y lo que puede llamar lo aprende solo del catálogo de operaciones: el índice, del
+  que salen también qué operaciones existen y cuáles escriben, y lo que responde `hub_describe`, por
   `base.operation.index` y `base.operation.describe` (`base/operations_told.py`, que quita de los esquemas lo que no es
-  JSON Schema y dice con palabras la unidad de cada importe). Junto a los contratos que pide, `hub_describe` recibe en `choose_from` las demás operaciones de la app,
-  cada una con la primera frase de su descripción (su docstring, hasta 160 caracteres), para que el modelo vea la que
-  hace de una vez lo que le costaría varias escrituras: sin eso, al cambiar el menú del día con una foto iba elección
-  por elección y no usaba `combo.combo.renew` (hub#5370). Por entorno, `deploy/app-env.json`: en `pre` y en producción,
+  JSON Schema, dice con palabras la unidad de cada importe y deja fuera `NOT_FROM_CHAT`). Lo que no está en el índice no
+  se llama. `operations.json` es solo la tabla de rutas del cliente de la API, la de todas las pantallas. El catálogo
+  no es un fichero: cada proceso lo calcula en memoria desde el código (`base/operations_catalog.py`: los esquemas y los
+  docstrings de las operaciones, las tareas de los WORKBOOK y las rutas del OpenAPI que guarda `base/api_docs.py`), una
+  vez y al arrancar (`base/operations_warmup.py`: el web y el worker, en un hilo aparte), así que cada despliegue cuenta
+  lo suyo. Si el cálculo falla, el registro dice por qué, quien lo pide recibe 503 `base.operations_catalog_missing` y no
+  se repite hasta un minuto después (`base/worked_out.py`). Lo que
+  responde `base.operation.describe` solo cambia con la versión: va con su `ETag` y el navegador lo guarda y solo
+  pregunta si cambió (`base/release_cache.py`, un 304 sin cuerpo). Junto a los contratos que pide, `hub_describe`
+  recibe en `choose_from` las demás operaciones de la app, cada una con la primera frase de su descripción (su
+  docstring, hasta 160 caracteres), para que el modelo vea la que hace de una vez lo que le costaría varias escrituras:
+  sin eso, al cambiar el menú del día con una foto iba elección por elección y no usaba `combo.combo.renew` (hub#5370).
+  Por entorno, `deploy/app-env.json`: en `pre` y en producción,
   este asistente en todos los negocios y el chat por servidor apagado.
-- **El asistente del navegador busca qué operación hace lo que le piden** (`hub_find`, `assistant-find.ts`, en los
-  negocios de `ASSISTANT_CATALOG_HUBS`): cuando no lo sabe, la busca por palabras con `base.operation.find`
+- **El asistente del navegador busca qué operación hace lo que le piden** (`hub_find`, `assistant-find.ts`): cuando no
+  lo sabe, la busca por palabras con `base.operation.find`
   (`base/operations_search.py`). Busca en lo que dice cada operación (en inglés) y cada tarea hecha de los WORKBOOK (en
   los dos idiomas), que lleva a las operaciones que cita su tabla de servicios; por eso el modelo escribe las palabras,
   con sus sinónimos, en inglés y en español, hable como hable la persona. Responde los contratos de las 5 que mejor
   encajan, hasta 15 más por su nombre y las 5 tareas, solo de las apps encendidas y de lo que deja el rol (también lo que
-  puede aprobar un responsable). El índice de palabras (`search.json`, pesos BM25) lo escribe `collect_operations` junto
-  al catálogo al construir la imagen (`base/operations_search_index.py`): cada despliegue busca en lo suyo, sin
-  proveedor, sin red y sin gastar mensajes. `base/tests/test_operations_search.py` guarda 20 peticiones reales con lo que
-  tienen que encontrar.
-- Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
+  puede aprobar un responsable). El índice de palabras (pesos BM25, `base/operations_search_index.py`) lo calcula el
+  proceso web en memoria al arrancar, desde el catálogo y los WORKBOOK del mismo código: cada despliegue busca en lo
+  suyo, sin proveedor, sin red y sin gastar mensajes. `base/tests/test_operations_search.py` guarda 20 peticiones reales
+  con lo que tienen que encontrar.
+- Operaciones del asistente, todas con `base.view_home` y `not_for_models="system"`: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
   modelo puede pedir varias herramientas y es una sola ronda (`rounds` de live): sus lecturas corren seguidas en la
   misma vuelta y cada escritura espera su tarjeta, de una en una, con un sí o un no que vale solo para la llamada que
@@ -6149,12 +6163,13 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   resultados de las peticiones anteriores a las dos últimas, y entonces vuelve a ir (`read_in`). Con un manual a la
   vista se ofrece también `base.help.get` y las instrucciones dicen cuándo leer una tarea (`READ_THE_TASK`). Ocupa como
   mucho `MAX_CHARS`; una app sin ayuda, la plataforma y la hoja abierta de otra pantalla no traen ninguno.
-- **La ayuda de un módulo** (BASE-F115): `base.help.get` (query, `base.view_home`, `ai=AI(…)`, en
+- **La ayuda de un módulo** (BASE-F115): `base.help.get` (query, `base.view_home`, en
   `base/queries/app_help.py`; su ruta, `GET /api/help`, en `base/api_help.py`, que monta `config/api.py`) lee la parte
   del cliente del WORKBOOK del módulo con `base/workbook_help.py`. Con `flow`, el id
-  de una tarea, devuelve esa sola, sin las pantallas y con las herramientas del asistente que la hacen (`tools`): las que
-  cita la columna «Flujos» de las tablas de servicios (`base/workbook_operations.py`, la misma lectura que usa la QA) y
-  tiene la persona; una que la ayuda no publica o que su rol no hace es `base.help_task_missing`. Con `offset` deja fuera los
+  de una tarea, devuelve esa sola, sin las pantallas y con las operaciones que la hacen (`tools`): las que citan la
+  columna «Flujos» de las tablas de servicios y la clave «Operaciones» del flujo (`base/workbook_tasks.py`), de las que
+  tienen pantalla y puede usar la persona (`base/usable_operations.py`, lo mismo que encuentra `base.operation.find`);
+  una que la ayuda no publica o que su rol no hace es `base.help_task_missing`. Con `offset` deja fuera los
   primeros flujos, para que el asistente siga leyendo donde se cortó una respuesta que no le cabía de una vez, y las
   pantallas, que llegaron en la primera página: repetidas en cada una, las de base no dejaban sitio a un flujo largo y la
   lectura no seguía; la ventana de ayuda no lo manda. Un módulo tiene la ayuda
@@ -6377,9 +6392,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   con el nombre de la app dueña delante (`table.SettingsOut`, `base.DeviceOut`; un paquete ajeno, con el suyo:
   `pydantic.JsonValue`), puesto en un solo sitio, `config/openapi.py`: así dos apps con un esquema del mismo nombre
   no se pisan y cada ruta enseña el suyo; `tests/test_guardrails_openapi_schema_names.py` cae si dos clases acaban
-  con el mismo nombre o un nombre llega con dos cuerpos distintos. Cada llamada se describe con la `description` de su
-  ruta en `api.py` y, si no trae, con la de `ai=`: una operación cuyo `ai=` da instrucciones al asistente lleva la
-  suya en la ruta (`tests/test_guardrails_api_descriptions.py`). El ajuste es
+  con el mismo nombre o un nombre llega con dos cuerpos distintos. Cada llamada se describe con lo que dice de sí
+  su operación, el docstring de su función (`base.operation_description`, `tests/test_guardrails_api_descriptions.py`). El ajuste es
   `base.models.api_keys.ApiSettings` (`base.api_doc.settings`, `base.api_doc.settings_update`). Sin Swagger UI: producción
   aplica Trusted Types; la página propia la lee y la descarga. La entrada «API» del menú lateral sale con el ajuste
   (`useApiDocsShown` de `base/frontend/lib/sidebar.ts`, que se suscribe a `base.api_doc.settings` solo con sesión).
@@ -6672,7 +6686,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `params` en JSON; `base.qr_card.print` (acción, `POST /api/qr_cards/print`, permiso `printing.print`) recibe lo mismo y
   pide a Impresión, por su nombre (`printing.job.create`), un trabajo por tarjeta con el papel `qr_card` y la función
   Recibo; Impresión apagada o ausente es 409 `base.printing_off`, y sin impresora de esa función, 409
-  `base.no_receipt_printer`, sin dejar nada en la cola. Las tres son de la pantalla, sin `ai=`.
+  `base.no_receipt_printer`, sin dejar nada en la cola. Las tres son de la pantalla (`not_for_models="system"`).
 - Una fuente es toda lectura registrada cuya salida es `QrCardsOut` (`base/schemas/qr_cards.py`: `name`, el de la hoja
   y del PDF, y `cards`, una o más, cada una con `title`, `detail`, `scan` y `url`); otro nombre se rechaza como una
   fuente que la persona no puede usar (`base.qr_card_source_unknown`, 403), sin decir qué lecturas existen. La fuente
@@ -6683,7 +6697,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
 - En la interfaz, `base/frontend/components/QrCardsWindow.vue` (`source`, `params`, `title`, `testid`, `sheet`,
   `v-model:open` y el slot `actions`, con `PaperModal` de `@erplora/ui` y `PageFrame`) y `base/frontend/lib/qr-cards.ts`
   (`qrCardsAsked`, y `useQrCardsPdf` para el PDF desde la barra de una pantalla).
-- Un QR nuevo es una lectura de su app con `output=QrCardsOut`, `ai=INTERNAL`, sin ruta y con el permiso de su
+- Un QR nuevo es una lectura de su app con `output=QrCardsOut`, sin ruta y con el permiso de su
   pantalla, que da las tarjetas en el idioma de quien pide o rechaza con su motivo, y su pantalla abre `QrCardsWindow`
   con ella. Pruebas: `base/tests/test_qr_cards.py`, `base/tests/test_services_qr_cards.py`,
   `base/frontend/components/QrCardsWindow.test.ts` y `base/frontend/lib/qr-cards.test.ts`; la pantalla prueba solo que

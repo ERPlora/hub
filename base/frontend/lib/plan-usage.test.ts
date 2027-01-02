@@ -2,12 +2,12 @@
 // business whether to upgrade, and its rows, the fullest first. Pure functions: the screen only paints them.
 import { describe, expect, it } from 'vitest';
 
-import type { AssistantUsage, PlanUsage } from '../operations/usage';
+import type { AssistantUsageOut, PlanUsageOut } from '../../../frontend/generated/operation-types/base';
 import { NEAR_PERCENT, usageRows, verdictOf } from './plan-usage';
 
 const GB = 1024 ** 3;
 
-const USAGE: PlanUsage = {
+const USAGE: PlanUsageOut = {
   known: true,
   demo: false, platform: false,
   plan_slug: 'starter',
@@ -21,10 +21,10 @@ const USAGE: PlanUsage = {
   activity: { active_now: 1, last_30_days: 2, day: '2026-10-30' },
 };
 
-const assistant = (used: number, limit: number): AssistantUsage => ({ used, limit, resets_at: null, demo: false });
+const assistant = (used: number, limit: number): AssistantUsageOut => ({ used, limit, resets_at: null, demo: false });
 /** The assistant's messages read, with room: nothing left to check about them. */
 const READ = assistant(10, 300);
-const figures = (parts: Partial<PlanUsage>): PlanUsage => ({ ...USAGE, ...parts });
+const figures = (parts: Partial<PlanUsageOut>): PlanUsageOut => ({ ...USAGE, ...parts });
 const filesAt = (percent: number, status: 'within' | 'near' | 'full') => ({ ...USAGE.files, percent, status });
 const shortBy = (count: number, bigger = true) => ({ ...USAGE.connections, busy_last_7_days: count, bigger_plan_gives_more: bigger });
 
@@ -172,7 +172,7 @@ describe('verdictOf, with all the capacity the service gives and still falling s
 });
 
 describe('usageRows', () => {
-  const ids = (usage: PlanUsage, messages: AssistantUsage | null | 'failed' = assistant(10, 300)) =>
+  const ids = (usage: PlanUsageOut, messages: AssistantUsageOut | null | 'failed' = assistant(10, 300)) =>
     usageRows(usage, messages).map((row) => row.id);
 
   it('goes from the fullest down, capacity last', () => {
@@ -234,7 +234,7 @@ describe('usageRows', () => {
   });
 
   it('the assistant with 0 is what the plan does not include, and while it answers it says so', () => {
-    const state = (messages: AssistantUsage | null) => usageRows(USAGE, messages).find((row) => row.id === 'assistant')?.state;
+    const state = (messages: AssistantUsageOut | null) => usageRows(USAGE, messages).find((row) => row.id === 'assistant')?.state;
     expect(state(assistant(0, 0))).toBe('notIncluded');
     expect(state(null)).toBe('loading');
   });

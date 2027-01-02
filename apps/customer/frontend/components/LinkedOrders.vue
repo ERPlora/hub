@@ -5,7 +5,7 @@ import { DataTable, type DataTableColumn, EmptyState, formatDateTime, useLiveLis
 import { computed } from 'vue';
 
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { OrderRow } from '../operations/orders';
+import type { OrderRow } from '../../../../frontend/generated/operation-types/customer';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 

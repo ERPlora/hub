@@ -4,6 +4,7 @@ It is Invoicing's own ``invoice.invoice.substitute``, asked by name as the syste
 full invoice (F3) per ticket, and asking again answers that same one without spending a number, whatever details come
 with it."""
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import get, operation
 
@@ -23,13 +24,11 @@ RECIPIENT = ("customer_name", "customer_country", "customer_id_type", "customer_
     output=PublicIssueOut,
     # High, as invoice.invoice.substitute: no automation issues a fiscal document alone. Not a tool: at the counter the
     # assistant uses invoice.invoice.substitute.
-    ai={
-        "description": "Not an assistant tool: the customer's own request from their ticket's public page, which "
-        "issues, as the system, the full invoice that replaces the ticket the code opens.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def public_substitute(ctx: OperationContext, data: PublicSubstituteIn) -> dict:
+    """The customer's own request from their ticket's public page: issues, as the system, the full invoice that replaces
+    the ticket the code opens."""
     ticket = ticket_of_code(ctx, data.code)
     substitute = get("invoice.invoice.substitute")
     asked = {"invoice_id": str(ticket.id), **data.model_dump(include=set(RECIPIENT))}

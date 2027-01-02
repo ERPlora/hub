@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { type Answers, flush, mountReports } from '../__tests__/mount-reports';
 import { SOURCES } from '../__tests__/fixtures';
-import type { SourceInfoOut } from '../operations';
+import type { SourceInfoOut } from '../../../../frontend/generated/operation-types/reports';
 import { useNotebookSuggestions } from './useNotebookSuggestions';
 
 const CUSTOMERS: SourceInfoOut = { key: 'customers', label: 'Customers', operation: 'customers.customer.list', dated: false, columns: ['name'] };

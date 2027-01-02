@@ -19,7 +19,7 @@ import { computed, ref } from 'vue';
 import { recordMoney, useBusinessMoney } from '../lib/money';
 import { withDescending } from '../lib/listSort';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { PurchaseListIn, PurchaseRow } from '../operations/purchases';
+import type { PurchaseListIn, PurchaseRow } from '../../../../frontend/generated/operation-types/customer';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 

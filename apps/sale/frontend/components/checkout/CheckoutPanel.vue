@@ -28,10 +28,7 @@ import { recipientComplete, recipientFrom, recipientPayload } from '../../lib/ch
 import { type Added, addedAcross, NOTHING_ADDED, stepBlock } from '../../lib/checkout/steps';
 import { recipientIssue } from '../../lib/checkout/taxId';
 import { useBusinessMoney } from '../../lib/format';
-import type { PreviewIn } from '../../operations/checkout';
-import type { DocumentType } from '../../operations/fields';
-import type { SaleOut } from '../../operations/sales';
-import type { PaymentMethodOut } from '../../operations/settings';
+import type { PaymentMethodOut, PreviewIn, SaleOut } from '../../../../../frontend/generated/operation-types/sale';
 import CashSessionWindow from './CashSessionWindow.vue';
 import CheckoutFoot from './CheckoutFoot.vue';
 import CheckoutSide from './CheckoutSide.vue';
@@ -143,15 +140,15 @@ const addedText = computed(() => wordsOf(tender.splitting.value ? addedAcross(te
 const recipient = ref(recipientFrom(props.customer));
 watch(() => props.customer?.customer_id, () => (recipient.value = recipientFrom(props.customer)));
 const complete = computed(() => recipientComplete(recipient.value));
-const chosenDocument = shallowRef<DocumentType | null>(null);
+const chosenDocument = shallowRef<SaleOut['document_type'] | null>(null);
 const overLimit = computed(() => ticketLimit.value !== null && total.value !== undefined && total.value > ticketLimit.value);
-const defaultDocument = computed<DocumentType>(() => {
+const defaultDocument = computed<SaleOut['document_type']>(() => {
   const current = settings.data.value;
   if (current?.default_document_type === 'invoice') return 'invoice';
   return current?.auto_invoice_with_tax_id && props.customer?.customer_tax_id.trim() ? 'invoice' : 'ticket';
 });
 /** Above the ticket limit the law decides: an invoice. */
-const documentType = computed<DocumentType>({
+const documentType = computed<SaleOut['document_type']>({
   get: () => (overLimit.value ? 'invoice' : (chosenDocument.value ?? defaultDocument.value)),
   set: (next) => (chosenDocument.value = next),
 });

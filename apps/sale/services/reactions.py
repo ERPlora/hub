@@ -2,7 +2,7 @@
 check, an invoice issued."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.customer.services.writes import lock_customers
@@ -30,7 +30,6 @@ from apps.sale.services.orders import _touch
     output=CustomerReassignOut,
     # When Customers merges two cards, the absorbed card's sales move to the one that stays (the printed name and the
     # amounts never change). Repeating it changes nothing.
-    ai=INTERNAL,
 )
 def reassign_customer(ctx: OperationContext, data: CustomerMergedIn) -> dict:
     moved = 0
@@ -57,7 +56,6 @@ def reassign_customer(ctx: OperationContext, data: CustomerMergedIn) -> dict:
     output=CustomerNotedOut,
     # Customers keeps who a check is for and tells it here, in the same transaction, when that changes: it is a change
     # of the check like any other, so a charge opened before it is refused. A check that is not open stays as it is.
-    ai=INTERNAL,
 )
 def note_customer(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = Order.objects.select_for_update().filter(pk=data.order_id, status=Order.Status.OPEN).first()
@@ -80,7 +78,6 @@ _SALE_DOCUMENTS = {"F1", "F2"}
     # When Invoicing issues later a document it could not issue in the write itself (no issuer yet…) — the ticket or
     # invoice of a charge, the rectifying invoice of a void or of a refund —, the sale or the refund keeps its number
     # for its paper. Repeating it changes nothing.
-    ai=INTERNAL,
 )
 def record_invoice(ctx: OperationContext, data: InvoiceIssuedIn) -> dict:
     """Links a document issued later to the write it belongs to, by its ``source``: a refund's rectifying

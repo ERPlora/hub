@@ -9,7 +9,7 @@ import { computed } from 'vue';
 import { ownImageUrl } from '../../../../base/frontend/lib/own-image';
 import { useLocale } from '../composables/useT';
 import { formatDelta, formatMoney } from '../lib/format';
-import type { PublicComboOut } from '../operations-public';
+import type { PublicComboOut } from '../../../../frontend/generated/operation-types/combo';
 import './public-menu.css';
 
 const props = defineProps<{

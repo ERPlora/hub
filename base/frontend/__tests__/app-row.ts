@@ -1,7 +1,7 @@
 // A row of `base.app.list` for the tests of the Apps screen and its rules: on, chosen and free unless told otherwise.
-import type { AppRow } from '../operations/apps';
+import type { AppOut } from '../../../frontend/generated/operation-types/base';
 
-export function app(id: string, fields: Partial<AppRow> = {}): AppRow {
+export function app(id: string, fields: Partial<AppOut> = {}): AppOut {
   return {
     id,
     name: id[0].toUpperCase() + id.slice(1),

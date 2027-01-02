@@ -16,7 +16,7 @@ import { closeTheWindow, pageShown } from '../../../../base/frontend/lib/public-
 import type { ConversationLink } from '../composables/useConversationKey';
 import { useTopAfterKeyboard } from '../composables/useTopAfterKeyboard';
 import type { ChatDoor } from '../lib/door';
-import type { PublicPageOut } from '../operations';
+import type { PublicPageOut } from '../../../../frontend/generated/operation-types/chat';
 import ChatClosedEmails from './ChatClosedEmails.vue';
 import ChatConversation from './ChatConversation.vue';
 

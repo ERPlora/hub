@@ -18,9 +18,9 @@ import { useUnsavedForm } from '../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../composables/useT';
 import { parseTags, tagsText } from '../lib/format';
 import { searchMembers, searchProjects } from '../lib/pickers';
-import type { TaskOut, TaskPatchIn, TaskPriority } from '../operations';
+import type { TaskOut, TaskPatchIn } from '../../../../frontend/generated/operation-types/task';
 
-const PRIORITIES: readonly TaskPriority[] = ['low', 'medium', 'high', 'urgent'];
+const PRIORITIES: readonly TaskOut['priority'][] = ['low', 'medium', 'high', 'urgent'];
 
 const props = defineProps<{
   /** The task being edited; `null` = «New task». */
@@ -32,7 +32,7 @@ const open = defineModel<boolean>('open', { default: false });
 interface Form {
   title: string;
   description: string;
-  priority: TaskPriority;
+  priority: TaskOut['priority'];
   due: string;
   assignee: ComboOption | null;
   project: ComboOption | null;
@@ -172,7 +172,7 @@ const canDismiss = useUnsavedForm('task-form', () => (open.value ? form.value : 
           mode="md"
           interface="popover"
           :error-text="fieldErrors.priority"
-          @ion-change="form = { ...form, priority: $event.detail.value as TaskPriority }"
+          @ion-change="form = { ...form, priority: $event.detail.value as TaskOut['priority'] }"
         >
           <ion-select-option
             v-for="priority in PRIORITIES"

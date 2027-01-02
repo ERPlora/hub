@@ -29,7 +29,7 @@ import NumberConnection from './NumberConnection.vue';
 import TemplateFormModal from './TemplateFormModal.vue';
 import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { useT } from '../../../../base/frontend/lib/translate';
-import type { TemplateListIn, TemplateOut } from '../operations/templates';
+import type { TemplateListIn, TemplateOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import { rejectedText } from '../lib/verdict';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 

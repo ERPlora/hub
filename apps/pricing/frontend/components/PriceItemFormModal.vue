@@ -16,8 +16,7 @@ import { useAppOn } from '../../../../base/frontend/lib/use-app-on';
 import { useLocale, useT } from '../composables/useT';
 import { listMoney, quantityFieldText, sentQuantity, useBusinessMoney } from '../lib/format';
 import { searchProducts, searchServices } from '../lib/pickers';
-import type { Kind } from '../operations/fields';
-import type { PriceItemIn, PriceItemOut, PriceItemPatchIn } from '../operations/prices';
+import type { PriceItemIn, PriceItemOut, PriceItemPatchIn } from '../../../../frontend/generated/operation-types/pricing';
 
 const props = withDefaults(defineProps<{ priceListId: string; currency?: string; item?: PriceItemOut | null }>(), {
   currency: undefined,
@@ -26,7 +25,7 @@ const props = withDefaults(defineProps<{ priceListId: string; currency?: string;
 const open = defineModel<boolean>('open', { default: false });
 
 interface Form {
-  kind: Kind;
+  kind: PriceItemOut['kind'];
   article: ComboOption | null;
   quantity: string;
   price: string;
@@ -75,7 +74,7 @@ watch(
 
 const quantity = computed(() => sentQuantity(form.value.quantity, locale.value));
 
-function setKind(kind: Kind): void {
+function setKind(kind: PriceItemOut['kind']): void {
   if (kind !== form.value.kind) form.value = { ...form.value, kind, article: null };
 }
 

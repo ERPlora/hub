@@ -5,19 +5,19 @@ import { shallowRef, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
-import type { PeriodKey, ReportPeriodIn } from '../operations';
+import type { ReportOut, ReportPeriodIn } from '../../../../frontend/generated/operation-types/reports';
 import { customPeriodError, PERIOD_KEYS } from '../lib/periods';
 import './notebook.css';
 
 const props = defineProps<{
-  period: PeriodKey;
+  period: ReportOut['period'];
   periodFrom: string | null;
   periodTo: string | null;
   pending: boolean;
 }>();
 const emit = defineEmits<{ submit: [period: ReportPeriodIn extends infer T ? Omit<T, 'id'> : never] }>();
 const open = defineModel<boolean>('open', { default: false });
-const selected = shallowRef<PeriodKey>(props.period);
+const selected = shallowRef<ReportOut['period']>(props.period);
 const from = shallowRef(props.periodFrom ?? '');
 const to = shallowRef(props.periodTo ?? '');
 const mayClose = useUnsavedFormOnOpen('period-picker', () => [selected.value, from.value, to.value], open);

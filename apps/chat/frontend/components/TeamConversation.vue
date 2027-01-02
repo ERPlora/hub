@@ -24,7 +24,7 @@ import { useTeamConversation } from '../composables/useTeamConversation';
 import { attachmentKind } from '../lib/ui-parts';
 import type { UnsentWriting } from '../../../../base/frontend/lib/unsent-writing';
 import type { ChatWriting } from '../lib/writing';
-import type { ConversationStatus } from '../operations';
+import type { ConversationOut } from '../../../../frontend/generated/operation-types/chat';
 import ConversationMenu from './ConversationMenu.vue';
 
 const props = defineProps<{ conversationId: string; unsent: UnsentWriting<ChatWriting> }>();
@@ -34,7 +34,7 @@ defineSlots<{ lead?: () => unknown }>();
 
 /** The answers the team may send in a row until the customer writes again (the server's limit). */
 const REPLIES_IN_A_ROW = 3;
-const STATUSES: readonly ConversationStatus[] = ['open', 'closed'];
+const STATUSES: readonly ConversationOut['status'][] = ['open', 'closed'];
 
 const base = useBaseI18n();
 const session = useSession();
@@ -97,8 +97,8 @@ const repliesLeft = computed(() => conversation.value?.replies_left ?? REPLIES_I
 
 function onStatus(event: CustomEvent<{ value?: unknown }>): void {
   const next = event.detail.value;
-  if (next !== conversation.value?.status && STATUSES.includes(next as ConversationStatus)) {
-    void team.setStatus(next as ConversationStatus);
+  if (next !== conversation.value?.status && STATUSES.includes(next as ConversationOut['status'])) {
+    void team.setStatus(next as ConversationOut['status']);
   }
 }
 </script>

@@ -2,10 +2,10 @@ import type { SessionMe } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EMPLOYEE, errorFrame, flush, installedApp, leaveInstalledApp, mountBase, OWNER, subId, tap } from '../../__tests__/mount-base';
-import type { Business } from '../../operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import BusinessPanel from './BusinessPanel.vue';
 
-const BUSINESS: Business = {
+const BUSINESS: BusinessOut = {
   name: 'Peluquería Ana',
   country: 'ES',
   country_name: 'España',
@@ -27,7 +27,7 @@ const withInvoice = (session: SessionMe, state: 'on' | 'off' = 'on'): SessionMe 
   permissions: [...session.permissions, 'invoice.manage_issuer'],
 });
 
-async function panel(options: { session?: SessionMe; business?: Business | null; locale?: 'en' | 'es' } = {}) {
+async function panel(options: { session?: SessionMe; business?: BusinessOut | null; locale?: 'en' | 'es' } = {}) {
   const m = await mountBase(BusinessPanel, {
     session: options.session ?? withInvoice(OWNER),
     locale: options.locale ?? 'es',

@@ -6,8 +6,7 @@ import { computed, ref, watch } from 'vue';
 import { useLiveList, useTablePages } from '@erplora/ui/components';
 
 import { useAddressChoice, useAddressValue } from '../../../../base/frontend/lib/address-choice';
-import type { AccountOut } from '../operations/accounts';
-import type { ConversationListIn, ListOrder, ViewName } from '../operations/conversations';
+import type { ConversationListIn, EmailAccountOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 /** The filters of the list, as the server takes them. */
 export type InboxFilters = Pick<ConversationListIn, 'status' | 'assigned' | 'unread' | 'customer_id' | 'awaiting_reply' | 'received_since'>;
@@ -15,11 +14,11 @@ export type InboxFilters = Pick<ConversationListIn, 'status' | 'assigned' | 'unr
 /** The longest search the server takes. */
 const MAX_SEARCH = 120;
 
-const VIEWS: readonly ViewName[] = ['important', 'other'];
-const ORDERS: readonly ListOrder[] = ['newest', 'oldest'];
+const VIEWS: readonly NonNullable<ConversationListIn['view']>[] = ['important', 'other'];
+const ORDERS: readonly NonNullable<ConversationListIn['order']>[] = ['newest', 'oldest'];
 
 /** `accounts`: the person's, once they are known. */
-export function useInboxList(accounts: () => readonly AccountOut[] | undefined) {
+export function useInboxList(accounts: () => readonly EmailAccountOut[] | undefined) {
   /** `''` is «All»: also for an account that is not, or no longer, the person's. Picking one leaves «Drafts» and
    *  «Scheduled» in the same step of the address. */
   const accountId = useAddressValue('account', {

@@ -32,22 +32,25 @@ class CatalogIn(In):
         None,
         max_length=30,
         description="Every event and action of these apps, by their id (`task`, `cash_register`).",
+        examples=[["appointment", "task"]],
     )
     names: list[Annotated[str, Field(max_length=96)]] | None = Field(
         None,
         max_length=30,
         description="These events and actions, by name (`cash_register.session.closed`, `task.task.create`).",
+        examples=[["appointment.appointment.cancelled", "task.task.create"]],
     )
     only_names: bool = Field(
         False,
         description="The events and only the names of the actions (`action_names`), to choose which to read whole "
         "by `names`.",
+        examples=[True],
     )
 
 
 class EventChoiceOut(Schema):
-    value: str | int
-    label: str
+    value: str | int = Field(description="The value as it is compared (`inbound`).")
+    label: str = Field(description="Its words, in the reader's language.")
 
 
 #: What a datum an event brings is: what its app declares (an ``amount``, a ``choice``) or, without it, what it brought.
@@ -58,14 +61,17 @@ DatumKind = Annotated[
 
 
 class EventDatumOut(Schema):
-    name: str
-    kind: DatumKind
+    name: str = Field(description="Its name on the screens, in the reader's language.")
+    kind: DatumKind = Field(
+        description="What it is: an `amount` is in cents; a `choice` takes the values of a list; `empty` came with "
+        "no value."
+    )
 
 
 class CatalogEventOut(Schema):
-    name: str
-    app: str
-    app_name: str
+    name: str = Field(description="The event's name (`sale.sale.completed`).")
+    app: str = Field(description="The app it happens in, by its id.")
+    app_name: str = Field(description="That app's name, in the reader's language.")
     choices: dict[str, list[EventChoiceOut]] = Field(
         default_factory=dict,
         description="The data it brings that only take the values of a list, by name (`direction`), each value as it "
@@ -79,18 +85,21 @@ class CatalogEventOut(Schema):
 
 
 class ItemOut(Schema):
-    type: str
-    choices: list[str]
+    type: str = Field(description="What each value is: a JSON type, a format (`uuid`, `date`) or `choice`.")
+    choices: list[str] = Field(description="For a `choice`, the values it takes; empty otherwise.")
     words: str | None = Field(None, description="Each value is a record: the datum that says it in words (`service`).")
     by_id: str | None = Field(None, description="Of that record, the datum that takes it by its id (`service_id`).")
 
 
 class FieldOut(Schema):
-    name: str
-    type: str
-    required: bool
-    description: str
-    choices: list[str]
+    name: str = Field(description="The datum's name, as a step's `params` writes it.")
+    type: str = Field(
+        description="What it takes: a JSON type (`string`, `integer`, `array`), a format (`uuid`, `date`, `date-time`, "
+        "`time`) or `choice`."
+    )
+    required: bool = Field(description="Whether the action needs it.")
+    description: str = Field(description="What the datum is, as the action describes it.")
+    choices: list[str] = Field(description="For a `choice`, the values it takes; empty otherwise.")
     by_id: str | None = Field(
         None,
         description="The datum that takes by its id the record this one says in words: the action takes it either way, "
@@ -103,12 +112,15 @@ class FieldOut(Schema):
 
 
 class CatalogActionOut(Schema):
-    name: str
-    kind: Literal["command", "query"] = Field(json_schema_extra={"choices_of": "step_kind"})
-    app: str
-    app_name: str
-    description: str
-    fields: list[FieldOut]
+    name: str = Field(description="The action's or the read's name (`task.task.create`).")
+    kind: Literal["command", "query"] = Field(
+        description="`command`: an action that changes something; `query`: a read.",
+        json_schema_extra={"choices_of": "step_kind"},
+    )
+    app: str = Field(description="The app it belongs to, by its id.")
+    app_name: str = Field(description="That app's name, in the reader's language.")
+    description: str = Field(description="What it does.")
+    fields: list[FieldOut] = Field(description="The data it takes, one each.")
     outputs: list[str] = Field(
         description="What a step of it leaves for the later ones, by its path below the step (`steps.<id>.<path>`): "
         "its fields, each object among them followed by what it holds (`item`, `item.unit_price`), never what is inside "
@@ -123,23 +135,29 @@ class CatalogActionOut(Schema):
         default_factory=list,
         description="The `outputs` that are a yes or a no (`is_active`), compared with `true` or `false`.",
     )
-    #: Whether «Ask the agent» may use it (its ``ai=`` offers it to the assistant).
-    assistant: bool = False
-    #: Whether it needs a person's yes first: only an «Ask the agent» step with «Ask me first» may use it.
-    ask_first: bool = False
+    assistant: bool = Field(False, description="Whether an «Ask the agent» step may use it.")
+    ask_first: bool = Field(
+        False,
+        description="Whether it needs a person's yes first: only an «Ask the agent» step with «Ask me first» may use it.",
+    )
 
 
 class CatalogAppOut(Schema):
-    app: str
-    app_name: str
+    app: str = Field(description="The app's id.")
+    app_name: str = Field(description="Its name, in the reader's language.")
 
 
 class CatalogOut(Schema):
-    events: list[CatalogEventOut]
-    actions: list[CatalogActionOut]
-    #: With ``only_names``, the actions by name alone, instead of whole in ``actions``.
-    action_names: list[str] = []
-    #: The installed apps that are off in the business: what a saved automation may still name (hub#1054).
-    off_apps: list[CatalogAppOut]
-    #: How a yes and a no are written, in lower case: what a condition saved before with one typed opens as.
-    yes_no_words: dict[str, bool] = {}
+    events: list[CatalogEventOut] = Field(description="The events an automation can start on, by app and name.")
+    actions: list[CatalogActionOut] = Field(
+        description="The actions and reads an automation can be granted, whole, by app and name; empty with `only_names`."
+    )
+    action_names: list[str] = Field([], description="With `only_names`, the actions and reads by name alone.")
+    off_apps: list[CatalogAppOut] = Field(
+        description="The installed apps that are off in this business, which a saved automation may still name."
+    )
+    yes_no_words: dict[str, bool] = Field(
+        {},
+        description="How a yes and a no are written, in lower case and in every language of the Hub (`true`, `sí`, "
+        "`si`, `no`), each with the value a condition typed with it compares with.",
+    )

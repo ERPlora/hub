@@ -3,45 +3,29 @@
 Asked «Voy a abrir otro bar y quiero llevarme solo la carta y los clientes, sin las ventas. ¿Me lo sacas en un archivo?
 ¿Las fotos de los platos van dentro?», the model answered that the photos could not go and never named the export of
 Settings › Data and backups, which packs the apps chosen with their data and the products' own photos. That export is
-never done from the chat (``NOT_FROM_CHAT``), so the model only knows it by what the tools it is offered say: the
-products' CSV export for the menu, the loading of a template or a copy for the business. Their descriptions say where
-the file is made, as the screens name it in both languages, and what it takes, as the export does it.
-
-The products' export hands its CSV in the chat, so it says that the template or the backup is never made by it, never
-that the file is made only off the chat: the model took that for its CSV and answered «No puedo sacar el CSV desde el
-chat».
+never done from the chat (``NOT_FROM_CHAT``), so the model only knows it by what the loading of a file says: where it
+is made, as the screen names it, and what it takes, as the export does it.
 """
 
 import json
 from pathlib import Path
 
-import pytest
 from django.conf import settings
-from live import assistant as shared
-from live.context import OperationContext
 from live.meta import module_configs
 from live.operations import get
 
 from apps.inventory.queries.exports import PRODUCT_HEADERS
-from base import assistant
 from base.assistant.tools import NOT_FROM_CHAT
 from base.blueprint.calls import STAYS_HOOK, Stays
 from base.blueprint.datasets import dataset, every_dataset
-from base.models import Membership
-from base.permissions import access_for
-from base.tenancy.tests.business import HUB_DB, A, in_business_a
+from base.operation_description import description_of
+from base.tenancy.tests.business import in_business_a
 
 __all__ = ["in_business_a"]
 
 LOCALES = Path(settings.BASE_DIR) / "base" / "frontend" / "locale"
-#: Where the export is, as the screens name it: Settings › Data and backups › Export, and its two purposes.
-SCREEN_KEYS = (
-    ("settings", "title"),
-    ("settings", "tabs", "data"),
-    ("data", "sections", "export"),
-    ("data", "export", "template"),
-    ("data", "export", "backup"),
-)
+#: Where the export is, as the screens name it: Settings › Data and backups › Export.
+SCREEN_KEYS = (("settings", "title"), ("settings", "tabs", "data"), ("data", "sections", "export"))
 
 
 def screen_labels(language: str) -> list[str]:
@@ -66,48 +50,17 @@ def kept(*reasons: Stays) -> set[tuple[str, str]]:
 
 
 def tells_where_to_export(said: str) -> bool:
-    """Whether ``said`` names the export's screen by its link and by its labels in English and Spanish and says the own
-    photos go inside."""
-    labels = [*screen_labels("en"), *screen_labels("es")]
-    return all(part in said for part in ["(/settings)", *labels, "own photos"])
+    """Whether ``said`` names the export's screen by its labels."""
+    return " › ".join(screen_labels("en")) in said
 
 
-@pytest.fixture
-def owner(make_user):
-    user = make_user("olga", host=A.key, role=Membership.Role.OWNER)
-    return OperationContext(scope=A, actor="olga", permissions=access_for(user, A), language="es")
-
-
-@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
-@pytest.mark.parametrize(
-    "asked",
-    [
-        "Voy a abrir otro bar y quiero llevarme solo la carta y los clientes, sin las ventas. ¿Me lo sacas en un "
-        "archivo? ¿Las fotos de los platos van dentro?",
-        "quiero llevarme el negocio a otro local",
-    ],
-)
-def test_asked_to_take_the_menu_or_the_business_elsewhere_the_turn_offers_a_tool_that_says_where(owner, asked):
-    offered = assistant.relevance.relevant(assistant.tools.catalog(owner), [asked], owner.language)
-
-    assert [op.name for op in offered if tells_where_to_export(shared.description(op))]
-
-
-@pytest.mark.parametrize(
-    ("name", "not_made_by_it"),
-    [
-        ("inventory.product.export", "That template or backup is never made by this tool."),
-        ("base.blueprint.import", "It is made only on that screen, never in the chat."),
-    ],
-)
-def test_what_the_tool_says_of_the_export_is_what_the_export_does(name, not_made_by_it):
-    said = shared.description(get(name))
+def test_the_loading_of_a_file_says_what_the_export_does():
+    said = " ".join(description_of(get("base.blueprint.import")).split())
 
     assert tells_where_to_export(said)
-    assert not_made_by_it in said
     assert "base.blueprint.export" in NOT_FROM_CHAT
     assert {"inventory.product", "service.service"} <= {part.key for part in every_dataset() if part.images}
-    assert "products and services go with their own photos" in said
+    assert "the products and services with their own photos" in said
     assert dataset("customer.customer").personal
     assert "never the customers" in said
     never = kept(Stays.HISTORY, Stays.PEOPLE, Stays.FISCAL)
@@ -118,4 +71,4 @@ def test_what_the_tool_says_of_the_export_is_what_the_export_does(name, not_made
 
 def test_the_products_csv_says_it_takes_no_photos_as_it_has_no_photo_column():
     assert "image" not in PRODUCT_HEADERS
-    assert "A CSV takes no photos." in shared.description(get("inventory.product.export"))
+    assert "A CSV takes no photos" in description_of(get("inventory.product.export"))

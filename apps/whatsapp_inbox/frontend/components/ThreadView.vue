@@ -25,8 +25,7 @@ import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useThreadInView } from '../composables/useThreadInView';
 import { formatMessageTime, headerFileKind, mediaKind, safeMediaUrl } from '../lib/format';
 import { kindLabel, quotedMessages, quoteText, reactionsByMessage, timeline } from '../lib/thread';
-import type { MessageOut } from '../operations/messages';
-import type { NoteOut } from '../operations/notes';
+import type { MessageOut, NoteOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 
 const props = withDefaults(
   defineProps<{

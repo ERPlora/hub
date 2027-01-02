@@ -6,6 +6,7 @@ made-up one of ``help_workbooks`` (floor plan, zones and the settings Tables sho
 """
 
 from collections import Counter
+from dataclasses import replace
 
 import pytest
 from django.apps import apps
@@ -13,9 +14,9 @@ from live.assistant import is_tool
 from live.context import OperationContext
 from live.errors import NotFound
 from live.meta import Help, all_live_app_configs
-from live.operations import AI, get
+from live.operations import INTERNAL, get, registry
 
-from base import workbook_help
+from base import activation, workbook_help
 from base.models import Membership
 from base.permissions import permissions_of_role
 from base.queries import app_help
@@ -54,8 +55,7 @@ def table(monkeypatch, tmp_path):
 def test_it_is_a_read_of_whoever_sees_the_home_and_is_a_tool():
     op = get("base.help.get")
     assert (op.kind, op.permission) == ("query", "base.view_home")
-    assert isinstance(op.ai, AI) and is_tool(op)
-    assert set(op.ai.asks) == {"en", "es"}
+    assert is_tool(op)
 
 
 @pytest.fixture
@@ -463,13 +463,15 @@ class TestOneTask:
     """The task the assistant asks for by its id: its steps, what happens if it fails and the tools that do it."""
 
     OPERATIONS = {
-        "TABLE-F01": ("table.zone.list", "table.zone.create", "table.zone.gone", "table.zone.close_day"),
+        "TABLE-F01": (
+            "table.zone.list", "table.zone.create", "table.zone.gone", "table.table.find", "base.pin.set", "base.bell.counters",
+        ),
         "TABLE-F02": ("sale.sale.charge",),
     }
 
     @pytest.fixture(autouse=True)
     def manuals(self, monkeypatch):
-        monkeypatch.setattr(app_help.workbook_operations, "operations_of", lambda flow: self.OPERATIONS.get(flow, ()))
+        monkeypatch.setattr(app_help.workbook_tasks, "operations_of", lambda flow: self.OPERATIONS.get(flow, ()))
 
     def one(self, flow: str, *also: str, app: str = "table", language: str = "es") -> dict:
         op = get("base.help.get")
@@ -489,9 +491,20 @@ class TestOneTask:
         self, table, in_business_a
     ):
         [task] = self.one("TABLE-F01", "table.*")["flows"]
-        assert task["tools"] == ["table__zone__list", "table__zone__create"]
+        assert task["tools"] == ["table__zone__list", "table__zone__create", "base__bell__counters"]
         [task] = self.one("TABLE-F01", "table.view_zone")["flows"]
-        assert task["tools"] == ["table__zone__list"]
+        assert task["tools"] == ["table__zone__list", "base__bell__counters"]
+
+    def test_what_ai_says_of_an_operation_decides_nothing(self, table, in_business_a, monkeypatch):
+        """Nobody has to describe an operation to a model for the help to name it: its WORKBOOK does."""
+        before = self.one("TABLE-F01", "table.*")["flows"][0]["tools"]
+        for ai in (None, INTERNAL):
+            monkeypatch.setitem(registry, "table.zone.create", replace(get("table.zone.create"), ai=ai))
+            assert self.one("TABLE-F01", "table.*")["flows"][0]["tools"] == before
+
+    def test_the_operations_of_an_app_that_is_off_are_not_named(self, table, in_business_a, monkeypatch):
+        monkeypatch.setattr(activation, "off_apps", lambda scope: frozenset({"table"}))
+        assert self.one("TABLE-F01", "table.*")["flows"][0]["tools"] == ["base__bell__counters"]
 
     def test_a_task_with_no_tool_of_the_person_says_none(self, table, in_business_a):
         [task] = self.one("TABLE-F03", "*")["flows"]

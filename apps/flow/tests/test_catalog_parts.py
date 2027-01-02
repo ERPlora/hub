@@ -3,11 +3,14 @@ longer than the assistant can read in one go, so the assistant first reads the n
 reads whole, with every datum each one asks for, only the events and actions it will use."""
 
 import json
+from dataclasses import replace
 
 import pytest
 from live.assistant import running
 from live.assistant.tools import MAX_RESULT_CHARS
-from live.operations import get
+from live.operations import get, registry
+
+from base.operation_description import description_of
 
 from .conftest import HOST, HUB_DB, A, ctx_for, run
 
@@ -111,3 +114,10 @@ def test_the_route_reads_only_the_names_when_asked(owner_client):
     assert answer.status_code == 200, answer.content
     assert answer.json()["actions"] == []
     assert "task.task.create" in answer.json()["action_names"]
+
+
+def test_an_action_is_told_by_what_the_api_says_of_its_operation(monkeypatch):
+    name = "task.task.create"
+    monkeypatch.setitem(registry, name, replace(get(name), ai={"description": "Only for the chat."}))
+    [action] = run("flow.catalog.read", {"names": [name]}).actions
+    assert action.description == description_of(get(name)) != ""

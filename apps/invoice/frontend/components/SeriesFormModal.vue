@@ -20,8 +20,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useT } from '../composables/useT';
 import { TYPE_CODES } from '../lib/invoice';
 import { refusal } from '../lib/refusal';
-import type { InvoiceType } from '../operations/fields';
-import type { SeriesOut, SeriesUpdateIn } from '../operations/series';
+import type { InvoiceRowOut, SeriesOut, SeriesUpdateIn } from '../../../../frontend/generated/operation-types/invoice';
 import NumberFormatField from './NumberFormatField.vue';
 import SeriesNextNumber from './SeriesNextNumber.vue';
 
@@ -43,7 +42,7 @@ const updating = useCommand('invoice.series.update');
 interface Form {
   code: string;
   name: string;
-  invoiceType: InvoiceType;
+  invoiceType: InvoiceRowOut['invoice_type'];
   year: string;
   prefix: string;
   format: string;
@@ -216,7 +215,7 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
           :value="form.invoiceType"
           :error-text="fieldErrors.invoice_type"
           :class="invalid(fieldErrors.invoice_type)"
-          @ion-change="set('invoiceType', $event.detail.value as InvoiceType)"
+          @ion-change="set('invoiceType', $event.detail.value as InvoiceRowOut['invoice_type'])"
         >
           <ion-select-option
             v-for="code in TYPE_CODES"

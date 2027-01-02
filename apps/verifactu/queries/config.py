@@ -115,24 +115,12 @@ def config_out(config: Config, ctx: OperationContext) -> ConfigOut:
     permission=VIEW,
     input=NoInput,
     output=ConfigOut,
-    ai={
-        "description": "VeriFactu's configuration, on its two screens. On Configuration (/verifactu/config): the own "
-        "certificate uploaded here (holder and expiry, never its material) and the signed authorisation's state as the "
-        "ERPlora account says. On Settings (/verifactu/settings): the environment (testing or production), the sending "
-        "route (ERPlora files for the business, or its own certificate), what keeps records from leaving now, the "
-        "software producer's details and the responsible declaration, which ERPlora signs as the software's producer, "
-        "not the business.",
-        "asks": {
-            "en": (
-                "which route files our invoices with the AEAT, and are we still in testing?",
-                "what keeps VeriFactu from filing with the AEAT?",
-            ),
-            "es": (
-                "¿con qué vía remitimos a Hacienda y en qué entorno estamos?",
-                "¿por qué no se pueden mandar los registros a la AEAT?",
-            ),
-        },
-    },
 )
 def get_config(ctx: OperationContext, data: NoInput) -> ConfigOut:
+    """Reads VeriFactu's configuration: the environment (testing or production), the route the records go by, the own
+    certificate and the signed authorisation's state.
+
+    Also the software producer's details and the responsible declaration, which ERPlora signs as the producer, what
+    keeps records from leaving now, why new sales and invoices would be refused, and what keeps the business from
+    going live. The certificate's material is never given."""
     return config_out(config_row(), ctx)

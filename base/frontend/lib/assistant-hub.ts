@@ -16,7 +16,7 @@
 //   (`base.assistant.screens.<key>`) and the setup's shortcuts of the empty conversation.
 import { type AssistantApproval, type AssistantConfig, useAssistant } from '@erplora/ui/components';
 
-import type { SetupStatus } from '../operations/home';
+import type { SetupStatusOut } from '../../../frontend/generated/operation-types/base';
 import en from '../locale/en.json';
 import { type AskApproval, approvalPass, questionOf, withApproval } from './approval';
 import { MY_APPS } from './apps';
@@ -80,7 +80,7 @@ export interface Shortcut {
 
 /** «What is left to set up?» and «How do I set up “<step>”?» for up to four pending steps of the checklist this person
  *  can do, in its order (never one done, not available or an administrator's). */
-export function setupShortcuts(status: SetupStatus | undefined): Shortcut[] {
+export function setupShortcuts(status: SetupStatusOut | undefined): Shortcut[] {
   const steps = (status?.items ?? [])
     .filter((item) => item.state === 'pending' && item.actionable)
     .slice(0, MAX_SETUP_SHORTCUTS)
@@ -144,5 +144,5 @@ export function hubAssistant(doc: Document, page: AssistantPage): AssistantConfi
     home?.platform === true
       ? { ...HUB_ASSISTANT, canUpgrade: () => false, spentNoteKey: 'base.system.usage.platform' }
       : HUB_ASSISTANT;
-  return home?.assistant_browser === true ? withBrowser(config, { ...page, catalog: home.assistant_catalog === true }, home.assistant_server === false) : config;
+  return home?.assistant_browser === true ? withBrowser(config, page, home.assistant_server === false) : config;
 }

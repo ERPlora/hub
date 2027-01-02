@@ -17,7 +17,7 @@ import { useLocale, useT } from '../composables/useT';
 import { answerCounts } from '../lib/format';
 import { statusTone } from '../lib/record';
 import { refusal } from '../lib/refusal';
-import type { QueueRowOut } from '../operations/contingency';
+import type { QueueRowOut } from '../../../../frontend/generated/operation-types/verifactu';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { readFailure } from '../../../../base/frontend/lib/live-read';

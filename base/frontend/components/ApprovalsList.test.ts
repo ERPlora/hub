@@ -3,11 +3,11 @@ import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-ta
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
-import type { ApprovalRow } from '../operations/approvals';
+import type { ApprovalOut } from '../../../frontend/generated/operation-types/base';
 import ApprovalsList from './ApprovalsList.vue';
 import { layOutPhone } from '../../../frontend/testing/table-box';
 
-function approval(fields: Partial<ApprovalRow> = {}): ApprovalRow {
+function approval(fields: Partial<ApprovalOut> = {}): ApprovalOut {
   return {
     id: '0199aaaa-0000-7000-8000-000000000001',
     at: '2026-10-24T09:30:00Z',
@@ -25,7 +25,7 @@ function approval(fields: Partial<ApprovalRow> = {}): ApprovalRow {
 }
 
 /** An answer of `base.approval.list`: a page of `approvals`, the record's `total` and each of its actions. */
-function page(approvals: ApprovalRow[], actions = [...new Map(approvals.map((row) => [row.operation, row.operation_label])).entries()]) {
+function page(approvals: ApprovalOut[], actions = [...new Map(approvals.map((row) => [row.operation, row.operation_label])).entries()]) {
   return { approvals, total: approvals.length, actions: actions.map(([operation, label]) => ({ operation, label })) };
 }
 

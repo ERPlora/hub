@@ -1,13 +1,12 @@
 // GalleryEditor: the gallery's photos, up to twelve, in the order the page shows them; each one replaced or removed
 // through its own ImageUpload, moved up or down, and one more added at the end while there is room.
-import { ImageUpload } from '@erplora/ui/components';
+import { ImageUpload, type ImageUploadValue } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 
 import { mountWebsite, settle } from '../__tests__/mount-website';
-import type { ImageRef } from '../operations';
 import GalleryEditor from './GalleryEditor.vue';
 
-const photo = (id: string): ImageRef => ({ id, url: `/p/media/hub/website/img/${id}.jpg` });
+const photo = (id: string): ImageUploadValue => ({ id, url: `/p/media/hub/website/img/${id}.jpg` });
 const A = photo('a');
 const B = photo('b');
 const C = photo('c');
@@ -15,7 +14,7 @@ const C = photo('c');
 async function editor(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
   const upload = vi.fn();
   const { wrapper } = await mountWebsite(GalleryEditor, { props: { modelValue: [A, B, C], upload, ...props }, locale });
-  const last = (): ImageRef[] => (wrapper.emitted('update:modelValue') ?? []).at(-1)?.[0] as ImageRef[];
+  const last = (): ImageUploadValue[] => (wrapper.emitted('update:modelValue') ?? []).at(-1)?.[0] as ImageUploadValue[];
   const uploader = (testid: string) => {
     const found = wrapper.findAllComponents(ImageUpload).find((component) => component.props('testid') === testid);
     if (!found) throw new Error(`no ImageUpload ${testid}`);

@@ -6,7 +6,7 @@ import { computed, type ComputedRef, inject, type InjectionKey, provide, watch }
 import { askedIfPresent, notBrought, placesNotBrought } from '../lib/brought';
 import type { FlowDocument } from '../lib/document';
 import { eventLabel, quoted } from '../lib/phrasing';
-import type { CatalogOut } from '../operations/catalog';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
 import { type EventSample, useEventSample } from './useEventSample';
 import { usePhrasing } from './usePhrasing';
 

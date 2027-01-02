@@ -4,12 +4,12 @@
 import { type ApiError, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { onBeforeUnmount, type Ref, ref, shallowRef, watch } from 'vue';
 
-import type { DraftOut, Recipient } from '../operations/drafts';
+import type { DraftOut, RecipientOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import type { DraftTarget } from './draftState';
 
 /** The draft as the Hub has it: the conversation's (live), or a new email's, read by its id. */
 export function useKeptDraft(target: DraftTarget) {
-  const replyTo = shallowRef<Recipient[]>([]);
+  const replyTo = shallowRef<RecipientOut[]>([]);
   /** Whom a reply goes to is not shown to whoever may not see the customers' addresses. */
   const replyHidden = ref(false);
   const server = shallowRef<DraftOut | null>(null);

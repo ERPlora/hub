@@ -1,20 +1,20 @@
 """What a model is told of the catalogue of operations: its index and the contracts of an app's.
 
-Only the operations with a route of the API exist here. The files are the ones ``manage.py collect_operations`` writes
-when the image is built (``base.operations_catalog``), so each one is read once per process.
+Only the operations with a route of the API exist here. The catalogue is worked out from the code
+(``base.operations_catalog``) the first time it is asked for, and kept while the process lives: a deploy starts new
+processes.
 """
 
 import json
 import re
-from collections.abc import Collection, Iterable
-from functools import cache, cached_property
-from pathlib import Path
+from collections.abc import Collection, Iterable, Mapping
 
-from django.conf import settings
 from live.assistant import is_money
-from live.errors import NotFound, OperationError
+from live.errors import NotFound
 
-from base.operations_catalog import INDEX
+from base import operations_catalog
+from base.assistant.tools import NOT_FROM_CHAT
+from base.worked_out import WorkedOut
 
 #: The most characters of contracts told at once.
 MAX_CHARS = 32_000
@@ -26,8 +26,6 @@ HELP_NOTE = "[help]: the app has a help, which `base.help.get` reads with the ap
 #: browser writes in its currency before the model reads it.
 SENT_AMOUNT = "Minor units: 2500 is 25.00."
 READ_AMOUNT = "Read already in its currency."
-#: The index of the words of the operations and their tasks (``base.operations_search_index``).
-SEARCH = "search.json"
 #: Each says data or a value, never a schema.
 _VALUES = frozenset(
     "$ref type format description enum const default examples required minimum maximum exclusiveMinimum exclusiveMaximum"
@@ -44,33 +42,27 @@ _GROUPED = re.compile(r"([\w.]+)\((.*)\)")
 _SENTENCE_END = re.compile(r"\.(?=\s|$)")
 
 
-@cache
-def _catalog(directory: Path) -> Catalog:
-    return Catalog(directory)
-
-
 def current() -> Catalog:
-    """The catalogue of this image, the same one while the process lives."""
-    return _catalog(settings.OPERATIONS_CATALOG_DIR)
+    """The catalogue of this code, the same one while the process lives."""
+    return _current.get()
 
 
 class Catalog:
-    def __init__(self, directory: Path) -> None:
-        self.directory = directory
-        #: The contracts read so far, as text, which takes far less memory than what it says.
-        self._read: dict[str, dict[str, str]] = {}
-
-    @cached_property
-    def _apps(self) -> dict[str, dict[str, bool]]:
-        """The operations with a route of each app, sorted, and whether each one writes."""
-        return {
-            app: {
-                f"{app}.{entity}.{action}": action in actions["writes"]
-                for entity, actions in entities.items()
-                for action in sorted({*actions["reads"], *actions["writes"]} - {*actions["without_route"]})
+    def __init__(self, contracts: Iterable[tuple[str, Mapping[str, dict]]]) -> None:
+        """``contracts``: each app with its operations' by name, as ``operations_catalog.contracts_by_app`` says them."""
+        #: The operations with a route of each app that may be done from the chat, sorted, and whether each one writes.
+        self._apps: dict[str, dict[str, bool]] = {}
+        #: Their contracts as text, which takes far less memory than what they say.
+        self._texts: dict[str, dict[str, str]] = {}
+        for app, of_app in contracts:
+            routed = {
+                name: said
+                for name, said in sorted(of_app.items())
+                if said["route"] is not None and name not in NOT_FROM_CHAT
             }
-            for app, entities in self._file(INDEX).items()
-        }
+            self._apps[app] = {name: said["kind"] == "command" for name, said in routed.items()}
+            self._texts[app] = {name: _text(_told(said)) for name, said in routed.items()}
+        self._apps = dict(sorted(self._apps.items()))
 
     def index(self, apps: Collection[str], *, helped: Collection[str]) -> str:
         """A line per app of ``apps``, ``customer: customer(list, create!); group(list)``: its operations by entity, with
@@ -96,7 +88,7 @@ class Catalog:
         name is one, only the others."""
         if app not in self._apps:
             raise NotFound(f'There is no app "{app}" in the index.', code="base.operations_app_missing")
-        contracts = self._texts(app)
+        contracts = self._texts[app]
         names, notes = _meant(app, named, list(contracts))
         said = {name: contracts[name] for name in names}
         if _length(said) > MAX_CHARS:
@@ -110,7 +102,7 @@ class Catalog:
     def _offered(self, app: str, name: str) -> str:
         """``name`` as the index marks it, followed by what it is for when its description says it."""
         marked = f"{name}!" if self._apps[app][name] else name
-        purpose = _purpose(json.loads(self._texts(app)[name])["description"])
+        purpose = _purpose(json.loads(self._texts[app][name])["description"])
         return f"{marked} — {purpose}" if purpose else marked
 
     def contracts(self, names: Iterable[str]) -> dict[str, dict]:
@@ -119,17 +111,8 @@ class Catalog:
         return {
             name: json.loads(texts[name])
             for name, app in apps.items()
-            if app in self._apps and name in (texts := self._texts(app))
+            if app in self._apps and name in (texts := self._texts[app])
         }
-
-    def _texts(self, app: str) -> dict[str, str]:
-        if app not in self._read:
-            written = self._file(f"{app}.json")
-            self._read[app] = {
-                name: _text(_told(written[name]))
-                for name in self._apps[app]
-            }
-        return self._read[app]
 
     def told(self, names: list[str], *, contracts: int) -> dict:
         """The first ``contracts`` of ``names``, the best first, with their contract while they fit in what is told at
@@ -137,7 +120,7 @@ class Catalog:
         contract."""
         told: dict[str, str] = {}
         for name in names[:contracts]:
-            contract = self._texts(name.split(".")[0])[name]
+            contract = self._texts[name.split(".")[0]][name]
             if _length(told) + len(contract) > MAX_CHARS:
                 contract = _text(_without_examples(json.loads(contract)))
             if not told or _length(told) + len(contract) <= MAX_CHARS:
@@ -148,23 +131,11 @@ class Catalog:
     def purposes(self) -> dict[str, str]:
         """The whole description of every operation with a route, by its name."""
         return {
-            name: json.loads(contract)["description"] for app in self._apps for name, contract in self._texts(app).items()
+            name: json.loads(contract)["description"] for app in self._apps for name, contract in self._texts[app].items()
         }
 
-    @cached_property
-    def search_index(self) -> dict:
-        """The words of the operations and their tasks, as ``base.operations_search_index`` writes them."""
-        return self._file(SEARCH)
 
-    def _file(self, name: str) -> dict:
-        try:
-            return json.loads((self.directory / name).read_bytes())
-        except FileNotFoundError as error:
-            raise OperationError(
-                "The catalogue of the operations is not written here: run `manage.py collect_operations`.",
-                code="base.operations_catalog_missing",
-                status=503,
-            ) from error
+_current = WorkedOut("The catalogue of the operations", lambda: Catalog(operations_catalog.contracts_by_app()))
 
 
 def _purpose(description: str) -> str:
@@ -204,7 +175,8 @@ def _plain(schema: object, unit: str, named: str | None = None) -> object:
 
 
 def _text(contract: object) -> str:
-    return json.dumps(contract, ensure_ascii=False, separators=(",", ":"))
+    """``contract`` as text, its keys in order: the same whatever order the code says them in."""
+    return json.dumps(contract, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 
 
 def _length(contracts: dict[str, str]) -> int:

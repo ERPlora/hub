@@ -1,6 +1,6 @@
 import { Combo, type ComboOption } from '@erplora/ui/components';
 
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import {
   business,
   category,
@@ -26,7 +26,7 @@ export type Control = HTMLElement & {
 
 export const CATEGORIES = page([category(), category({ id: 'c2', name: 'Food', slug: 'food' })], 2, 100);
 
-export const JAPANESE: Partial<Business> = { country: 'JP', country_name: 'Japan', currency: 'JPY', currency_label: 'JPY · Japanese Yen', currency_decimals: 0 };
+export const JAPANESE: Partial<BusinessOut> = { country: 'JP', country_name: 'Japan', currency: 'JPY', currency_label: 'JPY · Japanese Yen', currency_decimals: 0 };
 
 export const searches = (categories: unknown) => (call: ApiCall) =>
   ok(call.url.startsWith('/api/tax/categories') ? TAX_CATEGORIES : categories);
@@ -50,7 +50,7 @@ function controls(el: (id: string) => Control | null) {
 
 export async function setup(
   props: Record<string, unknown> = {},
-  options: { locale?: 'en' | 'es'; categories?: unknown; taxes?: unknown; api?: (call: ApiCall) => Response | Promise<Response>; business?: Business | null } = {},
+  options: { locale?: 'en' | 'es'; categories?: unknown; taxes?: unknown; api?: (call: ApiCall) => Response | Promise<Response>; business?: BusinessOut | null } = {},
 ) {
   const m = await mountInventory(ProductFormModal, {
     props: { open: true, product: null, units: UNITS.rows, ...props },
@@ -84,6 +84,6 @@ export async function setup(
   }
   const sent = (path: string) => m.body(m.calls(path).at(-1)!) as Record<string, unknown>;
   const chips = () => [...document.querySelectorAll('[data-testid^="inventory-product-categories-chip-"]')].map((c) => c.textContent?.trim());
-  const answer = (fields: Partial<Business>, rev = 1) => m.result(call, 'base.business.get', business(fields), rev);
+  const answer = (fields: Partial<BusinessOut>, rev = 1) => m.result(call, 'base.business.get', business(fields), rev);
   return { ...m, el, type, pick, choose, check, submit, fillRequired, sent, chips, answer };
 }

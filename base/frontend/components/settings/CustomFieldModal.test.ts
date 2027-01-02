@@ -9,7 +9,7 @@ import { approvalDialog, approvalSettled, asksApproval } from '../../__tests__/a
 import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../__tests__/same-words-refusal';
 import { flush, mountBase } from '../../__tests__/mount-base';
 import { json, openWindow, sent } from '../../__tests__/mount-window';
-import type { CustomFieldRow } from '../../operations/custom_fields';
+import type { CustomFieldRow } from '../../../../frontend/generated/operation-types/base';
 import CustomFieldModal from './CustomFieldModal.vue';
 
 vi.mock('@ionic/vue', async (importOriginal) => (await import('../../__tests__/approval-dialog')).ionicWithApprovalDialog(importOriginal));

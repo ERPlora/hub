@@ -12,11 +12,12 @@ from live.assistant import tool_name
 from live.context import OperationContext
 from live.errors import NotFound
 from live.meta import Help, LiveAppConfig, all_live_app_configs
-from live.operations import AI, operation
+from live.operations import operation
 
-from base import assistant, platform_screens, system, workbook_help, workbook_operations
+from base import platform_screens, system, workbook_help, workbook_tasks
 from base.permissions import VIEW_HOME
 from base.schemas.app_help import AppHelpIn, AppHelpOut
+from base.usable_operations import usable_by
 
 HELP_MISSING = gettext_lazy("This app has no help yet.")
 TASK_MISSING = gettext_lazy("This help has no task with that id.")
@@ -62,33 +63,13 @@ def _language(code: str) -> str:
     permission=VIEW_HOME,
     input=AppHelpIn,
     output=AppHelpOut,
-    ai=AI(
-        description=(
-            "The help of one app of the business by its id (e.g. table, sale), as its help window shows it: what the app "
-            "is for, what each of its screens shows and the steps of each task it does, in the person's language. Only "
-            "the apps whose help is ready have one. With `flow`, the id of a task, only that task, with the tools that "
-            "do it. A page after the first brings only its tasks: the screens come on the first."
-        ),
-        asks={
-            "en": (
-                "show me the help of Tables",
-                "what is each screen of Sales for?",
-                "explain the floor plan screen to me",
-            ),
-            "es": (
-                "enséñame la ayuda de las pantallas de Mesas",
-                "¿para qué sirve cada pantalla de Ventas?",
-                "explícame la pantalla del plano de sala",
-            ),
-        },
-    ),
 )
 def help_get(ctx: OperationContext, data: AppHelpIn) -> dict:
-    """An app's help in the person's language while its file is current, else in its base language's, else in the
-    source's (``language`` says which); its video and each task's short videos likewise. Without the screens whose
-    permission the person does not hold, nor the tasks that are only done there or that their role does not do. With an
-    ``offset``, the tasks from that one on and no screens: they came on the first page, and repeated on every page they
-    would leave a long task no room. With a ``flow``, that task alone, with its tools (``_tools_of``)."""
+    """An app's help, or the help of the Hub's own screens with app base. What it is for, its screens and its tasks step
+    by step with their videos, in the person's language when its translation is current.
+
+    Without the screens the person may not open, nor the tasks their role does not do. With offset, the tasks from that
+    one on and no screens; with flow, that task alone, with the assistant's tools that do it."""
     config = _ready(data.app)
     if config is None:
         with translation.override(ctx.language):
@@ -122,11 +103,9 @@ def _only(ctx: OperationContext, flows: list[dict], flow_id: str) -> list[dict]:
 
 
 def _tools_of(ctx: OperationContext, flow_id: str) -> list[str]:
-    """The tools that do the task ``flow_id``, as its WORKBOOK cites them (``workbook_operations``), among the ones the
-    assistant has for this person."""
-    cited = workbook_operations.operations_of(flow_id)
-    person = assistant.tools.catalog(ctx) if cited else {}
-    return [tool_name(name) for name in cited if name in person]
+    """The operations that do the task ``flow_id``, as its WORKBOOK cites them (``workbook_tasks``), among the ones the
+    assistant may use for this person."""
+    return [tool_name(name) for name in filter(usable_by(ctx), workbook_tasks.operations_of(flow_id))]
 
 
 def _read(config: LiveAppConfig, language: str) -> dict:

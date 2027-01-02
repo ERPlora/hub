@@ -8,7 +8,7 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import ValidationInfo, field_validator, model_validator
+from pydantic import ConfigDict, ValidationInfo, field_validator, model_validator
 
 from apps.reservation.schemas.fields import A_BLOCK, D_LABEL, In, Page, PageIn, _text
 
@@ -22,6 +22,8 @@ BlockedSort = Literal[
 
 
 class BlockedDateListIn(PageIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"date_from": "2026-12-01", "date_to": "2026-12-31"}]})
+
     date_from: dt.date | None = Field(None, description="From this day (included).")
     date_to: dt.date | None = Field(None, description="Until this day (included).")
     is_full_day: bool | None = Field(
@@ -31,7 +33,21 @@ class BlockedDateListIn(PageIn):
 
 
 class BlockedDateIn(In):
-    date: dt.date = Field(description="The day, YYYY-MM-DD.")
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "date": "2026-12-24",
+                    "reason": "Christmas Eve",
+                    "is_full_day": False,
+                    "blocked_from": "18:00",
+                    "blocked_until": "23:59",
+                },
+            ],
+        }
+    )
+
+    date: dt.date = Field(description="The day, YYYY-MM-DD on the business's calendar.")
     reason: _text(200) = Field(
         "", description="Why: a holiday, a closure, a private event."
     )
@@ -41,12 +57,12 @@ class BlockedDateIn(In):
     blocked_from: dt.time | None = Field(
         None,
         validate_default=True,
-        description="From, HH:MM, when only some hours are blocked.",
+        description="From, HH:MM on the business's clock, when only some hours are blocked.",
     )
     blocked_until: dt.time | None = Field(
         None,
         validate_default=True,
-        description="Until, HH:MM (included), when only some hours are blocked.",
+        description="Until, HH:MM on the business's clock (included), when only some hours are blocked.",
     )
 
     @field_validator("blocked_from")
@@ -72,6 +88,8 @@ class BlockedDateIn(In):
 
 
 class BlockedDateRefIn(In):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"date": "2026-12-24"}]})
+
     id: UUID | None = Field(
         None,
         title=gettext_noop("Blocked date"),
@@ -95,9 +113,11 @@ class BlockedDateOut(Schema):
     reason: str = Field(description="Why (holiday, closure, private event).")
     is_full_day: bool = Field(description="True when the whole day is blocked.")
     blocked_from: dt.time | None = Field(
-        description="From what time, when only some hours are blocked."
+        description="From what time, on the business's clock; empty when the whole day is blocked."
     )
-    blocked_until: dt.time | None = Field(description="Until what time (included).")
+    blocked_until: dt.time | None = Field(
+        description="Until what time, on the business's clock (included); empty when the whole day is blocked."
+    )
 
 
 

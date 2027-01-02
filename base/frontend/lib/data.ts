@@ -2,16 +2,7 @@
 // report reads and what the Home's templates card offers. Pure: the components only paint them.
 import type { StatusPillTone } from '@erplora/ui/components';
 
-import type {
-  AppDatasets,
-  AppLoadStatus,
-  BlueprintExportInput,
-  BlueprintPurpose,
-  ImportRow,
-  LoadReport,
-  RetryBlocked,
-  Template,
-} from '../operations/blueprints';
+import type { AppDatasetsOut, AppLoadOut, BlueprintExportIn, BlueprintSummaryOut, ImportOut, LoadReportOut, TemplateOut } from '../../../frontend/generated/operation-types/base';
 
 // ── The address ──────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -56,7 +47,7 @@ export interface ExportChoice {
 }
 
 /** Every app registered and no data. */
-export function freshExportChoice(apps: readonly AppDatasets[]): ExportChoice {
+export function freshExportChoice(apps: readonly AppDatasetsOut[]): ExportChoice {
   return { apps: new Set(apps.map((app) => app.id)), data: new Set(), excluded: new Set() };
 }
 
@@ -81,7 +72,7 @@ export function toggleDataset(choice: ExportChoice, key: string, on: boolean): E
 }
 
 /** «Select all» marks every app, and its data when it has some to take; «Deselect all» leaves the file without any app. */
-export function selectAll(apps: readonly AppDatasets[], on: boolean): ExportChoice {
+export function selectAll(apps: readonly AppDatasetsOut[], on: boolean): ExportChoice {
   const marked = on ? apps : [];
   const withData = marked.filter((app) => app.datasets.length > 0);
   return {
@@ -92,16 +83,16 @@ export function selectAll(apps: readonly AppDatasets[], on: boolean): ExportChoi
 }
 
 /** A table of `app` that can travel for `purpose`: personal data only in a backup. */
-export function travels(dataset: { personal: boolean }, purpose: BlueprintPurpose): boolean {
+export function travels(dataset: { personal: boolean }, purpose: BlueprintSummaryOut['purpose']): boolean {
   return purpose === 'backup' || !dataset.personal;
 }
 
 /** The input of `base.blueprint.export`: an app's data travels only with tables of its own left to take. */
 export function exportInput(
   choice: ExportChoice,
-  apps: readonly AppDatasets[],
-  file: { name: string; language: string; purpose: BlueprintPurpose },
-): BlueprintExportInput {
+  apps: readonly AppDatasetsOut[],
+  file: { name: string; language: string; purpose: BlueprintSummaryOut['purpose'] },
+): Required<BlueprintExportIn> {
   const registered = apps.filter((app) => choice.apps.has(app.id));
   const data: string[] = [];
   const datasets: string[] = [];
@@ -158,7 +149,7 @@ function folded(text: string): string {
 }
 
 /** «Search templates»: by name, description or the name of an app it brings. */
-export function templateMatches(template: Template, search: string): boolean {
+export function templateMatches(template: TemplateOut, search: string): boolean {
   const wanted = folded(search.trim());
   if (!wanted) return true;
   return [template.name, template.description, ...template.apps.map((app) => app.label)].some((text) =>
@@ -166,7 +157,7 @@ export function templateMatches(template: Template, search: string): boolean {
   );
 }
 
-type KnownStatus = AppLoadStatus;
+type KnownStatus = AppLoadOut['status'];
 
 /** The words of each status of a report. */
 export const STATUS_KEY: Record<KnownStatus, string> = {
@@ -204,7 +195,7 @@ export function statusPill(status: string): { tone: StatusPillTone; key: string;
 }
 
 /** Why a load cannot be retried, in words (the server's `retry_blocked`). */
-export const RETRY_BLOCKED_KEY: Record<Exclude<RetryBlocked, ''>, string> = {
+export const RETRY_BLOCKED_KEY: Record<Exclude<ImportOut['retry_blocked'], ''>, string> = {
   file: 'base.data.retry.blocked.file',
   version_gone: 'base.data.retry.blocked.versionGone',
   complete: 'base.data.retry.blocked.complete',
@@ -214,7 +205,7 @@ export const RETRY_BLOCKED_KEY: Record<Exclude<RetryBlocked, ''>, string> = {
 
 /** The apps of a report that did not go in (failed, in part, whose setup failed, or off because the load could not
  * turn them on and says why), by name. */
-export function unloaded(report: LoadReport): string[] {
+export function unloaded(report: LoadReportOut): string[] {
   return report.apps
     .filter(
       (app) =>
@@ -227,19 +218,19 @@ export function unloaded(report: LoadReport): string[] {
 }
 
 /** The apps a load still waits to bring, by name (hub#609): being set up, and whose setup failed and keeps trying. */
-export function pendingApps(report: LoadReport): { settingUp: string[]; failing: string[] } {
-  const named = (status: AppLoadStatus) => report.apps.filter((app) => app.status === status).map((app) => app.label);
+export function pendingApps(report: LoadReportOut): { settingUp: string[]; failing: string[] } {
+  const named = (status: AppLoadOut['status']) => report.apps.filter((app) => app.status === status).map((app) => app.label);
   return { settingUp: named('waiting'), failing: named('setup_failed') };
 }
 
 /** Whether a load still has something to bring from an app's setup, going well or not. */
-export function somethingPending(report: LoadReport): boolean {
+export function somethingPending(report: LoadReportOut): boolean {
   const { settingUp, failing } = pendingApps(report);
   return settingUp.length > 0 || failing.length > 0;
 }
 
 /** Whether what is missing of a load is on its way by itself: there is nothing to press. */
-export function stillLoading(report: LoadReport): boolean {
+export function stillLoading(report: LoadReportOut): boolean {
   return pendingApps(report).settingUp.length > 0;
 }
 
@@ -248,14 +239,14 @@ export function stillLoading(report: LoadReport): boolean {
 /** The card offers the first four of the server's list, which already gives one per kind of business. */
 export const CARD_TEMPLATES = 4;
 
-export function cardTemplates(templates: readonly Template[]): Template[] {
+export function cardTemplates(templates: readonly TemplateOut[]): TemplateOut[] {
   return templates.slice(0, CARD_TEMPLATES);
 }
 
 /** How a load from the card went: all in, still waiting for an app, in part (what did not), or nothing. */
 export function cardOutcome(
-  load: ImportRow,
-): { kind: 'ready' | 'partial' | 'failed'; missing: string[] } | { kind: 'pending'; load: ImportRow } {
+  load: ImportOut,
+): { kind: 'ready' | 'partial' | 'failed'; missing: string[] } | { kind: 'pending'; load: ImportOut } {
   if (load.status === 'complete') return { kind: 'ready', missing: [] };
   if (somethingPending(load.report)) return { kind: 'pending', load };
   return { kind: load.status === 'failed' ? 'failed' : 'partial', missing: unloaded(load.report) };

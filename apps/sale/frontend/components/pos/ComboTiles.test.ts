@@ -3,7 +3,7 @@
 // read says so with «Retry»; Menus off (or not readable) shows nothing and the products sell as before.
 import { describe, expect, it } from 'vitest';
 
-import type { SaleComboOut } from '../../../../combo/frontend/operations';
+import type { SaleComboOut } from '../../../../../frontend/generated/operation-types/combo';
 import { click, errorFrame, mountSale } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
 import { page } from './__tests__/fixtures';
@@ -17,7 +17,10 @@ const menu = (over: Partial<SaleComboOut> = {}): SaleComboOut => ({
   kitchen_name: 'MENU',
   price: 1350,
   supply_kind: 'service',
+  tax_category_key: null,
   sort_order: 0,
+  image: '',
+  image_url: '',
   groups: [],
   ...over,
 });

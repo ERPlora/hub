@@ -1,7 +1,7 @@
 """The assistant's card for an automation, a draft (``flow.draft.propose``), a new one (``flow.flow.create``) or a change
 (``flow.flow.update``): its name, when it starts and each step, in the words the Automations list and editor say them
 (``phrasing``), never the codes of its definition. The steps a new one or a change sends are said by ``steps``
-(``ai={"items": …}``, ``base.cards.card_items``); a draft's, inside its definition, by its own summary."""
+(``confirm=Confirm(items=…)``, ``base.cards.card_items``); a draft's, inside its definition, by its own summary."""
 
 from django.utils.translation import gettext, gettext_noop
 from live.context import OperationContext

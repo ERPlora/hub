@@ -12,7 +12,7 @@ from ninja import Field, Schema
 from pydantic import AfterValidator, BeforeValidator, model_validator
 
 from apps.invoice.line_kinds import ANNEX, LINES_MARK, LineKind
-from apps.invoice.schemas.fields import _blank_to_none, _refused, _text
+from apps.invoice.schemas.fields import EXAMPLE_PRODUCT_ID, EXAMPLE_SERVICE_ID, _blank_to_none, _refused, _text
 from apps.tax.schemas.references import A_TAX_CATEGORY, ITS_TAX_CATEGORY
 from base.schemas.assistant import IN_OWN_WORDS, names
 
@@ -47,6 +47,7 @@ TaxCategoryIn = Annotated[
         description="Tax category of the Taxes app (key, name or alias): its rule today gives the rate and the "
         "qualification. Without it, tax_rate is charged as domestic VAT, subject.",
         json_schema_extra=A_TAX_CATEGORY,
+        examples=["general"],
     ),
 ]
 ProductIn = Annotated[
@@ -54,6 +55,7 @@ ProductIn = Annotated[
     Field(
         description="Product of the Inventory app it refers to, if any.",
         json_schema_extra=names("invoice.record.get", by="product_id"),
+        examples=[EXAMPLE_PRODUCT_ID],
     ),
 ]
 ServiceIn = Annotated[
@@ -61,17 +63,25 @@ ServiceIn = Annotated[
     Field(
         description="Service of the Services app it refers to, if any.",
         json_schema_extra=names("invoice.record.get", by="service_id"),
+        examples=[EXAMPLE_SERVICE_ID],
     ),
 ]
 
 
 class BlockIn(Schema):
     kind: Literal["text", "annex", "lines"] = Field(
-        description="text, annex or lines.", json_schema_extra={"choices_of": "block_kind"}
+        description="text, annex or lines.", json_schema_extra={"choices_of": "block_kind"}, examples=["text"]
     )
-    title: _text(TITLE_MAX_LENGTH) = Field("", title=gettext_noop("Title"), description="Its title; may be empty.", json_schema_extra=IN_OWN_WORDS)
+    title: _text(TITLE_MAX_LENGTH) = Field(
+        "",
+        title=gettext_noop("Title"),
+        description="Its title; may be empty.",
+        json_schema_extra=IN_OWN_WORDS,
+        examples=["Payment terms"],
+    )
     body: _text(BODY_MAX_LENGTH) = Field(
-        "", description="Its plain text, with its line breaks.", json_schema_extra=IN_OWN_WORDS
+        "", description="Its plain text, with its line breaks.", json_schema_extra=IN_OWN_WORDS,
+        examples=["50% on booking and the rest on the day of the event."]
     )
 
     @model_validator(mode="after")
@@ -85,26 +95,45 @@ class DocumentLineOut(Schema):
     """A row of a quote's or an invoice's table as it is read: an item with its money and the product or service it
     came from, or a section, with the subtotal of its items, or a note."""
 
-    position: int
-    kind: Kind
-    description: str
-    quantity: Decimal
-    tax_rate: Decimal
-    tax_category_key: str = Field(json_schema_extra=ITS_TAX_CATEGORY)
-    base_amount: int = Field(json_schema_extra={"money": True})
-    tax_amount: int = Field(json_schema_extra={"money": True})
-    total_amount: int = Field(json_schema_extra={"money": True})
+    position: int = Field(description="Its place in the document's table, from 1.")
+    kind: Kind = Field(
+        description="item (a priced row), section (a title that groups the items under it, with their subtotal) or "
+        "note (a line of text)."
+    )
+    description: str = Field(
+        description="What the row says: what is invoiced or quoted, a section's title or a note's text."
+    )
+    quantity: Decimal = Field(description="Quantity, up to three decimals.")
+    tax_rate: Decimal = Field(description="Tax rate of the row, % (VAT, IGIC or IPSI).")
+    tax_category_key: str = Field(
+        description="Key of the tax category of the Taxes app that gave its rate; empty for a rate typed by hand.",
+        json_schema_extra=ITS_TAX_CATEGORY,
+    )
+    base_amount: int = Field(
+        description="Taxable base of the row, after its discount and without tax, in the minor unit of its currency.",
+        json_schema_extra={"money": True},
+    )
+    tax_amount: int = Field(
+        description="Tax of the row, in the minor unit of its currency.", json_schema_extra={"money": True}
+    )
+    total_amount: int = Field(
+        description="Total of the row with tax, in the minor unit of its currency.", json_schema_extra={"money": True}
+    )
     subtotal: int | None = Field(
         description="A section's subtotal in cents: its items' bases.", json_schema_extra={"money": True}
     )
-    product_id: UUID | None
-    service_id: UUID | None
+    product_id: UUID | None = Field(description="Id of the product of the Inventory app it came from; none if none.")
+    service_id: UUID | None = Field(description="Id of the service of the Services app it came from; none if none.")
 
 
 class BlockOut(Schema):
-    kind: Literal["text", "annex", "lines"] = Field(json_schema_extra={"choices_of": "block_kind"})
-    title: str = ""
-    body: str = ""
+    kind: Literal["text", "annex", "lines"] = Field(
+        description="text (a titled text), annex (a text on a new page) or lines (the place of the lines and the "
+        "totals).",
+        json_schema_extra={"choices_of": "block_kind"},
+    )
+    title: str = Field("", description="Its title; may be empty.")
+    body: str = Field("", description="Its plain text, with its line breaks.")
 
 
 def _one_table(blocks: list[BlockIn]) -> list[BlockIn]:

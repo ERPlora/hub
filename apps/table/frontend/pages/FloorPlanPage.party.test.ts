@@ -6,7 +6,7 @@ import { click, flush, mountTable, page } from '../__tests__/mount-table';
 import { occupied, reservedByTwo, SETTINGS, tableRow, zoneRow } from '../__tests__/tables';
 import FloorCanvas from '../components/FloorCanvas.vue';
 import TableSheet from '../components/TableSheet.vue';
-import type { TableOut } from '../operations/floor';
+import type { TableOut } from '../../../../frontend/generated/operation-types/table';
 import FloorPlanPage from './FloorPlanPage.vue';
 
 vi.mock('@erplora/ui/shell', (actual) => import('../../../../base/frontend/__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));

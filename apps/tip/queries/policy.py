@@ -91,17 +91,10 @@ def read_rule(rule_id: UUID) -> dict:
     input=EmptyIn,
     output=PolicyOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("how are the tips shared out?", "which roles are in the tip pool?"),
-            "es": ("¿cómo se reparten las propinas?", "¿qué puestos están en el bote de propinas?"),
-        },
-        "description": "The rules of the tip split, by name: each one's pool (its roles with their points, shared by "
-        "clocked hours or in equal parts) and its tip-outs (a role hands a percentage of its sales or tips to another). "
-        "No rule: each tip belongs to whoever served.",
-    },
 )
 def get_policy(ctx: OperationContext, params: EmptyIn) -> dict:
+    """Lists the tip split rules, each with its pool of Staff roles and points and its tip-outs between roles. With no
+    rule, each tip belongs to whoever served it."""
     return {"rules": [rule_row(rule) for rule in rules()]}
 
 
@@ -112,16 +105,10 @@ def get_policy(ctx: OperationContext, params: EmptyIn) -> dict:
     input=RuleRefIn,
     output=RuleOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("show me the rule Floor pool", "what does the kitchen get in the tip rule Everyone?"),
-            "es": ("enséñame la regla Bote de sala", "¿qué le toca a cocina en la regla Todos?"),
-        },
-        "description": "One rule of the tip split, by its id or its name: its pool's roles with their points, how its "
-        "people share it and its tip-outs.",
-    },
 )
 def get_rule(ctx: OperationContext, params: RuleRefIn) -> dict:
+    """Reads one tip split rule, by its id or its name: its pool's roles and points, how they share it and its tip-outs.
+    Every rule at once is read with tip.policy.get."""
     return read_rule(find_rule(params).pk)
 
 
@@ -197,18 +184,11 @@ def _line(member: Member, person: Person, share) -> dict:
     input=PreviewIn,
     output=PreviewOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("how would today's tips be shared out?", "how much does each one get from yesterday's tip pool?"),
-            "es": ("¿cómo quedaría el reparto de las propinas de hoy?", "¿cuánto le toca a cada uno del bote de ayer?"),
-        },
-        "description": "The preview of a business day's tip split (today unless said) under the rules of now, in "
-        "cents, without saving anything: per person, their tips and the cash they declared that day, what they give "
-        "(tip-outs and into the pool), what they receive and what is theirs after it; and the pool's tips no rule "
-        "takes. With rules it needs Time clock on: who clocked in that day, and their hours.",
-    },
 )
 def preview(ctx: OperationContext, params: PreviewIn) -> dict:
+    """Previews the tip split of a business day (today by default) under the current rules, without saving anything.
+    Per person: tips, declared cash, what they give, receive and keep; read it before tip.pool.settle. The pool's
+    tips no rule takes come apart. With rules it needs Time clock on: who clocked in that day, and their hours."""
     split, unclosed = day_split(ctx, params.day or business_today())
     return {**split, "open_shifts": unclosed}
 

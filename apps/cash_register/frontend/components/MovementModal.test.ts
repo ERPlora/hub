@@ -10,7 +10,7 @@ import { click, expectWaitsForTheYen, ionValue, mountCash, settle } from '../__t
 import { itReadsAmountsAsTheHub, itReadsWhatWasLeftOnceTheMoneyArrives } from '../__tests__/money-field';
 import { expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { plain } from '../lib/money';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import MovementModal from './MovementModal.vue';
 
 const prop = (el: Element | null, name: string): unknown => (el as unknown as Record<string, unknown>)[name];
@@ -216,7 +216,7 @@ describe('MovementModal: unsaved changes ask before closing (hub#1031, hub#1234,
 
 describe('MovementModal: the amount, read as every amount of the Hub', () => {
   const window = {
-    open: async (business?: Business | null) => {
+    open: async (business?: BusinessOut | null) => {
       const m = await mountCash(MovementModal, { props: { open: true, session: SESSION }, business });
       await m.live();
       return m;

@@ -59,7 +59,7 @@ QR_OPENAPI = {
 
 
 class QrFileIn(Schema):
-    format: Literal["png", "svg"] = Field("png", description="png (to print) or svg (to scale).")
+    format: Literal["png", "svg"] = Field("png", description="png (to print) or svg (to scale).", examples=["svg"])
 
 
 class QrOut(Schema):

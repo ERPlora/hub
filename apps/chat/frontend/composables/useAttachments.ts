@@ -10,7 +10,7 @@ import { computed, onScopeDispose, reactive, watch } from 'vue';
 
 import { base64ToBlob } from '../../../../base/frontend/lib/data';
 import { attachmentKind, type SupportChatAttachment, type SupportChatMessage } from '../lib/ui-parts';
-import type { AttachmentOut } from '../operations';
+import type { AttachmentOut } from '../../../../frontend/generated/operation-types/chat';
 
 export interface AttachmentSource {
   /** Brings a file of the conversation. */

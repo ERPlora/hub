@@ -6,11 +6,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { business } from '../../../../base/frontend/__tests__/business';
 import { stubResizeObserver } from '../../../../base/frontend/__tests__/resize-observer';
-import type { CatalogOut } from '../operations/catalog';
-import type { FlowOut } from '../operations/flows';
+import type { CatalogOut, FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { click, mountFlow, settle } from '../__tests__/mount-flow';
 import FlowGallery from './FlowGallery.vue';
 import RecipeShelf from './RecipeShelf.vue';
+import { catalogOf } from '../__tests__/catalog';
 
 const ALL_EVENTS = [
   'customer.customer.created',
@@ -21,8 +21,7 @@ const ALL_EVENTS = [
   'appointment.appointment.marked_no_show',
   'reservation.reservation.created',
 ];
-const catalog = (events = ALL_EVENTS, actions = ['task.task.create', 'customer.note.add']): CatalogOut => ({
-  off_apps: [],
+const catalog = (events = ALL_EVENTS, actions = ['task.task.create', 'customer.note.add']): CatalogOut => catalogOf({
   events: events.map((name) => ({ name, app: name.split('.')[0], app_name: name.split('.')[0] })),
   actions: actions.map((name) => ({ name, kind: 'command', app: name.split('.')[0], app_name: name.split('.')[0], description: '', fields: [], outputs: [] })),
 });

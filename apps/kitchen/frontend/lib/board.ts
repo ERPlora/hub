@@ -1,16 +1,14 @@
 // What the display remembers between updates (KITCHEN-F10, F16): the tickets it already showed — so it
 // rings for a new one or one just rushed, never for what was on the board when it opened — and the
 // station this device works at (Toast, Square and Fresh pin a screen to its station).
-import type { BoardOut } from '../operations/board';
-import type { Priority } from '../operations/fields';
-import type { ItemOut } from '../operations/tickets';
+import type { BoardOut, ItemOut, TicketOut } from '../../../../frontend/generated/operation-types/kitchen';
 
 /** Where the station of this device is kept (`''`: every station; `none`; or a station's id). */
 export const STATION_KEY = 'kitchen.display.station';
 
 /** What the display knew of the board: the tickets it showed, cooking or on the pass, and how many there were. */
 export interface KnownBoard {
-  priorities: Map<string, Priority>;
+  priorities: Map<string, TicketOut['priority']>;
   inFlight: number;
   truncated: boolean;
 }
