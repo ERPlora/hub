@@ -536,6 +536,19 @@ def test_the_list_pages_across_saved_and_unsaved(clock, product):
     assert seen == ["T4", "T3", "T2", "T1", "T0"]
 
 
+def test_a_page_past_the_last_one_is_empty_and_keeps_the_total(clock, product):
+    page = run("kitchen.ticket.list", {"offset": 1})
+    assert (page.rows, page.total) == ([], 0)
+    for n in range(3):
+        fired_round(product, f"Dish {n}", label=f"T{n}")
+        clock.advance(minutes=1)
+    save_everything()
+    run("kitchen.ticket.cancel", {"ticket": "T0"})
+    for offset in (3, 4, 10):
+        page = run("kitchen.ticket.list", {"limit": 2, "offset": offset})
+        assert (page.rows, page.total) == ([], 3), offset
+
+
 def test_the_list_searches_the_number_and_the_label_and_filters(clock, product):
     fired_round(product, "Burger", label="Terrace 4")
     fired_round(product, "Soup", label="Bar")
