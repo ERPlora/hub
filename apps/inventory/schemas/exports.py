@@ -26,5 +26,5 @@ class ProductRow(Schema):
     description: str = Field(description="Its description.")
     allergens: str = Field(description="Its allergens, by their names.")
     unit: str = Field(description="Its unit of measure.")
-    tax_category: str = Field(description="The key of its tax category.")
+    tax_category: str = Field(description="Its tax category, by the name the screen shows.")
     active: str = Field(description="Whether it is on sale.")

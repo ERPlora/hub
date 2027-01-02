@@ -684,7 +684,8 @@ Pasos:
 Entra: los productos o las categorías que cumplen la búsqueda y los filtros.
 Sale: el fichero, con las mismas cabeceras que reconoce la importación (Nombre, SKU, Precio, Coste,
 Stock, Umbral, EAN-13, Descripción, Alérgenos, Unidad, Categoría fiscal, Activo), una columna por campo propio del negocio y las cifras como se leen en
-pantalla (2,20 €, 3 unidades), de modo que se puede volver a importar sin cambiar nada. La columna «Coste» solo
+pantalla (2,20 €, 3 unidades), de modo que se puede volver a importar sin cambiar nada. La categoría fiscal va por su
+nombre en el idioma de quien descarga («Producto — general»), que la importación reconoce, nunca por su clave. La columna «Coste» solo
 la lleva el fichero de quien ve los costes; el de quien no los ve sale sin ella. No guarda ni avisa nada.
 Si falla: sin productos, el fichero lleva solo la cabecera. Sin permiso de exportar, el CSV de **Descargar** es el de
 toda lista, con las columnas de la tabla, y este fichero no lo entrega ninguna otra puerta. Un texto que una hoja de cálculo ejecutaría como
