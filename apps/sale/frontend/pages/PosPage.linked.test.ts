@@ -12,6 +12,7 @@ import ParkSheet from '../components/pos/ParkSheet.vue';
 import PosCart from '../components/pos/PosCart.vue';
 import PosCatalog from '../components/pos/PosCatalog.vue';
 import { line, order, settings } from '../components/pos/__tests__/fixtures';
+import type { OrderOut } from '../../../../frontend/generated/operation-types/sale';
 import { CURRENT_CHECK_KEY } from '../composables/pos/useCurrentCheck';
 
 freshEachTest();
@@ -47,11 +48,15 @@ async function shownOnceItsCustomerIsRead(s: Awaited<ReturnType<typeof setup>>, 
   expect(shows(s)).toEqual({ opening: false, catalogue: true, check: 'o7' });
 }
 
-/** A check with lines on the till (`o1`), and then the address of `o7`. */
-async function addressWhileSelling() {
+/** A check with lines on the till (`o1`), and then the address of `o7`; the hub reads `o1` back as `now`. */
+async function addressWhileSelling(now: OrderOut = CHECK) {
   const s = await setup();
   await s.addProduct();
-  s.answer(200, O7);
+  s.net.onApi(({ url }) => {
+    const asked = new URL(url, 'http://a.localhost');
+    const read = asked.pathname === '/api/sale/orders/detail' && asked.searchParams.get('order_id') === 'o1';
+    return Response.json(read ? now : O7);
+  });
   await s.router.push('/sale/pos?order=o7');
   await settle();
   await settle();
@@ -177,6 +182,14 @@ describe('PosPage: a check opened by its address (/sale/pos?order=<id>, APPOINTM
     const s = await addressWhileSelling();
     expect(s.wrapper.findComponent(DirtyCheckDialog).props('open')).toBe(true);
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o1');
+  });
+
+  // The till kept behind the agenda follows nothing: the assistant charged its check meanwhile and it never heard.
+  it('the check on screen, charged meanwhile, is read again before asking: it is let go, said, and the address’s check opens (hub#5715)', async () => {
+    const s = await addressWhileSelling(order({ ...CHECK, version: 2, status: 'completed' }));
+    expect(s.wrapper.findComponent(DirtyCheckDialog).props('open')).toBe(false);
+    expect(toastError).toHaveBeenCalledWith('That check is already closed: the screen starts a new one.');
+    expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o7');
   });
 
   /** The till mounted afresh at the address of `o7` (the app mounts it again when a table is tapped on the floor plan),

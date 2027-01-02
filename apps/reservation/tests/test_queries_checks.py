@@ -121,6 +121,23 @@ def test_the_phone_and_the_email_of_the_card_chosen_count():
     assert checked(BOOK, said) is None
 
 
+def test_a_guest_said_by_the_name_of_her_card_without_a_phone_is_booked_with_the_phone_of_her_card():
+    open_week()
+    carmen = make_customer("Carmen Ruiz", phone="+34600111222")
+    said = {"customer": "Carmen Ruiz", "date": ANA["date"], "time": "21:00", "party_size": 6}
+    assert checked(BOOK, said) is None
+    booked = run(BOOK, said)
+    assert (booked.customer_id, booked.guest_name, booked.guest_phone) == (carmen.id, "Carmen Ruiz", "+34600111222")
+
+
+def test_a_name_no_card_fits_is_refused_before_the_card_and_as_the_guests_name_it_needs_the_phone():
+    open_week()
+    make_customer("Carmen Ruiz", phone="+34600111222")
+    said = {"date": ANA["date"], "time": "21:00", "party_size": 6}
+    assert checked(BOOK, {**said, "customer": "Marta Gil"}) == "customer.customer_unavailable"
+    assert checked(BOOK, {**said, "guest_name": "Marta Gil"}) == "reservation.phone_required"
+
+
 @pytest.mark.parametrize("write", ASKED)
 def test_a_time_with_room_is_refused_nothing_and_the_check_writes_nothing(write):
     open_week()

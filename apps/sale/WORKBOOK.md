@@ -848,7 +848,8 @@ Pasos:
    su cliente vuelve con ella.
 4. Si delante hay otra cuenta con líneas y sin mesa, pregunta «Tienes una cuenta a medias»:
    «Aparcarla y abrir», «Eliminarla y abrir» o «Cancelar». La cuenta de una mesa no pregunta nada: sigue
-   en su mesa y se abre la otra.
+   en su mesa y se abre la otra. Antes de preguntar vuelve a leer la de delante: si ya se cobró o se cerró
+   (también con el asistente mientras Vender no estaba delante), no pregunta: avisa como en el paso 5 y abre la otra.
 5. Al recargar la pantalla, cada dispositivo vuelve a la cuenta que tenía abierta. Mientras llegan sus líneas
    (también tras «Cambiar de usuario» o al tocar otra cuenta en **Cuentas abiertas**), la cuenta dice «Cargando la
    cuenta…» y el total «—», nunca que está vacía. Si mientras tanto se cobró o se cerró, en otro dispositivo

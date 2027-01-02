@@ -24,7 +24,8 @@ class Device:
     #: Hand-out of each job given on this socket (``failed`` must name the hand-out it answers).
     attempts: dict[str, int] = field(default_factory=dict)
     stream: Stream | None = None
-    #: Per role, the waiting jobs its last wake result showed (``_waiting``): a job not among them is news.
+    #: Per wake subscription (a printer it reaches or a role it prints), the waiting jobs its last result showed
+    #: (``_watched``): a job not among them is news.
     waiting: dict[str, set[tuple]] = field(default_factory=dict)
     #: Jobs this device sent back to the queue itself (``failed``): waiting again, they are no news to it.
     sent_back: set[tuple] = field(default_factory=set)

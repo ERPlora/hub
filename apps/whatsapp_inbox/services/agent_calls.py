@@ -23,7 +23,7 @@ def heard(talk: Talk, call: Call) -> str:
     """What the model hears of ``call``."""
     try:
         if call.name == tools.DESCRIBE:
-            return tools.described(talk.ctx.scope, talk.task, call)
+            return tools.described(talk.task, call)
         asked = tools.asked_for(talk.task, call)
         return _done(talk, asked.name, json.loads(asked.arguments))
     except (tools.NotDone, rules.Refused) as refused:

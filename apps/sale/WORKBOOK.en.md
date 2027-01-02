@@ -875,7 +875,7 @@ business.".
 Involved: STAFF-F21, KITCHEN-F18, TABLE-F09
 
 ### SALE-F17 Park a check and retrieve it
-<!-- from WORKBOOK.md sha256:95819dc4bcdc -->
+<!-- from WORKBOOK.md sha256:2cdaf3b7dec2 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -890,7 +890,9 @@ Steps:
    customer comes back with it.
 4. If there is another check in front with lines and no table, it asks "You have a check in progress":
    "Park it and open", "Delete it and open" or "Cancel". A table's check asks nothing: it stays on its
-   table and the other one opens.
+   table and the other one opens. Before asking it reads the one in front again: if it was already charged or
+   closed (also with the assistant while Sell was not in front), it does not ask: it says so as in step 5 and
+   opens the other one.
 5. On reloading the screen, each device goes back to the check it had open. While its lines are on their way
    (also after "Switch user" or on tapping another check in **Open checks**), the check says "Loading the
    check…" and the total "—", never that it is empty. If it was charged or closed in the meantime, on

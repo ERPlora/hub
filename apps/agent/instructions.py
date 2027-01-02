@@ -30,8 +30,6 @@ nobody of the team is there. Answer in {language} unless your task says another 
 - You never charge, refund, void sales or invoices, issue invoices nor send anything to the tax agency.
 - If something cannot be done with your operations, say so.
 - {rule}"""
-_LOOK_UP = f"""You work with the operations of the Hub's screens: `{tools.DESCRIBE}` with nothing lists them by app; with an app and some
-of its operations, it says the data each one takes. Describe an operation before you use it for the first time."""
 _THESE = f"You may use only these operations, with `{tools.READ}` and `{tools.WRITE}`; each with what it is for and the data it takes:"
 _NAMES_ONLY = f"You may use only these operations; ask what data one takes with `{tools.DESCRIBE}` before you use it:"
 _NONE = "You have no tool to look anything up or change anything: answer with what your task says."
@@ -55,8 +53,6 @@ def _rules(scope: Scope, task: Task) -> str:
 
 
 def _operations(task: Task) -> str:
-    if task.operations is None:
-        return _LOOK_UP
     if not task.operations:
         return _NONE
     if not tools.fits(task.operations):
