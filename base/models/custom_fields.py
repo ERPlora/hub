@@ -8,6 +8,8 @@ from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 NAME_UNIQUE = "base_customfield_name_unique"
+#: The order of the fields of a record wherever they are shown: their place and, when it is the same, their name.
+SHOWN_ORDER = ("sort_order", "name", "id")
 
 
 class CustomField(UUIDModel):
@@ -39,7 +41,7 @@ class CustomField(UUIDModel):
     class Meta:
         verbose_name = _("custom field")
         verbose_name_plural = _("custom fields")
-        ordering = ["entity", "sort_order", "name", "id"]
+        ordering = ["entity", *SHOWN_ORDER]
         constraints = [
             models.UniqueConstraint("entity", Lower("name"), condition=Q(is_active=True), name=NAME_UNIQUE),
         ]

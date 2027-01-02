@@ -1,0 +1,189 @@
+{
+  "base.app.list": {
+    "apps[].right": [
+      "free",
+      "missing",
+      "plan",
+      "purchase",
+      "required"
+    ]
+  },
+  "base.assistant.browser_turn": {
+    "confirm.risk": [
+      "high",
+      "normal"
+    ],
+    "executed[].kind": [
+      "command",
+      "query"
+    ],
+    "executed[].outcome": [
+      "cancelled",
+      "error",
+      "ok",
+      "refused"
+    ]
+  },
+  "base.assistant.turn": {
+    "confirm.risk": [
+      "high",
+      "normal"
+    ],
+    "executed[].kind": [
+      "command",
+      "query"
+    ],
+    "executed[].outcome": [
+      "cancelled",
+      "error",
+      "ok",
+      "refused"
+    ]
+  },
+  "base.bell.counters": {
+    "counters[].severity": [
+      "danger",
+      "info",
+      "warning"
+    ]
+  },
+  "base.health.list": {
+    "items[].state": [
+      "no_signal",
+      "not_configured",
+      "ok",
+      "unknown"
+    ]
+  },
+  "base.operation.check": {
+    "refused.outcome": [
+      "error",
+      "refused"
+    ]
+  },
+  "base.operation.words": {
+    "answer{}": [
+      "iso_weekday",
+      "money",
+      "weekday"
+    ],
+    "risk": [
+      "high",
+      "normal"
+    ]
+  },
+  "base.session.me": {
+    "apps[].state": [
+      "activating"
+    ]
+  },
+  "base.widget.list": {
+    "widgets[].size": [
+      "lg",
+      "md",
+      "sm"
+    ]
+  },
+  "combo.qr.get": {
+    "format": [
+      "png",
+      "svg"
+    ]
+  },
+  "customer.health.detail": {
+    "consent": [
+      "granted",
+      "none",
+      "withdrawn"
+    ]
+  },
+  "customer.health.grant": {
+    "consent": [
+      "granted",
+      "none",
+      "withdrawn"
+    ]
+  },
+  "customer.health.update": {
+    "consent": [
+      "granted",
+      "none",
+      "withdrawn"
+    ]
+  },
+  "customer.health.withdraw": {
+    "consent": [
+      "granted",
+      "none",
+      "withdrawn"
+    ]
+  },
+  "online_order.pickup.qr": {
+    "format": [
+      "png",
+      "svg"
+    ]
+  },
+  "redsys.payment.receipt": {
+    "sale.document_type": [
+      "invoice",
+      "ticket"
+    ],
+    "sale.invoice_status": [
+      "issued",
+      "none",
+      "pending",
+      "unavailable"
+    ],
+    "sale.payments[].method_type": [
+      "card",
+      "cash",
+      "other",
+      "transfer"
+    ],
+    "sale.status": [
+      "completed",
+      "voided"
+    ],
+    "sale.void_invoice_status": [
+      "issued",
+      "none",
+      "pending",
+      "unavailable"
+    ]
+  },
+  "website.image.upload": {
+    "content_type": [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ]
+  },
+  "website.public.catalog": {
+    "groups[].items[].price_kind": [
+      "fixed",
+      "free",
+      "from",
+      "hourly",
+      "none"
+    ]
+  },
+  "website.public.reviews": {
+    "reviews[].stars[]": [
+      "half",
+      "off",
+      "on"
+    ],
+    "stars[]": [
+      "half",
+      "off",
+      "on"
+    ]
+  },
+  "website.qr.get": {
+    "format": [
+      "png",
+      "svg"
+    ]
+  }
+}

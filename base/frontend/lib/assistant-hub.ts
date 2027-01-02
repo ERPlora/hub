@@ -14,7 +14,7 @@
 //   action's verb does not say it, `base.assistant.card.operations.<app>.<entity>.<action>`; one per action of every
 //   write the assistant may run, guardrail: base/tests/test_assistant.py), the platform's screens
 //   (`base.assistant.screens.<key>`) and the setup's shortcuts of the empty conversation.
-import { type AssistantApproval, type AssistantConfig, useAssistant } from '@erplora/ui/components';
+import { type AssistantApproval, type AssistantConfig, type OutsidePage, useAssistant } from '@erplora/ui/components';
 
 import type { SetupStatusOut } from '../../../frontend/generated/operation-types/base';
 import en from '../locale/en.json';
@@ -88,6 +88,12 @@ export function setupShortcuts(status: SetupStatusOut | undefined): Shortcut[] {
   return [{ key: 'base.assistant.shortcuts.missing' }, ...steps];
 }
 
+/** The person's account on erplora.com, where their password is; none for who entered a shared till with a PIN. */
+function outsidePages(): OutsidePage[] {
+  const url = readJsonBlock<HubHome>('hub-home')?.account_url;
+  return url ? [{ url, nameKey: 'base.userMenu.account' }] : [];
+}
+
 const planUrl = () => readJsonBlock<HubHome>('hub-home')?.plan_url ?? '';
 
 /** The managers' approvals around each request of a turn: `ask` is the dialog «An approval is needed» unless a test
@@ -123,6 +129,7 @@ export const HUB_ASSISTANT: AssistantConfig = {
   verbKey: actionKey,
   placeKey,
   screenKey: platformScreenKey,
+  outsidePages,
 };
 
 /** The assistant of the browser, beside the server's or as the `only` one; a report says which one gave the answer. */

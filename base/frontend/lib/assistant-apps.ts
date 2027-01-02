@@ -2,6 +2,8 @@
 // and what it is for, so its model knows that «the agent» is the Agent app and not itself; the ones that are off go by
 // name, so it says that an app is off instead of doing the same with another one. Which ones are on or off, the session
 // says, live; their names and what they are for it does not have, so they are read from the Apps screen's own list, once.
+// The session lists only the apps the person's role sees: the ones on it does not see come from that list too, so the
+// model knows that «the agent» is the Agent app even when the role may not assign it.
 import type { LiveClient } from '@erplora/ui/sdk';
 import type { SessionMe } from '@erplora/ui/shell';
 
@@ -10,6 +12,7 @@ const ON_HEADER = 'Apps on, by id — the name the person calls each one: what i
 interface Known {
   name: string;
   summary: string;
+  state: string;
 }
 
 /** The lines of the apps the session says are on, by their id, name and what each is for, and of the ones off: `Apps off:
@@ -21,7 +24,7 @@ export function appsTold() {
   async function learn(client: LiveClient, language: string): Promise<void> {
     try {
       const { apps } = await client.api.call('base.app.list', {});
-      read.set(language, new Map(apps.map(({ id, name, summary }) => [id, { name, summary }])));
+      read.set(language, new Map(apps.map(({ id, name, summary, state }) => [id, { name, summary, state }])));
     } catch {
       // The apps off are still named by their id, which the model can tell the person; the next message reads again.
     }
@@ -51,6 +54,8 @@ export function appsTold() {
     const language = session?.language ?? '';
     if (!read.has(language)) await learn(client, language);
     const known = read.get(language) ?? new Map<string, Known>();
-    return [onLines(on, known), offLine(off, known)].filter(Boolean).join('\n\n');
+    const listed = new Set(apps.map(({ label }) => label));
+    const unseen = [...known].filter(([id, { state }]) => state === 'on' && !listed.has(id)).map(([id]) => id);
+    return [onLines([...on, ...unseen], known), offLine(off, known)].filter(Boolean).join('\n\n');
   };
 }
