@@ -66,7 +66,9 @@ def test_what_only_who_runs_the_business_does_is_theirs_to_ask_of_the_owner_or_a
     reach = role_reach.reach(ctx)
 
     assert "You talk to the «Empleado» of this business." in reach["told"]
-    assert any(line.startswith("- the «Propietario» or an «Administrador» can: ") for line in reach["told"].split("\n"))
+    who = next(line for line in reach["told"].split("\n") if line.startswith("- the «Propietario» or an «Administrador» can: "))
+    # Turning on an app that is off: the assistant is told to say who can.
+    assert re.search(r"\bbase\.app\([^)]*\benable\b", who)
 
 
 def test_the_accountancy_firm_is_told_that_no_approval_lifts_a_write(make_user):

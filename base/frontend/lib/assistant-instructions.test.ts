@@ -99,9 +99,9 @@ describe('the instructions of the assistant of the browser', () => {
     expect(text).toMatch(/^Leave out of `input` the key .*`client_message_id`.*: this page puts it.*\.$/m);
   });
 
-  it('say that an app that is off is said, with the link to where it is turned on, and not done through another app', () => {
+  it('tell turning on an app that is off from using it: the first is done with its card, or who can is said; the second says it is off', () => {
     expect(instructions('es', 'Europe/Madrid').split('\n\n')).toContain(
-      'The line `Apps off` of the index names, by name and id, the apps this business has that are off. If what the person asks is done in one of them, tell them that app is off and that it is turned on in [Apps › Add apps](/apps#all), and do not do it with another app.',
+      'The line `Apps off` of the index names, by name and id, the apps this business has that are off. When the person asks to turn one on or to have it back, with the word «app» or by its name alone («activate online booking», «put Reservations back in the menu»), do it now with `hub_write` and `base.app.enable`, whose input is `{"app": "<id>"}`: its card asks them. If their role does not let them run it, say who can instead. When what they ask is done in one of them, tell them that app is off and that it is turned on in [Apps › Add apps](/apps#all), and do not do it with another app.',
     );
   });
 
