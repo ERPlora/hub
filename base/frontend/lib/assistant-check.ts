@@ -1,5 +1,7 @@
 // What the server knows against a write before its card: its data do not fit, or the check its app declares refuses them
 // (a time the business is closed, a check only a manager voids). Asked first, nobody confirms what could never be done.
+// It answers too the data its app declares for the card, worked out there: what the person has to see before the yes.
+import type { AssistantField } from '@erplora/ui/components';
 import type { LiveClient } from '@erplora/ui/sdk';
 
 /** What the model hears beside the error of a write the server refused: after one, it tended to plan the write anew and
@@ -21,13 +23,17 @@ function noteOf(outcome: 'error' | 'refused', approved: string | null): string |
   return outcome === 'error' ? WRITE_REFUSED : undefined;
 }
 
-/** Why `operation` would refuse `input`; nothing when nothing is known against it, or when it cannot be asked: the
- *  write itself answers then. */
-export async function refusalOf(client: LiveClient, operation: string, input: Record<string, unknown>): Promise<RefusedFirst | undefined> {
-  const { refused } = await client.api.call('base.operation.check', { operation, input }).catch(() => ({ refused: null }));
-  if (!refused) return undefined;
+/** What the Hub says of a write before its card: why it would refuse it or, when nothing is known against it, the data
+ *  its app declares for the card (`null`, none). */
+export type Checked = { refusal: RefusedFirst } | { said: AssistantField[] | null };
+
+/** What the Hub says of `operation` with `input`. It throws when it cannot be asked: with no answer, nobody knows what
+ *  the card has to say. */
+export async function checkedFirst(client: LiveClient, operation: string, input: Record<string, unknown>): Promise<Checked> {
+  const { refused, said } = await client.api.call('base.operation.check', { operation, input });
+  if (!refused) return { said };
   const { outcome, code, message, fields, approved_as } = refused;
   const note = noteOf(outcome, approved_as);
   const answer = { error: { code, message, ...(fields ? { fields } : {}) }, card_shown: false as const, ...(note ? { note } : {}) };
-  return { answer, notAllowed: outcome === 'refused' && !approved_as };
+  return { refusal: { answer, notAllowed: outcome === 'refused' && !approved_as } };
 }
