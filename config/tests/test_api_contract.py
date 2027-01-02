@@ -57,7 +57,6 @@ LEFT_OUT = {
     "base.operation.describe": NEEDS_THE_CATALOGUE,
     "base.operation.find": NEEDS_THE_CATALOGUE,
     "base.operation.index": NEEDS_THE_CATALOGUE,
-    "kitchen.ticket.list": "known failure: hub#5695",
 }
 
 #: The routes that shorten what is too long instead of refusing it.
