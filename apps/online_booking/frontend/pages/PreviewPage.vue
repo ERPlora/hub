@@ -476,6 +476,11 @@ const text = (value: unknown): string => (value === null || value === undefined 
 </template>
 
 <style scoped>
+/* A column that never grows past the screen, so the personal link breaks inside when it is wider than a line. */
+.ob-preview,
+.ob-preview__page {
+  grid-template-columns: minmax(0, 1fr);
+}
 .ob-preview {
   display: grid;
   gap: 12px;
