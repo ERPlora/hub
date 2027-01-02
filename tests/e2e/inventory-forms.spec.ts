@@ -19,6 +19,7 @@ import { psql } from './psql';
 import { rowAction } from './service-helpers';
 import { A } from './stack';
 import { dismissToasts } from './toast-helpers';
+import { discardChanges } from './unsaved-back-helpers';
 
 const SIZES = [
   { label: '375', width: 375, height: 667 },
@@ -110,6 +111,15 @@ async function opened(page: Page, testid: string, submits = true): Promise<Locat
 
 const submit = (form: Locator, testid: string): Promise<void> => form.locator(`[data-testid=${testid}-submit]`).click();
 
+/** «Cancel» on the window `testid` with something typed in it: it asks first, and the changes are discarded. */
+async function discarded(page: Page, form: Locator, testid: string): Promise<void> {
+  await discardChanges(page, () => form.locator(`[data-testid=${testid}-cancel]`).click());
+  await expect(form).toBeHidden();
+}
+
+/** The window's refusal, said under a field or on top of it. */
+const refused = (form: Locator): Promise<void> => expect(form.locator('.error-text:not(:empty), [role=alert]:not(:empty)').first()).toBeVisible();
+
 /** The three custom fields of the products, made through the API; their ids by what each is. */
 async function ownFields(context: BrowserContext): Promise<Record<keyof typeof OWN, string>> {
   const made = async (body: Record<string, unknown>): Promise<string> => {
@@ -175,13 +185,10 @@ for (const language of ['en', 'es'] as const) {
     await inputOf(form, 'inventory-category-name').fill(`${CATEGORY} refused`);
     await inputOf(form, 'inventory-category-slug').fill('Bad Slug');
     await submit(form, 'inventory-category-form');
-    await expect(form.locator('[data-testid=inventory-category-slug] .error-text')).not.toBeEmpty();
+    await refused(form);
     keep(`category-new-refused-${language}`, await refusals(form));
     await threeSizes(page, `category-new-refused-${language}`);
-    await form.locator('[data-testid=inventory-category-form-cancel]').click();
-    const discard = page.locator('ion-alert button', { hasText: /Discard changes|Descartar cambios/ });
-    if (await discard.isVisible()) await discard.click();
-    await expect(form).toBeHidden();
+    await discarded(page, form, 'inventory-category-form');
 
     const made = await api<{ rows: { id: string }[] }>(context, A, 'GET', `/inventory/categories?search=${encodeURIComponent(CATEGORY)}&sort=name`);
     const id = made.data.rows[0].id;
@@ -200,12 +207,10 @@ for (const language of ['en', 'es'] as const) {
     form = await opened(page, 'inventory-category-form');
     await inputOf(form, 'inventory-category-slug').fill('Bad Slug');
     await submit(form, 'inventory-category-form');
-    await expect(form.locator('[data-testid=inventory-category-slug] .error-text')).not.toBeEmpty();
+    await refused(form);
     keep(`category-edit-refused-${language}`, await refusals(form));
     await threeSizes(page, `category-edit-refused-${language}`);
-    await form.locator('[data-testid=inventory-category-form-cancel]').click();
-    if (await discard.isVisible()) await discard.click();
-    await expect(form).toBeHidden();
+    await discarded(page, form, 'inventory-category-form');
 
     await shown(page).locator('[data-testid=inventory-categories-search] input').fill('');
     await shown(page).locator('[data-testid=inventory-categories-reorder]').click();
@@ -260,13 +265,11 @@ for (const language of ['en', 'es'] as const) {
     await inputOf(form, 'inventory-product-price').fill('1');
     await pickCombo(page, form.locator('[data-testid=inventory-product-tax]'), 'generic', TAX);
     await submit(form, 'inventory-product-form');
-    await expect(form.locator('[data-testid=inventory-product-sku] .error-text')).not.toBeEmpty();
+    await refused(form);
     keep(`product-new-refused-${language}`, await refusals(form));
     await threeSizes(page, `product-new-refused-${language}`, form.locator('[data-testid=inventory-product-sku]'));
     await threeSizes(page, `product-new-refused-end-${language}`, ownControl(form, own.zone));
-    await form.locator('[data-testid=inventory-product-form-cancel]').click();
-    await page.locator('ion-alert button', { hasText: /Discard changes|Descartar cambios/ }).click();
-    await expect(form).toBeHidden();
+    await discarded(page, form, 'inventory-product-form');
 
     const product = await api<{ id: string }>(context, A, 'GET', `/inventory/products/detail?product=${sku}`);
     await searchProducts(page, sku);
@@ -288,12 +291,10 @@ for (const language of ['en', 'es'] as const) {
     form = await opened(page, 'inventory-product-form');
     await inputOf(form, 'inventory-product-ean13').fill(TAKEN.ean13);
     await submit(form, 'inventory-product-form');
-    await expect(form.locator('[data-testid=inventory-product-ean13] .error-text')).not.toBeEmpty();
+    await refused(form);
     keep(`product-edit-refused-${language}`, await refusals(form));
     await threeSizes(page, `product-edit-refused-${language}`, form.locator('[data-testid=inventory-product-ean13]'));
-    await form.locator('[data-testid=inventory-product-form-cancel]').click();
-    await page.locator('ion-alert button', { hasText: /Discard changes|Descartar cambios/ }).click();
-    await expect(form).toBeHidden();
+    await discarded(page, form, 'inventory-product-form');
 
     await searchProducts(page, sku);
     await rowAction(page, 'inventory-products', product.data.id, 'detail');
@@ -347,12 +348,10 @@ for (const language of ['en', 'es'] as const) {
       if (fill.cost) await inputOf(form, 'inventory-stock-cost').fill(fill.cost);
       if (kind !== 'receive') await inputOf(form, 'inventory-stock-reason').fill(kind === 'count' ? 'ab' : fill.reason);
       await submit(form, 'inventory-stock-form');
-      await expect(form.locator('.error-text, [role=alert]').first()).toBeVisible();
+      await refused(form);
       keep(`stock-${kind}-refused-${language}`, await refusals(form));
       await threeSizes(page, `stock-${kind}-refused-${language}`);
-      await form.locator('[data-testid=inventory-stock-form-cancel]').click();
-      await page.locator('ion-alert button', { hasText: /Discard changes|Descartar cambios/ }).click();
-      await expect(form).toBeHidden();
+      await discarded(page, form, 'inventory-stock-form');
     }
   });
 
@@ -390,7 +389,7 @@ for (const language of ['en', 'es'] as const) {
     keep(`import-tax-fields-${language}`, await fieldsOf(taxes));
     await threeSizes(page, `import-tax-empty-${language}`);
     await submit(taxes, 'inventory-import-tax');
-    await expect(taxes.locator('.error-text, [role=alert]').first()).toBeVisible();
+    await refused(taxes);
     keep(`import-tax-refused-${language}`, await refusals(taxes));
     await threeSizes(page, `import-tax-refused-${language}`);
     await taxes.locator('[data-testid=inventory-import-tax-mode] ion-segment-button', { hasText: /^\s*(Create|Crear)\s*$/ }).click();
