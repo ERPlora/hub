@@ -194,7 +194,7 @@ export interface CatalogEventOut {
   app_name: string;
   /** The data it brings that only take the values of a list, by name (`direction`), each value as it is compared (`inbound`) with its words. */
   choices: Record<string, EventChoiceOut[]>;
-  /** Of an event read by its name (`names`), the data it brought the last time it happened here, by path (`input.difference`), each with its name on the screens and what it is; empty when it has not happened yet or brought nothing. */
+  /** Of an event read by its name (`names`), the data it brought the last time it happened here or, when it has not happened yet, the data its app sends, by path (`input.difference`), each with its name on the screens and what it is; empty when it brings nothing. */
   data: Record<string, EventDatumOut> | null;
 }
 
@@ -393,8 +393,8 @@ export interface EventChoiceOut {
 export interface EventDatumOut {
   /** Its name on the screens, in the reader's language. */
   name: string;
-  /** What it is: an `amount` is in cents; a `choice` takes the values of a list; `empty` came with no value. */
-  kind: 'amount' | 'choice' | 'yes_no' | 'date' | 'time' | 'date_time' | 'number' | 'id' | 'text' | 'empty';
+  /** What it is: an `amount` is in cents; a `choice` takes the values of a list; `empty` came with no value; none when the event has not happened here yet and its app does not declare it. */
+  kind: 'amount' | 'choice' | 'yes_no' | 'date' | 'time' | 'date_time' | 'number' | 'id' | 'text' | 'empty' | null;
 }
 
 export interface EventTrigger {
@@ -1184,7 +1184,7 @@ export interface WaitingNoticeGiven {
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
-    /** What an automation can start on and do here: the events of the active apps and the actions and reads it can be granted, with the data each one takes. Narrowed by apps or by names; an event read by its name also brings the data it brought the last time it happened here, each datum with its path, its name on the screens and its kind (an amount is in cents). With no data, the event has not happened here yet or brought nothing; at times it may bring a datum its last one did not. */
+    /** What an automation can start on and do here: the events of the active apps and the actions and reads it can be granted, with the data each one takes. Narrowed by apps or by names; an event read by its name also brings the data it brought the last time it happened here, each datum with its path, its name on the screens and its kind (an amount is in cents), and at times it may bring a datum its last one did not. One that has not happened here yet brings what its app sends, a datum without its kind unless its app declares it (an amount, a value of a list). */
     'flow.catalog.read': { input: CatalogIn; output: CatalogOut };
     /** Discards a draft automation still waiting for review; it is kept as a record. A draft already used or discarded cannot be decided again. */
     'flow.draft.dismiss': { input: DraftRefIn; output: DraftOut };
