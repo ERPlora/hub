@@ -12,7 +12,7 @@ from pydantic import StringConstraints, ValidationInfo, field_validator
 from base.schemas.assistant import names
 
 #: A conversation, as the page names it.
-CONVERSATION_ID = "The conversation."
+CONVERSATION_ID = "The conversation's id."
 WHICH_CONVERSATION = _("Say which conversation: the customer's name or their email.")
 CONVERSATION = gettext_noop("Conversation")
 OPEN_TO_CUSTOMERS = gettext_noop("Open to customers")
@@ -34,17 +34,23 @@ class NoIn(Schema):
 
 
 class SettingsOut(Schema):
-    open: bool = Field(description="Whether customers can write on the chat page.")
-    page_url: str = Field(description="The chat page's address, for its link and its QR code.")
-    website_button: bool = Field(description="Whether the published website shows the chat's button.")
+    open: bool = Field(description="Whether customers can write on the chat page.", examples=[True])
+    page_url: str = Field(
+        description="The chat page's address, for its link and its QR code.",
+        examples=["https://labrasa.erplora.com/chat"],
+    )
+    website_button: bool = Field(description="Whether the published website shows the chat's button.", examples=[True])
 
 
 class SettingsIn(Schema):
     open: bool | None = Field(
-        None, title=OPEN_TO_CUSTOMERS, description="Open the chat page to customers or close it; none keeps it."
+        None,
+        title=OPEN_TO_CUSTOMERS,
+        description="Open the chat page to customers or close it; none keeps it.",
+        examples=[False],
     )
     website_button: bool | None = Field(
-        None, title=WEBSITE_BUTTON, description="Show the chat's button on the website; none keeps it."
+        None, title=WEBSITE_BUTTON, description="Show the chat's button on the website; none keeps it.", examples=[True]
     )
 
 
@@ -56,13 +62,18 @@ class ConversationRefIn(Schema):
     """A conversation as the team names it: by its id or, without it, by its customer (``conversation``)."""
 
     conversation_id: UUID | None = Field(
-        None, title=CONVERSATION, description="The conversation's id.", json_schema_extra=A_CONVERSATION
+        None,
+        title=CONVERSATION,
+        description="The conversation's id, as the conversations list gives it.",
+        examples=["0194f3a2-6c1e-7b8a-9d2f-3e4c5a6b7c8d"],
+        json_schema_extra=A_CONVERSATION,
     )
     conversation: Annotated[str, StringConstraints(strip_whitespace=True, max_length=254)] | None = Field(
         None,
         validate_default=True,
         title=CONVERSATION,
         description="The customer's name, or a part of it, or their email, when the id is not known.",
+        examples=["Noelia García"],
         json_schema_extra=A_CONVERSATION_SAID,
     )
 

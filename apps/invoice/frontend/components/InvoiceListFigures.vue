@@ -8,7 +8,7 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { useInvoiceTotals } from '../composables/useRevenue';
 import { formatMoney, useBusinessMoney } from '../lib/format';
-import type { InvoiceFiltersIn } from '../operations/invoices';
+import type { InvoiceFiltersIn } from '../../../../frontend/generated/operation-types/invoice';
 
 type Picked = 'pending' | 'overdue' | undefined;
 type Key = 'invoiced' | 'pending' | 'overdue';

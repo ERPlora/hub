@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { balance, expensePage, payable } from '../__tests__/fixtures';
 import { errorFrame, flush, mountExpense, subId } from '../__tests__/mount-expense';
-import type { BalanceBreakdown } from '../operations/expense';
+import type { BreakdownOut } from '../../../../frontend/generated/operation-types/expense';
 import ExpenseBars from './ExpenseBars.vue';
 import ExpenseReport from './ExpenseReport.vue';
 import ReportRestricted from './ReportRestricted.vue';
@@ -11,7 +11,7 @@ import ReportSection from './ReportSection.vue';
 import ReviewList from './ReviewList.vue';
 import UpcomingList from './UpcomingList.vue';
 
-const BREAKDOWN: BalanceBreakdown = {
+const BREAKDOWN: BreakdownOut = {
   period: '2026-12', date_from: '2026-12-01', date_to: '2026-12-31',
   categories: [{ category: 'supplies', amount: 100000, count: 2 }, { category: '', amount: 350, count: 1 }],
   upcoming: [{ id: 'e1', supplier_name: 'Iberdrola', number: 'F-1', due_date: '2026-12-20', total: 12100, overdue: true }],

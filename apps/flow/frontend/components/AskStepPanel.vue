@@ -8,13 +8,11 @@ import { DecimalInput, serverWhole } from '@erplora/ui/components';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
-import { asCallText } from '../lib/document';
-import type { CatalogOut } from '../operations/catalog';
-import type { AskStep, Step } from '../operations/document';
-import type { QuestionRole } from '../operations/fields';
+import type { CatalogOut, QuestionOut } from '../../../../frontend/generated/operation-types/flow';
+import { asCallText, type AskStep, type Step } from '../lib/document';
 import ValueBox from './ValueBox.vue';
 
-const ROLES: readonly QuestionRole[] = ['', 'manager', 'employee'];
+const ROLES: readonly QuestionOut['role'][] = ['', 'manager', 'employee'];
 
 const props = defineProps<{
   step: AskStep;
@@ -71,7 +69,7 @@ function change(patch: Partial<AskStep>): void {
       fill="outline"
       mode="md"
       interface="popover"
-      @ion-change="change({ role: $event.detail.value as QuestionRole })"
+      @ion-change="change({ role: $event.detail.value as QuestionOut['role'] })"
     >
       <IonSelectOption
         v-for="role in ROLES"

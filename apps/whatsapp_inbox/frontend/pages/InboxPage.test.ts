@@ -21,8 +21,7 @@ import {
   type MountOptions,
 } from '../__tests__/mount-inbox';
 import ConversationPanel from '../components/ConversationPanel.vue';
-import type { ChannelOut } from '../operations/channel';
-import type { ConversationOut } from '../operations/conversations';
+import type { ChannelOut, ConversationOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import InboxPage from './InboxPage.vue';
 import source from './InboxPage.vue?raw';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';

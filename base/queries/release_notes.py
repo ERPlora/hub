@@ -3,7 +3,7 @@ language."""
 
 from django.utils.translation import get_supported_language_variant
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 
 from base import release_notes
 from base.permissions import VIEW_HOME
@@ -21,20 +21,12 @@ FALLBACK_LANGUAGE = "en"
     database=False,
     input=ReleaseNoteListIn,
     output=ReleaseNoteListOut,
-    ai=AI(
-        description=(
-            "Lists what is new in ERPlora for this business, newest first: each change it can notice (something new, "
-            "an improvement or a fix), the day it arrived, its title and what it lets the person do, in their "
-            "language. The hub updates itself, so these are the changes it already has. Pages of up to 100."
-        ),
-        asks={
-            "en": ("what's new in ERPlora?", "what changed in the latest update?"),
-            "es": ("¿qué hay de nuevo en ERPlora?", "¿qué ha cambiado en la última actualización?"),
-        },
-    ),
 )
 def release_note_list(ctx: OperationContext, data: ReleaseNoteListIn) -> dict:
-    """The notes the image ships (``base.release_notes``), anyone's in the business: they say nothing of it."""
+    """A page of what is new in ERPlora, newest first: each change the businesses notice, as something new, an
+    improvement or a fix, in the person's language.
+
+    The same for every business: they say nothing of it."""
     language = _language(ctx.language)
     shipped = release_notes.shipped()
     page = shipped[data.offset : data.offset + data.limit]

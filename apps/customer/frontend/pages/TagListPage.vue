@@ -23,7 +23,7 @@ import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { withDescending } from '../lib/listSort';
 import { listLink } from '../../../../base/frontend/lib/list-link';
 import { isThemeColor, THEME_COLORS } from '../lib/colors';
-import type { TagListIn, TagRow } from '../operations/tags';
+import type { TagListIn, TagRow } from '../../../../frontend/generated/operation-types/customer';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailure } from '../../../../base/frontend/lib/live-read';
 

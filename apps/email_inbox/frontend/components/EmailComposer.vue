@@ -25,9 +25,7 @@ import type { DraftTarget } from '../composables/draftState';
 import { once, useDraft } from '../composables/useDraft';
 import type { Answering } from '../lib/answering';
 import { threadTime } from '../lib/time';
-import type { AccountOut } from '../operations/accounts';
-import type { DraftOut, DraftSentOut } from '../operations/drafts';
-import type { MessageOut } from '../operations/messages';
+import type { DraftOut, DraftSentOut, EmailAccountOut, MessageOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import EmailFields from './EmailFields.vue';
 import PickedFiles from './PickedFiles.vue';
 import QuotedEmail from './QuotedEmail.vue';
@@ -48,7 +46,7 @@ const props = withDefaults(
     /** A reply's thread: the email it answers is quoted from it. */
     thread?: readonly MessageOut[];
     /** The accounts a new email may go from. */
-    accounts?: readonly AccountOut[];
+    accounts?: readonly EmailAccountOut[];
     /** The email a new forward forwards: it starts at once, with it below. */
     forwardOf?: MessageOut;
     notePending?: boolean;

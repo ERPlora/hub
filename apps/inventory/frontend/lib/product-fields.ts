@@ -1,11 +1,12 @@
 // The product's own fields as its form holds them (ProductFormModal): what it opens with, as a person types it, and what
 // an edit sends, which is only what changed.
 import { type AllergenCode, decimalFieldText, moneyFieldText } from '@erplora/ui/components';
-import type { InputOf, OutputOf } from '@erplora/ui/sdk';
+import type { InputOf } from '@erplora/ui/sdk';
 
 import type { Money } from './format';
+import type { ProductDetailOut, ProductListRow, ProductOut } from '../../../../frontend/generated/operation-types/inventory';
 
-type Product = OutputOf<'inventory.product.list'>['rows'][number];
+type Product = ProductOut & Partial<Pick<ProductListRow, 'field_values'> & Pick<ProductDetailOut, 'custom_fields'>>;
 type ProductPatch = InputOf<'inventory.product.update'>;
 
 export interface Fields {

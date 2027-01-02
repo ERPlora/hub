@@ -11,7 +11,7 @@ import BusinessMoneyError from '../../../../base/frontend/components/BusinessMon
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
-import type { DeliveryZoneIn, DeliveryZoneOut, DeliveryZonePatchIn } from '../operations';
+import type { DeliveryZoneIn, DeliveryZoneOut, DeliveryZonePatchIn } from '../../../../frontend/generated/operation-types/online_order';
 
 const props = defineProps<{
   /** The zone being edited; `null` for a new one. */

@@ -14,7 +14,7 @@ import pytest
 from django.apps import apps
 from live.context import OperationContext, Scope
 from live.errors import NotFound
-from live.operations import INTERNAL, get, registry
+from live.operations import get, registry
 
 from apps.tax.models import TaxCategory, TaxRule
 from apps.tax.tests.conftest import HUB_DB, A, B, ctx_for
@@ -254,7 +254,7 @@ def test_the_read_that_names_a_rule_is_no_tool_route_nor_live_query():
     """``tax.rule.get`` exists for the card alone: the model and the screens read the rules by their list; so it is no
     tool of the assistant (``INTERNAL``) nor a route of the API."""
     read = registry["tax.rule.get"]
-    assert (read.kind, read.permission, read.ai, read.expose_api) == ("query", "tax.view", INTERNAL, False)
+    assert (read.kind, read.permission, read.expose_api) == ("query", "tax.view", False)
 
 
 @HUB_DB

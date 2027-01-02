@@ -4,7 +4,7 @@ much, refused as the send refuses it (``sent_from``, which both ask)."""
 from django.utils import translation
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.invoice.queries.emails import DEMO, sender_address
 from apps.sale.models.sales import FiscalStatus, Sale
@@ -46,7 +46,6 @@ def document_name(sale: Sale) -> str:
     permission="sale.view_sale",
     input=SendReceiptEmailIn,
     output=ReceiptEmailCheckOut,
-    ai=INTERNAL,
 )
 def check_email(ctx: OperationContext, params: SendReceiptEmailIn) -> dict:
     sale = visible_sale(ctx, params.sale_id, params.sale)

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { REFUND_OPTIONS } from '../../__tests__/refund-options';
 import { click, ionValue, mountSale } from '../../__tests__/mount-sale';
-import type { LineOption, RefundOptionsOut } from '../../operations/refunds';
+import type { LineOption, RefundOptionsOut } from '../../../../../frontend/generated/operation-types/sale';
 import RefundForm from './RefundForm.vue';
 import RefundLines from './RefundLines.vue';
 

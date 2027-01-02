@@ -11,8 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type BrowserDownload, browserDownloads, insideTheAppSaving, outOfTheApp } from '../../../../base/frontend/__tests__/app-download';
 import { click, EMPLOYEE, ionValue, mountVerifactu, settle } from '../__tests__/mount-verifactu';
-import type { RepresentationOut } from '../operations/authorisation';
-import type { ConfigOut } from '../operations-config';
+import type { ConfigOut, RepresentationOut } from '../../../../frontend/generated/operation-types/verifactu';
 import RepresentationGrant from './RepresentationGrant.vue';
 
 /** The files the page handed the browser through a link. */

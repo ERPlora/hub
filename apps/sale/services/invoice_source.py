@@ -6,7 +6,7 @@ from fractions import Fraction
 
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.sale import pricing
 from apps.sale.models.orders import OrderLine
@@ -73,7 +73,6 @@ def _line(line: SaleLine, order_line: OrderLine | None) -> dict:
     permission="sale.read_invoice_source",
     input=SaleRefIn,
     output=InvoiceSourceOut,
-    ai=INTERNAL,
 )
 def invoice_source(ctx: OperationContext, data: SaleRefIn) -> dict:
     sale = find_sale(data.sale_id, data.sale, lock=True)
@@ -109,7 +108,6 @@ def invoice_source(ctx: OperationContext, data: SaleRefIn) -> dict:
     permission="sale.read_invoice_source",
     input=RefundRefIn,
     output=RefundInvoiceSourceOut,
-    ai=INTERNAL,
 )
 def refund_invoice_source(ctx: OperationContext, data: RefundRefIn) -> dict:
     refund = Refund.objects.filter(pk=data.refund_id).first()

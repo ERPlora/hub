@@ -10,8 +10,7 @@ import { useRouter } from 'vue-router';
 
 import { emptyDocument, type FlowDocument } from '../lib/document';
 import { type Left, markSaved } from '../lib/justSaved';
-import type { DraftOut } from '../operations/drafts';
-import type { FlowOut } from '../operations/flows';
+import type { DraftOut, FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import FlowEditor from './FlowEditor.vue';
 import LoadingNote from './LoadingNote.vue';
 

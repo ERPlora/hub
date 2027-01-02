@@ -5,12 +5,11 @@ import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { itReleasesOnLeave, pageEnters, pageLeaving, pageLeft } from '../../../../base/frontend/__tests__/page-view';
-import type { Step } from '../operations/document';
-import type { FlowOut } from '../operations/flows';
+import type { FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { click, ionValue, mountFlow, settle } from '../__tests__/mount-flow';
 import FlowEditor from '../components/FlowEditor.vue';
 import { SAVED_FLOW } from '../__tests__/saved-flow';
-import { fromFlow } from '../lib/document';
+import { fromFlow, type Step } from '../lib/document';
 import { markSaved } from '../lib/justSaved';
 import FlowEditorPage from './FlowEditorPage.vue';
 

@@ -9,13 +9,13 @@ so the model tells the person what the till does from what it read.
 import json
 from decimal import Decimal
 
-from live.assistant import description
 from live.assistant.running import run_tool
 from live.operations import get
 
 from apps.inventory.models import Product
 
 from .conftest import HUB_DB, ctx_for
+from base.operation_description import description_of
 
 pytestmark = HUB_DB
 
@@ -23,10 +23,10 @@ LOW_STOCK = "inventory.product.list_low_stock"
 
 
 def test_the_low_stock_read_says_a_balance_at_zero_does_not_take_a_product_off_the_till():
-    said = description(get(LOW_STOCK))
+    said = " ".join(description_of(get(LOW_STOCK)).split())
     assert (
-        "A balance at zero or below does not take an article off the till: the till still offers it, and only one "
-        "marked sold out (is_sold_out) is not offered."
+        "A balance at zero or below does not take a product off the till: only one marked sold out (is_sold_out) is not "
+        "offered."
     ) in said
 
 

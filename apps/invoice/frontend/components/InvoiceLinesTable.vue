@@ -12,7 +12,7 @@ import { useLocale, useT } from '../composables/useT';
 import { formatMoney, formatPercent, lineQuantity, linePrice, type Money } from '../lib/format';
 import { rateHeader } from '../lib/invoice';
 import { lineRows } from '../lib/rows';
-import type { InvoiceLineOut } from '../operations/invoices';
+import type { InvoiceLineOut } from '../../../../frontend/generated/operation-types/invoice';
 
 /** A line of an invoice, or of a quote: a quote's lines carry neither a discount nor a surcharge. */
 type DocumentLine = Pick<

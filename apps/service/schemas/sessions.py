@@ -15,6 +15,7 @@ from apps.service.schemas.fields import (
     A_SALE,
     A_SERVICE,
     A_SESSION,
+    EX_SESSION_ID,
     VOUCHER_SESSION,
     VOUCHER_SESSIONS,
     In,
@@ -36,7 +37,12 @@ class HoldIn(In):
 
 
 class SessionRefIn(In):
-    id: UUID = Field(title=VOUCHER_SESSION, description="The session of the voucher.", json_schema_extra=A_SESSION)
+    id: UUID = Field(
+        title=VOUCHER_SESSION,
+        description="The id of the session of a voucher sold.",
+        json_schema_extra=A_SESSION,
+        examples=[EX_SESSION_ID],
+    )
 
 
 class SettleIn(In):
@@ -68,16 +74,23 @@ class ReturnIn(In):
 
 
 class SessionOut(Schema):
-    id: UUID
-    grant_id: UUID
-    package_id: UUID
-    package_name: str
-    customer_id: UUID
-    service_id: UUID | None
-    status: SessionStatus
-    order_line_id: UUID | None
-    hold_until: datetime | None
-    sale_id: UUID | None
+    id: UUID = Field(description="The session's id.")
+    grant_id: UUID = Field(description="The id of the voucher sold it comes from.")
+    package_id: UUID = Field(description="The id of the voucher of the catalog that voucher was sold from.")
+    package_name: str = Field(description="The name of the voucher of the catalog that voucher was sold from.")
+    customer_id: UUID = Field(description="The id of the voucher's owner (Customers).")
+    service_id: UUID | None = Field(description="The id of the service it pays; null = none said.")
+    status: SessionStatus = Field(
+        description="held (reserved for a line of an open check), consumed (spent), released (let go before the sale "
+        "was charged), expired (held past its deadline) or returned (given back by a refund or a void)."
+    )
+    order_line_id: UUID | None = Field(
+        description="The id of the line of the open check (Sales) it pays; null = spent outside the till."
+    )
+    hold_until: datetime | None = Field(
+        description="Until when it stays held (ISO 8601, with its time zone); null when it is not held."
+    )
+    sale_id: UUID | None = Field(description="The id of the sale it was spent in (Sales); null = none.")
     remaining: int | None = Field(
         description="Sessions the voucher has left now; null = unlimited."
     )

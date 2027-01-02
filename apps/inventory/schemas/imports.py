@@ -22,19 +22,27 @@ Cell = _text(500)
 class ProductImportRowIn(AllergensCellIn):
     """One row of a CSV, its columns already mapped to our fields, each cell as written in the file."""
 
-    line: int = Field(ge=1, description="Line of the file, for the report.")
-    name: Cell = Field("", description="Name cell.")
-    sku: Cell = Field("", description="SKU cell.")
+    line: int = Field(ge=1, description="Line of the file, for the report.", examples=[2])
+    name: Cell = Field("", description="Name cell.", examples=["Croissant"])
+    sku: Cell = Field("", description="SKU cell.", examples=["10007"])
     price: Cell = Field(
-        "", description="Price cell, as written (2,20 · 1.234,56 · 2.20 €)."
+        "",
+        description="Price cell, as written (2,20 · 1.234,56 · 2.20 €), in the business's currency.",
+        examples=["2,20"],
     )
-    cost: Cell = Field("", description="Cost cell, as written; only whoever sees the costs sends one.", json_schema_extra=COSTS)
-    stock: Cell = Field("", description="Stock cell, as written.")
+    cost: Cell = Field(
+        "",
+        description="Cost cell, as written, in the business's currency; only whoever sees the costs sends one.",
+        json_schema_extra=COSTS,
+        examples=["0,45"],
+    )
+    stock: Cell = Field("", description="Stock cell, as written.", examples=["30"])
     low_stock_threshold: Cell = Field(
         "",
         description="Threshold cell, as written; empty takes the business's default.",
+        examples=["6"],
     )
-    ean13: Cell = Field("", description="EAN-13 cell.")
+    ean13: Cell = Field("", description="EAN-13 cell.", examples=["8412345678905"])
     description: Annotated[str, StringConstraints(max_length=2000)] = Field(
         "", description="Description cell."
     )
@@ -49,7 +57,11 @@ class ProductImportRowIn(AllergensCellIn):
         "", description="Cell of the unit the price refers to, of the same kind as the product's; empty = the product's unit."
     )
     tax_category_key: Cell = Field(
-        "", title=gettext_noop("Tax category"), description="Key of the tax category chosen for this row's fiscal text.", json_schema_extra=A_TAX_CATEGORY
+        "",
+        title=gettext_noop("Tax category"),
+        description="Key of the tax category chosen for this row's fiscal text.",
+        json_schema_extra=A_TAX_CATEGORY,
+        examples=["restaurant.food"],
     )
     field_values: list[CustomFieldValueIn] = Field(
         [],
@@ -65,22 +77,30 @@ class ProductImportIn(Schema):
         max_length=MAX_BATCH,
         title=FILE_ROWS,
         description="The rows, at most 100 per call.",
+        examples=[
+            [
+                {"line": 2, "name": "Croissant", "price": "2,20", "tax_category_key": "restaurant.food"},
+                {"line": 3, "name": "Zumo de naranja", "price": "3,50", "tax_category_key": "restaurant.drink"},
+            ]
+        ],
     )
     dry_run: bool = Field(
         False,
         title=gettext_noop("Check only"),
         description="True rehearses: every row is checked and reported, nothing is created.",
+        examples=[True],
     )
 
 
 class CategoryImportRowIn(Schema):
-    line: int = Field(ge=1, description="Line of the file, for the report.")
-    name: Cell = Field("", description="Name cell.")
-    slug: Cell = Field("", description="Slug cell; empty = made from the name.")
+    line: int = Field(ge=1, description="Line of the file, for the report.", examples=[2])
+    name: Cell = Field("", description="Name cell.", examples=["Vinos"])
+    slug: Cell = Field("", description="Slug cell; empty = made from the name.", examples=["vinos"])
     tax_category_key: Cell = Field(
         "", title=gettext_noop("Tax category"),
         description="Fiscal text of the file: a tax category's key, name or learned alias.",
         json_schema_extra=A_TAX_CATEGORY,
+        examples=["wine"],
     )
 
 
@@ -90,6 +110,7 @@ class CategoryImportIn(Schema):
         max_length=MAX_BATCH,
         title=FILE_ROWS,
         description="The rows, at most 100 per call.",
+        examples=[[{"line": 2, "name": "Vinos", "tax_category_key": "wine"}, {"line": 3, "name": "Postres"}]],
     )
 
 
@@ -100,7 +121,7 @@ class ImportRowOut(Schema):
         description="ready (rehearsal), created, skipped (already existed) or failed.",
         json_schema_extra={"choices_of": "import_row_status"},
     )
-    id: UUID | None = Field(None, description="What it created.")
+    id: UUID | None = Field(None, description="The id of what it created.")
     reason: str = Field("", description="Why it failed.")
 
 

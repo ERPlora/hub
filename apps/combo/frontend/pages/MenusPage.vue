@@ -23,7 +23,7 @@ import MenuFormModal from '../components/MenuFormModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/format';
-import type { ComboListIn, ComboOut, SupplyKind } from '../operations';
+import type { ComboListIn, ComboOut } from '../../../../frontend/generated/operation-types/combo';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const session = useSession();
@@ -40,7 +40,7 @@ const filters = ref<DataTableFilters>({});
 /** The filters as the query takes them: «On sale» is a yes/no. */
 const query = computed<Partial<ComboListIn>>(() => ({
   ...(filters.value.name ? { name: filters.value.name } : {}),
-  ...(filters.value.supply_kind ? { supply_kind: filters.value.supply_kind as SupplyKind } : {}),
+  ...(filters.value.supply_kind ? { supply_kind: filters.value.supply_kind as ComboOut['supply_kind'] } : {}),
   ...(filters.value.is_active ? { is_active: filters.value.is_active === 'true' } : {}),
 }));
 

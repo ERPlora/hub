@@ -11,10 +11,7 @@ import { click, EMPLOYEE, errorFrame, flush, ionValue, MANAGER, type MountOption
 import { afterIonic } from '../../../../base/frontend/__tests__/window-leaves';
 import { useUnsentWriting } from '../../../../base/frontend/lib/unsent-writing';
 import { inboxWriting } from '../lib/writing';
-import type { ChannelOut } from '../operations/channel';
-import type { ConversationDetailOut } from '../operations/conversations';
-import type { MessageOut } from '../operations/messages';
-import type { NoteOut } from '../operations/notes';
+import type { ChannelOut, ConversationDetailOut, MessageOut, NoteOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import MessageComposer from './MessageComposer.vue';
 import ConversationPanel from './ConversationPanel.vue';
 import ThreadView from './ThreadView.vue';

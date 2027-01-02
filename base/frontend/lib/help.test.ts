@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LiveClient } from '@erplora/ui/sdk';
 
-import type { AppHelp, HelpFlow, HelpScreen } from '../operations-help';
+import type { AppHelpOut, HelpFlowOut, HelpScreenOut } from '../../../frontend/generated/operation-types/base';
 import {
   assistantQuestion,
   createHelpStore,
@@ -15,17 +15,17 @@ import {
 
 beforeEach(resetHelpCache);
 
-const screens: HelpScreen[] = [
+const screens: HelpScreenOut[] = [
   { id: 'floor', title: 'Floor plan', path: '/table/floor-plan', text: 'Floor text' },
   { id: 'tables', title: 'Tables', path: '/table/tables', text: 'Table text' },
   { id: 'settings', title: 'Settings', path: '/table/settings', text: 'Settings text' },
 ];
 
-function flow(id: string, title: string, screenIds: string[], steps = 'Open the table'): HelpFlow {
-  return { id, title, screens: screenIds, steps, failure: '', videos: [] };
+function flow(id: string, title: string, screenIds: string[], steps = 'Open the table'): HelpFlowOut {
+  return { id, title, screens: screenIds, steps, failure: '', videos: [], tools: [] };
 }
 
-const answer: AppHelp = {
+const answer: AppHelpOut = {
   app: 'table',
   name: 'Tables',
   language: 'en',
@@ -55,7 +55,7 @@ describe('resolveScreen', () => {
 });
 
 describe('resolvePlatformScreen', () => {
-  const platform: HelpScreen[] = [
+  const platform: HelpScreenOut[] = [
     { id: 'home', title: 'Home · Summary', path: '/', text: '' },
     { id: 'home_activity', title: 'Home · Activity', path: '/#actividad', text: '' },
     { id: 'employees', title: 'Employees · Staff', path: '/employees', text: '' },

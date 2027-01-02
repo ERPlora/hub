@@ -2,6 +2,7 @@
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -56,27 +57,12 @@ def _merge_target(data: SessionMergeIn, source: TableSession) -> TableSession:
     input=SessionMergeIn,
     output=SessionOut,
     expose_api=True,
-    ai={
-        "description": "Join a table's check into the open check of another table (or the other check of a split "
-        "table): its lines move to that check in Sales, and its table frees if nothing else sits there. Tables go by "
-        "their number (and zone); the two checks of a split table, by the ids table.table.get lists.",
-        "risk": "high",
-        "check": ("table.session.get", "table.session.merge_target"),
-        "asks": {
-            "en": (
-                "join tables 4 and 5 into one check",
-                "merge table 2's check into table 3's",
-                "tables 7 and 8 are paying together, combine them",
-            ),
-            "es": (
-                "junta la mesa 4 con la mesa 5, que pagan juntos",
-                "une las mesas 2 y 3 en una sola",
-                "fusiona la cuenta de la mesa 7 con la de la 8",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check=("table.session.get", "table.session.merge_target")),
 )
 def merge_session(ctx: OperationContext, data: SessionMergeIn) -> dict:
+    """Joins a table's open check into another open check, at another table or the other check of a split table: its
+    lines move to that check in Sales. The guests add up on the check that stays, and the joined check's table frees if
+    nothing else sits there."""
     source = _open_session(data, lock=False)
     target = _merge_target(data, source)
     # Both checks locked at once, always in the same order (two crossed merges never deadlock), and
@@ -134,32 +120,16 @@ def merge_session(ctx: OperationContext, data: SessionMergeIn) -> dict:
     input=SessionSplitIn,
     output=SplitOut,
     expose_api=True,
-    ai={
-        "description": "Split a table's check in two so each part pays separately: a second check opens at the same "
-        "table and the lines named move to it in Sales (none = a blank check). Use this, not sale.order.split nor "
-        "sale.order.open, for a check seated at a table (a second check for someone who pays apart too): only this "
-        "one keeps both checks at the table. The table goes by its number (and "
-        "zone); at a table with two checks already, the check's id comes from table.table.get, and the lines to move "
-        "from sale.order.get.",
-        "risk": "normal",
-        "check": "table.session.get",
+    confirm=Confirm(
+        check="table.session.get",
         # Done at the table with the party, never by an automation (TABLE-F17).
-        "in_person": True,
-        "asks": {
-            "en": (
-                "split table 4's check, they're paying separately",
-                "open a separate check at table 2 for one of them",
-                "table 6 wants two checks, one of them pays on their own",
-            ),
-            "es": (
-                "divide la cuenta de la mesa 4, pagan por separado",
-                "sepárame la cuenta de la 2, uno paga aparte",
-                "abre otra cuenta en la mesa 6 para uno que paga lo suyo",
-            ),
-        },
-    },
+        in_person=True,
+    ),
 )
 def split_session(ctx: OperationContext, data: SessionSplitIn) -> dict:
+    """Splits a table's check in two so each part pays apart: a second check opens at the same table with the lines
+    named (none: a blank check). Unlike sale.order.split or sale.order.open, both checks stay at the table; the answer
+    carries both."""
     session = _open_session(data)
     now = timezone.now()
     # Splitting seats nobody new: the new check stays at the check's own table, blocked or inactive too.

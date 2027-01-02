@@ -4,7 +4,7 @@
 // can charge this total.
 import { describe, expect, it } from 'vitest';
 
-import type { PaymentMethodOut } from '../../operations/settings';
+import type { PaymentMethodOut } from '../../../../../frontend/generated/operation-types/sale';
 import { cashOverLimit, chargeableMethods, chosenMethod, defaultMethod, isCash, methodIcon } from './methods';
 
 const method = (id: string, type: PaymentMethodOut['type'], over: Partial<PaymentMethodOut> = {}): PaymentMethodOut => ({

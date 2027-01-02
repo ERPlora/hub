@@ -5,6 +5,7 @@ computed by the server and closed once per rate.
 import datetime as dt
 from decimal import Decimal
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 
@@ -58,38 +59,11 @@ def _follows_the_last(series: InvoiceSeries, issue_date: dt.date) -> None:
     permission="invoice.add_invoice",
     input=InvoiceCreateIn,
     output=InvoiceOut,
-    ai={
-        "check": "invoice.invoice.customer",
-        "asks": {
-            "en": (
-                "make an invoice for Carpintería Lema for two hours of work at 50 €",
-                "issue an invoice by hand to Fontanería Ortega",
-                "make an invoice for Carpintería Lema dated yesterday, due in 30 days",
-                "make an invoice for Carpintería Lema with 15% withholding",
-                "make an invoice for Carpintería Lema with an assembly section of 4 hours at 45 €",
-            ),
-            "es": (
-                "hazle una factura a Carpintería Lema por dos horas de trabajo a 50 €",
-                "emite a mano una factura para Fontanería Ortega",
-                "hazle una factura a Carpintería Lema con fecha de ayer y vencimiento a 30 días",
-                "hazle una factura a Carpintería Lema con retención del 15",
-                "hazle una factura a Carpintería Lema con una sección de montaje de 4 horas a 45 €",
-            ),
-        },
-        "description": "Issue an invoice by hand, numbered in its series (an invoice F1 needs the "
-        "customer's name, tax ID and address; a ticket series issues a simplified F2). It is dated today unless "
-        "issue_date says an earlier day, and it has no due date unless due_date says one, nor IRPF withholding unless "
-        "withholding_rate does (15, 7, 1 or 19). Its rows, in their order: items (description, "
-        "quantity, unit price WITHOUT VAT in cents, and its VAT % or its tax category), sections (a title that groups "
-        "the items under it) and notes (a line of text); sections and notes carry no amount and nothing of them goes "
-        "to the tax agency. Optionally its contact person (customer_contact) and its free blocks (titled texts and "
-        "annexes). It starts from the template for new documents, or the one template_id names: its logo and colour, "
-        "and its free blocks and footer note unless sent. The server computes the VAT, closed once per rate. An issued "
-        "invoice is never edited: it is corrected with a rectifying invoice.",
-        "risk": "high",
-        "summary": assistant_cards.lines,
-        # Its card says the invoice it issues before the yes: an issued invoice is never edited.
-        "preview": {
+    # Its card says the invoice it issues before the yes: an issued invoice is never edited.
+    confirm=Confirm(
+        risk="high",
+        check="invoice.invoice.customer",
+        preview={
             "operation": "invoice.invoice.create_preview",
             "fields": [
                 "next_number",
@@ -101,9 +75,15 @@ def _follows_the_last(series: InvoiceSeries, issue_date: dt.date) -> None:
                 "payable_amount",
             ],
         },
-    },
+        summary=assistant_cards.lines,
+    ),
 )
 def create(ctx: OperationContext, data: InvoiceCreateIn) -> dict:
+    """Issue an invoice by hand, numbered in its series. A full invoice (F1) needs the customer's name, tax ID and
+    address; a ticket series issues a simplified one (F2). Its rows are items (unit price without VAT, in cents),
+    sections and notes, and the server computes the VAT, closed once per rate. It is dated today unless issue_date
+    says an earlier day; once issued it is never edited, only corrected with a rectifying invoice. Sections and notes
+    carry no amount and are not sent to the tax agency."""
     already = issued_before(data)
     if already is not None:
         return _detail(ctx, already)

@@ -1,4 +1,4 @@
-"""The service's image (SERVICE-F34, F35; base.images): one of the shared library or a photo of its own."""
+"""The service's image: one of the shared library or a photo of its own."""
 
 from typing import Annotated
 from uuid import UUID
@@ -21,6 +21,7 @@ class ServiceImageIn(ServiceRefIn):
         description="The image the service shows: an image of the shared library by its reference, "
         "catalog:<folder>/<name> (base.catalog_image.search, service.service.suggest_image), or empty for none.",
         json_schema_extra=AN_IMAGE,
+        examples=["catalog:beauty_hair/corte_senora"],
     )
 
 
@@ -32,7 +33,7 @@ class ServiceImageUploadIn(ServiceRefIn):
 
 
 class ServiceImageSuggestIn(ServiceRefIn):
-    limit: int = Field(5, ge=1, le=20, description="How many images to propose (1 to 20).")
+    limit: int = Field(5, ge=1, le=20, description="How many images to propose (1 to 20).", examples=[3])
 
 
 class ServiceImageSuggestOut(Schema):

@@ -14,7 +14,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.printing.models import PrintJob
 from apps.printing.queries.words import job_detail
@@ -127,26 +127,11 @@ def find_job(job_id: uuid.UUID | None, reference: str | None, *, lock: bool = Fa
     input=JobListIn,
     output=Page[JobOut],
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what is in the print queue?",
-                "which print jobs failed today?",
-                "show me the pending prints",
-            ),
-            "es": (
-                "¿qué hay en la cola de impresión?",
-                "¿qué impresiones han fallado hoy?",
-                "enséñame las impresiones pendientes",
-            ),
-        },
-        "description": "List the print queue, newest first: each job's document and number, function, printer, state "
-        "(pending, sent, done, failed, unknown — nobody knows whether it printed —, cancelled), attempts, last error "
-        "and who retried or cancelled it. Filter by state, function or printer; search by the document's number "
-        "(«T-000123»)."
-    },
 )
 def list_jobs(ctx: OperationContext, params: JobListIn) -> dict:
+    """Lists the print queue, newest first by default: each job's document and number, function, printer, state,
+    attempts, last error and who retried or cancelled it. Filter by state, function or printer, and search by the
+    document's number (T-000123)."""
     jobs = PrintJob.objects.select_related("printer")
     if params.search:
         jobs = jobs.filter(contains_text(params.search, "reference"))
@@ -178,23 +163,10 @@ def job_label(job: PrintJob) -> str:
     input=JobRefIn,
     output=JobOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what happened to the print job of ticket T-000123?",
-                "did ticket T-000123 print?",
-            ),
-            "es": (
-                "¿qué pasó con la impresión del ticket T-000123?",
-                "¿se imprimió el ticket T-000123?",
-                "dime el estado de la impresión de la factura F-000045",
-            ),
-        },
-        "description": "Get one print job by its id or by its document's number («T-000123»: its newest job), titled as "
-        "the queue titles it, with its state, printer, attempts, last error and who retried or cancelled it."
-    },
 )
 def get_job(ctx: OperationContext, params: JobRefIn) -> dict:
+    """One print job, named by its id or by its document's number (T-000123: its newest job), titled as the queue titles
+    it. It comes with its state, printer, attempts, last error and who retried or cancelled it."""
     with translation.override(ctx.language):
         return job_row(find_job(params.job_id, params.reference))
 
@@ -207,7 +179,6 @@ def get_job(ctx: OperationContext, params: JobRefIn) -> dict:
     permission="printing.manage_jobs",
     input=JobRefIn,
     output=JobNameOut,
-    ai=INTERNAL,
 )
 def check_job(ctx: OperationContext, params: JobRefIn) -> dict:
     job = find_job(params.job_id, params.reference)

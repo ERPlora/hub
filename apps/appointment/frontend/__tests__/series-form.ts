@@ -5,7 +5,7 @@ import { Combo } from '@erplora/ui/components';
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
 import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
 import SeriesFormModal from '../components/SeriesFormModal.vue';
-import type { RecurringOut } from '../operations/series';
+import type { RecurringOut } from '../../../../frontend/generated/operation-types/appointment';
 import { ionValue, mountAppointment, page, settle } from './mount-appointment';
 
 type Control = HTMLElement & { label?: string; value?: unknown; disabled?: boolean; readonly?: boolean; required?: boolean };

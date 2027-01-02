@@ -2,7 +2,7 @@ import { FormModal, StatusPill } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { flush, lineOut, mountSalesOrder, orderOut, TAKER, VIEWER } from '../__tests__/mount-sales-order';
-import type { OrderOut } from '../operations';
+import type { OrderOut } from '../../../../frontend/generated/operation-types/sales_order';
 import OrderViewModal from './OrderViewModal.vue';
 
 const onCredit = (overrides: Partial<OrderOut> = {}) =>

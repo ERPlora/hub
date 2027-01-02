@@ -15,11 +15,11 @@ vi.mock('@ionic/vue', async (importOriginal) => ({
   },
 }));
 
-import type { DeviceNoticeRow } from '../operations/home';
+import type { DeviceNoticeOut } from '../../../frontend/generated/operation-types/base';
 import { flush, memoryStorage, mountBase } from '../__tests__/mount-base';
 import DeviceNotices from './DeviceNotices.vue';
 
-const BOOKED: DeviceNoticeRow = {
+const BOOKED: DeviceNoticeOut = {
   key: 'appointment.booked',
   app: 'appointment',
   id: '0192f0aa-0000-7000-8000-000000000001',
@@ -62,7 +62,7 @@ const listened = () => invoke.mock.calls.filter(([command]) => command === KEEP_
 async function setup() {
   const m = await mountNotices();
   const call = await m.live();
-  const show = (notices: DeviceNoticeRow[], rev?: number, sources = ['appointment.booked']) =>
+  const show = (notices: DeviceNoticeOut[], rev?: number, sources = ['appointment.booked']) =>
     m.result(call, 'base.notice.list', { notices, sources }, rev);
   return { ...m, show };
 }

@@ -9,7 +9,7 @@ import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import type { Answers } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { GroupOut } from '../operations';
+import type { GroupOut } from '../../../../frontend/generated/operation-types/modifier';
 import { CATALOG, FREE } from '../__tests__/link-catalog';
 import { click, ionChecked, ionValue, mountModifier, settle } from '../__tests__/mount-modifier';
 import GroupFormModal from './GroupFormModal.vue';

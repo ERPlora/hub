@@ -2,7 +2,7 @@
 
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from control import events, queries
@@ -12,7 +12,7 @@ from control.services.actor import _who, platform_admin_only
 
 
 # Not an assistant tool: the platform's admins, in the Hub admin (Admin › Freeze).
-@operation("control.freeze.set", kind="command", permission=None, input=FreezeIn, output=FreezeOut, ai=INTERNAL)
+@operation("control.freeze.set", kind="command", permission=None, input=FreezeIn, output=FreezeOut)
 def freeze_set(ctx: OperationContext, data: FreezeIn) -> dict:
     """Freeze the platform for a database upgrade (``data.frozen``, with why) or lift its freeze; asked while already
     so, it is left as it is."""

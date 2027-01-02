@@ -29,7 +29,7 @@ import {
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import baseEn from '../locale/en.json';
 import baseEs from '../locale/es.json';
-import type { Business } from '../operations/business';
+import type { BusinessOut } from '../../../frontend/generated/operation-types/base';
 
 export { BYE, errorFrame, flush, HELLO, resultFrame } from '../../../packages/ui/src/sdk/__tests__/live-harness';
 export type { LiveClient };
@@ -69,7 +69,7 @@ export interface MountOptions {
 export interface BusinessMountOptions extends MountOptions {
   /** What `base.business.get` answers when the stream opens, over the app's (`ShellApp.business`); `null`: it never
    *  answers (the currency unknown). */
-  business?: Business | null;
+  business?: BusinessOut | null;
 }
 
 /** All `mountInShell` takes from a test: an app's options and what base's own helper and a few apps add. */
@@ -97,7 +97,7 @@ export interface ShellApp {
   shell?: Partial<ShellConfig>;
   /** What the platform's `base.business.get` answers as the stream opens, when a piece follows it (none: it is never
    *  answered, unless the test gives one). */
-  business?: Business;
+  business?: BusinessOut;
   /** Where `inDoc` looks before the document: the mount's container (by default) or the component's own nodes. */
   inDocFrom?: 'container' | 'component';
 }

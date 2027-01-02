@@ -6,6 +6,7 @@ order of one report at once."""
 
 from django.db.models import F, Max
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import operation
@@ -41,11 +42,7 @@ KEPT = (
     permission="reports.view",
     input=BlockRecordIn,
     output=BlockOut,
-    ai={
-        "description": "Not an assistant tool, and no route: reports.block.run and reports.block.recalculate keep "
-        "with it what they calculated, once the function answered.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def record_block(ctx: OperationContext, data: BlockRecordIn) -> dict:
     """The outcome kept with its block, signed by whoever calculated it. With ``asked``, the block it asked for: a new
@@ -72,12 +69,13 @@ def record_block(ctx: OperationContext, data: BlockRecordIn) -> dict:
     permission="reports.manage",
     input=BlockChartIn,
     output=BlockOut,
-    ai={
-        "description": "Not an assistant tool: the chart kinds of a block in the notebook.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
+    not_for_models="system",
 )
 def set_chart(ctx: OperationContext, data: BlockChartIn) -> dict:
+    """Changes how a block's chart is shown: as lines, bars, a list with bars or a table; empty, as its code drew it.
+
+    Nothing is calculated again."""
     me = acting_hub_user(ctx)
     block = find_block(me, data.id, lock=True)
     block.chart = data.chart
@@ -121,7 +119,9 @@ def unpin_block(ctx: OperationContext, data: BlockRefIn) -> dict:
     output=BlockOut,
 )
 def duplicate_block(ctx: OperationContext, data: BlockDuplicateIn) -> dict:
-    """Copies a block of a report just below it, with the same result."""
+    """Copies a block of a report just below it, with the same result.
+
+    Sent again with the same ``attempt_key``, it answers the copy it made."""
     me = acting_hub_user(ctx)
     original = find_block(me, data.id, lock=True)
     if (already := block_before(data)) is not None:
@@ -169,13 +169,10 @@ def move_block(ctx: OperationContext, data: BlockMoveIn) -> dict:
     permission="reports.manage",
     input=BlockRefIn,
     output=DeletedOut,
-    ai={
-        "description": "Deletes a block of a report for good; the rest of the report stays.",
-        "risk": "high",
-        "check": "reports.block.find",
-    },
+    confirm=Confirm(risk="high", check="reports.block.find"),
 )
 def delete_block(ctx: OperationContext, data: BlockRefIn) -> dict:
+    """Deletes a block of a report for good; the blocks below it move up and the rest of the report stays."""
     block = find_block(acting_hub_user(ctx), data.id, lock=True)
     report_id = block.report_id
     block.delete()

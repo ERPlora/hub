@@ -1,6 +1,6 @@
-import type { Balance, ExpenseDetail, ExpensePage, ExpenseRow, Payable } from '../operations/expense';
+import type { BalanceOut, ExpenseOut, ExpenseRowOut, Page_ExpenseRowOut_, PayableOut } from '../../../../frontend/generated/operation-types/expense';
 
-export function expenseRow(fields: Partial<ExpenseRow> = {}): ExpenseRow {
+export function expenseRow(fields: Partial<ExpenseRowOut> = {}): ExpenseRowOut {
   return {
     id: 'e1',
     title: fields.supplier_name ?? 'Iberdrola',
@@ -29,7 +29,7 @@ export function expenseRow(fields: Partial<ExpenseRow> = {}): ExpenseRow {
   };
 }
 
-export function expenseDetail(fields: Partial<ExpenseDetail> = {}): ExpenseDetail {
+export function expenseDetail(fields: Partial<ExpenseOut> = {}): ExpenseOut {
   return {
     ...expenseRow(fields),
     supplier: null,
@@ -45,11 +45,11 @@ export function expenseDetail(fields: Partial<ExpenseDetail> = {}): ExpenseDetai
   };
 }
 
-export function expensePage(fields: Partial<ExpensePage> = {}): ExpensePage {
+export function expensePage(fields: Partial<Page_ExpenseRowOut_> = {}): Page_ExpenseRowOut_ {
   return { rows: [expenseRow()], total: 1, limit: 50, offset: 0, ...fields };
 }
 
-export function balance(fields: Partial<Balance> = {}): Balance {
+export function balance(fields: Partial<BalanceOut> = {}): BalanceOut {
   return {
     period: 'this_month',
     date_from: '2026-12-01',
@@ -70,7 +70,7 @@ export function balance(fields: Partial<Balance> = {}): Balance {
 }
 
 /** What is owed today, of any date: not the balance's own figure, so a test sees which one a screen reads. */
-export function payable(fields: Partial<Payable> = {}): Payable {
+export function payable(fields: Partial<PayableOut> = {}): PayableOut {
   return {
     payable: 36300,
     payable_count: 3,

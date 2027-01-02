@@ -7,12 +7,12 @@ import { ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../../../../base/frontend/lib/translate';
-import type { AccountOut } from '../operations/accounts';
+import type { EmailAccountOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import AccessPicker from './AccessPicker.vue';
 
 const TESTID = 'email-inbox-access-window';
 
-const props = defineProps<{ account: AccountOut | null }>();
+const props = defineProps<{ account: EmailAccountOut | null }>();
 const open = defineModel<boolean>('open', { required: true });
 
 const t = useT();

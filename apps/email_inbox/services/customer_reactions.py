@@ -3,6 +3,7 @@ address (EMAIL_INBOX-F08), a merged card hands them to the one that stays (F22),
 erased card erases them (F21). Each fills only an empty link and changes nothing when repeated."""
 
 from django.db.models import Q
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -22,14 +23,12 @@ from .storing import link_to_card, set_card
     permission=RECEIVE,
     input=CustomerEventIn,
     output=ReactionOut,
-    ai={
-        "description": "Not an assistant tool (customer.customer.created/updated/restored): joins the conversations of "
-        "the card's address that have no live card to it, when no other live card has that address.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def claim_for_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
     # The card before its address's conversations; one deleted meanwhile claims nothing.
+    """A customer's card created, updated or restored: joins the conversations of its address that have no live card to
+    it, when no other live card has that address."""
     card = lock_card_of_its_email(data.id)
     if card is None:
         return {"count": 0}
@@ -46,14 +45,11 @@ def claim_for_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
     permission=RECEIVE,
     input=MergedEventIn,
     output=ReactionOut,
-    ai={
-        "description": "Not an assistant tool (customer.customer.merged): the conversations of the absorbed card "
-        "follow the card that stays.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def move_customer(ctx: OperationContext, data: MergedEventIn) -> dict:
     # The card that stays before the conversations that move to it; one deleted meanwhile takes nothing.
+    """Two customer's cards merged: the conversations of the absorbed card follow the card that stays."""
     if data.id == data.absorbed_id or not lock_customers([data.id]):
         return {"count": 0}
     rows = list(Conversation.objects.select_for_update().filter(customer_id=data.absorbed_id))
@@ -68,13 +64,11 @@ def move_customer(ctx: OperationContext, data: MergedEventIn) -> dict:
     permission=RECEIVE,
     input=CustomerEventIn,
     output=ReactionOut,
-    ai={
-        "description": "Not an assistant tool (customer.customer.deleted): the conversations of the deleted card are "
-        "left without it, and another live card of their address, if there is exactly one, claims them.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def release_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
+    """A customer's card deleted: its conversations are left without it, and another live card of their address, if
+    there is exactly one, claims them."""
     addresses = Conversation.objects.filter(customer_id=data.id).values_list("contact_key", flat=True)
     claims = lock_cards_with_emails(set(addresses))
     rows = list(Conversation.objects.select_for_update().filter(customer_id=data.id))
@@ -90,13 +84,11 @@ def release_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
     permission=RECEIVE,
     input=CustomerEventIn,
     output=ReactionOut,
-    ai={
-        "description": "Not an assistant tool (customer.customer.erased): erases from the Hub every conversation of "
-        "the erased card, with its emails and notes; the mailbox keeps the emails.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def erase_for_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
+    """A customer's card erased: erases from the Hub every conversation of that card, with its emails and notes; the
+    mailbox keeps the emails."""
     rows = list(Conversation.objects.select_for_update().filter(customer_id=data.id))
     for conversation in rows:
         record_event(ctx, events.ERASED, {"id": str(conversation.id), "account_id": str(conversation.account_id)})

@@ -1,7 +1,7 @@
 import { ApiError, type ApiClient } from '@erplora/ui/sdk';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { PublicBookingOut } from '../operations';
+import type { PublicBookingOut } from '../../../../frontend/generated/operation-types/online_booking';
 import { useCancelByLink } from './useCancelByLink';
 
 const TOKEN = 't'.repeat(43);

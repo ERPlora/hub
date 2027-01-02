@@ -54,24 +54,14 @@ def named(ctx: OperationContext, lines: list[Line]) -> list[Line]:
     input=MovementListIn,
     output=MovementPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which cash went in or out of the till today?",
-                "show me the movements of the cash session",
-            ),
-            "es": (
-                "¿cuánto dinero ha salido hoy de la caja?",
-                "enséñame los movimientos de la sesión de caja",
-            ),
-        },
-        "description": "The lines of a cash session (by its id or number), newest first: cash in and out written by hand, "
-        "and the sales, voids and refunds of Sales with their payment method (a blind count shows whoever may not see "
-        "the expected only the lines written by hand of an open session); or, with unassigned=true, the sale lines that "
-        "fell in no shift. Search by concept, document number or sale number; filter by type, payment method type and amount in cents."
-    },
 )
 def list_movements(ctx: OperationContext, params: MovementListIn) -> dict:
+    """Lists a cash session's lines (by its id or number), newest first: cash in and out, by hand or by another app
+    (tips), and the sales, voids and refunds in it.
+
+    With unassigned=true it lists instead the sale lines that fell in no shift. Search by concept, document number or
+    sale number; filter by line type, payment method type and amount in cents. A blind count shows whoever may not
+    see the expected cash only the hand-written lines of an open session."""
     settings, now = current_settings(), timezone.now()
     if params.unassigned:
         lines = unassigned_lines(ctx, settings, now)

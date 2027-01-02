@@ -17,28 +17,9 @@ import { withAdvice } from '../lib/advice';
 import type { Left } from '../lib/justSaved';
 import { wording } from '../lib/refusal';
 import { correctedReasons, refuseTwoWays } from '../lib/stepReasons';
-import {
-  addMessageStep,
-  addStep,
-  callChoices,
-  type DataChoice,
-  dataChoices,
-  fieldErrors,
-  type FlowDocument,
-  fromFlow,
-  missingGrants,
-  moveStep,
-  NOTIFY_OPERATION,
-  removeStep,
-  replaceStep,
-  requiredGrants,
-  snapshot,
-} from '../lib/document';
+import { addMessageStep, addStep, callChoices, type DataChoice, dataChoices, fieldErrors, type FlowDocument, fromFlow, missingGrants, moveStep, NOTIFY_OPERATION, removeStep, replaceStep, requiredGrants, snapshot, type StepKind } from '../lib/document';
 import { statePill } from '../lib/phrasing';
-import type { StepKind } from '../operations/document';
-import type { DraftOut } from '../operations/drafts';
-import type { FlowOut } from '../operations/flows';
-import type { RunOut } from '../operations/runs';
+import type { DraftOut, FlowOut, RunOut } from '../../../../frontend/generated/operation-types/flow';
 import CatalogError from './CatalogError.vue';
 import FieldPicker from './FieldPicker.vue';
 import HistoryPanel from './HistoryPanel.vue';

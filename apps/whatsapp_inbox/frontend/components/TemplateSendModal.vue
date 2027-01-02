@@ -19,8 +19,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { renderTemplate } from '../../../../base/frontend/lib/template-blanks';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { acceptsSample, fileToBase64, formatSize, SAMPLE_RULES } from '../lib/files';
-import type { FileHeaderFormat, TemplateSampleOut } from '../operations/template_samples';
-import type { TemplateOut } from '../operations/templates';
+import type { TemplateOut, TemplateSampleOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import HeaderFilePreview from './HeaderFilePreview.vue';
 
 const props = defineProps<{ conversationId: string }>();
@@ -46,8 +45,8 @@ const values = ref<string[]>([]);
 const key: MessageKey = { key: crypto.randomUUID() };
 
 const chosen = computed<TemplateOut | undefined>(() => templates.value?.rows.find((row) => row.id === chosenId.value));
-const fileKind = computed<FileHeaderFormat | null>(() =>
-  chosen.value && FILE_HEADERS.includes(chosen.value.header_format) ? (chosen.value.header_format as FileHeaderFormat) : null,
+const fileKind = computed<TemplateSampleOut['header_format'] | null>(() =>
+  chosen.value && FILE_HEADERS.includes(chosen.value.header_format) ? (chosen.value.header_format as TemplateSampleOut['header_format']) : null,
 );
 const missing = computed(() =>
   missingOf(

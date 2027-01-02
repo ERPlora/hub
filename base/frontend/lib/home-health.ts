@@ -3,7 +3,7 @@
 // colour; what could not be checked is grey, never green.
 import type { StatusPillTone } from '@erplora/ui/components';
 
-import type { HomeHealthState } from '../operations/home';
+import type { HealthItemOut } from '../../../frontend/generated/operation-types/base';
 
 export interface HealthPill {
   tone: StatusPillTone;
@@ -12,7 +12,7 @@ export interface HealthPill {
 
 const FIXABLE: HealthPill = Object.freeze({ tone: 'warning', icon: 'ion:warning-outline' });
 
-export const HEALTH_PILLS: Readonly<Record<HomeHealthState, HealthPill>> = Object.freeze({
+export const HEALTH_PILLS: Readonly<Record<HealthItemOut['state'], HealthPill>> = Object.freeze({
   ok: Object.freeze({ tone: 'success', icon: 'ion:checkmark-circle-outline' }),
   no_signal: FIXABLE,
   not_configured: FIXABLE,

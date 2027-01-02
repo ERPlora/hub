@@ -4,7 +4,7 @@ import type { DataTableColumn } from '@erplora/ui/components';
 import { computed, type ComputedRef } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import type { OrderRow } from '../operations';
+import type { OrderRow } from '../../../../frontend/generated/operation-types/sales_order';
 
 const STATUSES = ['pending', 'invoiced', 'cancelled'] as const;
 

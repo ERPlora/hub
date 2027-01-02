@@ -5,7 +5,7 @@
 import { type ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { inject, type InjectionKey, provide, type ShallowRef, shallowRef, watch } from 'vue';
 
-import type { SampleOut } from '../operations/dry_run';
+import type { SampleOut } from '../../../../frontend/generated/operation-types/flow';
 
 /** `none`: it does not start on an event, or none is chosen; `missing`: the event never happened here. */
 export type SampleState = 'none' | 'loading' | 'found' | 'missing' | 'failed';

@@ -11,7 +11,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { pricePer, perUnitPrice, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { about } from '../lib/estimated';
 import { statusTone } from '../lib/status';
-import type { LineOut, OrderOut } from '../operations';
+import type { LineOut, OrderOut } from '../../../../frontend/generated/operation-types/sales_order';
 import OrderBreakdown from './OrderBreakdown.vue';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useMayDeliver } from '../composables/useMayDeliver';

@@ -26,22 +26,10 @@ _OPTION_ORDER = {
     input=OptionListIn,
     output=Page[OptionOut],
     expose_api=True,
-    ai={
-        "description": "List the options of a modifier group (or of every group) with their supplement in cents, "
-        "their own tax category if any and whether they come chosen by default.",
-        "asks": {
-            "en": (
-                "which sauces can people choose and what does each cost?",
-                "list the choices of Doneness and which one is preselected",
-            ),
-            "es": (
-                "¿qué salsas hay para elegir y cuánto cuesta cada una?",
-                "¿qué opciones trae Punto de la carne y cuál viene por defecto?",
-            ),
-        },
-    },
 )
 def list_options(ctx: OperationContext, params: OptionListIn) -> dict:
+    """Lists the options of a modifier group, or of every group, a page at a time, with their supplement in cents. Each
+    says its own tax category, if any, and whether it comes chosen by default."""
     options = ModifierOption.objects.select_related("group", "tax_category")
     by_group = ()
     if params.group_id is not None or params.group is not None:
@@ -64,21 +52,9 @@ def list_options(ctx: OperationContext, params: OptionListIn) -> dict:
     input=OptionRefIn,
     output=OptionDetailOut,
     expose_api=True,
-    ai={
-        "description": "Get one option of a modifier group, named by its id or its name (and its group, when two "
-        "groups have one with that name), with its supplement in cents and the group it belongs to.",
-        "asks": {
-            "en": (
-                "how much is the extra cheese option?",
-                "which group is the Gluten free option in?",
-            ),
-            "es": (
-                "¿qué suplemento lleva la opción Doble de queso?",
-                "¿de qué grupo es la opción Sin gluten?",
-            ),
-        },
-    },
 )
 def get_option(ctx: OperationContext, data: OptionRefIn) -> dict:
+    """Reads one option of a modifier group, by its id or its name (and its group when two groups share that name), with
+    its supplement in cents and its group."""
     option = find_option(data.id, data.option, data.group_id, data.group)
     return {**option_row(option), "label": _option_label(option)}

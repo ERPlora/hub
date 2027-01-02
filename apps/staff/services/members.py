@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
 from django.db import IntegrityError
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import atomic, operation
@@ -62,31 +63,21 @@ USER_UNIQUE = "staff_member_hub_user_unique"
     input=MemberCreateIn,
     output=MemberDetailOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "add Lucía to the team as a stylist",
-                "register a new waiter, Pablo, at 12 € an hour",
-                "create a staff record for Ana with a 10 % commission",
-            ),
-            "es": (
-                "añade a Lucía al equipo como estilista",
-                "da de alta a un camarero nuevo, Pablo, a 12 € la hora",
-                "crea la ficha de Ana con un 10 % de comisión",
-            ),
-        },
-        "description": "Adds a staff member (a person who works in the business). Their role is one of the "
-        "business's active roles: read them with staff.role.list first. A role it does not have is refused at once "
-        "and nothing is created: say which roles it has instead.",
-        "risk": "normal",
+    confirm=Confirm(
         # A role the business does not have, or an account without access to it, is told to the model before the
         # card, not after the yes.
-        "check": ("staff.role.resolve", "staff.account.check"),
-        "summary": said_values,
-    },
+        check=("staff.role.resolve", "staff.account.check"),
+        summary=said_values,
+    ),
 )
 def create_member(ctx: OperationContext, data: MemberCreateIn) -> Member:
-    """STAFF-F01: born active unless told otherwise; the role and the user are checked first."""
+    """Adds one staff member, a person who works in the business, active unless another status is sent, with the
+    values of its custom fields. Their role is one of the business's active roles, from staff.role.list.
+
+    A role the business does not have, or an account without access to the business or already linked to another
+    record, is refused and nothing is created. The hourly rate, the commission and the HR notes need permission to
+    see the team's pay. The same attempt_key sent again returns the record it created. Several people at once is
+    staff.member.bulk_create."""
     _require_pay_permission(ctx, data.model_fields_set)
     already = member_before(data)
     if already is not None:
@@ -114,27 +105,15 @@ def create_member(ctx: OperationContext, data: MemberCreateIn) -> Member:
     permission="staff.add_member",
     input=BulkCreateIn,
     output=BulkCreatedOut,
-    ai={
-        "asks": {
-            "en": (
-                "add Lucía, Pablo and Ana to the team at once",
-                "register these three new waiters together",
-                "load the whole team in one go",
-            ),
-            "es": (
-                "añade de golpe a Lucía, Pablo y Ana al equipo",
-                "da de alta a estos tres camareros nuevos juntos",
-                "carga a todo el personal de una vez",
-            ),
-        },
-        "description": "Adds several staff members at once (up to 100); a row with a problem is skipped "
-        "with its reason and the rest go in.",
-        "risk": "normal",
-        "summary": file_rows.rows_named_by("members", "first_name", "last_name"),
-    },
+    confirm=Confirm(summary=file_rows.rows_named_by("members", "first_name", "last_name")),
 )
 def bulk_create_members(ctx: OperationContext, data: BulkCreateIn) -> dict:
-    """STAFF-F07: tolerant per row, never silent; one «record created» per record that went in."""
+    """Adds several staff members at once (1 to 100 rows), each one active; a row with a problem is skipped with its
+    reason and the rest go in.
+
+    A row is skipped for a blank name, an invalid email or hire date, a negative hourly rate or a role the business
+    does not have. An hourly rate above 0 in any row needs permission to see the team's pay. One person with every
+    detail is staff.member.create."""
     if any(row.hourly_rate > 0 for row in data.members):
         _require_pay_permission(ctx, {"hourly_rate"})
     created, skipped = [], []
@@ -183,32 +162,21 @@ def _bulk_row(row: Any) -> tuple[str | None, dict]:
     input=MemberPatchIn,
     output=MemberDetailOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "raise Lucía to 14 € an hour",
-                "change Pablo's role to manager",
-                "update Ana's phone number",
-                "link Marta's record to her user account",
-            ),
-            "es": (
-                "sube a Lucía a 14 € la hora",
-                "cambia el rol de Pablo a encargado",
-                "actualiza el teléfono de Ana",
-                "vincula la ficha de Marta a su usuario",
-            ),
-        },
-        "description": "Changes the details of a staff member, named by id or by name (only what is sent; "
-        "it can change their pay, role and linked user).",
-        "risk": "high",
+    confirm=Confirm(
+        risk="high",
         # The person and the role said by their names, as the change finds them, and an account without access to the
         # business are told to the model before the card, which names what it found.
-        "check": ("staff.member.find", "staff.role.find", "staff.account.check"),
-        "summary": said_values,
-    },
+        check=("staff.member.find", "staff.role.find", "staff.account.check"),
+        summary=said_values,
+    ),
 )
 def update_member(ctx: OperationContext, data: MemberPatchIn) -> Member:
-    """STAFF-F02: only what was sent; ``null`` clears the role, the user and the hire date."""
+    """Changes the details of one staff member, or the values of its custom fields, named by id or by name; only the
+    fields sent change.
+
+    null clears the role, the linked user and the hire date. A role the business does not have, or an account
+    without access or already linked to another record, is refused; the pay needs permission to see the team's pay,
+    and the status inactive is refused while they have time off that has not ended."""
     hold_sent(Member, data.field_values)
     member = resolve_member(data.id, data.member, lock=True)
     sent = data.model_dump(exclude_unset=True, exclude={"id", "member", "role", "field_values"})
@@ -245,27 +213,14 @@ def update_member(ctx: OperationContext, data: MemberPatchIn) -> Member:
     permission="staff.delete_member",
     input=MemberRefIn,
     output=MemberDetailOut,
-    ai={
-        "asks": {
-            "en": (
-                "deactivate Pablo while he is away",
-                "take Lucía off the agenda without deleting her record",
-                "deactivate Ana for a while, keeping everything",
-            ),
-            "es": (
-                "desactiva a Pablo mientras esté fuera",
-                "desactiva a Lucía en la agenda sin borrar nada",
-                "desactiva a Ana una temporada sin perder sus datos",
-            ),
-        },
-        "description": "Deactivates a staff member (named by id or by name) without deleting anything: "
-        "they stop being bookable. For a stretch away from the business, never a break within their working day.",
-        "risk": "high",
-        "check": "staff.member.find",
-    },
+    confirm=Confirm(risk="high", check="staff.member.find"),
 )
 def deactivate_member(ctx: OperationContext, data: MemberRefIn) -> Member:
-    """STAFF-F05: refused when already inactive or with time off that has not ended yet."""
+    """Deactivates one staff member, named by id or by name, without deleting anything: their status becomes
+    inactive and they stop taking appointments.
+
+    Refused when they are already inactive or have pending or approved time off that has not ended. It is for a
+    stretch away from the business; leaving it for good is staff.member.terminate."""
     member = resolve_member(data.id, data.member, lock=True)
     if member.status == Member.Status.INACTIVE:
         raise Conflict(str(ALREADY_INACTIVE), code="staff.already_inactive")
@@ -283,28 +238,18 @@ def deactivate_member(ctx: OperationContext, data: MemberRefIn) -> Member:
     permission="staff.delete_member",
     input=TerminateIn,
     output=TerminatedOut,
-    ai={
-        "asks": {
-            "en": (
-                "Pablo is leaving the business, terminate him today",
-                "Lucía no longer comes: end her contract and free her user",
-                "Ana's last day was Friday: terminate her",
-            ),
-            "es": (
-                "Pablo se va del negocio, dalo de baja hoy",
-                "Lucía ya no viene: termina su contrato y libera su usuario",
-                "el último día de Ana fue el viernes: dala de baja",
-            ),
-        },
-        "description": "Terminates a staff member (named by id or by name) for good, at once: stamps the last day "
-        "(today by default, never a later day) and the reason, frees their user and removes them from the team.",
-        "risk": "high",
+    confirm=Confirm(
+        risk="high",
         # The person, as the card reads them, and then their last day: a later one is told before the card.
-        "check": ("staff.member.find", "staff.member.leaving"),
-    },
+        check=("staff.member.find", "staff.member.leaving"),
+    ),
 )
 def terminate_member(ctx: OperationContext, data: TerminateIn) -> dict:
-    """STAFF-F06: the only road to ``terminated``; irreversible, and it frees the linked user."""
+    """Ends a staff member's job for good, named by id or by name, and frees their linked user. It stamps their last
+    day (today by default, never a later day) and the reason.
+
+    It cannot be undone: the record leaves the team and stops taking appointments. A stretch away from the business
+    is staff.member.deactivate."""
     member = resolve_member(data.id, data.member, lock=True)
     termination_date = last_day(data.termination_date)
     member.status, member.is_bookable = Member.Status.TERMINATED, False

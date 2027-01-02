@@ -105,13 +105,7 @@ async def invoice_page(request, params: Query[DocumentIn]):
     return framed_page(await run_operation(request, queries.pages.page_of_invoice, params))
 
 
-@bind(
-    router, "invoice.invoice.print", "/invoice/invoices/print",
-    description="Prints an invoice's A4 page (by its id or number) on the system printer, in the reader's language "
-    "and with its VeriFactu QR; duplicate marks it as a copy. Each call prints one. With no system printer for it (or "
-    "its VeriFactu record unreadable) it fails with the reason and nothing is printed. waits_for_device tells whether "
-    "it waits in the queue for a device to print it. It issues nothing.",
-)
+@bind(router, "invoice.invoice.print", "/invoice/invoices/print")
 async def invoice_print(request, data: DocumentIn):
     return await run_operation(request, services.paper.print_invoice, data)
 
@@ -141,16 +135,7 @@ async def invoice_category_rates(request, params: Query[CategoryRatesIn]):
     return await run_operation(request, queries.category_rates.category_rates, params)
 
 
-@bind(
-    router,
-    "invoice.catalog_item.search",
-    "/invoice/catalog_items",
-    description="The products (Inventory) and services (Services) a quote or a manual invoice can take as an item line: "
-    "each with its description, its unit_price without tax in cents and the rate and key of its tax category; one no tax "
-    "rule applies to comes without price or rate, and no_tax_rule gives the reason. sources lists which of the two "
-    "catalogs the caller can take from, and apps_not_on which of the two apps is not on in the business: nothing of it "
-    "was searched.",
-)
+@bind(router, "invoice.catalog_item.search", "/invoice/catalog_items")
 async def catalog_item_list(request, params: Query[CatalogItemListIn]):
     return await run_operation(request, queries.catalog.list_catalog_items, params)
 
@@ -175,15 +160,7 @@ async def invoice_mark_paid(request, data: MarkPaidIn):
     return await run_operation(request, services.paying.mark_paid, data)
 
 
-@bind(
-    router, "invoice.invoice.rectification_preview", "/invoice/invoices/rectification_preview",
-    description="The rectifying invoice that rectifying an invoice (by its number) with that reason and type would "
-    "issue now, before issuing it: the invoice it rectifies (number, date, customer, total and what is left of it), "
-    "its type (R1 by default, R5 for a ticket), the reason, this year's RECT series and the next number (not reserved: "
-    "another one issued before takes it), today's date, and its base, tax, total and lines in negative. It changes "
-    "nothing and takes no number: invoice.invoice.rectify issues it. When the invoice cannot be rectified it is "
-    "refused with the reason.",
-)
+@bind(router, "invoice.invoice.rectification_preview", "/invoice/invoices/rectification_preview")
 async def invoice_rectification_preview(
     request, params: Query[RectificationPreviewIn]
 ):

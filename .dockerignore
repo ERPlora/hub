@@ -10,9 +10,7 @@
 **/.complexipy_cache
 **/.import_linter_cache
 frontend/dist
-frontend/definitions
 staticfiles
-operations
 docs
 qa
 db.sqlite3

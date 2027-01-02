@@ -92,13 +92,9 @@ def deliver_in_order(scope: Scope, *message_ids: UUID) -> None:
     permission=RECEIVE,
     input=MessageRefIn,
     output=ClaimDeliveryOut,
-    ai={
-        "description": "System only: takes a queued message to hand it to erplora.com (nobody else is on it), "
-        "marking it as sending.",
-        "risk": "normal",
-    },
 )
 def claim_delivery(ctx: OperationContext, data: MessageRefIn) -> dict:
+    """Takes a queued message to hand it to erplora.com, marking it as sending so that nobody else takes it."""
     message = (
         Message.objects.select_for_update(of=("self",), skip_locked=True)
         .select_related("conversation")
@@ -148,13 +144,10 @@ def claim_delivery(ctx: OperationContext, data: MessageRefIn) -> dict:
     permission=RECEIVE,
     input=RecordDeliveryIn,
     output=RecordOut,
-    ai={
-        "description": "System only: records erplora.com's answer to a send: sent with Meta's id, refused with "
-        "its reason, or still sending (no answer) to retry with the same key.",
-        "risk": "normal",
-    },
 )
 def record_delivery(ctx: OperationContext, data: RecordDeliveryIn) -> dict:
+    """Records erplora.com's answer to a send: sent with Meta's id, refused with its reason, or still sending, to
+    retry with the same key."""
     message = Message.objects.select_for_update().filter(pk=data.id).first()
     if message is None:
         return {"status": None}
@@ -206,11 +199,6 @@ def record_delivery(ctx: OperationContext, data: RecordDeliveryIn) -> dict:
     permission=RECEIVE,
     input=ResumeIn,
     output=ResumeOut,
-    ai={
-        "description": "System only (the worker's scheduled task): hands erplora.com again the messages, erasures, "
-        "templates and template deletions whose delivery after the COMMIT never ended.",
-        "risk": "normal",
-    },
 )
 def resume_deliveries(ctx: OperationContext, data: ResumeIn) -> dict:
     """Hand erplora.com again what was left in this hub's database, as this business."""

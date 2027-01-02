@@ -3,7 +3,7 @@ carries of who is in each group (``apps.customer.blueprint``). The card shows it
 
 from django.db.models import Prefetch, Q
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.customer.models import Customer, CustomerGroup, CustomerTag
 from apps.customer.queries.reads import page
@@ -17,7 +17,6 @@ from apps.customer.schemas.memberships import MembershipPage
     permission="customer.export",
     input=PageIn,
     output=MembershipPage,
-    ai=INTERNAL,
 )
 def list_memberships(ctx: OperationContext, params: PageIn) -> dict:
     # Only the active ones travel, as with the custom fields: an inactive group or tag is offered on no card.

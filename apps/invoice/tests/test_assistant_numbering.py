@@ -10,14 +10,14 @@ import json
 from pathlib import Path
 
 from django.apps import apps
-from live import assistant as shared
 from live.operations import get
+from base.operation_description import description_of
 
 LOCALE = Path(apps.get_app_config("invoice").path) / "frontend/locale"
 
 
 def told() -> str:
-    return shared.description(get("invoice.numbering.status"))
+    return " ".join(description_of(get("invoice.numbering.status")).split())
 
 
 def series_screen_when_empty(language: str) -> str:

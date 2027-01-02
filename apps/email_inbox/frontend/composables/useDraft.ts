@@ -9,7 +9,7 @@ import { useAskBeforeUnload } from '@erplora/ui/shell';
 import { computed, onBeforeUnmount, readonly, type Ref, ref, watch } from 'vue';
 
 import { blank, formOf, refusedIn } from '../lib/draftForm';
-import type { DraftOut, DraftSentOut } from '../operations/drafts';
+import type { DraftOut, DraftSentOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import { keep, nothingLeftUnsaved } from './draftSave';
 import { accountOf, adopt, type Draft, draftOf, type DraftTarget, type SaveAsk, startAgain } from './draftState';
 import { type DraftSaver, useDraftSaver } from './useDraftSaver';

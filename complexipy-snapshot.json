@@ -279,7 +279,7 @@
     "functions": [
       {
         "name": "public_document",
-        "complexity": 21
+        "complexity": 17
       }
     ]
   },
@@ -378,20 +378,6 @@
       {
         "name": "FakeGateway::_handler",
         "complexity": 28
-      }
-    ]
-  },
-  {
-    "path": "base/tests/test_assistant_asks.py",
-    "file_name": "test_assistant_asks.py",
-    "functions": [
-      {
-        "name": "test_no_ask_copies_a_qa_probe_or_names_a_qa_record",
-        "complexity": 16
-      },
-      {
-        "name": "ranked_phrases",
-        "complexity": 29
       }
     ]
   },

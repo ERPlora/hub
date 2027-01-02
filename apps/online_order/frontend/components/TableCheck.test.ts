@@ -15,8 +15,7 @@ import { REREAD_MS } from '../composables/rereadWhile';
 import { useTablePay } from '../composables/useTablePay';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { PublicOrderOut } from '../operations';
-import type { CheckReason, TablePaymentOut, TablePayOut } from '../operations/table-payment';
+import type { PublicOrderOut, TableCheckOut, TablePaymentOut, TablePayOut } from '../../../../frontend/generated/operation-types/online_order';
 import TableCheck from './TableCheck.vue';
 
 const CODE = 'c'.repeat(22);
@@ -95,7 +94,7 @@ describe('TableCheck', () => {
     expect(words(s.inDoc('oo-check-view')!)).toBe('See the check · €25.50');
   });
 
-  it.each<CheckReason>(['off', 'currency', 'customer_required', 'paid', 'closed', 'no_check', 'split'])(
+  it.each<NonNullable<TableCheckOut['reason']>>(['off', 'currency', 'customer_required', 'paid', 'closed', 'no_check', 'split'])(
     'shows nothing when the table’s check has nothing on it (%s)',
     async (reason) => {
       const s = await setup({ 'online_order.public.check': [notOffered(reason)] });
@@ -105,7 +104,7 @@ describe('TableCheck', () => {
     },
   );
 
-  it.each<CheckReason>(['off', 'currency', 'customer_required', 'split'])(
+  it.each<NonNullable<TableCheckOut['reason']>>(['off', 'currency', 'customer_required', 'split'])(
     'shows the whole check when it may not be paid by card here, without «Pay by card» (%s)',
     async (reason) => {
       const s = await setup({ 'online_order.public.check': [shownOnly(reason)] });

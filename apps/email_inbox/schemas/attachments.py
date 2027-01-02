@@ -7,8 +7,16 @@ from ninja import Field, Schema
 
 
 class AttachmentFetchIn(Schema):
-    conversation_id: UUID = Field(description="The conversation the email is in.")
-    attachment_id: str = Field(title=gettext_noop("Attachment"), max_length=64, description="The file's id, as the email's attachments list it.")
+    conversation_id: UUID = Field(
+        description="The conversation the email is in.",
+        examples=["01a2cf4a-3acd-742a-bf1a-bc0d7c361c63"],
+    )
+    attachment_id: str = Field(
+        title=gettext_noop("Attachment"),
+        max_length=64,
+        description="The file's id, as the email's attachments list it.",
+        examples=["01a2cf4a-3acd-742a-bf1a-bc14e6f8b869"],
+    )
 
 
 class AttachmentOut(Schema):

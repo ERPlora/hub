@@ -6,9 +6,9 @@ import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { renderPdf } from '../../../../base/frontend/lib/pdf';
-import type { ExpenseDetail } from '../operations/expense';
+import type { ExpenseOut } from '../../../../frontend/generated/operation-types/expense';
 
-const props = defineProps<{ expense: ExpenseDetail }>();
+const props = defineProps<{ expense: ExpenseOut }>();
 const emit = defineEmits<{ download: [] }>();
 const collapsed = shallowRef(false);
 const zoom = shallowRef(100);

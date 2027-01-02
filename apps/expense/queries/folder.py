@@ -28,8 +28,9 @@ FOLDER_GONE = _("That folder no longer exists. Refresh the list.")
     output=FolderOut,
 )
 def folder_list(ctx: OperationContext, data: FolderIn) -> dict:
-    """The documents of the confirmed expenses as Files keeps them: a folder per year of issue, in it one for the
-    invoices and one for the receipts, and the documents of the one asked for, named by date, supplier and number."""
+    """The documents of the confirmed expenses as Files keeps them: a folder per year of issue, each with one for invoices
+    and one for receipts. It gives the whole tree and the documents of the invoices or receipts folder asked for
+    («2026/invoices»), by issue date and named by date, supplier and number; a folder that no longer exists is refused."""
     with translation.override(ctx.language):
         tree = _tree()
         if data.folder and not _exists(tree, data.folder):

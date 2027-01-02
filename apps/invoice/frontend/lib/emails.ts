@@ -1,5 +1,5 @@
 // What the page of an invoice or of a quote says of each of its emails (INVOICE-F26, F34).
-import type { InvoiceEmailOut } from '../operations/emails';
+import type { InvoiceEmailOut } from '../../../../frontend/generated/operation-types/invoice';
 
 type Translate = (key: string, values?: Record<string, string>) => string;
 

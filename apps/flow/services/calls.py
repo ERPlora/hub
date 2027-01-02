@@ -65,14 +65,11 @@ def dispatch_call(scope: Scope, run_id: uuid.UUID) -> None:
     permission=SYSTEM,
     input=RunRefIn,
     output=DueOut,
-    ai={
-        "description": "System only, in the worker: the reaction to `flow.run.parked` — a run that is calling "
-        "makes its call after this COMMIT (`flow.run.claim_call` → the call → `flow.run.record_call`), never "
-        "inside a person's request; a run that waits or asks has nothing to call.",
-        "risk": "normal",
-    },
 )
 def call_parked(ctx: OperationContext, data: RunRefIn) -> dict:
+    """In the worker, the reaction to `flow.run.parked` — a run that is calling makes its call after this COMMIT
+    (`flow.run.claim_call` → the call → `flow.run.record_call`), never inside a person's request; a run that waits or
+    asks has nothing to call."""
     parked = FlowRun.objects.filter(pk=data.id, status=FlowRun.Status.CALLING).values("definition", "step_index").first()
     if parked is None:
         return {"count": 0}
@@ -96,13 +93,10 @@ def dispatch_later(scope: Scope, run_id: uuid.UUID, parked: dict) -> None:
     permission=SYSTEM,
     input=RunRefIn,
     output=ClaimCallOut,
-    ai={
-        "description": "System only: takes a run's call to another system to make it (nobody else holds it), "
-        "with its data and secrets filled in, for CALL_LEASE_MINUTES.",
-        "risk": "normal",
-    },
 )
 def claim_call(ctx: OperationContext, data: RunRefIn) -> dict:
+    """Takes a run's call to another system to make it (nobody else holds it), with its data and secrets filled in, for
+    CALL_LEASE_MINUTES."""
     now = timezone.now()
     run = _due_calling_run(data, now)
     if run is None:
@@ -160,13 +154,10 @@ def _open_secrets(names: list[str]) -> tuple[dict[str, str], StepFailed | None]:
     permission=SYSTEM,
     input=RecordCallIn,
     output=DueOut,
-    ai={
-        "description": "System only: records how a run's call to another system ended and goes on with the run "
-        "(or stops it with the reason); an answer for a run that is no longer calling changes nothing.",
-        "risk": "normal",
-    },
 )
 def record_call(ctx: OperationContext, data: RecordCallIn) -> dict:
+    """Records how a run's call to another system ended and goes on with the run (or stops it with the reason); an
+    answer for a run that is no longer calling changes nothing."""
     now = timezone.now()
     run = FlowRun.objects.select_for_update(of=("self",)).select_related("flow").filter(pk=data.id).first()
     if run is None or run.status != FlowRun.Status.CALLING:

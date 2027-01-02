@@ -2,7 +2,7 @@
 // with it when it is created or edited; a refusal goes under its field.
 import { describe, expect, it } from 'vitest';
 
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import { business, ionValue, mountOpen, page, settle } from '../__tests__/mount-service';
 import { service } from '../__tests__/service';
 import ServiceFormModal from './ServiceFormModal.vue';

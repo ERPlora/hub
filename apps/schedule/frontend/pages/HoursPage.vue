@@ -18,7 +18,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useListFailure } from '../../../../base/frontend/lib/live-read';
 import { useLocale, useT } from '../composables/useT';
 import { hoursSummary, statusOf } from '../lib/intervals';
-import type { WeekDayOut } from '../operations';
+import type { WeekDayOut } from '../../../../frontend/generated/operation-types/schedule';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('schedule');

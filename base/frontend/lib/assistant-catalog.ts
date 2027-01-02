@@ -1,8 +1,9 @@
-// The catalogue of operations as the assistant of the browser reads it from the server (`base.operation.*`), in place of
-// the list and the types that come with the frontend.
+// The catalogue of operations, the one the assistant of the browser learns what there is from: the server reads it
+// (`base.operation.*`).
 import type { LiveClient } from '@erplora/ui/sdk';
 
-import type { OperationsDescribed } from '../operations/catalog';
+import type { OperationDescribeOut } from '../../../frontend/generated/operation-types/base';
+import { type Operations, operationsIn } from './assistant-index';
 
 /** What `hub_describe` answers, as its description and the instructions tell the model. */
 export const CONTRACTS_TOLD = {
@@ -10,12 +11,27 @@ export const CONTRACTS_TOLD = {
   rule: 'the contract of each operation, with what it is for and the JSON Schema of what it takes and returns, and what its other operations are for',
 };
 
-/** A line per app that is on, with its operations by entity. */
-export async function catalogIndex(client: LiveClient): Promise<string> {
-  return (await client.api.call('base.operation.index', {})).index;
+/** The index of the operations and what it names, as the server last told it; read when it is first needed and again with
+ *  each message of the person. */
+export function operationsCatalog() {
+  let named: Operations | undefined;
+
+  /** A line per app that is on, with its operations by entity. */
+  async function index(client: LiveClient): Promise<string> {
+    const told = (await client.api.call('base.operation.index', {})).index;
+    named = operationsIn(told);
+    return told;
+  }
+
+  async function operations(client: LiveClient): Promise<Operations> {
+    if (!named) await index(client);
+    return named ?? [];
+  }
+
+  return { index, operations };
 }
 
 /** The contracts of `app`, or only those of `operations`. */
-export function describedByCatalog(client: LiveClient, app: string, operations: string[] = []): Promise<OperationsDescribed> {
+export function contractsOf(client: LiveClient, app: string, operations: string[] = []): Promise<OperationDescribeOut> {
   return client.api.call('base.operation.describe', { app, operations });
 }

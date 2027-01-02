@@ -6,12 +6,12 @@ import pytest
 from django.apps import apps
 from django.utils import translation
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
-from live.operations import INTERNAL, Hidden, registry
+from live.operations import registry
 
 from apps.flow import assistant_card
-from base import assistant
 from base.queries import app_help
 from base.tenancy.tests.business import HUB_DB
+from base.operation_description import description_of
 from base.tests import help_videos
 
 PERMISSIONS = ["flow.view", "flow.manage", "flow.answer", "flow.answer_manager"]
@@ -228,7 +228,7 @@ def test_the_scheduled_tasks_run_as_the_platform_on_demand():
 #: The writes whose card says in words, not by the codes of its definition, when the automation starts and, for a
 #: draft or a new one, its steps (hub#2300).
 SAID_IN_WORDS = {"flow.draft.propose", "flow.flow.create", "flow.flow.update"}
-#: The writes whose card says each step they send as the editor does (``ai={"items": …}``).
+#: The writes whose card says each step they send as the editor does (``confirm=``'s ``items``).
 STEPS_SAID = {"flow.flow.create", "flow.flow.update"}
 #: What each write checks before the assistant's card, in order: the automation or the ready-made one said in words, as
 #: the write will find it (several fit, or none, and the model asks which one), and the calls of the steps it sends (a
@@ -246,8 +246,7 @@ CHECKED = {
     "flow.recipe.restore": ("flow.recipe.get", "flow.recipe.automation"),
     "flow.recipe.repair": ("flow.recipe.get", "flow.recipe.automation"),
 }
-#: The write whose card says what it will do (its ``preview``) and that does what its name does not say (``does``):
-#: turning a ready-made automation on builds it the first time.
+#: The write whose card says what it will do (its ``preview``).
 TURNING_A_RECIPE_ON = "flow.recipe.enable"
 
 
@@ -260,47 +259,28 @@ def test_the_operations_of_the_app(flow_operations):
     } == COMMANDS
 
 
-def declared_for_the_assistant(name: str, op) -> set[str]:
-    """The keys the ``ai=`` of the tool or engine operation ``name`` declares, checking the ones with a fixed value."""
-    expected = {"description", "risk"} if op.kind == "command" else {"description"}
-    if assistant.tools.is_tool(op):  # what a person says to ask for it (hub#1106); the engine's are no tool
-        expected |= {"asks"}
-    if name in SAID_IN_WORDS:
-        expected |= {"summary"}
-    if name in STEPS_SAID:
-        expected |= {"items"}
-        assert op.ai["items"] == {"steps": assistant_card.steps}, name
-    if name in CHECKED:
-        expected |= {"check"}
-        assert op.ai["check"] == CHECKED[name], name
-    if name == TURNING_A_RECIPE_ON:
-        expected |= {"preview", "does"}
-        assert op.ai["preview"]["operation"] == "flow.recipe.get", name
-        assert op.ai["does"] == ("create",), name
-    return expected
-
-
 #: What a person does on its screen and the assistant never does, with why.
-HIDDEN = {"flow.secret.delete": Hidden(reason="secret", risk="high")}
+HIDDEN = {"flow.secret.delete": "secret", "flow.secret.set": "secret"}
 
 
 def test_every_operation_tells_the_assistant_what_it_does(flow_operations):
     for name, op in flow_operations.items():
         if name in CARD_ONLY | NOTICE_ONLY:
-            assert op.ai is INTERNAL and op.expose_api is False, name
+            assert not op.ai_spec() and op.expose_api is False, name
             continue
         if name in HIDDEN:
-            assert op.ai == HIDDEN[name], name
+            assert op.not_for_models == HIDDEN[name], name
             continue
-        assert isinstance(op.ai, dict), name
-        assert str(op.ai.get("description", "")).strip(), name
-        assert set(op.ai) == declared_for_the_assistant(name, op), name
-        if op.kind == "command":
-            assert op.ai["risk"] in {"normal", "high"}, name
+        assert description_of(op), name
+        confirmed = op.confirmation
+        assert (confirmed.summary is not None) == (name in SAID_IN_WORDS), name
+        assert confirmed.items == ({"steps": assistant_card.steps} if name in STEPS_SAID else None), name
+        assert confirmed.check == CHECKED.get(name), name
+        assert (confirmed.preview or {}).get("operation") == ("flow.recipe.get" if name == TURNING_A_RECIPE_ON else None), name
 
 
 def test_the_high_risk_commands(flow_operations):
-    declared = {name: op.ai.get("risk") if isinstance(op.ai, dict) else getattr(op.ai, "risk", None) for name, op in flow_operations.items()}
+    declared = {name: op.confirmation.risk for name, op in flow_operations.items()}
     assert {name for name, risk in declared.items() if risk == "high"} == HIGH_RISK
 
 

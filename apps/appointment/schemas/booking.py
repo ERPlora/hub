@@ -6,7 +6,7 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field
-from pydantic import ValidationInfo, field_validator, model_validator
+from pydantic import ConfigDict, ValidationInfo, field_validator, model_validator
 
 from apps.appointment.schemas.fields import (
     A_MEMBER,
@@ -27,6 +27,21 @@ PICK_A_SERVICE = _("Pick at least one service.")
 
 
 class AppointmentCreateIn(CustomerOf):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "customer": "Lucía Martín",
+                    "services": [{"service": "Haircut"}, {"service": "Hair colour"}],
+                    "staff": "Inés",
+                    "start": "2026-10-19T17:00",
+                    "source": "phone",
+                    "internal_notes": "Allergic to ammonia",
+                },
+            ],
+        }
+    )
+
     services: Services = Field(description=D_SERVICES)
     staff_id: UUID | None = Field(
         None, description="The professional's id (a staff member).", json_schema_extra=A_MEMBER
@@ -60,6 +75,19 @@ class AppointmentCreateIn(CustomerOf):
 
 
 class BulkCreateIn(CustomerOf):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "customer": "Lucía Martín",
+                    "services": [{"service": "Laser session"}],
+                    "staff": "Inés",
+                    "starts": ["2026-10-19T17:00", "2026-11-16T17:00", "2026-12-14T17:00"],
+                },
+            ],
+        }
+    )
+
     services: Services = Field(description=D_SERVICES)
     staff_id: UUID | None = Field(None, description="The professional's id.", json_schema_extra=A_MEMBER)
     staff: StaffSaid = Field(None, validate_default=True, description="The professional's name.")

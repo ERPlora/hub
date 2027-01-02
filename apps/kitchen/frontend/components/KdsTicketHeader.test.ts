@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { item, NOW, SETTINGS, ticket } from '../__tests__/kitchen';
 import { click, mountKitchen } from '../__tests__/mount-kitchen';
-import type { TicketOut } from '../operations/tickets';
+import type { TicketOut } from '../../../../frontend/generated/operation-types/kitchen';
 import KdsTicketHeader from './KdsTicketHeader.vue';
 
 async function setup(t: TicketOut, props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {

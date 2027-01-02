@@ -12,13 +12,11 @@ import { computed, nextTick, ref } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
 import { catalogOptions } from '../lib/catalogOptions';
-import { asCallText } from '../lib/document';
+import { asCallText, type AssistantStep, type Step } from '../lib/document';
 import { blankOf } from '../lib/lists';
 import { actionLabel, fieldLabel, quoted } from '../lib/phrasing';
+import type { CatalogOut, FixedByAppOut } from '../../../../frontend/generated/operation-types/flow';
 import { entryName, paramsWith, unsetFields } from '../lib/twins';
-import type { CatalogOut } from '../operations/catalog';
-import type { AssistantStep, Step } from '../operations/document';
-import type { FixedByAppOut } from '../operations/flows';
 import LoadingNote from './LoadingNote.vue';
 import ParamBox from './ParamBox.vue';
 import ValueBox from './ValueBox.vue';

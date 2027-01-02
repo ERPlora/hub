@@ -4,7 +4,7 @@ prints and downloads as a PDF, and its image, the PNG or SVG its window download
 from django.utils import translation
 from django.utils.translation import gettext, pgettext
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.online_order.schemas import NoIn
 from base.qr import QrFileIn, QrOut, qr_file
@@ -20,7 +20,6 @@ from .addresses import pickup_url
     input=NoIn,
     output=QrCardsOut,
     expose_api=False,
-    ai=INTERNAL,
 )
 def pickup_cards(ctx: OperationContext, data: NoIn) -> QrCardsOut:
     with translation.override(ctx.language):
@@ -34,7 +33,9 @@ def pickup_cards(ctx: OperationContext, data: NoIn) -> QrCardsOut:
     permission="online_order.manage_settings",
     input=QrFileIn,
     output=QrOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def pickup_qr(ctx: OperationContext, data: QrFileIn) -> dict:
+    """The QR of the page where customers order ahead for pickup, as an image file: PNG to print or SVG to scale. A
+    table's own QR is in online_order.qr_code.pdf."""
     return qr_file(pickup_url(ctx), data.format, f"{pgettext('file name', 'pickup-qr')}-{ctx.scope.key}")

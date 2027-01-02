@@ -9,8 +9,8 @@ import { clearLayout, columnHeaders, layOutBox, offeredRowActions, openRow, pres
 import { describe, expect, it, onTestFinished } from 'vitest';
 import type { Component } from 'vue';
 
-import type { GroupOut, OptionOut } from '../operations';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { GroupOut, OptionOut } from '../../../../frontend/generated/operation-types/modifier';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 import { business, click, EMPLOYEE, errorFrame, flush, mountModifier, page, POLISH, settle } from '../__tests__/mount-modifier';
 import GroupSheet from './GroupSheet.vue';
@@ -71,7 +71,7 @@ async function setup(options: { locale?: 'en' | 'es'; session?: typeof EMPLOYEE;
   return { ...m, text, table, prop, cells };
 }
 
-async function filled(options: Parameters<typeof setup>[0] & { owner?: Business | null; rows?: OptionOut[] } = {}) {
+async function filled(options: Parameters<typeof setup>[0] & { owner?: BusinessOut | null; rows?: OptionOut[] } = {}) {
   const s = await setup(options);
   if (options.owner !== null) await s.result('base.business.get', options.owner ?? business());
   await s.result('modifier.group.get', options.group ?? SAUCES);

@@ -4,11 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insideTheAppSaving, outOfTheApp } from '../../__tests__/app-download';
 import { EXPORT_APPS } from '../../__tests__/data-fixtures';
 import { EMPLOYEE, flush, mountBase } from '../../__tests__/mount-base';
-import type { AppDatasets } from '../../operations/blueprints';
+import type { AppDatasetsOut } from '../../../../frontend/generated/operation-types/base';
 import ExportPanel from './ExportPanel.vue';
 
 const APPS = EXPORT_APPS;
-const ATTENDANCE: AppDatasets = { id: 'attendance', label: 'Time clock', icon: 'ion:time-outline', datasets: [], keeps_data: true };
+const ATTENDANCE: AppDatasetsOut = { id: 'attendance', label: 'Time clock', icon: 'ion:time-outline', datasets: [], keeps_data: true };
 
 const FILE = { filename: 'bar-pepe_en.blueprint.zip', content_type: 'application/zip', content_base64: 'UEsDBA==' };
 

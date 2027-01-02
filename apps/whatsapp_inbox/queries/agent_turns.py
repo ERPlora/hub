@@ -38,10 +38,7 @@ def waiting_since() -> dt.datetime | None:
     permission=RECEIVE,
     input=DueIn,
     output=PendingOut,
-    ai={
-        "description": "System only, for the scheduler: when the first conversation the agent left half-way is due again "
-        "(whatsapp_inbox.agent_turn.resume); none when it left none."
-    },
 )
 def next_resume(ctx: OperationContext, data: DueIn) -> dict:
+    """When the first conversation the agent left half-way is due again; none when it left none."""
     return left_to_do().aggregate(at=Min("due_at"))

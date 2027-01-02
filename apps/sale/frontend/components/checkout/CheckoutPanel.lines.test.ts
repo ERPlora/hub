@@ -10,7 +10,7 @@ import VoucherChooser from './VoucherChooser.vue';
 import VoucherLines from './VoucherLines.vue';
 
 /** Charged by card, the sale coming back: the check's version the charge sent. */
-async function chargedVersion(s: Awaited<ReturnType<typeof setup>>): Promise<number | undefined> {
+async function chargedVersion(s: Awaited<ReturnType<typeof setup>>): Promise<number | null | undefined> {
   s.replies({ '/api/sale/sales': [Response.json(SALE)] });
   await click(s.find('sale-checkout-method-m-card').element);
   await click(s.confirm());
@@ -156,7 +156,7 @@ describe('CheckoutPanel: lines paid with a voucher (SALE-F27)', () => {
   });
 
   /** The version charged once a write of the sheet on a check painted at version 3 left `wrote`, and the total came back. */
-  async function chargedAfterOwnWrite(wrote: number): Promise<number | undefined> {
+  async function chargedAfterOwnWrite(wrote: number): Promise<number | null | undefined> {
     const s = await setup({ session: WITH_SERVICES, props: { customer: ANA }, preview: preview({ order_version: 3, lines: LINES }) });
     s.wrapper.findComponent(VoucherLines).vm.$emit('wrote', wrote);
     await s.push(PREVIEW_OP, preview({ total: 2500, order_version: wrote, lines: LINES }));

@@ -1,5 +1,5 @@
 // Test data of a table's check as `online_order.public.check` answers it, shared by the tests of «Your check».
-import type { TableCheckOut } from '../operations/table-payment';
+import type { TableCheckOut } from '../../../../frontend/generated/operation-types/online_order';
 
 export const CHECK: TableCheckOut = {
   payable: true,

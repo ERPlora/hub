@@ -8,16 +8,16 @@ import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
-import type { ExpenseFiltersInput, ExpenseListStatus } from '../operations/expense';
+import type { ExpenseFiltersIn, ExpenseListIn } from '../../../../frontend/generated/operation-types/expense';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 type Key = 'spent' | 'unpaid' | 'overdue';
 
 const props = defineProps<{
   /** The list's search and filters, its status included. */
-  params: ExpenseFiltersInput & { status?: ExpenseListStatus };
+  params: ExpenseFiltersIn & { status?: NonNullable<ExpenseListIn['status']> };
 }>();
-const emit = defineEmits<{ pick: [status: ExpenseListStatus | undefined] }>();
+const emit = defineEmits<{ pick: [status: NonNullable<ExpenseListIn['status']> | undefined] }>();
 
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
@@ -34,7 +34,7 @@ const totals = computed(() => (failed.value ? undefined : live.data.value));
 const hidden = computed(() => totals.value?.spent_amount === null);
 
 /** The status each figure shows in the list. */
-const STATUS: Record<Key, ExpenseListStatus> = { spent: 'confirmed', unpaid: 'unpaid', overdue: 'overdue' };
+const STATUS: Record<Key, NonNullable<ExpenseListIn['status']>> = { spent: 'confirmed', unpaid: 'unpaid', overdue: 'overdue' };
 const LOOK: Record<Key, Pick<StatStripFigure, 'icon' | 'tone'>> = {
   spent: { icon: 'ion:wallet-outline', tone: 2 },
   unpaid: { icon: 'ion:time-outline', tone: 5 },

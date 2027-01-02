@@ -4,7 +4,7 @@ from django.core.files.storage import Storage, storages
 from django.utils import translation
 from live.context import OperationContext
 from live.meta import all_live_app_configs
-from live.operations import AI, operation
+from live.operations import operation
 
 from base import files
 from base.apps_on import active_apps
@@ -41,22 +41,13 @@ def refuse_past_the_plans_space(ctx: OperationContext, store: Storage, size: int
     input=FileListIn,
     output=FileListOut,
     expose_api=True,
-    ai=AI(
-        description=(
-            "Lists the business's files: every folder, and the files of one folder by its path (the folder "
-            "«Facturas/2026»; empty: the top), each with its name, size and date, and the space they take against what "
-            "the plan includes; also, read only, the folder an app shows (`shown_by`: `expense`, its received invoices and "
-            "receipts by year)."
-        ),
-        asks={
-            "en": ("show me our files", "how much storage are we using?", "what's in the Contracts folder?"),
-            "es": ("enséñame los archivos del negocio", "¿cuánto espacio llevamos ocupado?"),
-        },
-    ),
 )
 def file_list(ctx: OperationContext, data: FileListIn) -> dict:
-    """The tree, the folder's files, the space used and what this person may do with them; or, of an app's folder,
-    what its query lists, read only."""
+    """The business's files: every folder as a tree, the files of the folder asked for, the space used against the
+    plan's limit and what the person may do with them.
+
+    With shown_by, an app's folder instead (the receipts of Expenses, say), read only. To find a file by its name in any
+    folder, base.file.recent."""
     store, hub = storages["hub_files"], hub_id(ctx.scope)
     with translation.override(ctx.language):
         on = active_apps(ctx.scope)
@@ -86,27 +77,10 @@ def file_list(ctx: OperationContext, data: FileListIn) -> dict:
     input=FileRecentIn,
     output=FileRecentOut,
     expose_api=True,
-    ai=AI(
-        description=(
-            "Finds the business's files in every folder at once: the newest first, or those with a word in their name "
-            "(«makro»), without minding capitals or accents; 50 at most, each with its whole path, size and date."
-        ),
-        asks={
-            "en": (
-                "which files did we upload lately?",
-                "look for the makro file in every folder",
-                "find the newest documents we keep",
-            ),
-            "es": (
-                "¿qué archivos hemos subido últimamente?",
-                "busca el archivo de makro en todas las carpetas",
-                "dame los documentos más recientes que guardamos",
-            ),
-        },
-    ),
 )
 def file_recent(ctx: OperationContext, data: FileRecentIn) -> dict:
-    """The newest files of every folder of the business's own files, or the ones whose name holds ``data.search``."""
+    """The newest files of every folder of the business, or the ones whose name holds the search, without minding
+    capitals or accents; 50 at most."""
     with translation.override(ctx.language):
         return {"files": files.listing.recent(storages["hub_files"], hub_id(ctx.scope), data.search)}
 
@@ -118,26 +92,9 @@ def file_recent(ctx: OperationContext, data: FileRecentIn) -> dict:
     input=FileReadIn,
     output=FileOut,
     expose_api=True,
-    ai=AI(
-        description=(
-            "Finds one file of the business by its path (the file «Facturas/marzo.pdf»): its name, size and type. Its "
-            "bytes are read at the same address by whoever may see the files."
-        ),
-        asks={
-            "en": (
-                "find the file Invoices/march.pdf",
-                "how big is the contract PDF?",
-                "what kind of document is the quote, and how much space does it take?",
-            ),
-            "es": (
-                "búscame el archivo Facturas/marzo.pdf",
-                "¿cuánto pesa ese archivo?",
-                "¿de qué tipo es el documento del presupuesto y cuánto ocupa?",
-            ),
-        },
-    ),
 )
 def file_read(ctx: OperationContext, data: FileReadIn) -> dict:
-    """The file, described; ``base.api`` streams its bytes to the person who asked."""
+    """One file of the business by its path: its name, size, type and how it is shown. Its route streams the file's
+    bytes, inline when asked and its type is safe to show."""
     with translation.override(ctx.language):
         return files.read.describe(storages["hub_files"], hub_id(ctx.scope), data.path)

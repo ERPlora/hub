@@ -6,11 +6,11 @@
 import { type ApiError, type LiveStatus, useLive } from '@erplora/ui/sdk';
 import { onScopeDispose, type Ref, watch } from 'vue';
 
-import type { BellCounters } from '../operations-bell';
+import type { BellCountersOut } from '../../../frontend/generated/operation-types/base';
 
 export interface BellReading {
   /** The last live result; undefined before the first. */
-  readonly counters: Readonly<Ref<BellCounters | undefined>>;
+  readonly counters: Readonly<Ref<BellCountersOut | undefined>>;
   readonly status: Readonly<Ref<LiveStatus>>;
   readonly error: Readonly<Ref<ApiError | null>>;
   /** Reopens the stream so the server runs every query again. */

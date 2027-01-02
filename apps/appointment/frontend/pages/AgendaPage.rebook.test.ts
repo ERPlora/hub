@@ -5,8 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { BOOKED } from '../__tests__/appointment-form';
 import type { Answers } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { EMPLOYEE, mountAppointment, OWNER, page } from '../__tests__/mount-appointment';
-import type { LanesOut } from '../operations/agenda';
-import type { SettingsOut } from '../operations/settings';
+import type { LanesOut, SettingsOut } from '../../../../frontend/generated/operation-types/appointment';
 import AgendaPage from './AgendaPage.vue';
 import AppointmentFormModal from '../components/AppointmentFormModal.vue';
 

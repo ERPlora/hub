@@ -14,9 +14,10 @@ from django.core.validators import validate_email
 from django.db import IntegrityError
 from django.utils.translation import gettext, npgettext_lazy, pgettext_lazy
 from live.assistant import choice_label
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import InvalidPayload
-from live.operations import AI, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 from PIL import Image as PILImage
 from PIL import UnidentifiedImageError
@@ -82,37 +83,14 @@ def _pin_pad_line(name: str, label, value) -> dict:
     permission=ADMINISTER_HUB,
     input=AccessSettingsUpdateIn,
     output=AccessSettingsOut,
-    ai={
-        "description": (
-            "Changes how the business asks who is at the till, as the PIN pad card of Settings › General does: "
-            "showing the PIN pad on or off (off is pin_policy never) and asking again after inactivity: 1, 5, 10, 15 "
-            "or 30 min (pin_policy always with those pin_inactivity_minutes) or until signing out (pin_policy "
-            "per_shift); and PINs of 4 or 6 digits. With the PIN pad on, each person enters with their own PIN and "
-            "every sale carries their name. Read access.settings first and say how it is now as that card does, in "
-            "the person's language; to ask again after inactivity, ask the person how many minutes when they have not "
-            "said it."
-        ),
-        "risk": "high",
-        "summary": _pin_pad_summary,
-        "asks": {
-            "en": (
-                "ask for the PIN again after 5 minutes",
-                "make the PINs 6 digits",
-                "stop showing the PIN pad on the till",
-                "only ask for the PIN once per shift",
-            ),
-            "es": (
-                "que pida el PIN cada 10 minutos",
-                "pon los PIN de 6 cifras",
-                "quita el teclado del PIN de la caja",
-                "que solo pida el PIN una vez por turno",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", summary=_pin_pad_summary),
 )
 def access_settings_update(ctx: OperationContext, data: AccessSettingsUpdateIn) -> dict:
-    """The «PIN pad» card: only the fields sent change. The PINs of the other length keep working
-    until their owners change them; the sessions already open keep their end."""
+    """Changes how the business asks who is at the till: when the PIN pad asks, after how many idle minutes it asks
+    again, and the length of new PINs.
+
+    Only the fields sent change. PINs of the other length keep working until their owners change them, and the sessions
+    already open keep the end they had."""
     changes = data.dict(exclude_none=True)
     if not changes:
         raise InvalidPayload(gettext("Nothing to change."), code="base.nothing_to_change")
@@ -145,16 +123,10 @@ def _profile(user) -> Profile:
     permission=VIEW_HOME,
     input=ProfileUpdateIn,
     output=ProfileOut,
-    ai=AI(
-        description="Saves the person's own name, last name and contact email in this hub (not their sign-in email).",
-        asks={
-            "en": ("change my last name to García", "my contact email is now ana@bar.com"),
-            "es": ("cambia mi apellido a García", "mi correo de contacto ahora es ana@bar.com"),
-        },
-    ),
 )
 def profile_update(ctx: OperationContext, data: ProfileUpdateIn) -> dict:
-    """«Save my data»: how the person appears in this hub. The contact email gives and takes no access."""
+    """Changes how the person who asks appears in this business: first name, last name and contact email. The contact
+    email gives and takes no access."""
     user = queries.profile.signed_in(ctx)
     email = data.contact_email.strip()
     if email:
@@ -191,22 +163,13 @@ def _preferences_summary(ctx: OperationContext, arguments: dict, fields: list[di
     permission=VIEW_HOME,
     input=PreferencesIn,
     output=PreferencesOut,
-    ai={
-        "description": (
-            "Sets the person's own language (Spanish, English or the business's) and appearance. Send only what they "
-            "asked to change: what is not sent stays as it is; an empty value goes back to the business's."
-        ),
-        "risk": "normal",
-        "summary": _preferences_summary,
-        "asks": {
-            "en": ("switch me to English", "put the app in dark mode", "change my language to Spanish"),
-            "es": ("ponme el idioma en inglés", "quiero el modo oscuro", "cámbiame la apariencia a clara"),
-        },
-    },
+    confirm=Confirm(summary=_preferences_summary),
 )
 def preferences_set(ctx: OperationContext, data: PreferencesIn) -> dict:
-    """«Preferences»: what is sent is saved as chosen and applied at once; empty = the business's. They follow the
-    person on any device of the hub (the language from their next entry on another one)."""
+    """Changes the language, theme or colours of the person who asks, applied at once and on any device of the business;
+    an empty value returns to the business's.
+
+    Only the fields sent change. A new language reaches another device at their next entry."""
     user = queries.profile.signed_in(ctx)
     profile = _profile(user)
     changes = data.model_dump(exclude_none=True)
@@ -231,15 +194,11 @@ _AVATAR_FORMATS = {"image/jpeg": ("JPEG", "jpg"), "image/png": ("PNG", "png"), "
     permission=VIEW_HOME,
     input=AvatarIn,
     output=AvatarOut,
-    ai={
-        "description": "Not an assistant tool (it takes the image file the person picks in «Change photo»): sets the "
-        "photo of their own profile.",
-        "risk": "normal",
-    },
+    not_for_models="system",
 )
 def avatar_set(ctx: OperationContext, data: AvatarIn) -> dict:
-    """«Change photo»: a JPG, PNG or WebP of 2 MB at most, kept in the hub's files under ``avatars/`` by
-    its content's hash (served to the people of this hub only, ``base.media``)."""
+    """Sets the photo of the person who asks from a JPG, PNG or WebP image of 2 MB at most, shown only to the people of
+    this business."""
     user = queries.profile.signed_in(ctx)
     refused = gettext("The photo could not be saved. Use a JPG, PNG or WebP of up to 2 MB.")
     try:
@@ -279,16 +238,9 @@ def _is_image(raw: bytes, pillow_format: str) -> bool:
     permission=VIEW_HOME,
     input=AvatarRemoveIn,
     output=AvatarOut,
-    ai=AI(
-        description="Removes the photo of the person's own profile.",
-        asks={
-            "en": ("remove my profile picture", "take the picture off my profile"),
-            "es": ("quita mi foto de perfil", "no quiero foto en mi perfil"),
-        },
-    ),
 )
 def avatar_remove(ctx: OperationContext, data: AvatarRemoveIn) -> dict:
-    """«Remove»: the profile forgets its photo (the file, named by its content, may be someone else's)."""
+    """Removes the photo of the person who asks from their profile."""
     user = queries.profile.signed_in(ctx)
     profile = _profile(user)
     profile.avatar = ""

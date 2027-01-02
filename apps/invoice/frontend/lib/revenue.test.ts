@@ -3,7 +3,7 @@
 // the month against the month before and the last twelve months with the current one highlighted.
 import { describe, expect, it } from 'vitest';
 
-import type { RevenueBreakdownOut, RevenueOut } from '../operations/revenue';
+import type { RevenueBreakdownOut, RevenueOut } from '../../../../frontend/generated/operation-types/invoice';
 import { plain } from './format';
 import { dailyChart, isEmpty, monthsChart, panelNote, panelTitle, rangeText, trendOf } from './revenue';
 

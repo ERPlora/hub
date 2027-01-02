@@ -42,7 +42,7 @@ def visible_texts() -> set[str]:
         queries.DELETED_CUSTOMER,
         delivery_zones.POSTAL_CODE_TAKEN,
         zone_reads.ZONE_NOT_FOUND,
-        schemas.POSTAL_CODES_TITLE,
+        schemas.delivery_zones.POSTAL_CODES_TITLE,
         ordering_ahead.PICKUP_OFF,
         ordering_ahead.DELIVERY_OFF,
         delivery_order.NO_DELIVERY_ZONE,
@@ -88,7 +88,7 @@ def test_spanish_texts():
         taken = delivery_zones.POSTAL_CODE_TAKEN % {"postal_code": "28001", "zone": "Centro"}
         assert taken == "El código postal 28001 ya está en la zona Centro."
         assert str(zone_reads.ZONE_NOT_FOUND) == "Esta zona de reparto no existe."
-        assert translation.gettext(schemas.POSTAL_CODES_TITLE) == "Códigos postales"
+        assert translation.gettext(schemas.delivery_zones.POSTAL_CODES_TITLE) == "Códigos postales"
         assert str(pickup.CLOSED_AT["delivery"]) == "A esa hora no se entrega: elige una hora dentro del horario de hoy."
         assert str(ordering_ahead.DELIVERY_OFF) == "Este negocio no acepta encargos a domicilio ahora."
         assert str(delivery_order.NO_DELIVERY_ZONE) == "No llevamos pedidos a ese código postal."

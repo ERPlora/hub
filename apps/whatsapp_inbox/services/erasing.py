@@ -3,6 +3,7 @@ forget after the COMMIT."""
 
 from uuid import UUID
 
+from live.confirm import Confirm
 from live.context import OperationContext, Scope, system_context
 from live.operations import get, operation
 from live.outbox import record_event
@@ -80,13 +81,10 @@ def forget(scope: Scope, conversation_id: UUID) -> None:
     permission=RECEIVE,
     input=ConversationRefIn,
     output=ClaimErasureOut,
-    ai={
-        "description": "System only: takes an erased conversation whose number erplora.com has not forgotten yet, "
-        "with the WhatsApp ids of its messages.",
-        "risk": "normal",
-    },
 )
 def claim_erasure(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """Takes an erased conversation whose number erplora.com has not forgotten yet, with the WhatsApp ids of its
+    messages."""
     conversation = (
         Conversation.objects.select_for_update(skip_locked=True)
         .filter(pk=data.id, erase_status=Conversation.EraseStatus.PENDING)
@@ -108,13 +106,10 @@ def claim_erasure(ctx: OperationContext, data: ConversationRefIn) -> dict:
     permission=RECEIVE,
     input=RecordErasureIn,
     output=RecordOut,
-    ai={
-        "description": "System only: records that erplora.com confirmed it forgot an erased conversation's number "
-        "(then the Hub forgets it too); unconfirmed, it is asked again.",
-        "risk": "normal",
-    },
 )
 def record_erasure(ctx: OperationContext, data: RecordErasureIn) -> dict:
+    """Records that erplora.com confirmed it forgot an erased conversation's number, which the Hub then forgets too;
+    unconfirmed, it is asked again."""
     conversation = Conversation.objects.select_for_update().filter(pk=data.id).first()
     if conversation is None:
         return {"status": None}
@@ -131,27 +126,12 @@ def record_erasure(ctx: OperationContext, data: RecordErasureIn) -> dict:
     permission="whatsapp_inbox.erase",
     input=ConversationRefIn,
     output=ErasedOut,
-    ai={
-        "asks": {
-            "en": (
-                "erase all of Nuria's WhatsApp data, she asked us to",
-                "delete this number's chat under GDPR",
-                "wipe the messages and notes of +34 600 111 222",
-            ),
-            "es": (
-                "borra todos sus datos de WhatsApp a Nuria, nos lo ha pedido",
-                "elimina el chat de este número por protección de datos",
-                "borra los datos del +34 600 111 222 en WhatsApp",
-            ),
-        },
-        "description": "Erases a number's WhatsApp data at the person's request (GDPR): the number, the name, "
-        "every text, attachment and note of the conversation, here and at erplora.com. Irreversible; if they "
-        "write again, a new conversation starts.",
-        "risk": "high",
-        "check": "whatsapp_inbox.conversation.find",
-    },
+    confirm=Confirm(risk="high", check="whatsapp_inbox.conversation.find"),
 )
 def erase(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """Erases all the WhatsApp data of a number at the person's request (GDPR), here and at erplora.com. The number,
+    the name and every text, attachment and note of the conversation go. It cannot be undone; if they write again, a
+    new conversation starts."""
     conversation = find_conversation(
         ctx, data.id, data.conversation, lock=True, live=data.id is None
     )

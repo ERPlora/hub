@@ -2,6 +2,7 @@
 
 from uuid import UUID
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import InvalidPayload
 from live.operations import operation
@@ -68,17 +69,11 @@ def _set_members(
     permission="customer.manage",
     input=SetGroupsIn,
     output=CustomerDetailOut,
-    ai={
-        "description": "Sets a customer's groups, by id or by name, replacing the previous selection; an empty "
-        "selection takes them all off.",
-        "check": "customer.customer.find",
-        "asks": {
-            "en": ("put Ana in the VIP group", "take Luis out of all groups"),
-            "es": ("mete a Ana en el grupo VIP", "saca a Luis de los grupos", "pon a Marta en Empresas"),
-        },
-    },
+    confirm=Confirm(check="customer.customer.find"),
 )
 def set_groups(ctx: OperationContext, data: SetGroupsIn) -> dict:
+    """Sets the groups a customer is in, by id or by name. They replace the ones the customer had; with none, the
+    customer leaves them all."""
     customer = find_customer(ctx, data.id, data.customer, lock=True)
     ids = _named_ids(
         CustomerGroup,
@@ -98,17 +93,11 @@ def set_groups(ctx: OperationContext, data: SetGroupsIn) -> dict:
     permission="customer.manage",
     input=SetTagsIn,
     output=CustomerDetailOut,
-    ai={
-        "description": "Sets a customer's tags, by id or by name, replacing the previous selection; an empty selection "
-        "takes them all off.",
-        "check": "customer.customer.find",
-        "asks": {
-            "en": ("tag Javier as a regular", "remove all tags from Sara"),
-            "es": ("ponle la etiqueta habitual a Javier", "quítale las etiquetas a Sara"),
-        },
-    },
+    confirm=Confirm(check="customer.customer.find"),
 )
 def set_tags(ctx: OperationContext, data: SetTagsIn) -> dict:
+    """Sets the tags of a customer, by id or by name. They replace the ones the customer had; with none, all are
+    taken off."""
     customer = find_customer(ctx, data.id, data.customer, lock=True)
     ids = _named_ids(
         CustomerTag,

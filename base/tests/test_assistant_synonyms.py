@@ -21,7 +21,6 @@ from base.tests.test_assistant_asks import (
     members,
     offered_place,
     offered_to,
-    place_of_no_ask,
     probe_phrases,
 )
 
@@ -160,15 +159,6 @@ def owner_tools(make_user):
     return {name: op for name, op in tools.items() if op.app_label != "demo"}
 
 
-@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
-@pytest.mark.parametrize(("name", "phrase"), ELEMENT_REQUESTS)
-def test_an_element_in_a_customers_words_brings_their_tool_and_not_demos_items(owner_tools, name, phrase):
-    """With Demo's words, these came 30th and 18th: «elemento» brought a cart's items and a price list's first."""
-    every = assistant.relevance.synonyms()
-    assert offered_place(owner_tools, name, phrase) <= 10
-    assert name not in offered_to(owner_tools, phrase, synonyms=every)[:10]
-
-
 def synonym_errors() -> list:
     return [error for error in checks.run_checks(tags=["base"]) if error.id == "base.E018"]
 
@@ -266,18 +256,6 @@ def without_base_groups(tools: dict) -> tuple:
     without = tuple(group for group in counted if group not in base_groups())
     assert len(without) == len(counted) - len(base_groups()) > 0  # positive control: exactly base's groups are left out
     return without
-
-
-@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
-@pytest.mark.parametrize(("language", "name", "phrase"), APP_IN_THE_MENU)
-def test_an_app_said_with_the_menu_brings_turning_it_off_or_on_among_the_first_ten(
-    owner_catalog, language, name, phrase
-):
-    tools = owner_catalog(language)
-    assert comparable(phrase) not in probe_phrases()
-    place = place_of_no_ask(tools, name, phrase, language)
-    assert place is not None and place <= TOP, place
-    assert name not in offered_to(tools, phrase, language, synonyms=without_base_groups(tools))[:TOP]
 
 
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)

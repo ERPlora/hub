@@ -2,7 +2,7 @@
 // what the line carries and when «Add» waits.
 import { describe, expect, it } from 'vitest';
 
-import type { TargetGroupOut } from '../../../modifier/frontend/operations';
+import type { TargetGroupOut } from '../../../../frontend/generated/operation-types/modifier';
 import {
   addedCents,
   choose,

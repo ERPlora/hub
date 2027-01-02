@@ -6,11 +6,10 @@
 import { onPageReturn } from '@erplora/ui/sdk';
 import { readonly, ref, type Ref, watch } from 'vue';
 
-import { sameDraft } from '../lib/draft';
-import type { SaveIn } from '../operations';
+import { type Draft, sameDraft } from '../lib/draft';
 
 /** The preview's reload key, following `saved` (what the server holds of the draft) and the page's returns. */
-export function usePreviewReload(saved: Ref<SaveIn | null>): Readonly<Ref<number>> {
+export function usePreviewReload(saved: Ref<Draft | null>): Readonly<Ref<number>> {
   const key = ref(1);
   watch(saved, (now, before) => {
     if (now && before && !sameDraft(now, before)) key.value += 1;

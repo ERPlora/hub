@@ -6,13 +6,13 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h, type PropType } from 'vue';
 
 import { account, mountInbox } from '../__tests__/mount-inbox';
-import type { AccountOut } from '../operations/accounts';
+import type { EmailAccountOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import { useInboxFilters } from './useInboxFilters';
 
 let captured: ReturnType<typeof useInboxFilters> | undefined;
 
 const Host = defineComponent({
-  props: { accountId: { type: String, default: '' }, accounts: { type: Array as PropType<AccountOut[]>, default: () => [] } },
+  props: { accountId: { type: String, default: '' }, accounts: { type: Array as PropType<EmailAccountOut[]>, default: () => [] } },
   setup(props) {
     captured = useInboxFilters(() => props.accountId, () => props.accounts);
     return () => h('div');

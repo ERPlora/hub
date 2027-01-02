@@ -4,7 +4,7 @@ import type { SessionMe } from '@erplora/ui/shell';
 import type { Component } from 'vue';
 
 import { mountInShell, type MountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -13,7 +13,7 @@ import es from '../locale/es.json';
 export { business, IN_YEN as JAPANESE, POLISH } from '../../../../base/frontend/__tests__/business';
 
 /** A business in Kuwait: the dinar has three decimals. */
-export const KUWAITI: Partial<Business> = {
+export const KUWAITI: Partial<BusinessOut> = {
   country: 'KW',
   country_name: 'Kuwait',
   currency: 'KWD',

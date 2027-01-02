@@ -22,7 +22,7 @@ import {
 } from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { TableCodeOut, WaitingOrderOut } from '../operations';
+import type { TableCodeOut, WaitingOrderOut } from '../../../../frontend/generated/operation-types/online_order';
 
 /** Owner, admin or manager: both permissions of the app (apps.py `role_permissions`), and Tables' to read and add tables. */
 export const OWNER: SessionMe = withMenu('online_order', {

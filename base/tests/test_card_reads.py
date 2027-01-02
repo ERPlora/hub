@@ -42,7 +42,6 @@ DOORS = {
 
 #: The pairs whose card lends a permission that is no permission to see, and why it only names a record.
 LENT_BEYOND_SEEING = {
-    ("attendance.record.close_for_terminated", "attendance.person.detail"): "names the person whose day it closes",
     ("attendance.record.correct", "attendance.record.detail"): "names the clocking it corrects",
     ("invoice.invoice.create", "invoice.template.get"): "names the template the invoice is laid out with",
     ("invoice.template.delete", "invoice.template.get"): "names the template it deletes",

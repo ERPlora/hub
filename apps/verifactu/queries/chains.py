@@ -34,22 +34,12 @@ def chain_out(head: Chain) -> ChainOut:
     permission=VIEW,
     input=IssuerIn,
     output=ChainStatusOut,
-    ai={
-        "description": "The VeriFactu chains of an issuer (Invoicing's issuer by default): last sequence, last "
-        "fingerprint, anchors and the last validation's verdict.",
-        "asks": {
-            "en": (
-                "how is the VeriFactu chain doing?",
-                "what is the current fingerprint and sequence?",
-            ),
-            "es": (
-                "¿cómo va la cadena de VeriFactu?",
-                "¿cuál es la huella actual y en qué secuencia vamos?",
-            ),
-        },
-    },
 )
 def chain_status(ctx: OperationContext, data: IssuerIn) -> ChainStatusOut:
+    """Reads the VeriFactu chains of an issuer, one per environment: last sequence, last fingerprint, anchors and the
+    last validation's verdict.
+
+    Invoicing's issuer by default. It validates nothing: verifactu.chain.validate does."""
     nif = data.issuer_nif or issuer_identity()[0]
     chains = Chain.objects.filter(issuer_nif=nif).order_by("environment")
     return ChainStatusOut(

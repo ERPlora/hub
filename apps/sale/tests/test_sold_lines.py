@@ -3,6 +3,7 @@ sales list, read by the same people (an employee, the lines of their own sales) 
 business's own database."""
 
 import datetime as dt
+import inspect
 import json
 from decimal import Decimal
 
@@ -245,4 +246,4 @@ def test_the_lines_are_read_by_reports_the_api_and_the_assistant_which_never_add
     lines = registry["sale.sale_line.list"]
     assert lines.expose_api is True
     assert assistant.tools.is_tool(lines)
-    assert "never add" in lines.ai_spec().description and "Reports" in lines.ai_spec().description
+    assert "never added up" in inspect.getdoc(lines.fn) and "Reports" in inspect.getdoc(lines.fn)

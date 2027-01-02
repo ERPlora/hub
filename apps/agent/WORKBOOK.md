@@ -12,8 +12,8 @@ que hace queda apuntado a su nombre.
 
 ### En detalle
 
-- **No es el asistente.** El asistente ayuda a la persona que tiene la app abierta; el agente trabaja solo. Cada uno
-  tiene su propio cupo en el plan y ninguno gasta el del otro.
+- **No es el asistente.** El asistente ayuda a la persona que tiene la app abierta; el agente trabaja solo, y así
+  lo dice su resumen en Apps. Cada uno tiene su propio cupo en el plan y ninguno gasta el del otro.
 - **Hay un agente por negocio.** Con un plan que lo incluye, trabaja desde el primer día en todas las apps que le dan
   trabajo: solo se quita de una o se vuelve a poner. Donde trabaja puede hacerlo todo menos lo que la plataforma le
   prohíbe.

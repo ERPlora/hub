@@ -14,8 +14,7 @@ import { BYE, errorFrame, flush, itPaintsTheTabsItsSessionOpens } from '../../..
 import { EMPLOYEE, MANAGER, MANAGER_TABS, mountTip, onTheTwentyFifth } from '../__tests__/mount-tip';
 import PayoutModal from '../components/PayoutModal.vue';
 import TipFigures from '../components/TipFigures.vue';
-import type { ReportOut, ReportRowOut } from '../operations';
-import type { PendingOut } from '../operations/pools';
+import type { PendingOut, ReportOut, ReportRowOut } from '../../../../frontend/generated/operation-types/tip';
 import ReportPage from './ReportPage.vue';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 

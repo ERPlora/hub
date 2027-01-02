@@ -6,6 +6,7 @@ from django.db import IntegrityError
 from django.db.models import F, Sum
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import atomic, operation
@@ -353,37 +354,20 @@ def _complete(ctx: OperationContext, data: CompleteIn, *, over_limit: bool) -> d
     input=CompleteIn,
     output=SaleOut,
     expose_api=True,
-    # A dict, not AI(...): AI has no ``summary``, the card's own words (base.cards.card).
-    ai={
-        "description": "Charge a sale: an open check (all its lines, or some for a partial charge) or loose lines (products by "
-        "SKU or name, services by name, open prices by department). What an open check has not sent to the kitchen "
-        "yet goes to it first, as a new round, as the till's Charge does. The sessions of the lines paid with a "
-        "voucher are spent with it (the sale must be charged to the voucher's owner). Payments: cash with what was "
-        "handed over (change), card or other "
-        "methods for the exact amount, or split. The server prices, taxes and numbers it; a ticket up to 3,000 €, above "
-        "or on request an invoice with the customer's name, tax ID and address (ask for them). Send the same "
-        "idempotency_key on a retry: it never charges twice.",
-        "risk": "high",
-        "check": "sale.sale.customer",
-        "asks": {
-            "en": (
-                "charge table 4",
-                "she paid cash with a 20",
-                "card payment for the whole check",
-                "half cash, half card",
-            ),
-            "es": (
-                "cóbrale a la mesa 4",
-                "cobra en efectivo, me da 20 €",
-                "lo paga con tarjeta",
-                "la mitad en efectivo y el resto con tarjeta",
-            ),
-        },
-        "summary": charge_card.summary,
-        "items": assistant_lines.CHECK_LINES,
-    },
+    confirm=Confirm(
+        risk="high",
+        check="sale.sale.customer",
+        summary=charge_card.summary,
+        items=assistant_lines.CHECK_LINES,
+    ),
 )
 def complete(ctx: OperationContext, data: CompleteIn) -> dict:
+    """Charges a sale: an open check (all its lines, or some for a partial charge) or loose lines (a counter sale).
+
+    What an open check has not sent to the kitchen yet goes to it first; the sessions of the lines paid with a
+    voucher are spent with it. Payments: cash with what was handed over, others for the exact amount, or split. The
+    server prices, taxes and numbers it: a ticket up to 3,000 €; above, or on request, an invoice, which needs the
+    customer's name, tax ID and address. The same idempotency_key on a retry never charges twice."""
     return _complete(ctx, charge_kitchen.send_pending(ctx, data), over_limit=False)
 
 
@@ -393,26 +377,14 @@ def complete(ctx: OperationContext, data: CompleteIn) -> dict:
     permission="sale.discount_over_limit",
     input=CompleteIn,
     output=SaleOut,
-    ai={
-        "description": "The manager's door to the very same charge as sale.sale.complete, for a discount bigger than the "
-        "business's cap. For a named open check, resolve it with sale.order.list(search=...) and charge it directly; "
-        "do not stop at sale.order.set_discount_over_limit or ask the person for order_id. Never use it to dodge the "
-        "cap when the discount fits under it.",
-        "risk": "high",
-        "check": "sale.sale.customer",
-        "asks": {
-            "en": (
-                "charge it with 50% off, I'm authorising the discount",
-                "ring it up with a discount above the cap",
-            ),
-            "es": (
-                "cóbralo con un 50 % de descuento, lo autorizo yo",
-                "cobra con el descuento aunque pase del máximo",
-            ),
-        },
-        "summary": charge_card.summary,
-        "items": assistant_lines.CHECK_LINES,
-    },
+    confirm=Confirm(
+        risk="high",
+        check="sale.sale.customer",
+        summary=charge_card.summary,
+        items=assistant_lines.CHECK_LINES,
+    ),
 )
 def complete_over_limit(ctx: OperationContext, data: CompleteIn) -> dict:
+    """The same charge as sale.sale.complete, for a sale with a discount bigger than the business's cap: it needs a
+    manager's permission."""
     return _complete(ctx, charge_kitchen.send_pending(ctx, data), over_limit=True)

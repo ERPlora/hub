@@ -7,7 +7,7 @@ import type { Component } from 'vue';
 import type { BusinessMountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { click, ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { MANAGER, mountTip } from '../__tests__/mount-tip';
-import type { SettingsOut, TipOut } from '../operations';
+import type { SettingsOut, TipOut } from '../../../../frontend/generated/operation-types/tip';
 import DeclareTipsModal from './DeclareTipsModal.vue';
 import PayoutModal from './PayoutModal.vue';
 import TipAdjustModal from './TipAdjustModal.vue';

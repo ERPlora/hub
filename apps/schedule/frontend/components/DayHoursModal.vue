@@ -16,7 +16,7 @@ import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes
 
 import { useT } from '../composables/useT';
 import { ALL_DAY, type IntervalRow, isAllDay, payloadOf, rowsOf } from '../lib/intervals';
-import type { WeekDayOut } from '../operations';
+import type { WeekDayOut } from '../../../../frontend/generated/operation-types/schedule';
 import IntervalsEditor from './IntervalsEditor.vue';
 
 const props = defineProps<{
@@ -32,7 +32,7 @@ const WEEK = [0, 1, 2, 3, 4, 5, 6] as const;
 /** Where a day that was never set starts: the old panel's 09:00–18:00. */
 const DEFAULT_ROWS: IntervalRow[] = [{ open_time: '09:00', close_time: '18:00' }];
 
-const weekday = ref(0);
+const weekday = ref<WeekDayOut['weekday']>(0);
 const closed = ref(false);
 const rows = ref<IntervalRow[]>([...DEFAULT_ROWS]);
 /** A line half filled, judged here before sending. */
@@ -61,7 +61,7 @@ watch(
   { immediate: true },
 );
 
-function switchDay(day: number): void {
+function switchDay(day: WeekDayOut['weekday']): void {
   weekday.value = day;
   emit('switchDay', day);
 }
@@ -117,7 +117,7 @@ const canDismiss = useUnsavedChanges('schedule-day-form', changed);
           fill="outline"
           mode="md"
           interface="popover"
-          @ion-change="switchDay(Number($event.detail.value))"
+          @ion-change="switchDay(Number($event.detail.value) as WeekDayOut['weekday'])"
         >
           <ion-select-option
             v-for="value in WEEK"

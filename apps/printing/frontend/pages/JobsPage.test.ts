@@ -10,7 +10,7 @@ import type { Component } from 'vue';
 
 import { EMPLOYEE, flush, MANAGER, type MountOptions, mountPrinting, words } from '../__tests__/mount-printing';
 import CancelJobModal from '../components/CancelJobModal.vue';
-import type { JobOut } from '../operations/jobs';
+import type { JobOut } from '../../../../frontend/generated/operation-types/printing';
 import JobsPage from './JobsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
@@ -45,13 +45,16 @@ const job = (id: string, more: Partial<JobOut> = {}): JobOut => ({
   source_app: 'sale',
   created_at: '2026-10-14T21:05:00Z',
   created_by: 'Ana',
+  created_by_platform: false,
   sent_at: null,
   printed_at: null,
   failed_at: null,
   retried_at: null,
   retried_by: '',
+  retried_by_platform: false,
   cancelled_at: null,
   cancelled_by: '',
+  cancelled_by_platform: false,
   cancel_reason: '',
   ...more,
 });

@@ -9,7 +9,7 @@ import { itAnswersALostWrite, pressedWithTheAnswerLost } from '../../../../../ba
 import { markedOnPress } from '../../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../../base/frontend/__tests__/same-words-refusal';
 import { click, ionValue, mountSale, settle } from '../../__tests__/mount-sale';
-import type { QuickNoteOut } from '../../operations/settings';
+import type { QuickNoteOut } from '../../../../../frontend/generated/operation-types/sale';
 import QuickNoteFormModal from './QuickNoteFormModal.vue';
 
 type Control = HTMLElement & {

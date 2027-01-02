@@ -3,7 +3,7 @@ assistant's card names the table found, and the regeneration checks it with this
 route."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.table.schemas.said import TableFoundOut
 from apps.table.schemas.tables import TableRefIn
@@ -16,7 +16,6 @@ from base.operations import call
     permission="online_order.change_qr_code",
     input=TableRefIn,
     output=TableFoundOut,
-    ai=INTERNAL,
 )
 def find_qr_table(ctx: OperationContext, data: TableRefIn) -> dict:
     """Read in Tables with the permission of whoever asks, as the regeneration reads it."""

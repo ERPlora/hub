@@ -5,7 +5,7 @@ import { useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 
 import { throughManager } from '../../lib/approval';
-import type { OrderLineOut, OrderOut } from '../../operations/orders';
+import type { OrderLineOut, OrderOut } from '../../../../../frontend/generated/operation-types/sale';
 import type { CheckWrites } from './useCheckWrites';
 import type { TillOptions } from './useTill';
 

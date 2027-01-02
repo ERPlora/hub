@@ -14,7 +14,7 @@ from django.utils.translation import gettext, gettext_lazy
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.meta import Category, module_configs
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 
 from base import activation, app_switch, business, entitlement, home, listing, saas_store
 from base.models.activation import AppActivation
@@ -80,19 +80,15 @@ def refuse_off(
 
 
 # Not an assistant tool: the Apps screen's own read; the assistant knows the apps by its catalogue.
-@operation("base.app.list", kind="query", permission=VIEW_HOME, input=AppListIn, output=AppListOut, ai=INTERNAL)
+@operation("base.app.list", kind="query", permission=VIEW_HOME, input=AppListIn, output=AppListOut, not_for_models="system")
 def app_list(ctx: OperationContext, data: AppListIn) -> dict:
-    """The Apps screen: every module the scope shows, from its own config in this process (never the
-    SaaS's catalog), with where its right comes from and its state (``base.entitlement``: ``blocked`` without it;
-    else ``on`` or ``off`` as the business turned it, ``base.activation``), whether the business chose it, the first
-    screen this person may open, what it needs (it comes along with it) and the apps on that need it (they go off
-    first), and why turning it on or off would be refused (the screen never offers what is always
-    refused); and the plan's limit of chosen apps against the chosen ones on, erplora.com's Store and its
-    plans of this business.
+    """Every app of the business, on or not, as the apps page shows it. Each with its state, where its right comes from,
+    what it needs and what needs it, and why flipping its switch would be refused.
 
-    Read again when an app's state changes (its live notice, in every process with the list open: AppsFollower on every
-    screen). It reads the rows and leaves the cache as it is: every change of the apps forgets it at its COMMIT, in a
-    cache every process shares (``base.cache``)."""
+    Also the plan's limit of chosen apps against the chosen ones on, and the addresses of erplora.com's store and plans
+    for this business. For one app by the name a person says, base.app.get."""
+    # Read again whenever an app's state changes (its live notice). It reads the rows and leaves the cache alone:
+    # every change of the apps forgets it at its COMMIT, in the cache every process shares.
     hub = Hub.objects.filter(slug=ctx.scope.key).first()
     demo = bool(hub and hub.is_demo)
     configs = home.shown_modules.shown_modules(demo_hub=demo)
@@ -209,28 +205,12 @@ def find_app(said: str, *, demo: bool, language: str) -> Any:
     permission=VIEW_HOME,
     input=AppRefIn,
     output=AppRefOut,
-    ai=AI(
-        description=(
-            "Says which of this business's apps a name names, as the person says it (e.g. «Reservas»), or an id: its "
-            "id, its name and whether it is on, off, blocked (a paid app without its right), creating (being set up, "
-            "on in a moment) or failed (it could not be set up: base.app.retry). mandatory=true: the business's country "
-            "requires it, so once on it can't be turned off. A name that fits several apps is refused naming them: ask "
-            "the person which one."
-        ),
-        asks={
-            "en": ("is the reservations app on?", "what state is the website app in?", "do I have the kitchen app?"),
-            "es": (
-                "¿está activada la app de reservas?",
-                "¿en qué estado está la app de la web?",
-                "¿tengo la app de cocina?",
-            ),
-        },
-    ),
 )
 def app_get(ctx: OperationContext, data: AppRefIn) -> dict:
-    """Which app ``data.app`` names (``find_app``), with its state and whether the business's country requires it as the
-    Apps screen says them: what the assistant's card of ``base.app.enable`` and ``base.app.disable`` names it by
-    (``refers``), never by its id."""
+    """Which of the business's apps a name names, as a person says it, or an id. Its id, its name, what it is for, its
+    state and whether the business's country requires it (mandatory: once on, it cannot be turned off).
+
+    A name that fits several apps is refused naming them."""
     hub = Hub.objects.filter(slug=ctx.scope.key).first()
     config = find_app(data.app, demo=bool(hub and hub.is_demo), language=ctx.language)
     row = activation.states_of(ctx.scope)[config.label]
@@ -252,10 +232,9 @@ def app_get(ctx: OperationContext, data: AppRefIn) -> dict:
     permission=ADMINISTER_HUB,
     input=AppRefIn,
     output=AppNameOut,
-    ai=INTERNAL,
 )
 def check_disable(ctx: OperationContext, data: AppRefIn) -> dict:
-    """BASE-F25: the app ``base.app.disable`` would turn off, refused as it refuses one that won't go off
+    """The app ``base.app.disable`` would turn off, refused as it refuses one that won't go off
     (``refuse_off``), so no card asks the person a yes the hub would not honour. One already off goes through: no app
     refuses while off, and turning it off changes nothing."""
     hub = Hub.objects.filter(slug=ctx.scope.key).first()

@@ -4,7 +4,7 @@
 // such failure: the block stays and the assistant says why.
 import { computed, shallowRef } from 'vue';
 
-import type { BlockOut } from '../operations';
+import type { BlockOut } from '../../../../frontend/generated/operation-types/reports';
 
 export interface NotebookAssistant {
   state: { busy: boolean; thread: { bubbles: { role: string; text?: string; error?: string; stopped?: boolean }[] } };

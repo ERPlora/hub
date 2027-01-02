@@ -6,17 +6,15 @@ import { useLive } from '@erplora/ui/sdk';
 import { computed, shallowRef, watch } from 'vue';
 
 import { useBusinessZone, useWallNow } from '../../../../base/frontend/lib/zone';
-import type { WithholdingRate } from '../invoice-withholding';
+import type { InvoiceCreateIn, InvoiceRowOut } from '../../../../frontend/generated/operation-types/invoice';
 import { type Recipient, recipientComplete, recipientFrom, recipientPayload } from '../lib/recipient';
-import type { InvoiceType } from '../operations/fields';
-import type { ManualTermsIn } from '../operations/invoices';
 
 export type InvoiceTerms = ReturnType<typeof useInvoiceTerms>;
 
 /** The series the select picks, and the one the window opened with: the first one picked, if it had none. */
 function useSeries() {
   const seriesCode = shallowRef('');
-  const invoiceType = shallowRef<InvoiceType | undefined>(undefined);
+  const invoiceType = shallowRef<InvoiceRowOut['invoice_type'] | undefined>(undefined);
   const openedSeries = shallowRef('');
   watch(seriesCode, (code) => {
     if (!openedSeries.value) openedSeries.value = code;
@@ -79,7 +77,7 @@ export function useInvoiceTerms() {
   const { paymentMethod, paymentIban, business, resetPayment, paymentPayload } = usePaymentDetails();
   const { today, issueDate, dueDate, resetDates } = useDates();
   const { recipient, start, resetRecipient, startWith } = useRecipient();
-  const withholding = shallowRef<WithholdingRate | null>(null);
+  const withholding = shallowRef<NonNullable<InvoiceCreateIn['withholding_rate']> | null>(null);
   /** An invoice (F1) names its recipient whole and may be withheld; a ticket (F2) may name nobody and never is. */
   const full = computed(() => invoiceType.value !== 'F2');
 
@@ -93,7 +91,7 @@ export function useInvoiceTerms() {
   }
 
   /** The terms as the commands take them: what nobody chose is left to the server. */
-  const payload = (): ManualTermsIn => ({
+  const payload = (): Omit<InvoiceCreateIn, 'attempt_key' | 'customer_contact' | 'template_id' | 'notes' | 'lines' | 'blocks'> => ({
     ...(seriesCode.value ? { series_code: seriesCode.value } : {}),
     ...(issueDate.value ? { issue_date: issueDate.value } : {}),
     ...(dueDate.value ? { due_date: dueDate.value } : {}),

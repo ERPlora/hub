@@ -20,7 +20,7 @@ import { useAccess } from '../../../../../base/frontend/lib/use-access';
 import { useT } from '../../composables/useT';
 import { withApproval } from '../../lib/approval';
 import { refusal } from '../../lib/refusal';
-import type { SaleRow } from '../../operations/sales';
+import type { SaleRow } from '../../../../../frontend/generated/operation-types/sale';
 
 const props = defineProps<{ sale: Pick<SaleRow, 'id' | 'number'> | null }>();
 

@@ -10,7 +10,7 @@ import type { Component } from 'vue';
 
 import { mountCash } from '../__tests__/mount-cash-register';
 import { plain } from '../lib/money';
-import type { MovementRow } from '../operations/movements';
+import type { MovementRow } from '../../../../frontend/generated/operation-types/cash_register';
 import SessionLines from './SessionLines.vue';
 import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 

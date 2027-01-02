@@ -5,7 +5,7 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import ValidationInfo, field_validator
+from pydantic import ConfigDict, ValidationInfo, field_validator
 
 from apps.whatsapp_inbox.schemas.fields import (
     A_CONVERSATION,
@@ -49,6 +49,23 @@ class TemplateSendIn(Schema):
 
 
 class SendIn(Schema):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "conversation": "Ana Ruiz",
+                    "text": "Hi Ana, we have a table for 4 at 21:30. Shall I book it?",
+                    "client_message_id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c09",
+                },
+                {
+                    "to": "+34600111222",
+                    "template": {"name": "booking_reminder", "language": "en", "variables": ["Ana", "Friday at 21:00"]},
+                    "client_message_id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c09",
+                },
+            ],
+        }
+    )
+
     id: UUID | None = Field(
         None, title=CONVERSATION, description="The conversation's id.", json_schema_extra=A_CONVERSATION
     )

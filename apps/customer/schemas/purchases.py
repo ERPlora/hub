@@ -6,6 +6,7 @@ from typing import Literal
 from uuid import UUID
 
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from apps.customer.models import Purchase
 from apps.customer.schemas.fields import INT8_MAX, CustomerOfIn, Page, PageIn, _decimals, _text
@@ -14,6 +15,12 @@ PurchaseSort = Literal["recorded_at", "amount", "status"]
 
 
 class PurchaseListIn(CustomerOfIn, PageIn):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [{"customer": "Lucía Martín", "recorded_from": "2026-01-01", "status": "confirmed"}],
+        }
+    )
+
     search: str | None = Field(
         None, max_length=60, description="A piece of the sale's id."
     )
@@ -33,6 +40,8 @@ class PurchaseListIn(CustomerOfIn, PageIn):
 
 
 class DivergencesIn(PageIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"limit": 50}]})
+
     search: str | None = Field(
         None, max_length=200, description="Text to look for in the customers' names."
     )

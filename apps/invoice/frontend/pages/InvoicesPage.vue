@@ -34,7 +34,7 @@ import { useLocale, useT } from '../composables/useT';
 import { amountFilterErrors, formatDate, formatMoney, moneyOf, useBusinessMoney } from '../lib/format';
 import { SOURCE_CODES, STATUS_FILTERS, statusTone, TYPE_CODES } from '../lib/invoice';
 import { filterQuery, filtersInUse, reversedDates, TOTAL_ENDS } from '../lib/invoiceFilters';
-import type { InvoiceListIn, InvoiceRowOut } from '../operations/invoices';
+import type { InvoiceListIn, InvoiceRowOut } from '../../../../frontend/generated/operation-types/invoice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 

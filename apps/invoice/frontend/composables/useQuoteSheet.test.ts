@@ -8,7 +8,7 @@ import { PAGE_CALL } from '../__tests__/page-tools';
 import { QUOTE } from '../__tests__/quote';
 import { NO_TEMPLATES, RENOVATIONS, TEMPLATE_READ, templateList, WEDDINGS } from '../__tests__/template';
 import { leaveSavedQuote } from '../lib/savedQuote';
-import type { QuoteOut } from '../operations/quotes';
+import type { QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 import { useQuoteDraft } from './useQuoteDraft';
 import { useQuoteSheet } from './useQuoteSheet';
 import type { Written } from './useWritten';

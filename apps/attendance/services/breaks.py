@@ -3,6 +3,7 @@
 from django.db import IntegrityError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import atomic, operation
@@ -27,26 +28,13 @@ NO_BREAK_RUNNING = _("There is no running break to end.")
     input=BreakIn,
     output=RecordOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "I'm going on my lunch break",
-                "put Luis on a break",
-                "start a break for me",
-            ),
-            "es": (
-                "me voy a comer, empieza mi pausa",
-                "inicia una pausa para Luis",
-                "me tomo cinco minutos de descanso",
-            ),
-        },
-        "description": "Starts a break inside the open working day of the caller, or of the person named: puts "
-        "them on a break («I'm going on a break»).",
-        "check": "attendance.person.check",
-        "risk": "normal",
-    },
+    confirm=Confirm(check="attendance.person.check"),
 )
 def start_break(ctx: OperationContext, data: BreakIn) -> dict:
+    """Starts a break inside the open working day of the caller, or of the person named; the day stays open.
+
+    Refused when the person is not clocked in, a break is already running or the day is past the review hours. To
+    leave for the day, attendance.record.clock_out instead."""
     member, _mine = _target(ctx, data)
     now = timezone.now()
     record = _day_now(member, now)
@@ -78,25 +66,12 @@ def start_break(ctx: OperationContext, data: BreakIn) -> dict:
     input=BreakIn,
     output=RecordOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "I'm back from my break",
-                "end Luis's break",
-                "back to work after lunch",
-            ),
-            "es": (
-                "se acabó mi pausa, vuelvo al trabajo",
-                "acaba el descanso de Luis",
-                "vuelvo de comer, sigo con mi jornada",
-            ),
-        },
-        "description": "Ends the running break of the caller, or of the person named («I'm back»).",
-        "check": "attendance.person.check",
-        "risk": "normal",
-    },
+    confirm=Confirm(check="attendance.person.check"),
 )
 def end_break(ctx: OperationContext, data: BreakIn) -> dict:
+    """Ends the running break of the caller, or of the person named, and they are back at work.
+
+    Refused when no break is running. Clocking out also ends a running break, so this is only for returning to work."""
     member, _mine = _target(ctx, data)
     now = timezone.now()
     record = _day_now(member, now)

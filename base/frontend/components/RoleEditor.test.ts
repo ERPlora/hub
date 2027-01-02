@@ -2,13 +2,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { between } from '../__tests__/settings-form';
 import { click, flush, ionChecked, ionValue, mountBase } from '../__tests__/mount-base';
-import type { HubRoleRow, RoleDetail, RolePermission, RoleState } from '../operations/people';
+import type { RoleDetailOut, RolePermissionOut, RoleRowOut } from '../../../frontend/generated/operation-types/base';
 import RoleEditor from './RoleEditor.vue';
 
 const KEY = '0199aaaa-0000-7000-8000-000000000001';
 const SAVE = '/api/roles/update';
 
-const line = (permission: string, state: RoleState, fields: Partial<RolePermission> = {}): RolePermission => ({
+const line = (permission: string, state: RolePermissionOut['state'], fields: Partial<RolePermissionOut> = {}): RolePermissionOut => ({
   permission,
   phrase: permission,
   state,
@@ -17,7 +17,7 @@ const line = (permission: string, state: RoleState, fields: Partial<RolePermissi
   ...fields,
 });
 
-function cashier(fields: Partial<RoleDetail> = {}): RoleDetail {
+function cashier(fields: Partial<RoleDetailOut> = {}): RoleDetailOut {
   return {
     key: KEY,
     label: 'Cajero',
@@ -40,14 +40,14 @@ function cashier(fields: Partial<RoleDetail> = {}): RoleDetail {
 }
 
 /** The same role with an app turned on after it was saved. */
-const withNews = (): RoleDetail =>
+const withNews = (): RoleDetailOut =>
   cashier({
     to_review: true,
     apps: [...cashier().apps, { app: 'table', name: 'Mesas', permissions: [line('table.view', 'on', { to_review: true })] }],
   });
 
 /** What the Hub answers to the save: the role as the list shows it. */
-const answerOf = (fields: Partial<HubRoleRow> = {}): HubRoleRow => ({
+const answerOf = (fields: Partial<RoleRowOut> = {}): RoleRowOut => ({
   key: KEY,
   label: 'Cajero',
   description: 'La caja',
@@ -71,7 +71,7 @@ const save = async (m: Mounted) => {
 };
 const saveIsOff = (m: Mounted) => (el(m, 'role-save') as unknown as { disabled: boolean }).disabled;
 const bodies = (m: Mounted) => m.sent().filter((call) => call.path === SAVE).map((call) => call.body);
-const ALL: Record<string, RoleState> = {
+const ALL: Record<string, RolePermissionOut['state']> = {
   'base.view_home': 'on',
   'sale.take_payment': 'on',
   'sale.void_sale': 'approval',

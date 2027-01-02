@@ -8,24 +8,24 @@ import { useRowRemoval } from '../composables/useRowRemoval';
 import { useLocale, useT } from '../composables/useT';
 import { formatTime } from '../lib/clock';
 import { WEEKDAYS, weekdayKey } from '../lib/weekdays';
-import type { TimeSlotOut } from '../operations/slots';
+import type { TimeSlotListIn, TimeSlotOut } from '../../../../frontend/generated/operation-types/reservation';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import SlotFormModal from './SlotFormModal.vue';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 /** The weekday a new slot starts on: the one of the day picked in Occupancy. */
-defineProps<{ weekday: number }>();
+defineProps<{ weekday: TimeSlotOut['day_of_week'] }>();
 
 const t = useT();
 const locale = useLocale();
 const time = (hhmm: string): string => formatTime(hhmm, locale.value);
 
-const table = useServerTable({ sort: 'day_of_week' });
+const table = useServerTable<NonNullable<TimeSlotListIn['sort']>>({ sort: 'day_of_week' });
 const filters = ref<DataTableFilters>({});
 const slots = useLiveList(
   'reservation.time_slot.list',
   () => ({
-    ...(filters.value.day_of_week ? { day_of_week: Number(filters.value.day_of_week) } : {}),
+    ...(filters.value.day_of_week ? { day_of_week: Number(filters.value.day_of_week) as TimeSlotOut['day_of_week'] } : {}),
     sort: table.query.value.sort,
   }),
   () => table.windows.value,

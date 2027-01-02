@@ -22,7 +22,6 @@ from apps.inventory.schemas.exports import ExportOut, ProductRow
 from apps.inventory.schemas.products import ProductFiltersIn
 from base import allergens
 from base import operations as platform
-from base.blueprint.export import TO_ANOTHER_BUSINESS
 from base.business import money_text
 from base.custom_field_words import in_words
 from base.exports import visible_columns
@@ -63,24 +62,13 @@ FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
     input=ProductFiltersIn,
     output=ExportOut,
     expose_api=True,
-    ai={
-        "description": (
-            "Export to CSV every product that matches the search and the filters, with the headers the import reads. "
-            f"A CSV takes no photos. {TO_ANOTHER_BUSINESS} That template or backup is never made by this tool."
-        ),
-        "asks": {
-            "en": (
-                "export my products to a spreadsheet",
-                "give me the catalog as a CSV",
-            ),
-            "es": (
-                "exporta mis productos a una hoja de cálculo",
-                "pásame el catálogo en CSV",
-            ),
-        },
-    },
 )
 def export_products(ctx: OperationContext, params: ProductFiltersIn) -> dict:
+    """Exports to CSV every product that matches the search and the filters, with the headers the import reads.
+
+    The cost column is left out for whoever does not see the costs. A CSV takes no photos: a template or a backup of the
+    business, made on Settings › Data and backups › Export, takes the products with theirs.
+    """
     products = filter_products(ctx, _products(current_settings()), params)
     currency = platform.business_currency(ctx.scope)
     columns = visible_columns(ctx, ProductRow)
@@ -123,21 +111,10 @@ def _product_cells(product, currency: str) -> dict[str, str]:
     input=CategoryFiltersIn,
     output=ExportOut,
     expose_api=True,
-    ai={
-        "description": "Export the product categories to CSV: name, slug and number of active products.",
-        "asks": {
-            "en": (
-                "export my categories to a spreadsheet",
-                "give me the categories as a CSV",
-            ),
-            "es": (
-                "exporta mis categorías a una hoja de cálculo",
-                "pásame las categorías en CSV",
-            ),
-        },
-    },
 )
 def export_categories(ctx: OperationContext, params: CategoryFiltersIn) -> dict:
+    """Exports to CSV the product categories that match the search and the filters: their name, slug and number of
+    active products."""
     categories = _filter_categories(_categories(), params)
     rows = [
         [_text_cell(category.name), _text_cell(category.slug), str(category.product_count)]

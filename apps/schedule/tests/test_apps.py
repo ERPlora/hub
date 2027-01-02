@@ -6,7 +6,7 @@ from django.apps import apps
 from django.utils import translation
 from live.live_registry import live_registry
 from live.meta import Category, LiveAppConfig, Nav, SetupCheck, SetupStep, module_configs, permissions_for_role
-from live.operations import INTERNAL, registry
+from live.operations import registry
 
 from apps.schedule import events
 from apps.schedule import queries, services  # noqa: F401  (importing them registers the operations)
@@ -155,17 +155,8 @@ def test_the_operations_of_the_app():
     assert {name for name, op in operations.items() if op.kind == "command"} == COMMANDS
 
 
-def test_every_operation_tells_the_assistant_what_it_does():
-    for name, op in schedule_operations().items():
-        if name in CARD_ONLY:
-            assert op.ai is INTERNAL and op.expose_api is False, name
-            continue
-        assert isinstance(op.ai, dict), name
-        assert str(op.ai.get("description", "")).strip(), name
-        if op.kind == "command":
-            assert op.ai.get("risk") in {"normal", "high"}, name
-        else:
-            assert "risk" not in op.ai, name
+def test_what_only_the_card_reads_is_not_open_to_the_api_keys():
+    assert not any(schedule_operations()[name].expose_api for name in CARD_ONLY)
 
 
 def test_the_writes_that_take_a_record_by_words_check_it_before_their_card():
@@ -177,7 +168,7 @@ def test_the_high_risk_commands():
     assert {
         name
         for name, op in schedule_operations().items()
-        if op.kind == "command" and op.ai.get("risk") == "high"
+        if op.kind == "command" and op.confirmation.risk == "high"
     } == HIGH_RISK
 
 

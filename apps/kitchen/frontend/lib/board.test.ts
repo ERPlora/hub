@@ -4,8 +4,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { board, item, ticket } from '../__tests__/kitchen';
-import type { BoardOut } from '../operations/board';
-import type { TicketOut } from '../operations/tickets';
+import type { BoardOut, TicketOut } from '../../../../frontend/generated/operation-types/kitchen';
 import { arrivals, groupMenus, rememberedStation, rememberStation, STATION_KEY } from './board';
 
 /** The browser's localStorage (the test environment has none). */

@@ -11,7 +11,7 @@ import { ref, watch } from 'vue';
 
 import { withApproval } from '../../../../base/frontend/lib/approval';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { CustomerRow } from '../operations/cards';
+import type { CustomerListRow } from '../../../../frontend/generated/operation-types/customer';
 import CustomerPicker from './CustomerPicker.vue';
 
 const props = defineProps<{ customer: { id: string; name: string } }>();
@@ -21,12 +21,12 @@ const { t } = useCustomerI18n();
 const { run: merge, pending, error } = useCommand('customer.customer.merge');
 
 const term = ref('');
-const target = ref<CustomerRow | null>(null);
+const target = ref<CustomerListRow | null>(null);
 
 // What was refused is about the card chosen then.
 watch(target, () => (error.value = null));
 
-function pick(row: CustomerRow): void {
+function pick(row: CustomerListRow): void {
   target.value = row;
 }
 

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { mountCombo, settle } from '../__tests__/mount-combo';
 import { choice, PUBLIC_MENU, text } from '../__tests__/public-menu';
-import type { PublicComboOut } from '../operations-public';
+import type { PublicComboOut } from '../../../../frontend/generated/operation-types/combo';
 import PublicMenuCard from './PublicMenuCard.vue';
 
 const EUR = { currency: 'EUR', decimals: 2 };

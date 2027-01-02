@@ -5,6 +5,7 @@ customer group's list the general list's, or else the catalog's. Never the price
 The model only receives the tool's description and the JSON text of its result (``live.assistant.run_tool``).
 """
 
+import inspect
 import json
 
 import pytest
@@ -133,14 +134,6 @@ def test_with_services_off_a_service_s_price_is_still_removed_and_what_it_costs_
     assert not PriceItem.objects.exists()
 
 
-def test_the_description_names_the_price_it_answers_and_never_the_removed_one():
-    text = shared.description(get(REMOVE))
-    answered = set(get(REMOVE).output.model_fields)
-
-    assert {"price_now", "price_now_list"} <= answered
-    assert (
-        "It answers what the article costs on that list now, read after removing it: price_now in cents, from the "
-        "list price_now_list or, when that is null, the catalog's (price_now null: not known). Tell that price, never "
-        "the price just removed."
-    ) in text
-    assert "another list's price or the catalog's" not in text
+def test_it_answers_the_price_left_on_the_list_and_says_so():
+    assert {"price_now", "price_now_list"} <= set(get(REMOVE).output.model_fields)
+    assert "read after removing it: price_now" in " ".join(inspect.getdoc(get(REMOVE).fn).split())

@@ -35,11 +35,11 @@ import TipFormModal from '../components/TipFormModal.vue';
 import TipVoidModal from '../components/TipVoidModal.vue';
 import { usePeriod } from '../composables/usePeriod';
 import { teamFilter } from '../lib/team';
-import type { MethodType, TipListIn, TipOut, TipStatus } from '../operations';
+import type { TipListIn, TipOut } from '../../../../frontend/generated/operation-types/tip';
 import { readFailure } from '../../../../base/frontend/lib/live-read';
 
-const METHOD_TYPES: readonly MethodType[] = ['cash', 'card', 'transfer', 'other'];
-const STATUSES: readonly TipStatus[] = ['active', 'voided'];
+const METHOD_TYPES: readonly TipOut['method_type'][] = ['cash', 'card', 'transfer', 'other'];
+const STATUSES: readonly TipOut['status'][] = ['active', 'voided'];
 /** The longest search the list takes (`TipListIn.search`). */
 const MAX_SEARCH = 120;
 
@@ -61,8 +61,8 @@ const filterQuery = computed<Partial<TipListIn>>(() => {
   const { member_id, method_type, status } = filters.value as Record<string, string | undefined>;
   return {
     ...(member_id ? { member_id } : {}),
-    ...(method_type ? { method_type: method_type as MethodType } : {}),
-    ...(status ? { status: status as TipStatus } : {}),
+    ...(method_type ? { method_type: method_type as TipOut['method_type'] } : {}),
+    ...(status ? { status: status as TipOut['status'] } : {}),
   };
 });
 

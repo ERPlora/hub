@@ -245,16 +245,12 @@ def load_grant(ctx: OperationContext, grant_id: UUID) -> dict:
     input=GrantListIn,
     output=GrantPage,
     expose_api=True,
-    ai={
-        "description": "List the vouchers sold, most recent first: the ones of a package, or the ones a customer owns "
-        "(by name or phone), with the sessions used and left, the expiry and whether it was voided.",
-        "asks": {
-            "en": ("which vouchers has Inés bought?", "who has bought the laser pack?"),
-            "es": ("¿qué bonos tiene comprados Inés?", "¿quién ha comprado el bono de láser?"),
-        },
-    },
 )
 def list_grants(ctx: OperationContext, params: GrantListIn) -> dict:
+    """Lists the vouchers sold, most recent first, with the sessions used and left, the expiry and whether each one was
+    voided.
+
+    Filters by package, by customer (id, name, phone or email) or by status."""
     sold = grants()
     if params.package_id or params.package:
         sold = sold.filter(
@@ -286,16 +282,12 @@ def list_grants(ctx: OperationContext, params: GrantListIn) -> dict:
     input=ByIdIn,
     output=GrantDetailOut,
     expose_api=True,
-    ai={
-        "description": "Get one voucher sold by its id: its package, its owner, the day it was sold and its balance. "
-        "The voucher's id comes from service.grant.list (by its owner's name or phone, or its package).",
-        "asks": {
-            "en": ("get me the details of the voucher we sold Pilar", "what's the balance of Inés's laser voucher?"),
-            "es": ("dame los detalles del bono que le vendimos a Pilar", "¿qué saldo tiene el bono de láser de Inés?"),
-        },
-    },
 )
 def get_grant(ctx: OperationContext, data: ByIdIn) -> dict:
+    """One voucher sold, by its id: its package, its owner, the day it was sold, its balance of sessions, its expiry and
+    whether it was voided.
+
+    The voucher's id comes from service.grant.list, by its owner's name or phone, or by its package."""
     grant = find_grant(data.id)
     sold_on = format_date(timezone.localdate(grant.granted_at, business_zone()), "medium", locale=babel_locale(ctx.language))
     return {**grant_row(ctx, grant), "label": _named(grant.package.name, _customer_name(ctx, grant), sold_on)}
@@ -308,20 +300,12 @@ def get_grant(ctx: OperationContext, data: ByIdIn) -> dict:
     input=SessionRefIn,
     output=SessionDetailOut,
     expose_api=True,
-    ai={
-        "description": "Get one session of a voucher sold by its id: the voucher it comes from, its owner, the service "
-        "it pays and whether it is held, spent, released, expired or returned. The id of the session a line of a check "
-        "holds is that line's voucher_session_id, from sale.order.get.",
-        "asks": {
-            "en": ("is that session of Inés's voucher still held?", "what happened to that voucher session?"),
-            "es": (
-                "¿en qué estado está la sesión del bono de Inés?",
-                "¿esa sesión del bono ya se gastó o sigue retenida?",
-            ),
-        },
-    },
 )
 def get_session(ctx: OperationContext, data: SessionRefIn) -> dict:
+    """One session of a voucher sold, by its id: its voucher, its owner, the service it pays and its status (held,
+    consumed, released, expired or returned).
+
+    The session a line of an open check holds is that line's voucher_session_id, as sale.order.get gives it."""
     session = Redemption.objects.select_related("service", "grant__package", "grant__customer").filter(pk=data.id).first()
     if session is None:
         raise NotFound(str(SESSION_NOT_FOUND), code="service.session_not_found")
@@ -337,16 +321,10 @@ def get_session(ctx: OperationContext, data: SessionRefIn) -> dict:
     input=PageIn,
     output=OrphanPage,
     expose_api=True,
-    ai={
-        "description": "List the live vouchers whose customer card was deleted or erased, most recent first, with "
-        "what is left and the customer's reference (no personal data).",
-        "asks": {
-            "en": ("which vouchers have no customer left?", "show me the vouchers whose client was erased"),
-            "es": ("¿qué bonos se han quedado sin clienta?", "enséñame los bonos de fichas borradas"),
-        },
-    },
 )
 def list_orphans(ctx: OperationContext, params: PageIn) -> dict:
+    """Lists the live vouchers whose customer card was deleted or erased, most recent first, with what is left and the
+    customer's reference, without personal data."""
     orphans = grants().filter(
         voided_at__isnull=True,
         customer__deleted_at__isnull=False,

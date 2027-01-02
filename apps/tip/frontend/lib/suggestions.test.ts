@@ -2,7 +2,7 @@
 // in the business's money («2,00»), what is wrong with one said under its own field, and what «Save» sends.
 import { describe, expect, it } from 'vitest';
 
-import type { MethodSuggestionsOut } from '../operations';
+import type { MethodSuggestionsOut } from '../../../../frontend/generated/operation-types/tip';
 import { type MethodFields, suggestionErrors, toFields, toServer } from './suggestions';
 
 const EURO = { currency: 'EUR', decimals: 2 };

@@ -7,6 +7,7 @@ import time
 from dataclasses import replace
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, OperationError, PermissionDenied
 from live.operations import operation
@@ -31,7 +32,6 @@ logger = logging.getLogger(__name__)
 
 #: Where a browser's session keeps its attempts: ``{reference: {flow, address, account_id, at}}``.
 ATTEMPTS = "email_inbox.microsoft_sign_in"
-NOT_A_TOOL = "Not an assistant tool: signing in with Microsoft happens on Microsoft's page, in a browser."
 BROWSER_ONLY = _("Sign in with Microsoft from the Hub, in a browser.")
 EXPIRED = _("The sign-in expired. Try again.")
 DENIED = _("Permission was not given to ERPlora at Microsoft.")
@@ -105,11 +105,18 @@ def _keep(session, reference: str, attempt: dict) -> None:
     permission=CONFIGURE,
     input=MicrosoftSignInIn,
     output=MicrosoftSignInOut,
-    ai={"description": NOT_A_TOOL, "risk": "high"},
+    not_for_models="secret",
+    confirm=Confirm(risk="high"),
     # It waits on Microsoft's sign-in addresses: no transaction holds the business's database meanwhile.
     database=False,
 )
 def microsoft_sign_in(ctx: OperationContext, data: MicrosoftSignInIn) -> dict:
+    """Starts signing in with Microsoft to connect a Microsoft mailbox, or to sign in again to one already connected.
+
+    It answers Microsoft's page, where the mailbox's owner signs in and gives permission, and the page where an
+    administrator approves ERPlora for their organization. email_inbox.account.microsoft_connect finishes it, within ten
+    minutes and from the same session.
+    """
     session = _session(ctx)
     if not microsoft.configured():
         raise Conflict(str(MICROSOFT), code="email_inbox.microsoft_unsupported")
@@ -184,9 +191,16 @@ def _signed_in_again(account_id: str, grant: microsoft.Grant, sealed: str) -> Ac
     permission=CONFIGURE,
     input=MicrosoftConnectIn,
     output=MicrosoftConnectOut,
-    ai={"description": NOT_A_TOOL, "risk": "high"},
+    not_for_models="secret",
+    confirm=Confirm(risk="high"),
 )
 def microsoft_connect(ctx: OperationContext, data: MicrosoftConnectIn) -> dict:
+    """Finishes signing in with Microsoft with what Microsoft's page gave back: the mailbox is connected or signed in
+    to again.
+
+    The mailbox is opened first: a sign-in whose account cannot open it, one older than ten minutes or one started in
+    another session is refused. A new mailbox has its last 30 days read first.
+    """
     session = _session(ctx)
     if is_demo_hub(ctx.scope):
         raise Conflict(str(DEMO), code="email_inbox.demo")

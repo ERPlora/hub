@@ -18,8 +18,7 @@ import { type Component, computed, type ComponentPublicInstance, reactive, shall
 
 import { appComponent, loadedComponent, type LoadAgain } from '../../../../../base/frontend/lib/app-components';
 import { type Added, allAdded, NOTHING_ADDED, partsOf, type StepHandle, type StepProps } from '../../lib/checkout/steps';
-import type { SaleOut } from '../../operations/sales';
-import type { CheckoutStepOut } from '../../operations/checkout-steps';
+import type { CheckoutStepOut, SaleOut } from '../../../../../frontend/generated/operation-types/sale';
 
 const props = defineProps<
   StepProps & {

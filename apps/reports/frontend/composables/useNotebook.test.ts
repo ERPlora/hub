@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { attemptKeys, lastOfIsAnotherAttempt, lostAnswer } from '../../../../base/frontend/__tests__/attempts';
 import { type Answers, flush, mountReports } from '../__tests__/mount-reports';
 import { block, report } from '../__tests__/fixtures';
-import type { BlockOut, ReportOut } from '../operations';
+import type { BlockOut, ReportOut } from '../../../../frontend/generated/operation-types/reports';
 import { useNotebook } from './useNotebook';
 
 async function setup(saved: ReportOut = report(), recalculated: Answers[string] = [200, block()]) {

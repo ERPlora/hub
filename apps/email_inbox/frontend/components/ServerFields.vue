@@ -8,9 +8,9 @@ import { useTemplateRef, watch } from 'vue';
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
 import { tellFieldChanged } from '../../../../base/frontend/lib/group-change';
 import { useT } from '../../../../base/frontend/lib/translate';
-import type { AccountServers } from '../operations/accounts';
+import type { EmailAccountUpdateIn } from '../../../../frontend/generated/operation-types/email_inbox';
 
-const servers = defineModel<AccountServers>({ required: true });
+const servers = defineModel<Omit<EmailAccountUpdateIn, 'account_id' | 'password'>>({ required: true });
 const props = withDefaults(defineProps<{ errors?: Readonly<Record<string, string>> }>(), { errors: () => ({}) });
 
 const t = useT();
@@ -20,7 +20,7 @@ const SIDES = [
   { side: 'smtp', label: 'email_inbox.connect.smtpHost' },
 ] as const;
 
-function set(field: keyof AccountServers, value: unknown): void {
+function set(field: keyof Omit<EmailAccountUpdateIn, 'account_id' | 'password'>, value: unknown): void {
   const text = String(value ?? '');
   const parsed = field.endsWith('_port') ? (serverWhole(text) ?? 0) : text;
   servers.value = { ...servers.value, [field]: parsed };
@@ -30,7 +30,7 @@ function set(field: keyof AccountServers, value: unknown): void {
 // from outside (the servers the Hub found, the user that follows the address) says so the same way, from each changed
 // field that still shows a reason: one the person just typed in no longer does.
 watch(servers, (now, before) => {
-  for (const field of Object.keys(now) as (keyof AccountServers)[]) {
+  for (const field of Object.keys(now) as (keyof Omit<EmailAccountUpdateIn, 'account_id' | 'password'>)[]) {
     if (now[field] !== before[field] && props.errors[field]) tellFieldChanged(root.value, field);
   }
 });

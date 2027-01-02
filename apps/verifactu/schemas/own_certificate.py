@@ -23,8 +23,8 @@ class CertificateOut(Schema):
     kind: Literal["", *OwnCertificate.Kind.values] = Field(
         description="seal, representative, personal or unknown; empty without one."
     )
-    uploaded_at: dt.datetime | None = Field(description="When it was uploaded.")
-    expires_at: dt.datetime | None = Field(description="When it expires.")
+    uploaded_at: dt.datetime | None = Field(description="When it was uploaded: ISO 8601, in UTC.")
+    expires_at: dt.datetime | None = Field(description="When it expires: ISO 8601, in UTC.")
     expires_in_days: int | None = Field(description="Days left (negative: expired).")
     expires_soon: bool = Field(description="It expires within the notice period and has not expired: the screen warns.")
     aeat_proof: Literal[*OwnCertificate.Proof.values] = Field(
@@ -42,11 +42,13 @@ class CertificateUploadIn(Schema):
     p12_base64: SecretStr = Field(
         title=gettext_noop("Business certificate (.p12 / .pfx)"),
         description="The .p12/.pfx file of the certificate, in base64 (at most 1 MB).",
+        examples=["MIIKPAIBAzCCCgYGCSqGSIb3DQEHAaCCCfcEggnzMIIJ7zCCBGcGCSqGSIb3DQEHBqCCBFgwggRU"],
     )
     password: SecretStr = Field(
         SecretStr(""),
         title=gettext_noop("Certificate password"),
         description="The certificate's password.",
+        examples=["certificate-password"],
     )
 
     @field_validator("p12_base64")

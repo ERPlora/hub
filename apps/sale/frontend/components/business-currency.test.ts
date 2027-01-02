@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { TargetGroupOut } from '../../../modifier/frontend/operations';
+import type { TargetGroupOut } from '../../../../frontend/generated/operation-types/modifier';
 import { business, click, JAPANESE, mountSale, POLISH, settle } from '../__tests__/mount-sale';
 import { plain } from '../lib/format';
 import PayKeypad from './checkout/PayKeypad.vue';

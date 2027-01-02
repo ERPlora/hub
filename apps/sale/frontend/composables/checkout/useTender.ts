@@ -21,7 +21,7 @@ import {
   type TenderMethod,
 } from '../../lib/checkout/tender';
 import type { Money } from '../../lib/format';
-import type { PaymentIn } from '../../operations/checkout';
+import type { PaymentIn } from '../../../../../frontend/generated/operation-types/sale';
 import { useKeypad } from './useKeypad';
 
 export interface UseTenderOptions<M extends TenderMethod> {

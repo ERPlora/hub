@@ -8,7 +8,7 @@ import { IonInput, IonItem, IonNote } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useT } from '../composables/useT';
-import type { ReviewsStatusOut } from '../operations';
+import type { ReviewsStatusOut } from '../../../../frontend/generated/operation-types/website';
 
 /** The field's placeholder, from the script: vue-tsc misreads a literal «https://» in a template attribute. */
 const PLACEHOLDER = 'https://maps.app.goo.gl/…';

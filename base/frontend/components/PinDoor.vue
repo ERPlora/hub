@@ -4,13 +4,13 @@
 import { UserAvatar } from '@erplora/ui/components';
 import { computed, ref, watch } from 'vue';
 
-import type { PinPerson } from '../operations/access';
+import type { PinPersonOut } from '../../../frontend/generated/operation-types/base';
 import { useBaseI18n } from '../lib/i18n';
 import PinPad from './PinPad.vue';
 
 const props = withDefaults(
   defineProps<{
-    people: PinPerson[];
+    people: PinPersonOut[];
     /** Over the faces («Choose your user», «Who is taking over?»). */
     chooseLabel: string;
     /** The pad's arrow back to the faces. */
@@ -25,7 +25,7 @@ const emit = defineEmits<{ enter: [entry: { person: string; pin: string }]; choo
 
 const { t } = useBaseI18n();
 const pickedId = ref<string | null>(null);
-const chosen = computed<PinPerson | null>(() => {
+const chosen = computed<PinPersonOut | null>(() => {
   if (props.people.length === 1) return props.people[0];
   return props.people.find((person) => person.id === pickedId.value) ?? null;
 });

@@ -11,6 +11,7 @@ What the first reading brings of the last 30 days comes closed and tells nobody.
 
 from django.db.models import Max, Q
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -34,13 +35,11 @@ PREVIEW_MAX = 160
     permission=RECEIVE,
     input=StoreIn,
     output=StoreOut,
-    ai={
-        "description": "Not an assistant tool: keeps a batch of the emails a reading of a mailbox brought, each in "
-        "the conversation of its thread, and where the reading of its folder was left.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def store(ctx: OperationContext, data: StoreIn) -> dict:
+    """Keeps a batch of the emails a reading of a mailbox brought, each in the conversation of its thread, and where the
+    reading of its folder was left."""
     cards = lock_cards_with_emails({_contact(item, outbound=data.folder == SENT)[0] for item in data.emails})
     account = Account.objects.select_for_update().filter(pk=data.account_id).first()
     if account is None:
@@ -82,13 +81,11 @@ def _leave_folder(account: Account, data: StoreIn) -> None:
     permission=RECEIVE,
     input=RemoveGoneIn,
     output=RemoveGoneOut,
-    ai={
-        "description": "Not an assistant tool: takes out of the inbox the emails a reading no longer found in their "
-        "folder of the mailbox, and a conversation left without emails.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def remove_gone(ctx: OperationContext, data: RemoveGoneIn) -> dict:
+    """Takes out of the inbox the emails a reading no longer found in their folder of the mailbox, and a conversation
+    left without emails."""
     if not (data.uids or data.remote_ids) or not Account.objects.select_for_update().filter(pk=data.account_id).exists():
         return {"removed": 0}
     gone = Q(remote_id__in=data.remote_ids) if data.remote_ids else Q(uidvalidity=data.uidvalidity, uid__in=data.uids)

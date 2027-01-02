@@ -1,8 +1,8 @@
 // The fields of the rows a table's columns are of: the `X` of each `DataTableColumn<X>` a component writes, read by
-// TypeScript's own checker from the types its app keeps beside its operations, and those each app adds to the SDK's
+// TypeScript's own checker from the generated types of the operations, which also join the SDK's
 // (`OutputOf<'inventory.product.list'>`). Only relative `.ts` modules and the SDK are followed (components and packages
 // stay out), so a program over every table of the Hub is built in seconds.
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 import ts from 'typescript';
@@ -40,12 +40,11 @@ function hostOf(sources: ReadonlyMap<string, string>): ts.CompilerHost {
   return host;
 }
 
-/** The modules where the app of a component adds its operations to the SDK's: nothing imports them. */
+/** The module that adds the operations of a component's app to the SDK's: a component that only names an operation imports
+ *  none. */
 function operationsOf(file: string): string[] {
-  const frontend = file.slice(0, file.lastIndexOf('/frontend/') + '/frontend'.length);
-  const folder = join(frontend, 'operations');
-  const inFolder = existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts')) : [];
-  return [`${folder}.ts`, ...inFolder.map((name) => join(folder, name))].filter((path) => existsSync(path));
+  const app = file.slice(0, file.lastIndexOf('/frontend/')).split('/').at(-1);
+  return [join(HUB, 'frontend/generated/operation-types', `${app}.ts`)].filter((path) => existsSync(path));
 }
 
 function columnRows(file: ts.SourceFile): ts.TypeNode[] {

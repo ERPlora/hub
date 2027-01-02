@@ -18,7 +18,7 @@ import {
   itPaintsTheTabsItsSessionOpens,
   mountAttendance,
 } from '../__tests__/mount-attendance';
-import type { CurrentOut, RecordOut, SettingsOut } from '../operations';
+import type { CurrentOut, RecordOut, SettingsOut } from '../../../../frontend/generated/operation-types/attendance';
 import ClockPage from './ClockPage.vue';
 
 const geo = vi.hoisted(() => ({ getPosition: vi.fn() }));

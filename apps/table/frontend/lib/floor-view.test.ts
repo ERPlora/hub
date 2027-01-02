@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { NOW, occupied, SETTINGS, tableRow } from '../__tests__/tables';
 import type { Money } from '../lib/format';
-import type { TableOut } from '../operations/floor';
+import type { TableOut } from '../../../../frontend/generated/operation-types/table';
 import { elapsed, floorView } from './floor-view';
 
 const words: Record<string, string> = {

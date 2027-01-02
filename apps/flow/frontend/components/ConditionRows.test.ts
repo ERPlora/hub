@@ -8,11 +8,11 @@ import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from
 import { click, ionValue, mountFlow, saleCharged, TASK_LISTS, whatsappReceived } from '../__tests__/mount-flow';
 import { EVENT_SAMPLE, type SampleState } from '../composables/useEventSample';
 import { TRIGGER_EVENT } from '../composables/useTriggerEvent';
-import type { CatalogOut } from '../operations/catalog';
 import ConditionRows from './ConditionRows.vue';
+import { catalogOf } from '../__tests__/catalog';
 
 /** The WhatsApp inbox lists the values of a message's direction and source, said in the reader's language. */
-const LISTED = { off_apps: [], actions: [], events: [whatsappReceived('es')] } as CatalogOut;
+const LISTED = catalogOf({ events: [whatsappReceived('es')] });
 const RECEIVED = whatsappReceived().name;
 
 const CHOICES = [
@@ -290,7 +290,7 @@ describe('ConditionRows', () => {
   });
 
   describe('a value saved that is not on its list', () => {
-    const CHARGED = { off_apps: [], actions: [], events: [saleCharged('es')] } as CatalogOut;
+    const CHARGED = catalogOf({ events: [saleCharged('es')] });
     type Value = string | string[];
 
     /** A condition on the payment method of a charged sale, which keeps «Card» for the «Tarjeta» of its screens. */
@@ -341,7 +341,7 @@ describe('ConditionRows', () => {
   // hub#4828: moved from «Payment method name» to «Total», the row kept the «Card» chosen from the old list, as Sales
   // keeps it («Total igual a Card»).
   describe('a row moved to another datum', () => {
-    const CHARGED = { off_apps: [], actions: [], events: [saleCharged('es')] } as CatalogOut;
+    const CHARGED = catalogOf({ events: [saleCharged('es')] });
     const choices = [...CHOICES, { path: 'input.subtotal', group: 'input', example: 10000 }];
 
     async function moved(from: Record<string, Record<string, unknown>>, to: string) {

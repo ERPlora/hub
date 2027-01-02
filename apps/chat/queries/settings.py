@@ -2,7 +2,7 @@
 button."""
 
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.chat.models import Settings
 from apps.chat.schemas import NoIn, SettingsOut
@@ -41,14 +41,10 @@ def settings_out(ctx: OperationContext, row: Settings | None) -> dict:
     permission=MANAGE,
     input=NoIn,
     output=SettingsOut,
-    ai=AI(
-        description="Whether the page where the visitors of the business's website reach the team is open now, its address "
-        "and whether the website shows its button.",
-        asks={
-            "en": ("is the website chat open to customers?", "what's the link of the website chat?"),
-            "es": ("¿está abierto el chat de la web a los clientes?", "¿cuál es el enlace del chat de la web?"),
-        },
-    ),
 )
 def settings_get(ctx: OperationContext, data: NoIn) -> dict:
+    """Reads the chat settings: whether the chat page is open to customers, its address for the link and the QR code,
+    and whether the website shows the chat button.
+
+    They change with chat.settings.update."""
     return settings_out(ctx, settings_row())

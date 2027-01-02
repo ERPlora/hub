@@ -6,7 +6,8 @@ import type { DataTableColumn, DataTableFilterField, DataTableFilters } from '@e
 import { useLive } from '@erplora/ui/sdk';
 import { computed, type ComputedRef } from 'vue';
 
-import type { CustomFieldRow, CustomFieldValueOut } from '../operations/custom_fields';
+import type { CustomFieldRow } from '../../../frontend/generated/operation-types/base';
+import type { CustomFieldValueOut } from './custom-fields';
 import { useBaseI18n } from './i18n';
 
 const PREFIX = 'field:';

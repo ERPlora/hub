@@ -15,6 +15,7 @@ from dataclasses import dataclass
 import pydantic
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import get, operation
@@ -81,17 +82,17 @@ class _Ready:
     permission="reports.manage",
     input=BlockRunIn,
     output=BlockRunOut,
-    ai={
-        "description": "Not an assistant tool of the chat: the notebook's page answers its own tool, run_block, with "
-        "it.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
     database=False,
+    not_for_models="system",
 )
 def run_block(ctx: OperationContext, data: BlockRunIn) -> dict:
-    """A block asked for in words (new, or changed when ``block_id`` comes), its code written on the Hub's side,
-    calculated and kept, with what the assistant hears of it (``told``): its outputs, or why it failed. Asked from the
-    chat (``for_call``), writing its code counts in the message the chat already spent."""
+    """Asks for a block in words: the Hub writes its code, calculates it and keeps it, new at the end of the report or
+    changing the block ``block_id`` names.
+
+    It answers the block with what the assistant hears of it (``told``): its outputs, or why it failed. Writing its code
+    spends a message of the assistant; asked from the chat (``for_call``), it counts in the message the chat already
+    spent. ``reports.block.recalculate`` calculates a block again without asking anew."""
     period, named = outbound.apart(_period_of, ctx, data)
     ready = outbound.apart(_ready_to_ask, ctx, data)
     code, outcome = _written(ctx, data, ready)
@@ -106,14 +107,16 @@ def run_block(ctx: OperationContext, data: BlockRunIn) -> dict:
     permission="reports.view",
     input=BlockRefIn,
     output=BlockOut,
-    ai={
-        "description": "Not an assistant tool: «Repeat the calculation», «Retry», opening a report and changing its "
-        "period.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
     database=False,
+    not_for_models="system",
 )
 def recalculate_block(ctx: OperationContext, data: BlockRefIn) -> dict:
+    """Calculates a block again with the data of now and the code it already has, without the assistant and without
+    spending a message.
+
+    The notebook's «Repeat the calculation» and «Retry», opening a report and changing its period use it;
+    ``reports.block.run`` asks for a new or changed block in words."""
     code, report_id, ready = outbound.apart(_ready_again, ctx, data.id)
     outcome = _calculate(ready, code)
     return outbound.apart(_keep, ctx, {"report_id": report_id, "block_id": data.id, "outcome": outcome})

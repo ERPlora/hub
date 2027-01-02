@@ -1,5 +1,5 @@
 // A booking of the inbox, as `online_booking.booking.list` answers it.
-import type { BookingRow } from '../operations';
+import type { BookingRow } from '../../../../frontend/generated/operation-types/online_booking';
 
 export const booking = (id: string, over: Partial<BookingRow> = {}): BookingRow => ({
   id,

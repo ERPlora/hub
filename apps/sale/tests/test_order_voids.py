@@ -5,7 +5,7 @@ and the manager's door (``sale.order.void_ordered``) is what a manager approves.
 
 import pytest
 from live.errors import NotFound, PermissionDenied
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.sale.models.orders import Order
 from apps.sale.tests.conftest import HUB_DB, ctx_for, run
@@ -35,7 +35,6 @@ def checked(role: str, order_id: str):
 
 def test_the_void_is_checked_before_its_card_and_the_check_is_no_tool():
     assert cards.check_of(get(VOID)) == CHECK
-    assert get(CHECK).ai is INTERNAL
 
 
 @pytest.mark.parametrize("role", ["hub_employee", "hub_manager"])

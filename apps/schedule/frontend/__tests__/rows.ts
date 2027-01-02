@@ -1,10 +1,10 @@
 // Rows of the schedule app's lists, as the server answers them, for the tests of its screens.
-import type { OverrideOut, SpecialDayOut, WeekDayOut } from '../operations';
+import type { OverrideOut, SpecialDayOut, WeekDayOut } from '../../../../frontend/generated/operation-types/schedule';
 
 const NINE_TO_SIX = [{ open_time: '09:00:00', close_time: '18:00:00' }];
 
 /** A day of the week (0 = Monday), open from nine to six unless said. */
-export const weekDay = (weekday: number, over: Partial<WeekDayOut> = {}): WeekDayOut => ({
+export const weekDay = (weekday: WeekDayOut['weekday'], over: Partial<WeekDayOut> = {}): WeekDayOut => ({
   weekday,
   name: '',
   id: `d${weekday}`,

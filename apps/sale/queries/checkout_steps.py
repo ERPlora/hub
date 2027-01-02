@@ -81,6 +81,6 @@ def _returned_by(business: OperationContext, app: str, step: CheckoutStep, sale_
     output=CheckoutStepsOut,
 )
 def checkout_steps(ctx: OperationContext, data: EmptyIn) -> dict:
-    """What the apps turned on add to a charge between its amount and its payments, a tip for one, in their order: none
-    when no app adds anything, and then a charge takes nothing on top of the sale."""
+    """What the apps turned on add to a charge between its amount and its payments, a tip for one, in their order.
+    None when no app adds anything, and then a charge takes nothing on top of the sale."""
     return {"steps": steps_at_the_charge(ctx)}

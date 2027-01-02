@@ -7,8 +7,7 @@ import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useT } from '../composables/useT';
-import type { OptionOut } from '../operations';
-import type { OptionPatchIn } from '../operations-choices';
+import type { OptionOut, OptionPatchIn } from '../../../../frontend/generated/operation-types/combo';
 
 defineProps<{ choice: OptionOut }>();
 const emit = defineEmits<{ change: [change: OptionPatchIn] }>();

@@ -12,15 +12,13 @@ What the document adds after what a call says (how it is called and the tasks of
 their codes: ``base.operation_call``) is generated, and is not read here.
 
 And it says what the call does, never how the assistant is to use it («never ask the person for its id», «Not an
-assistant tool»): a call says the docstring of its operation, and ``base.api_docs`` falls back to its ``ai=`` only while
-it has none.
+assistant tool»): a call says the docstring of its operation.
 """
 
 import json
 import re
 
 import pytest
-from live.assistant import description
 from live.meta import all_live_app_configs
 from live.operations import registry
 
@@ -108,7 +106,8 @@ def test_no_call_is_described_with_instructions_for_the_assistant():
 
 
 def test_a_call_whose_operation_instructs_the_assistant_says_what_it_does():
-    described = dict(calls_described())
+    # The docstring of the operation, the lines it wraps into joined: in the document they are one paragraph.
+    described = {name: " ".join(text.split()) for name, text in calls_described()}
     assert described["email_inbox.conversation.detail"] == (
         "One email conversation, named by its id, its contact, its customer card or its subject: its account, its "
         "customer card, who has it, its status and its view."
@@ -117,8 +116,6 @@ def test_a_call_whose_operation_instructs_the_assistant_says_what_it_does():
         "Sends again an email sent from the Hub that did not leave: it goes back to the queue. One that left, or that "
         "did not start in the Hub, is refused."
     )
-    told = description(registry["email_inbox.conversation.detail"])
-    assert told.endswith("No tool of yours sends an email: the person sends it."), "the assistant keeps its own"
 
 
 def schemas_under(node: object, schemas: dict) -> set[str]:

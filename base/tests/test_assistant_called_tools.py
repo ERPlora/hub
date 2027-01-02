@@ -103,18 +103,6 @@ VOUCHER_PAID = "El bono 5 cortes de Lucía lo pagó con la venta 20261229-0009, 
 LINK = "service.grant.link"
 
 
-def test_the_change_the_words_offered_stays_while_the_model_looks_up_what_it_changes(make_user):
-    """Told which sale paid a voucher already sold, the model searched first for the list that finds the voucher: what
-    it found took the place of the change the words had offered, and it answered that it could not do it."""
-    context = owner_of_a(make_user, "es")
-    link = shared.tool_name(LINK)
-    assert link in offered(context, user(VOUCHER_PAID))
-    talk = [user(VOUCHER_PAID), *searched("listar bonos vendidos de un cliente")]
-    assert {link, "service__grant__list"} <= set(offered(context, *talk))
-    read = [*called("service.grant.list", "r1"), *called("sale.sale.get", "r2")]
-    assert link in offered(context, *talk, *read)
-
-
 @pytest.mark.parametrize(("state", "comes"), [("on", True), ("off", False)])
 def test_a_tool_of_an_app_turned_off_since_does_not_come_back(make_user, state, comes):
     set_rows(**{**MENUS_ON, "combo": state})

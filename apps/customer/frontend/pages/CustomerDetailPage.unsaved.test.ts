@@ -11,7 +11,7 @@ import { openCard } from '../__tests__/open-card';
 import { flush, refusal } from '../__tests__/mount-customer';
 import CustomerForm from '../components/CustomerForm.vue';
 import HealthPanel from '../components/HealthPanel.vue';
-import type { HealthOut } from '../operations/health';
+import type { HealthOut } from '../../../../frontend/generated/operation-types/customer';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -30,6 +30,7 @@ const KEPT: HealthOut = {
   sensitivity_test_result: '',
   updated_at: null,
   updated_by: '',
+  updated_by_platform: false,
 };
 
 type Card = Awaited<ReturnType<typeof openCard>>;

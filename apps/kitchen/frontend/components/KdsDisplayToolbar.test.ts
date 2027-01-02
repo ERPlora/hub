@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { stubResizeObserver } from '../../../../base/frontend/__tests__/resize-observer';
 import { click, ionValue, mountKitchen, said } from '../__tests__/mount-kitchen';
-import type { StationChipOut } from '../operations/board';
+import type { StationChipOut } from '../../../../frontend/generated/operation-types/kitchen';
 import KdsDisplayToolbar from './KdsDisplayToolbar.vue';
 
 const GRILL: StationChipOut = { id: 'st-grill', name: 'Grill', color: '#E03131' };

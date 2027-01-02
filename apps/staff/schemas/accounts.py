@@ -4,19 +4,19 @@ from uuid import UUID
 
 from ninja import Field, Schema
 
-from apps.staff.schemas.fields import Page, PageIn, Search
+from apps.staff.schemas.fields import EXAMPLE_USER_ID, Page, PageIn, Search
 
 
 class AccountListIn(PageIn):
-    search: Search | None = Field(None, description="Text to look for in the account's name or email.")
+    search: Search | None = Field(None, description="Text to look for in the account's name or email.", examples=["marta"])
     user_id: UUID | None = Field(
-        None, description="Only this business user (to name the one a record hangs from)."
+        None, description="Only this business user (to name the one a record hangs from).", examples=[EXAMPLE_USER_ID]
     )
 
 
 class AccountOut(Schema):
-    user_id: UUID = Field(description="The business user's id, for user_id of a record.")
-    name: str = Field(description="Its name, or its email when it has none.")
+    user_id: UUID = Field(description="The business user's id, for user_id of a record.", examples=[EXAMPLE_USER_ID])
+    name: str = Field(description="Its name, or its email when it has none.", examples=["Marta Ruiz"])
 
 
 AccountPage = Page[AccountOut]

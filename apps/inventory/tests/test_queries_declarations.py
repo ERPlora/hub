@@ -2,6 +2,7 @@
 its tool for the assistant."""
 
 import pytest
+from live.confirm import Confirm
 from live.operations import get
 
 from apps.inventory.schemas.categories import CategoryFiltersIn, CategoryListIn, CategoryPage
@@ -22,6 +23,7 @@ from apps.inventory.schemas.stock import LowStockListIn, LowStockPage, SummaryIn
 from apps.inventory.schemas.units import UnitListIn, UnitPage
 
 from .conftest import HUB_DB
+from base.operation_description import description_of
 
 pytestmark = HUB_DB
 
@@ -112,5 +114,5 @@ def test_declarations(name, permission, input, output, expose_api):
         output,
         expose_api,
     )
-    # The assistant's tool: one sentence for the model; a read carries no risk.
-    assert set(op.ai) == {"description", "asks"} and op.ai["description"]
+    assert description_of(op)
+    assert op.confirmation == Confirm()

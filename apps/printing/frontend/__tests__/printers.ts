@@ -1,6 +1,6 @@
 // Test fixture of the printing app: a printer as the server lists it, «Till» on the network at 192.168.1.50:9100 with
 // 80 mm paper, printing receipts as an image (raster, CP858, table 19) and cutting at the end, unless told otherwise.
-import type { PrinterOut } from '../operations/printers';
+import type { PrinterOut } from '../../../../frontend/generated/operation-types/printing';
 
 export const printer = (id: string, more: Partial<PrinterOut> = {}): PrinterOut => ({
   id,

@@ -16,6 +16,8 @@ from apps.printing.schemas.fields import (
     A_JOB_SAID,
     DOCUMENT_TYPE_OR_NONE,
     JOB,
+    JOB_ID_EXAMPLE,
+    PRINTER_ID_EXAMPLE,
     REFERENCE,
     Closed,
     DocumentType,
@@ -50,6 +52,20 @@ WAITS_FOR_DEVICE = (
     "Devices, or the ones there gave no news in the last 90 s): it waits in the queue and prints once one is."
 )
 
+#: A bar's receipt, as a sale asks for it: the example of a job's structured document.
+RECEIPT_EXAMPLE = {
+    "business_name": "Bar La Esquina",
+    "receipt_id": "T-000123",
+    "items": [
+        {"name": "Espresso", "quantity": 2, "total": 2.80},
+        {"name": "Croissant", "quantity": 1, "total": 1.90},
+    ],
+    "subtotal": 4.27,
+    "tax_amount": 0.43,
+    "total": 4.70,
+    "payment_method": "Cash",
+}
+
 
 class JobCreateIn(Closed):
     job_key: JobKey | None = Field(
@@ -57,8 +73,11 @@ class JobCreateIn(Closed):
         json_schema_extra={"attempt_key": True},
         description="Idempotency key of the caller (sale-<id>-receipt): two requests with the same key are one job. "
         "Without it, a new one.",
+        examples=["sale-0193a5e9-4b2c-7e10-8d3f-6a7b8c9d0e1f-receipt"],
     )
-    document_type: DocumentType = Field(description="Which document it is: one of those the printer knows how to paint.")
+    document_type: DocumentType = Field(
+        description="Which document it is: one of those the printer knows how to paint.", examples=["receipt"]
+    )
     document: dict[str, JsonValue] = Field(
         default_factory=dict,
         description="The structured document (never HTML for a receipt printer), with the fields the printer reads: "
@@ -66,16 +85,25 @@ class JobCreateIn(Closed):
         "payment_method, qr_data…; a barcode_label has product_name, barcode, price and price_per (what the price is "
         "for, «kg» or «100 g»; empty for one unit); a qr_card has title (the table), detail (its zone), scan (what "
         "scanning does) and qr_data (the address its code opens). Amounts in units (12.50).",
+        examples=[RECEIPT_EXAMPLE],
     )
-    format: JobFormat = Field("receipt", description="receipt (a thermal printer) or a4 (the computer's printer).")
-    html: str | None = Field(None, description="The whole A4 page, for an a4 job only (no scripts, at most 2 MB).")
+    format: JobFormat = Field(
+        "receipt", description="receipt (a thermal printer) or a4 (the computer's printer).", examples=["receipt"]
+    )
+    html: str | None = Field(
+        None,
+        description="The whole A4 page, for an a4 job only (no scripts, at most 2 MB).",
+        examples=["<!doctype html><html><body><h1>Invoice F-2026-0042</h1></body></html>"],
+    )
     usage: Usage | None = Field(
         None, description="The function that prints it; without it, from the document: kitchen_order → kitchen, "
-        "barcode_label → label, the rest → receipt."
+        "barcode_label → label, the rest → receipt.",
+        examples=["receipt"],
     )
     printer: Name | None = Field(
         None,
         description="A given printer, by its id or its name as the business named it; never its function (usage).",
+        examples=["Till"],
         json_schema_extra=A_JOB_PRINTER_SAID,
     )
     copies: int | None = Field(
@@ -84,25 +112,29 @@ class JobCreateIn(Closed):
         le=5,
         description="Copies, 1 to 5; without it, the settings' receipt copies for a receipt, else 1. Every copy after "
         "the first of a receipt or an invoice prints as a duplicate.",
+        examples=[2],
     )
     currency: Annotated[str, StringConstraints(pattern=r"^[A-Z]{3}$")] | None = Field(
         None,
         title=gettext_noop("Currency"),
         description="The amounts' currency (ISO 4217), for their decimals; without it, the business's.",
+        examples=["EUR"],
     )
     automatic: bool = Field(
         False,
         title=gettext_noop("Automatic print at checkout"),
         description="The print by itself at checkout: it follows «print the receipt at checkout» and «open the drawer "
         "at checkout» of the settings.",
+        examples=[True],
     )
     open_drawer: bool = Field(
         True,
         description="With automatic: false keeps the drawer shut whatever the settings (a checkout with no cash).",
+        examples=[False],
     )
-    source_app: _text(32) | None = Field(None, description="The app that asks for it (sale).")
+    source_app: _text(32) | None = Field(None, description="The app that asks for it (sale).", examples=["sale"])
     source_ref: _text(64) | None = Field(
-        None, title=REFERENCE, description="The document it is, as a person reads it (T-000123)."
+        None, title=REFERENCE, description="The document it is, as a person reads it (T-000123).", examples=["T-000123"]
     )
 
     @model_validator(mode="after")
@@ -199,19 +231,26 @@ class JobCreateOut(Schema):
 
 
 class JobListIn(PageIn):
-    search: str | None = Field(None, max_length=64, description="Part of the document's number or title.")
-    status: JobStatus | None = Field(None, description="Only the jobs in this state.")
-    usage: Usage | None = Field(None, description="Only the jobs of this function.")
-    printer_id: UUID | None = Field(None, description="Only the jobs of this printer.")
-    sort: Literal["created_at", "status", "usage", "attempts"] = Field("created_at", description="Order by.")
-    dir: SortDir = Field("desc", description="Ascending or descending.")
+    search: str | None = Field(
+        None, max_length=64, description="Part of the document's number or title.", examples=["T-000123"]
+    )
+    status: JobStatus | None = Field(None, description="Only the jobs in this state.", examples=["failed"])
+    usage: Usage | None = Field(None, description="Only the jobs of this function.", examples=["kitchen"])
+    printer_id: UUID | None = Field(None, description="Only the jobs of this printer.", examples=[PRINTER_ID_EXAMPLE])
+    sort: Literal["created_at", "status", "usage", "attempts"] = Field(
+        "created_at", description="Order by.", examples=["created_at"]
+    )
+    dir: SortDir = Field("desc", description="Ascending or descending.", examples=["desc"])
 
 
 class JobRefIn(Closed):
-    job_id: UUID | None = Field(None, title=JOB, description="The job's id.", json_schema_extra=A_JOB)
+    job_id: UUID | None = Field(
+        None, title=JOB, description="The job's id.", examples=[JOB_ID_EXAMPLE], json_schema_extra=A_JOB
+    )
     reference: _text(64, 1) | None = Field(
         None,
         description="The number of its document (T-000123), when the id is not known: its newest job.",
+        examples=["T-000123"],
         json_schema_extra={"name_of": "job_id", **A_JOB_SAID},
     )
 
@@ -228,7 +267,9 @@ class JobNameOut(Schema):
 
 
 class JobCancelIn(JobRefIn):
-    reason: Reason = Field("", title=gettext_noop("Reason"), description="Why it is cancelled (optional).")
+    reason: Reason = Field(
+        "", title=gettext_noop("Reason"), description="Why it is cancelled (optional).", examples=["The table paid at the bar"]
+    )
 
 
 class UsageSummary(Schema):
@@ -271,10 +312,10 @@ class UsageSummary(Schema):
 
 class JobSummaryOut(Schema):
     usages: list[UsageSummary] = Field(description="Each function, receipts, kitchen, bar and labels, in that order.")
-    pending: int = Field(description="Jobs waiting, every function.")
-    sent: int = Field(description="Jobs a device has and has not confirmed, every function.")
-    failed: int = Field(description="Failed jobs, every function.")
-    unknown: int = Field(description="Unknown jobs, every function: nobody knows whether they printed.")
+    pending: int = Field(description="Jobs waiting, every function.", examples=[3])
+    sent: int = Field(description="Jobs a device has and has not confirmed, every function.", examples=[1])
+    failed: int = Field(description="Failed jobs, every function.", examples=[0])
+    unknown: int = Field(description="Unknown jobs, every function: nobody knows whether they printed.", examples=[1])
 
 
 class UnknownCountOut(Schema):

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { account, click, flush, message, mountInbox, prop, words } from '../__tests__/mount-inbox';
 import { mountReply } from '../__tests__/mount-reply';
-import type { DraftOut } from '../operations/drafts';
+import type { DraftOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import { COMPOSER_SLOT, type ComposerHandle } from '../composables/useComposerAssistant';
 import EmailComposer from './EmailComposer.vue';
 import EmailFields from './EmailFields.vue';

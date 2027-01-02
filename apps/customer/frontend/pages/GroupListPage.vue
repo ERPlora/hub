@@ -22,7 +22,7 @@ import { useConfigRows } from '../lib/useConfigRows';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { withDescending } from '../lib/listSort';
 import { listLink } from '../../../../base/frontend/lib/list-link';
-import type { GroupListIn, GroupRow } from '../operations/groups';
+import type { GroupListIn, GroupRow } from '../../../../frontend/generated/operation-types/customer';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailure } from '../../../../base/frontend/lib/live-read';
 

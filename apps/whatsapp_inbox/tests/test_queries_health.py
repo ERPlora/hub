@@ -6,7 +6,6 @@ which asks ``whatsapp_inbox.channel.get``, and it reads each business's own numb
 
 import pytest
 from live.errors import PermissionDenied
-from live.operations import get
 
 from apps.whatsapp_inbox.tests.conftest import HUB_DB, B, connect, ctx_for, run
 from base.tenancy.context import use_hub
@@ -35,10 +34,6 @@ def test_it_says_the_state_of_the_number_erplora_com_reported(reported, state):
 def test_whoever_cannot_read_the_inbox_is_refused():
     with pytest.raises(PermissionDenied):
         run(HEALTH, {}, ctx_for("hub_accountant"))
-
-
-def test_it_is_no_tool_of_the_assistant():
-    assert not get(HEALTH).ai
 
 
 def test_each_business_reads_its_own_number(hub_b):

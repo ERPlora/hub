@@ -10,7 +10,7 @@ import { shallowRef, useTemplateRef, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../../base/frontend/components/BusinessMoneyError.vue';
 import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-changes';
-import type { OpenLineIn } from '../../operations/lines';
+import type { OpenLineIn } from '../../../../../frontend/generated/operation-types/sale';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useKeypadAmount } from '../../composables/pos/useKeypadAmount';
 import { moneyDecimals } from '../../lib/format';

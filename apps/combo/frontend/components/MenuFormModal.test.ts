@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { ComboOut } from '../operations';
+import type { ComboOut } from '../../../../frontend/generated/operation-types/combo';
 import {
   expectAmountLeftWaitsForMoney,
   expectSaveWaitsForMoney,

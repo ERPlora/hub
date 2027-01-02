@@ -5,7 +5,7 @@ import { ApiError, type LiveClient } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { datumWords, namedBy } from '../__tests__/datum-words';
-import type { DatumWords } from '../operations/catalog';
+import type { DatumWords } from '../../../frontend/generated/operation-types/base';
 import { writeCard } from './assistant-card';
 import { cardWords } from './assistant-card-words';
 

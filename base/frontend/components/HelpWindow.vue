@@ -6,7 +6,7 @@ import { IonButton, IonSkeletonText } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import type { AppHelp } from '../operations-help';
+import type { AppHelpOut } from '../../../frontend/generated/operation-types/base';
 import {
   assistantQuestion,
   createHelpStore,
@@ -26,7 +26,7 @@ const router = useRouter();
 const session = useSession();
 const assistant = useAssistant();
 const store = createHelpStore(useLiveClient());
-const help = shallowRef<AppHelp>();
+const help = shallowRef<AppHelpOut>();
 const loading = shallowRef(false);
 const failed = shallowRef(false);
 const lastFlow = shallowRef<string>();

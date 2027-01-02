@@ -13,11 +13,12 @@ from pathlib import Path
 import pytest
 from django.apps import apps
 from live.context import OperationContext, Scope
-from live.operations import INTERNAL, get, registry
+from live.operations import get, registry
 
 from apps.kitchen.tests.conftest import HUB_DB, A, add_line, ctx_for, make_station, open_check, run
 from base import cards
 from base.tenancy.context import use_hub
+from base.assistant.tools import is_tool
 from base.tests.test_assistant_card_values_references import AN_ID
 
 A_MISSING_ID = "0192f0b2-3333-7000-8000-000000000003"
@@ -456,9 +457,9 @@ def test_a_record_of_another_business_is_left_out(hub_a, hub_b):
 @pytest.mark.parametrize("name", ["kitchen.station.get", "kitchen.item.get"])
 def test_the_reads_that_name_a_station_or_a_dish_are_no_tool_route_nor_live_query(name):
     """They exist for the card alone: the model reads the stations from their list and the dishes with their ticket,
-    the screens and the API too; so they are no tool of the assistant (``INTERNAL``) nor a route of the API."""
+    the screens and the API too; so they are no tool of the assistant nor a route of the API."""
     read = registry[name]
-    assert (read.kind, read.permission, read.ai, read.expose_api) == ("query", "kitchen.view_ticket", INTERNAL, False)
+    assert (read.kind, read.permission, is_tool(read), read.expose_api) == ("query", "kitchen.view_ticket", False, False)
 
 
 @HUB_DB

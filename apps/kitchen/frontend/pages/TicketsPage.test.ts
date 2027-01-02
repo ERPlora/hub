@@ -23,7 +23,7 @@ import {
 } from '../__tests__/mount-kitchen';
 import TicketDetailModal from '../components/TicketDetailModal.vue';
 import TicketFormModal from '../components/TicketFormModal.vue';
-import type { TicketRowOut } from '../operations/tickets';
+import type { TicketRowOut } from '../../../../frontend/generated/operation-types/kitchen';
 import TicketsPage from './TicketsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutTables, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';

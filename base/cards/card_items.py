@@ -1,6 +1,6 @@
 """A list of objects on the card of a write, each item in the words its app's screen says it with: a payment method
 with its suggestions («Tarjeta: 5 %, 10 %, 2,00 €»), a step of an automation as its editor names it. Its write names
-who says them, by the datum of the list (``ai={"items": {"<datum>": <who>}}``); the card, which says a line by its
+who says them, by the datum of the list (``confirm=Confirm(items={"<datum>": <who>})``); the card, which says a line by its
 names and figures, counts one whose items carry their own settings («Métodos: 1 elemento»)."""
 
 from collections.abc import Callable
@@ -22,7 +22,7 @@ ItemWords = Callable[[OperationContext, list], list[str] | None]
 def said(op: Operation, ctx: OperationContext, fields: list[dict], taken: dict) -> list[dict]:
     """``fields`` with each list whose write names who says its items in those words (``NAMED``). ``taken``: the data
     as the write takes them. A list the write refuses, or whose words leave an item out, stays as it came."""
-    sayers = op.ai.get("items") if isinstance(op.ai, dict) else None
+    sayers = op.confirmation.items
     if not isinstance(sayers, dict):
         return fields
     return [_said(op, ctx, field, sayers.get(field["name"]), taken) for field in fields]

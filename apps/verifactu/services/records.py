@@ -3,6 +3,7 @@ and reconciled with what the AEAT already holds."""
 
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -48,26 +49,15 @@ CORRECT = "verifactu.correct_record"
     permission="verifactu.add_record",
     input=RecordCreateIn,
     output=RecordCreateOut,
-    ai={
-        "description": "Seal the VeriFactu registration record of an issued invoice (by its id or its number): it is "
-        "chained with its fingerprint, gets its QR and waits in the queue to go to the AEAT. It also happens by itself "
-        "when an invoice is issued; asking again answers the same record. In production it is refused while the "
-        "business has no way to the AEAT (the route's own code), so the sale or invoice is not issued.",
-        "risk": "normal",
-        "check": "verifactu.record.invoice",
-        "asks": {
-            "en": (
-                "chain the registration of the last invoice we issued",
-                "make the VeriFactu QR an issued invoice is missing",
-            ),
-            "es": (
-                "encadena el registro de la última factura que emitimos, con su sitio en la cola",
-                "genera el QR de VeriFactu que le falta a una factura emitida",
-            ),
-        },
-    },
+    confirm=Confirm(check="verifactu.record.invoice"),
 )
 def create_record(ctx: OperationContext, data: RecordCreateIn) -> RecordCreateOut:
+    """Seals the VeriFactu registration record of an issued invoice, by its id or its number: chained by its fingerprint
+    and with its QR.
+
+    It then waits in the queue to go to the AEAT. It also happens by itself when an invoice is issued; asking again
+    answers the same record. In production it is refused while the business has no way to the AEAT, so the sale or
+    invoice is not issued."""
     refuse_outside_spain(ctx)
     invoice = find_invoice(data.invoice_id, data.number)
     config = _config(lock=False)
@@ -90,25 +80,14 @@ def create_record(ctx: OperationContext, data: RecordCreateIn) -> RecordCreateOu
     permission=CORRECT,
     input=RecordCorrectIn,
     output=RecordCreateOut,
-    ai={
-        "description": "Correct (subsanar) a registration the AEAT rejected or accepted with errors (by its id or its "
-        "invoice's number): a new record of the same invoice, read again, marked as a correction, enters the queue; "
-        "the old one is kept as it is. If the invoice itself is wrong, rectify it in Invoicing instead.",
-        "risk": "high",
-        "check": "verifactu.record.find",
-        "asks": {
-            "en": (
-                "correct the registration the AEAT rejected",
-                "fix the registration accepted with errors",
-            ),
-            "es": (
-                "subsana el registro que rechazó la AEAT",
-                "corrige el registro aceptado con errores",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="verifactu.record.find"),
 )
 def correct_record(ctx: OperationContext, data: RecordCorrectIn) -> RecordCreateOut:
+    """Corrects (subsanación) a registration the AEAT rejected or accepted with errors, by its id or its invoice's
+    number, with a new record of the same invoice.
+
+    The invoice is read again, the new record is marked as a correction and enters the queue; the old one is kept as
+    it is. A wrong invoice is not corrected here: it is rectified in Invoicing."""
     refuse_outside_spain(ctx)
     target = find_record(data.record_id, data.invoice_number, lock=True)
     if not can_correct(target):
@@ -127,26 +106,14 @@ def correct_record(ctx: OperationContext, data: RecordCorrectIn) -> RecordCreate
     permission=CORRECT,
     input=RecordCancelIn,
     output=RecordCreateOut,
-    ai={
-        "description": "Cancel the registration of an invoice issued BY ERROR (by the record's id or the invoice's "
-        "number), with the reason: a chained cancellation record (RegistroAnulacion) is sealed and sent. A refund or "
-        "a correction is never this: it is a rectifying invoice in Invoicing. The invoice stays in Invoicing.",
-        "risk": "high",
-        "check": "verifactu.record.find",
-        "asks": {
-            "en": (
-                "cancel the VeriFactu registration of an invoice issued by mistake",
-                "cancel the registration of an invoice we should not have issued",
-            ),
-            "es": (
-                "anula el registro de una factura que se emitió por error",
-                "anula en Hacienda la factura que emitimos sin querer",
-                "esa factura fue una equivocación, anula su registro",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="verifactu.record.find"),
 )
 def cancel_record(ctx: OperationContext, data: RecordCancelIn) -> RecordCreateOut:
+    """Cancels the registration of an invoice issued by error, by the record's id or the invoice's number: a chained
+    cancellation record is sealed and sent.
+
+    It is a RegistroAnulacion, and its reason is required. A refund or a correction is never this but a rectifying
+    invoice in Invoicing; the invoice itself stays in Invoicing."""
     refuse_outside_spain(ctx)
     target = find_record(data.record_id, data.invoice_number, lock=True)
     if target.record_type != Record.Type.ALTA:
@@ -179,25 +146,14 @@ def cancel_record(ctx: OperationContext, data: RecordCancelIn) -> RecordCreateOu
     permission=TRANSMIT,
     input=RecordTransmitIn,
     output=TransmitOut,
-    ai={
-        "description": "Send a VeriFactu record to the AEAT now (by its id or its invoice's number), with the earlier "
-        "pending ones of its chain, through ERPlora's gateway, respecting the AEAT's waiting time. It is never taken as "
-        "accepted without the AEAT's answer; without the gateway it stays in the queue.",
-        "risk": "high",
-        "check": "verifactu.record.find",
-        "asks": {
-            "en": (
-                "send VeriFactu entry 12 to the AEAT now",
-                "file that queued registration with the AEAT",
-            ),
-            "es": (
-                "manda a la AEAT el registro 12 con sus anteriores",
-                "remite a Hacienda ese registro que espera",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="verifactu.record.find"),
 )
 def transmit_record(ctx: OperationContext, data: RecordTransmitIn) -> TransmitOut:
+    """Sends a VeriFactu record to the AEAT now, by its id or its invoice's number, with the earlier pending ones of its
+    chain, through ERPlora's gateway.
+
+    It respects the AEAT's waiting time and never takes a record as accepted without the AEAT's answer; without the
+    gateway it stays in the queue."""
     refuse_outside_spain(ctx)
     record = find_record(data.record_id, data.invoice_number)
     if record.status not in Record.UNSENT:
@@ -211,27 +167,15 @@ def transmit_record(ctx: OperationContext, data: RecordTransmitIn) -> TransmitOu
     permission=TRANSMIT,
     input=RecordReconcileIn,
     output=ReconcileOut,
-    ai={
-        "description": "Ask the AEAT, through ERPlora's gateway, whether it already holds a record of the VeriFactu "
-        "queue (by its id or its invoice's number; typically one sent without an answer). Only when it holds that very "
-        "record (same fingerprint) does it leave the queue as registered; otherwise nothing changes and it is sent "
-        "again. Nothing the AEAT does not hold ever leaves the queue.",
-        "risk": "high",
-        "check": "verifactu.record.find",
-        "asks": {
-            "en": (
-                "reconcile VeriFactu entry 12 with the AEAT",
-                "ask the AEAT whether it holds that unanswered filing",
-            ),
-            "es": (
-                "concilia con la AEAT el registro 12 que no tuvo respuesta",
-                "mira en Hacienda si consta el registro que nunca tuvo respuesta",
-                "si en Hacienda ya consta el registro sin respuesta, sácalo de la cola",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="verifactu.record.find"),
 )
 def reconcile_record(ctx: OperationContext, data: RecordReconcileIn) -> ReconcileOut:
+    """Asks the AEAT, through ERPlora's gateway, whether it already holds a record of the queue, by its id or its
+    invoice's number.
+
+    Typically one sent without an answer. Only when the AEAT holds that very record (same fingerprint) does the
+    record leave the queue as registered; otherwise nothing changes and it is sent again. Nothing the AEAT does not
+    hold ever leaves the queue."""
     refuse_outside_spain(ctx)
     found = find_record(data.record_id, data.invoice_number)
     if found.status not in Record.UNSENT:

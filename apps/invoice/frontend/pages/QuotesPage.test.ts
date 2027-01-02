@@ -13,7 +13,7 @@ import { liveTable } from '../__tests__/live-table';
 import { flush, type MountOptions, mountInvoice, OWNER } from '../__tests__/mount-invoice';
 import QuoteNumberingModal from '../components/QuoteNumberingModal.vue';
 import { plain } from '../lib/format';
-import type { QuoteRowOut } from '../operations/quotes';
+import type { QuoteRowOut } from '../../../../frontend/generated/operation-types/invoice';
 import QuotesPage from './QuotesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';

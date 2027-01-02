@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { app as appRow } from '../__tests__/app-row';
-import type { AppRow } from '../operations/apps';
+import type { AppOut } from '../../../frontend/generated/operation-types/base';
 import {
   appActions,
   appStateLabel,
@@ -14,22 +14,22 @@ import {
   offersUpgrade,
 } from './apps-table';
 
-function app(fields: Partial<AppRow> = {}): AppRow {
+function app(fields: Partial<AppOut> = {}): AppOut {
   return appRow('flow', { name: 'Flows', ...fields });
 }
 /** The keys a test reads back instead of the words. */
 const t = (key: string, values?: Record<string, unknown>) => (values ? `${key}(${Object.values(values).join(',')})` : key);
 const owner = (extra: Partial<AppsTableState> = {}): AppsTableState => ({ t, mayManage: true, mayBuy: true, pending: null, ...extra });
-const ids = (state: AppsTableState, row: AppRow) => appActions(state).filter((a) => a.hidden?.(row) !== true).map((a) => a.id);
+const ids = (state: AppsTableState, row: AppOut) => appActions(state).filter((a) => a.hidden?.(row) !== true).map((a) => a.id);
 
 describe('appSwitch: the switch of an app', () => {
-  const read = (state: AppsTableState, row: AppRow) => {
+  const read = (state: AppsTableState, row: AppOut) => {
     const s = appSwitch(state);
     return { checked: s.checked(row), disabled: s.disabled?.(row), busy: s.busy?.(row) };
   };
 
   it('on for an app on or being set up; off for one off, failed or without its right', () => {
-    const on = (state: AppRow['state']) => appSwitch(owner()).checked(app({ state }));
+    const on = (state: AppOut['state']) => appSwitch(owner()).checked(app({ state }));
     expect([on('on'), on('creating'), on('off'), on('failed'), on('blocked')]).toEqual([true, true, false, false, false]);
   });
 
@@ -42,7 +42,7 @@ describe('appSwitch: the switch of an app', () => {
   });
 
   it('moves when the app can be turned off, on or retried; never one refused, being set up or without its right', () => {
-    const disabled = (row: AppRow) => read(owner(), row).disabled;
+    const disabled = (row: AppOut) => read(owner(), row).disabled;
     expect([disabled(app()), disabled(app({ state: 'off' })), disabled(app({ state: 'failed' }))]).toEqual([false, false, false]);
     expect([disabled(app({ refusal: 'Never off.' })), disabled(app({ state: 'off', refusal: 'Not here.' })), disabled(app({ state: 'blocked' }))]).toEqual([
       true,
@@ -80,7 +80,7 @@ describe('appSwitchColumn: the column of its own that holds the switch', () => {
 
 describe('the state of an app', () => {
   it('reads on, off, not available, needs a subscription, turning on and could not turn on, in its tone', () => {
-    const read = (fields: Partial<AppRow>) => [appStateLabel(t, app(fields)), appStateTone(app(fields))];
+    const read = (fields: Partial<AppOut>) => [appStateLabel(t, app(fields)), appStateTone(app(fields))];
     expect([
       read({}),
       read({ state: 'off' }),

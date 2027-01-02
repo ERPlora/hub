@@ -4,7 +4,7 @@ import logging
 
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.printing import events
@@ -21,7 +21,7 @@ PRUNE_BATCH = 500
 
 
 # Not an assistant tool: a scheduled task of the platform.
-@operation("printing.job.prune", kind="command", permission=SYSTEM, input=EmptyIn, output=PruneOut, ai=INTERNAL)
+@operation("printing.job.prune", kind="command", permission=SYSTEM, input=EmptyIn, output=PruneOut)
 def prune_jobs(ctx: OperationContext, data: EmptyIn) -> dict:
     """Deletes the jobs that ended over ``KEEP_FINISHED`` ago (the oldest first, ``PRUNE_BATCH`` at most).
     A job still waiting or sent is never touched; a deleted job's key can be queued again."""

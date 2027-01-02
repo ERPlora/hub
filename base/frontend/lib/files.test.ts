@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { FileItem } from '../operations/files';
+import type { FileItemOut } from '../../../frontend/generated/operation-types/base';
 import {
   afterDelete,
   afterMove,
@@ -221,7 +221,7 @@ describe('joinSentences', () => {
 // hub#578 (BASE-F74): a spreadsheet and a Word document are read here too. The server serves them as bytes, with no
 // preview of its own (`base/files/names.py`, `SERVED`); the screen knows them by the type the server gives them.
 describe('the viewer of a file', () => {
-  const file = (preview: FileItem['preview'], content_type: string) => ({ preview, content_type });
+  const file = (preview: FileItemOut['preview'], content_type: string) => ({ preview, content_type });
 
   it('is a spreadsheet for an .xlsx (or .xlsm) and a document for a .docx, by the type the server gives them', () => {
     expect(viewerOf(file('', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'))).toBe('sheet');

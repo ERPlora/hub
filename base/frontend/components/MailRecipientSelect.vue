@@ -6,7 +6,11 @@ import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
-import type { MailRecipient } from '../operations/people';
+
+export interface MailRecipient {
+  name: string;
+  email: string;
+}
 
 const props = withDefaults(
   defineProps<{

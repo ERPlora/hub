@@ -1,7 +1,7 @@
 import { toastError, toastInfo } from '@erplora/ui/shell';
 import { computed, getCurrentScope, watch } from 'vue';
 
-import type { OrderOut } from '../../operations/orders';
+import type { OrderOut } from '../../../../../frontend/generated/operation-types/sale';
 import { useT } from '../useT';
 import type { CheckWrites } from './useCheckWrites';
 import type { TillOptions } from './useTill';

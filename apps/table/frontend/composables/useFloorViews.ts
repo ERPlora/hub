@@ -3,8 +3,7 @@ import { computed, type ComputedRef } from 'vue';
 
 import { floorView } from '../lib/floor-view';
 import { useBusinessMoney } from '../lib/format';
-import type { TableOut } from '../operations/floor';
-import type { SettingsOut } from '../operations/settings';
+import type { SettingsOut, TableOut } from '../../../../frontend/generated/operation-types/table';
 import { useLocale, useT } from './useT';
 
 export interface FloorViewSource {

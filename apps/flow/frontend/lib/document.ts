@@ -6,10 +6,18 @@
 // `steps.s1.id`, which keeps its type) or text with `{{path}}` inside (always text). They are mirrored
 // because the editor applies them while the owner types.
 import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
-import type { CatalogOut } from '../operations/catalog';
-import type { Condition, Operator, Step, StepKind, Trigger } from '../operations/document';
-import type { FlowOut } from '../operations/flows';
+import type { CatalogOut, ClauseOut, CreateIn, FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { isPath } from './paths';
+
+export type Trigger = NonNullable<CreateIn['trigger']>;
+export type Step = FlowOut['steps'][number];
+export type StepKind = Step['kind'];
+export type HttpStep = Extract<Step, { kind: 'http' }>;
+export type AskStep = Extract<Step, { kind: 'ask' }>;
+export type AssistantStep = Extract<Step, { kind: 'assistant' }>;
+export type Operator = ClauseOut['op'];
+/** `{path: {operator: value}}`, every comparison at once. */
+export type Condition = Record<string, Partial<Record<Operator, unknown>>>;
 
 /** What the editor holds: the automation's name, its switch, its trigger and its steps. */
 export interface FlowDocument {
@@ -36,10 +44,7 @@ export interface DataChoice {
   example: unknown;
 }
 
-export type DelayUnit = 'minutes' | 'hours' | 'days';
-
 const TEMPLATE_RE = /\{\{\s*([^{}]*?)\s*\}\}/g;
-const UNIT_SECONDS: Record<DelayUnit, number> = { days: 86400, hours: 3600, minutes: 60 };
 
 export const OPERATORS: readonly Operator[] = ['eq', 'neq', 'in', 'exists', 'contains', 'gt', 'gte', 'lt', 'lte'];
 
@@ -216,21 +221,6 @@ export function asCallText(value: unknown): string {
 
 export function missingGrants(steps: readonly Step[], grants: readonly string[]): string[] {
   return requiredGrants(steps).filter((name) => !grants.includes(name));
-}
-
-// ── Waits ──────────────────────────────────────────────────────────────────────────────────────
-
-/** `seconds` in the largest unit it is whole in, or in `unit` when it is whole in it: a 0 is whole in every unit. */
-export function delayParts(seconds: number, unit?: DelayUnit): { amount: number; unit: DelayUnit } {
-  if (unit && seconds % UNIT_SECONDS[unit] === 0) return { amount: seconds / UNIT_SECONDS[unit], unit };
-  for (const whole of ['days', 'hours'] as const) {
-    if (seconds % UNIT_SECONDS[whole] === 0) return { amount: seconds / UNIT_SECONDS[whole], unit: whole };
-  }
-  return { amount: Math.max(1, Math.round(seconds / 60)), unit: 'minutes' };
-}
-
-export function secondsOf(amount: number, unit: DelayUnit): number {
-  return Math.round(amount * UNIT_SECONDS[unit]);
 }
 
 // ── Conditions ─────────────────────────────────────────────────────────────────────────────────

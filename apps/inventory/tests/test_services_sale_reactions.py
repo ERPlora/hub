@@ -32,6 +32,7 @@ from apps.inventory.tests.test_services import (
 )
 
 from .conftest import A, HUB_DB, ctx_for
+from base.operation_description import description_of
 
 #: The general tax category every product of these tests takes, created before each test.
 __all__ = ["general"]
@@ -312,7 +313,7 @@ def refunded(sale_id, *lines, refund_id=None, reason="returned"):
 def test_restore_refund_is_a_reaction_of_the_platform_without_a_route():
     op = get("inventory.stock.restore_refund")
     assert (op.kind, op.permission, op.expose_api) == ("command", "inventory.system", False)
-    assert op.ai["risk"] == "high" and op.ai["description"]
+    assert op.confirmation.risk == "high" and description_of(op)
     # Not a permission of any role: the owner holds every permission inventory declares, not this one.
     with pytest.raises(PermissionDenied):
         op(ctx_for("hub_owner"), op.input.model_validate({"sale_id": str(uuid.uuid7()), "refund_id": str(uuid.uuid7())}))

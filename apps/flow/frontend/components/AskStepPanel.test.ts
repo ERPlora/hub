@@ -3,7 +3,7 @@
 // on», it says how to act on the answer afterwards. The server's refusals show by field.
 import { describe, expect, it } from 'vitest';
 
-import type { Step } from '../operations/document';
+import type { Step } from '../lib/document';
 import { ionValue, mountFlow } from '../__tests__/mount-flow';
 import AskStepPanel from './AskStepPanel.vue';
 import ValueBox from './ValueBox.vue';

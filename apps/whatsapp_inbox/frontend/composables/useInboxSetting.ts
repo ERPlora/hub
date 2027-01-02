@@ -3,7 +3,7 @@
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { computed, ref, watch } from 'vue';
 
-import type { SettingsOut } from '../operations/settings';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 
 export function useInboxSetting(name: keyof SettingsOut) {
   const { data, error: loadError } = useLive('whatsapp_inbox.settings.get', {});

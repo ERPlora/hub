@@ -18,7 +18,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { searchTaxCategories } from '../lib/pickers';
-import type { GroupOut, OptionIn, OptionOut, OptionPatchIn } from '../operations';
+import type { GroupOut, OptionIn, OptionOut, OptionPatchIn } from '../../../../frontend/generated/operation-types/modifier';
 
 const props = defineProps<{
   /** The group the option belongs to. */

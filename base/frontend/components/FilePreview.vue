@@ -32,7 +32,7 @@ import { type DocumentNode, readDocument, readSheets } from '../lib/office';
 import { renderPdf } from '../lib/pdf';
 import { sheetCellText } from '../lib/sheet-formats';
 import { decodeText } from '../lib/table-file';
-import type { FileItem } from '../operations/files';
+import type { FileItemOut } from '../../../frontend/generated/operation-types/base';
 import FileDocument from './FileDocument.vue';
 import FileJsonTree from './FileJsonTree.vue';
 import FileSheets from './FileSheets.vue';
@@ -50,7 +50,7 @@ const emit = defineEmits<{ close: []; download: [] }>();
 const { t, locale } = useBaseI18n();
 
 /** What the viewer needs of a file: one of Files, or one a page holds. */
-type PreviewedFile = Pick<FileItem, 'path' | 'name' | 'size' | 'content_type' | 'preview' | 'read'>;
+type PreviewedFile = Pick<FileItemOut, 'path' | 'name' | 'size' | 'content_type' | 'preview'> & Partial<Pick<FileItemOut, 'read'>>;
 /** `error`: the file did not arrive; `damaged`: it arrived and could not be read; `tooLarge`: not read, too big. */
 type State = 'loading' | 'ready' | 'error' | 'damaged' | 'tooLarge';
 /** What the preview fetches and draws itself (the rest loads from its address, or is not shown). */

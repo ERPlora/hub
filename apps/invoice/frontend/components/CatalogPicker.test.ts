@@ -10,7 +10,7 @@ import { expectHeard } from '../../../../base/frontend/__tests__/native-button';
 import { click, flush, mountInvoice, OWNER } from '../__tests__/mount-invoice';
 import type { Answers } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { INVOICE_SHEET, QUOTE_SHEET, type SheetReads } from '../lib/sheetReads';
-import type { CatalogItemOut, CatalogItemsOut } from '../operations/catalog';
+import type { CatalogItemOut, CatalogItemsOut } from '../../../../frontend/generated/operation-types/invoice';
 import CatalogPicker from './CatalogPicker.vue';
 
 const EUR = { currency: 'EUR', decimals: 2 };

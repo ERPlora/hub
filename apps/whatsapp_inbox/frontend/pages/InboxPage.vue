@@ -36,14 +36,14 @@ import { useUnsentScreen } from '../../../../base/frontend/lib/unsent-writing';
 import { formatMessageTime } from '../lib/format';
 import { kindLabel } from '../lib/thread';
 import { inboxWriting } from '../lib/writing';
-import type { ConversationListIn, ConversationOut, ConversationStatus } from '../operations/conversations';
+import type { ConversationListIn, ConversationOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import { useAddressWindow } from '../../../../base/frontend/lib/address-window';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('whatsapp_inbox');
 
-const STATUSES: readonly ConversationStatus[] = ['open', 'pending', 'closed'];
+const STATUSES: readonly ConversationOut['status'][] = ['open', 'pending', 'closed'];
 
 const session = useSession();
 const seesContact = computed(() => session.can('base.view_customer_contact'));
@@ -61,7 +61,7 @@ const filters = ref<DataTableFilters>({});
 const query = computed<Partial<ConversationListIn>>(() => {
   const f = filters.value;
   return {
-    ...(f.status ? { status: f.status as ConversationStatus } : {}),
+    ...(f.status ? { status: f.status as ConversationOut['status'] } : {}),
     ...(f.assigned ? { assigned: f.assigned } : {}),
     ...(f.unread ? { unread: f.unread === 'true' } : {}),
     ...(f.awaiting_reply ? { awaiting_reply: f.awaiting_reply === 'true' } : {}),

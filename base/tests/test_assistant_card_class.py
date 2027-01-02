@@ -603,9 +603,9 @@ def said_line(line: dict, defs: dict) -> bool:
 def lists_of_objects_said_by_nobody(op: Operation) -> list[str]:
     """The lists of ``op`` whose items are objects the card cannot say by itself (``said_line``: a step with its
     settings, a payment method with its suggestions, a tier of two figures) and whose write names nobody who says them
-    (``ai={"items": {"<datum>": …}}``, ``base.cards.card_items``)."""
+    (``Confirm.items``, ``base.cards.card_items``)."""
     props, defs = schema_of(op)
-    sayers = (op.ai.get("items") if isinstance(op.ai, dict) else None) or {}
+    sayers = op.confirmation.items or {}
     found = []
     for name, prop in props.items():
         lists = [branch for branch in _branches(prop, defs) if branch.get("type") == "array"]

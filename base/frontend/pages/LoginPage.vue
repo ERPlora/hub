@@ -15,7 +15,7 @@ import PinDoor from '../components/PinDoor.vue';
 import { createBadgeReader, enterWith, leaveTo, nextWithHash, safeNext } from '../lib/access';
 import { ENTRY_HELD, useHeldEntry } from '../lib/held-entry';
 import { useBaseI18n } from '../lib/i18n';
-import type { AccessDoor } from '../operations/access';
+import type { AccessDoorOut } from '../../../frontend/generated/operation-types/base';
 
 const REREAD_MS = 60_000;
 
@@ -33,7 +33,7 @@ const notice = computed(() => {
   return value === 'ended' || value === 'device_limit' ? value : null;
 });
 
-const door = ref<AccessDoor | null>(null);
+const door = ref<AccessDoorOut | null>(null);
 const doorFailed = ref(false);
 const tab = ref<'pin' | 'account'>('pin');
 const busy = ref(false);

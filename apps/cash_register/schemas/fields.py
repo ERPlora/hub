@@ -44,6 +44,12 @@ A_DRAWER_TO_OPEN_SAID = names("cash_register.session.drawer", by="register_name"
 A_DRAWER_SAID = names("cash_register.register.find", by="register_name", as_said=True, unless=("register_id",))
 
 
+#: The ids and the number the API's examples use, the same in every schema so that they follow one shift.
+SESSION_ID_EXAMPLE = "0193f4a2-7c1e-7b3d-9a45-2e6f1c8d0b17"
+SESSION_NUMBER_EXAMPLE = "S-261014-0001"
+DRAWER_ID_EXAMPLE = "0193f4a0-1b2c-7d3e-8f40-5a6b7c8d9e01"
+
+
 def _text(max_length: int, min_length: int = 0) -> type[str]:
     return Annotated[
         str,
@@ -83,8 +89,8 @@ class EmptyIn(Closed):
 
 
 class PageIn(Closed):
-    limit: int = Field(50, ge=1, le=100, description="Rows per page, 1 to 100.")
-    offset: int = Field(0, ge=0, description="Rows to skip.")
+    limit: int = Field(50, ge=1, le=100, description="Rows per page, 1 to 100.", examples=[20])
+    offset: int = Field(0, ge=0, description="Rows to skip.", examples=[0])
 
 
 class Page(Schema, Generic[T]):

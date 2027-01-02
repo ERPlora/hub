@@ -30,12 +30,10 @@ def _stuck_at(status: str, waits: dt.timedelta) -> dt.datetime | None:
     permission=DELIVER,
     input=EmailResumeIn,
     output=PendingOut,
-    ai={
-        "description": "System only, for the scheduler: when the first email nobody took, or one that stopped while it "
-        "was sent, is due to be resumed (invoice.email.resume); none when every email has ended."
-    },
 )
 def next_resume(ctx: OperationContext, data: EmailResumeIn) -> dict:
+    """For the scheduler: when the first email nobody took, or one that stopped while it was sent, is due to be resumed
+    (invoice.email.resume); none when every email has ended."""
     stuck = (
         _stuck_at(InvoiceEmail.Status.QUEUED, QUEUED_AT_MOST),
         _stuck_at(InvoiceEmail.Status.SENDING, SENDING_AT_MOST),

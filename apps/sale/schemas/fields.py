@@ -93,6 +93,13 @@ A_DISH_SAID = {
 A_METHOD_SAID = names("sale.payment_method.find", by="method", as_said=True, unless=("method_id",))
 A_SALE_SAID = names("sale.sale.get", by="sale", name=("number",), as_said=True, unless=("sale_id",))
 A_CUSTOMER_SAID = names("sale.sale.customer", by="customer", as_said=True, unless=("customer_id",))
+#: Example values the API documentation shows, shared by every schema that takes the same record.
+EXAMPLE_CHECK_ID = "0195a3c4-1f2e-7a8b-9c0d-1e2f3a4b5c6d"
+EXAMPLE_LINE_ID = "0195a3c4-2b7d-7c19-8e5f-6a7b8c9d0e1f"
+EXAMPLE_SALE_ID = "0195a3d1-7c4a-7e2b-a913-4d5e6f7a8b9c"
+EXAMPLE_SALE_NUMBER = "20270115-0042"
+EXAMPLE_STAFF_ID = "01958f20-3d9b-7f61-b2c4-5e6f7a8b9c0d"
+EXAMPLE_ATTEMPT_KEY = "till-2:charge-0042"
 #: One of the lines of a check a write takes, by its id, and one of the options of Modifiers a line carries.
 CheckLineId = Annotated[UUID, Field(json_schema_extra=A_CHECK_LINE)]
 ModifierId = Annotated[UUID, Field(json_schema_extra=A_MODIFIER)]

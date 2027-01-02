@@ -9,7 +9,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { type Provider } from './assistant-provider';
-import { agentAtRest, agentAtWork } from './agent-at-work';
+import { agentAtRest, agentInThePlan } from './agent-at-work';
 import { emptyMonth } from './assistant-real';
 import { cardDeletes } from './customer-helpers';
 import { chats, relay, seededProvider } from './provider-helpers';
@@ -25,7 +25,7 @@ export function answerSpec(cleanUp: () => void): () => Provider {
   test.beforeEach(() => {
     cleanUp();
     pushChannel({ status: 'connected' });
-    agentAtWork();
+    agentInThePlan();
   });
   test.afterAll(async () => {
     cleanUp();

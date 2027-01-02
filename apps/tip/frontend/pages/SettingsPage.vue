@@ -18,7 +18,7 @@ import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import '../../../../base/frontend/settings.css';
 import MethodSuggestions from '../components/MethodSuggestions.vue';
 import { type MethodFields, suggestionErrors, toFields, toServer } from '../lib/suggestions';
-import type { SettingsOut } from '../operations';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/tip';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 interface Form {

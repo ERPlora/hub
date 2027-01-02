@@ -4,6 +4,7 @@ from typing import Any
 
 from django.db import IntegrityError
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.operations import atomic, operation
@@ -99,29 +100,14 @@ def _default_changed(ctx: OperationContext, price_list: PriceList, previous: Pri
     input=PriceListIn,
     output=PriceListOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "create a separate one for the partners' club",
-                "start a new one for hotels with code HOT-1",
-                "create the club's own one, code CLUB-1",
-            ),
-            "es": (
-                "crea una aparte para el club de socios",
-                "da de alta una nueva para hoteles con código HOT-1",
-                "crea la del club con código CLUB-1",
-            ),
-        },
-        "description": "Create a price list: its code (unique, e.g. WHOLESALE) and name, and if wanted its currency, "
-        "whether its prices carry the tax, the customer group whose members get it (by name, e.g. VIP), its first "
-        "and last day, and whether it is the general list for everybody. It starts with no prices: add them with "
-        "pricing.price_item.add.",
-        "risk": "normal",
-        "check": "pricing.catalog.group",
-    },
+    confirm=Confirm(check="pricing.catalog.group"),
 )
 def create_price_list(ctx: OperationContext, data: PriceListIn) -> dict:
-    """Without a currency, the list is in the business's (its country's); the general one, only in that one."""
+    """Creates an empty price list: code and name and, optionally, currency, tax basis, customer group, first and last
+    day and whether it is the general list.
+
+    Its prices are added afterwards, one by one. Without a currency, the list is in the business's (its country's);
+    the general one, only in that one."""
     business = platform.business_currency(ctx.scope)
     currency = data.currency or business
     if data.is_default and currency != business:
@@ -158,27 +144,13 @@ def create_price_list(ctx: OperationContext, data: PriceListIn) -> dict:
     input=PriceListPatchIn,
     output=PriceListOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "rename the summer one to Summer 2027",
-                "the summer one has to last until October",
-                "move the end of the summer one to October",
-            ),
-            "es": (
-                "renombra la de verano como Verano 2027",
-                "que la de verano dure hasta octubre",
-                "cambia las fechas de la de verano",
-            ),
-        },
-        "description": "Change a price list, named by its id, code or name: only the fields sent (code, name, "
-        "currency, tax, customer group, first and last day). null takes the group, the tax or a day off. The "
-        "general list cannot get a group.",
-        "risk": "normal",
-        "check": ("pricing.price_list.get", "pricing.catalog.group"),
-    },
+    confirm=Confirm(check=("pricing.price_list.get", "pricing.catalog.group")),
 )
 def update_price_list(ctx: OperationContext, data: PriceListPatchIn) -> dict:
+    """Changes a price list named by its id, code or name: only the fields sent (code, name, currency, tax basis,
+    customer group, first and last day).
+
+    null takes the customer group, the tax basis or a day off. The general list cannot get a customer group."""
     price_list = find_list(data.id, data.price_list, lock=True)
     sent = data.model_fields_set
     changes: dict[str, Any] = {
@@ -219,27 +191,13 @@ def update_price_list(ctx: OperationContext, data: PriceListPatchIn) -> dict:
     permission="pricing.manage",
     input=PriceListDefaultIn,
     output=PriceListOut,
-    ai={
-        "asks": {
-            "en": (
-                "make Distributors the general one",
-                "the normal one for everybody has to be Distributors",
-                "Distributors should stop being the general one",
-            ),
-            "es": (
-                "haz que Distribuidores sea la general",
-                "la normal para todo el mundo tiene que ser la de Distribuidores",
-                "que Distribuidores deje de ser la general",
-            ),
-        },
-        "description": "Make a price list (by its id, code or name) the general one, for every customer: the list "
-        "that was general stops being so. With is_default false, take the mark off it (no general list). Only an "
-        "active list without customer group can be general.",
-        "risk": "high",
-        "check": "pricing.price_list.get",
-    },
+    confirm=Confirm(risk="high", check="pricing.price_list.get"),
 )
 def set_default_price_list(ctx: OperationContext, data: PriceListDefaultIn) -> dict:
+    """Makes a price list the general one, for every customer, and the previous general list stops being so; with
+    is_default false it takes the mark off.
+
+    Only an active list without a customer group can be the general one."""
     price_list = find_list(data.id, data.price_list, lock=True)
     if price_list.is_default == data.is_default:
         return list_row(price_list)
@@ -287,26 +245,11 @@ def _switch_list(ctx: OperationContext, data: PriceListRefIn, active: bool) -> d
     permission="pricing.manage",
     input=PriceListRefIn,
     output=PriceListOut,
-    ai={
-        "asks": {
-            "en": (
-                "freeze the winter one and keep what it has for later",
-                "switch off the winter one during January",
-                "stop applying the summer one for now",
-            ),
-            "es": (
-                "congela la de invierno y guarda lo suyo para más adelante",
-                "apaga la de invierno durante enero",
-                "deja de aplicar la de verano por ahora",
-            ),
-        },
-        "description": "Deactivate a price list (by its id, code or name) so it no longer prices new sales; its "
-        "prices are kept and pricing.price_list.activate brings it back. Not the general list.",
-        "risk": "high",
-        "check": "pricing.price_list.get",
-    },
+    confirm=Confirm(risk="high", check="pricing.price_list.get"),
 )
 def deactivate_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
+    """Deactivates a price list, named by its id, code or name, so it no longer prices new sales; its prices are kept and
+    it can be activated again. The general list cannot."""
     return _switch_list(ctx, data, active=False)
 
 
@@ -317,25 +260,10 @@ def deactivate_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
     permission="pricing.manage",
     input=PriceListRefIn,
     output=PriceListOut,
-    ai={
-        "asks": {
-            "en": (
-                "reactivate the Christmas one for the coming holidays",
-                "bring the Christmas one back for the coming sales",
-                "the winter one has to apply again",
-            ),
-            "es": (
-                "reactiva la de Navidad para las próximas fiestas",
-                "que la de Navidad vuelva a valer en las ventas",
-                "recupera la de invierno para este año",
-            ),
-        },
-        "description": "Bring a deactivated price list (by its id, code or name) back, so it prices new sales again.",
-        "risk": "high",
-        "check": "pricing.price_list.get",
-    },
+    confirm=Confirm(risk="high", check="pricing.price_list.get"),
 )
 def activate_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
+    """Brings a deactivated price list back, named by its id, code or name, so it prices new sales again."""
     return _switch_list(ctx, data, active=True)
 
 
@@ -346,28 +274,13 @@ def activate_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
     permission="pricing.manage",
     input=PriceListRefIn,
     output=PriceListDeletedOut,
-    ai={
-        "asks": {
-            "en": (
-                "delete the summer one entirely",
-                "remove the Christmas one, we no longer use it",
-                "get rid of the Hospitality one for good",
-            ),
-            "es": (
-                "borra entera la de verano",
-                "elimina la de Navidad, ya no la usamos",
-                "quita para siempre la de Hostelería",
-            ),
-        },
-        "description": "Delete a price list (by its id, code or name) for good, with all its prices: its code is free "
-        "again for a new one and sales already made do not change. Not the general list. To stop applying a list and "
-        "keep it, deactivate it instead (pricing.price_list.deactivate).",
-        "risk": "high",
-        "check": "pricing.price_list.get",
-    },
+    confirm=Confirm(risk="high", check="pricing.price_list.get"),
 )
 def delete_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
-    """Its prices go with it (the database's cascade); no other app points at a list: a sale keeps its own price."""
+    """Deletes a price list for good, with all its prices; its code is free again and sales already made keep their own
+    price. The general list cannot be deleted.
+
+    To stop applying a list and keep it, it is deactivated instead."""
     price_list = find_list(data.id, data.price_list, lock=True)
     if price_list.is_default:
         raise Conflict(str(LIST_DEFAULT_KEPT), code="pricing.price_list_is_default")

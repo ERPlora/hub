@@ -171,24 +171,14 @@ _SESSION_SORT = {"number": ("business_day", "sequence")}
     input=SessionListIn,
     output=SessionPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "show me this week's cash sessions",
-                "which till closes came out short?",
-            ),
-            "es": (
-                "enséñame las sesiones de caja de esta semana",
-                "¿qué cierres de caja tuvieron diferencia?",
-            ),
-        },
-        "description": "List the cash sessions, newest first: search by number; filter by status (open, closed), drawer, "
-        "business days and amounts in cents (opening float, expected, counted, difference; negative = short). The open "
-        "session carries its live expected cash unless a blind count hides it from the reader. Closed sessions sorted "
-        "by closed_at desc, limit 8, are the recent discrepancies."
-    },
 )
 def list_sessions(ctx: OperationContext, params: SessionListIn) -> dict:
+    """Lists the cash sessions (the shifts of the drawer), newest first by default, filtered by number, status,
+    drawer, business days and amounts.
+
+    Amounts are in cents of the business's currency, and a difference below zero means the drawer came out short.
+    Without permission to see every session, only the reader's own and the open one are listed; a blind count hides
+    the open session's expected cash from whoever may not see it."""
     sessions = SESSIONS.visible(ctx).select_related("register")
     if params.search:
         sessions = sessions.filter(contains_text(params.search.strip(), "number"))
@@ -230,26 +220,14 @@ def list_sessions(ctx: OperationContext, params: SessionListIn) -> dict:
     input=EmptyIn,
     output=CurrentOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "is the till open right now?",
-                "how much cash should be in the drawer now?",
-                "which cash shift is open?",
-            ),
-            "es": (
-                "¿está abierta la caja?",
-                "¿cuánto dinero tendría que haber ahora en el cajón?",
-                "¿qué turno de caja está abierto?",
-            ),
-        },
-        "description": "Is the drawer open? The open session (with its live expected cash, unless a blind count hides it), "
-        "whether the cash register is on (Sales should then charge cash only with a session open), whether the open "
-        "session is past its daily cut-off (it then takes nothing more), and how many sale lines fell in no shift and "
-        "their cash. A blind count hides the expected from whoever may not see it."
-    },
 )
 def current_session(ctx: OperationContext, params: EmptyIn) -> dict:
+    """Reads whether the drawer is open now: the open session with its live expected cash, whether the cash register
+    is on and whether its cut-off has passed.
+
+    With the cut-off passed, the open session takes nothing more until it is closed. It also counts the sale lines
+    that fell in no shift and their cash, in cents. A blind count hides the expected cash from whoever may not see
+    it; cash_register.session.get gives a session's full report."""
     settings, now = current_settings(), timezone.now()
     session = open_session_now(ctx)
     count, cash = 0, 0
@@ -274,24 +252,12 @@ def current_session(ctx: OperationContext, params: EmptyIn) -> dict:
     input=SessionGetIn,
     output=SessionOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "show me the report of session S-261014-0001",
-                "how did Monday's till shift go?",
-                "what difference did last night's session give and with what float did it start?",
-            ),
-            "es": (
-                "enséñame el informe de la sesión S-261014-0001",
-                "¿cómo fue el turno de caja del lunes?",
-                "¿qué diferencia dio la sesión de anoche y con cuánto fondo empezó?",
-            ),
-        },
-        "description": "One cash session by its id or number (S-261014-0001) with its report: who opened and closed it, its "
-        "drawer, opening float, sales by payment method, refunds and voids, cash in and out, what other apps recorded apart "
-        "(tips in cash, by card and paid out), comps at cost, expected, counted, difference and notes, in cents. A blind "
-        "count hides the expected of an open session from the reader."
-    },
 )
 def get_session(ctx: OperationContext, params: SessionGetIn) -> dict:
+    """Reads one cash session by its id or number with its report: float, sales by payment method, refunds, cash in
+    and out, expected, counted and difference.
+
+    A session number reads S-261014-0001. It also says who opened and closed it, its drawer, its notes, what other
+    apps recorded apart (tips) and the comps at cost; amounts in cents. A blind count hides an open session's expected
+    cash from whoever may not see it."""
     return session_detail(ctx, find_session(ctx, params.session_id, params.session))

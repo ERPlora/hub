@@ -3,8 +3,13 @@
 // `CustomFieldFacts`.
 import { decimalFieldText, decimalMark, readFigure } from '@erplora/ui/components';
 
-import type { CustomFieldValueIn, CustomFieldValueOut } from '../operations/custom_fields';
+import type { CustomFieldRow } from '../../../frontend/generated/operation-types/base';
 import { dayRange } from './day-range';
+
+/** One of those fields with what a record keeps in it: `value` as text, empty when it has none. */
+export type CustomFieldValueOut = Pick<CustomFieldRow, 'name' | 'field_type' | 'options' | 'is_required' | 'sort_order'> & { field_id: string; value: string };
+export type CustomFieldValueIn = Pick<CustomFieldValueOut, 'field_id' | 'value'>;
+export const CUSTOM_FIELD_TYPES: readonly CustomFieldRow['field_type'][] = ['text', 'number', 'date', 'boolean', 'select', 'textarea'];
 
 /** What the form opens with: each field's value as a person types it. */
 export function typedCustomFields(fields: readonly CustomFieldValueOut[], locale: string): Record<string, string> {

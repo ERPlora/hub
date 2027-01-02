@@ -6,7 +6,7 @@ import { type ShellUserMenu, type ShellUserMenuItem } from '@erplora/ui/shell';
 import { type StreamManager } from '@erplora/ui/sdk';
 import { shallowReactive } from 'vue';
 
-import type { SessionIdle } from '../operations/access';
+import type { SessionIdleOut } from '../../../frontend/generated/operation-types/base';
 import { readAccess, type ShellAccess } from './access';
 import { type HubHome, readJsonBlock } from './embedded';
 import { openReportProblem } from './report-problem';
@@ -45,7 +45,7 @@ export function hubUserMenu(doc: Document, logout: () => void | Promise<void>): 
     if (!home.access) return () => undefined;
     return stream.subscribe('base.session.idle', {}, (event) => {
       // A read that fails keeps the menu the till had.
-      if (event.type === 'result') items.splice(0, items.length, ...entries(home, (event.data as SessionIdle).switch_user));
+      if (event.type === 'result') items.splice(0, items.length, ...entries(home, (event.data as SessionIdleOut).switch_user));
     });
   };
   return { menu: { items, logout }, follow };

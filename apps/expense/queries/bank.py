@@ -68,9 +68,10 @@ def with_status(rows: QuerySet[BankCharge]) -> QuerySet[BankCharge]:
     expose_api=True,
 )
 def charge_list(ctx: OperationContext, params: ChargeListIn) -> dict:
-    """What went out of the bank account, debit by debit, as the uploaded statements say it: what for, to whom, the day,
-    the amount in cents, whether its invoice is `missing`, it is `matched` with an expense or it is `not_needed`, and
-    that expense. Filtered by that status, a statement or dates, and searched by the bank's words."""
+    """The bank debits of the uploaded statements, a page at a time, newest first: day, what the bank says, to whom, the
+    amount in cents and its invoice. Each one's status is `missing` (it needs an invoice and has none), `matched` (tied
+    to an expense, which comes with it) or `not_needed` (a fee, a tax, a payroll). Filtered by that status, a statement
+    or dates, and searched in the bank's words."""
     rows = _charges_filtered(with_status(BankCharge.objects.select_related("expense", "statement")), params)
     order = list_order(*CHARGE_ORDER[params.sort], descending=params.dir == "desc")
     page = rows.order_by(*order)[params.offset : params.offset + params.limit]
@@ -134,8 +135,8 @@ def status_of(charge: BankCharge) -> str:
     expose_api=True,
 )
 def statement_list(ctx: OperationContext, params: StatementListIn) -> dict:
-    """The bank statements uploaded, each with its file, how many charges were read from it and of which days, and
-    whether it is still being read or why it could not be."""
+    """The bank statements uploaded, newest first, a page at a time: each one's file, how many debits were read from it and
+    of which days. It also tells whether a PDF or a photo is still being read, or why it could not be read."""
     rows = BankStatement.objects.all()
     order = list_order(*STATEMENT_ORDER[params.sort], descending=params.dir == "desc", nulls_last=True)
     page = list(rows.order_by(*order)[params.offset : params.offset + params.limit])
@@ -151,9 +152,9 @@ def statement_list(ctx: OperationContext, params: StatementListIn) -> dict:
     expose_api=True,
 )
 def candidates(ctx: OperationContext, params: CandidatesIn) -> dict:
-    """The expenses a bank debit can be tied to, by its id: those read that go with no debit and were not rejected for
-    this one, the nearest amount first and, for the same amount, the nearest issue date. Searched by
-    supplier or number."""
+    """The expenses a bank debit can be tied to, by the debit's id: the 20 nearest in amount and, for the same amount, in
+    issue date. Only expenses to review or confirmed that go with no debit yet and were not let go of for this one;
+    searched by supplier or number. expense.charge.link ties the one chosen."""
     charge = find_charge(params.id)
     rows = Expense.objects.filter(status__in=MATCHABLE, bank_charge__isnull=True).exclude(
         pk__in=BankChargeRejection.objects.filter(charge=charge).values("expense_id")
@@ -176,8 +177,9 @@ def candidates(ctx: OperationContext, params: CandidatesIn) -> dict:
     expose_api=True,
 )
 def charge_summary(ctx: OperationContext, params: ChargeSummaryIn) -> dict:
-    """How many bank debits lack their invoice and what those add up to in cents, between two dates or of any; and how
-    far the debits are from the totals of the expenses tied to them."""
+    """How many bank debits lack their invoice and what they add up to, in cents, between two dates or of any. It also
+    gives how far the debits are from the totals of the expenses tied to them, and how many statements are uploaded. The
+    amounts are null for whoever may not see the business's totals."""
     dates = {"date__gte": params.date_from, "date__lte": params.date_to}
     charges = BankCharge.objects.filter(**{field: day for field, day in dates.items() if day is not None})
     missing = Q(no_invoice_needed=False, expense__isnull=True)

@@ -12,7 +12,7 @@ import { computed, ref } from 'vue';
 
 import { useLocale, useT } from '../../composables/useT';
 import { formatMoney, type Money, quantityWithUnit } from '../../lib/format';
-import type { LineOption } from '../../operations/refunds';
+import type { LineOption } from '../../../../../frontend/generated/operation-types/sale';
 import { milli, type Picked, wholeLeft } from './refund';
 
 /** `money`: the sale's own currency, the one its lines were charged in. */

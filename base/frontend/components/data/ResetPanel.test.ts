@@ -9,15 +9,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { load } from '../../__tests__/data-fixtures';
 import { ADMIN, EMPLOYEE, flush, mountBase } from '../../__tests__/mount-base';
-import type { HubDumps, ResetProgress } from '../../operations/dumps';
-import type { HubReset } from '../../operations/reset';
+import type { HubDumpsOut, HubResetOut, ResetStateOut } from '../../../../frontend/generated/operation-types/base';
 import ResetPanel from './ResetPanel.vue';
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const PLAN: HubReset = {
+const PLAN: HubResetOut = {
   dry_run: true,
   confirm_with: 'Bar Pepe',
   sections: [
@@ -28,9 +27,9 @@ const PLAN: HubReset = {
   status: 'planned',
 };
 
-const NO_DUMPS: HubDumps = { reset: null, dumps: [] };
+const NO_DUMPS: HubDumpsOut = { reset: null, dumps: [] };
 
-const progress = (fields: Partial<ResetProgress>): HubDumps => ({
+const progress = (fields: Partial<ResetStateOut>): HubDumpsOut => ({
   ...NO_DUMPS,
   reset: { state: 'copying', sections: [{ id: 'inventory', label: 'Inventory' }], requested_by: 'Ana', error: '', removed: [], finished_at: null, ...fields },
 });
@@ -44,7 +43,7 @@ async function settle() {
 async function panel(
   answer: (sent: Sent) => Response,
   imports = [load(), load({ id: 'gone', name: 'Old', undoable: false })],
-  dumps: HubDumps = NO_DUMPS,
+  dumps: HubDumpsOut = NO_DUMPS,
 ) {
   const sent: Sent[] = [];
   const m = await mountBase(ResetPanel, {
@@ -63,7 +62,7 @@ async function panel(
   return { ...m, sent, call };
 }
 
-const plan = (fields: Partial<HubReset> = {}) => (sent: Sent) =>
+const plan = (fields: Partial<HubResetOut> = {}) => (sent: Sent) =>
   sent.url.endsWith('/reset') ? Response.json({ ...PLAN, ...fields, dry_run: Boolean(sent.body.dry_run) }) : Response.json({});
 
 const dialog = (m: Awaited<ReturnType<typeof panel>>, testid: string) =>

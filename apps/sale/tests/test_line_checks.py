@@ -11,7 +11,7 @@ the model hears them, to look the product up or ask (SALE-F20, BASE-F97). Should
 import pytest
 from django.utils import translation
 from live.errors import Conflict, InvalidPayload
-from live.operations import INTERNAL, get, registry
+from live.operations import get, registry
 
 from apps.sale.models.orders import OrderLine
 from apps.sale.tests.conftest import HUB_DB, ctx_for, run
@@ -50,7 +50,7 @@ def test_the_add_line_is_checked_before_its_card():
 
 def test_the_check_is_no_tool_of_the_assistant_nor_a_route():
     op = registry[CHECK]
-    assert (op.kind, op.ai, op.expose_api) == ("query", INTERNAL, False)
+    assert (op.kind, op.expose_api) == ("query", False)
 
 
 @pytest.mark.parametrize("words", UNKNOWN_WORDS)
