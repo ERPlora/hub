@@ -10,7 +10,7 @@ import type { Component } from 'vue';
 import { station } from '../__tests__/kitchen';
 import { EMPLOYEE, type MountOptions, mountKitchen, page, settle } from '../__tests__/mount-kitchen';
 import StationFormModal from '../components/StationFormModal.vue';
-import type { StationOut } from '../operations/stations';
+import type { StationOut } from '../../../../frontend/generated/operation-types/kitchen';
 import StationsPage from './StationsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';

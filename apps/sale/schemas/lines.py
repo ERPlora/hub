@@ -47,11 +47,13 @@ class LineFields(Closed):
     quantity: Quantity = Field(
         Decimal("1"),
         description="Quantity, in the product's unit (0.532 kg); 1 by default.",
+        examples=[2],
     )
     notes: Note = Field(
         "",
         description=f"Kitchen and ticket note; {ALLERGY_IS_NO_NOTE}",
         json_schema_extra=IN_OWN_WORDS,
+        examples=["No ice"],
     )
     staff_id: UUID | None = Field(
         None,
@@ -71,6 +73,7 @@ class ProductLineIn(LineFields):
         title=gettext_noop("Product"),
         description="The product's SKU or name, when its id is not known.",
         json_schema_extra=A_PRODUCT_SAID,
+        examples=["Espresso"],
     )
     option_ids: list[ModifierId] = Field(
         default_factory=list,
@@ -95,9 +98,13 @@ class ComboChoiceIn(Closed):
         None,
         description="The SKU or name of the product picked, when the choice's id is not known.",
         json_schema_extra=A_DISH_SAID,
+        examples=["Grilled hake"],
     )
     group: Said | None = Field(
-        None, description="The course it is picked in, when the product is in several.", json_schema_extra=IN_OWN_WORDS
+        None,
+        description="The course it is picked in, when the product is in several.",
+        json_schema_extra=IN_OWN_WORDS,
+        examples=["Main course"],
     )
     quantity: int = Field(
         1, ge=1, le=MAX_OPTIONS, description="How many times it is picked in one menu (two coffees: 2)."
@@ -122,7 +129,10 @@ class ComboLineFields(LineFields):
 
     combo_id: UUID | None = Field(None, description="The menu's id (combo.combo.for_sale).", json_schema_extra=A_MENU)
     combo: Said | None = Field(
-        None, description="The menu's name, when its id is not known.", json_schema_extra=A_MENU_SAID
+        None,
+        description="The menu's name, when its id is not known.",
+        json_schema_extra=A_MENU_SAID,
+        examples=["Menu of the day"],
     )
     choices: list[ComboChoiceIn] = Field(
         default_factory=list,
@@ -145,7 +155,7 @@ class ComboLineIn(ComboLineFields):
 class OpenLineFields(LineFields):
     """A line at an open price: typed amount, charged at a department's (or a tax category's) VAT."""
 
-    unit_price: Cents = Field(description="The amount typed, in cents, per unit.")
+    unit_price: Cents = Field(description="The amount typed, in cents, per unit.", examples=[350])
     department_id: UUID | None = Field(
         None, title=gettext_noop("Section"), description="The department it is charged at.", json_schema_extra=A_DEPARTMENT
     )
@@ -154,6 +164,7 @@ class OpenLineFields(LineFields):
         title=gettext_noop("Section"),
         description="The department's name, when its id is not known.",
         json_schema_extra=A_LINE_SECTION_SAID,
+        examples=["Bakery"],
     )
     tax_category_key: _text(80, 1) | None = Field(
         None,
@@ -161,7 +172,10 @@ class OpenLineFields(LineFields):
         json_schema_extra=A_TAX_CATEGORY,
     )
     name: _text(200) = Field(
-        "", description="The line's name; the department's by default.", json_schema_extra=IN_OWN_WORDS
+        "",
+        description="The line's name; the department's by default.",
+        json_schema_extra=IN_OWN_WORDS,
+        examples=["Homemade cake"],
     )
 
     @model_validator(mode="after")
@@ -186,12 +200,16 @@ class ServiceLineFields(LineFields):
         None, title=gettext_noop("Service"), description="The service's id (Services).", json_schema_extra=A_SERVICE
     )
     service: Said | None = Field(
-        None, description="The service's name, when its id is not known.", json_schema_extra=A_SERVICE_SAID
+        None,
+        description="The service's name, when its id is not known.",
+        json_schema_extra=A_SERVICE_SAID,
+        examples=["Women's haircut"],
     )
     unit_price: Cents | None = Field(
         None,
         description="Only for a service without a fixed price (from, hourly, variable, free): the amount charged "
         "per unit, in cents, within its minimum and maximum.",
+        examples=[2500],
     )
     booked_price: Cents | None = Field(
         None,

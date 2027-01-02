@@ -8,12 +8,12 @@ import { IonItem, IonLabel, IonList, IonListHeader, IonNote, IonSpinner } from '
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import type { TablePaymentOut, TablePaymentStatus } from '../operations/table-payment';
+import type { TablePaymentOut } from '../../../../frontend/generated/operation-types/online_order';
 
 const props = defineProps<{ payment: TablePaymentOut; money: Money | undefined; late: boolean; reconnecting: boolean }>();
 
 /** What each status says and, once decided, the mark that tells it at a glance. */
-const SAID: Record<TablePaymentStatus, { heading: string; message?: string; mark?: { icon: string; color: string } }> = {
+const SAID: Record<TablePaymentOut['status'], { heading: string; message?: string; mark?: { icon: string; color: string } }> = {
   unconfirmed: { heading: 'online_order.payment.unconfirmed' },
   paid: {
     heading: 'online_order.payment.paid',

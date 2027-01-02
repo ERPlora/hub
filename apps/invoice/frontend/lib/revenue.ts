@@ -3,7 +3,7 @@
 // moves them to the day before.
 import type { ChartSeries, StatCardTrend } from '@erplora/ui/components';
 
-import type { RevenueBreakdownOut, RevenueOut } from '../operations/revenue';
+import type { RevenueBreakdownOut, RevenueOut } from '../../../../frontend/generated/operation-types/invoice';
 import type { Translate } from '../composables/useT';
 
 export const PERIODS = ['this_month', 'last_month', 'this_quarter', 'this_year'] as const;

@@ -1,7 +1,6 @@
 // The data of an automation that are a yes or a no, compared with Yes or No chosen instead of typed (WORKBOOK FLOW-F11, F25).
-import type { CatalogOut } from '../operations/catalog';
-import type { Operator, Step } from '../operations/document';
-import type { ConditionRow } from './document';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
+import type { ConditionRow, Operator, Step } from './document';
 import { isPath } from './paths';
 
 /** What a question, the assistant or a step's own options leave as a yes or a no, and a look-up whose app is off

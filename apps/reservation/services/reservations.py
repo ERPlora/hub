@@ -3,6 +3,7 @@
 from typing import Any
 
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.assistant import label
 from live.operations import get, operation
@@ -81,36 +82,24 @@ def _whom_by_phone(ctx: OperationContext, arguments: dict) -> dict | None:
     input=ReservationIn,
     output=ReservationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "book a table for 4 tomorrow at 9 pm for Luis",
-                "reservation for Marta on Saturday at 2 pm, six people",
-            ),
-            "es": (
-                "reserva mesa para cuatro mañana a las 21:00 a nombre de Luis",
-                "apunta una reserva para Marta el sábado a las 14:00, seis personas",
-            ),
-        },
-        "description": "Takes a reservation («a table for 4 tomorrow at 21:00 for Ana, phone 600 111 222, table 5»): "
-        "the guest's customer card (by id, name or phone; with only a name and phone, the card with that phone or a new "
-        "one; with only a phone, the card with it), the day, time and guests, optionally the table, duration, source and notes. It must pass the book's gate "
-        "(guests, time, blocked days, opening hours, a slot with room, a free table); it is born pending, or confirmed "
-        "when the book confirms by itself, which holds its table. Somebody already on the waitlist is booked with "
-        "reservation.waitlist.convert, which marks their entry converted.",
-        "risk": "normal",
-        "check": (
+    confirm=Confirm(
+        check=(
             "reservation.reservation.check", "reservation.reservation.customer", "reservation.reservation.table"
         ),
-        "summary": _booking_summary,
-    },
+        summary=_booking_summary,
+    ),
 )
 def create_reservation(ctx: OperationContext, data: ReservationIn) -> dict:
-    """Take a reservation: the guest (a customer card, or a name and phone), the day, the time and how many come.
-    Optionally the table, how long it is kept, the source and notes. Every reservation needs the guest's phone unless
-    the restaurant turned that off (require_phone of reservation.settings.get), and an email only when it turned that
-    on (require_email); those of the chosen customer card count. When neither the request nor the card gives one that
-    is needed, ask the guest's before offering the booking: without it the booking is refused."""
+    """Books a table of the restaurant for a guest: who, the day, the time and how many come. The guest is a
+    customer card, or a name and a phone. Optionally the table, how long it is kept, the source and notes. Every
+    reservation needs the guest's phone unless the restaurant turned that off (require_phone of
+    reservation.settings.get), and an email only when it turned that on (require_email); those of the customer card
+    count. When neither the request nor the card gives one that is needed, it has to be asked for before booking:
+    without it the booking is refused. A guest booking by themselves (source online or whatsapp) is also held to the
+    party size, the notice and the days ahead of the settings. The status in the answer says where it stands:
+    confirmed when the book confirms by itself (auto_confirm), otherwise pending, still to be confirmed by the
+    restaurant. reservation.availability.day gives the slots with room; somebody already on the waitlist is booked
+    with reservation.waitlist.convert."""
     typed = typed_phone(ctx, data.guest_phone)
     settings = lock_book()
     if (already := reservation_before(data)) is not None:
@@ -176,28 +165,18 @@ def created_event(ctx: OperationContext, reservation: Reservation) -> None:
     input=ReservationPatchIn,
     output=ReservationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "move Luis's booking to 10 pm",
-                "Marta's reservation is now for six",
-            ),
-            "es": (
-                "pasa la reserva de Luis a las 22:00",
-                "la reserva de Marta ahora es de seis personas",
-            ),
-        },
-        "description": "Changes a reservation (by id, or by its guest and day): its day, time, guests, duration, table "
-        "(or `no_table` to leave it without one), the guest's name, phone or email, or its notes. Only what is sent "
-        "changes; the change passes the same gate as booking. A confirmed reservation moves its hold on the floor plan. "
-        "Once seated, completed, cancelled or not shown, only its notes change.",
-        "risk": "normal",
-        "check": (
+    confirm=Confirm(
+        check=(
             "reservation.reservation.find", "reservation.reservation.new_table", "reservation.reservation.check_change"
         ),
-    },
+    ),
 )
 def update_reservation(ctx: OperationContext, data: ReservationPatchIn) -> dict:
+    """Changes a reservation: its day, time, guests, duration, table, the guest's name, phone or email, or its notes.
+    Only what is sent changes, and the change passes the same checks as booking; no_table leaves it without a table.
+    Its status stays as it was. For a channel that acts for the guest, on_behalf_of (a customer card) finds only that
+    customer's reservations. Once seated, completed, cancelled or not shown, only its notes change. It goes by its
+    id, or by its guest and day. A confirmed reservation takes its table on the floor plan along with the change."""
     settings = lock_book()
     reservation = _named(ctx, data)
     change = judged_change(ctx, settings, data, reservation)

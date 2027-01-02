@@ -21,7 +21,7 @@ import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell
 import { computed, ref } from 'vue';
 
 import { orderLines } from '../lib/order-summary';
-import type { WaitingOrderOut } from '../operations';
+import type { WaitingOrderOut } from '../../../../frontend/generated/operation-types/online_order';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';

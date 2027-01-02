@@ -2,6 +2,7 @@
 as «Tips paid out», so the drawer still adds up."""
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -43,19 +44,11 @@ def _row(payout: Payout, member: Member, left: int) -> dict:
     input=PayoutIn,
     output=PayoutOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("pay Ana her tips from the till", "give Carlos 20 € of his tips by bank transfer"),
-            "es": ("paga a Ana sus propinas de la caja", "dale a Carlos 20 € de sus propinas por transferencia"),
-        },
-        "description": "Pay a person of the team their tips, in cents: all that is pending unless an amount is said, "
-        "never more. In cash it leaves the open drawer as tips paid out (refused with the drawer closed); another way "
-        "(a bank transfer, the payroll) leaves the drawer alone. Read tip.payout.due of that person first.",
-        "risk": "high",
-        "preview": {"operation": "tip.payout.due", "fields": ["pending"]},
-    },
+    confirm=Confirm(risk="high", preview={"operation": "tip.payout.due", "fields": ["pending"]}),
 )
 def add_payout(ctx: OperationContext, data: PayoutIn) -> dict:
+    """Pays a team member their pending tips, in cents: everything pending unless an amount is given, never more. In
+    cash it leaves the open drawer; another way (a transfer, the payroll) leaves the drawer alone."""
     member = Member.objects.select_for_update().filter(pk=data.member_id).first()
     if member is None:
         raise Conflict(str(MEMBER_NOT_FOUND), code="tip.member_not_found")

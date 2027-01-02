@@ -7,6 +7,7 @@ VeriFactu never sees it.
 import datetime as dt
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -121,32 +122,13 @@ def _same_lines(quote: Quote, lines: list[QuoteLine]) -> bool:
     permission="invoice.add_quote",
     input=QuoteCreateIn,
     output=QuoteOut,
-    ai={
-        "check": "invoice.quote.customer",
-        "asks": {
-            "en": (
-                "prepare a quote for Reformas Lema for 20 hours of work at 40 €",
-                "prepare an estimate for Bodas Mar: catering for 80 people at 35 € each",
-            ),
-            "es": (
-                "hazle un presupuesto a Reformas Lema por 20 horas de trabajo a 40 €",
-                "prepara un presupuesto para Bodas Mar: catering para 80 personas a 35 € cada una",
-            ),
-        },
-        "description": "Make a quote (an estimate, not an invoice): the customer's name or their card, and its rows "
-        "in their order: items (description, quantity, unit price WITHOUT tax in cents and the tax %), "
-        "sections (a title that groups the items under it and closes with their subtotal) and notes (a line of text). "
-        "Optionally its contact person (customer_contact), its free blocks (titled texts and annexes, with the mark "
-        "of the place of the lines), notes printed under the totals, a date (today unless said) and valid_until (30 "
-        "days after its date unless said). It starts from the template for new documents, or the one template_id "
-        "names: its logo and colour, and its free blocks and footer note unless sent. It takes its own number "
-        "(PRE-2026-000001), never one of an invoice series, and is born a draft: it becomes pending once sent to the "
-        "customer. The server computes the tax, closed once per rate.",
-        "risk": "normal",
-        "summary": assistant_cards.lines,
-    },
+    confirm=Confirm(check="invoice.quote.customer", summary=assistant_cards.lines),
 )
 def create_quote(ctx: OperationContext, data: QuoteCreateIn) -> dict:
+    """Make a quote (an estimate, not an invoice) for a customer, by name or customer card. Its rows are items (unit
+    price without tax, in cents), sections and notes, and the server computes the tax, closed once per rate. It takes
+    its own number (PRE-2026-000001), never one of an invoice series, and is born a draft that becomes pending once
+    sent."""
     card = _card(ctx, data)
     date = data.date or _today()
     valid_until = data.valid_until or date + VALIDITY
@@ -229,33 +211,12 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
     permission="invoice.add_quote",
     input=QuoteUpdateIn,
     output=QuoteOut,
-    ai={
-        "check": ("invoice.quote.find", "invoice.quote.customer"),
-        "asks": {
-            "en": (
-                "change the validity of quote PRE-2026-000001 to 31 December",
-                "add a note to quote PRE-2026-000002: materials not included",
-                "put an upkeep section of 10 hours at 45 € in quote PRE-2026-000001",
-                "address quote PRE-2026-000002 to the attention of the technical director",
-            ),
-            "es": (
-                "cambia la validez del presupuesto PRE-2026-000001 al 31 de diciembre",
-                "pon en el presupuesto PRE-2026-000002 la nota: materiales no incluidos",
-                "cambia el presupuesto PRE-2026-000001: añade una sección de mantenimiento con 10 horas a 45 €",
-                "pon el presupuesto PRE-2026-000002 a la atención de la directora técnica",
-            ),
-        },
-        "description": "Change a draft or pending quote (by its number): only what is sent changes, the customer, its contact "
-        "person (customer_contact), the date, valid_until, the notes, its free blocks (all at once) or all its rows at once, "
-        "items, sections and notes in their order (the rows given replace the old ones: to put in a section or an item, read the "
-        "quote and give all its rows with the new one in its place); an empty customer_id unlinks its "
-        "customer card; another template_id changes only its logo and colour. Its number never changes. An accepted, "
-        "rejected or invoiced (also in part) quote is refused.",
-        "risk": "normal",
-        "summary": assistant_cards.lines,
-    },
+    confirm=Confirm(check=("invoice.quote.find", "invoice.quote.customer"), summary=assistant_cards.lines),
 )
 def update_quote(ctx: OperationContext, data: QuoteUpdateIn) -> dict:
+    """Change a draft or pending quote, by its id or number, only in what is sent. That is its customer, contact person,
+    date, validity, notes, free blocks or all its rows at once: the rows given replace the old ones. Its number never
+    changes; an accepted, rejected or invoiced quote is refused."""
     quote = find_quote(data.quote_id, data.number, lock=True)
     if quote.status not in OPEN:
         raise Conflict(str(NOT_PENDING_TO_CHANGE), code="invoice.quote_not_pending")
@@ -288,25 +249,11 @@ def _answer(ctx: OperationContext, data: QuoteDecisionIn, status: str, event: st
     permission="invoice.add_quote",
     input=QuoteDecisionIn,
     output=QuoteOut,
-    ai={
-        "check": "invoice.quote.find",
-        "asks": {
-            "en": (
-                "Reformas Lema accepted quote PRE-2026-000001",
-                "mark quote PRE-2026-000003 as accepted",
-                "Bodas Mar agreed to quote PRE-2026-000005",
-            ),
-            "es": (
-                "Reformas Lema ha aceptado el presupuesto PRE-2026-000001",
-                "marca como aceptado el presupuesto PRE-2026-000003",
-            ),
-        },
-        "description": "Mark a draft or pending quote (by its number) as accepted by the customer, also once it has "
-        "expired. Only a draft or pending quote can be; nothing else of it changes.",
-        "risk": "normal",
-    },
+    confirm=Confirm(check="invoice.quote.find"),
 )
 def accept_quote(ctx: OperationContext, data: QuoteDecisionIn) -> dict:
+    """Mark a draft or pending quote, by its id or number, as accepted by the customer, also once it has expired.
+    Nothing else of it changes; invoice.quote.convert then invoices it."""
     return _answer(ctx, data, Quote.Status.ACCEPTED, events.QUOTE_ACCEPTED)
 
 
@@ -317,25 +264,11 @@ def accept_quote(ctx: OperationContext, data: QuoteDecisionIn) -> dict:
     permission="invoice.add_quote",
     input=QuoteDecisionIn,
     output=QuoteOut,
-    ai={
-        "check": "invoice.quote.find",
-        "asks": {
-            "en": (
-                "mark quote PRE-2026-000002 as rejected",
-                "the customer said no to quote PRE-2026-000004",
-                "Bodas Mar turned down quote PRE-2026-000006",
-            ),
-            "es": (
-                "el presupuesto PRE-2026-000002 lo han rechazado",
-                "marca como rechazado el presupuesto PRE-2026-000004",
-            ),
-        },
-        "description": "Mark a draft or pending quote (by its number) as rejected by the customer, also once it has "
-        "expired. Only a draft or pending quote can be; nothing else of it changes.",
-        "risk": "normal",
-    },
+    confirm=Confirm(check="invoice.quote.find"),
 )
 def reject_quote(ctx: OperationContext, data: QuoteDecisionIn) -> dict:
+    """Mark a draft or pending quote, by its id or number, as rejected by the customer, also once it has expired.
+    Nothing else of it changes."""
     return _answer(ctx, data, Quote.Status.REJECTED, events.QUOTE_REJECTED)
 
 
@@ -356,25 +289,12 @@ def mark_draft_sent(ctx: OperationContext, quote: Quote) -> bool:
     permission="invoice.add_quote",
     input=QuoteDecisionIn,
     output=QuoteOut,
-    ai={
-        "check": "invoice.quote.find",
-        "asks": {
-            "en": (
-                "I already handed quote PRE-2026-000003 to Reformas Lema",
-                "mark quote PRE-2026-000003 as sent",
-            ),
-            "es": (
-                "ya le he dado el presupuesto PRE-2026-000003 a Reformas Lema",
-                "marca como enviado el presupuesto PRE-2026-000003",
-            ),
-        },
-        "description": "Mark a draft quote as sent: the customer already has it, handed over in person or sent by "
-        "other means, and it waits for their answer as pending. Only a draft can be; emailing it marks it sent on its "
-        "own. Nothing else of it changes.",
-        "risk": "normal",
-    },
+    confirm=Confirm(check="invoice.quote.find"),
 )
 def mark_quote_sent(ctx: OperationContext, data: QuoteDecisionIn) -> dict:
+    """Mark a draft quote as sent: the customer already has it, handed over in person or by other means, and it waits
+    for their answer as pending. Only a draft can be; emailing it with invoice.quote_email.send marks it sent on its
+    own."""
     quote = find_quote(data.quote_id, data.number, lock=True)
     if not mark_draft_sent(ctx, quote):
         raise Conflict(str(NOT_DRAFT), code="invoice.quote_not_draft")

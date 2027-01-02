@@ -4,6 +4,7 @@ service».
 """
 
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import operation
@@ -50,21 +51,13 @@ def _assignment_payload(assignment: Assignment) -> dict:
     input=AssignIn,
     output=AssignmentOut,
     expose_api=True,
-    ai={
-        "description": "Assign a professional of Staff (by name) to a service (by name), with their own duration and "
-        "price if they have them; assigning them again changes those.",
-        "risk": "normal",
-        "check": ("service.service.find", "service.member.find"),
-        "asks": {
-            "en": ("Sonia does manicures too now, at her own price", "give Raquel the colour, 40 minutes at 50 euros"),
-            "es": (
-                "asigna el tinte a Raquel con un precio propio de 50 €",
-                "asígnale las manicuras también a Sonia, con 40 minutos",
-            ),
-        },
-    },
+    confirm=Confirm(check=("service.service.find", "service.member.find")),
 )
 def assign(ctx: OperationContext, data: AssignIn) -> dict:
+    """Assigns a professional of Staff to a service, with their own duration and price if they have them.
+
+    Assigning someone who already performs the service changes their own duration and price instead of adding another
+    assignment."""
     service_id = find_service(data.service_id, data.service).pk
     member = resolve_member(data.member_id, data.member, lock=True)
     # The assignment is locked before the service is held, in the order the Hub admin's deletion of the
@@ -116,21 +109,13 @@ def _locked_assignment(assignment_id) -> Assignment:
     input=AssignmentPatchIn,
     output=AssignmentOut,
     expose_api=True,
-    ai={
-        "description": "Change who performs a service: their own duration or price (null = the service's), their main "
-        "service, or switch the assignment on or off. The assignment's id comes from service.assignment.list (by the "
-        "service's or the professional's name).",
-        "risk": "normal",
-        "asks": {
-            "en": ("Raquel takes 40 minutes for highlights now", "make the manicure Sonia's main service"),
-            "es": (
-                "súbele a Raquel su precio propio del tinte a 55 €",
-                "Sonia tiene la manicura como su servicio principal, márcalo",
-            ),
-        },
-    },
 )
 def update_assignment(ctx: OperationContext, data: AssignmentPatchIn) -> dict:
+    """Changes a professional's assignment to a service: their own duration or price, whether it is their main service,
+    or whether the assignment is on.
+
+    Only the fields sent change; null on the duration or the price goes back to the service's. The assignment's id comes
+    from service.assignment.list."""
     assignment = _locked_assignment(data.id)
     sent = data.model_fields_set
     values = {
@@ -162,20 +147,11 @@ def update_assignment(ctx: OperationContext, data: AssignmentPatchIn) -> dict:
     input=AssignmentRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "description": "Remove a professional from a service: they no longer perform it. The assignment's id comes "
-        "from service.assignment.list (by the service's or the professional's name).",
-        "risk": "normal",
-        "asks": {
-            "en": ("Sonia no longer does pedicures", "take Raquel off the colour service"),
-            "es": (
-                "Sonia ya no hace pedicuras, quítala de esa asignación",
-                "quita a la estilista Raquel de los cortes, ya no los hace",
-            ),
-        },
-    },
 )
 def remove_assignment(ctx: OperationContext, data: AssignmentRefIn) -> dict:
+    """Removes a professional from a service: they no longer perform it.
+
+    The assignment's id comes from service.assignment.list, by the service or the professional."""
     assignment = _locked_assignment(data.id)
     payload = _assignment_payload(assignment)
     assignment.delete()
@@ -189,13 +165,9 @@ def remove_assignment(ctx: OperationContext, data: AssignmentRefIn) -> dict:
     permission=SYSTEM,
     input=MemberReleaseIn,
     output=ReleasedOut,
-    ai={
-        "description": "Platform reaction to staff.member.terminated: the professional who left stops performing "
-        "every service.",
-        "risk": "normal",
-    },
 )
 def release_member(ctx: OperationContext, data: MemberReleaseIn) -> dict:
+    """Takes a professional who left the team off every service they performed."""
     assignments = list(
         Assignment.objects.select_for_update().filter(member_id=data.id).order_by("id")
     )

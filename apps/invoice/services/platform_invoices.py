@@ -2,6 +2,7 @@
 """
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
 from live.operations import operation
@@ -60,14 +61,12 @@ def _platform_refusal(refused: platform.PlatformBodyRefused) -> Exception:
     permission="invoice.issue_platform",
     input=PlatformInvoiceIn,
     output=PlatformInvoiceOut,
-    ai={
-        "description": "System only: ERPlora's platform hub issues an invoice of ERPlora to a customer as the SaaS posts "
-        "it (its number, date, payer, lines and tax treatment), with its VeriFactu record in the same transaction. "
-        "Posting the same invoice again answers what it has.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def issue_platform(ctx: OperationContext, data: PlatformInvoiceIn) -> dict:
+    """ERPlora's platform hub issues an invoice of ERPlora to a customer as the SaaS posts it (its number, date, payer,
+    lines and tax treatment), with its VeriFactu record in the same transaction. Posting the same invoice again
+    answers what it has."""
     existing = find_platform_invoice(data.id)
     if existing is not None:
         return platform_answer(ctx, existing, already=True)

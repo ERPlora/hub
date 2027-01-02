@@ -8,23 +8,21 @@ import {
   pageReply,
   type RanOperation,
 } from '@erplora/ui/components';
-import { ApiError, isQueryRoute, type LiveClient } from '@erplora/ui/sdk';
+import { ApiError, type LiveClient } from '@erplora/ui/sdk';
 import type { SessionMe } from '@erplora/ui/shell';
 import type { Router } from 'vue-router';
 
-import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 import { type AskApproval, questionOf, withApproval } from './approval';
 import { answerTold, type AnswerWords, answerWords } from './assistant-answer';
 import { appsTold } from './assistant-apps';
 import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
 import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
 import { drawnCard } from './assistant-card-preview';
-import { catalogIndex, CONTRACTS_TOLD, describedByCatalog } from './assistant-catalog';
-import { withoutDays } from './assistant-days';
+import { CONTRACTS_TOLD, contractsOf, operationsCatalog } from './assistant-catalog';
 import { refusalOf, type RefusedFirst, WRITE_REFUSED } from './assistant-check';
-import { DEFINITION_FILES, definitionsOf } from './assistant-definitions';
+import { withoutDays } from './assistant-days';
 import { findTool } from './assistant-find';
-import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
+import { operationNamed, type Operations, screenIndex } from './assistant-index';
 import { instructions } from './assistant-instructions';
 import { ROLE_DENIED, roleReach } from './assistant-reach';
 import { readFile } from './assistant-read-file';
@@ -39,8 +37,6 @@ export interface AssistantPage {
   me: () => SessionMe | undefined;
   router: () => Router;
   t: Translate;
-  /** Whether it learns the operations from the catalogue of the server, not from the types of the frontend. */
-  catalog?: boolean;
 }
 
 /** An operation the model asked for, with the name of its app as the person knows it. */
@@ -70,8 +66,7 @@ const OPERATION_INPUT = { operation: { type: 'string' }, input: { type: 'object'
 
 const DESCRIBE = {
   name: 'hub_describe',
-  description:
-    "Returns the TypeScript types of the input and output of an app's operations: what exists and what each one takes and returns. Call it before the first read or write of an app; name the operations you need to keep it short.",
+  description: CONTRACTS_TOLD.tool,
   parameters: {
     type: 'object',
     properties: { app: { type: 'string' }, operations: { type: 'array', items: { type: 'string' }, maxItems: 20 } },
@@ -149,11 +144,12 @@ async function called(client: LiveClient, asked: Asked, ask?: AskApproval) {
   }
 }
 
-/** What the model asked for of `operation`, a read or a write as the tool it used says. */
-function askedAs(operation: string, { input, kind }: { input?: unknown; kind: Asked['kind'] }, me: SessionMe | undefined): Asked {
-  if (!Object.hasOwn(OPERATION_ROUTES, operation)) throw new Error(`"${operation}" is not an operation of the index: nothing was done.`);
-  const actual = isQueryRoute(OPERATION_ROUTES[operation]) ? 'query' : 'command';
-  if (actual !== kind) throw new Error(actual === 'query' ? 'This operation reads: use hub_read.' : 'This operation writes: use hub_write.');
+/** What the model asked for of `operations`, with the tool that reads or the one that writes (`kind`). */
+function askedOf({ operation: said, input }: Record<string, unknown>, kind: Asked['kind'], { operations, me }: { operations: Operations; me: SessionMe | undefined }): Asked {
+  const operation = operationNamed(said, operations);
+  const known = operations.find(({ name }) => name === operation);
+  if (!known) throw new Error(`"${operation}" is not an operation of the index: nothing was done.`);
+  if (known.kind !== kind) throw new Error(known.kind === 'query' ? 'This operation reads: use hub_read.' : 'This operation writes: use hub_write.');
   const app = operation.split('.')[0];
   const app_name = app === 'base' ? 'ERPlora' : (me?.menu.find(({ id }) => id === app)?.label ?? app);
   return { operation, input: withoutDays((input ?? {}) as Asked['input']), kind, app, app_name };
@@ -205,34 +201,28 @@ function screenOf(router: () => Router) {
   return { drafts, tools: () => (tools ??= screenTools(router(), drafts)) };
 }
 
-/** The mode's part of `configureAssistant`; `ask` and `files` are a test's own. */
-export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?: AskApproval, files = DEFINITION_FILES): AssistantBrowser {
+/** The mode's part of `configureAssistant`; `ask` is a test's own. */
+export function assistantBrowser({ me, router, t }: AssistantPage, ask?: AskApproval): AssistantBrowser {
   const screen = screenOf(router);
   const wordsOf = answerWords();
   const writing: Writing = { attempts: attemptKeys(), drafts: screen.drafts, t, ask, words: wordsOf };
   const appsLines = appsTold();
   const reach = roleReach();
+  const catalog = operationsCatalog();
 
-  const offered = () => operationsOf(OPERATION_ROUTES, (me()?.apps ?? []).filter(({ state }) => state === 'on').map(({ label }) => label));
-
-  const askedOf = (args: Record<string, unknown>, kind: Asked['kind']) => askedAs(operationNamed(args.operation, offered()), { ...args, kind }, me());
+  const asking = async (client: LiveClient, args: Record<string, unknown>, kind: Asked['kind']) => askedOf(args, kind, { operations: await catalog.operations(client), me: me() });
 
   async function write(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
-    const asked = askedOf(args, 'command');
+    const asked = await asking(client, args, 'command');
     if (reach.denies(asked.operation)) return replied(asked, { error: ROLE_DENIED }, { outcome: 'refused' });
     return written(client, { asked, summary: summaryOf(args), confirm, files }, writing);
   }
 
   const read = (client: LiveClient, asked: Asked) => called(client, { ...asked, words: wordsOf(client, asked.operation) }, ask);
 
-  async function described(client: LiveClient, { app, operations }: Record<string, unknown>) {
-    const named = (operations as unknown[] | undefined)?.map(String);
-    return catalog ? describedByCatalog(client, String(app), named) : definitionsOf(String(app), named, files);
-  }
-
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
-    { ...DESCRIBE, ...(catalog ? { description: CONTRACTS_TOLD.tool } : {}), run: async (args) => described(client, args) },
-    { ...READ, run: async (args) => read(client, askedOf(args, 'query')) },
+    { ...DESCRIBE, run: async ({ app, operations }) => contractsOf(client, String(app), (operations as unknown[] | undefined)?.map(String)) },
+    { ...READ, run: async (args) => read(client, await asking(client, args, 'query')) },
     { ...writeTool(t), run: async (args, _signal, call) => write(client, args, call) },
   ];
 
@@ -240,12 +230,11 @@ export function assistantBrowser({ me, router, t, catalog }: AssistantPage, ask?
     turnUrl: '/api/assistant/browser/turn',
     async context(client) {
       const session = me();
-      const operations = offered();
-      const told = catalog ? await catalogIndex(client) : operationIndex(operations);
+      const told = await catalog.index(client);
       const index = [told, screenIndex(session?.menu ?? []), await appsLines(client, session)].filter(Boolean).join('\n\n');
-      const said = { told: catalog ? CONTRACTS_TOLD.rule : undefined, person: await reach.told(client) };
-      return { instructions: instructions(session?.language ?? 'en', businessZoneNow(client), said), index, operations };
+      const said = instructions(session?.language ?? 'en', businessZoneNow(client), await reach.told(client));
+      return { instructions: said, index, operations: await catalog.operations(client) };
     },
-    tools: (client) => [...hubTools(client), ...(catalog ? [findTool(client)] : []), ...screen.tools()],
+    tools: (client) => [...hubTools(client), findTool(client), ...screen.tools()],
   };
 }

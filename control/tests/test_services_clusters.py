@@ -344,9 +344,8 @@ class TestDelete:
 
 
 def test_every_write_is_an_internal_command_of_control():
-    from live.operations import INTERNAL
     from live.operations import get as get_operation
 
     for name in ("control.cluster.create", "control.cluster.update", "control.cluster.close", "control.cluster.delete"):
         op = get_operation(name)
-        assert (op.kind, op.app_label, op.ai_spec(), op.fn.__module__) == ("command", "control", INTERNAL, "control.services.clusters")
+        assert (op.kind, op.app_label, op.permission, op.fn.__module__) == ("command", "control", None, "control.services.clusters")

@@ -67,22 +67,11 @@ def zones_now(now: dt.datetime, scope: Scope):
     input=ZoneListIn,
     output=ZonePage,
     expose_api=True,
-    ai={
-        "description": "List the zones of the room (dining room, terrace, bar…) with their tables and how many are "
-        "free.",
-        "asks": {
-            "en": (
-                "what areas does the restaurant have?",
-                "list the zones of the floor and their free tables",
-            ),
-            "es": (
-                "¿qué zonas tiene el local?",
-                "dime las zonas del restaurante y cuántas mesas libres quedan en cada una",
-            ),
-        },
-    },
 )
 def list_zones(ctx: OperationContext, params: ZoneListIn) -> dict:
+    """Lists the zones of the room (dining room, terrace, bar…) with how many tables each has in use and how many are
+    free right now. Filters by name, colour and whether the zone is active; ordered by their place unless sorted
+    otherwise."""
     zones = zones_now(timezone.now(), ctx.scope)
     for text in (params.search, params.name):
         if text and text.strip():
@@ -101,19 +90,8 @@ def list_zones(ctx: OperationContext, params: ZoneListIn) -> dict:
     input=ZoneRefIn,
     output=ZoneOut,
     expose_api=True,
-    ai={
-        "description": "Get one zone of the room by its id or its name, with its tables and the free ones.",
-        "asks": {
-            "en": (
-                "how many tables are free in the terrace zone?",
-                "show me the bar zone",
-            ),
-            "es": (
-                "¿cuántas mesas libres quedan en la zona de la terraza?",
-                "enséñame la zona del salón",
-            ),
-        },
-    },
 )
 def get_zone(ctx: OperationContext, params: ZoneRefIn) -> dict:
+    """Returns one zone of the room, by its id or its name, with how many tables it has in use and how many of them are
+    free right now."""
     return zone_rows([find_zone(params.id, params.zone, rows=zones_now(timezone.now(), ctx.scope))])[0]

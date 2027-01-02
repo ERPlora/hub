@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, errorFrame, ionValue, mountAttendance, settle } from '../__tests__/mount-attendance';
-import type { RecordOut } from '../operations';
+import type { RecordOut } from '../../../../frontend/generated/operation-types/attendance';
 import CorrectionModal from './CorrectionModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; type?: string; errorText?: string; disabled?: boolean; readonly?: boolean };

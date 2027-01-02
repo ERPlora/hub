@@ -6,13 +6,13 @@ import { DateField } from '@erplora/ui/components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { MemberOut } from '../operations/members';
+import type { MemberRowOut } from '../../../../frontend/generated/operation-types/staff';
 import { BUSINESS, business, click, ionValue, mountStaff, settle } from '../__tests__/mount-staff';
 import TerminateDialog from './TerminateDialog.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; readonly?: boolean; disabled?: boolean; color?: string; errorText?: string };
 
-const MEMBER = { id: 'm1', full_name: 'Ana López' } as MemberOut;
+const MEMBER = { id: 'm1', full_name: 'Ana López' } as MemberRowOut;
 
 async function setup(locale: 'en' | 'es' = 'en') {
   const m = await mountStaff(TerminateDialog, { props: { open: false, member: MEMBER }, locale });

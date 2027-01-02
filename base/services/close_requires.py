@@ -6,7 +6,7 @@ from collections.abc import Iterable, Mapping
 from functools import partial
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.operations import on_commit as after_commit
 from live.outbox import record_event
 
@@ -34,7 +34,6 @@ def unmet(current: Mapping[str, Activation], graph: Graph) -> dict[str, Activati
     permission=None,
     input=CloseRequiresIn,
     output=CloseRequiresOut,
-    ai=INTERNAL,
 )
 def app_close_requires(ctx: OperationContext, data: CloseRequiresIn) -> dict:
     """The apps the business's apps on need and has off, on and not chosen (``base.app.enabled`` each), or ``creating``

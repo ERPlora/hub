@@ -9,14 +9,14 @@ import { mountInShell } from '../__tests__/mount-online-order';
 import { MONEY, VISITOR, words } from '../__tests__/table-page';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { TablePaymentOut, TablePaymentStatus } from '../operations/table-payment';
+import type { TablePaymentOut } from '../../../../frontend/generated/operation-types/online_order';
 import TablePayment from './TablePayment.vue';
 
-function payment(status: TablePaymentStatus): TablePaymentOut {
+function payment(status: TablePaymentOut['status']): TablePaymentOut {
   return { id: 'pay-1', status, amount: 2550, started_at: '2026-12-04T13:05:00Z' };
 }
 
-async function setup(status: TablePaymentStatus, more: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
+async function setup(status: TablePaymentOut['status'], more: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
   const s = await mountInShell(
     TablePayment,
     { props: { payment: payment(status), money: MONEY, late: false, reconnecting: false, ...more }, locale, session: VISITOR },
@@ -26,7 +26,7 @@ async function setup(status: TablePaymentStatus, more: Record<string, unknown> =
 }
 
 describe('TablePayment', () => {
-  it.each<[TablePaymentStatus, string]>([
+  it.each<[TablePaymentOut['status'], string]>([
     ['unconfirmed', 'Your payment We are confirming your payment €25.50'],
     ['paid', 'Your payment Payment confirmed Stop by the till to pick up your receipt. €25.50'],
     ['partly_refunded', 'Your payment Payment confirmed Stop by the till to pick up your receipt. €25.50'],

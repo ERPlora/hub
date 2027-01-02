@@ -4,7 +4,7 @@ by their services tables or their «Operaciones» key, with their English title.
 from base import workbook_tasks
 from base.catalog.workbooks import user_part
 from base.workbook_sections import marked
-from base.workbook_tasks import Task, operations_cited, tasks_by_operation, tasks_of
+from base.workbook_tasks import Task, operations_cited, operations_of, tasks_by_operation, tasks_of
 
 SOURCE = """\
 # Muestra
@@ -109,11 +109,18 @@ def test_the_hub_s_operations_are_told_their_tasks_in_english():
     assert tasks_of("sample.item.none") == []
 
 
+def test_the_operations_of_a_task_come_from_its_table_and_its_key_in_the_order_written(tmp_path, settings):
+    settings.BASE_DIR = manuals(tmp_path)
+    assert operations_of("SAMPLE-F02") == ("sample.item.list", "sample.item.get", "sample.item.rename")
+    assert operations_of("SAMPLE-F99") == ()
+
+
 def test_the_hub_s_workbooks_are_read_once_per_process(monkeypatch):
     tasks_of("appointment.appointment.confirm")
 
     def read_again(root):
         raise AssertionError("the WORKBOOKs are read again")
 
-    monkeypatch.setattr(workbook_tasks, "tasks_by_operation", read_again)
+    monkeypatch.setattr(workbook_tasks.qa_coverage, "workbooks", read_again)
     assert tasks_of("appointment.appointment.confirm")
+    assert operations_of("APPOINTMENT-F03")

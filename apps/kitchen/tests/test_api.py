@@ -132,6 +132,13 @@ def test_a_cook_moves_tickets_but_does_not_run_the_kitchen(employee_client):
 
 
 @HUB_DB
+def test_the_tickets_past_the_last_page_are_an_empty_page(admin_client):
+    response = get(admin_client, "/kitchen/tickets", offset=1)
+    assert response.status_code == 200
+    assert (response.json()["rows"], response.json()["total"]) == ([], 0)
+
+
+@HUB_DB
 def test_a_link_reads_a_station_by_its_id_as_its_list_shows_it(admin_client):
     grill = post(admin_client, "/kitchen/stations", {"name": "Grill"}).json()
     read = get(admin_client, "/kitchen/stations/detail", station_id=grill["id"])

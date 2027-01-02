@@ -3,8 +3,7 @@
 import type { InputOf, OutputOf } from '@erplora/ui/sdk';
 import { describe, expectTypeOf, it } from 'vitest';
 
-import type { OrderRefIn } from '../operations/orders';
-import type { BillNoteOut } from './bill';
+import type { BillNoteOut, OrderRefIn } from '../../../../frontend/generated/operation-types/sale';
 
 describe('a bill the device printed', () => {
   it('is noted on its open check, which says when', () => {

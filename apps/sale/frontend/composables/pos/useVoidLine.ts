@@ -5,7 +5,7 @@ import { shallowRef } from 'vue';
 
 import { useAccess } from '../../../../../base/frontend/lib/use-access';
 import { mayBegin } from '../../lib/approval';
-import type { OrderLineOut } from '../../operations/orders';
+import type { OrderLineOut } from '../../../../../frontend/generated/operation-types/sale';
 import { useT } from '../useT';
 import type { WriteResult } from './useTill';
 

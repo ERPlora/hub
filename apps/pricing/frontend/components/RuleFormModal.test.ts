@@ -10,7 +10,7 @@ import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick as pickDay, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { expectSaveWaitsForMoney, expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import { business, JAPANESE, KUWAITI, POLISH, rule } from '../__tests__/fixtures';
 import { click, ionValue, MANAGER, mountPricing, SERVICES_OUT_OF_REACH, settle, WITHOUT_SERVICES } from '../__tests__/mount-pricing';
 import RuleFormModal from './RuleFormModal.vue';
@@ -34,7 +34,7 @@ async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 
 }
 
 /** The form opened and the business answered its money: in Spain unless `money` says another. */
-async function setupAnswered(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', money: Partial<Business> = {}) {
+async function setupAnswered(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', money: Partial<BusinessOut> = {}) {
   const s = await setup(props, locale);
   await s.live();
   await s.result('base.business.get', business(money));

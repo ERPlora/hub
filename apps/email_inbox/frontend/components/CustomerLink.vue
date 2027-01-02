@@ -7,7 +7,7 @@ import { ref } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import CustomerPicker from '../../../customer/frontend/components/CustomerPicker.vue';
-import type { ConversationOut, LinkCustomerIn } from '../operations/conversations';
+import type { ConversationOut, LinkCustomerIn } from '../../../../frontend/generated/operation-types/email_inbox';
 
 defineProps<{ conversation: ConversationOut; busy?: boolean }>();
 const emit = defineEmits<{ link: [change: Omit<LinkCustomerIn, 'id' | 'conversation'>] }>();

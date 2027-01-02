@@ -13,7 +13,7 @@ import DocumentModal from '../components/document/DocumentModal.vue';
 import ReprintJob from '../components/document/ReprintJob.vue';
 import RefundModal from '../components/sales/RefundModal.vue';
 import VoidSaleModal from '../components/sales/VoidSaleModal.vue';
-import type { SaleRow } from '../operations/sales';
+import type { SaleRow } from '../../../../frontend/generated/operation-types/sale';
 
 fixedClockEachTest();
 

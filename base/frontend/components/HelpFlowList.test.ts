@@ -2,18 +2,18 @@ import { describe, expect, it } from 'vitest';
 
 import { YouTubeEmbed } from '@erplora/ui/components';
 
-import type { AppHelp, HelpFlow } from '../operations-help';
+import type { AppHelpOut, HelpFlowOut } from '../../../frontend/generated/operation-types/base';
 import { flush, mountBase } from '../__tests__/mount-base';
 import HelpFlowList from './HelpFlowList.vue';
 
 const floor = { id: 'floor', title: 'Floor plan', path: '/table/floor-plan', text: 'Floor text' };
 const tables = { id: 'tables', title: 'Tables', path: '/table/tables', text: 'Tables text' };
 
-function flow(id: string, title: string, screens: string[], steps = 'Open a table'): HelpFlow {
-  return { id, title, screens, steps, failure: id === 'seat' ? 'The table may have been taken.' : '', videos: [] };
+function flow(id: string, title: string, screens: string[], steps = 'Open a table'): HelpFlowOut {
+  return { id, title, screens, steps, failure: id === 'seat' ? 'The table may have been taken.' : '', videos: [], tools: [] };
 }
 
-const help: AppHelp = {
+const help: AppHelpOut = {
   app: 'table', name: 'Tables', language: 'en', video: null, purpose: 'Purpose',
   screens: [floor, tables],
   flows: [flow('seat', 'Sentar un grupo', ['floor'], 'Elige los comensales'), flow('merge', 'Join checks', ['floor', 'tables'])],

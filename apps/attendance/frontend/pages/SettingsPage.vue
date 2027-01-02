@@ -18,13 +18,13 @@ import { computed, ref } from 'vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLocale, useT } from '../composables/useT';
 import { GeoError, type GeoErrorCode, getPosition } from '../lib/geo';
-import type { Radius, SettingsOut } from '../operations';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/attendance';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('attendance');
 
-const RADII: readonly Radius[] = [50, 100, 250, 500, 1000];
+const RADII: readonly SettingsOut['geofence_radius_m'][] = [50, 100, 250, 500, 1000];
 /** Six decimals of a degree: about 11 cm, more than any phone reads. */
 const COORD_DECIMALS = 6;
 const GEO_KEYS: Record<GeoErrorCode, string> = {

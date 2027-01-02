@@ -12,7 +12,8 @@ import { computed, ref, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../lib/unsaved-changes';
 import { withApproval } from '../../lib/approval';
 import { useBaseI18n } from '../../lib/i18n';
-import { CUSTOM_FIELD_TYPES, type CustomFieldRow, type CustomFieldType } from '../../operations/custom_fields';
+import type { CustomFieldRow } from '../../../../frontend/generated/operation-types/base';
+import { CUSTOM_FIELD_TYPES } from '../../lib/custom-fields';
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -25,7 +26,7 @@ const pending = computed(() => create.pending.value || update.pending.value);
 const error = computed(() => create.error.value ?? update.error.value);
 
 const name = ref('');
-const fieldType = ref<CustomFieldType>('text');
+const fieldType = ref<CustomFieldRow['field_type']>('text');
 const options = ref('');
 const order = ref('0');
 const required = ref(false);

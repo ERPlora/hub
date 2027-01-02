@@ -5,7 +5,7 @@ from django.db.models import F
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.sale import events
@@ -57,11 +57,10 @@ def _line_that_sold_voucher(data: VoucherSoldIn) -> SaleLine:
     permission="sale.take_payment",
     input=VoucherSoldIn,
     output=VoucherLineOut,
-    ai=INTERNAL,
 )
 def voucher_sold(ctx: OperationContext, data: VoucherSoldIn) -> dict:
-    """Services' step when it grants a voucher saying the sale that charged it (SERVICE-F14): that much of the line is
-    no production of who sold it (SALE-F28). The sale's money and documents do not move."""
+    """Services' step when it grants a voucher saying the sale that charged it: that much of the line is no production
+    of who sold it. The sale's money and documents do not move."""
     line = _line_that_sold_voucher(data)
     if line.sale.status not in COUNTED:
         raise Conflict(str(VOUCHER_SALE_VOIDED), code="sale.voucher_sale_voided")
@@ -84,10 +83,9 @@ def voucher_sold(ctx: OperationContext, data: VoucherSoldIn) -> dict:
     permission="sale.take_payment",
     input=VoucherUnsoldIn,
     output=VoucherLineOut,
-    ai=INTERNAL,
 )
 def voucher_unsold(ctx: OperationContext, data: VoucherUnsoldIn) -> dict:
-    """Services' step when a voucher a line paid for is voided (SERVICE-F17): the line counts for who sold it again."""
+    """Services' step when a voucher a line paid for is voided: the line counts for who sold it again."""
     line = SaleLine.objects.select_for_update().filter(pk=data.line_id).first()
     if line is None:
         raise NotFound(str(SALE_LINE_NOT_FOUND), code="sale.sale_line_not_found")
@@ -102,11 +100,10 @@ def voucher_unsold(ctx: OperationContext, data: VoucherUnsoldIn) -> dict:
     permission="sale.add_sale",
     input=VoucherSessionIn,
     output=VoucherSessionOut,
-    ai=INTERNAL,
 )
 def record_voucher_session(ctx: OperationContext, data: VoucherSessionIn) -> dict:
-    """Services' step when a session of a voucher is spent outside the till saying who did it (SERVICE-F21): no line
-    carries it, so what it is worth counts in her production on today's business day (SALE-F28), the till's: the day a
+    """Services' step when a session of a voucher is spent outside the till saying who did it: no line
+    carries it, so what it is worth counts in her production on today's business day, the till's: the day a
     sale charged at that moment would count on. Whoever may sell may say who did a service, as on a line. The same
     session told again counts once: the first telling stays."""
     session, created = VoucherSession.objects.get_or_create(

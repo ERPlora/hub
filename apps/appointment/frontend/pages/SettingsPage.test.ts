@@ -3,7 +3,7 @@
 // person touched and changed, says «Settings saved.», and a refusal goes under its field.
 import { describe, expect, it } from 'vitest';
 
-import type { SettingsOut } from '../operations/settings';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/appointment';
 import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import { pressEnter } from '../../../../base/frontend/__tests__/settings-form';
 import { click, EMPLOYEE, ionChecked, ionValue, type MountOptions, mountAppointment, settle } from '../__tests__/mount-appointment';

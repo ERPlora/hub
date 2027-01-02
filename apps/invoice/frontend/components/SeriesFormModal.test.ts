@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 import { itLiftsAReasonAboutBoth } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, flush, ionValue, mountInvoice } from '../__tests__/mount-invoice';
-import type { SeriesOut } from '../operations/series';
+import type { SeriesOut } from '../../../../frontend/generated/operation-types/invoice';
 import SeriesFormModal from './SeriesFormModal.vue';
 
 const prop = (el: Element | null, name: string): unknown => (el as unknown as Record<string, unknown>)[name];

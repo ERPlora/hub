@@ -2,12 +2,12 @@
 // none. It says what the business uses, with nothing to measure it against and nothing to upgrade.
 import { afterEach, describe, expect, it } from 'vitest';
 
-import type { PlanUsage } from '../operations/usage';
+import type { PlanUsageOut } from '../../../frontend/generated/operation-types/base';
 import { flush, mountBase } from '../__tests__/mount-base';
 import SystemUsage from './SystemUsage.vue';
 
 const OP = 'base.plan.usage';
-const OWN: PlanUsage = {
+const OWN: PlanUsageOut = {
   known: false,
   demo: false,
   platform: true,
@@ -23,7 +23,7 @@ const OWN: PlanUsage = {
   activity: { active_now: 2, last_30_days: 6, day: '2026-10-30' },
 };
 
-async function open(usage: PlanUsage, locale: 'en' | 'es' = 'en') {
+async function open(usage: PlanUsageOut, locale: 'en' | 'es' = 'en') {
   const asked: string[] = [];
   const m = await mountBase(SystemUsage, {
     locale,

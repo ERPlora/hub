@@ -4,11 +4,14 @@ from typing import Literal
 from uuid import UUID
 
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from apps.customer.schemas.fields import GROUP_COLOR, INT4_MAX, GroupRefIn, Page, PageIn, _text
 
 
 class GroupListIn(PageIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"is_active": True}]})
+
     search: str | None = Field(
         None,
         max_length=200,
@@ -35,6 +38,10 @@ class GroupListIn(PageIn):
 
 
 class GroupIn(Schema):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"name": "VIP", "description": "They book every week"}]}
+    )
+
     name: _text(100, 1) = Field(
         description="The group's name, unique among the active groups."
     )
@@ -46,6 +53,8 @@ class GroupIn(Schema):
 
 
 class GroupPatchIn(GroupRefIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"group": "VIP", "name": "Gold"}]})
+
     name: _text(100, 1) | None = Field(None, description="The new name.")
     description: _text(1000) | None = Field(None, description="The new description.")
     color: _text(20, 1) | None = Field(None, title=GROUP_COLOR, description="The new color.")

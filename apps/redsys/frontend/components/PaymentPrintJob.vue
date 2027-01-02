@@ -14,7 +14,7 @@ import { printRefusal, withReason } from '../../../../base/frontend/lib/print-pa
 import { sayQueued } from '../../../../base/frontend/lib/print-queued';
 import ReceiptPaper from '../../../sale/frontend/components/document/ReceiptPaper.vue';
 import { type ReceiptClaim, receiptClaim } from '../../../sale/frontend/composables/useReceiptClaim';
-import type { ReceiptOut } from '../operations/payments';
+import type { ReceiptOut } from '../../../../frontend/generated/operation-types/redsys';
 
 const props = defineProps<{ paymentId: string }>();
 const emit = defineEmits<{ done: [] }>();

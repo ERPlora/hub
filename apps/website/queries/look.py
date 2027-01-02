@@ -12,7 +12,7 @@ opened, never by the API.
 from django.utils import translation
 from django.utils.translation import pgettext
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.website import booking_link, chat_button, menu_link, other_pages
 from apps.website.look import COLOUR_ROLES, LETTERS, LookOut
@@ -25,7 +25,7 @@ from base.operations import business_currency, business_name
 
 
 # Not an assistant tool: what the business's public pages wear.
-@operation("website.public.look", kind="query", permission=None, input=NoIn, output=LookOut, ai=INTERNAL)
+@operation("website.public.look", kind="query", permission=None, input=NoIn, output=LookOut)
 def public_look(ctx: OperationContext, data: NoIn) -> dict:
     site = live_site(ctx.scope)
     published = site.published_content

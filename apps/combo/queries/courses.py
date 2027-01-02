@@ -2,7 +2,7 @@
 
 from django.db.models import prefetch_related_objects
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.combo.schemas.choices import ChoiceNamedOut
 from apps.combo.schemas.courses import CourseNamedOut
@@ -19,7 +19,6 @@ from .rows import _options, group_row, option_row
     permission="combo.view",
     input=OptionRefIn,
     output=ChoiceNamedOut,
-    ai=INTERNAL,
 )
 def get_option(ctx: OperationContext, data: OptionRefIn) -> dict:
     """One choice of a menu: what names a dish on the assistant's card, with its course and its menu; the model reads
@@ -40,7 +39,6 @@ def get_option(ctx: OperationContext, data: OptionRefIn) -> dict:
     permission="combo.view",
     input=GroupRefIn,
     output=CourseNamedOut,
-    ai=INTERNAL,
 )
 def get_group(ctx: OperationContext, data: GroupRefIn) -> dict:
     """One course of a menu with its choices: what names a course on the assistant's card (``schemas.fields.A_COURSE``),

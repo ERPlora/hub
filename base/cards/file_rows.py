@@ -1,4 +1,4 @@
-"""The card of a write that creates several records at once (``ai={"summary": …}``) — an import from a file, people
+"""The card of a write that creates several records at once (``confirm=Confirm(summary=…)``) — an import from a file, people
 or services the person dictates —: its rows by the name each one gives and, beside them, what they share."""
 
 from collections.abc import Callable

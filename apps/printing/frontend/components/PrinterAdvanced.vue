@@ -1,6 +1,6 @@
 <script lang="ts">
 import { DecimalInput, serverWhole } from '@erplora/ui/components';
-import type { PrinterOut } from '../operations/printers';
+import type { PrinterOut } from '../../../../frontend/generated/operation-types/printing';
 
 /** How the ERPlora app prints on a printer, as the printer window edits it. */
 export type PrinterProfile = Pick<PrinterOut, 'print_mode' | 'graphic_command' | 'encoding' | 'code_table'>;
@@ -15,7 +15,6 @@ import { IonAccordion, IonAccordionGroup, IonGrid, IonItem, IonLabel, IonNote, I
 import { computed, shallowRef, watch } from 'vue';
 
 import { useT } from '../composables/useT';
-import type { Encoding, GraphicCommand, PrintMode } from '../operations/fields';
 import EncodingProbe from './EncodingProbe.vue';
 
 const props = defineProps<{ printer: PrinterOut | null; fieldErrors: Readonly<Record<string, string>> }>();
@@ -24,19 +23,19 @@ const profile = defineModel<PrinterProfile>('profile', { required: true });
 
 type ChoiceField = Exclude<keyof PrinterProfile, 'code_table'>;
 const CHOICES: ReadonlyArray<{ field: ChoiceField; testid: string; label: string; options: readonly string[]; option: string }> = [
-  { field: 'print_mode', testid: 'print-mode', label: 'printing.modal.printMode', options: ['graphic', 'text'] satisfies PrintMode[], option: 'printing.printMode' },
+  { field: 'print_mode', testid: 'print-mode', label: 'printing.modal.printMode', options: ['graphic', 'text'] satisfies PrinterOut['print_mode'][], option: 'printing.printMode' },
   {
     field: 'graphic_command',
     testid: 'graphic-command',
     label: 'printing.modal.graphicCommand',
-    options: ['raster', 'graphics', 'column'] satisfies GraphicCommand[],
+    options: ['raster', 'graphics', 'column'] satisfies PrinterOut['graphic_command'][],
     option: 'printing.graphicCommand',
   },
   {
     field: 'encoding',
     testid: 'encoding',
     label: 'printing.modal.encoding',
-    options: ['cp437', 'cp850', 'cp852', 'cp858', 'cp1252', 'utf8'] satisfies Encoding[],
+    options: ['cp437', 'cp850', 'cp852', 'cp858', 'cp1252', 'utf8'] satisfies PrinterOut['encoding'][],
     option: 'printing.encoding',
   },
 ];

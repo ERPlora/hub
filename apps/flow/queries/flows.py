@@ -159,25 +159,11 @@ _FLOW_SORTS = {"name": (Lower("name"),)}
     permission=VIEW,
     input=FlowListIn,
     output=Page[FlowOut],
-    ai={
-        "asks": {
-            "en": (
-                "what automations do I have?",
-                "which automations are switched on?",
-                "show me my automations and how their last run went",
-            ),
-            "es": (
-                "¿qué automatizaciones tengo?",
-                "¿cuáles de mis automatizaciones están encendidas?",
-                "enséñame las automatizaciones y cómo acabó la última vez",
-            ),
-        },
-        "description": "The automations of this business («what automations do I have?»), each with what starts it, "
-        "whether it is on, the permissions it still lacks and how its last run ended; search by name, event "
-        "or action."
-    },
 )
 def list_flows(ctx: OperationContext, data: FlowListIn) -> dict:
+    """Lists the automations of this business, the last changed first, each with what starts it, whether it is on, the
+    permissions it still lacks and its last run. Filters by words of its name, of its event or of its actions, by on
+    or paused and by how it starts."""
     flows = live_flows()
     if data.enabled is not None:
         flows = flows.filter(enabled=data.enabled)
@@ -203,22 +189,10 @@ def list_flows(ctx: OperationContext, data: FlowListIn) -> dict:
     permission=VIEW,
     input=FlowRefIn,
     output=FlowOut,
-    ai={
-        "asks": {
-            "en": (
-                "what does the welcome automation do, and when does it start?",
-                "what permissions is the birthday automation missing?",
-            ),
-            "es": (
-                "¿qué hace la automatización de bienvenida, paso a paso?",
-                "dime los pasos y los permisos de la automatización de cumpleaños",
-            ),
-        },
-        "description": "One automation by its id or its name («the welcome automation»): its trigger, its steps, "
-        "the permissions it needs and the ones it lacks, and its last run."
-    },
 )
 def flow_detail(ctx: OperationContext, data: FlowRefIn) -> dict:
+    """One automation by its id or its name: its trigger, its steps, the permissions it needs and the ones it lacks,
+    and its last run. flow.flow.list finds several at once."""
     return flow_row(resolve_flow(data.id, data.flow, rows=with_last_run(live_flows())))
 
 
@@ -228,23 +202,10 @@ def flow_detail(ctx: OperationContext, data: FlowRefIn) -> dict:
     permission=VIEW,
     input=StatusIn,
     output=StatusOut,
-    ai={
-        "asks": {
-            "en": (
-                "is there already an automation that listens to completed sales?",
-                "do I already have an automation for new appointments?",
-            ),
-            "es": (
-                "¿ya hay alguna automatización que escuche las ventas cobradas?",
-                "¿ya tengo montada alguna automatización para las citas nuevas?",
-            ),
-        },
-        "description": "Is it already set up here? For one event and one action: how many automations start with "
-        "the event and may run the action, how many of those are on, and how many listen to the event with "
-        "no permission granted yet. Three numbers, no names."
-    },
 )
 def flow_status(ctx: OperationContext, data: StatusIn) -> dict:
+    """Counts the automations that start with one event and may run one action, how many of those are on, and how many
+    listen to the event with no permission yet. Three numbers and no names: flow.flow.list names them."""
     listening = live_flows().filter(
         trigger_kind=Flow.Trigger.EVENT, trigger_event=data.event
     )

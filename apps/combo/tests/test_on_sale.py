@@ -11,17 +11,13 @@ from live.operations import get
 
 from apps.combo.models import Combo
 from base import cards
-from base.models import Membership
-from base.tests.test_assistant_asks import TOP, offered_to, place_of_no_ask
+from base.operation_description import description_of
 
 from .conftest import HUB_DB, ctx_for, make_combo, run
 
 pytestmark = HUB_DB
 
 SET_ACTIVE = "combo.combo.set_active"
-#: What the owner asked the assistant in the QA, word for word: both cards asked to type the word.
-TONIGHT = ("Take the Menú del día off the till for tonight, we only do it at lunch.", "en")
-TOMORROW = ("Vuelve a poner el menú del día a la venta, que mañana hay comidas.", "es")
 
 
 def updated() -> list[dict]:
@@ -80,17 +76,9 @@ def test_a_change_of_the_menu_itself_still_asks_to_type_the_word(language, word)
     assert not shared.confirmed(card, "")
 
 
-@pytest.mark.parametrize(("phrase", "language"), [TONIGHT, TOMORROW], ids=["en", "es"])
-def test_the_owners_request_offers_the_switch_ahead_of_the_menus_change(catalog_of, phrase, language):
-    tools = catalog_of(Membership.Role.OWNER, language)
-    place = place_of_no_ask(tools, SET_ACTIVE, phrase, language)
-    assert place is not None and place <= TOP, place
-    assert "combo.combo.update" not in offered_to(tools, phrase, language)[: place - 1]
-
-
 def test_the_menus_change_sends_the_model_to_the_switch_instead_of_offering_it():
     """The model picks a tool by what it says it does: were the menu's change to offer the switch too, the model could
     take it and the card would ask for the word again."""
-    description = get("combo.combo.update").ai_spec().description
+    description = description_of(get("combo.combo.update"))
     assert SET_ACTIVE in description
     assert "on sale /" not in description

@@ -11,7 +11,7 @@ import { computed, ref, watch } from 'vue';
 import { useClock } from '../composables/useClock';
 import { useLocale, useT } from '../composables/useT';
 import { formatDay, formatDayTime, timeOfDay } from '../lib/time';
-import type { CorrectionOut, RecordOut, RecordStatus } from '../operations';
+import type { CorrectionOut, RecordOut } from '../../../../frontend/generated/operation-types/attendance';
 
 const props = defineProps<{
   /** The day whose history is shown; `null` while no row asked. */
@@ -53,7 +53,7 @@ watch(
 const heading = computed(() => (props.record ? `${props.record.member_name} · ${formatDay(props.record.work_date, locale.value)}` : ''));
 
 /** A clock-in → clock-out as the records table writes it: the time, and the day only when it is not the working day's. */
-function span(start: string | null, end: string | null, status: RecordStatus): string {
+function span(start: string | null, end: string | null, status: RecordOut['status']): string {
   const at = (iso: string | null) => timeOfDay(iso, props.record?.work_date ?? '', clock.value);
   return `${at(start)} → ${at(end)} (${t(`attendance.status.${status}`)})`;
 }

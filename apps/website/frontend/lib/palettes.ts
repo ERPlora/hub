@@ -3,7 +3,7 @@
 // (`theme.custom`, null = the palette's own), whose page the server derives (apps/website/palettes.py). The editor
 // shows the palettes as swatches, the two colours on show as fields, and draws the template thumbnails in them.
 import RAW from '../../palettes.json';
-import type { CustomColours, PaletteId, Theme } from '../operations';
+import type { CustomColours, Theme } from '../../../../frontend/generated/operation-types/website';
 
 export interface ModeColours {
   primary: string;
@@ -20,8 +20,8 @@ export interface CuratedPalette {
   dark: ModeColours;
 }
 
-export const CURATED: Readonly<Record<PaletteId, CuratedPalette>> = RAW;
-export const PALETTE_IDS: readonly PaletteId[] = Object.keys(CURATED) as PaletteId[];
+export const CURATED: Readonly<Record<Theme['palette'], CuratedPalette>> = RAW;
+export const PALETTE_IDS: readonly Theme['palette'][] = Object.keys(CURATED) as Theme['palette'][];
 
 /** The pages the server derives the owner's colours on start from: white, and a near-black for dark. */
 const DERIVED_BG = '#ffffff';
@@ -38,7 +38,7 @@ export interface ThemeColours {
 }
 
 /** A palette's own two colours, those the owner may change: its light main colour and its second colour. */
-export function ownColours(palette: PaletteId): CustomColours {
+export function ownColours(palette: Theme['palette']): CustomColours {
   const { light, accent } = CURATED[palette];
   return { primary: light.primary, accent };
 }

@@ -2,7 +2,7 @@
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.sale.schemas.fields import EmptyIn
 from apps.sale.schemas.figures import BusinessDayOut
@@ -55,21 +55,9 @@ def authoriser(ctx: OperationContext) -> str:
     permission="sale.view_sale",
     input=EmptyIn,
     output=BusinessDayOut,
-    ai=AI(
-        description="Today's date in the business's time zone (the business day sales are numbered and counted in).",
-        asks={
-            "en": (
-                "what's the business date today?",
-                "which day is the till on right now?",
-            ),
-            "es": (
-                "¿a qué día estamos para el negocio?",
-                "¿qué día de negocio es hoy?",
-            ),
-        },
-    ),
 )
 def business_day(ctx: OperationContext, params: EmptyIn) -> dict:
+    """Today's date in the business's time zone: the business day sales are numbered and counted in."""
     return {"today": business_today()}
 
 

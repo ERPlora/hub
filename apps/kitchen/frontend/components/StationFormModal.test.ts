@@ -12,7 +12,7 @@ import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests
 import { unsavedChangesIn } from '../../../../base/frontend/lib/system-back';
 import { station } from '../__tests__/kitchen';
 import { click, ionChecked, ionValue, mountKitchen, settle } from '../__tests__/mount-kitchen';
-import type { StationOut } from '../operations/stations';
+import type { StationOut } from '../../../../frontend/generated/operation-types/kitchen';
 import StationFormModal from './StationFormModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; disabled?: boolean; placeholder?: string; errorText?: string };

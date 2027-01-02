@@ -9,6 +9,8 @@ from apps.invoice.models import RECTIFYING_TYPES, Invoice
 
 #: Where it comes from, beside the sources an invoice keeps.
 PLATFORM = "platform"
+#: Each source an invoice is read with, by the words its screens say: erplora.com by its own name in every language.
+SHOWN_SOURCES = (*Invoice.Source.choices, (PLATFORM, "erplora.com"))
 
 _COLLECTED = Q(platform_ref__isnull=False, status=Invoice.Status.ISSUED) & ~Q(invoice_type__in=RECTIFYING_TYPES)
 #: ``status_of`` in the database.

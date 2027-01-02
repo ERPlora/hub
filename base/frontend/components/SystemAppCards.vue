@@ -10,7 +10,7 @@
 import { useLive } from '@erplora/ui/sdk';
 import { type Component, computed, reactive } from 'vue';
 
-import type { SystemCardDef } from '../operations/home';
+import type { SystemCardOut } from '../../../frontend/generated/operation-types/base';
 import { appComponent, loadedComponent } from '../lib/app-components';
 import { readFailed } from '../lib/live-read';
 
@@ -21,7 +21,7 @@ const made = new Map<string, Component | null>();
 /** The cards whose component failed to load. */
 const failed = reactive(new Set<string>());
 
-function componentOf(card: SystemCardDef): Component | null {
+function componentOf(card: SystemCardOut): Component | null {
   const id = `${card.key}:${card.component}`;
   if (!made.has(id)) {
     const loader = appComponent(card.app, card.component);

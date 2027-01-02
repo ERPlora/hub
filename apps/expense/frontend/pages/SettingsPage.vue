@@ -14,7 +14,7 @@ import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import SettingsReminders from '../components/SettingsReminders.vue';
 import SettingsSending from '../components/SettingsSending.vue';
 import { type SettingsChanges, toForm, toServer } from '../lib/expenseSettings';
-import type { ExpenseSettings } from '../operations/settings';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/expense';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('expense');
@@ -24,7 +24,7 @@ const canManage = computed(() => session.can('expense.manage_settings'));
 const { data, status, error, refresh } = useLive('expense.settings.get', {});
 const update = useCommand('expense.settings.update');
 const command = {
-  run: (changes: SettingsChanges): Promise<ExpenseSettings> => update.run(toServer(changes)),
+  run: (changes: SettingsChanges): Promise<SettingsOut> => update.run(toServer(changes)),
   pending: update.pending,
   error: update.error,
 };

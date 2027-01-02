@@ -2,6 +2,7 @@
 
 import datetime as dt
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound
 from live.operations import operation
@@ -30,11 +31,6 @@ from base.attempts import attempt_of, saved_once
 from base.business import business_zone
 
 WEEKLY = ("weekly", "biweekly")
-
-DELETE_ASKS = {
-    "en": ("remove the block on Friday afternoon", "unblock the agenda on Christmas Eve"),
-    "es": ("quita el bloqueo del viernes por la tarde", "desbloquea la agenda de Nochebuena"),
-}
 
 
 def lock_block(block_id) -> BlockedTime:
@@ -177,28 +173,11 @@ def place(block: BlockedTime, data: BlockedTimeCreateIn) -> None:
     input=BlockedTimeCreateIn,
     output=BlockedTimeOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "block the agenda on Christmas Eve",
-                "block Inés's Friday afternoon for a training",
-                "block Ana's lunch every day this month",
-            ),
-            "es": (
-                "bloquea la agenda el día de Nochebuena",
-                "bloquea la tarde del viernes de Inés por una formación",
-                "bloquea la comida de Ana todos los días de este mes",
-            ),
-        },
-        "description": "Block a period of the agenda (a break, a lunch, a meeting, a training, a holiday): for the whole "
-        "business or one professional (by name), between two wall-clock times or whole days (all_day), once or repeated "
-        "(repeat: how often and its last day). Nobody books it.",
-        "risk": "normal",
-        "check": "appointment.staff.find",
-        "summary": assistant_cards.blocked_time,
-    },
+    confirm=Confirm(check="appointment.staff.find", summary=assistant_cards.blocked_time),
 )
 def create_blocked_time(ctx: OperationContext, data: BlockedTimeCreateIn) -> dict:
+    """Blocks a period of the agenda so nobody can book it: a break, a lunch, a meeting, a training or a holiday. It
+    is for the whole business or for one professional, between two times or whole days (all_day), once or repeated."""
     if (already := block_before(data)) is not None:
         return blocked_out(already)
     member = member_of(data, None)
@@ -224,15 +203,11 @@ def create_blocked_time(ctx: OperationContext, data: BlockedTimeCreateIn) -> dic
     input=BlockedTimeDeleteIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "asks": DELETE_ASKS,
-        "description": "Remove a blocked period: its time can be booked again. One the person names by its title or "
-        "its day is found with appointment.blocked_time.list, from today on when no day is said. A period that "
-        "repeats goes from the day chosen on when the scope is «following».",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def delete_blocked_time(ctx: OperationContext, data: BlockedTimeDeleteIn) -> dict:
+    """Removes a blocked period, whose id appointment.blocked_time.list gives: its time can be booked again. Of one
+    that repeats, one date goes, or that one and all that follow it when the scope is following."""
     block = lock_block(data.id)
     series_id = None
     if data.scope == "following" and block.series is not None:
@@ -301,18 +276,11 @@ def change_following(block: BlockedTime, data: BlockedTimeUpdateIn) -> BlockedTi
     input=BlockedTimeUpdateIn,
     output=BlockedTimeOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("move Friday's block to the afternoon", "make Ana's lunch break last until three"),
-            "es": ("pasa el bloqueo del viernes a la tarde", "haz que la pausa de comida de Ana dure hasta las tres"),
-        },
-        "description": "Change a blocked period: its title, type, times or whole days, professional (by name) or why. "
-        "One that repeats changes on its own (scope «one») or from the day chosen on (scope «following»).",
-        "risk": "normal",
-        "check": "appointment.staff.find",
-    },
+    confirm=Confirm(check="appointment.staff.find"),
 )
 def update_blocked_time(ctx: OperationContext, data: BlockedTimeUpdateIn) -> dict:
+    """Changes a blocked period: its title, type, times or whole days, professional or reason. Only what is sent
+    changes. One that repeats changes on that date alone (scope one) or from it on (scope following)."""
     block = lock_block(data.id)
     if data.scope == "following" and block.series is not None:
         block = change_following(block, data)

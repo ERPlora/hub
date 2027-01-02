@@ -16,7 +16,7 @@ import { refusal } from '../lib/refusal';
 import { taxLabel } from '../lib/taxLabel';
 import { useTaxName } from '../../../tax/frontend/composables/useTaxName';
 import { useLocale, useT } from '../composables/useT';
-import type { DepartmentListIn, DepartmentOut } from '../operations/settings';
+import type { DepartmentListIn, DepartmentOut } from '../../../../frontend/generated/operation-types/sale';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useListFailure } from '../../../../base/frontend/lib/live-read';
 

@@ -40,7 +40,7 @@ import { useBaseI18n } from '../lib/i18n';
 import PlanUpgradeLink from '../components/PlanUpgradeLink.vue';
 import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import { useMayBuy } from '../lib/plan-link';
-import type { AppRow } from '../operations/apps';
+import type { AppOut } from '../../../frontend/generated/operation-types/base';
 import { readFailed } from '../lib/live-read';
 
 const { t, locale } = useBaseI18n();
@@ -55,7 +55,7 @@ const enable = useCommand('base.app.enable');
 const disable = useCommand('base.app.disable');
 const retry = useCommand('base.app.retry');
 
-const apps = computed<AppRow[]>(() => data.value?.apps ?? []);
+const apps = computed<AppOut[]>(() => data.value?.apps ?? []);
 const storeUrl = computed(() => data.value?.store_url ?? '');
 const failed = computed(() => readFailed(status.value, error.value, data.value !== undefined));
 /** The owner buys, on the web: on erplora.com only the owner does. */
@@ -100,7 +100,7 @@ const categories = computed(() =>
     .map(([value, label]) => ({ value, label })),
 );
 
-function priceLabel(app: AppRow): string {
+function priceLabel(app: AppOut): string {
   if (app.right === 'required') {
     const apps_ = includedWith(app, apps.value);
     if (apps_.length) return t('base.appsPage.right.required', { apps: apps_.join(', ') });
@@ -134,7 +134,7 @@ const stateFilter = computed(() =>
 
 const stateWidth = computed(() => (statesSayWhy.value ? '16rem' : '6rem'));
 
-const columns = computed<DataTableColumn<AppRow>[]>(() => [
+const columns = computed<DataTableColumn<AppOut>[]>(() => [
   {
     key: 'name',
     label: t('base.appsPage.columns.app'),
@@ -159,7 +159,7 @@ const columns = computed<DataTableColumn<AppRow>[]>(() => [
                 cell: 'price',
                 sortValue: (row) => priceLabel(row),
               },
-            ] satisfies DataTableColumn<AppRow>[])
+            ] satisfies DataTableColumn<AppOut>[])
           : []),
         {
           key: 'requires',
@@ -169,7 +169,7 @@ const columns = computed<DataTableColumn<AppRow>[]>(() => [
           tags: (row) => comesWith(row, apps.value),
           format: () => '—',
         },
-      ] satisfies DataTableColumn<AppRow>[])
+      ] satisfies DataTableColumn<AppOut>[])
     : []),
   {
     key: 'state',
@@ -186,7 +186,7 @@ const columns = computed<DataTableColumn<AppRow>[]>(() => [
 const actions = computed(() => appActions(tableState.value));
 
 /** The row's actions, checked again on the answer now on screen: an app that just changed is not misread. */
-function onAction({ actionId, row }: { actionId: string; row: AppRow }): void {
+function onAction({ actionId, row }: { actionId: string; row: AppOut }): void {
   const current = apps.value.find((app) => app.id === row.id);
   if (!current) return;
   if (actionId === 'open' && canOpen(current)) void router.push(current.path as string);
@@ -206,7 +206,7 @@ function openStore(): void {
 }
 
 /** The switch moved: on retries a failed app or turns one on; off turns it off. Nothing while another change is sent. */
-function onSwitch({ row, checked }: DataTableToggleEvent<AppRow>): void {
+function onSwitch({ row, checked }: DataTableToggleEvent<AppOut>): void {
   const current = apps.value.find((app) => app.id === row.id);
   if (!current || pending.value !== null) return;
   if (checked && canRetry(current)) void change('retry', current);
@@ -218,7 +218,7 @@ function listOf(names: readonly string[]): string {
   return new Intl.ListFormat(locale.value, { style: 'long', type: 'conjunction' }).format(names);
 }
 
-async function toggle(app: AppRow): Promise<void> {
+async function toggle(app: AppOut): Promise<void> {
   if (canTurnOff(app)) {
     const first = offFirst(app, apps.value);
     if (first.length) {
@@ -253,7 +253,7 @@ async function toggle(app: AppRow): Promise<void> {
 
 const COMMANDS = { enable, disable, retry };
 
-async function change(kind: 'enable' | 'disable' | 'retry', app: AppRow): Promise<void> {
+async function change(kind: 'enable' | 'disable' | 'retry', app: AppOut): Promise<void> {
   pending.value = app.id;
   dismissToast(REFUSED);
   dismissToast(LIMIT);
@@ -277,7 +277,7 @@ async function change(kind: 'enable' | 'disable' | 'retry', app: AppRow): Promis
 
 /** Why the server said no, from its code: the limit (the notice); another app needs it, or the app's own reason, in the
  * server's words, which name every app, also one this list does not show. */
-function refused(error: ApiError | undefined, app: AppRow): void {
+function refused(error: ApiError | undefined, app: AppOut): void {
   if (error?.code === 'base.app_limit_reached') {
     sayLimit(Number(error.details.max_apps) || data.value?.max_apps || 0);
     return;
@@ -362,14 +362,14 @@ const emptyHeading = computed(() => t(`base.appsPage.empty.${tab.value}`));
         @toggle="onSwitch"
       >
         <template #price="{ row }">
-          <span data-testid="apps-price">{{ priceLabel(row as AppRow) }}</span>
+          <span data-testid="apps-price">{{ priceLabel(row as AppOut) }}</span>
         </template>
         <template #state="{ row }">
           <AppStateCell
-            :row="row as AppRow"
+            :row="row as AppOut"
             :table="tableState"
             :mandatory="mandatoryLabel"
-            @action="onAction({ actionId: $event, row: row as AppRow })"
+            @action="onAction({ actionId: $event, row: row as AppOut })"
           />
         </template>
         <template #empty>

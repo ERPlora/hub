@@ -2,7 +2,7 @@
 import { FormModal } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import { flush, mountExpense } from '../__tests__/mount-expense';
 import SupplierFormModal from './SupplierFormModal.vue';
 

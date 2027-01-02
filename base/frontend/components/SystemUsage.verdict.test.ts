@@ -2,7 +2,7 @@
 // answers and when something could not be read.
 import { describe, expect, it } from 'vitest';
 
-import type { AssistantUsage } from '../operations/usage';
+import type { AssistantUsageOut } from '../../../frontend/generated/operation-types/base';
 import { flush, mountBase } from '../__tests__/mount-base';
 import { FELL_SHORT, figures, freshEachTest, FULL_FILES, MESSAGES, NEAR_FILES, OP, open } from '../__tests__/system-usage';
 import SystemUsage from './SystemUsage.vue';
@@ -103,7 +103,7 @@ describe('SystemUsage', () => {
     });
 
     it('«Retry» asks again: checking meanwhile, and the answer decides', async () => {
-      let answer: AssistantUsage | null = null;
+      let answer: AssistantUsageOut | null = null;
       const asked: string[] = [];
       const m = await mountBase(SystemUsage, {
         onApi: ({ url }) => {

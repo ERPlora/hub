@@ -27,8 +27,6 @@ export interface HubHome {
   platform?: boolean;
   /** Whether this business also has the assistant that works from the browser (`lib/assistant-browser.ts`). */
   assistant_browser?: boolean;
-  /** Whether that one learns the operations from the catalogue of the server (`lib/assistant-catalog.ts`). */
-  assistant_catalog?: boolean;
   assistant_server?: boolean;
   /** With that assistant, the fields of each write that are the key of its attempt (`base/attempt_fields.py`). */
   attempt_keys?: Record<string, string[]>;

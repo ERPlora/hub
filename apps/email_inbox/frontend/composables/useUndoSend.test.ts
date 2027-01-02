@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { flush, mountInbox } from '../__tests__/mount-inbox';
-import type { DraftOut } from '../operations/drafts';
+import type { DraftOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import { useUndoSend } from './useUndoSend';
 
 const SENT = { id: 'd1', conversation_id: 'c1', account_id: 'a1', send_at: '2026-12-03T12:00:10Z', seconds_left: 10, version: 2 };

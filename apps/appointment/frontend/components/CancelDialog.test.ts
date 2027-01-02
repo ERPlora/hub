@@ -3,7 +3,7 @@
 // appointment» cancels it, «Keep it» leaves it. A refusal stays in the dialog.
 import { describe, expect, it } from 'vitest';
 
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow } from '../../../../frontend/generated/operation-types/appointment';
 import { click, ionValue, mountAppointment, settle } from '../__tests__/mount-appointment';
 import CancelDialog from './CancelDialog.vue';
 

@@ -2,12 +2,12 @@
 // «Important» and «Other», each with its unread conversations.
 import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 
-import type { ViewName } from '../operations/conversations';
+import type { ConversationListIn } from '../../../../frontend/generated/operation-types/email_inbox';
 
-const props = defineProps<{ view: ViewName; important: number; other: number }>();
-const emit = defineEmits<{ 'update:view': [view: ViewName] }>();
+const props = defineProps<{ view: NonNullable<ConversationListIn['view']>; important: number; other: number }>();
+const emit = defineEmits<{ 'update:view': [view: NonNullable<ConversationListIn['view']>] }>();
 
-const VIEWS: readonly ViewName[] = ['important', 'other'];
+const VIEWS: readonly NonNullable<ConversationListIn['view']>[] = ['important', 'other'];
 
 function choose(value: unknown): void {
   if ((value === 'important' || value === 'other') && value !== props.view) emit('update:view', value);

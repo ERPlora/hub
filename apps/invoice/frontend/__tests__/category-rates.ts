@@ -1,5 +1,5 @@
 // What a sheet is told of the tax categories of its items, for the tests of the sheets.
-import type { CategoryRatesOut } from '../operations/categoryRates';
+import type { CategoryRatesOut } from '../../../../frontend/generated/operation-types/invoice';
 
 export const GENERIC = 'product.generic';
 

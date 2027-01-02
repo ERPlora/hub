@@ -8,7 +8,7 @@ import { computed, inject, onMounted, ref } from 'vue';
 import PublicHeader from '../../../../base/frontend/components/PublicHeader.vue';
 import { useCancelByLink } from '../composables/useCancelByLink';
 import { PUBLIC_DOOR } from '../lib/door';
-import type { PublicBookingOut } from '../operations';
+import type { PublicBookingOut } from '../../../../frontend/generated/operation-types/online_booking';
 import BookingResult from './BookingResult.vue';
 
 const props = defineProps<{ token: string }>();

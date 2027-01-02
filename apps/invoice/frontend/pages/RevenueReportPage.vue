@@ -18,7 +18,7 @@ import { useRevenue, useRevenueBreakdown } from '../composables/useRevenue';
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, formatPercent, useBusinessMoney } from '../lib/format';
 import { monthsChart, PERIODS, rangeText, taxName, trendOf } from '../lib/revenue';
-import type { RevenuePeriod } from '../operations/revenue';
+import type { RevenueIn } from '../../../../frontend/generated/operation-types/invoice';
 import '../components/revenue-charts.css';
 
 const t = useT();
@@ -28,7 +28,7 @@ const tabs = useAppTabs('invoice');
 const client = useLiveClient();
 const excel = useFileDownload('invoice.revenue.report.exportFailed');
 
-const period = useAddressChoice<RevenuePeriod>('period', PERIODS);
+const period = useAddressChoice<NonNullable<RevenueIn['period']>>('period', PERIODS);
 const summary = useRevenue(() => period.value);
 const breakdown = useRevenueBreakdown(() => period.value);
 
@@ -99,7 +99,7 @@ function exportExcel(): void {
       data-testid="invoice-revenue-periods"
       :aria-label="t('invoice.revenue.report.periodLabel')"
       :value="period"
-      @ion-change="period = $event.detail.value as RevenuePeriod"
+      @ion-change="period = $event.detail.value as NonNullable<RevenueIn['period']>"
     >
       <ion-segment-button
         v-for="choice in PERIODS"

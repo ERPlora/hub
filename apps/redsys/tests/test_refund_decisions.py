@@ -12,7 +12,7 @@ from django.utils import timezone
 from live.context import system_context
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.models import OutboxEvent
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.redsys.apps import CHANGE_PAYMENT
 from apps.redsys.models import Payment, Refund
@@ -241,13 +241,9 @@ def test_the_employee_neither_decides_nor_counts_the_refunds(owed, name):
 @pytest.mark.parametrize("name", ["redsys.refund.request", "redsys.refund.claim", "redsys.refund.record"])
 def test_what_only_the_platform_runs_no_role_holds(name):
     op = get(name)
-    assert op.permission == "system.redsys" and op.ai_spec() == INTERNAL
+    assert op.permission == "system.redsys"
     for role in ("hub_owner", "hub_admin", "hub_manager"):
         assert not ctx_for(role).has(op.permission)
-
-
-def test_counting_is_the_screen_s():
-    assert get("redsys.refund.count_pending").ai == INTERNAL
 
 
 def test_only_what_a_person_does_with_a_refund_is_a_route_of_the_api(client):

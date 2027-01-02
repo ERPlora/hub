@@ -3,6 +3,7 @@ outbox and its line in the open drawer (``drawer.move``)."""
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -50,22 +51,13 @@ def _member(named, sale: Sale | None) -> Member | None:
     input=TipAddIn,
     output=TipOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("record a 2 € card tip on sale 20261114-0007", "put 5 € from the tip jar in the pool"),
-            "es": ("apunta una propina de 2 € con tarjeta en la venta 20261114-0007", "echa 5 € del bote a las propinas"),
-        },
-        "description": "Record a tip in cents: of a sale (by its id or number) with its payment method, for whoever "
-        "served it unless another member of the team is named, or, with pool, cash to the pool of no sale nor person "
-        "(only whoever manages the tips may). "
-        "A tip enters the open drawer as its own line (in cash it raises the expected cash); in cash with the drawer on "
-        "and closed it is refused. A voided or wholly refunded sale takes no tip. With the split of its day already approved, the "
-        "tip of a sale is recorded and owed apart to whoever it belongs to; one to the pool is refused.",
-        "risk": "normal",
-        "check": ("tip.tip.sale", "tip.tip.method"),
-    },
+    confirm=Confirm(check=("tip.tip.sale", "tip.tip.method")),
 )
 def add_tip(ctx: OperationContext, data: TipAddIn) -> dict:
+    """Records a tip in cents on a sale, by its id or number, with its payment method, or cash to the pool. It enters
+    the open drawer as its own line; tip.tip.update and tip.tip.void change or cancel it later. Refused in cash with
+    the drawer on and closed, and on a voided or wholly refunded sale. With the split of its day already approved,
+    the tip of a sale is owed apart to whoever it belongs to, and one to the pool is refused."""
     refuse_pool_to_others(ctx, data.pool)
     already = tip_before(data)
     if already is not None:
@@ -125,19 +117,12 @@ def _figures(tip: Tip) -> dict:
     input=TipPatchIn,
     output=TipOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("the tip of sale 20261114-0007 was 3 €, not 2 €", "give the tip of sale 20261114-0009 to Ana"),
-            "es": ("la propina de la venta 20261114-0007 era de 3 €, no de 2 €", "la propina de la 20261114-0009 es de Ana"),
-        },
-        "description": "Adjust a tip, by its id or its sale's number, with the reason: its amount in cents or who it "
-        "belongs to. The difference enters or leaves the open drawer in its payment method; a closed session is never "
-        "touched. A voided tip does not change.",
-        "risk": "normal",
-        "check": "tip.tip.find",
-    },
+    confirm=Confirm(check="tip.tip.find"),
 )
 def update_tip(ctx: OperationContext, data: TipPatchIn) -> dict:
+    """Adjusts a tip, by its id or its sale's number, with a reason: its amount in cents or who it belongs to. The
+    difference enters or leaves the open drawer; a voided tip does not change. A closed drawer session is never
+    touched."""
     tip = changeable_tip(data, lock=True)
     member = _member(data.member_id, None) if data.member_id else tip.member
     amount = tip.amount if data.amount is None else data.amount
@@ -196,18 +181,12 @@ def void_one(ctx: OperationContext, tip: Tip, by: str, reason: str, *, with_its_
     input=TipVoidIn,
     output=TipOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("void the tip of sale 20261114-0007, it went on the wrong sale", "cancel the 3 € tip I recorded by mistake"),
-            "es": ("anula la propina de la venta 20261114-0007, era de otra mesa", "quita la propina de 3 € que apunté sin querer"),
-        },
-        "description": "Void a tip, by its id or its sale's number, with the reason. What it put in a drawer goes out of "
-        "the open one in its payment method; a closed session is never touched. It cannot be undone.",
-        "risk": "high",
-        "check": "tip.tip.find",
-    },
+    confirm=Confirm(risk="high", check="tip.tip.find"),
 )
 def void_tip(ctx: OperationContext, data: TipVoidIn) -> dict:
+    """Voids a tip, by its id or its sale's number, with a reason: what it put in the open drawer goes out again. It
+    cannot be undone; a wrong amount is fixed with tip.tip.update instead. A closed drawer session is never
+    touched."""
     tip = changeable_tip(data, lock=True)
     void_one(ctx, tip, actor(ctx), data.reason)
     return tip_row(tip)

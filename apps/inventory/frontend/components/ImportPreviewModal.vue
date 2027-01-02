@@ -12,7 +12,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import { useT } from '../composables/useT';
 import type { Rehearsal } from '../composables/useProductImport';
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import type { FileTable } from '../../../../base/frontend/lib/table-file';
 import { PRODUCT_IMPORT_FIELDS, PRODUCT_IMPORT_REQUIRED, type ProductColumn, type ProductImportField } from '../lib/import-mapping';
 import { ownFieldColumn, ownFieldOf } from '../lib/import-own-fields';

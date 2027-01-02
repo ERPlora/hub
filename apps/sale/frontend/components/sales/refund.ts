@@ -14,7 +14,7 @@
 import { decimalMark, parseMoney } from '@erplora/ui/components';
 
 import { type Money, moneyDecimals } from '../../lib/format';
-import type { AllocationIn, AlsoReturned, LineOption, RefundLineIn, RefundOptionsOut, TenderOption } from '../../operations/refunds';
+import type { AllocationIn, AlsoReturnedOut, LineOption, RefundLineIn, RefundOptionsOut, TenderOption } from '../../../../../frontend/generated/operation-types/sale';
 
 /** Units picked per line, in thousandths of a unit (quantities carry up to 3 decimals). */
 export type Picked = Readonly<Record<string, number>>;
@@ -121,7 +121,7 @@ export function sessionsLeft(lines: readonly LineOption[]): number {
 
 /** What goes back besides the sale's money: what other apps keep with the sale (a tip) when `amounts` give back all the
  *  money left and `picked` every voucher session left, so the sale is refunded whole; else nothing. */
-export function alsoReturned(sale: Pick<RefundOptionsOut, 'tenders' | 'lines' | 'also_returned'>, amounts: Amounts, picked: Picked): readonly AlsoReturned[] {
+export function alsoReturned(sale: Pick<RefundOptionsOut, 'tenders' | 'lines' | 'also_returned'>, amounts: Amounts, picked: Picked): readonly AlsoReturnedOut[] {
   const money = sale.tenders.reduce((sum, tender) => sum + (amounts[tender.payment_id] ?? 0), 0);
   const whole = money >= refundableTotal(sale.tenders) && sessionsPicked(sale.lines, picked) >= sessionsLeft(sale.lines);
   return whole ? sale.also_returned : [];

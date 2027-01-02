@@ -925,15 +925,11 @@ ofrece la plantilla «La lista de bienvenida de alguien nuevo en el equipo» sob
   (`Owned`, declarado en `queries/time_off.py` y no en `ownership.py`, porque la ausencia la ve todo el equipo en la
   lista), que da a cada uno las suyas y todas con `staff.view_time_off_detail`; la de otra persona es el mismo 404
   que una que no existe.
-- Asistente: toda operación declara `ai={"description", "risk", "asks"}` (`risk` solo en las acciones; `high`
-  en editar una ficha, que puede cambiar la compensación, desactivar, dar de baja y eliminar un
-  horario) y todo campo de entrada lleva `description`; las mismas descripciones salen en el OpenAPI.
-  Los `asks` son 3 frases en `en` y `es` por herramienta, como las diría quien la usa (`live.E020`: Personal está
-  en `LIVE_ASSISTANT_ASKS_REQUIRED`, hub#1103), con personas inventadas y nunca un dato de la QA.
-  `tests/test_assistant_asks.py` comprueba que las frases reales de la QA del asistente
-  (`tests/e2e/qa/probes/*-es-staff-*.json`) llegan a su herramienta entre las que ofrece un turno sin ser sus
-  `asks`, y sus palabras propias (`assistant_synonyms`, en `apps.py`) leen «desactiva» como la desactivación y «pido» o «una solicitud» como la
-  solicitud de una ausencia, acciones que ningún verbo del asistente nombra.
+- Asistente: lo que hace cada operación lo dice su docstring, que sale en el OpenAPI, y todo campo de entrada
+  lleva `description`. Son de riesgo alto (`confirm=Confirm(risk="high")`) editar una ficha, que puede cambiar la
+  compensación, desactivar, dar de baja y eliminar un horario. Las palabras propias de Personal
+  (`assistant_synonyms`, en `apps.py`) leen «desactiva» como la desactivación y «pido» o «una solicitud» como la
+  solicitud de una ausencia.
   La tarjeta de confirmación nombra cada dato por el `title` de su esquema (`gettext_noop`, con su
   `es` en el catálogo: «Semana», «Miembros del personal») o, si no lo tiene, por el `verbose_name`
   de su campo en el modelo, el que da la ficha; un dato sin ninguno sale con el nombre técnico y lo
@@ -943,7 +939,7 @@ ofrece la plantilla «La lista de bienvenida de alguien nuevo en el equipo» sob
   it» que llevaba hacía que preguntara en el chat (hub#1175; lo guarda `tests/test_guardrails_assistant.py`).
 - La tarjeta de confirmación del asistente (BASE-F97) nombra cada registro que una escritura señala por su id con las
   marcas `refers` de `schemas/` (`A_MEMBER`, `A_ROLE`, `A_SCHEDULE`, `A_TIME_OFF`), leídas como quien pregunta.
-  `staff.role.detail` y `staff.time_off.get` son lecturas internas (`ai=INTERNAL`), porque el modelo encuentra
+  `staff.role.detail` y `staff.time_off.get` son lecturas internas, porque el modelo encuentra
   esos registros en sus listas. `staff.role.detail` tiene además su ruta, con la que **Roles** lee el rol que abre un
   enlace a su ventana; `staff.time_off.get` no tiene API, y existe porque la tarjeta nombra la ausencia sin su motivo
   ni sus notas, y `staff.time_off.detail` solo da la de otra persona a quien ve el detalle de todas, mientras que un empleado también

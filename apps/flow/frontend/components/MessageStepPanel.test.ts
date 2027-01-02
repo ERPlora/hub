@@ -7,7 +7,7 @@
 import { FilePicker } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
-import type { Step } from '../operations/document';
+import type { Step } from '../lib/document';
 import { errorFrame, flush, ionValue, mountFlow, resultFrame, settle } from '../__tests__/mount-flow';
 import MessageStepPanel from './MessageStepPanel.vue';
 import ValueBox from './ValueBox.vue';

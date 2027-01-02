@@ -9,7 +9,7 @@
 //   - nothing marked proposes all that is left.
 import { describe, expect, it } from 'vitest';
 
-import type { LineOption, TenderOption } from '../../operations/refunds';
+import type { LineOption, TenderOption } from '../../../../../frontend/generated/operation-types/sale';
 import {
   allocations,
   alsoReturned,

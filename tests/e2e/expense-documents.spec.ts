@@ -3,7 +3,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import type { Provider } from './assistant-provider';
 import { capture } from './captures';
-import { documentPdf, expectReviewFilledByReading, expectReviewWhileReading, forgetDocuments } from './expense-helpers';
+import { documentPdf, expectReviewFilledByReading, expectReviewWhileReading, forgetDocuments, monthInCourse } from './expense-helpers';
 import { hostPage, signedInSpanish } from './login';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { relayPassAndWait } from './outbox-relay';
@@ -440,6 +440,9 @@ test('EXPENSE-F10: Expenses opens on its list of expenses and its screens are th
     const tabs = shown(page).locator('.section-tabbar ion-segment-button');
     await expect(tabs).toHaveText(['Gastos', 'Proveedores', 'Extractos', 'Panel', 'Ajustes']);
     await expect(shown(page).getByTestId('tab-expenses')).toHaveClass(/segment-button-checked/);
+    await expect(shown(page).getByTestId('expense-period-current')).toHaveText(monthInCourse());
+    // The run's documents are all dated in READ_MONTH.
+    await page.goto(`/expense/expenses?period=${READ_MONTH}`);
     const list = shown(page).locator('.data-table').getByText('Iberdrola Clientes').first();
     await snapLoadedAtSizes(page, 'expense-tabs-expenses', list);
     await page.emulateMedia({ colorScheme: 'dark' });

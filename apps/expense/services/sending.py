@@ -79,10 +79,10 @@ PAID = {"true": pgettext_lazy("expense payment", "Paid"), "false": pgettext_lazy
     permission=SYSTEM,
     input=NothingIn,
     output=SendDueOut,
-    ai={"description": "System only (the worker's scheduled task): makes the emails of the period due to the accountant "
-        "and picks up the ones left half-way.", "risk": "normal"},
 )
 def send_due(ctx: OperationContext, data: NothingIn) -> dict:
+    """The worker's scheduled task: makes the emails of the period due to the accountant and picks up the ones left
+    half-way."""
     now = timezone.now()
     settings = current_settings()
     due = due_period(settings, now)
@@ -112,10 +112,9 @@ def send_due(ctx: OperationContext, data: NothingIn) -> dict:
     permission=SYSTEM,
     input=PeriodEmailRefIn,
     output=PeriodEmailClaimOut,
-    ai={"description": "System only: takes an email to the accountant that waits to go, so that nobody else sends it.",
-        "risk": "normal"},
 )
 def claim(ctx: OperationContext, data: PeriodEmailRefIn) -> dict:
+    """Takes an email to the accountant that waits to go, so that nobody else sends it."""
     email = (
         PeriodEmail.objects.select_for_update(skip_locked=True)
         .filter(pk=data.id, status=PeriodEmail.Status.QUEUED)
@@ -142,9 +141,9 @@ def claim(ctx: OperationContext, data: PeriodEmailRefIn) -> dict:
     permission=SYSTEM,
     input=PeriodEmailRecordIn,
     output=PeriodEmailRecordOut,
-    ai={"description": "System only: keeps how an email to the accountant ended, sent or why not.", "risk": "normal"},
 )
 def record(ctx: OperationContext, data: PeriodEmailRecordIn) -> dict:
+    """Keeps how an email to the accountant ended, sent or why not."""
     email = PeriodEmail.objects.select_for_update().filter(pk=data.id, status=PeriodEmail.Status.SENDING).first()
     if email is None:
         return {"status": None}

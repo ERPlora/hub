@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { business, IN_YEN } from '../../../../base/frontend/__tests__/business';
 import { expectSaveWaitsForMoney } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { click, ionValue, mountOnlineOrder, settle } from '../__tests__/mount-online-order';
-import type { DeliveryZoneOut } from '../operations';
+import type { DeliveryZoneOut } from '../../../../frontend/generated/operation-types/online_order';
 import DeliveryZoneFormModal from './DeliveryZoneFormModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; helperText?: string; disabled?: boolean };

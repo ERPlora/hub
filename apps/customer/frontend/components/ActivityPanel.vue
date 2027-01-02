@@ -12,7 +12,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { recordMoney, useBusinessMoney } from '../lib/money';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { ActivityRow } from '../operations/activity';
+import type { ActivityRow } from '../../../../frontend/generated/operation-types/customer';
 import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';

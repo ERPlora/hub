@@ -1,12 +1,10 @@
 // Rows of the pricing app as the server sends them, for the page and component tests.
-import type { Business } from '../../../../base/frontend/operations/business';
-import type { PriceListOut } from '../operations/price_lists';
-import type { PriceItemOut } from '../operations/prices';
-import type { RuleOut } from '../operations/rules';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
+import type { PriceItemOut, PriceListOut, RuleOut } from '../../../../frontend/generated/operation-types/pricing';
 
 /** The hub's business (`base.business.get`, the platform's): one in Spain, in euros, unless a test says another
  *  (the money pricing paints and reads is the business's, and a list's own). */
-export function business(fields: Partial<Business> = {}): Business {
+export function business(fields: Partial<BusinessOut> = {}): BusinessOut {
   return {
     name: 'Salón Lucía',
     country: 'ES',
@@ -26,10 +24,10 @@ export function business(fields: Partial<Business> = {}): Business {
 }
 
 /** A business in Poland: it sells in złoty. */
-export const POLISH: Partial<Business> = { country: 'PL', country_name: 'Poland', currency: 'PLN', currency_label: 'PLN · Polish Zloty' };
+export const POLISH: Partial<BusinessOut> = { country: 'PL', country_name: 'Poland', currency: 'PLN', currency_label: 'PLN · Polish Zloty' };
 
 /** A business in Japan: the yen has no decimals. */
-export const JAPANESE: Partial<Business> = {
+export const JAPANESE: Partial<BusinessOut> = {
   country: 'JP',
   country_name: 'Japan',
   currency: 'JPY',
@@ -38,7 +36,7 @@ export const JAPANESE: Partial<Business> = {
 };
 
 /** A business in Kuwait: the dinar has three decimals. */
-export const KUWAITI: Partial<Business> = {
+export const KUWAITI: Partial<BusinessOut> = {
   country: 'KW',
   country_name: 'Kuwait',
   currency: 'KWD',

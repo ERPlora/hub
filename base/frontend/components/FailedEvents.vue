@@ -12,7 +12,7 @@ import { useBaseI18n } from '../lib/i18n';
 import { listLink } from '../lib/list-link';
 import { failureKey } from '../lib/system';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
-import type { FailedEvent } from '../operations/failed_events';
+import type { FailedEventOut } from '../../../frontend/generated/operation-types/base';
 import { useBusinessZone } from '../lib/zone';
 import { readFailed } from '../../../base/frontend/lib/live-read';
 
@@ -27,12 +27,12 @@ const retry = useCommand('base.failed_event.retry');
 const retryAll = useCommand('base.failed_event.retry_all');
 const discard = useCommand('base.failed_event.discard');
 
-const items = computed<FailedEvent[]>(() => data.value?.items ?? []);
+const items = computed<FailedEventOut[]>(() => data.value?.items ?? []);
 const total = computed(() => data.value?.total ?? 0);
 const failed = computed(() => readFailed(status.value, readError.value, data.value !== undefined) && data.value === undefined);
 const loading = computed(() => data.value === undefined && !failed.value);
 
-const columns = computed<DataTableColumn<FailedEvent>[]>(() => [
+const columns = computed<DataTableColumn<FailedEventOut>[]>(() => [
   { key: 'occurred_at', label: t('base.system.failed.columns.when'), format: (_, row) => when(row.occurred_at) },
   { key: 'label', label: t('base.system.failed.columns.event'), priority: 1, cell: 'event' },
   { key: 'route', label: t('base.system.failed.columns.apps'), priority: 2, minWidth: '9rem' },
@@ -44,7 +44,7 @@ const columns = computed<DataTableColumn<FailedEvent>[]>(() => [
   { key: 'target_app_name', label: t('base.system.failed.columns.app'), exportOnly: true },
 ]);
 
-const actions = computed<DataTableAction<FailedEvent>[]>(() => [
+const actions = computed<DataTableAction<FailedEventOut>[]>(() => [
   {
     id: 'retry',
     label: t('base.system.failed.retry'),
@@ -56,13 +56,13 @@ const actions = computed<DataTableAction<FailedEvent>[]>(() => [
   { id: 'discard', label: t('base.system.failed.discard'), icon: 'trash-outline', color: 'danger' },
 ]);
 
-function onAction({ actionId, row }: { actionId: string; row: FailedEvent }): void {
+function onAction({ actionId, row }: { actionId: string; row: FailedEventOut }): void {
   if (actionId === 'retry') void resend(row);
   if (actionId === 'discard') askDiscard(row);
 }
 /** The row being resent: only its button waits. */
 const resending = ref<string | null>(null);
-const discarding = ref<FailedEvent | null>(null);
+const discarding = ref<FailedEventOut | null>(null);
 const discardOpen = ref(false);
 const reason = ref('');
 // A typed reason is unsaved: Android's Back asks before dropping it (hub#1046, BASE-F05).
@@ -75,7 +75,7 @@ function why(error: unknown): string {
   return t(failureKey((error as ApiError | undefined)?.code));
 }
 
-async function resend(item: FailedEvent): Promise<void> {
+async function resend(item: FailedEventOut): Promise<void> {
   resending.value = item.id;
   try {
     await retry.run({ id: item.id });
@@ -106,7 +106,7 @@ async function resendAll(): Promise<void> {
   }
 }
 
-function askDiscard(item: FailedEvent): void {
+function askDiscard(item: FailedEventOut): void {
   discarding.value = item;
   reason.value = '';
   discard.error.value = null;

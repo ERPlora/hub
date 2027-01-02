@@ -10,7 +10,7 @@ import { computed, defineComponent, h, ref, shallowRef } from 'vue';
 import { flush, mountInbox, message } from '../__tests__/mount-inbox';
 import { draftOut } from '../__tests__/draft-out';
 import { startingForm } from '../lib/draftForm';
-import type { DraftOut } from '../operations/drafts';
+import type { DraftOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import { useReplyModes } from './useReplyModes';
 
 function fakeDraft(mine: DraftOut | null = null) {

@@ -78,12 +78,10 @@ def platform_answer(ctx: OperationContext, invoice: Invoice, *, already: bool = 
     permission="invoice.issue_platform",
     input=PlatformRefIn,
     output=PlatformInvoiceOut,
-    ai={
-        "description": "System only: how an invoice of ERPlora stands in its platform hub (by the SaaS's id): issuing, "
-        "issued, or what the AEAT answered, with its QR link."
-    },
 )
 def platform_status(ctx: OperationContext, data: PlatformRefIn) -> dict:
+    """How an invoice of ERPlora stands in its platform hub (by the SaaS's id): issuing, issued, or what the AEAT
+    answered, with its QR link."""
     return platform_answer(ctx, _platform_invoice(data.id))
 
 
@@ -93,12 +91,10 @@ def platform_status(ctx: OperationContext, data: PlatformRefIn) -> dict:
     permission="invoice.issue_platform",
     input=PlatformRefIn,
     output=PlatformDocumentOut,
-    ai={
-        "description": "System only: the A4 document of an invoice of ERPlora (by the SaaS's id), in its own language, "
-        "with VeriFactu's QR from the moment it is issued."
-    },
 )
 def platform_document(ctx: OperationContext, data: PlatformRefIn) -> dict:
+    """The A4 document of an invoice of ERPlora (by the SaaS's id), in its own language, with VeriFactu's QR from the
+    moment it is issued."""
     invoice = _platform_invoice(data.id)
     return {"invoice_id": invoice.id, "number": invoice.number, "html": invoice_page(ctx, invoice)}
 
@@ -109,12 +105,10 @@ def platform_document(ctx: OperationContext, data: PlatformRefIn) -> dict:
     permission="invoice.issue_platform",
     input=PlatformHealthIn,
     output=PlatformHealthOut,
-    ai={
-        "description": "System only: whether the platform hub can issue ERPlora's invoices now (its issuer is set, "
-        "VeriFactu answers and, in prod, real filing with the AEAT is open); what is missing otherwise."
-    },
 )
 def platform_health(ctx: OperationContext, data: PlatformHealthIn) -> dict:
+    """Whether the platform hub can issue ERPlora's invoices now (its issuer is set, VeriFactu answers and, in prod,
+    real filing with the AEAT is open); what is missing otherwise."""
     issuer = Issuer.objects.first()
     if issuer is None or not issuer.configured:
         return {"ready": False, "detail": str(PLATFORM_ISSUER_MISSING)}

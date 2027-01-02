@@ -13,10 +13,12 @@ from live.operations import registry
 from ninja import NinjaAPI
 from ninja.openapi.schema import OpenAPISchema
 from ninja.schema import NinjaGenerateJsonSchema
-from pydantic.json_schema import CoreModeRef, DefsRef
+from pydantic.json_schema import CoreModeRef, DefsRef, JsonSchemaValue
+from pydantic_core import CoreSchema
 
 from base import operation_call, workbook_tasks
 from base.operation_description import description_of
+from base.written_as import WRITTEN_AS
 
 
 def schema_owner(path: str) -> str:
@@ -36,6 +38,13 @@ class OwnerNamedJsonSchema(NinjaGenerateJsonSchema):
         choices = self._prioritized_defsref_choices[defs_ref]
         choices[:2] = [DefsRef(f"{owner}.{choice}") for choice in choices[:2]]
         return defs_ref
+
+    def generate_inner(self, schema: CoreSchema) -> JsonSchemaValue:
+        return super().generate_inner(schema.get("metadata", {}).get(WRITTEN_AS) or schema)
+
+    def model_schema(self, schema: CoreSchema) -> JsonSchemaValue:
+        said = super().model_schema(schema)
+        return said | {"nulls_left_out": True} if getattr(schema["cls"], "nulls_left_out", False) else said
 
 
 class _OwnerNamedModel:

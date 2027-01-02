@@ -14,7 +14,7 @@ import { computed, ref, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
-import type { GroupIn, GroupOut, GroupPatchIn } from '../operations';
+import type { GroupIn, GroupOut, GroupPatchIn } from '../../../../frontend/generated/operation-types/modifier';
 import GroupAppliesToFields, { type AppliesTo } from './GroupAppliesToFields.vue';
 
 const props = defineProps<{

@@ -8,7 +8,7 @@ import pytest
 from django.utils import timezone
 from live.errors import PermissionDenied
 from live.models import OutboxEvent
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.tests.conftest import HUB_DB, ctx_for, run
@@ -87,7 +87,7 @@ def test_the_sales_of_another_appointment_do_not_count(services):
 
 
 def test_whoever_opens_the_check_may_ask_it_and_the_assistant_does_not(services):
-    assert (get(ASKED).kind, get(ASKED).ai, get(ASKED).expose_api) == ("query", INTERNAL, False)
+    assert (get(ASKED).kind, get(ASKED).expose_api) == ("query", False)
     assert asked(ctx=ctx_for("hub_employee")) == (None, False, None, [], [])
     with pytest.raises(PermissionDenied):
         asked(ctx=replace(ctx_for(), permissions=frozenset({"sale.view_sale"})))

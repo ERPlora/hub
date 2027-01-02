@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { click, ionChecked, ionValue, mountCombo, settle } from '../__tests__/mount-combo';
-import type { GroupOut } from '../operations';
+import type { GroupOut } from '../../../../frontend/generated/operation-types/combo';
 import CourseForm from './CourseForm.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; helperText?: string; checked?: boolean };

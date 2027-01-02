@@ -18,13 +18,10 @@ from apps.tip.schemas import SaleReturnedIn, SaleReturnedOut
     permission="system.tip",
     input=SaleReturnedIn,
     output=SaleReturnedOut,
-    ai={
-        "description": "What of a sale's tips goes back to the customer with it when it is refunded whole: its active "
-        "tips, which Tips then voids by itself.",
-        "risk": "normal",
-    },
 )
 def sale_returned(ctx: OperationContext, data: SaleReturnedIn) -> dict:
+    """What of a sale's tips goes back to the customer when it is refunded whole: its active tips, which are then
+    voided."""
     active = Tip.objects.filter(sale_id=data.sale_id, status=Tip.Status.ACTIVE)
     with translation.override(ctx.language):
         return {"amount": active.aggregate(total=Sum("amount"))["total"] or 0, "label": gettext("Tip")}

@@ -31,6 +31,7 @@ from apps.inventory.tests.test_services import (
     update,
 )
 from apps.tax.models import TaxCategory
+from base.operation_description import description_of
 from base.tests.test_image_catalog import image_library  # noqa: F401 - the library fixture
 
 from .conftest import A, HUB_DB, ctx_for
@@ -626,7 +627,7 @@ def test_restore_is_the_platforms_without_a_route():
     assert (op.kind, op.permission, op.expose_api, op.repeatable) == ("command", "inventory.system", False, True)
     # What a recovery gives it of the product in the copy: its id, and the image it showed there.
     assert set(op.input.model_fields) == {"id", "image"}
-    assert op.ai["risk"] == "normal" and op.ai["description"]
+    assert op.confirmation.risk == "normal" and description_of(op)
     created = create()
     run("inventory.product.delete", ProductRefIn(id=created.id))
     # Not a permission of any role: the owner holds every permission inventory declares, not this one.
@@ -715,7 +716,7 @@ def test_recovering_a_product_is_the_platforms_without_a_route():
     )
     # What the screen's create takes, and the image the product showed in the copy.
     assert issubclass(op.input, ProductIn) and "image" in op.input.model_fields
-    assert op.ai["risk"] == "normal" and op.ai["description"]
+    assert op.confirmation.risk == "normal" and description_of(op)
     # Not a permission of any role: the owner holds every permission inventory declares, not this one.
     refused(PermissionDenied, lambda: recover_product(ctx_for("hub_owner")))
     assert not Product.objects.exists()

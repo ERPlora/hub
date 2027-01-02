@@ -25,19 +25,19 @@ import { keepTouched, useUnsavedForm } from '../../../../base/frontend/lib/unsav
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
 import CustomFieldsForm from '../../../../base/frontend/components/CustomFieldsForm.vue';
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import { useLocale, useT } from '../composables/useT';
 import { MEMBER_STATUSES } from '../lib/enums';
 import { currencySymbol, moneyText, useBusinessMoney } from '../lib/format';
 import { blankMemberForm, createPayload, formFromRecord, formFromRow, type MemberForm, patchPayload } from '../lib/memberForm';
 import { accountName, accountSearch, asCombo, roleSearch } from '../lib/pickers';
-import type { MemberOut } from '../operations/members';
+import type { MemberDetailOut, MemberRowOut } from '../../../../frontend/generated/operation-types/staff';
 import MemberPayFields from './MemberPayFields.vue';
 
 const props = withDefaults(
   defineProps<{
     /** The row being edited; `null` = «New». */
-    member: MemberOut | null;
+    member: MemberRowOut | MemberDetailOut | null;
     /** The record is open at its own address: «Copy link», and the whole screen on a phone. */
     copyLink?: boolean;
     /** The business's own fields, with what the row says of them: none for whoever does not manage the records. */
@@ -116,7 +116,7 @@ async function nameAccount(userId: string, ticket: number): Promise<void> {
   }
 }
 
-async function loadRecord(member: MemberOut, ticket: number): Promise<void> {
+async function loadRecord(member: MemberRowOut | MemberDetailOut, ticket: number): Promise<void> {
   loading.value = true;
   try {
     const [record, pay] = await Promise.all([

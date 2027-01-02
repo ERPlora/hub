@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import PermissionDenied
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 from redsys.models import Response
 
@@ -60,7 +60,6 @@ def _declined(ctx: OperationContext, payment: Payment, notice: Response) -> None
     permission=NOTIFY,
     input=NoticeIn,
     output=NoticeOut,
-    ai=INTERNAL,
 )
 def notify(ctx: OperationContext, data: NoticeIn) -> dict:
     settings = current_settings()

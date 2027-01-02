@@ -18,9 +18,13 @@ ONE_RECORD = _("Say one service, one category or one customer group, by its id."
 class CatalogRefIn(In):
     """One record of another app a price list, a price or a rule points at, by its id: exactly one."""
 
-    service_id: UUID | None = Field(None, description=D_SERVICE_ID)
-    category_id: UUID | None = Field(None, description="The category's id (Inventory).")
-    customer_group_id: UUID | None = Field(None, description="The customer group's id (Customers).")
+    service_id: UUID | None = Field(None, description=D_SERVICE_ID, examples=["01957a30-2d3e-7f43-b5c6-d7e8f90a1b2c"])
+    category_id: UUID | None = Field(
+        None, description="The category's id (Inventory).", examples=["01957a31-3e4f-7054-86d7-e8f90a1b2c3d"]
+    )
+    customer_group_id: UUID | None = Field(
+        None, description="The customer group's id (Customers).", examples=["01957a32-4f50-7165-97e8-f90a1b2c3d4e"]
+    )
 
     @model_validator(mode="after")
     def _one(self) -> "CatalogRefIn":

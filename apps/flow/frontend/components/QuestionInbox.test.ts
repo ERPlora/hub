@@ -3,7 +3,7 @@
 // a note, and «Approve» or «No». A refusal (too late, someone already answered, paused…) stays on its card.
 import { describe, expect, it, vi } from 'vitest';
 
-import type { QuestionOut } from '../operations/questions';
+import type { QuestionOut } from '../../../../frontend/generated/operation-types/flow';
 import { click, errorFrame, ionValue, mountFlow, settle } from '../__tests__/mount-flow';
 import QuestionInbox from './QuestionInbox.vue';
 
@@ -11,6 +11,8 @@ const mocks = vi.hoisted(() => ({ toastSuccess: vi.fn(async () => undefined) }))
 vi.mock('@erplora/ui/shell', async (importOriginal) => ({ ...(await importOriginal<typeof import('@erplora/ui/shell')>()), toastSuccess: mocks.toastSuccess }));
 
 const OP = 'flow.question.list';
+type Said = QuestionOut['fields'][number];
+const said = (given: Pick<Said, 'name' | 'label' | 'kind' | 'value'> & Partial<Said>): Said => ({ titled: false, signed: false, named: false, choice: false, colour: false, money: null, ...given });
 const Q: QuestionOut = {
   id: 'q1',
   flow_id: 'f1',
@@ -37,12 +39,12 @@ const CHANGE: QuestionOut = {
   action: 'Book an appointment',
   details: 'I will book Ana.',
   fields: [
-    { name: 'start', label: 'Starts at', kind: 'text', value: 'Nov 2, 2026, 10:00 AM' },
-    { name: 'services', label: 'Services', kind: 'list', value: [{}] },
-    { name: 'price_cents', label: 'Price', kind: 'money', value: 1500 },
-    { name: 'urgent', label: 'Urgent', kind: 'bool', value: true },
-    { name: 'customer_id', label: 'Customer', kind: 'text', value: 'Ana López' },
-    { name: 'notes', label: 'Notes', kind: 'empty', value: '' },
+    said({ name: 'start', label: 'Starts at', kind: 'text', value: 'Nov 2, 2026, 10:00 AM' }),
+    said({ name: 'services', label: 'Services', kind: 'list', value: [{}] }),
+    said({ name: 'price_cents', label: 'Price', kind: 'money', value: 1500 }),
+    said({ name: 'urgent', label: 'Urgent', kind: 'bool', value: true }),
+    said({ name: 'customer_id', label: 'Customer', kind: 'text', value: 'Ana López' }),
+    said({ name: 'notes', label: 'Notes', kind: 'empty', value: '' }),
   ],
 };
 
@@ -114,12 +116,12 @@ describe('QuestionInbox', () => {
   it("says them in the reader's language, the business's currency included", async () => {
     // The server says each datum, and names it, in the reader's language; the card's own words are base's.
     const fields = [
-      { name: 'start', label: 'Inicio', kind: 'text', value: '2 nov 2026, 10:00' },
-      { name: 'services', label: 'Servicios', kind: 'list', value: [{}] },
-      { name: 'price_cents', label: 'Precio', kind: 'money', value: 1500 },
-      { name: 'urgent', label: 'Urgente', kind: 'bool', value: true },
-      { name: 'customer_id', label: 'Cliente', kind: 'text', value: 'Ana López' },
-    ] satisfies QuestionOut['fields'];
+      said({ name: 'start', label: 'Inicio', kind: 'text', value: '2 nov 2026, 10:00' }),
+      said({ name: 'services', label: 'Servicios', kind: 'list', value: [{}] }),
+      said({ name: 'price_cents', label: 'Precio', kind: 'money', value: 1500 }),
+      said({ name: 'urgent', label: 'Urgente', kind: 'bool', value: true }),
+      said({ name: 'customer_id', label: 'Cliente', kind: 'text', value: 'Ana López' }),
+    ];
     const m = await setup([{ ...CHANGE, fields }], {}, 'es');
     await m.result('base.business.get', { currency: 'EUR', currency_decimals: 2 });
     expect(data(m, 'q2')).toEqual([
@@ -134,21 +136,21 @@ describe('QuestionInbox', () => {
   it('says each service of a booking by its name, never «1 item» (hub#835, FLOW-F29)', async () => {
     // The server names each line that carries only its service and marks the list (`named`); one it could not name
     // (not the reader's to see) counts among the more.
-    const services = {
+    const services = said({
       name: 'services',
       label: 'Services',
-      kind: 'list' as const,
+      kind: 'list',
       value: [{ service_id: 'Haircut' }, { service_id: 'Colour' }],
       named: true,
-    };
-    const m = await setup([{ ...CHANGE, fields: [services] satisfies QuestionOut['fields'] }]);
+    });
+    const m = await setup([{ ...CHANGE, fields: [services] }]);
     expect(data(m, 'q2')).toEqual(['Services: Haircut, Colour']);
     const unseen = { ...services, value: [{ service_id: 'Haircut' }, {}] };
-    const n = await setup([{ ...CHANGE, fields: [unseen] satisfies QuestionOut['fields'] }]);
+    const n = await setup([{ ...CHANGE, fields: [unseen] }]);
     expect(data(n, 'q2')).toEqual(['Services: Haircut and 1 more']);
     // A name the model wrote as null beside the id does not show: the line still says its service.
     const beside = { ...services, value: [{ service_id: 'Haircut', service: null }] };
-    const o = await setup([{ ...CHANGE, fields: [beside] satisfies QuestionOut['fields'] }]);
+    const o = await setup([{ ...CHANGE, fields: [beside] }]);
     expect(data(o, 'q2')).toEqual(['Services: Haircut']);
   });
 

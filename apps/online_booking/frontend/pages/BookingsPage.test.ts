@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { booking } from '../__tests__/booking';
-import type { BookingRow } from '../operations';
+import type { BookingRow } from '../../../../frontend/generated/operation-types/online_booking';
 import { withFirstEntries } from '../../../../base/frontend/__tests__/app-menu';
 import {
   click,

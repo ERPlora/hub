@@ -17,12 +17,12 @@ import pytest
 from botocore.exceptions import ClientError
 from django.core.files.base import ContentFile
 from django.core.files.storage import InMemoryStorage, storages
-from live.assistant import description
 from live.context import OperationContext
 from live.errors import NotFound, OperationError, PermissionDenied
 from live.operations import get
 from PIL import Image as PILImage
 
+from base.operation_description import description_of
 from base import image_catalog
 from base.schemas.catalog_images import CatalogImageRefIn, CatalogImageSearchIn
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
@@ -345,7 +345,7 @@ def test_search_is_a_read_for_everyone_of_the_hub_and_a_tool_of_the_assistant():
     op = get("base.catalog_image.search")
 
     assert (op.kind, op.permission) == ("query", HOME)
-    assert "image" in description(op) and "library" in description(op)
+    assert "image" in description_of(op) and "library" in description_of(op)
 
 
 def speaks(language: str, slug: str = A.key) -> None:

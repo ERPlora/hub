@@ -4,6 +4,7 @@ it (ONLINE_ORDER-F02): the card the window of the tables' cards prints, sent by 
 
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -28,28 +29,13 @@ NO_QR_CODE = _("This table has no QR yet: generate it first.")
     input=QrTableRefIn,
     output=QrPrintOut,
     expose_api=True,
-    ai={
-        # Without a word of printing: what names it is the QR it sends, never «print», which would push the other
-        # apps' printing tools out of the requests that do not name a QR.
-        "description": "Sends a table's QR card to the business's receipt machine, as a ticket: what scanning does, "
-        "the QR of the table's ordering page, the table and its zone. The table by its id or as said, with its zone if "
-        "it repeats. Without a QR yet, or with nowhere to send it (its app off, no receipt machine), it fails and says "
-        "why: nothing came out. When the answer says the card waits in the queue, say so, never that it came out.",
-        "risk": "normal",
-        "check": "online_order.qr_code.table",
-        "asks": {
-            "en": (
-                "give me table 4's QR code on a receipt",
-                "I want the QR code of table 2 on a ticket",
-            ),
-            "es": (
-                "sácame el QR de la mesa 4 en un tique",
-                "quiero el código QR de la mesa 2 en tique",
-            ),
-        },
-    },
+    confirm=Confirm(check="online_order.qr_code.table"),
 )
 def print_qr_code(ctx: OperationContext, data: QrTableRefIn) -> dict:
+    """Prints a table's QR card on the business's receipt printer, as a ticket: what scanning does, the QR, the
+    table and its zone. Without a QR yet, or with nowhere to send it (Printing turned off, no receipt printer), it
+    fails with the reason and nothing comes out. waits_for_device tells whether it waits in the queue for a device
+    to print it."""
     table = call(ctx, "table.table.get", data.model_dump(exclude_none=True))
     row = code_row(ctx, table, TableCode.objects.filter(table_id=table.id).first())
     with translation.override(ctx.language):

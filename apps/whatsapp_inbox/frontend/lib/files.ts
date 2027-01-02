@@ -1,7 +1,7 @@
 // The file of a template's header with a photo, a video or a document (WHATSAPP_INBOX-F29): what each kind takes,
 // checked here before the upload so a wrong one is said at once — the Hub checks again by the file's bytes
 // (`samples.py`) — and the file in base64, as `whatsapp_inbox.template_sample.upload` takes it.
-import type { FileHeaderFormat } from '../operations/template_samples';
+import type { TemplateSampleOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 
 const MB = 1024 * 1024;
 
@@ -12,13 +12,13 @@ export interface SampleRule {
 }
 
 /** Meta's types and sizes (JPEG or PNG up to 5 MB, MP4 up to 16 MB); a PDF up to the Hub's 25 MB per file. */
-export const SAMPLE_RULES: Readonly<Record<FileHeaderFormat, SampleRule>> = {
+export const SAMPLE_RULES: Readonly<Record<TemplateSampleOut['header_format'], SampleRule>> = {
   IMAGE: { accept: 'image/jpeg,image/png', maxBytes: 5 * MB },
   VIDEO: { accept: 'video/mp4', maxBytes: 16 * MB },
   DOCUMENT: { accept: 'application/pdf', maxBytes: 25 * MB },
 };
 
-const EXTENSIONS: Readonly<Record<FileHeaderFormat, readonly string[]>> = {
+const EXTENSIONS: Readonly<Record<TemplateSampleOut['header_format'], readonly string[]>> = {
   IMAGE: ['.jpg', '.jpeg', '.png'],
   VIDEO: ['.mp4'],
   DOCUMENT: ['.pdf'],
@@ -26,7 +26,7 @@ const EXTENSIONS: Readonly<Record<FileHeaderFormat, readonly string[]>> = {
 
 /** Whether `file` goes as `kind`'s header: `ok`, or what is wrong with it (`type`, `size`). A browser that names
  *  no type is judged by the extension. */
-export function acceptsSample(file: File, kind: FileHeaderFormat): 'ok' | 'type' | 'size' {
+export function acceptsSample(file: File, kind: TemplateSampleOut['header_format']): 'ok' | 'type' | 'size' {
   const rule = SAMPLE_RULES[kind];
   const type = file.type.toLowerCase();
   const name = file.name.toLowerCase();

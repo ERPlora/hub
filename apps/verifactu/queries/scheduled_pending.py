@@ -51,12 +51,10 @@ def _chain_at(issuer_nif: str, environment: str) -> dt.datetime | None:
     permission=SYSTEM,
     input=NoInput,
     output=PendingOut,
-    ai={
-        "description": "System only, for the scheduler: when the queue's pass first has a record to send or a wait to "
-        "tell (verifactu.contingency.process); none when nothing waits or only what the gateway refused."
-    },
 )
 def next_pass(ctx: OperationContext, data: NoInput) -> dict:
+    """When the queue's pass first has a record to send or a wait to tell; none when nothing waits or only what the
+    gateway refused."""
     chains = Record.objects.filter(status__in=Record.UNSENT).order_by().values_list("issuer_nif", "environment")
     times = [_chain_at(issuer_nif, environment) for issuer_nif, environment in chains.distinct()]
     return {"at": min((at for at in times if at is not None), default=None)}

@@ -133,61 +133,46 @@ def test_navigation_is_the_old_four_tabs_and_the_settings():
     ]
 
 
-def test_every_operation_is_described_for_the_assistant():
-    # The assistant uses the app by voice and text with the user's own session: it sees every
-    # operation but the reactions only the system runs and the steps of Services' grant of a voucher
-    # and of a session spent outside the till (asked directly, a line would pay for a voucher nobody
-    # granted, a professional would count a session nobody spent), the note of a bill the device printed
-    # (the assistant prints only through a printer), what an app that charges online asks for, the names of many
-    # checks at once (another app's page of checks; the model names a check from its own reads), what a write takes
-    # by the words a person said, found as the write finds it for its card and its check (hub#3364), what the card of
-    # the receipt's email says and refuses, with the delivery and the sweep the system runs, and a write says how risky it is (high: money moves or a sale is corrected); a read never asks to confirm.
-    from live.operations import AI, INTERNAL, Hidden, registry
+#: What no screen runs: the reactions and deliveries of the platform, the steps other apps ask for, and what a write reads
+#: to find, before its card, what a person said by words.
+WITH_NO_ROUTE = {
+    "sale.customer.reassign",
+    "sale.department.find",
+    "sale.email.check",
+    "sale.email.claim",
+    "sale.email.forget_customer",
+    "sale.email.next_resume",
+    "sale.email.record",
+    "sale.email.resume",
+    "sale.order.check_void",
+    "sale.order.names",
+    "sale.order.note_customer",
+    "sale.order_line.check",
+    "sale.order_line.department",
+    "sale.order_line.dish",
+    "sale.order_line.menu",
+    "sale.order_line.service",
+    "sale.payment_method.ensure_online",
+    "sale.payment_method.find",
+    "sale.quick_note.find",
+    "sale.receipt_code.resolve",
+    "sale.refund.get",
+    "sale.refund.invoice_source",
+    "sale.sale.customer",
+    "sale.sale.invoice_source",
+    "sale.sale.of_appointment",
+    "sale.sale.record_invoice",
+    "sale.sale.voucher_sold",
+    "sale.sale.voucher_unsold",
+    "sale.voucher_session.record",
+}
 
-    ops = {name: op for name, op in registry.items() if name.startswith("sale.")}
-    assert ops.pop("sale.record.get").ai == Hidden(reason="system")
-    internal = {name for name, op in ops.items() if op.ai_spec() is INTERNAL}
-    assert internal == {
-        "sale.customer.reassign",
-        "sale.department.find",
-        "sale.email.check",
-        "sale.email.claim",
-        "sale.email.forget_customer",
-        "sale.email.next_resume",
-        "sale.email.record",
-        "sale.email.resume",
-        "sale.order.check_void",
-        "sale.order.names",
-        "sale.order.note_bill",
-        "sale.order.note_customer",
-        "sale.order_line.check",
-        "sale.order_line.department",
-        "sale.order_line.dish",
-        "sale.order_line.menu",
-        "sale.order_line.service",
-        "sale.payment_method.ensure_online",
-        "sale.payment_method.find",
-        "sale.quick_note.find",
-        "sale.receipt_code.resolve",
-        "sale.refund.get",
-        "sale.refund.invoice_source",
-        "sale.sale.customer",
-        "sale.sale.invoice_source",
-        "sale.sale.of_appointment",
-        "sale.sale.record_invoice",
-        "sale.sale.voucher_sold",
-        "sale.sale.voucher_unsold",
-        "sale.voucher_session.record",
-    }
-    for name, op in ops.items():
-        if name in internal:
-            continue
-        tool = op.ai_spec()  # a write with its own card declares a dict, read as the tool it describes
-        assert isinstance(tool, AI) and tool.description.strip(), name
-        if op.kind == "command":
-            assert tool.risk in {"normal", "high"}, name
-        else:
-            assert tool.risk == "normal", name
+
+def test_what_no_screen_runs_has_no_route_and_what_only_names_a_record_is_offered_to_no_model():
+    from live.operations import get
+
+    assert not any(get(name).expose_api for name in WITH_NO_ROUTE)
+    assert {get(name).not_for_models for name in ("sale.record.get", "sale.order.note_bill")} == {"system"}
 
 
 def test_the_money_and_fiscal_writes_are_high_risk():

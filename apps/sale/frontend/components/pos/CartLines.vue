@@ -7,7 +7,7 @@
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
-import type { OrderLineOut } from '../../operations/orders';
+import type { OrderLineOut } from '../../../../../frontend/generated/operation-types/sale';
 import CartLine from './CartLine.vue';
 
 const props = defineProps<{

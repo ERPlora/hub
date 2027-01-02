@@ -14,7 +14,7 @@ from django.conf import settings
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.sale.models.sales import FiscalStatus, Sale
 from apps.sale.models.settings import Settings as SaleSettings
@@ -88,7 +88,6 @@ def expired(sale: Sale, now: dt.datetime) -> bool:
     permission="sale.resolve_receipt_code",
     input=ReceiptCodeIn,
     output=ReceiptCodeOut,
-    ai=INTERNAL,
 )
 def resolve(ctx: OperationContext, data: ReceiptCodeIn) -> dict:
     sale = sale_of_code(data.code)

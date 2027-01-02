@@ -7,7 +7,7 @@ business alone for it.
 
 from django.db.models import Min
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.printing.schemas.fields import EmptyIn
 from base.schemas.scheduler import PendingOut
@@ -16,7 +16,7 @@ from .jobs import KEEP_FINISHED, SYSTEM, ended_jobs
 
 
 # Not an assistant tool: what the scheduler reads.
-@operation("printing.job.next_prune", kind="query", permission=SYSTEM, input=EmptyIn, output=PendingOut, ai=INTERNAL)
+@operation("printing.job.next_prune", kind="query", permission=SYSTEM, input=EmptyIn, output=PendingOut)
 def next_prune(ctx: OperationContext, data: EmptyIn) -> dict:
     oldest = ended_jobs().aggregate(at=Min("ended"))["at"]
     return {"at": None if oldest is None else oldest + KEEP_FINISHED}

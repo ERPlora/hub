@@ -3,7 +3,7 @@
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.modifier.queries.reads import find_group, load_group, load_option
 from apps.modifier.schemas.groups import GroupIn, GroupRecoveredOut, GroupRecoverIn
@@ -22,7 +22,7 @@ OPTION_LEFT = _('came back without its option "%(option)s": %(why)s')
 DEFAULT_KEPT = _('came back not chosen by default: its group already comes with "%(chosen)s"')
 
 
-# Not an assistant tool: its one door is the recovery from a separate copy (BASE-F114, MODIFIER-F10), for a group the
+# Its one door is the recovery from a separate copy (BASE-F114, MODIFIER-F10), for a group the
 # business no longer has at all (deleting one deletes it with its options).
 @operation(
     "modifier.group.recover",
@@ -31,7 +31,6 @@ DEFAULT_KEPT = _('came back not chosen by default: its group already comes with 
     permission=SYSTEM,
     input=GroupRecoverIn,
     output=GroupRecoveredOut,
-    ai=INTERNAL,
 )
 def recover_group(ctx: OperationContext, data: GroupRecoverIn) -> dict:
     """A group of a separate copy made again by ``modifier.group.create`` with its options there, each added by
@@ -48,7 +47,7 @@ def recover_group(ctx: OperationContext, data: GroupRecoverIn) -> dict:
     return load_group(made.id) | {"left_out": left_out}
 
 
-# Not an assistant tool: its one door is the recovery from a separate copy (BASE-F114, MODIFIER-F10), for an option a
+# Its one door is the recovery from a separate copy (BASE-F114, MODIFIER-F10), for an option a
 # group the business keeps no longer has.
 @operation(
     "modifier.option.recover",
@@ -57,7 +56,6 @@ def recover_group(ctx: OperationContext, data: GroupRecoverIn) -> dict:
     permission=SYSTEM,
     input=OptionIn,
     output=OptionRecoveredOut,
-    ai=INTERNAL,
 )
 def recover_option(ctx: OperationContext, data: OptionIn) -> dict:
     """An option of a separate copy added again by ``modifier.option.create``. One chosen by default there comes back

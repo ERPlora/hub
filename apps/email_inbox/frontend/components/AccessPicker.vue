@@ -6,13 +6,13 @@ import { type ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonItem, IonLabel, IonList, IonNote, IonSkeletonText, IonToggle } from '@ionic/vue';
 import { onMounted, ref } from 'vue';
 
-import type { AgentOut } from '../operations/accounts';
+import type { EmailAgentOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 const chosen = defineModel<string[]>({ required: true });
 defineProps<{ fixed: string }>();
 
 const client = useLiveClient();
-const team = ref<AgentOut[] | null>(null);
+const team = ref<EmailAgentOut[] | null>(null);
 const failure = ref<ApiError | null>(null);
 
 async function load(): Promise<void> {

@@ -6,7 +6,7 @@ from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import InvalidPayload
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.staff.schemas.accounts import AccountCheckIn, AccountCheckOut, AccountListIn, AccountPage
 from base.models import HubUser
@@ -45,26 +45,13 @@ def account(ctx: OperationContext, user_id: UUID) -> HubUser:
     permission="staff.view",  # and either of ACCOUNT_PERMISSIONS, checked below
     input=AccountListIn,
     output=AccountPage,
-    ai={
-        "asks": {
-            "en": (
-                "which accounts can I link to a staff record?",
-                "who has a user I can attach to the team list?",
-                "find Marta's account to hang her record from it",
-            ),
-            "es": (
-                "¿qué cuentas puedo vincular a una ficha del personal?",
-                "¿quién tiene usuario para engancharlo a su ficha?",
-                "dame el usuario de Marta para vincular su ficha",
-            ),
-        },
-        "description": "Lists the user accounts with access to this business that a staff record can be linked to, also "
-        "those of people who have not signed in to it yet: "
-        "each one's user_id, the id staff.member.create and staff.member.update take, and its name.",
-    },
 )
 def list_accounts(ctx: OperationContext, params: AccountListIn) -> dict:
-    """STAFF-F03: the accounts a record can hang from, by the name the rest of the Hub calls each person."""
+    """Lists the user accounts with access to this business that a staff record can be linked to, each by the name
+    the rest of the Hub shows for that person.
+
+    Accounts that have not signed in to the business yet are listed too. The user_id of each is what
+    staff.member.create and staff.member.update take; the search looks into the name and the email."""
     require_any(ctx, ACCOUNT_PERMISSIONS)
     people = by_shown_name(accounts(ctx))
     if params.user_id:
@@ -85,10 +72,9 @@ def list_accounts(ctx: OperationContext, params: AccountListIn) -> dict:
     permission=None,  # either of ACCOUNT_PERMISSIONS, checked below: no more than the writes it checks ask for
     input=AccountCheckIn,
     output=AccountCheckOut,
-    ai=INTERNAL,
 )
 def check_account(ctx: OperationContext, params: AccountCheckIn) -> dict:
-    """STAFF-F03: the account a record would hang from, refused as the record's write refuses it."""
+    """The account a record would hang from, refused as the record's write refuses it."""
     require_any(ctx, ACCOUNT_PERMISSIONS)
     if params.user_id is None:
         return {"id": None, "name": ""}

@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.appointment.models.blocked_times import BlockedTime
 from apps.appointment.schemas.blocked_times import (
@@ -48,21 +48,9 @@ def blocked_out(block: BlockedTime) -> dict:
     input=BlockedTimeListIn,
     output=BlockedTimePage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which blocked periods are on the agenda this month?",
-                "is anything blocked off next week?",
-            ),
-            "es": (
-                "¿qué bloqueos tiene la agenda este mes?",
-                "¿hay algún rato bloqueado la semana que viene?",
-            ),
-        },
-        "description": "The blocked periods (holidays, a professional's break) that touch some business days."
-    },
 )
 def list_blocked_times(ctx: OperationContext, params: BlockedTimeListIn) -> dict:
+    """Lists the blocked periods (holidays, a professional's break, a meeting) that touch some business days."""
     start, end = day_bounds(params.date_from, params.date_to)
     rows = BlockedTime.objects.select_related("staff", "series").filter(
         start__lt=end, end__gt=start
@@ -78,7 +66,6 @@ def list_blocked_times(ctx: OperationContext, params: BlockedTimeListIn) -> dict
     permission="appointment.view_schedule",
     input=PageIn,
     output=BlockedTimePage,
-    ai=INTERNAL,
 )
 def list_upcoming_blocked_times(ctx: OperationContext, params: PageIn) -> dict:
     """The blocks that have not ended yet, however far ahead, page by page: what an export of the business carries of
@@ -102,7 +89,6 @@ def block_label(ctx: OperationContext, block: dict) -> str:
     permission="appointment.view_schedule",
     input=BlockedTimeRefIn,
     output=BlockedTimeNamedOut,
-    ai=INTERNAL,
 )
 def get_blocked_time(ctx: OperationContext, data: BlockedTimeRefIn) -> dict:
     """One blocked period with its name: what names one on the assistant's card (``schemas.A_BLOCK``); the model and the

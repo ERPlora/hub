@@ -2,6 +2,7 @@
 only what is given changes, and with tax lines the total is worked out from them, never taken as said."""
 
 from django.utils import translation
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -30,20 +31,12 @@ WRITTEN = (*TEXTS, *AMOUNTS, *NULLABLE, *REQUIRED)
     input=ExpensePatchIn,
     output=ExpenseOut,
     expose_api=True,
-    ai={
-        "description": "Changes a received invoice or receipt by its id, only in what is sent; with a VAT breakdown "
-        "(per rate: its base, the rate and its VAT, in cents), the amount due is worked out from it. A confirmed one "
-        "keeps its place in the register.",
-        "risk": "normal",
-        "check": "expense.expense.get",
-        "items": {"vat_breakdown": assistant_card.vat_breakdown},
-        "asks": {
-            "en": ("change the category of that expense to rent", "correct the date of that expense, it is from 14 March"),
-            "es": ("cambia la categoría de ese gasto a alquiler", "corrige la fecha de ese gasto, es del 14 de marzo"),
-        },
-    },
+    confirm=Confirm(check="expense.expense.get", items={"vat_breakdown": assistant_card.vat_breakdown}),
 )
 def update(ctx: OperationContext, data: ExpensePatchIn) -> dict:
+    """Changes a received invoice or receipt by its id, only in the data sent; a date or a rate sent empty is cleared. With
+    a VAT breakdown (per rate, its base, rate and VAT in cents) the total is worked out from it. One still being read is
+    refused, and a confirmed one keeps its place in the register."""
     expense = find_expense(data.id, lock=True)
     refuse_while_reading(ctx, expense)
     if not write(expense, data.model_dump(exclude_unset=True, exclude={"id"})):
@@ -65,18 +58,11 @@ def update(ctx: OperationContext, data: ExpensePatchIn) -> dict:
     input=ExpenseRefIn,
     output=ExpenseOut,
     expose_api=True,
-    ai={
-        "description": "Settles a received invoice or receipt by its id: it no longer counts as owed. One already "
-        "settled stays as it is.",
-        "risk": "normal",
-        "check": "expense.expense.get",
-        "asks": {
-            "en": ("I already paid that expense", "the electricity expense has been paid"),
-            "es": ("ya he pagado ese gasto", "el gasto de la luz ya está pagado"),
-        },
-    },
+    confirm=Confirm(check="expense.expense.get"),
 )
 def mark_paid(ctx: OperationContext, data: ExpenseRefIn) -> dict:
+    """Marks a received invoice or receipt as paid, by its id: it no longer counts as owed to the supplier. One already
+    paid stays as it is, and one still being read is refused."""
     expense = find_expense(data.id, lock=True)
     refuse_while_reading(ctx, expense)
     if not expense.paid:

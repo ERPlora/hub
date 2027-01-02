@@ -5,7 +5,7 @@ import { defineComponent, h } from 'vue';
 
 import type { DraftTarget } from '../composables/draftState';
 import { useDraft } from '../composables/useDraft';
-import type { DraftOut } from '../operations/drafts';
+import type { DraftOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import { draftOut, LUCIA } from './draft-out';
 import { flush, mountInbox } from './mount-inbox';
 

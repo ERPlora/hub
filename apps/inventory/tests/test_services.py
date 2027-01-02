@@ -44,6 +44,7 @@ from apps.inventory.schemas.settings import ConfigOut, ConfigPatchIn
 from apps.inventory.schemas.stock import CountIn, ReceiveIn, WriteOffIn
 from apps.tax.models import TaxCategory
 from base.tenancy.context import use_hub
+from base.operation_description import description_of
 from base.tenancy.tests.concurrency import in_a_thread
 
 from .conftest import A, B, HUB_DB, HUB_DB_COMMITTED, ctx_for
@@ -187,14 +188,14 @@ def test_declarations(name, permission, input, output, risk):
     assert (op.kind, op.permission, op.input, op.output, op.expose_api) == ("command", permission, input, output, True)
     # An import's card says its rows by their names and the tax categories they take (import_card); a new product's
     # puts first its name, its price and the VAT it charges (card_order).
-    summary = {"summary"} if input in (ProductImportIn, CategoryImportIn, ProductCreateIn, ProductPatchIn) else set()
+    summarised = input in (ProductImportIn, CategoryImportIn, ProductCreateIn, ProductPatchIn)
+    assert (op.confirmation.summary is not None) == summarised
     # A write that names a product or a category checks it before its card (hub#2295).
-    check = {"check"} if name in CHECKS else set()
+    assert op.confirmation.check == CHECKS.get(name)
     # The reorder's card says each category of the new order by its name, as the till's strip reads it.
-    items = {"items"} if name in ORDER_SAID else set()
-    assert set(op.ai) == {"description", "risk", "asks", *summary, *check, *items} and op.ai["description"]
-    assert op.ai.get("check") == CHECKS.get(name)
-    assert op.ai["risk"] == risk
+    assert (op.confirmation.items is not None) == (name in ORDER_SAID)
+    assert description_of(op)
+    assert op.confirmation.risk == risk
 
 
 @pytest.mark.parametrize(
@@ -210,7 +211,7 @@ def test_the_reactions_to_sales_run_only_as_the_system(name, input):
         SaleStockOut,
         False,
     )
-    assert op.ai["risk"] == "high"
+    assert op.confirmation.risk == "high"
     # Not a permission of any role: the owner holds every permission inventory declares, not this one.
     with pytest.raises(PermissionDenied):
         op(ctx_for("hub_owner"), input(sale_id=uuid.uuid7()))

@@ -11,7 +11,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.sale.models.payment_methods import PaymentMethod
 from apps.sale.queries.payment_methods import method_display_name, offered_methods
@@ -93,17 +93,10 @@ TIP_ORDER = {
     input=EmptyIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("show me the tip settings", "which tip suggestions does the card payment offer?"),
-            "es": ("enséñame los ajustes de las propinas", "¿qué propinas sugiere el cobro con tarjeta?"),
-        },
-        "description": "The tip settings: whether a tip is asked for at the charge (off from the factory), which of the "
-        "three suggestions comes chosen (0: no tip), whether another amount is allowed, and each active payment "
-        "method's three suggestions, each a percentage of the check's total before discounts or an amount in cents.",
-    },
 )
 def get_settings(ctx: OperationContext, params: EmptyIn) -> dict:
+    """Reads the charge's tip settings: asking for a tip, the preselected suggestion, allowing another amount and each
+    payment method's three suggestions."""
     return settings_row(current_settings())
 
 
@@ -121,18 +114,10 @@ def _tip_of(suggestion: dict, total: int) -> dict:
     input=SuggestionIn,
     output=SuggestionOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("what tips would a 40 € card payment suggest?", "how much is each suggested tip on a 25 € bill in cash?"),
-            "es": ("¿qué propinas sugiere un cobro de 40 € con tarjeta?", "¿cuánto sale cada propina sugerida en una cuenta de 25 € en efectivo?"),
-        },
-        "description": "The tips the charge proposes for a payment method and the check's total before discounts, in "
-        "cents: its three suggestions, each with the tip it comes to (a percentage rounded half up), which one comes "
-        "chosen (0: no tip), whether another amount is allowed and who the tip goes to (whoever serves the check, else "
-        "the caller's own record of the team). With tips off, none.",
-    },
 )
 def get_suggestions(ctx: OperationContext, params: SuggestionIn) -> dict:
+    """The tips the charge proposes for a payment method and a check total before discounts, in cents. It answers the
+    three suggestions with what each comes to, the preselected one and who the tip goes to."""
     settings = current_settings()
     suggestions = settings.suggestions.get(str(params.method_id), FACTORY_SUGGESTIONS) if settings.enabled else []
     return {
@@ -222,17 +207,10 @@ def changeable_tip(ref: TipRefIn, *, lock: bool = False) -> Tip:
     input=TipRefIn,
     output=TipOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("show me the tip of sale 20261114-0007", "who got the tip of sale 20261114-0009?"),
-            "es": ("enséñame la propina de la venta 20261114-0007", "¿para quién fue la propina de la 20261114-0009?"),
-        },
-        "description": "One tip, by its id or its sale's number (the active one of that sale): who it belongs to, its "
-        "payment method, its amount in cents, whether it is active or voided, and who adjusted or voided it and why. "
-        "An employee reads only their own.",
-    },
 )
 def get_tip(ctx: OperationContext, params: TipRefIn) -> dict:
+    """Reads one tip, by its id or its sale's number: who it belongs to, its payment method, amount in cents, status and
+    any adjustment or void with its reason. An employee reads only their own."""
     tip = find_tip(params)
     if not ctx.has("tip.manage") and (tip.member_id is None or tip.member_id != own_member_id(ctx)):
         only_theirs()
@@ -248,7 +226,6 @@ def get_tip(ctx: OperationContext, params: TipRefIn) -> dict:
     permission="tip.manage",
     input=TipRefIn,
     output=TipOut,
-    ai=INTERNAL,
 )
 def find_said_tip(ctx: OperationContext, params: TipRefIn) -> dict:
     return tip_row(changeable_tip(params))
@@ -281,18 +258,10 @@ def _filtered(params: TipListIn) -> QuerySet[Tip]:
     input=TipListIn,
     output=TipPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("what tips were left today?", "show me Bea's tips by card this week"),
-            "es": ("¿qué propinas han dejado hoy?", "enséñame las propinas con tarjeta de Bea de esta semana"),
-        },
-        "description": "Lists the tips, newest first, a page at a time: each with its sale's number (none: to the pool), "
-        "who it belongs to, its payment method, its amount in cents and whether it is active or voided, with who "
-        "adjusted or voided it and why. Searches by a piece of the sale's number or of the person's name and filters by "
-        "person, payment type, status and business days. An employee sees only their own.",
-    },
 )
 def list_tips(ctx: OperationContext, params: TipListIn) -> dict:
+    """Lists the tips, newest first, a page at a time, searching by sale number or person and filtering by person,
+    payment type, status and business days. An employee sees only their own."""
     rows = _filtered(params)
     if not ctx.has("tip.manage"):
         only_theirs()
@@ -378,21 +347,12 @@ def _by_shift(shifts: list, rows: QuerySet[Tip]) -> list[dict]:
     input=ReportIn,
     output=ReportOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("how much did each waiter get in tips this week?", "show me today's tips by shift"),
-            "es": ("¿cuánto ha sacado de propinas cada camarero esta semana?", "enséñame las propinas de hoy por turno"),
-        },
-        "description": "The team's active tips of a period of business days (today when none is said), by card, in "
-        "cash and any other way, in cents, with how many: a line per person (the unassigned and the pool's last) or, by "
-        "shift, a line per working day clocked in Time clock with the tips of its person recorded while it ran and one "
-        "line with those recorded outside every working day; and the period's totals. The tips voided among those of the "
-        "period come apart, in voided, and count in no line nor total. A tip to the pool has no person: the line "
-        "without one adds the pool's active tips to the unassigned ones, and voided includes the pool's voided ones. "
-        "Without Time clock on, by shift gives no lines and shifts_available is false.",
-    },
 )
 def get_report(ctx: OperationContext, params: ReportIn) -> dict:
+    """Reports the team's active tips over a range of business days (today by default), by card, cash and other, per
+    person or per clocked shift, with totals. Voided tips come apart; the caller's own are in tip.report.mine. By
+    shift, the tips recorded outside every working day go in one line, and without Time clock on there are no lines
+    (shifts_available is false)."""
     last = params.date_to or business_today()
     first = params.date_from or last
     rows = active_tips(first, last)
@@ -425,18 +385,11 @@ def _shift_lines(ctx: OperationContext, first: dt.date, last: dt.date, rows: Que
     input=EmptyIn,
     output=MineOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("how much have I made in tips today?", "show me my tips of this week"),
-            "es": ("¿cuánto llevo hoy de propinas?", "enséñame mis propinas de esta semana"),
-        },
-        "description": "The caller's own active tips, those of their record of the team: today's and this week's (from "
-        "Monday), by card, in cash and any other way, in cents, with how many; apart, in day_voided and week_voided, "
-        "their voided ones of the same days, which count in neither; and what was already paid to them in tips and "
-        "what is still to pay them, in cents. Refused when the caller's user has no record of the team.",
-    },
 )
 def my_tips(ctx: OperationContext, params: EmptyIn) -> dict:
+    """The caller's own active tips today and this week (from Monday), by card, cash and other, in cents. Their
+    voided ones come apart, with what was paid and is still pending to them. Refused when the caller has no record of
+    the team."""
     current = call(ctx, CURRENT_MEMBER, {}).member
     if current is None:
         raise Conflict(str(MEMBER_NOT_LINKED), code="tip.member_not_linked")

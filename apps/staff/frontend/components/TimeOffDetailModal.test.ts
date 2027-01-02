@@ -4,7 +4,7 @@
 import { FormModal } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
-import type { TimeOffDetailOut } from '../operations/time_off';
+import type { TimeOffDetailOut } from '../../../../frontend/generated/operation-types/staff';
 import { click, errorFrame, flush, mountStaff, settle } from '../__tests__/mount-staff';
 import TimeOffDetailModal from './TimeOffDetailModal.vue';
 

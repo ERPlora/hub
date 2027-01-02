@@ -10,10 +10,10 @@ vi.mock('@erplora/ui/shell', async (original) => ({
 
 import { fileOfSize } from '../__tests__/fixtures';
 import { BANK_OWNER, flush, mountExpense } from '../__tests__/mount-expense';
-import type { BankCharge } from '../operations/bank';
+import type { ChargeOut } from '../../../../frontend/generated/operation-types/expense';
 import BankChargeList from './BankChargeList.vue';
 
-const CHARGE: BankCharge = {
+const CHARGE: ChargeOut = {
   id: 'c1', date: '2026-10-03', description: 'RECIBO IBERDROLA', details: '', amount: 12100, status: 'missing', expense: null,
   difference: null, statement_id: 's1', statement_name: 'october.xlsx',
 };

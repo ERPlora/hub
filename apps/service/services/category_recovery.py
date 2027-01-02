@@ -5,7 +5,7 @@ services and its subcategories, unless the business moved or changed them meanwh
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.service import events
@@ -45,11 +45,10 @@ CATEGORY_BROUGHT_EARLIER = _(
     permission=SYSTEM,
     input=CategoryRecoverIn,
     output=CategoryRecoveredOut,
-    ai=INTERNAL,
 )
 def recover_category(ctx: OperationContext, data: CategoryRecoverIn) -> dict:
     """A category of a separate copy the business no longer has, made again by ``service.category.create``. What it
-    had inside it there and the business keeps where deleting it left it (SERVICE-F08) goes back into it afterwards,
+    had inside it there and the business keeps where deleting it left it goes back into it afterwards,
     each by its own link, counted apart (``service.service.return_to_category``, ``service.category.return_to_parent``).
     What the business moved since stays where it is, and the output says the category came back without it, and why
     (``left_out``)."""
@@ -89,7 +88,6 @@ def _brought_back_now(ctx: OperationContext, category: Category) -> Category:
     permission=SYSTEM,
     input=ServiceLinkIn,
     output=ServiceOut,
-    ai=INTERNAL,
 )
 def return_service_to_category(ctx: OperationContext, data: ServiceLinkIn) -> dict:
     """A service the business kept without a category since it deleted the one it was in, put back into the category
@@ -115,7 +113,6 @@ def return_service_to_category(ctx: OperationContext, data: ServiceLinkIn) -> di
     permission=SYSTEM,
     input=SubcategoryLinkIn,
     output=CategoryOut,
-    ai=INTERNAL,
 )
 def return_subcategory_to_parent(ctx: OperationContext, data: SubcategoryLinkIn) -> dict:
     """A subcategory the business kept where deleting its parent left it, hung again from the category the running

@@ -17,7 +17,7 @@ from live.meta import (
     module_configs,
     permissions_for_role,
 )
-from live.operations import AI, INTERNAL, get, registry
+from live.operations import get, registry
 
 from apps.inventory import events as E
 from apps.inventory.services.categories import category_names
@@ -25,6 +25,7 @@ from base import home
 from base.queries import app_help
 from base.schemas.app_help import AppHelpIn
 from base.tenancy.tests.business import HUB_DB, A
+from base.operation_description import description_of
 from base.tests.shell_icons import shell_icon_registry
 
 PERMISSIONS = [
@@ -209,13 +210,13 @@ CHECKS = {
 CARD_SUMMARY = {
     "inventory.product.bulk_create", "inventory.category.bulk_create", "inventory.product.create", "inventory.product.update",
 }  # fmt: skip
-#: The write whose card says each category of the new order by its name, as the till's strip reads it (``ai={"items": …}``).
+#: The write whose card says each category of the new order by its name, as the till's strip reads it (``confirm=``'s ``items``).
 ORDER_SAID = {"inventory.category.reorder"}
 
 
 def test_every_operation_is_a_tool_of_the_assistant():
     # The assistant uses the app by voice and text with the user's own session: the operation's
-    # permission is its only door. A command says its risk; a read has none.
+    # permission is its only door.
     operations = [op for name, op in registry.items() if name.startswith("inventory.")]
     # 31 + the product's image (INVENTORY-F30, F31): set_image, upload_image, suggest_image; + the category the
     # assistant's card names; + the restore of a deleted product, the recovery of a deleted category and of a product
@@ -229,23 +230,12 @@ def test_every_operation_is_a_tool_of_the_assistant():
 
 def _assert_tool_declaration(op) -> None:
     if op.name in CARD_ONLY:
-        assert op.ai is INTERNAL and op.expose_api is False, op.name
+        assert not op.ai_spec() and op.expose_api is False, op.name
         return
-    assert isinstance(op.ai, dict) and op.ai.get("description"), op.name
-    expected = {"description", "risk"} if op.kind == "command" else {"description"}
-    if isinstance(op.ai_spec(), AI):  # a tool says what a person types to ask for it (live.E020)
-        expected |= {"asks"}
-    if op.name in CARD_SUMMARY:
-        expected |= {"summary"}
-    if op.name in ORDER_SAID:
-        expected |= {"items"}
-        assert op.ai["items"] == {"categories": category_names}, op.name
-    if op.name in CHECKS:
-        expected |= {"check"}
-        assert op.ai["check"] == CHECKS[op.name], op.name
-    assert set(op.ai) == expected, op.name
-    if op.kind == "command":
-        assert op.ai["risk"] in {"normal", "high"}, op.name
+    assert description_of(op), op.name
+    assert (op.confirmation.summary is not None) == (op.name in CARD_SUMMARY), op.name
+    assert op.confirmation.items == ({"categories": category_names} if op.name in ORDER_SAID else None), op.name
+    assert op.confirmation.check == CHECKS.get(op.name), op.name
 
 
 # The Home's hooks, on the queries the Panel already reads (INVENTORY-F17, INVENTORY-F28).

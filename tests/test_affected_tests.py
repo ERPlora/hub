@@ -160,12 +160,12 @@ SEEN_READING_THE_FRONTEND = [
     "apps/verifactu/tests/test_apps.py", "apps/verifactu/tests/test_assistant_cards.py",
     "apps/verifactu/tests/test_integration_assistant.py", "apps/website/tests/test_assistant_card_records.py",
     "apps/whatsapp_inbox/tests/test_apps.py", "apps/whatsapp_inbox/tests/test_integration_assistant.py",
-    "base/tests/test_allergens_screens.py", "base/tests/test_api_health.py", "base/tests/test_assistant.py",
+    "base/tests/test_allergens_screens.py", "base/tests/test_assistant.py",
     "base/tests/test_assistant_another_business.py", "base/tests/test_assistant_card_class.py",
     "base/tests/test_assistant_card_devices.py", "base/tests/test_assistant_card_pin_pad.py",
     "base/tests/test_assistant_card_preferences.py", "base/tests/test_assistant_card_values_references.py",
     "base/tests/test_assistant_card_verb_alone.py", "base/tests/test_assistant_screen_quotes.py",
-    "base/tests/test_bell.py", "base/tests/test_people.py", "base/tests/test_phone_display.py",
+    "base/tests/test_people.py", "base/tests/test_phone_display.py",
     "base/tests/test_platform_screens.py", "base/tests/test_queries_home.py", "tests/test_guardrails_lint.py",
     "tests/test_guardrails_size.py", "tests/test_guardrails_zone.py", "tests/test_no_internal_references.py",
     "tests/test_workbook_page_quotes.py",
@@ -481,7 +481,7 @@ def frontend_readers(tmp_path):
 @pytest.mark.parametrize(
     "path",
     ["base/frontend/components/HubShell.vue", "base/frontend/locale/es.json", "frontend/main.ts", "packages/ui",
-     "eslint-suppressions.json", "eslint.config.js"],
+     "eslint-suppressions.json", "eslint.config.js", "frontend/generated/operation-types/sale.ts"],
 )
 def test_a_change_to_the_frontend_outside_the_apps_runs_only_the_tests_that_name_the_frontend(frontend_readers, path):
     commit(frontend_readers, path)

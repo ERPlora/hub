@@ -2,6 +2,7 @@
 operations."""
 
 from django.apps import apps
+from django.utils import translation
 from live.meta import Category, Help, LiveAppConfig, module_configs, permissions_for_role
 from live.operations import registry
 
@@ -22,6 +23,19 @@ def test_it_is_a_module_that_requires_no_app():
     assert config.premium is False
     assert 0 < len(str(config.summary)) <= 120
     assert str(config.description)
+
+
+def test_its_summary_says_it_works_on_its_own_apart_from_the_assistant_in_the_apps_assigned_to_it():
+    """The Apps screen shows it, and the assistant of the browser reads it beside the app's id to tell the agent from
+    itself: «does what you automated» sent it to create automations when asked to put the agent to work."""
+    summaries = {}
+    for language in ("en", "es"):
+        with translation.override(language):
+            summaries[language] = str(agent().summary)
+    assert summaries == {
+        "en": "It works on its own, apart from the assistant, in the apps you assign it to, such as WhatsApp and Automations.",
+        "es": "Trabaja solo, aparte del asistente, en las apps que le asignas, como WhatsApp y Automatizaciones.",
+    }
 
 
 def test_it_is_in_the_store_with_its_help_and_in_no_template():

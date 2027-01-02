@@ -14,10 +14,10 @@ vi.mock('@erplora/ui/shell', async (original) => ({
 }));
 
 import { BANK_OWNER, business, flush, mountExpense, OWNER } from '../__tests__/mount-expense';
-import type { BankStatement } from '../operations/bank';
+import type { StatementOut } from '../../../../frontend/generated/operation-types/expense';
 import BankStatementList from './BankStatementList.vue';
 
-const STATEMENT: BankStatement = {
+const STATEMENT: StatementOut = {
   id: 's1', file_name: 'october.xlsx', status: 'read', reading_failure: '', charges_read: 42, period_from: '2026-10-01', period_to: '2026-10-31',
   created_at: '2026-11-02T09:00:00Z',
 };

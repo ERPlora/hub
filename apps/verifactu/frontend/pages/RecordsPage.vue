@@ -28,7 +28,7 @@ import { useLocale, useT } from '../composables/useT';
 import { backwardsDays, filterParams, filtersInUse, TOTAL_ENDS } from '../lib/filters';
 import { amountFilterErrors, formatDate, formatMoney, useBusinessMoney } from '../lib/format';
 import { ENVIRONMENTS, environmentTone, INVOICE_TYPES, RECORD_TYPES, STATUSES, statusTone } from '../lib/record';
-import type { RecordListIn, RecordRowOut } from '../operations/records';
+import type { RecordListIn, RecordRowOut } from '../../../../frontend/generated/operation-types/verifactu';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 

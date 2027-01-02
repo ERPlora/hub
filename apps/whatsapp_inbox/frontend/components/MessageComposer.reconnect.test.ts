@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { setupComposer as setup } from '../__tests__/composer';
-import type { ChannelOut } from '../operations/channel';
+import type { ChannelOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 
 describe('MessageComposer: a number to reconnect (WHATSAPP_INBOX-F02)', () => {
   const CHANNEL: ChannelOut = {

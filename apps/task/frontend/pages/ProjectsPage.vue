@@ -22,7 +22,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import ProjectFormModal from '../components/ProjectFormModal.vue';
 import ProjectSheet from '../components/ProjectSheet.vue';
 import { useT } from '../composables/useT';
-import type { ProjectListIn, ProjectOut, ProjectSort } from '../operations';
+import type { ProjectListIn, ProjectOut } from '../../../../frontend/generated/operation-types/task';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
@@ -43,7 +43,7 @@ const query = computed<Partial<ProjectListIn>>(() => {
     ...(f.is_active ? { is_active: f.is_active === 'true' } : {}),
   };
 });
-const table = useServerTable<ProjectSort>({ operation: 'task.project.list', sort: '-created_at', filters: () => query.value });
+const table = useServerTable<NonNullable<ProjectListIn['sort']>>({ operation: 'task.project.list', sort: '-created_at', filters: () => query.value });
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;

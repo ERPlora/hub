@@ -11,7 +11,7 @@ import datetime as dt
 from django.db.models import Min, QuerySet
 from django.db.models.functions import Greatest
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.email_inbox.models import Account, Message
 from apps.email_inbox.schemas.deliveries import ResumeIn
@@ -63,14 +63,13 @@ def step_of(message: Message) -> str | None:
     return COPY if message.status == Message.Status.SENT else None
 
 
-# Not an assistant tool: the scheduler asks it.
+# The scheduler asks it.
 @operation(
     "email_inbox.delivery.next_resume",
     kind="query",
     permission=RECEIVE,
     input=ResumeIn,
     output=PendingOut,
-    ai=INTERNAL,
 )
 def next_resume(ctx: OperationContext, data: ResumeIn) -> dict:
     """When the first email waiting is due (``email_inbox.delivery.resume``): its next try, or the end of the lease

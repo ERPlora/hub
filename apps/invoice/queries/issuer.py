@@ -38,20 +38,8 @@ def issuer_row(issuer: Issuer | None) -> dict:
     permission="invoice.view_invoice",
     input=IssuerGetIn,
     output=IssuerOut,
-    ai={
-        "asks": {
-            "en": (
-                "what company name and tax ID go on our invoices?",
-                "get me the issuer of our invoices",
-            ),
-            "es": (
-                "¿qué razón social y CIF salen en nuestras facturas?",
-                "¿con qué emisor salen nuestras facturas?",
-            ),
-        },
-        "description": "The issuer of the invoices: the business's legal name, tax ID and address, whether it is set "
-        "up (without it no document is issued) and whether it came from the ERPlora account."
-    },
 )
 def get_issuer(ctx: OperationContext, params: IssuerGetIn) -> dict:
+    """Read the issuer of the invoices: the business's legal name, tax ID and address. It also says whether it is set up
+    (without it no document is issued) and whether it came from the ERPlora account."""
     return issuer_row(Issuer.objects.first())

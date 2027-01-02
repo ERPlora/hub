@@ -2,7 +2,7 @@
 // below, every datum that is really sent as the screens say it, so the person can check that both say the same.
 import { type AssistantCard, type AssistantField, assistantMessages, formatDateTime, formatMoney, formatTimeOfDay } from '@erplora/ui/components';
 
-import type { DatumWords } from '../operations/catalog';
+import type { DatumWords } from '../../../frontend/generated/operation-types/base';
 import { type CardWords, type DatumAt, moneyOf, recordName } from './assistant-card-words';
 
 export interface CardOf {

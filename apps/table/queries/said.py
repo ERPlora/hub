@@ -5,7 +5,7 @@ the same read before its card: words several records fit, or none, draw no card 
 and no route: each read takes its data by the names its writes give them."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.customer.queries.said import said_customer
 from apps.table.models import Table, Zone
@@ -41,7 +41,6 @@ def _zone(zone: Zone | None) -> dict:
     permission="table.view_table",
     input=TableSaidIn,
     output=TableFoundOut,
-    ai=INTERNAL,
 )
 def find_said_table(ctx: OperationContext, data: TableSaidIn) -> dict:
     """The table a party is seated at, a parked check sits at again or a hold holds."""
@@ -54,7 +53,6 @@ def find_said_table(ctx: OperationContext, data: TableSaidIn) -> dict:
     permission="table.view_table",
     input=DestinationSaidIn,
     output=TableFoundOut,
-    ai=INTERNAL,
 )
 def find_destination(ctx: OperationContext, data: DestinationSaidIn) -> dict:
     """The table a check moves to."""
@@ -67,7 +65,6 @@ def find_destination(ctx: OperationContext, data: DestinationSaidIn) -> dict:
     permission="table.view_table",
     input=MergeTargetSaidIn,
     output=TableFoundOut,
-    ai=INTERNAL,
 )
 def find_merge_target(ctx: OperationContext, data: MergeTargetSaidIn) -> dict:
     """The check another one joins: by its own id, else the table whose check stays."""
@@ -84,7 +81,6 @@ def find_merge_target(ctx: OperationContext, data: MergeTargetSaidIn) -> dict:
     permission="table.view_zone",
     input=ZoneSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_zone(ctx: OperationContext, data: ZoneSaidIn) -> dict:
     """The zone new tables go in; none said, none (they go in no zone)."""
@@ -98,7 +94,6 @@ def find_said_zone(ctx: OperationContext, data: ZoneSaidIn) -> dict:
     permission="table.view_zone",
     input=NewZoneSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_new_zone(ctx: OperationContext, data: NewZoneSaidIn) -> dict:
     """The zone a table moves to; none said, none (it stays where it is)."""
@@ -112,7 +107,6 @@ def find_new_zone(ctx: OperationContext, data: NewZoneSaidIn) -> dict:
     permission="table.view_session",
     input=CustomerSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_customer(ctx: OperationContext, data: CustomerSaidIn) -> dict:
     """The customer put on a check as it is seated; none said, none."""

@@ -1,7 +1,7 @@
 // Fixtures of the voucher at the till's tests (SALE-F27): Services' options for a line and the preview
 // lines of the charge.
-import type { TenderOptionOut } from '../../../../../service/frontend/operations/tender';
-import type { PreviewLineOut } from '../../../operations/checkout';
+import type { PreviewLineOut } from '../../../../../../frontend/generated/operation-types/sale';
+import type { TenderOptionOut } from '../../../../../../frontend/generated/operation-types/service';
 
 export const option = (grant: string, over: Partial<TenderOptionOut> = {}): TenderOptionOut => ({
   grant_id: grant,

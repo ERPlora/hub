@@ -31,7 +31,7 @@ import type { PrinterDraft } from '../lib/discovery';
 import type { SetupBrand } from '../lib/setup';
 import { printerAddress, printerPaper, printerState, STATE_TONE } from '../lib/format';
 import { refusal } from '../lib/refusal';
-import type { PrinterOut } from '../operations/printers';
+import type { PrinterOut } from '../../../../frontend/generated/operation-types/printing';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('printing');

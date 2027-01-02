@@ -27,7 +27,7 @@ import { useLocale, useT } from '../../composables/useT';
 import { withApproval } from '../../lib/approval';
 import { formatMoney, moneyOf } from '../../lib/format';
 import { refusal } from '../../lib/refusal';
-import type { RefundIn, RefundOptionsOut, TenderOption } from '../../operations/refunds';
+import type { RefundIn, RefundOptionsOut, TenderOption } from '../../../../../frontend/generated/operation-types/sale';
 import {
   allocations,
   alsoReturned,

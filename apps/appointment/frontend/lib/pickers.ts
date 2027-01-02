@@ -13,8 +13,8 @@
 //     or the catalog's), which the server books; a service without her row keeps the catalog's.
 import type { ComboOption, ComboSearch } from '@erplora/ui/components';
 import { ApiError, type LiveClient } from '@erplora/ui/sdk';
-import type { ServiceSaleOut } from '../../../service/frontend/operations/catalog';
-import type { AppointmentOut } from '../operations/appointments';
+import type { ServiceSaleOut } from '../../../../frontend/generated/operation-types/service';
+import type { AppointmentOut } from '../../../../frontend/generated/operation-types/appointment';
 import { formatMoney, type Money } from './format';
 
 const PAGE = 20;

@@ -2,6 +2,7 @@
 as it is saved."""
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -25,25 +26,14 @@ NO_WEEK = _("There are no weekly opening hours to confirm.")
     permission="schedule.change",
     input=SetDayIn,
     output=WeekOut,
-    ai={
-        "description": "Sets the opening hours of one day of the usual week (by number, 0 = Monday, or by name): "
-        "closed, or its intervals (split shifts, past midnight, 00:00–00:00 for 24 hours). Replaces what the day had.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "set the usual Saturday to 10:00 to 14:00",
-                "we stay closed on Mondays from now on",
-            ),
-            "es": (
-                "los sábados quedan de 10:00 a 14:00 desde ya",
-                "los lunes no abrimos, déjalos de descanso",
-                "los martes hacemos jornada partida, de 9 a 13 y de 16 a 20, y sustituye lo que había",
-            ),
-        },
-    },
 )
 def set_day(ctx: OperationContext, data: SetDayIn) -> dict:
-    """SCHEDULE-F02: the day's intervals are replaced, and whoever saves a day has seen the week."""
+    """Sets the opening hours of one day of the usual week (by number, 0 = Monday, or by name): closed, or its
+    intervals, replacing what the day had.
+
+    Intervals may be a split shift, run past midnight or be 00:00–00:00 for 24 hours. Saving a day also confirms the
+    week. For several days in one go use schedule.week.set_days; for one date only, a special day.
+    """
     return _save_days(ctx, [data])
 
 
@@ -54,27 +44,14 @@ def set_day(ctx: OperationContext, data: SetDayIn) -> dict:
     permission="schedule.change",
     input=SetDaysIn,
     output=WeekOut,
-    ai={
-        # Without the word «week»: with it this tool is offered for any request that says «this week».
-        "description": "Sets the usual opening hours of several days at once (Monday to Sunday said in one go), each "
-        "day closed or with its intervals as for one day; the days not sent keep theirs. One confirmation for all of "
-        "them.",
-        "risk": "normal", "summary": assistant_cards.week_days,
-        "asks": {
-            "en": (
-                "set the whole week in one go: open Monday through Friday 9 to 5, shut at the weekend",
-                "from Tuesday to Saturday we're open 10 to 8, and on Sundays and Mondays we stay shut",
-            ),
-            "es": (
-                "pon el horario de toda la semana: de lunes a viernes de 9 a 17 y el fin de semana cerrado",
-                "de martes a sábado abrimos de 10 a 20, domingo y lunes descansamos",
-                "entre semana hacemos jornada partida de 9 a 13 y de 16 a 20 y el sábado solo por la mañana",
-            ),
-        },
-    },
+    confirm=Confirm(summary=assistant_cards.week_days),
 )
 def set_days(ctx: OperationContext, data: SetDaysIn) -> dict:
-    """SCHEDULE-F14: each day sent is saved as SCHEDULE-F02 saves one, all in one write."""
+    """Sets the usual opening hours of several weekdays at once (1 to 7, each once), each closed or with its intervals
+    as schedule.week.set_day does for one.
+
+    The days not sent keep their hours; all of them are saved together, and the week is confirmed.
+    """
     return _save_days(ctx, data.days)
 
 
@@ -99,24 +76,14 @@ def _save_days(ctx: OperationContext, days: list[SetDayIn]) -> dict:
     permission="schedule.change",
     input=NoParamsIn,
     output=WeekOut,
-    ai={
-        "description": "Confirms the usual week as it is saved (the default one set up for the business) without "
-        "changing any hour.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "the default opening is fine, confirm it as it is",
-                "confirm the default opening as it is, without changing a thing",
-            ),
-            "es": (
-                "lo que propusiste para abrir me vale, confírmalo tal cual",
-                "da por buena la apertura por defecto sin cambiar nada",
-            ),
-        },
-    },
 )
 def confirm_week(ctx: OperationContext, data: NoParamsIn) -> dict:
-    """SCHEDULE-F03: no hour travels; confirming twice says nothing."""
+    """Confirms the usual week as it is saved (usually the default week set up when the app was turned on) without
+    changing any hour.
+
+    Confirming a week already confirmed changes nothing; with no weekday saved at all it is refused (409
+    schedule.no_week). To change the hours use schedule.week.set_day or schedule.week.set_days.
+    """
     settings = _locked_settings()
     if not WeekDay.objects.exists():
         raise Conflict(str(NO_WEEK), code="schedule.no_week")

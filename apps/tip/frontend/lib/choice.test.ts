@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { SuggestionOut } from '../operations';
+import type { SuggestionOut } from '../../../../frontend/generated/operation-types/tip';
 import { afterMethod, opening } from './choice';
 
 const read = (over: Partial<SuggestionOut> = {}): SuggestionOut => ({

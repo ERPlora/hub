@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { Route } from '../operations/fields';
+import type { ConfigOut } from '../../../../frontend/generated/operation-types/verifactu';
 
 defineProps<{
-  diagnostic: { route?: Route; available: boolean };
+  diagnostic: { route?: ConfigOut['route']; available: boolean };
 }>();
 </script>
 

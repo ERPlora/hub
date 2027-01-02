@@ -30,12 +30,10 @@ def _first(rows: QuerySet, field: str) -> dict:
     permission=SYSTEM,
     input=DueIn,
     output=PendingOut,
-    ai={
-        "description": "System only, for the scheduler: when the first automation on a schedule or a date starts "
-        "(flow.schedule.fire_due); none when no automation waits for its time."
-    },
 )
 def next_fire(ctx: OperationContext, data: DueIn) -> dict:
+    """For the scheduler: when the first automation on a schedule or a date starts (flow.schedule.fire_due); none when
+    no automation waits for its time."""
     return _first(scheduled_flows(), "next_fire_at")
 
 
@@ -45,12 +43,10 @@ def next_fire(ctx: OperationContext, data: DueIn) -> dict:
     permission=SYSTEM,
     input=DueIn,
     output=PendingOut,
-    ai={
-        "description": "System only, for the scheduler: when the first run goes on after its wait, or a call's lease "
-        "runs out (flow.run.resume_due); none when no run waits."
-    },
 )
 def next_resume(ctx: OperationContext, data: DueIn) -> dict:
+    """For the scheduler: when the first run goes on after its wait, or a call's lease runs out (flow.run.resume_due);
+    none when no run waits."""
     return _first(FlowRun.objects.filter(status__in=[FlowRun.Status.WAITING, FlowRun.Status.CALLING]), "resume_at")
 
 
@@ -60,12 +56,10 @@ def next_resume(ctx: OperationContext, data: DueIn) -> dict:
     permission=SYSTEM,
     input=DueIn,
     output=PendingOut,
-    ai={
-        "description": "System only, for the scheduler: when the first question nobody answered runs out "
-        "(flow.question.expire_due); none when no run waits for an answer."
-    },
 )
 def next_expiry(ctx: OperationContext, data: DueIn) -> dict:
+    """For the scheduler: when the first question nobody answered runs out (flow.question.expire_due); none when no run
+    waits for an answer."""
     return _first(FlowRun.objects.filter(status=FlowRun.Status.ASKING), "resume_at")
 
 
@@ -80,13 +74,10 @@ def _after(rows: QuerySet, field: str, days: int) -> dt.datetime | None:
     permission=SYSTEM,
     input=DueIn,
     output=PendingOut,
-    ai={
-        "description": "System only, for the scheduler: when the history first has something to forget, the oldest "
-        "finished run reaching its 90 days or a failure reaching the 7 days it keeps what its steps read "
-        "(flow.run.prune); none when no run has finished."
-    },
 )
 def next_prune(ctx: OperationContext, data: DueIn) -> dict:
+    """For the scheduler: when the history first has something to forget, the oldest finished run reaching its 90 days
+    or a failure reaching the 7 days it keeps what its steps read (flow.run.prune); none when no run has finished."""
     times = [
         _after(finished_runs(), "ended", HISTORY_DAYS),
         _after(failures_keeping_reads(), "finished_at", RESUME_DAYS),

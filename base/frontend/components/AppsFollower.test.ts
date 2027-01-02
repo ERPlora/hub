@@ -10,18 +10,18 @@ import { app } from '../__tests__/app-row';
 import { openFollower } from '../__tests__/followers';
 import { flush, OWNER } from '../__tests__/mount-base';
 import { sessionChanged } from '../lib/access';
-import type { AppList, AppRow } from '../operations/apps';
+import type { AppListOut, AppOut } from '../../../frontend/generated/operation-types/base';
 import AppsFollower from './AppsFollower.vue';
 
 vi.mock('../lib/access', async (importOriginal) => (await import('../__tests__/apps-page-spies')).accessWithSessionSpy(importOriginal));
 
 const me = ref<SessionMe>(OWNER);
 
-function row(id: string, state: AppRow['state'] = 'on'): AppRow {
+function row(id: string, state: AppOut['state'] = 'on'): AppOut {
   return app(id, { name: id, state, path: state === 'on' ? `/${id}/home` : null });
 }
 
-function list(...apps: AppRow[]): AppList {
+function list(...apps: AppOut[]): AppListOut {
   return { apps, country_name: 'Spain', store_url: '', plan_url: '', max_apps: null, enabled: apps.length };
 }
 

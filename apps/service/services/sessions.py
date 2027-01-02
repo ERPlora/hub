@@ -9,6 +9,7 @@ from django.db import IntegrityError
 from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import atomic, operation
@@ -86,24 +87,10 @@ def _owner_name(session: Redemption) -> str:
     permission="service.redeem_package",
     input=HoldIn,
     output=SessionOut,
-    ai={
-        "description": "Sales' step when a line of an open check is paid with a customer's voucher: reserve one session "
-        "of that voucher for that line for one day (it counts as used). To pay a line with a voucher, use "
-        "sale.order.apply_voucher, which calls this.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "hold a session of Inés's voucher for her manicure",
-                "keep a session of Pilar's voucher on hold for her colour",
-            ),
-            "es": (
-                "aparta una sesión del bono de Inés para su manicura",
-                "deja retenida una sesión del bono de Pilar para su tinte",
-            ),
-        },
-    },
 )
 def hold_session(ctx: OperationContext, data: HoldIn) -> dict:
+    """Reserves one session of a voucher for a line of an open check, for one day; it counts as used.
+    sale.order.apply_voucher pays a line with a voucher and calls this."""
     service = find_service(data.service_id, None)
     lock_grant(data.grant_id)
     now = timezone.now()
@@ -148,22 +135,10 @@ def hold_session(ctx: OperationContext, data: HoldIn) -> dict:
     permission="service.redeem_package",
     input=SessionRefIn,
     output=SessionOut,
-    ai={
-        "description": "Sales' step when a line paid with a voucher is undone, removed or voided, or its check voided: the "
-        "session held for it goes back to the voucher at once. Releasing one already released or expired changes "
-        "nothing; a session already charged is refused (giving it back is a refund). The id of the session a line "
-        "holds is that line's voucher_session_id, from sale.order.get.",
-        "risk": "normal",
-        "asks": {
-            "en": ("release the session held for Inés's manicure", "free the session Pilar's voucher had on hold"),
-            "es": (
-                "suelta la sesión retenida del bono de Inés",
-                "libera la sesión que tenía apartada el bono de Pilar",
-            ),
-        },
-    },
 )
 def release_session(ctx: OperationContext, data: SessionRefIn) -> dict:
+    """Gives the session held for a line back to its voucher, when the line is undone, removed or voided. One already
+    released or expired stays as it is; one already charged is refused, as giving it back is a refund."""
     session = _lock_sessions([data.id])[data.id]
     if session.status in (CONSUMED, Redemption.Status.RETURNED):
         raise Conflict(str(SESSION_SETTLED), code="service.session_settled")
@@ -195,25 +170,12 @@ def _owner_matches(session: Redemption, customer_id) -> bool:
     permission="service.redeem_package",
     input=SettleIn,
     output=SessionsOut,
-    ai={
-        "description": "Sales' step when a sale is charged: the sessions held for its lines paid with vouchers are "
-        "delivered for good and linked to the sale, each with what it is worth from then on. Refused, delivering none, if one is no longer held (its day "
-        "passed, it was released) or the sale's customer does not own the voucher. Repeating it for the same sale "
-        "changes nothing.",
-        "risk": "high",
-        "asks": {
-            "en": (
-                "the sale is charged: deliver its held voucher sessions",
-                "settle the voucher sessions of the sale we just charged",
-            ),
-            "es": (
-                "ya está cobrada: da por gastadas las sesiones retenidas de esa venta",
-                "las sesiones de bono de la venta cobrada, márcalas como consumidas",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high"),
 )
 def settle_sessions(ctx: OperationContext, data: SettleIn) -> dict:
+    """Delivers for good the sessions held for the lines of a sale that is charged and links them to it, each with
+    what it is worth from then on. Refused, delivering none, if one is no longer held or the sale's customer does not
+    own the voucher. Repeating it for the same sale changes nothing."""
     sessions = _lock_sessions(data.ids)
     now = timezone.now()
     pending = []
@@ -257,14 +219,10 @@ def settle_sessions(ctx: OperationContext, data: SettleIn) -> dict:
     permission=SYSTEM,
     input=NoIn,
     output=ExpiredOut,
-    ai={
-        "description": "Platform task, at most once an hour and only once a hold's day has passed "
-        "(service.session.next_expiry): the sessions held at the till whose day passed without the sale being "
-        "charged are marked expired (the balance already stopped counting them at the deadline).",
-        "risk": "normal",
-    },
 )
 def expire_holds(ctx: OperationContext, data: NoIn) -> dict:
+    """Marks expired the sessions held at the till whose day passed without the sale being charged. The balance
+    already stopped counting them at the deadline."""
     # Locked in id order, as every other step of a session takes them; one notice per session, saying which
     # session of which voucher, and none when nothing lapsed.
     lapsed = list(
@@ -291,24 +249,12 @@ def expire_holds(ctx: OperationContext, data: NoIn) -> dict:
     permission="service.return_session",
     input=ReturnIn,
     output=SessionsOut,
-    ai={
-        "description": "Sales' step when a sale is voided or refunded: the sessions spent in it (or in the lines that come "
-        "back) return to their vouchers, even an expired one, with the document and the reason. The same document "
-        "again gives nothing back twice; a session given back by another document is refused.",
-        "risk": "high",
-        "asks": {
-            "en": (
-                "the sale was refunded: give the voucher sessions back",
-                "put the sessions of the voided sale back on their vouchers",
-            ),
-            "es": (
-                "se ha devuelto la venta: reintegra las sesiones a sus bonos",
-                "la venta del masaje se anuló, que la sesión vuelva al bono",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high"),
 )
 def return_sessions(ctx: OperationContext, data: ReturnIn) -> dict:
+    """Returns the sessions spent in a sale voided or refunded to their vouchers, even an expired one, with the
+    document and the reason. The same document again gives nothing back twice; a session given back by another
+    document is refused."""
     sessions = _lock_sessions(data.ids)
     pending = []
     for session_id in _unique(data.ids):

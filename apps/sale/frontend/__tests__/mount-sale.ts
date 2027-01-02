@@ -9,14 +9,13 @@ import type { StreamCall } from '../../../../packages/ui/src/sdk/__tests__/live-
 import { type Answers, mountInShell, overBase, settle } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { business, IN_YEN as JAPANESE } from '../../../../base/frontend/__tests__/business';
 import { expectSaveWaitsForMoney } from '../../../../base/frontend/__tests__/save-waits-for-money';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import type { SessionMeOut } from '../../../../frontend/sdk-types';
 import serviceEn from '../../../service/frontend/locale/en.json';
 import serviceEs from '../../../service/frontend/locale/es.json';
 import taxEn from '../../../tax/frontend/locale/en.json';
 import taxEs from '../../../tax/frontend/locale/es.json';
-import type { TerritoryTaxKind } from '../../../tax/frontend/operations/jurisdiction';
-import type { TaxSettingsOut } from '../../../tax/frontend/operations/settings';
+import type { TaxSettingsOut } from '../../../../frontend/generated/operation-types/tax';
 import { ComposableHost } from './composable-host';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
@@ -67,7 +66,7 @@ export const NO_CHARGE: SaleSession = { ...EMPLOYEE, permissions: EMPLOYEE.permi
 export interface MountOptions {
   props?: Record<string, unknown>;
   /** What `base.business.get` answers when the stream opens; `null`: it never answers (the currency unknown). */
-  business?: Business | null;
+  business?: BusinessOut | null;
   path?: string;
   locale?: 'en' | 'es';
   /** A ref: a session the test changes while the screen is open. */
@@ -121,7 +120,7 @@ export async function mountSale(component: Component, options: MountOptions = {}
 
 /** Taxes' settings of a business whose territory declares `tax_kind` (`tax.settings.get`, what every sale
  *  screen names the tax by). */
-export function taxSettings(tax_kind: TerritoryTaxKind): TaxSettingsOut {
+export function taxSettings(tax_kind: TaxSettingsOut['tax_kind']): TaxSettingsOut {
   const region_code = { vat: null, igic: 'ES-CN', ipsi: 'ES-CE' }[tax_kind];
   return { country_code: 'ES', region_code, regions: ['ES-CN', 'ES-CE', 'ES-ML'], tax_kind, updated_at: null };
 }

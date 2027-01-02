@@ -8,7 +8,7 @@ import pytest
 from django.core.files.storage import storages
 from django.utils import timezone
 from live.models import OutboxEvent
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.chat import events as names
 from apps.chat.events import REACTIONS, react
@@ -63,7 +63,7 @@ def test_each_event_of_customers_has_its_reaction():
 def test_the_reactions_are_the_system_s_alone():
     for name in set(REACTIONS.values()):
         op = get(name)
-        assert (op.kind, op.permission, op.output, op.ai_spec()) == ("command", "chat.receive", ReactionOut, INTERNAL)
+        assert (op.kind, op.permission, op.output, op.ai_spec()) == ("command", "chat.receive", ReactionOut, None)
     assert get("chat.conversation.claim_for_customer").input is CardIn
     assert get("chat.conversation.release_customer").input is CardIn
     assert get("chat.conversation.move_customer").input is MergedIn

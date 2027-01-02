@@ -8,8 +8,7 @@ import { ref, watch } from 'vue';
 
 import { useT } from '../../../../base/frontend/lib/translate';
 import { noneRefused, type Refused } from '../lib/draftForm';
-import type { AccountOut } from '../operations/accounts';
-import type { Recipient } from '../operations/drafts';
+import type { EmailAccountOut, RecipientOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import RecipientChips from './RecipientChips.vue';
 
 withDefaults(
@@ -17,7 +16,7 @@ withDefaults(
     testid: string;
     /** A reply's account and the person, as said; without it, a new email chooses among ``accounts``. */
     from?: string;
-    accounts?: readonly AccountOut[];
+    accounts?: readonly EmailAccountOut[];
     disabled?: boolean;
     /** Whom it goes to, said without the address, to whoever may not see the customers' addresses. */
     hiddenTo?: string;
@@ -25,9 +24,9 @@ withDefaults(
   }>(),
   { from: undefined, accounts: () => [], disabled: false, hiddenTo: undefined, refused: noneRefused },
 );
-const to = defineModel<Recipient[]>('to', { required: true });
-const cc = defineModel<Recipient[]>('cc', { required: true });
-const bcc = defineModel<Recipient[]>('bcc', { required: true });
+const to = defineModel<RecipientOut[]>('to', { required: true });
+const cc = defineModel<RecipientOut[]>('cc', { required: true });
+const bcc = defineModel<RecipientOut[]>('bcc', { required: true });
 const subject = defineModel<string>('subject', { required: true });
 const account = defineModel<string>('account', { required: true });
 
@@ -42,7 +41,7 @@ const blind = ref(bcc.value.length > 0);
 watch(cc, (now) => now.length > 0 && (copying.value = true));
 watch(bcc, (now) => now.length > 0 && (blind.value = true));
 
-async function suggest(text: string): Promise<Recipient[]> {
+async function suggest(text: string): Promise<RecipientOut[]> {
   const page = await client.api.call('customer.customer.list', { search: text, limit: SUGGESTED });
   return page.rows.filter((row) => !!row.email).map((row) => ({ address: row.email as string, name: row.name }));
 }

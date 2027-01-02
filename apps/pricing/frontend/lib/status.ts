@@ -2,13 +2,13 @@
 // the row: a download writes whether it is active, with the screen's words for it.
 import type { DataTableColumn } from '@erplora/ui/components';
 
-import type { Status } from '../operations/fields';
+import type { PriceListListIn } from '../../../../frontend/generated/operation-types/pricing';
 
 type Translate = (key: string) => string;
 
 /** The active ones until the person picks another status; the table's own blank option («All») asks for every one. */
 export const DEFAULT_STATUS = 'active';
-const STATUSES: readonly Status[] = ['active', 'inactive'];
+const STATUSES: readonly NonNullable<PriceListListIn['status']>[] = ['active', 'inactive'];
 
 export function statusColumn<T extends { is_active: boolean }>(label: string, t: Translate): DataTableColumn<T> {
   const words = (active: boolean): string => t(active ? 'pricing.state.active' : 'pricing.state.inactive');

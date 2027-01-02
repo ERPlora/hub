@@ -2,9 +2,8 @@
 // a code no business can hold («ZZ») never becomes a rule that matches nothing.
 //
 // The codes are the server's: `apps/tax/schemas.py` accepts the 249 officially assigned ISO 3166-1
-// alpha-2 codes of pycountry. This copy is the closed list the pickers offer until the op types are
-// generated from the OpenAPI document; should it ever drift, the server still refuses the code with
-// a 422 painted under «Country».
+// alpha-2 codes of pycountry. This copy is the closed list the pickers offer; should it ever drift,
+// the server still refuses the code with a 422 painted under «Country».
 //
 // The NAMES come from the platform (`Intl.DisplayNames`), in the reader's language, with no assets
 // and no network; where the runtime cannot name a code, the code alone is shown.

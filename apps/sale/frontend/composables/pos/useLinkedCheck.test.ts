@@ -6,7 +6,7 @@ import { shallowRef } from 'vue';
 
 import { mountComposable, settle } from '../../__tests__/mount-sale';
 import { order } from '../../components/pos/__tests__/fixtures';
-import type { OrderOut } from '../../operations/orders';
+import type { OrderOut } from '../../../../../frontend/generated/operation-types/sale';
 import { type LinkedCheck, useLinkedCheck } from './useLinkedCheck';
 
 const O7 = order({ id: 'o7' });

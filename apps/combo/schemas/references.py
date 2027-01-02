@@ -22,6 +22,9 @@ from apps.combo.schemas.fields import (
     D_COMBO_ID,
     D_GROUP,
     D_GROUP_ID,
+    EX_CHOICE_ID,
+    EX_COURSE_ID,
+    EX_MENU_ID,
     SAY_WHICH_CHOICE,
     SAY_WHICH_COURSE,
     SAY_WHICH_MENU,
@@ -36,8 +39,13 @@ from base.schemas import assistant
 
 
 class ComboRefIn(In):
-    id: UUID | None = Field(None, title=T_MENU, description=D_COMBO_ID, json_schema_extra=A_MENU)
-    combo: Reference | None = Field(None, description=D_COMBO, json_schema_extra=assistant.unless_given(A_MENU_BY_NAME, "id"))
+    id: UUID | None = Field(None, title=T_MENU, description=D_COMBO_ID, json_schema_extra=A_MENU, examples=[EX_MENU_ID])
+    combo: Reference | None = Field(
+        None,
+        description=D_COMBO,
+        json_schema_extra=assistant.unless_given(A_MENU_BY_NAME, "id"),
+        examples=["Menu of the day"],
+    )
 
     @model_validator(mode="after")
     def _combo_named(self):
@@ -48,22 +56,36 @@ class ComboRefIn(In):
 class _ComboOfIn(In):
     """The menu something belongs to, by id or by name."""
 
-    combo_id: UUID | None = Field(None, description=D_COMBO_ID, json_schema_extra=A_MENU)
+    combo_id: UUID | None = Field(None, description=D_COMBO_ID, json_schema_extra=A_MENU, examples=[EX_MENU_ID])
     combo: Reference | None = Field(
-        None, description=D_COMBO, json_schema_extra=assistant.unless_given(A_MENU_SAID, "combo_id")
+        None,
+        description=D_COMBO,
+        json_schema_extra=assistant.unless_given(A_MENU_SAID, "combo_id"),
+        examples=["Menu of the day"],
     )
 
 
 class _GroupOfIn(_ComboOfIn):
     """The course something belongs to: its id, or its name with its menu."""
 
-    combo_id: UUID | None = Field(None, description=D_COMBO_ID, json_schema_extra=assistant.unless_given(A_MENU, "group_id"))
-    combo: Reference | None = Field(
-        None, description=D_COMBO, json_schema_extra=assistant.unless_given(A_MENU_FOR_CHOICES, "combo_id", "group_id")
+    combo_id: UUID | None = Field(
+        None,
+        description=D_COMBO_ID,
+        json_schema_extra=assistant.unless_given(A_MENU, "group_id"),
+        examples=[EX_MENU_ID],
     )
-    group_id: UUID | None = Field(None, description=D_GROUP_ID, json_schema_extra=A_COURSE)
+    combo: Reference | None = Field(
+        None,
+        description=D_COMBO,
+        json_schema_extra=assistant.unless_given(A_MENU_FOR_CHOICES, "combo_id", "group_id"),
+        examples=["Menu of the day"],
+    )
+    group_id: UUID | None = Field(None, description=D_GROUP_ID, json_schema_extra=A_COURSE, examples=[EX_COURSE_ID])
     group: Reference | None = Field(
-        None, description=D_GROUP, json_schema_extra=assistant.unless_given(A_COURSE_FOR_CHOICES, "group_id")
+        None,
+        description=D_GROUP,
+        json_schema_extra=assistant.unless_given(A_COURSE_FOR_CHOICES, "group_id"),
+        examples=["Starters"],
     )
 
     def _group_named(self) -> None:
@@ -74,12 +96,21 @@ class _GroupOfIn(_ComboOfIn):
 
 
 class GroupRefIn(_ComboOfIn):
-    combo_id: UUID | None = Field(None, description=D_COMBO_ID, json_schema_extra=assistant.unless_given(A_MENU, "id"))
-    combo: Reference | None = Field(
-        None, description=D_COMBO, json_schema_extra=assistant.unless_given(A_MENU_OF_COURSE, "id", "combo_id")
+    combo_id: UUID | None = Field(
+        None, description=D_COMBO_ID, json_schema_extra=assistant.unless_given(A_MENU, "id"), examples=[EX_MENU_ID]
     )
-    id: UUID | None = Field(None, title=T_COURSE, description=D_GROUP_ID, json_schema_extra=A_COURSE)
-    group: Reference | None = Field(None, description=D_GROUP, json_schema_extra=assistant.unless_given(A_COURSE_SAID, "id"))
+    combo: Reference | None = Field(
+        None,
+        description=D_COMBO,
+        json_schema_extra=assistant.unless_given(A_MENU_OF_COURSE, "id", "combo_id"),
+        examples=["Menu of the day"],
+    )
+    id: UUID | None = Field(
+        None, title=T_COURSE, description=D_GROUP_ID, json_schema_extra=A_COURSE, examples=[EX_COURSE_ID]
+    )
+    group: Reference | None = Field(
+        None, description=D_GROUP, json_schema_extra=assistant.unless_given(A_COURSE_SAID, "id"), examples=["Starters"]
+    )
 
     @model_validator(mode="after")
     def _course_named(self):
@@ -92,29 +123,41 @@ class GroupRefIn(_ComboOfIn):
 
 class OptionRefIn(_ComboOfIn):
     combo_id: UUID | None = Field(
-        None, description=D_COMBO_ID, json_schema_extra=assistant.unless_given(A_MENU, "id", "group_id")
+        None,
+        description=D_COMBO_ID,
+        json_schema_extra=assistant.unless_given(A_MENU, "id", "group_id"),
+        examples=[EX_MENU_ID],
     )
     combo: Reference | None = Field(
-        None, description=D_COMBO, json_schema_extra=assistant.unless_given(A_MENU_OF_CHOICE, "id", "combo_id", "group_id")
+        None,
+        description=D_COMBO,
+        json_schema_extra=assistant.unless_given(A_MENU_OF_CHOICE, "id", "combo_id", "group_id"),
+        examples=["Menu of the day"],
     )
     id: UUID | None = Field(
         None,
         title=T_CHOICE,
         description="The choice's id. Give it, or its product with its menu.",
         json_schema_extra=A_CHOICE,
+        examples=[EX_CHOICE_ID],
     )
     group_id: UUID | None = Field(
         None,
         description="The course of the choice, when the product is in several.",
         json_schema_extra=assistant.unless_given(A_COURSE, "id"),
+        examples=[EX_COURSE_ID],
     )
     group: Reference | None = Field(
-        None, description=D_GROUP, json_schema_extra=assistant.unless_given(A_COURSE_OF_CHOICE, "id", "group_id")
+        None,
+        description=D_GROUP,
+        json_schema_extra=assistant.unless_given(A_COURSE_OF_CHOICE, "id", "group_id"),
+        examples=["Mains"],
     )
     product: Reference | None = Field(
         None,
         description="The choice's product SKU or name, without its id: in the person's own words, never translated.",
         json_schema_extra=assistant.unless_given(A_CHOICE_SAID, "id"),
+        examples=["Grilled hake"],
     )
 
     @model_validator(mode="after")

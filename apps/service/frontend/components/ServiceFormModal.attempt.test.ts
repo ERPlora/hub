@@ -3,7 +3,7 @@
 // confirmed, and pressing again is the same attempt, which the server answers with the service it had made.
 import { describe, expect, it } from 'vitest';
 
-import type { SettingsOut } from '../operations/settings';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/service';
 import { click, ionValue, mountOpen, reopen, settle } from '../__tests__/mount-service';
 import { service } from '../__tests__/service';
 import ServiceFormModal from './ServiceFormModal.vue';

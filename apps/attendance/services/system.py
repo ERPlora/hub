@@ -21,26 +21,11 @@ from .days import TICK, _end_break, _flag_stale, _open_day
     permission="attendance.correct",
     input=EmptyIn,
     output=ReviewOut,
-    ai={
-        "asks": {
-            "en": (
-                "flag the forgotten clock-outs for review",
-                "check now for days nobody closed",
-                "mark the working days left open too long",
-            ),
-            "es": (
-                "deja pendientes las jornadas que nadie cerró a tiempo",
-                "comprueba si alguien se olvidó de fichar la salida",
-                "señala las jornadas abiertas desde hace demasiado",
-            ),
-        },
-        "description": "Flags for review every working day still open after the hours of the settings "
-        "(a forgotten clock-out). It never invents a clock-out. The scheduled task runs it at the first quarter of "
-        "an hour after a day is forgotten (attendance.record.next_review).",
-        "risk": "normal",
-    },
 )
 def review_stale(ctx: OperationContext, data: EmptyIn) -> dict:
+    """Flags for review every working day still open after the hours of the settings (a forgotten clock-out). It never
+    invents a clock-out. The scheduled task runs it at the first quarter of an hour after a day is forgotten
+    (attendance.record.next_review)."""
     hours = settings_values(saved_settings())["auto_close_after_hours"]
     flagged = _flag_stale(ctx, Record.objects.all(), hours, timezone.now())
     return {"flagged": len(flagged), "record_ids": flagged}
@@ -52,26 +37,11 @@ def review_stale(ctx: OperationContext, data: EmptyIn) -> dict:
     permission="attendance.correct",
     input=TerminatedIn,
     output=ClosedOut,
-    ai={
-        "asks": {
-            "en": (
-                "close the open day of the person I just terminated",
-                "Luis no longer works here: close his open clock-in",
-                "we let Nuria go: close the working day she left open",
-            ),
-            "es": (
-                "cierra la jornada abierta de quien acabo de despedir",
-                "Luis ya no trabaja aquí, cierra su fichaje abierto",
-                "la empleada que se fue dejó el día abierto: ciérralo",
-            ),
-        },
-        "description": "Closes, at this moment and with a correction of the system, the open working day of "
-        "a staff member who was terminated in Staff (its reaction to staff.member.terminated).",
-        "risk": "normal",
-    },
 )
 def close_for_terminated(ctx: OperationContext, data: TerminatedIn) -> dict:
     # Only a terminated record: a stray or replayed call for anyone else changes nothing.
+    """Closes, at this moment and with a correction of the system, the open working day of a staff member who was
+    terminated in Staff (its reaction to staff.member.terminated)."""
     member = (
         Member.objects.select_for_update(no_key=True)
         .filter(pk=data.id, status=Member.Status.TERMINATED)

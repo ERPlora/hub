@@ -2,11 +2,11 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { click, flush, ionValue, mountBase, settle } from '../__tests__/mount-base';
-import type { HubRoleRow } from '../operations/people';
+import type { RoleRowOut } from '../../../frontend/generated/operation-types/base';
 import NewRoleModal from './NewRoleModal.vue';
 
 const OWN = '0199aaaa-0000-7000-8000-000000000001';
-const row = (key: string, label: string, origin: 'basic' | 'own' = 'basic'): HubRoleRow => ({
+const row = (key: string, label: string, origin: 'basic' | 'own' = 'basic'): RoleRowOut => ({
   key,
   label,
   description: '',

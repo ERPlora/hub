@@ -6,10 +6,10 @@ tables, repeats their orders and does the steps of the automations that need to 
 does is recorded in its name.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:91d41d00e130 -->
+<!-- from WORKBOOK.md sha256:93be1b43d0d3 -->
 
-- **It is not the assistant.** The assistant helps the person who has the app open; the agent works alone. Each has its
-  own quota in the plan and neither spends the other's.
+- **It is not the assistant.** The assistant helps the person who has the app open; the agent works alone, as its summary
+  in Apps says. Each has its own quota in the plan and neither spends the other's.
 - **There is one agent per business.** With a plan that includes it, it works from the first day in every app that gives
   it work: it is only removed from one or put back. Where it works it can do everything but what the platform forbids it.
 - **It works in the apps that give it work**, today WhatsApp inbox and Automations. It books appointments and tables

@@ -8,7 +8,7 @@ from uuid import UUID
 from django.db.models import Count, Prefetch, Q
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.inventory.models import Category, Product
 from apps.kitchen.models.settings import KitchenSettings
@@ -67,22 +67,10 @@ def station_row(station: Station, in_progress: int, category_names: list[str], p
     input=StationListIn,
     output=StationPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which stations do we have?",
-                "list the stations and what goes to each",
-            ),
-            "es": (
-                "¿qué estaciones tenemos?",
-                "lista las estaciones y lo que va a cada una",
-            ),
-        },
-        "description": "List the kitchen stations (grill, bar…) with their destination, printer, dishes in "
-        "progress and how many products and categories go to them, searching by name."
-    },
 )
 def list_stations(ctx: OperationContext, params: StationListIn) -> dict:
+    """Lists the kitchen stations (grill, bar…) with their destination, printer, dishes in progress and what is routed
+    to them, searching by name."""
     stations = (
         Station.objects.filter(is_deleted=False)
         .annotate(
@@ -129,11 +117,11 @@ def list_stations(ctx: OperationContext, params: StationListIn) -> dict:
     permission="kitchen.view_ticket",
     input=StationRefIn,
     output=StationOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def get_station(ctx: OperationContext, params: StationRefIn) -> dict:
-    """One station by its id or its name, for the assistant's card (``schemas.A_STATION``) and for a link to a station's
-    window, which reads it by its id; the model reads the stations from their list, so it is no tool of the assistant."""
+    """Returns one kitchen station by its id or its name, with its destination, printer, dishes in progress and what is
+    routed to it."""
     station = find_station(params.station_id, params.station)
     return station_row(station, in_progress_by_station(current_settings()).get(station.id, 0), *received(station))
 
@@ -149,7 +137,6 @@ ALL_STATIONS = _("All stations")
     permission="kitchen.view_ticket",
     input=StationScopeIn,
     output=StationScopeOut,
-    ai=INTERNAL,
 )
 def get_station_scope(ctx: OperationContext, params: StationScopeIn) -> dict:
     """The station the dishes of a write are limited to, said in one text (its id, its name or «none»), found as the
@@ -177,22 +164,10 @@ ROUTE_ORDER = {
     input=RoutingListIn,
     output=RoutingPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "where do the drinks go?", "which station gets the desserts?",
-                "which products and categories go to each station?",
-            ),
-            "es": (
-                "¿a qué estación van las bebidas?", "enséñame el enrutado de los postres",
-                "¿qué productos y categorías van a cada estación?",
-            ),
-        },
-        "description": "Which products and categories go to which station («where do the drinks go»), for every "
-        "station or one, searching by the product's or category's name."
-    },
 )
 def list_routing(ctx: OperationContext, params: RoutingListIn) -> dict:
+    """Lists which products and categories go to which station, for every station or one, searching by the product's or
+    the category's name."""
     scope = find_scope(params.station)
     live = {"station__is_deleted": False}
     rows = [
@@ -252,11 +227,11 @@ def _entries(rows, stations: dict) -> list[dict]:
     input=NoIn,
     output=RoutingCatalogOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def routing_catalog(ctx: OperationContext, params: NoIn) -> dict:
-    """What a station's window offers in its two selections: every live category and product of Inventory, each with
-    the station it goes to today. The model reads the routing from its list, so it is no tool of the assistant."""
+    """Returns every live category and product of Inventory, A to Z, each with the station it goes to today: what a
+    station's routing can choose from."""
     live = {"station__is_deleted": False}
     categories = {route.category_id: route.station for route in category_routes(**live).select_related("station")}
     products = {route.product_id: route.station for route in product_routes(**live).select_related("station")}

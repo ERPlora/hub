@@ -15,7 +15,7 @@ import { computed, onScopeDispose, type Ref, shallowRef, watch } from 'vue';
 
 import { useReadWhileOpen } from '../../../../base/frontend/lib/read-while-open';
 import { keyFor, type MessageKey, startAnother } from '../../../../base/frontend/lib/message-key';
-import type { ConversationOut, ConversationStatus, MessageOut } from '../operations';
+import type { ConversationOut, MessageOut } from '../../../../frontend/generated/operation-types/chat';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 type Thread = SupportChatThread<MessageOut>;
@@ -88,7 +88,7 @@ export function useTeamConversation(conversationId: string, writing: MessageKey)
     kept(message);
   }
 
-  async function setStatus(next: ConversationStatus): Promise<void> {
+  async function setStatus(next: ConversationOut['status']): Promise<void> {
     await status.run({ conversation_id: conversationId, status: next }).catch(() => undefined);
   }
 

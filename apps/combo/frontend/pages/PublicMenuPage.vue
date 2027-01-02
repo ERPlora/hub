@@ -14,7 +14,7 @@ import PublicHeader from '../../../../base/frontend/components/PublicHeader.vue'
 import PublicSitePage from '../../../../base/frontend/components/PublicSitePage.vue';
 import PublicMenuCard from '../components/PublicMenuCard.vue';
 import { openDoor } from '../lib/door';
-import type { PublicPageOut } from '../operations-public';
+import type { PublicPageOut } from '../../../../frontend/generated/operation-types/combo';
 import '../components/public-menu.css';
 
 const door = openDoor(useLiveClient().config, String(useRoute().params.slug));

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { inOutlet, itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import { EMPLOYEE, ionToggle, MANAGER, mountPrinting } from '../__tests__/mount-printing';
 import SettingsCard from '../components/SettingsCard.vue';
-import type { SettingsOut } from '../operations/settings';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/printing';
 import SettingsPage from './SettingsPage.vue';
 
 const SAVED: SettingsOut = {

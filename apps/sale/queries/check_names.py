@@ -7,7 +7,7 @@ from uuid import UUID
 
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.sale.models.orders import Order
 from apps.sale.queries.business import business_currency, money_text
@@ -79,7 +79,6 @@ def _tables_of(ctx: OperationContext, order_ids: list[UUID]) -> dict[UUID, str]:
     permission="sale.view_sale",
     input=OrderNamesIn,
     output=OrderNamesOut,
-    ai=INTERNAL,
 )
 def name_orders(ctx: OperationContext, params: OrderNamesIn) -> dict:
     asked = list(dict.fromkeys(params.order_ids))

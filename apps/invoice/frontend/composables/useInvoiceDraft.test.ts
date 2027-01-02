@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { RECIPIENT } from '../__tests__/invoice-create';
 import { business, mountComposable } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
-import { RENOVATIONS } from '../__tests__/template';
+import { RENOVATIONS, RENOVATIONS_SENT } from '../__tests__/template';
 import { type InvoiceDraft, useInvoiceDraft } from './useInvoiceDraft';
 
 async function setup() {
@@ -85,7 +85,7 @@ describe('useInvoiceDraft', () => {
       ...QUOTE,
       status: 'accepted',
       customer_contact: 'Luis Lema',
-      blocks: [{ kind: 'text', title: 'Object', body: 'Kitchen' }, { kind: 'lines' }, { kind: 'annex', title: 'Plans', body: 'Floor 1' }],
+      blocks: [{ kind: 'text', title: 'Object', body: 'Kitchen' }, { kind: 'lines', title: '', body: '' }, { kind: 'annex', title: 'Plans', body: 'Floor 1' }],
     });
     expect(d.terms.recipient.value).toMatchObject({ customerId: 'c1', name: 'Reformas Lema SL', taxId: '', address: '' });
     expect([d.contact.value, d.noteShown.value, d.notes.value]).toEqual(['Luis Lema', true, 'Materials not included']);
@@ -131,7 +131,7 @@ describe('useInvoiceDraft: its template', () => {
     expect(d.blocks.value.map((block) => block.kind)).toEqual(['text', 'lines']);
     expect([d.notes.value, d.noteShown.value, d.dirty.value]).toEqual(['Thank you', true, false]);
     d.lines.lines.value = [ITEM];
-    expect(d.payload()).toMatchObject({ template_id: 't1', notes: 'Thank you', blocks: RENOVATIONS.blocks });
+    expect(d.payload()).toMatchObject({ template_id: 't1', notes: 'Thank you', blocks: RENOVATIONS_SENT });
     d.start(null);
     expect(d.payload()).toMatchObject({ notes: '', blocks: [] });
     expect(d.payload()).not.toHaveProperty('template_id');

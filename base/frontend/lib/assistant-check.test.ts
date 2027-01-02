@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { assistantPage } from '../__tests__/assistant-page';
 import { embedHubHome, forgetHubHome } from '../__tests__/hub-home';
 import { OWNER } from '../__tests__/mount-base';
+import { OPERATIONS_INDEX } from '../__tests__/operations-index';
 import { pageCall } from '../__tests__/page-call';
 import { assistantBrowser } from './assistant-browser';
 
@@ -21,6 +22,7 @@ const client = {
     call: async (operation: string, input: unknown) => {
       if (operation === 'base.operation.check') return check(input);
       if (operation === 'base.operation.preview') return { preview: null };
+      if (operation === 'base.operation.index') return { index: OPERATIONS_INDEX };
       return operation === 'base.operation.words' ? { risk: 'normal', fields: {} } : asked(operation, input);
     },
   },

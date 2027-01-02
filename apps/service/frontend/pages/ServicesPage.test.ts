@@ -9,7 +9,7 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import type { ServiceOut } from '../operations/catalog';
+import type { ServiceOut } from '../../../../frontend/generated/operation-types/service';
 import { withFirstEntries } from '../../../../base/frontend/__tests__/app-menu';
 import {
   business,

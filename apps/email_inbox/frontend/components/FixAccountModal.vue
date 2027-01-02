@@ -7,19 +7,19 @@ import { ref, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../../../../base/frontend/lib/translate';
 import { emptyServers, serversOf } from '../lib/servers';
-import type { AccountOut, AccountServers } from '../operations/accounts';
+import type { EmailAccountOut, EmailAccountUpdateIn } from '../../../../frontend/generated/operation-types/email_inbox';
 import PasswordField from './PasswordField.vue';
 import ServerFields from './ServerFields.vue';
 
 const TESTID = 'email-inbox-fix';
 
-const props = defineProps<{ account: AccountOut | null }>();
+const props = defineProps<{ account: EmailAccountOut | null }>();
 const open = defineModel<boolean>('open', { required: true });
 
 const t = useT();
 const update = useCommand('email_inbox.account.update');
 const password = ref('');
-const servers = ref<AccountServers>(emptyServers(''));
+const servers = ref<Omit<EmailAccountUpdateIn, 'account_id' | 'password'>>(emptyServers(''));
 const failure = ref<ApiError | null>(null);
 
 watch(

@@ -153,7 +153,7 @@ function seedExpense(): FigureScreen {
       `select gen_random_uuid(), 1000, 5.2, 52, 1, id, '{}'::jsonb from expense_expense where id in (${EXPENSE_ROWS})`,
   );
   const id = psql(EXPENSE_ROWS).split('\n')[0];
-  return { screen: 'an expense with a VAT and a withholding under ten', address: `/expense/expenses/${id}`, says: /7,5 %/ };
+  return { screen: 'an expense with a VAT and a withholding under ten', address: `/expense/expenses/${id}`, says: /7,5\s%/ };
 }
 
 /** Puts the figures in the business open in `context`, its apps on and its issuer set. */

@@ -534,9 +534,8 @@ with_keys QA_BATTERY_RUN=<id> CI=1 pnpm e2e tests/e2e/qa/assistant-battery.spec.
 
 La capa 2 de la QA del asistente (`knowledge/raw/plans/2026-10-31-asistente-conocimiento-y-qa.md` de erplora-next, §1.5): una
 **sonda** es una frase natural **nueva** para una herramienta, escrita como la teclearía una persona de un rol en un
-idioma, y lo que el turno tiene que hacer. Nunca es una de las `asks` de la herramienta (eso ya lo mide la capa 1 en cada
-PR): mide que el asistente generaliza. Las sondas viven en `qa/probes/*.json` (esquema `qa/probes.schema.json`; el corpus
-que se va ampliando), y cada una dice:
+idioma, y lo que el turno tiene que hacer: mide que el asistente generaliza. Las sondas viven en
+`qa/probes/*.json` (esquema `qa/probes.schema.json`; el corpus que se va ampliando), y cada una dice:
 
 - `id` (único entre todos los ficheros), `app`, `tool` (el nombre de la operación, `sale.sale.today`), `role`
   (`owner`, `admin`, `manager` o `employee`), `language` (`en` o `es`) y `phrase`;
@@ -611,7 +610,7 @@ pnpm -s qa:probes --role owner --language en --all --out probes-owner-en.json
 
 **El agente** `qa-assistant-hub` (definición fuera del repo, en la configuración de los agentes de erplora-next) hace
 la vuelta entera: pila propia sobre `origin/main`, catálogo y esqueleto por rol e idioma, escribe las frases (nuevas,
-ambiguas, como las diría esa persona; nunca las `asks`), corre la spec, abre una issue por fallo del producto (no de la
+ambiguas, como las diría esa persona), corre la spec, abre una issue por fallo del producto (no de la
 sonda) y sube las sondas nuevas en una PR. Por defecto, 2 herramientas por app y rol; «completa» = `--all`.
 
 ## Comparar modelos (`QA_ANSWER_*`, `QA_PROBES_SAMPLE`, `pnpm qa:bench-compare`)
@@ -883,9 +882,8 @@ hacer. En `s24` el mensaje queda en la bandeja y sale hacia el SaaS de la pila, 
 **Los dos modos del asistente** (`QA_ASSISTANT_MODE`, `assistant-mode.ts`). Sin la variable, o con `browser`, el examen
 pregunta al asistente que trabaja desde el navegador, el único chat del Hub; con `server`, al que ejecuta sus herramientas
 en el servidor, mientras exista su código. Los dos modos llevan los mismos escenarios, el mismo dueño, el mismo modelo y
-las mismas comprobaciones. El del navegador pide dos cosas al Hub de la pila, antes de su `runserver`: los tipos de las
-operaciones generados (`uv run pnpm build:definitions`; sin ellos la ejecución se niega) y, en el entorno del
-`runserver`, la configuración de producción: `ASSISTANT_BROWSER_HUBS='*'` y `ASSISTANT_SERVER_CHAT_ENABLED=false` (sin la
+las mismas comprobaciones. El del navegador pide al Hub de la pila, en el entorno de su `runserver`,
+la configuración de producción: `ASSISTANT_BROWSER_HUBS='*'` y `ASSISTANT_SERVER_CHAT_ENABLED=false` (sin la
 primera, la barra no trae el botón del asistente y el primer escenario cae diciéndolo). El examen abre el panel con el
 botón del asistente (`assistant-button`, o `assistant-button-browser` cuando el del servidor también está) y sigue cada
 ronda de `/api/assistant/browser/turn`; lo que respondió cada herramienta lo lee de la conversación que manda la página
@@ -943,7 +941,7 @@ QA_SCENARIOS_GOLDEN=1 CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts --g
 export QA_REAL_PROVIDER=1 E2E_SAAS_DIR=<saas-wt>
 with_keys QA_OPENROUTER_API_KEY=… CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts --grep 's02|s05'
 # Un modelo de Anthropic, sin reserva, con el dueño en el mismo modelo, todo directo con Anthropic, en el modo del
-# navegador (`uv run pnpm build:definitions` y el runserver con ASSISTANT_BROWSER_HUBS=a); el otro modo, QA_ASSISTANT_MODE=server:
+# navegador (el runserver con ASSISTANT_BROWSER_HUBS=a); el otro modo, QA_ASSISTANT_MODE=server:
 with_keys QA_ANSWER_KIND=anthropic QA_ANSWER_MODEL=claude-haiku-5-5 QA_ANSWER_KEY_ENV=ANTHROPIC_API_KEY \
   QA_ANSWER_PRICE_IN=0.10 QA_ANSWER_PRICE_OUT=0.50 QA_ANSWER_VISION=1 QA_OWNER_PROVIDER=anthropic \
   QA_OWNER_MODEL=claude-haiku-5-5 QA_ASSISTANT_MODE=browser CI=1 pnpm e2e tests/e2e/qa/assistant-scenarios.spec.ts

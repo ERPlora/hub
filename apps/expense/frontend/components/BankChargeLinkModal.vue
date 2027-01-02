@@ -8,9 +8,9 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
-import type { BankCharge, LinkCandidate } from '../operations/bank';
+import type { CandidateOut, ChargeOut } from '../../../../frontend/generated/operation-types/expense';
 
-const props = defineProps<{ charge: BankCharge }>();
+const props = defineProps<{ charge: ChargeOut }>();
 const open = defineModel<boolean>('open', { default: false });
 
 const { t, locale } = useBaseI18n();
@@ -24,7 +24,7 @@ const amount = (cents: number) => formatMoney(cents, locale.value, money.value);
 const summary = computed(() =>
   [props.charge.description, formatDate(props.charge.date, locale.value), amount(props.charge.amount)].filter(Boolean).join(' · '));
 
-function option(row: LinkCandidate): ComboOption {
+function option(row: CandidateOut): ComboOption {
   const name = [row.supplier_name, row.number].filter(Boolean).join(' ') || row.file_name;
   const day = row.issue_date ? formatDate(row.issue_date, locale.value) : '';
   return { id: row.id, label: name, hint: [day, amount(row.total)].filter(Boolean).join(' · ') };

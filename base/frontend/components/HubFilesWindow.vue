@@ -12,7 +12,7 @@ import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 import { fileUrl } from '../lib/file-url';
 import { childrenOf, extensionOf, type FilePreview, type FolderNode, formatSize, iconFor } from '../lib/files';
 import { useBaseI18n } from '../lib/i18n';
-import type { RecentFile } from '../operations/files';
+import type { FileRecentItemOut } from '../../../frontend/generated/operation-types/base';
 import { useBusinessZone } from '../lib/zone';
 
 /** The newest files the window opens on, as many as a tablet shows under the folders. */
@@ -35,7 +35,7 @@ const search = ref('');
 const folder = ref('');
 const status = ref<'loading' | 'ready' | 'error'>('loading');
 const folders = shallowRef<FolderNode[]>([]);
-const files = shallowRef<RecentFile[]>([]);
+const files = shallowRef<FileRecentItemOut[]>([]);
 const crumbs = shallowRef<{ path: string; name: string }[]>([]);
 /** The file being brought, while it comes. */
 const bringing = ref('');
@@ -46,7 +46,7 @@ const searching = computed(() => search.value.trim() !== '');
 const atRoot = computed(() => !searching.value && folder.value === '');
 const empty = computed(() => status.value === 'ready' && !folders.value.length && !files.value.length);
 
-async function read(): Promise<{ folders: FolderNode[]; files: RecentFile[]; crumbs: { path: string; name: string }[] }> {
+async function read(): Promise<{ folders: FolderNode[]; files: FileRecentItemOut[]; crumbs: { path: string; name: string }[] }> {
   if (searching.value) {
     const found = await client.api.call('base.file.recent', { search: search.value.trim() });
     return { folders: [], files: found.files, crumbs: [] };
@@ -109,8 +109,8 @@ function kindOf(contentType: string): FilePreview {
   return type.startsWith('text/') ? 'text' : '';
 }
 
-const takes = (item: RecentFile) => acceptsFile({ name: item.name, type: item.content_type }, props.accept);
-const meta = (item: RecentFile) =>
+const takes = (item: FileRecentItemOut) => acceptsFile({ name: item.name, type: item.content_type }, props.accept);
+const meta = (item: FileRecentItemOut) =>
   [
     extensionOf(item.name).toUpperCase(),
     formatSize(item.size, locale.value),
@@ -121,7 +121,7 @@ const meta = (item: RecentFile) =>
 
 const reasonOf = (failure: unknown) => (failure instanceof ApiError || failure instanceof Error ? failure.message : String(failure));
 
-async function choose(item: RecentFile): Promise<void> {
+async function choose(item: FileRecentItemOut): Promise<void> {
   if (bringing.value) return;
   bringing.value = item.path;
   try {

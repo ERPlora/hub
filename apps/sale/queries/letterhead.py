@@ -5,7 +5,7 @@ from uuid import UUID
 from django.utils import translation
 from live.context import OperationContext, system_context
 from live.errors import OperationError
-from live.operations import AI, UnknownOperation, get, operation
+from live.operations import UnknownOperation, get, operation
 
 from apps.sale import paper
 from apps.sale.queries.sales import visible_sale
@@ -58,22 +58,11 @@ def business_letterhead(ctx: OperationContext, invoice_id: UUID | None = None) -
     permission="sale.view_sale",
     input=LetterheadIn,
     output=LetterheadOut,
-    ai=AI(
-        description="Read the business's name, tax ID and address as the tickets and bills print them: those of the "
-        "issuer in Invoicing, with the receipt header added under them; for a sale, those of its fiscal document.",
-        asks={
-            "en": (
-                "what tax ID comes out on our receipts?",
-                "under what name do our tickets print?",
-            ),
-            "es": (
-                "¿qué NIF sale en los tiques?",
-                "¿con qué nombre salen los tiques?",
-            ),
-        },
-    ),
 )
 def get_letterhead(ctx: OperationContext, params: LetterheadIn) -> dict:
+    """The business's name, tax ID and address as receipts and bills print them, with the receipt header under them.
+
+    For a sale, those of the issuer of its fiscal document; without one, today's issuer in Invoicing."""
     invoice_id = None if params.sale_id is None else visible_sale(ctx, params.sale_id, None).invoice_id
     with translation.override(ctx.language):
         return {"sale_id": params.sale_id, **business_letterhead(ctx, invoice_id)}

@@ -9,7 +9,7 @@ import { mountInShell, settle } from '../__tests__/mount-online-order';
 import { CROQUETTES_SENT, MONEY, VISITOR, words } from '../__tests__/table-page';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { PublicOrderOut } from '../operations';
+import type { PublicOrderOut } from '../../../../frontend/generated/operation-types/online_order';
 import SentOrders from './SentOrders.vue';
 
 const [source] = Object.values(

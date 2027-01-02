@@ -9,7 +9,7 @@ import { IonButton, IonItem, IonLabel, IonList, IonListHeader, IonNote, IonSpinn
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { orderSummary } from '../lib/order-summary';
-import type { PublicOrderOut } from '../operations';
+import type { PublicOrderOut } from '../../../../frontend/generated/operation-types/online_order';
 
 const props = withDefaults(
   defineProps<{

@@ -59,6 +59,7 @@ class EmailAccountListIn(Schema):
     settings: bool = Field(
         False,
         description="Settings' list: every account, with who sees it and its servers (only for who configures).",
+        examples=[True],
     )
 
 
@@ -135,9 +136,10 @@ class EmailAgentListIn(Schema):
         None,
         description="The account whose people to list; none: the whole team, to choose who sees an account "
         "(only for who configures).",
+        examples=["01a2cf4a-3acc-746e-a3ea-4f49a79af87d"],
     )
     search: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] | None = Field(
-        None, description="Part of the person's name."
+        None, description="Part of the person's name.", examples=["Luis"]
     )
     limit: int = Field(50, ge=1, le=100, description="How many rows to return, at most 100.")
     offset: int = Field(0, ge=0, description="How many rows to skip, to read the next pages.")
@@ -161,7 +163,7 @@ class EmailAgentPage(Schema):
 
 
 class EmailAccountDiscoverIn(Schema):
-    address: Address = Field(description="The email address whose servers to find.")
+    address: Address = Field(description="The email address whose servers to find.", examples=["reservas@labrasa.es"])
 
 
 class EmailAccountDiscoverOut(Schema):
@@ -181,16 +183,25 @@ class EmailAccountDiscoverOut(Schema):
 
 
 class EmailAccountConnectIn(Schema):
-    address: Address = Field(description="The mailbox's email address.")
-    password: Password = Field(description="The mailbox's password (with Gmail, an app password); never shown again.")
-    imap_host: Host | None = Field(None, description="The incoming (IMAP) server; none: found as Thunderbird does.")
-    imap_port: Port | None = Field(None, description="The incoming server's port.")
-    imap_security: Security | None = Field(None, description="The incoming server's security.")
-    imap_username: Username | None = Field(None, description="The incoming server's user; none: the address.")
-    smtp_host: Host | None = Field(None, description="The outgoing (SMTP) server.")
-    smtp_port: Port | None = Field(None, description="The outgoing server's port.")
-    smtp_security: Security | None = Field(None, description="The outgoing server's security.")
-    smtp_username: Username | None = Field(None, description="The outgoing server's user; none: the address.")
+    address: Address = Field(description="The mailbox's email address.", examples=["reservas@labrasa.es"])
+    password: Password = Field(
+        description="The mailbox's password (with Gmail, an app password); never shown again.",
+        examples=["abcd efgh ijkl mnop"],
+    )
+    imap_host: Host | None = Field(
+        None, description="The incoming (IMAP) server; none: found as Thunderbird does.", examples=["imap.ionos.es"]
+    )
+    imap_port: Port | None = Field(None, description="The incoming server's port.", examples=[993])
+    imap_security: Security | None = Field(None, description="The incoming server's security.", examples=["ssl"])
+    imap_username: Username | None = Field(
+        None, description="The incoming server's user; none: the address.", examples=["reservas@labrasa.es"]
+    )
+    smtp_host: Host | None = Field(None, description="The outgoing (SMTP) server.", examples=["smtp.ionos.es"])
+    smtp_port: Port | None = Field(None, description="The outgoing server's port.", examples=[587])
+    smtp_security: Security | None = Field(None, description="The outgoing server's security.", examples=["starttls"])
+    smtp_username: Username | None = Field(
+        None, description="The outgoing server's user; none: the address.", examples=["reservas@labrasa.es"]
+    )
 
 
 class EmailAccountConnectOut(Schema):
@@ -200,23 +211,31 @@ class EmailAccountConnectOut(Schema):
 
 
 class EmailAccountUpdateIn(Schema):
-    account_id: UUID = Field(description="The account to correct.")
-    password: Password = Field(description="Its password, the new one or the same: the servers are tried with it.")
-    imap_host: Host = Field(description="The incoming (IMAP) server.")
-    imap_port: Port = Field(description="The incoming server's port.")
-    imap_security: Security = Field(description="The incoming server's security.")
-    imap_username: Username = Field(description="The incoming server's user.")
-    smtp_host: Host = Field(description="The outgoing (SMTP) server.")
-    smtp_port: Port = Field(description="The outgoing server's port.")
-    smtp_security: Security = Field(description="The outgoing server's security.")
-    smtp_username: Username = Field(description="The outgoing server's user.")
+    account_id: UUID = Field(description="The account to correct.", examples=["01a2cf4a-3acc-746e-a3ea-4f49a79af87d"])
+    password: Password = Field(
+        description="Its password, the new one or the same: the servers are tried with it.",
+        examples=["abcd efgh ijkl mnop"],
+    )
+    imap_host: Host = Field(description="The incoming (IMAP) server.", examples=["imap.ionos.es"])
+    imap_port: Port = Field(description="The incoming server's port.", examples=[993])
+    imap_security: Security = Field(description="The incoming server's security.", examples=["ssl"])
+    imap_username: Username = Field(description="The incoming server's user.", examples=["reservas@labrasa.es"])
+    smtp_host: Host = Field(description="The outgoing (SMTP) server.", examples=["smtp.ionos.es"])
+    smtp_port: Port = Field(description="The outgoing server's port.", examples=[587])
+    smtp_security: Security = Field(description="The outgoing server's security.", examples=["starttls"])
+    smtp_username: Username = Field(description="The outgoing server's user.", examples=["reservas@labrasa.es"])
 
 
 # Who sees it, disconnecting it
 
 
 class EmailAccountRefIn(Schema):
-    account_id: UUID = Field(title=ACCOUNT, description="The account's id.", json_schema_extra=AN_ACCOUNT)
+    account_id: UUID = Field(
+        title=ACCOUNT,
+        description="The account's id.",
+        json_schema_extra=AN_ACCOUNT,
+        examples=["01a2cf4a-3acc-746e-a3ea-4f49a79af87d"],
+    )
 
 
 class EmailAccountGetIn(Schema):
@@ -228,11 +247,17 @@ class EmailAccountRefOut(Schema):
 
 
 class EmailAccountAccessIn(Schema):
-    account_id: UUID = Field(title=ACCOUNT, description="The account's id.", json_schema_extra=AN_ACCOUNT)
+    account_id: UUID = Field(
+        title=ACCOUNT,
+        description="The account's id.",
+        json_schema_extra=AN_ACCOUNT,
+        examples=["01a2cf4a-3acc-746e-a3ea-4f49a79af87d"],
+    )
     people: list[Annotated[UUID, Field(json_schema_extra=A_PERSON)]] = Field(
         max_length=500,
         title=gettext_noop("Who sees it"),
-        description="Every person of the team who sees it; whoever connected it always does.",
+        description="The ids of every person of the team who sees it; whoever connected it always does.",
+        examples=[["01a2cf4a-3acd-742a-bf1a-bc0bb1a15129", "01a2cf4a-3acd-742a-bf1a-bc0cbbbe2bd3"]],
     )
 
 

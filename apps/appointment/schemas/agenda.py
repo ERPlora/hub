@@ -6,7 +6,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
 from ninja import Field, Schema
-from pydantic import ValidationInfo, field_validator
+from pydantic import ConfigDict, ValidationInfo, field_validator
 
 from apps.appointment.schemas.appointments import AppointmentRow
 from apps.appointment.schemas.fields import END_BEFORE_START, In, Page, Said, Status, _text
@@ -52,6 +52,12 @@ class DateRange(In):
 
 
 class AppointmentListIn(DateRange):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [{"date_from": "2026-10-19", "date_to": "2026-10-20", "staff": "Inés", "status": "confirmed"}],
+        }
+    )
+
     limit: int = Field(
         50, ge=1, le=100, description="How many rows to return (1 to 100)."
     )
@@ -85,20 +91,20 @@ class AppointmentPage(Page[AppointmentRow]):
 
 
 class LaneOut(Schema):
-    staff_id: UUID
-    name: str
-    color: str
+    staff_id: UUID = Field(description="The professional's id.")
+    name: str = Field(description="The professional's name.")
+    color: str = Field(description="Their colour in the agenda.")
     takes_bookings: bool = Field(
         description="False: no longer bookable (kept while it has appointments)."
     )
 
 
 class LanesIn(DateRange):
-    pass
+    model_config = ConfigDict(json_schema_extra={"examples": [{"date_from": "2026-10-19", "date_to": "2026-10-25"}]})
 
 
 class LanesOut(Schema):
-    rows: list[LaneOut]
+    rows: list[LaneOut] = Field(description="The professionals, in the order of the agenda.")
     unassigned: int = Field(
         description="Appointments without a professional in the range."
     )
@@ -108,4 +114,4 @@ class LanesOut(Schema):
     sees_everyone: bool = Field(
         description="False: the caller sees their own agenda only."
     )
-    timezone: str
+    timezone: str = Field(description="The business's time zone (IANA).")

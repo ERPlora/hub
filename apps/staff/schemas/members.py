@@ -18,8 +18,18 @@ from apps.staff.schemas.fields import (
     A_ROLE,
     A_ROLE_SAID,
     A_ROLE_UNLESS_SAID,
+    D_FULL_NAME,
+    D_MOMENT,
+    D_RECORD_ID,
+    D_RECORD_ROLE_ID,
     D_ROLE,
     D_ROLE_ID,
+    D_ROLE_NAME,
+    EXAMPLE_MEMBER,
+    EXAMPLE_MEMBER_ID,
+    EXAMPLE_MOMENT,
+    EXAMPLE_ROLE_ID,
+    EXAMPLE_USER_ID,
     ROLE,
     MemberRefIn,
     Name,
@@ -113,6 +123,10 @@ D_HOURLY_RATE = (
 )
 D_COMMISSION = "Commission as a percentage from 0 to 100, with up to two decimals. Needs the pay permission."
 D_HR_NOTES = "Private HR notes; only shown with the pay. Needs the pay permission."
+D_STATUS = (
+    "active: works in the business; on_leave: away on leave for a while; inactive: deactivated, no longer bookable, "
+    "with nothing deleted."
+)
 
 
 class MemberStatsIn(Schema):
@@ -128,68 +142,72 @@ class CurrentMemberIn(Schema):
 
 
 class MemberListIn(PageIn, CustomFieldFiltersIn):
-    search: Search | None = Field(None, description=D_SEARCH_MEMBERS)
+    search: Search | None = Field(None, description=D_SEARCH_MEMBERS, examples=["Lucía"])
     first_name: Search | None = Field(
-        None, description="Keep the records whose first name contains this."
+        None, description="Keep the records whose first name contains this.", examples=["Lucía"]
     )
     last_name: Search | None = Field(
-        None, description="Keep the records whose last name contains this."
+        None, description="Keep the records whose last name contains this.", examples=["Martín"]
     )
     email: Search | None = Field(
-        None, description="Keep the records whose email contains this.", json_schema_extra=TEAM_CONTACT
+        None, description="Keep the records whose email contains this.", json_schema_extra=TEAM_CONTACT,
+        examples=["salonaurora.es"],
     )
     phone: Search | None = Field(
-        None, description="Keep the records whose phone contains this.", json_schema_extra=TEAM_CONTACT
+        None, description="Keep the records whose phone contains this.", json_schema_extra=TEAM_CONTACT,
+        examples=["612"],
     )
     status: MemberStatus | None = Field(
-        None, description="Keep the records in this status."
+        None, description="Keep the records in this status. " + D_STATUS, examples=["active"]
     )
     role_id: UUID | None = Field(
-        None, description="Keep the records with this role (by id)."
+        None, description="Keep the records with this role (by id).", examples=[EXAMPLE_ROLE_ID]
     )
     role_name: Search | None = Field(
-        None, description="Keep the records with this role (by its exact name)."
+        None, description="Keep the records with this role (by its exact name).", examples=["Stylist"]
     )
     is_bookable: bool | None = Field(
-        None, description="Keep only the bookable (true) or the not bookable (false)."
+        None, description="Keep only the bookable (true) or the not bookable (false).", examples=[True]
     )
     hire_date_from: dt.date | None = Field(
-        None, description="Keep the records hired on or after this date."
+        None, description="Keep the records hired on or after this date (YYYY-MM-DD).", examples=["2025-01-01"]
     )
     hire_date_to: dt.date | None = Field(
-        None, description="Keep the records hired on or before this date."
+        None, description="Keep the records hired on or before this date (YYYY-MM-DD).", examples=["2025-12-31"]
     )
     color: Colour | None = Field(
-        None, description="Keep the records with this colour (#RRGGBB)."
+        None, description="Keep the records with this colour (#RRGGBB).", examples=["#E91E63"]
     )
     user_id: UUID | None = Field(
-        None, description="Keep the record linked to this business user."
+        None, description="Keep the record linked to this business user.", examples=[EXAMPLE_USER_ID]
     )
     sort: MemberSort = Field(
-        "name", description="Column to sort by; a leading '-' sorts descending."
+        "name", description="Column to sort by; a leading '-' sorts descending.", examples=["-hire_date"]
     )
 
 
 class MemberIn(Schema):
-    first_name: Name = Field(description=D_FIRST_NAME)
-    last_name: Name = Field(description=D_LAST_NAME)
-    email: Email = Field("", description=D_EMAIL)
-    phone: Phone = Field("", description=D_PHONE)
-    employee_number: EmployeeNumber = Field("", description=D_EMPLOYEE_NUMBER)
-    role_id: UUID | None = Field(None, title=ROLE, description=D_ROLE_ID, json_schema_extra=A_ROLE)
-    role: Text100 | None = Field(None, description=D_ROLE, json_schema_extra=A_ROLE_SAID)
-    user_id: UUID | None = Field(None, description=D_USER_ID, json_schema_extra=A_PERSON)
-    hire_date: dt.date | None = Field(None, description=D_HIRE_DATE)
-    status: MemberStatus = Field(
-        "active", description="Status the record is born with; active by default."
+    first_name: Name = Field(description=D_FIRST_NAME, examples=["Lucía"])
+    last_name: Name = Field(description=D_LAST_NAME, examples=["Martín López"])
+    email: Email = Field("", description=D_EMAIL, examples=["lucia.martin@salonaurora.es"])
+    phone: Phone = Field("", description=D_PHONE, examples=["+34 612 345 678"])
+    employee_number: EmployeeNumber = Field("", description=D_EMPLOYEE_NUMBER, examples=["E-014"])
+    role_id: UUID | None = Field(
+        None, title=ROLE, description=D_ROLE_ID, json_schema_extra=A_ROLE, examples=[EXAMPLE_ROLE_ID]
     )
-    is_bookable: bool = Field(True, description=D_BOOKABLE)
-    color: Colour = Field("", description=D_COLOR)
-    specialties: str = Field("", description=D_SPECIALTIES)
-    bio: str = Field("", description=D_BIO)
-    hourly_rate: Cents = Field(0, description=D_HOURLY_RATE)
-    commission_rate: Percent = Field(Decimal("0"), description=D_COMMISSION)
-    notes: str = Field("", description=D_HR_NOTES)
+    role: Text100 | None = Field(None, description=D_ROLE, json_schema_extra=A_ROLE_SAID, examples=["Stylist"])
+    user_id: UUID | None = Field(None, description=D_USER_ID, json_schema_extra=A_PERSON, examples=[EXAMPLE_USER_ID])
+    hire_date: dt.date | None = Field(None, description=D_HIRE_DATE, examples=["2024-09-02"])
+    status: MemberStatus = Field(
+        "active", description="Status the record is born with; active by default. " + D_STATUS, examples=["active"]
+    )
+    is_bookable: bool = Field(True, description=D_BOOKABLE, examples=[True])
+    color: Colour = Field("", description=D_COLOR, examples=["#E91E63"])
+    specialties: str = Field("", description=D_SPECIALTIES, examples=["Balayage and colour correction"])
+    bio: str = Field("", description=D_BIO, examples=["Ten years colouring hair, trained in Madrid."])
+    hourly_rate: Cents = Field(0, description=D_HOURLY_RATE, examples=[1250])
+    commission_rate: Percent = Field(Decimal("0"), description=D_COMMISSION, examples=[10])
+    notes: str = Field("", description=D_HR_NOTES, examples=["Prefers morning shifts."])
 
 
 class MemberCreateIn(AttemptIn, MemberIn):
@@ -203,31 +221,34 @@ class MemberPatchIn(MemberRefIn):
     first_name: Name | None = Field(None, description=D_FIRST_NAME)
     last_name: Name | None = Field(None, description=D_LAST_NAME)
     email: Email | None = Field(None, description=D_EMAIL)
-    phone: Phone | None = Field(None, description=D_PHONE)
+    phone: Phone | None = Field(None, description=D_PHONE, examples=["+34 699 111 222"])
     employee_number: EmployeeNumber | None = Field(None, description=D_EMPLOYEE_NUMBER)
     role_id: UUID | None = Field(
         None,
         title=ROLE,
         description=D_ROLE_ID + " Send null to remove the role.",
         json_schema_extra=A_ROLE_UNLESS_SAID,
+        examples=[EXAMPLE_ROLE_ID],
     )
-    role: Text100 | None = Field(None, description=D_ROLE, json_schema_extra=A_NEW_ROLE_SAID)
+    role: Text100 | None = Field(None, description=D_ROLE, json_schema_extra=A_NEW_ROLE_SAID, examples=["Senior stylist"])
     user_id: UUID | None = Field(
-        None, description=D_USER_ID + " Send null to unlink it.", json_schema_extra=A_PERSON
+        None, description=D_USER_ID + " Send null to unlink it.", json_schema_extra=A_PERSON, examples=[EXAMPLE_USER_ID]
     )
     hire_date: dt.date | None = Field(
-        None, description=D_HIRE_DATE + " Send null to clear it."
+        None, description=D_HIRE_DATE + " Send null to clear it.", examples=["2024-09-02"]
     )
     status: MemberStatus | None = Field(
         None,
-        description="New status: active, on_leave or inactive (inactive refuses live time off).",
+        description="New status; inactive is refused while the person has pending or approved time off that has not "
+        "ended. " + D_STATUS,
+        examples=["on_leave"],
     )
-    is_bookable: bool | None = Field(None, description=D_BOOKABLE)
+    is_bookable: bool | None = Field(None, description=D_BOOKABLE, examples=[False])
     color: Colour | None = Field(None, description=D_COLOR)
     specialties: str | None = Field(None, description=D_SPECIALTIES)
     bio: str | None = Field(None, description=D_BIO)
-    hourly_rate: Cents | None = Field(None, description=D_HOURLY_RATE)
-    commission_rate: Percent | None = Field(None, description=D_COMMISSION)
+    hourly_rate: Cents | None = Field(None, description=D_HOURLY_RATE, examples=[1400])
+    commission_rate: Percent | None = Field(None, description=D_COMMISSION, examples=[12.5])
     notes: str | None = Field(None, description=D_HR_NOTES)
     field_values: FormFieldValues = None
 
@@ -236,10 +257,10 @@ class TerminateIn(MemberRefIn):
     """``termination_date`` empty = today, in the business's time zone."""
 
     termination_date: dt.date | None = Field(
-        None, description="Last working day (YYYY-MM-DD); empty means today."
+        None, description="Last working day (YYYY-MM-DD); empty means today.", examples=["2026-03-31"]
     )
     reason: Text500 = Field(
-        "", description="Why the person leaves (optional, up to 500 characters)."
+        "", description="Why the person leaves (optional, up to 500 characters).", examples=["Moving to another city."]
     )
 
 
@@ -247,18 +268,22 @@ class BulkMemberIn(Schema):
     """One row of a batch. Its own problems (a blank name, a bad email or date, a negative rate, a role
     that is not this business's) skip the row with a reason; the rest of the batch goes in."""
 
-    first_name: Text100 = Field(description=D_FIRST_NAME)
-    last_name: Text100 = Field(description=D_LAST_NAME)
-    email: _text(254) = Field("", description=D_EMAIL)
-    phone: Phone = Field("", description=D_PHONE)
-    role_id: UUID | None = Field(None, title=ROLE, description=D_ROLE_ID, json_schema_extra=A_ROLE)
-    role: Text100 | None = Field(None, description=D_ROLE, json_schema_extra=A_ROLE_SAID)
+    first_name: Text100 = Field(description=D_FIRST_NAME, examples=["Pablo"])
+    last_name: Text100 = Field(description=D_LAST_NAME, examples=["Gómez"])
+    email: _text(254) = Field("", description=D_EMAIL, examples=["pablo.gomez@salonaurora.es"])
+    phone: Phone = Field("", description=D_PHONE, examples=["+34 655 987 321"])
+    role_id: UUID | None = Field(
+        None, title=ROLE, description=D_ROLE_ID, json_schema_extra=A_ROLE, examples=[EXAMPLE_ROLE_ID]
+    )
+    role: Text100 | None = Field(None, description=D_ROLE, json_schema_extra=A_ROLE_SAID, examples=["Receptionist"])
     # Any text up to 100: a date that does not parse skips its row (invalid_hire_date), not the batch.
-    hire_date: _text(100) | None = Field(None, description=D_HIRE_DATE)
-    hourly_rate: int = Field(0, le=99_999_999, description=D_HOURLY_RATE, json_schema_extra={"money": True})
-    is_bookable: bool = Field(True, description=D_BOOKABLE)
-    bio: str = Field("", description=D_BIO)
-    specialties: str = Field("", description=D_SPECIALTIES)
+    hire_date: _text(100) | None = Field(None, description=D_HIRE_DATE, examples=["2026-03-02"])
+    hourly_rate: int = Field(
+        0, le=99_999_999, description=D_HOURLY_RATE, json_schema_extra={"money": True}, examples=[1100]
+    )
+    is_bookable: bool = Field(True, description=D_BOOKABLE, examples=[False])
+    bio: str = Field("", description=D_BIO, examples=["Front desk and bookings."])
+    specialties: str = Field("", description=D_SPECIALTIES, examples=["Reception"])
 
 
 class BulkCreateIn(Schema):
@@ -267,61 +292,71 @@ class BulkCreateIn(Schema):
         max_length=MAX_BULK,
         title=gettext_noop("Staff members"),
         description="The people to add, 1 to 100 rows; each one is born active.",
+        examples=[
+            [
+                {"first_name": "Lucía", "last_name": "Martín", "role": "Stylist", "hourly_rate": 1250},
+                {"first_name": "Pablo", "last_name": "Gómez", "role": "Receptionist", "is_bookable": False},
+            ]
+        ],
     )
 
 
 class BulkSkippedOut(Schema):
-    index: int = Field(description="Position of the row in the batch, from 0.")
+    index: int = Field(description="Position of the row in the batch, from 0.", examples=[1])
     reason: str = Field(
-        description="name_required, invalid_email, invalid_hire_date, negative_hourly_rate or role_not_found."
+        description="name_required, invalid_email, invalid_hire_date, negative_hourly_rate or role_not_found.",
+        examples=["role_not_found"],
     )
 
 
 class BulkCreatedOut(Schema):
-    created: list[UUID]
-    skipped: list[BulkSkippedOut]
+    created: list[UUID] = Field(
+        description="The ids of the records created, in the order of their rows.", examples=[[EXAMPLE_MEMBER_ID]]
+    )
+    skipped: list[BulkSkippedOut] = Field(description="The rows left out, each with its position and reason.")
 
 
 class CompensationListIn(MemberListIn):
     """The directory's filters, sort and pages (a screen reads the pay of the very rows it shows), and
     one member by id."""
 
-    id: UUID | None = Field(None, description="Only this staff member.")
+    id: UUID | None = Field(None, description="Only this staff member, by id.", examples=[EXAMPLE_MEMBER_ID])
 
 
 class MemberOut(Schema):
-    id: UUID
-    first_name: str
-    last_name: str
-    full_name: str
+    id: UUID = Field(description=D_RECORD_ID, examples=[EXAMPLE_MEMBER_ID])
+    first_name: str = Field(description=D_FIRST_NAME, examples=["Lucía"])
+    last_name: str = Field(description=D_LAST_NAME, examples=["Martín López"])
+    full_name: str = Field(description=D_FULL_NAME, examples=[EXAMPLE_MEMBER])
     email: str | None = Field(description=D_TEAM_EMAIL, json_schema_extra=TEAM_CONTACT)
     phone: str | None = Field(description=D_TEAM_PHONE, json_schema_extra=TEAM_CONTACT)
-    employee_number: str
-    role_id: UUID | None
-    role_name: str | None
+    employee_number: str = Field(description=D_EMPLOYEE_NUMBER, examples=["E-014"])
+    role_id: UUID | None = Field(description=D_RECORD_ROLE_ID, examples=[EXAMPLE_ROLE_ID])
+    role_name: str | None = Field(description=D_ROLE_NAME, examples=["Stylist"])
     user_id: UUID | None = Field(
-        description="The business user the record hangs from, if any."
+        description="The business user the record hangs from, if any.", examples=[EXAMPLE_USER_ID]
     )
-    status: MemberStatus
-    is_bookable: bool
-    hire_date: dt.date | None
-    color: str
+    status: MemberStatus = Field(description=D_STATUS, examples=["active"])
+    is_bookable: bool = Field(description=D_BOOKABLE, examples=[True])
+    hire_date: dt.date | None = Field(description="Hire date (YYYY-MM-DD); null when not known.", examples=["2024-09-02"])
+    color: str = Field(description=D_COLOR, examples=["#E91E63"])
 
 
 class MemberRowOut(CustomFieldsOnRow, MemberOut):
     """A row of the directory, with the pay its «Rate/h» column shows to whoever may see it."""
 
     hourly_rate: int | None = Field(
-        description="Hourly rate in cents; only to whoever sees the pay.",
+        description="Hourly rate in cents of the business's currency; only to whoever sees the pay.",
         json_schema_extra={**COMPENSATION, "money": True},
+        examples=[1250],
     )
 
 
 class MemberRecordOut(MemberOut):
-    specialties: str
-    bio: str
-    created_at: dt.datetime
-    updated_at: dt.datetime
+    specialties: str = Field(description=D_SPECIALTIES, examples=["Balayage and colour correction"])
+    bio: str = Field(description=D_BIO, examples=["Ten years colouring hair, trained in Madrid."])
+    created_at: dt.datetime = Field(description="When the record was created" + D_MOMENT, examples=[EXAMPLE_MOMENT])
+    updated_at: dt.datetime = Field(description="When the record last changed" + D_MOMENT, examples=[EXAMPLE_MOMENT])
 
 
 class MemberDetailOut(MemberRecordOut):
@@ -334,10 +369,12 @@ class MemberDetailOut(MemberRecordOut):
 
 class MemberMineOut(MemberRecordOut):
     # One's own record: their own contact details, whoever they are.
-    email: str = Field(description=D_EMAIL)
-    phone: str = Field(description=D_PHONE)
-    hourly_rate: int = Field(description="Hourly rate in cents.", json_schema_extra={"money": True})
-    commission_rate: Decimal = Field(description="Commission, in percent.")
+    email: str = Field(description=D_EMAIL, examples=["lucia.martin@salonaurora.es"])
+    phone: str = Field(description=D_PHONE, examples=["+34 612 345 678"])
+    hourly_rate: int = Field(
+        description="Hourly rate in cents of the business's currency.", json_schema_extra={"money": True}, examples=[1250]
+    )
+    commission_rate: Decimal = Field(description="Commission, in percent.", examples=["10.00"])
 
 
 class MineOut(Schema):
@@ -347,8 +384,8 @@ class MineOut(Schema):
 
 
 class CurrentMemberRecordOut(Schema):
-    id: UUID
-    full_name: str
+    id: UUID = Field(description=D_RECORD_ID, examples=[EXAMPLE_MEMBER_ID])
+    full_name: str = Field(description=D_FULL_NAME, examples=[EXAMPLE_MEMBER])
 
 
 class CurrentMemberOut(Schema):
@@ -358,15 +395,19 @@ class CurrentMemberOut(Schema):
 
 
 class CompensationOut(Schema):
-    id: UUID
-    user_id: UUID | None
-    full_name: str
-    role_id: UUID | None
-    role_name: str | None
-    status: MemberStatus
-    hourly_rate: int = Field(description="Hourly rate in cents.", json_schema_extra={"money": True})
-    commission_rate: Decimal = Field(description="Commission, in percent.")
-    notes: str = Field(description="Private HR notes.")
+    id: UUID = Field(description=D_RECORD_ID + " A sale names its professional by it.", examples=[EXAMPLE_MEMBER_ID])
+    user_id: UUID | None = Field(
+        description="The business user the record hangs from; null when none.", examples=[EXAMPLE_USER_ID]
+    )
+    full_name: str = Field(description=D_FULL_NAME, examples=[EXAMPLE_MEMBER])
+    role_id: UUID | None = Field(description=D_RECORD_ROLE_ID, examples=[EXAMPLE_ROLE_ID])
+    role_name: str | None = Field(description=D_ROLE_NAME, examples=["Stylist"])
+    status: MemberStatus = Field(description=D_STATUS, examples=["active"])
+    hourly_rate: int = Field(
+        description="Hourly rate in cents of the business's currency.", json_schema_extra={"money": True}, examples=[1250]
+    )
+    commission_rate: Decimal = Field(description="Commission, in percent.", examples=["10.00"])
+    notes: str = Field(description="Private HR notes.", examples=["Prefers morning shifts."])
 
 
 MemberPage = Page[MemberRowOut]
@@ -374,18 +415,20 @@ CompensationPage = Page[CompensationOut]
 
 
 class MemberStatsOut(Schema):
-    total: int = Field(description="Records that are not terminated.")
-    active: int
-    on_leave: int
-    inactive: int
+    total: int = Field(description="Records that are not terminated.", examples=[8])
+    active: int = Field(description="Records in status active.", examples=[6])
+    on_leave: int = Field(description="Records in status on_leave.", examples=[1])
+    inactive: int = Field(description="Records in status inactive.", examples=[1])
     absent_today: int = Field(
-        description="People with approved time off covering today."
+        description="People with approved time off covering today.", examples=[2]
     )
     pending_time_off: int = Field(
-        description="Time-off requests waiting for an answer."
+        description="Time-off requests waiting for an answer.", examples=[3]
     )
 
 
 class TerminatedOut(Schema):
-    id: UUID
-    termination_date: dt.date
+    id: UUID = Field(description=D_RECORD_ID, examples=[EXAMPLE_MEMBER_ID])
+    termination_date: dt.date = Field(
+        description="Their last working day (YYYY-MM-DD), in the business's calendar.", examples=["2026-03-31"]
+    )

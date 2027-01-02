@@ -4,10 +4,10 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { useTemplateRef } from 'vue';
 
-import type { RepresentationDocument } from '../operations/authorisation';
+import type { RepresentationSubmissionOut } from '../../../../frontend/generated/operation-types/verifactu';
 
 /** `missing`: what the form still needs here, said under the button once it was pressed without it. */
-defineProps<{ name: RepresentationDocument; file: File | null; missing?: string; disabled?: boolean }>();
+defineProps<{ name: RepresentationSubmissionOut['documents'][number]; file: File | null; missing?: string; disabled?: boolean }>();
 const emit = defineEmits<{ pick: [file: File]; remove: [] }>();
 
 const picker = useTemplateRef<{ open: () => void }>('picker');

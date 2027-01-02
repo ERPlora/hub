@@ -5,8 +5,7 @@
 //   when it holds another check: the two halves of a split join back).
 import type { StatusPillTone } from '@erplora/ui/components';
 
-import type { ShownTableStatus, TableStatus } from '../operations/fields';
-import type { HoldShownOut, TableOut } from '../operations/floor';
+import type { HoldShownOut, TableOut } from '../../../../frontend/generated/operation-types/table';
 
 /** The side of a table box in plan pixels (`models.BOX`). */
 export const BOX = 72;
@@ -75,7 +74,7 @@ export function keyDelta(key: string, shift: boolean): [number, number] | null {
   return [direction[0] * step, direction[1] * step];
 }
 
-export const STATUS_TONE: Readonly<Record<ShownTableStatus, StatusPillTone>> = Object.freeze({
+export const STATUS_TONE: Readonly<Record<TableOut['shown_status'], StatusPillTone>> = Object.freeze({
   available: 'success',
   occupied: 'info',
   reserved: 'warning',
@@ -102,7 +101,7 @@ export function targetable(mode: PickMode, source: TableOut, table: TableOut): b
 /** The status a table paints right now: the server's, except a reservation that entered its window
  *  (`leadMinutes` before it starts) or ended since the server read it — that happens with no event of
  *  anybody, so the plan repaints it by the clock (F25, F29). Occupied and blocked never change by time. */
-export function paintedStatus(table: TableOut, now: Date, leadMinutes: number): TableStatus {
+export function paintedStatus(table: TableOut, now: Date, leadMinutes: number): TableOut['status'] {
   if (table.status === 'occupied' || table.status === 'blocked' || !table.hold) return table.status;
   const from = Date.parse(table.hold.held_from) - leadMinutes * 60_000;
   const until = Date.parse(table.hold.held_until);

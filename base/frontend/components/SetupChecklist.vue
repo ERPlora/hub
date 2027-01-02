@@ -11,7 +11,7 @@ import { computed, ref } from 'vue';
 
 import { useRouter } from 'vue-router';
 
-import type { SetupItem } from '../operations/home';
+import type { SetupItemOut } from '../../../frontend/generated/operation-types/base';
 import { useAssistant } from '@erplora/ui/components';
 import { checklistView, MAX_VISIBLE_ROWS, PHONE_MAX_VISIBLE_ROWS } from '../lib/home';
 import { useBaseI18n } from '../lib/i18n';
@@ -40,9 +40,9 @@ const failed = computed(() => data.value === undefined && readFailed(status.valu
 
 /** A route the router has: one that falls on the 404 offers nothing. */
 const reachable = (route: string) => route !== '' && router.resolve(route).name !== 'not-found';
-const canConfigure = (item: SetupItem) => item.state === 'pending' && item.actionable && reachable(item.route);
+const canConfigure = (item: SetupItemOut) => item.state === 'pending' && item.actionable && reachable(item.route);
 
-function pill(item: SetupItem): { tone: StatusPillTone; label: string } {
+function pill(item: SetupItemOut): { tone: StatusPillTone; label: string } {
   if (item.state === 'done') return { tone: 'success', label: t('base.setup.done') };
   if (item.state === 'unavailable') return { tone: 'neutral', label: t('base.setup.unavailable') };
   if (item.level === 'legal') return { tone: 'danger', label: t('base.setup.level.legal') };
@@ -50,7 +50,7 @@ function pill(item: SetupItem): { tone: StatusPillTone; label: string } {
   return { tone: 'warning', label: t('base.setup.level.functional') };
 }
 
-function note(item: SetupItem): string {
+function note(item: SetupItemOut): string {
   if (item.state === 'unavailable') return t('base.setup.unavailableHint');
   if (item.state === 'pending' && !item.actionable) return t('base.setup.delegatedHint');
   return '';

@@ -57,15 +57,16 @@ D_DEFAULT = "Whether it is the general list, for every customer (only one is; it
 
 
 class PriceListListIn(PageIn):
-    search: Search | None = Field(None, description=D_SEARCH + " Code or name.")
+    search: Search | None = Field(None, description=D_SEARCH + " Code or name.", examples=["HOST"])
     code: Search | None = Field(None, description="Part of the code.")
     name: Search | None = Field(None, description="Part of the name.")
     currency: Search | None = Field(None, description="Part of the currency code.")
     customer_group_id: UUID | None = Field(None, description="Only the lists of this customer group.")
     tax_basis: TaxBasis | None = Field(
-        None, description="Only the lists whose prices carry the tax (included), not (excluded), or as the business."
+        None, description="Only the lists whose prices carry the tax (included), not (excluded), or as the business.",
+        examples=["excluded"],
     )
-    status: Status = Field("active", description=D_STATUS)
+    status: Status = Field("active", description=D_STATUS, examples=["active"])
     sort: Literal["code", "name", "currency", "customer_group_name", "tax_included"] = Field(
         "name", description="The column to order by; the code and the id break ties."
     )
@@ -73,8 +74,12 @@ class PriceListListIn(PageIn):
 
 
 class PriceListRefIn(In):
-    id: UUID | None = Field(None, title=PRICE_LIST, description=D_LIST_ID, json_schema_extra=A_LIST)
-    price_list: Said | None = Field(None, validate_default=True, description=D_LIST, json_schema_extra=A_LIST_SAID)
+    id: UUID | None = Field(
+        None, title=PRICE_LIST, description=D_LIST_ID, json_schema_extra=A_LIST, examples=["01957a3c-4f2e-7a10-8b3d-5c6e7f809a1b"]
+    )
+    price_list: Said | None = Field(
+        None, validate_default=True, description=D_LIST, json_schema_extra=A_LIST_SAID, examples=["HOST-24"]
+    )
 
     @field_validator("price_list")
     @classmethod
@@ -93,14 +98,16 @@ class _ListFields(In):
 
 
 class PriceListIn(_ListFields):
-    code: Code = Field(description=D_CODE)
-    name: Name = Field(description=D_NAME)
-    currency: Currency | None = Field(None, description=D_CURRENCY)
-    tax_included: bool | None = Field(None, description=D_TAX_INCLUDED)
+    code: Code = Field(description=D_CODE, examples=["HOST-24"])
+    name: Name = Field(description=D_NAME, examples=["Hospitality trade"])
+    currency: Currency | None = Field(None, description=D_CURRENCY, examples=["EUR"])
+    tax_included: bool | None = Field(None, description=D_TAX_INCLUDED, examples=[False])
     customer_group_id: UUID | None = Field(None, description=D_GROUP_ID, json_schema_extra=A_GROUP)
-    customer_group: Said | None = Field(None, title=CUSTOMER_GROUP, description=D_GROUP, json_schema_extra=A_GROUP_SAID)
-    valid_from: dt.date | None = Field(None, description=D_FROM)
-    valid_until: dt.date | None = Field(None, description=D_UNTIL)
+    customer_group: Said | None = Field(
+        None, title=CUSTOMER_GROUP, description=D_GROUP, json_schema_extra=A_GROUP_SAID, examples=["Hospitality"]
+    )
+    valid_from: dt.date | None = Field(None, description=D_FROM, examples=["2026-01-01"])
+    valid_until: dt.date | None = Field(None, description=D_UNTIL, examples=["2026-12-31"])
     is_default: bool = Field(False, description=D_DEFAULT)
 
     @field_validator("is_default")
@@ -116,19 +123,21 @@ class PriceListPatchIn(PriceListRefIn, _ListFields):
     """Changes only the fields sent; ``null`` empties the group, the tax basis or a day."""
 
     code: Code | None = Field(None, description=D_CODE)
-    name: Name | None = Field(None, description=D_NAME)
+    name: Name | None = Field(None, description=D_NAME, examples=["Hospitality trade 2027"])
     currency: Currency | None = Field(None, description=D_CURRENCY)
     tax_included: bool | None = Field(None, description=D_TAX_INCLUDED)
     customer_group_id: UUID | None = Field(None, description=D_GROUP_ID, json_schema_extra=A_GROUP)
     customer_group: Said | None = Field(None, title=CUSTOMER_GROUP, description=D_GROUP, json_schema_extra=A_GROUP_SAID)
     valid_from: dt.date | None = Field(None, description=D_FROM)
-    valid_until: dt.date | None = Field(None, description=D_UNTIL)
+    valid_until: dt.date | None = Field(None, description=D_UNTIL, examples=["2027-12-31"])
 
     _required = field_validator("code", "name", "currency")(classmethod(lambda cls, value: _not_empty(value)))
 
 
 class PriceListDefaultIn(PriceListRefIn):
-    is_default: bool = Field(True, description="true makes it the general list; false takes the mark off it.")
+    is_default: bool = Field(
+        True, description="true makes it the general list; false takes the mark off it.", examples=[True]
+    )
 
 
 class PriceListOut(Schema):

@@ -128,7 +128,7 @@ def operation_titles(label: str) -> set[str]:
         if op.app_label != label:
             continue
         fields = list(op.input.model_fields.values())
-        preview = op.ai.get("preview") if isinstance(op.ai, dict) else None
+        preview = op.confirmation.preview
         if preview:
             answer = registry[preview["operation"]].output.model_fields
             fields += [answer[name] for name in preview["fields"]]

@@ -4,6 +4,7 @@ answers it, and reopening drops it, unless someone of it was paid since."""
 from django.db import IntegrityError
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import atomic, operation
@@ -51,21 +52,16 @@ def _fixed(day, by: str, split: dict) -> Pool:
     input=PoolDayIn,
     output=PoolOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("approve yesterday's tip split", "close the tips of Friday, the split is fine"),
-            "es": ("aprueba el reparto de propinas de ayer", "cierra las propinas del viernes, el reparto está bien"),
-        },
-        "description": "Approve the tip split of a business day: each person's share, worked out under the rules of now "
-        "from the whole team's day, is fixed in cents and becomes pending to pay; while approved, that day's tips and "
-        "declarations do not change, and the tip of a sale charged later is owed apart to whoever served it. Refused without split rules, for a day with no tips, an already approved one, one "
-        "up to which tips were paid without rules, or with a working day of that day open or waiting for review. Read "
-        "tip.policy.preview of that day first.",
-        "risk": "high",
-        "preview": {"operation": "tip.policy.preview", "fields": ["tips", "declared", "unassigned"]},
-    },
+    confirm=Confirm(
+        risk="high",
+        preview={"operation": "tip.policy.preview", "fields": ["tips", "declared", "unassigned"]},
+    ),
 )
 def settle(ctx: OperationContext, data: PoolDayIn) -> dict:
+    """Approves the tip split of a business day: each person's share under the current rules is fixed in cents and
+    becomes pending to pay. Refused without rules, with no tips or with a working day still open. Once approved, that
+    day's tips and declarations do not change, and the tip of a sale charged later is owed apart to whoever served
+    it. tip.policy.preview shows the split before it is approved."""
     if day_paid(data.day, None):
         raise Conflict(str(ALREADY_PAID), code="tip.day_paid")
     split, unclosed = day_split(ctx, data.day)
@@ -90,18 +86,10 @@ def settle(ctx: OperationContext, data: PoolDayIn) -> dict:
     input=PoolDayIn,
     output=PoolOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("reopen yesterday's tip split, a tip was missing", "undo the approval of Friday's tips"),
-            "es": ("reabre el reparto de propinas de ayer, faltaba una propina", "deshaz la aprobación de las propinas del viernes"),
-        },
-        "description": "Reopen an approved business day of the tip split: each one's fixed share is dropped, its tips "
-        "and declarations can change again and it can be approved anew. Refused when someone of that day has been paid "
-        "since it was approved.",
-        "risk": "normal",
-    },
 )
 def reopen(ctx: OperationContext, data: PoolDayIn) -> dict:
+    """Reopens an approved business day of the tip split: the fixed shares are dropped, so its tips and declarations can
+    change and it can be approved again. Refused once someone of that day has been paid."""
     pool = Pool.objects.select_for_update().filter(day=data.day).first()
     if pool is None:
         raise Conflict(str(NOT_SETTLED), code="tip.day_not_settled")

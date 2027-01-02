@@ -12,7 +12,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import { withApproval } from '../../../../base/frontend/lib/approval';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { TagRow } from '../operations/tags';
+import type { TagRow } from '../../../../frontend/generated/operation-types/customer';
 import ColorSelect from './ColorSelect.vue';
 
 const open = defineModel<boolean>('open', { default: false });

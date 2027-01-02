@@ -13,8 +13,7 @@ import { computed, ref } from 'vue';
 
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { ConsentStateRow } from '../operations/consent';
-import type { ConsentChannel } from '../operations/fields';
+import type { ConsentGrantIn, ConsentStateRow } from '../../../../frontend/generated/operation-types/customer';
 import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
@@ -29,7 +28,7 @@ const props = defineProps<{
 }>();
 
 /** The channels the business can reach somebody through: always on screen. */
-const ALWAYS: ConsentChannel[] = ['email', 'whatsapp', 'sms'];
+const ALWAYS: ConsentGrantIn['channel'][] = ['email', 'whatsapp', 'sms'];
 const PURPOSE = 'marketing';
 
 const { t, locale } = useCustomerI18n();
@@ -37,11 +36,11 @@ const zone = useBusinessZone();
 
 /** The marketing decisions, one per channel (a permission for health data has none, CUSTOMER-F32). */
 const marketing = computed(() =>
-  props.consent.filter((row): row is ConsentStateRow & { channel: ConsentChannel } => row.purpose === PURPOSE && row.channel !== ''),
+  props.consent.filter((row): row is ConsentStateRow & { channel: ConsentGrantIn['channel'] } => row.purpose === PURPOSE && row.channel !== ''),
 );
 const lines = computed(() => {
   const byChannel = new Map(marketing.value.map((row) => [row.channel, row]));
-  const channels = [...new Set<ConsentChannel>([...ALWAYS, ...marketing.value.map((row) => row.channel)])];
+  const channels = [...new Set<ConsentGrantIn['channel']>([...ALWAYS, ...marketing.value.map((row) => row.channel)])];
   return channels.map((channel) => ({ channel, row: byChannel.get(channel) }));
 });
 
@@ -53,15 +52,15 @@ const busy = computed(() => grant.pending.value || withdraw.pending.value);
 const failure = computed(() => (grant.error.value ?? withdraw.error.value)?.message ?? '');
 
 /** The channel whose consent is being asked and not answered yet. */
-const asking = ref<ConsentChannel | null>(null);
+const asking = ref<ConsentGrantIn['channel'] | null>(null);
 
-function ask(channel: ConsentChannel): void {
+function ask(channel: ConsentGrantIn['channel']): void {
   grant.error.value = null;
   withdraw.error.value = null;
   asking.value = channel;
 }
 
-async function record(channel: ConsentChannel): Promise<void> {
+async function record(channel: ConsentGrantIn['channel']): Promise<void> {
   try {
     await grant.run({ customer_id: props.customerId, channel, purpose: PURPOSE, source: 'counter' });
   } catch {
@@ -71,7 +70,7 @@ async function record(channel: ConsentChannel): Promise<void> {
   toastSuccess(t('customer.consent.recorded'));
 }
 
-async function takeBack(channel: ConsentChannel): Promise<void> {
+async function takeBack(channel: ConsentGrantIn['channel']): Promise<void> {
   grant.error.value = null;
   try {
     await withdraw.run({ customer_id: props.customerId, channel, purpose: PURPOSE, source: 'counter' });

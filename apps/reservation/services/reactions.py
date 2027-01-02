@@ -26,13 +26,10 @@ from base.services.announced import forget_announced
     permission=SYSTEM,
     input=MergedIn,
     output=ChangedOut,
-    ai={
-        "description": "Platform reaction to customer.customer.merged: the absorbed card's reservations and waitlist "
-        "entries move to the card that stays (the names they were booked with do not change).",
-        "risk": "normal",
-    },
 )
 def reassign_customer(ctx: OperationContext, data: MergedIn) -> dict:
+    """Moves the reservations and waitlist entries of a merged customer card to the card that stays; the names they
+    were booked with do not change."""
     if data.id is None or data.absorbed_id is None or data.id == data.absorbed_id:
         return {"changed": 0}
     # The card that stays before the rows that move to it; one the Hub admin deleted takes nothing.
@@ -72,14 +69,10 @@ def forget_names_announced(customer_id) -> int:
     permission=SYSTEM,
     input=CustomerEventIn,
     output=ChangedOut,
-    ai={
-        "description": "Platform reaction to customer.customer.erased: the customer's name, phone, email, notes and "
-        "cancellation reasons are emptied in her reservations and waitlist entries (deleted ones too); the bookings "
-        "themselves stay.",
-        "risk": "normal",
-    },
 )
 def erase_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
+    """Empties the name, phone, email, notes and cancellation reasons of an erased customer in their reservations and
+    waitlist entries, deleted ones too; the bookings themselves stay."""
     if data.id is None:
         return {"changed": 0}
     changed = forget_names_announced(data.id)
@@ -125,13 +118,10 @@ def erase_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
     permission=SYSTEM,
     input=SessionOpenedIn,
     output=ChangedOut,
-    ai={
-        "description": "Platform reaction to table.session.opened, .transferred and .restored: the reservation whose party "
-        "the floor plan seated is marked Seated with the table's check, once (one seated from the book already is).",
-        "risk": "normal",
-    },
 )
 def mark_seated(ctx: OperationContext, data: SessionOpenedIn) -> dict:
+    """Marks Seated, with the table's check, the reservation whose party the floor plan seated; one seated from the
+    book already is."""
     if data.id is None or data.reservation_id is None:
         return {"changed": 0}
     # Only a check that spent the reservation's own hold is its party's: named elsewhere, Tables spent nothing.

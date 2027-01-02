@@ -27,10 +27,19 @@ from apps.sale.schemas.sales import SaleRefIn
 from base.attempt_key import AttemptKey
 from base.who_acted import says_platform
 
+#: Example values the API documentation shows: a tender of the sale, one of its lines and a refund attempt's key.
+EXAMPLE_TENDER_ID = "0195a3d1-8e2f-7a41-b6c3-7d8e9f0a1b2c"
+EXAMPLE_SALE_LINE_ID = "0195a3d1-9a3b-7c52-87d4-8e9f0a1b2c3d"
+EXAMPLE_REFUND_KEY = "till-2:refund-0007"
 
 class AllocationIn(Closed):
-    payment_id: UUID = Field(title=gettext_noop("Payment"), description="The tender of the sale the money comes off.", json_schema_extra=A_TENDER)
-    amount: PositiveCents = Field(description="What goes back on it, in cents.")
+    payment_id: UUID = Field(
+        title=gettext_noop("Payment"),
+        description="The tender of the sale the money comes off.",
+        json_schema_extra=A_TENDER,
+        examples=[EXAMPLE_TENDER_ID],
+    )
+    amount: PositiveCents = Field(description="What goes back on it, in cents.", examples=[1250])
     to_method_id: UUID | None = Field(
         None, title=gettext_noop("Refund to"),
         description="Another payment method to give it back by; empty = the tender's own.",
@@ -39,28 +48,35 @@ class AllocationIn(Closed):
 
 
 class RefundLineIn(Closed):
-    line_id: UUID = Field(title=gettext_noop("Line"), description="A line of the sale that comes back.", json_schema_extra=A_SALE_LINE)
+    line_id: UUID = Field(
+        title=gettext_noop("Line"),
+        description="A line of the sale that comes back.",
+        json_schema_extra=A_SALE_LINE,
+        examples=[EXAMPLE_SALE_LINE_ID],
+    )
     quantity: Quantity | None = Field(
-        None, description="How many units come back; empty = all that is left."
+        None, description="How many units come back; empty = all that is left.", examples=[1]
     )
 
 
 class RefundIn(SaleRefIn):
-    reason: Reason = Field(description="Why the money goes back (mandatory).")
+    reason: Reason = Field(description="Why the money goes back (mandatory).", examples=["The dish came out cold"])
     note: _text(500) = Field("", description="A note of the refund.")
     idempotency_key: AttemptKey | None = Field(
-        None, description="The attempt's key: a retry with it never refunds twice."
+        None, description="The attempt's key: a retry with it never refunds twice.", examples=[EXAMPLE_REFUND_KEY]
     )
     allocations: list[AllocationIn] = Field(
         default_factory=list,
         max_length=MAX_PAYMENTS,
         title=gettext_noop("Refund amount"),
         description="How much goes back on each tender; none = no money (only the session of a voucher).",
+        examples=[[{"payment_id": EXAMPLE_TENDER_ID, "amount": 1250}]],
     )
     lines: list[RefundLineIn] = Field(
         default_factory=list,
         max_length=MAX_LINES,
         description="The lines that come back; none = only money. A line paid with a voucher gives its session back.",
+        examples=[[{"line_id": EXAMPLE_SALE_LINE_ID, "quantity": 1}]],
     )
 
 
@@ -165,7 +181,7 @@ class RefundDetailOut(RefundRow):
 
 
 class RefundByKeyIn(Closed):
-    idempotency_key: AttemptKey = Field(description="The refund attempt's key.")
+    idempotency_key: AttemptKey = Field(description="The refund attempt's key.", examples=[EXAMPLE_REFUND_KEY])
 
 
 class RefundByKeyOut(Schema):

@@ -5,12 +5,19 @@ from uuid import UUID
 
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from apps.customer.schemas.fields import A_CUSTOMER, A_CUSTOMER_OF_SAID, A_ORDER, CustomerOfIn, Page, PageIn, Reference
 from base.schemas.assistant import unless_given
 
 
 class OrderLinkIn(Schema):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [{"order_id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c01", "customer": "Lucía Martín"}],
+        }
+    )
+
     order_id: UUID = Field(
         title=gettext_noop("Open order"), description="The open order's id in the sale app.", json_schema_extra=A_ORDER
     )
@@ -25,10 +32,14 @@ class OrderLinkIn(Schema):
 
 
 class OrderIn(Schema):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"order_id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c01"}]})
+
     order_id: UUID = Field(description="The order's id in the sale app.")
 
 
 class OrderListIn(CustomerOfIn, PageIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"customer": "Lucía Martín"}]})
+
     search: str | None = Field(
         None, max_length=60, description="A piece of the order's id."
     )

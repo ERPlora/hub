@@ -33,25 +33,9 @@ def sample_out(sample: TemplateSample | None) -> dict | None:
     input=TemplateSampleRefIn,
     output=TemplateSampleOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which file is the header of that template?",
-                "is the template's header a photo, a video or a PDF?",
-                "how big is the header file I uploaded?",
-            ),
-            "es": (
-                "¿qué archivo lleva de cabecera la plantilla?",
-                "¿la cabecera de la plantilla es una foto, un vídeo o un PDF?",
-                "¿cuánto pesa el archivo de cabecera que subí?",
-            ),
-        },
-        "description": "One file of a WhatsApp template's header by its id (the one whatsapp_inbox.template_sample."
-        "upload answered): its name, whether it is a photo, a video or a document, and its size."
-    },
 )
 def template_sample_detail(ctx: OperationContext, data: TemplateSampleRefIn) -> dict:
-    """F29, F33: a header's file as its upload answered it."""
+    """The file of a template's header, by the id its upload answered: its name, its type and its size."""
     sample = TemplateSample.objects.filter(pk=data.id).first()
     if sample is None:
         raise NotFound(str(SAMPLE_NOT_FOUND), code="whatsapp_inbox.sample_not_found")

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { load, waitingLoad } from '../__tests__/data-fixtures';
 import { flush, mountBase } from '../__tests__/mount-base';
-import type { ImportRow } from '../operations/blueprints';
+import type { ImportOut } from '../../../frontend/generated/operation-types/base';
 import BlueprintCardPending from './BlueprintCardPending.vue';
 
 afterEach(() => {
@@ -15,7 +15,7 @@ async function settle() {
   for (let i = 0; i < 4; i += 1) await flush();
 }
 
-async function pending(row: ImportRow, locale: 'en' | 'es' = 'en') {
+async function pending(row: ImportOut, locale: 'en' | 'es' = 'en') {
   const m = await mountBase(BlueprintCardPending, { props: { load: row }, locale, path: '/', routes: ['/'] });
   return { ...m, call: await m.live() };
 }

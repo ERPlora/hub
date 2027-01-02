@@ -27,7 +27,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import ServiceFormModal from '../components/ServiceFormModal.vue';
 import { useLocale, useT } from '../composables/useT';
 import { amountFilterErrors, filterCents, formatMoney, useBusinessMoney } from '../lib/format';
-import type { PricingType, ServiceListIn, ServiceOut, ServiceStatus } from '../operations/catalog';
+import type { ServiceDetailOut, ServiceListIn, ServiceListRow } from '../../../../frontend/generated/operation-types/service';
 import { useCustomFieldList } from '../../../../base/frontend/lib/custom-field-list';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
@@ -35,9 +35,9 @@ import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('service');
 
-const PRICING: readonly PricingType[] = ['fixed', 'hourly', 'from', 'variable', 'free'];
-const STATUSES: readonly ServiceStatus[] = ['active', 'unconfigured', 'archived'];
-const TONE: Record<ServiceStatus, 'success' | 'danger' | 'neutral'> = { active: 'success', unconfigured: 'danger', archived: 'neutral' };
+const PRICING: readonly ServiceListRow['pricing_type'][] = ['fixed', 'hourly', 'from', 'variable', 'free'];
+const STATUSES: readonly ServiceListRow['status'][] = ['active', 'unconfigured', 'archived'];
+const TONE: Record<ServiceListRow['status'], 'success' | 'danger' | 'neutral'> = { active: 'success', unconfigured: 'danger', archived: 'neutral' };
 
 const session = useSession();
 const t = useT();
@@ -51,7 +51,7 @@ const canArchive = computed(() => session.can('service.delete_service'));
 const readsAgenda = computed(() => session.can('appointment.view_own_appointment'));
 
 /** The business's own fields: searched and filtered with the rest, and written in the download. */
-const own = useCustomFieldList<ServiceOut>('service.service');
+const own = useCustomFieldList<ServiceListRow>('service.service');
 const filters = ref<DataTableFilters>({});
 /** Under an end of a filter that cannot be read (it is not asked for): a price that is no amount of the business's money,
  *  or reads two ways, and a duration that is no whole number. */
@@ -71,8 +71,8 @@ const query = computed<Partial<ServiceListIn>>(() => {
     ...own.params(f),
     ...(f.name ? { name: f.name } : {}),
     ...(f.category_id ? { category_id: f.category_id } : {}),
-    ...(f.pricing_type ? { pricing_type: f.pricing_type as PricingType } : {}),
-    ...(f.status ? { status: f.status as ServiceStatus } : {}),
+    ...(f.pricing_type ? { pricing_type: f.pricing_type as ServiceListRow['pricing_type'] } : {}),
+    ...(f.status ? { status: f.status as ServiceListRow['status'] } : {}),
   };
   const bounds: Array<[keyof ServiceListIn, number | undefined]> = [
     ['price_min', cents(f.price_from)],
@@ -83,7 +83,7 @@ const query = computed<Partial<ServiceListIn>>(() => {
   for (const [key, value] of bounds) if (value !== undefined) (out as Record<string, number>)[key] = value;
   return out;
 });
-const table = useServerTable({ operation: 'service.service.list', sort: 'name', filters: () => query.value });
+const table = useServerTable<NonNullable<ServiceListIn['sort']>>({ operation: 'service.service.list', sort: 'name', filters: () => query.value });
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;
@@ -102,7 +102,7 @@ const blocked = computed(() => blockingError(error.value));
 // The category filter offers the business's categories (a salon has a handful).
 const { data: categories } = useLive('service.category.list', { limit: 100 });
 
-const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
+const columns = computed<DataTableColumn<ServiceListRow>[]>(() => [
   { key: 'name', label: t('service.services.columns.name'), sortable: true, identity: { icon: () => 'ion:briefcase-outline', image: (row) => row.image_url }, filter: { type: 'text' } },
   {
     key: 'category_name',
@@ -151,7 +151,7 @@ const columns = computed<DataTableColumn<ServiceOut>[]>(() => [
   ...own.columns.value,
 ]);
 
-const actions = computed<DataTableAction<ServiceOut>[]>(() => {
+const actions = computed<DataTableAction<ServiceListRow>[]>(() => {
   if (archivedView.value) {
     return canChange.value ? [{ id: 'restore', label: t('service.services.actions.restore'), icon: 'arrow-undo-outline', color: 'success' }] : [];
   }
@@ -163,12 +163,12 @@ const actions = computed<DataTableAction<ServiceOut>[]>(() => {
 
 // The form: a service opens in it by its id, which the table keeps in the address, so a reload or a link opens it.
 // A service archived since its link was copied opens no form, as its row in the archived view: the link says why.
-function offered(found: ServiceOut): ServiceOut {
+function offered(found: ServiceDetailOut): ServiceDetailOut {
   if (!found.is_active) throw new Error(t('service.services.archivedLink'));
   return found;
 }
 const client = useLiveClient();
-const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<ServiceOut>({
+const { record, shown: editing, open: formOpen, show: openForm, create } = useRecordWindow<ServiceListRow | ServiceDetailOut>({
   rows: () => result.value?.rows ?? [],
   read: async (id) => offered(await client.api.call('service.service.get', { id })),
   readError: () => t('service.services.loadError'),
@@ -179,7 +179,7 @@ const { record, shown: editing, open: formOpen, show: openForm, create } = useRe
 // Row actions
 const archive = useCommand('service.service.archive');
 const restore = useCommand('service.service.restore');
-const archiving = ref<ServiceOut | null>(null);
+const archiving = ref<ServiceListRow | null>(null);
 const archiveOpen = ref(false);
 /** Upcoming appointments that keep using the service being archived (Appointments' count). */
 const upcoming = ref(0);
@@ -189,7 +189,7 @@ const archiveConsequences = computed(() =>
 
 /** Asks Appointments how many upcoming appointments carry `row`. The line is advice, never a gate: when the
  *  agenda cannot answer, the dialog goes without it (WORKBOOK SERVICE-F04). */
-async function countUpcoming(row: ServiceOut): Promise<void> {
+async function countUpcoming(row: ServiceListRow): Promise<void> {
   upcoming.value = 0;
   if (!readsAgenda.value) return;
   let count = 0;
@@ -211,7 +211,7 @@ async function confirmArchive(): Promise<void> {
   archiveOpen.value = false;
 }
 
-async function onAction({ actionId, row }: { actionId: string; row: ServiceOut }): Promise<void> {
+async function onAction({ actionId, row }: { actionId: string; row: ServiceListRow }): Promise<void> {
   if (actionId === 'edit') openForm(row);
   if (actionId === 'archive') {
     archive.error.value = null;
@@ -228,7 +228,7 @@ async function onAction({ actionId, row }: { actionId: string; row: ServiceOut }
   }
 }
 
-function onRowClick(row: ServiceOut): void {
+function onRowClick(row: ServiceListRow): void {
   if (canChange.value && !archivedView.value) openForm(row);
 }
 </script>

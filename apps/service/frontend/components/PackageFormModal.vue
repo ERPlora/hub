@@ -22,7 +22,7 @@ import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
 import { useLocale, useT } from '../composables/useT';
 import { type Money, percentFieldText, readPercentBp, useBusinessMoney } from '../lib/format';
 import { searchServices } from '../lib/pickers';
-import type { DiscountType, PackageIn, PackageOut, PackagePatchIn } from '../operations/packages';
+import type { PackageIn, PackageOut, PackagePatchIn } from '../../../../frontend/generated/operation-types/service';
 
 const props = defineProps<{
   /** The package being edited; `null` = «New package». */
@@ -40,7 +40,7 @@ interface Line {
 
 interface Form {
   name: string;
-  discountType: DiscountType;
+  discountType: PackageOut['discount_type'];
   percent: string;
   amount: string;
   fixedPrice: string;

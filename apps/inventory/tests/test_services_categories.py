@@ -31,6 +31,7 @@ from apps.inventory.tests.test_services_products import restore
 from apps.tax.models import TaxCategory
 
 from .conftest import A, HUB_DB, ctx_for
+from base.operation_description import description_of
 
 #: The general tax category every product of these tests takes, created before each test.
 __all__ = ["general"]
@@ -249,7 +250,7 @@ def test_recover_is_the_platforms_without_a_route():
         False,
         True,
     )
-    assert op.ai["risk"] == "normal" and op.ai["description"]
+    assert op.confirmation.risk == "normal" and description_of(op)
     # Not a permission of any role: the owner holds every permission inventory declares, not this one.
     refused(PermissionDenied, lambda: recover_category(ctx_for("hub_owner"), name="Desserts"))
     assert not Category.objects.exists()

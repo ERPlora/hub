@@ -4,7 +4,7 @@ page asks it while the business's prices do not carry the VAT: its total is then
 the till adds the VAT once on each rate's lines."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.online_order import queries
 from apps.online_order.models import Order
@@ -15,8 +15,8 @@ from apps.online_order.schemas.quote import PublicQuoteIn, PublicQuoteOut
 PUBLIC = "online_order.public"
 
 
-# Not an assistant tool and no route: the page's own read, through base's public door, for its visitor.
-@operation("online_order.public.quote", kind="query", permission=PUBLIC, input=PublicQuoteIn, output=PublicQuoteOut, ai=INTERNAL)
+# No route: the page's own read, through base's public door, for its visitor.
+@operation("online_order.public.quote", kind="query", permission=PUBLIC, input=PublicQuoteIn, output=PublicQuoteOut)
 def public_quote(ctx: OperationContext, data: PublicQuoteIn) -> dict:
     reader = queries.menu_reader(ctx)
     if data.code:

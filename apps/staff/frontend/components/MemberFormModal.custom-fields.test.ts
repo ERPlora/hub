@@ -2,7 +2,7 @@
 // the record; editing, with what the record says, and what was typed while it loaded stays.
 import { describe, expect, it } from 'vitest';
 
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import { type Control, DETAIL, ROW, setup } from '../__tests__/member-form';
 import { BUSINESS, business, mountStaff, settle } from '../__tests__/mount-staff';
 import { ROUTES } from '../__tests__/member-form';

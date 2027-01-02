@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { flush, ionValue, mountPrinting, settle } from '../__tests__/mount-printing';
 import { factoryDetails } from '../lib/setup';
-import type { PrinterSheetOut } from '../operations/printers';
+import type { PrinterSheetOut } from '../../../../frontend/generated/operation-types/printing';
 import PrinterDetailsFields from './PrinterDetailsFields.vue';
 
 const FACTORY_DETAILS = factoryDetails('iggual_wifi');

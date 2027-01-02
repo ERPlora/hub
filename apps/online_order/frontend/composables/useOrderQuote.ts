@@ -7,7 +7,6 @@ import type { ApiClient } from '@erplora/ui/sdk';
 import { type Ref, ref, watch } from 'vue';
 
 import { type BasketLine, toSend } from '../lib/basket';
-import type {} from '../operations/quote';
 
 /** A moment after the last change: a quantity tapped several times is asked once. */
 export const QUOTE_DELAY_MS = 250;

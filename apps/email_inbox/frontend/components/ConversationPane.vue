@@ -23,9 +23,7 @@ import { threadTime } from '../lib/time';
 import ConversationFacts from './ConversationFacts.vue';
 import ConversationHead from './ConversationHead.vue';
 import type { Answering } from '../lib/answering';
-import type { DraftOut, DraftSentOut } from '../operations/drafts';
-import type { AccountOut } from '../operations/accounts';
-import type { MessageOut, MovedOut } from '../operations/messages';
+import type { DraftOut, DraftSentOut, EmailAccountOut, MessageOut, MovedOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import EmailComposer from './EmailComposer.vue';
 import PaneTop from './PaneTop.vue';
 import ScheduledMessage from './ScheduledMessage.vue';
@@ -39,7 +37,7 @@ const props = withDefaults(
     zone: string | undefined;
     wide: boolean;
     /** The accounts a forward may go from. */
-    accounts?: readonly AccountOut[];
+    accounts?: readonly EmailAccountOut[];
   }>(),
   { accounts: () => [] },
 );

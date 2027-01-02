@@ -3,8 +3,7 @@ is for a check with something on it, and that a manager approves it for whoever 
 
 import pytest
 
-from base.operations_catalog import write_catalog
-from base.operations_told import Catalog
+from base import operations_told
 
 TOLD = {
     "sale.order.void": "Void (delete) an open check with nothing on it: it is kept as voided, never erased. One with "
@@ -16,10 +15,8 @@ TOLD = {
 
 
 @pytest.fixture(scope="module")
-def told(tmp_path_factory) -> dict:
-    folder = tmp_path_factory.mktemp("catalogue") / "operations"
-    write_catalog(folder)
-    return Catalog(folder).describe("sale", list(TOLD))["operations"]
+def told() -> dict:
+    return operations_told.current().describe("sale", list(TOLD))["operations"]
 
 
 @pytest.mark.parametrize("name", TOLD)

@@ -1,7 +1,7 @@
 // A panel of the Home: its operation's result → what it paints.
 import { formatMoney, type Money } from '@erplora/ui/components';
 
-import type { WidgetDef } from '../operations/home';
+import type { WidgetOut } from '../../../frontend/generated/operation-types/base';
 import { DAY_MS, type DayStyle, formatDay, formatMoment, isoDay, type MomentOptions } from './home-dates';
 
 type Row = Record<string, unknown>;
@@ -103,7 +103,7 @@ const HEX_COLOR = /^#(?:[0-9a-f]{3}){1,2}$/i;
  *  number is left out. A bar measures the size of its value against the biggest size, so a shortfall of 0,40 € is a
  *  short bar beside a surplus of 5,50 €, and only a value below zero is marked `negative`. A bar takes its row's colour
  *  when the panel maps one (`map.color`), except a negative: red wins. */
-function bars(widget: WidgetDef, rows: Row[], locale: string, format: unknown, money: Money | undefined): Bar[] {
+function bars(widget: WidgetOut, rows: Row[], locale: string, format: unknown, money: Money | undefined): Bar[] {
   const colorField = widget.map.color;
   const read = rows
     .map((row) => {
@@ -127,7 +127,7 @@ function bars(widget: WidgetDef, rows: Row[], locale: string, format: unknown, m
 
 /** A chart's bars, its days named in the person's language: a week by its weekdays, a
  *  longer series by its dates (its weekdays would repeat); a label that is no day stays as it is. */
-function chartBars(widget: WidgetDef, rows: Row[], locale: string, format: unknown, money: Money | undefined): ChartBar[] {
+function chartBars(widget: WidgetOut, rows: Row[], locale: string, format: unknown, money: Money | undefined): ChartBar[] {
   const read = bars(widget, rows, locale, format, money);
   const days = read.map((bar) => isoDay(bar.label));
   const times = days.filter((day) => day !== undefined).map((day) => day.getTime());
@@ -150,7 +150,7 @@ export interface ViewOptions extends MomentOptions {
 
 /** What a declarative panel paints from its operation's result; `empty` = «No data», never a made-up 0. A timeline's
  *  moments are read at `moment.now` in `moment.timeZone`; an amount, in `moment.money`. */
-export function widgetView(widget: WidgetDef, result: unknown, locale: string, moment: ViewOptions): WidgetView {
+export function widgetView(widget: WidgetOut, result: unknown, locale: string, moment: ViewOptions): WidgetView {
   const { money } = moment;
   const rows = rowsOf(result);
   const first = rows[0];

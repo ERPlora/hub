@@ -11,7 +11,7 @@ import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import '../../../../base/frontend/settings.css';
 import { lineError, newTipOutLine, type RoleOption, type TipOutLine } from '../lib/split';
-import type { TipOutBase } from '../operations/split';
+import type { TipOutOut } from '../../../../frontend/generated/operation-types/tip';
 import './rule-lines.css';
 
 const props = defineProps<{
@@ -25,7 +25,7 @@ const props = defineProps<{
 const emit = defineEmits<{ 'update:lines': [lines: TipOutLine[]] }>();
 
 const ENDS = ['from', 'to'] as const;
-const BASES: readonly TipOutBase[] = ['sales', 'tips'];
+const BASES: readonly TipOutOut['base'][] = ['sales', 'tips'];
 
 /** The tip-outs are refused as one («A role cannot give and receive…»): any change to them takes that away. */
 const tipOutsChanged = useGroupChange('tipOutsGroup');

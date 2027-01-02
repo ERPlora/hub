@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { CategoryRowOut } from '../operations/categories';
+import type { CategoryRowOut } from '../../../../frontend/generated/operation-types/tax';
 import { click, ionValue, mountTax, settle } from '../__tests__/mount-tax';
 import AliasCreateModal from './AliasCreateModal.vue';
 

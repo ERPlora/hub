@@ -8,7 +8,7 @@ import { type ApiError, type LiveClient, useLiveClient } from '@erplora/ui/sdk';
 import { dismissToast, toast, toastError } from '@erplora/ui/shell';
 
 import { useT } from '../../../../base/frontend/lib/translate';
-import type { DraftOut, DraftSentOut } from '../operations/drafts';
+import type { DraftOut, DraftSentOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 /** The most «Undo» waits: the Hub's own time to take an email back. */
 const UNDO_MS = 10_000;

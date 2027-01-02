@@ -22,7 +22,7 @@ import { computed, ref, watch } from 'vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import RoleFormModal from '../components/RoleFormModal.vue';
 import { useT } from '../composables/useT';
-import type { RoleListIn, RoleOut } from '../operations/roles';
+import type { RoleListIn, RoleOut } from '../../../../frontend/generated/operation-types/staff';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
@@ -35,7 +35,7 @@ const canManage = computed(() => session.can('staff.manage_settings'));
 
 /** The table's filters (its funnel): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
-const table = useServerTable({ operation: 'staff.role.list', sort: 'name', filters: () => filterParams(filters.value) });
+const table = useServerTable<NonNullable<RoleListIn['sort']>>({ operation: 'staff.role.list', sort: 'name', filters: () => filterParams(filters.value) });
 const filterErrors = computed(() => wholeFilterErrors(filters.value, ['member_count_min', 'member_count_max'], t));
 watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
 

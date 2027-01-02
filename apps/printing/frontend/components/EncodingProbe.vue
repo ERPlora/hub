@@ -10,8 +10,7 @@ import { shallowRef } from 'vue';
 
 import { useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
-import type { EncodingCandidate } from '../operations/jobs';
-import type { PrinterOut, PrinterUpdateIn } from '../operations/printers';
+import type { EncodingCandidateOut, PrinterOut, PrinterUpdateIn } from '../../../../frontend/generated/operation-types/printing';
 
 const props = defineProps<{ printer: PrinterOut }>();
 const emit = defineEmits<{ chosen: [printer: PrinterOut] }>();
@@ -22,7 +21,7 @@ const save = useCommand('printing.printer.update');
 const printing = print.pending;
 
 /** The lines on the paper, in the order the server printed them; null while nothing is asked. */
-const lines = shallowRef<EncodingCandidate[] | null>(null);
+const lines = shallowRef<EncodingCandidateOut[] | null>(null);
 /** The answer being saved, a line's label or {@link NONE}: one answer at a time. */
 const choosing = shallowRef<string | null>(null);
 const NONE = 'none';
@@ -60,7 +59,7 @@ async function answer(label: string, profile: Omit<PrinterUpdateIn, 'printer_id'
   }
 }
 
-const choose = (line: EncodingCandidate) =>
+const choose = (line: EncodingCandidateOut) =>
   answer(
     line.label,
     { print_mode: 'text', encoding: line.encoding, code_table: line.code_table },

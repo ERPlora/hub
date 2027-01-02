@@ -33,11 +33,13 @@ class PaymentDetailsIn(Schema):
         None,
         description="How a manual invoice is paid, as its customer reads it («Bank transfer»). Empty removes it; left "
         "out, it stays as it is.",
+        examples=["Bank transfer within 30 days"],
     )
     payment_iban: Iban | None = Field(
         None,
         description="IBAN of the account a manual invoice is paid to (its length and check digits are checked). Empty "
         "removes it; left out, it stays as it is.",
+        examples=["ES9121000418450200051332"],
     )
 
 
@@ -48,10 +50,12 @@ class InvoicePaymentIn(Schema):
         None,
         description="How this invoice is paid, as its customer reads it («Bank transfer»). Left out, the business's "
         "payment details say it; empty, the invoice says none.",
+        examples=["Bank transfer within 30 days"],
     )
     payment_iban: Iban | None = Field(
         None,
         description="IBAN of the account this invoice is paid to. Left out, the business's; empty, the invoice says none.",
+        examples=["ES9121000418450200051332"],
     )
 
 

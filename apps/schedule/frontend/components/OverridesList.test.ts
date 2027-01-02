@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { OverrideOut } from '../operations';
+import type { OverrideOut } from '../../../../frontend/generated/operation-types/schedule';
 import { flush, type MountOptions, mountSchedule, page, settle } from '../__tests__/mount-schedule';
 import { itNamesTheListThatDoesNotLoad, itOnlyReadsForAnEmployee } from '../__tests__/list-checks';
 import OverrideFormModal from './OverrideFormModal.vue';

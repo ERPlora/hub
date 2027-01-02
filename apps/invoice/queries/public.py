@@ -12,7 +12,7 @@ from django.apps import apps
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import AppInactive, Conflict, NotFound, OperationError
-from live.operations import INTERNAL, UnknownOperation, get, operation
+from live.operations import UnknownOperation, get, operation
 
 from apps.invoice.models import Invoice
 from apps.invoice.queries.document_look import document_look
@@ -88,7 +88,6 @@ def fiscal_record(ctx: OperationContext, invoice_id) -> dict | None:
     permission=PUBLIC,
     input=PublicCodeIn,
     output=PublicTicketOut,
-    ai=INTERNAL,
 )
 def public_ticket(ctx: OperationContext, data: PublicCodeIn) -> dict:
     ticket = ticket_of_code(ctx, data.code)

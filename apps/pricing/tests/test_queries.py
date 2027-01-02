@@ -4,7 +4,6 @@
 import datetime as dt
 import uuid
 from decimal import Decimal
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -13,10 +12,7 @@ from live.errors import Conflict, NotFound
 from live.operations import get
 
 from apps.pricing import queries
-from apps.pricing.schemas.prices import PriceItemDetailOut, PriceItemOut
-from apps.pricing.schemas.rules import RuleOut
 from base.tenancy.context import use_hub
-from base.tests.typed_operations import ts_fields
 
 from .conftest import (
     HUB_DB,
@@ -865,20 +861,3 @@ def test_a_rule_a_category_or_a_group_of_another_business_is_not_found_there(hub
         assert [by_id(name, data, in_b).id for name, data in reads] == [rule.id, hair.id, vip.id]
 
 
-# ── The typed outputs declare the schema fields ────────────────────────────────────────────────
-
-OPERATIONS_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations"
-
-
-@pytest.mark.parametrize(
-    ("module", "interface", "schema"),
-    [
-        ("prices", "PriceItemOut", PriceItemOut),
-        ("prices", "PriceItemDetailOut", PriceItemDetailOut),
-        ("rules", "RuleOut", RuleOut),
-    ],
-)
-def test_the_typed_outputs_declare_their_schema_fields(module, interface, schema):
-    # The pages read what the server answers through these TypeScript types (vue-tsc checks them): a field the
-    # schema answers and the type does not declare is invisible to them, as the currency was (hub#942).
-    assert ts_fields(interface, OPERATIONS_TS / f"{module}.ts") == set(schema.model_fields)

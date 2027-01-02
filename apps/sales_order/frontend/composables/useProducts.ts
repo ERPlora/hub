@@ -4,7 +4,7 @@
 import { ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { computed, type Ref, ref, shallowRef, watch } from 'vue';
 
-import type { CatalogIn, CatalogOut, UsualOut } from '../operations';
+import type { CatalogIn, CatalogOut, UsualOut } from '../../../../frontend/generated/operation-types/sales_order';
 
 const PAGE = 100;
 

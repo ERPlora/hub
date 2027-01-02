@@ -6,7 +6,7 @@
 import { IonButton, IonChip } from '@ionic/vue';
 
 import { useLoadMoreList } from '../../composables/useLoadMoreList';
-import type { QuickNoteOut } from '../../operations/settings';
+import type { QuickNoteOut } from '../../../../../frontend/generated/operation-types/sale';
 import { noteHasChip, toggleNoteChip } from './till';
 
 const text = defineModel<string>({ required: true });

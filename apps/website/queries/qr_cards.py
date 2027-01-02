@@ -3,7 +3,7 @@ as a PDF: the card of the hub's address, or of that address right at its catalog
 
 from django.utils import translation
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.website.qr import CARDS, target_url
 from apps.website.schemas import QrCardsIn
@@ -17,7 +17,6 @@ from base.schemas.qr_cards import QrCardsOut
     input=QrCardsIn,
     output=QrCardsOut,
     expose_api=False,
-    ai=INTERNAL,
 )
 def qr_cards(ctx: OperationContext, data: QrCardsIn) -> QrCardsOut:
     name, scan, title = CARDS[data.target]

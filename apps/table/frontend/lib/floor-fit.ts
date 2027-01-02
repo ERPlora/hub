@@ -1,7 +1,7 @@
 import type { FloorBox } from '@erplora/ui/components';
 
 import { BOX, type Frame, type Size } from './floor';
-import type { TableOut } from '../operations/floor';
+import type { TableOut } from '../../../../frontend/generated/operation-types/table';
 
 /** The smallest spread at which the label under each table is still read. */
 const MIN_SPREAD = 1.7;

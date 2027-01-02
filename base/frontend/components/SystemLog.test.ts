@@ -4,13 +4,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
-import type { EventLogEntry } from '../operations/system';
+import type { EventLogEntryOut } from '../../../frontend/generated/operation-types/base';
 import SystemLog from './SystemLog.vue';
 import { layOutTables, PHONE_BOX_PX } from '../../../frontend/testing/table-box';
 
 const OP = 'base.event.list';
 
-function entry(id: string, over: Partial<EventLogEntry> = {}): EventLogEntry {
+function entry(id: string, over: Partial<EventLogEntryOut> = {}): EventLogEntryOut {
   return {
     id,
     at: '2026-10-23T18:50:00Z',
@@ -77,7 +77,7 @@ describe('SystemLog', () => {
     const m = await open();
     await m.result(m.call, OP, { entries: [entry('e1')] });
     expect(columnHeaders(m.wrapper)).toEqual(['Time', 'Level']);
-    const at = prop<{ format: (value: unknown, row: EventLogEntry) => string }[]>(m, 'columns')[0];
+    const at = prop<{ format: (value: unknown, row: EventLogEntryOut) => string }[]>(m, 'columns')[0];
     expect(at.format(undefined, entry('e1'))).toMatch(/^Oct 2[34], 2026, \d{1,2}:50 [AP]M$/);
     expect((await openRow(m.wrapper, 'e1')).Event).toContain('Delivered to Invoicing.');
   });

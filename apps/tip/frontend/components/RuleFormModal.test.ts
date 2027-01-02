@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { click, flush, ionValue, page } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { MANAGER, mountTip } from '../__tests__/mount-tip';
-import type { RuleOut } from '../operations/split';
+import type { RuleOut } from '../../../../frontend/generated/operation-types/tip';
 import RuleFormModal from './RuleFormModal.vue';
 
 const ROLES = page([

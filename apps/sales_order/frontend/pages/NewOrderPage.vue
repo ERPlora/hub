@@ -23,7 +23,7 @@ import { useOrderDraft } from '../composables/useOrderDraft';
 import { useOrderInAddress } from '../composables/useOrderInAddress';
 import { useProducts } from '../composables/useProducts';
 import { useTakeOrder } from '../composables/useTakeOrder';
-import type { CustomerRow, Payment, Terms } from '../operations';
+import type { CustomerRow, DeliverIn } from '../../../../frontend/generated/operation-types/sales_order';
 
 const tabs = useAppTabs('sales_order');
 const { t } = useBaseI18n();
@@ -75,7 +75,7 @@ function openDelivery(): void {
   deliverOpen.value = true;
 }
 
-async function deliver(choice: { payment: Payment; days: Terms }): Promise<void> {
+async function deliver(choice: { payment: DeliverIn['payment']; days: NonNullable<DeliverIn['days']> }): Promise<void> {
   const invoice = await take.deliver(choice);
   if (!invoice) return;
   deliverOpen.value = false;

@@ -11,7 +11,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { threadTime } from '../lib/time';
-import type { MessageAddressOut, MessageOut } from '../operations/messages';
+import type { MessageAddressOut, MessageOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import AttachmentList from './AttachmentList.vue';
 import EmailBody from './EmailBody.vue';
 import MessageActions from './MessageActions.vue';

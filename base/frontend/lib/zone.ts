@@ -4,7 +4,7 @@
 import { type LiveClient, useLive } from '@erplora/ui/sdk';
 import { computed, type ComputedRef, onScopeDispose, type ShallowRef, shallowRef } from 'vue';
 
-import type { Business } from '../operations/business';
+import type { BusinessOut } from '../../../frontend/generated/operation-types/base';
 import { readFailed } from './live-read';
 
 export function useBusinessZone(): ComputedRef<string | undefined> {
@@ -12,11 +12,11 @@ export function useBusinessZone(): ComputedRef<string | undefined> {
 }
 
 /** The business the tab already follows, asked once outside a component; `undefined` until it answers. */
-export function businessNow({ stream }: Pick<LiveClient, 'stream'>): Business | undefined {
-  let business: Business | undefined;
+export function businessNow({ stream }: Pick<LiveClient, 'stream'>): BusinessOut | undefined {
+  let business: BusinessOut | undefined;
   // The stream hands a new listener its last answer before `subscribe` returns.
   const leave = stream.subscribe('base.business.get', {}, (event) => {
-    if (event.type === 'result') business = event.data as Business;
+    if (event.type === 'result') business = event.data as BusinessOut;
   });
   leave();
   return business;

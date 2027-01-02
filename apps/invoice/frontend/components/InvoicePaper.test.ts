@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { invoiceLine } from '../__tests__/invoice-line';
 import { mountInvoice } from '../__tests__/mount-invoice';
 import { plain } from '../lib/format';
-import type { InvoiceOut } from '../operations/invoices';
+import type { InvoiceOut } from '../../../../frontend/generated/operation-types/invoice';
 import InvoicePaper from './InvoicePaper.vue';
 import source from './InvoicePaper.vue?raw';
 

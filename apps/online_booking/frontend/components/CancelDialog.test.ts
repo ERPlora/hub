@@ -3,7 +3,7 @@
 // (or declines a pending one), «Keep it» leaves it. A refusal stays in the dialog.
 import { describe, expect, it } from 'vitest';
 
-import type { BookingRow } from '../operations';
+import type { BookingRow } from '../../../../frontend/generated/operation-types/online_booking';
 import { click, ionValue, mountOnlineBooking, settle } from '../__tests__/mount-online-booking';
 import CancelDialog from './CancelDialog.vue';
 

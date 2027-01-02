@@ -17,7 +17,7 @@ from django.template.loader import render_to_string
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, Scope
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.queries.conversations import RECEIVE, REPLY, display_name
@@ -92,8 +92,8 @@ def alert_letters(ctx: OperationContext, row: Conversation) -> list[dict]:
     return letters
 
 
-# Not an assistant tool: the scheduler asks it.
-@operation("chat.team_alert.next_due", kind="query", permission=RECEIVE, input=NoIn, output=PendingOut, ai=INTERNAL)
+# The scheduler asks it.
+@operation("chat.team_alert.next_due", kind="query", permission=RECEIVE, input=NoIn, output=PendingOut)
 def next_due(ctx: OperationContext, data: NoIn) -> dict:
     """When the first email to the team is due (``chat.team_alert.run``); none when nothing waits unread, or in a demo,
     which tells nobody."""
