@@ -12,6 +12,7 @@ from live.operations import get, registry
 
 from base import assistant
 from base import cards
+from base.operation_form import form_of
 from base.tests.test_assistant import named_by_the_screen, technical_names
 
 FRONTEND = Path(apps.get_app_config("inventory").path) / "frontend/locale"
@@ -89,7 +90,9 @@ def test_the_card_names_an_import_and_its_rehearsal():
 
 def test_the_card_names_a_category_sold_out_and_a_count_as_their_screens_do():
     category = cards.card(get("inventory.category.create"), {"name": "Vinos", "tax_category_key": "iva-21"}, "es")
-    assert labels(category) == ["Nombre", SCREENS["categories"]["form"]["tax"]]
+    with translation.override("es"):
+        painted = {field["name"]: field["label"] for field in form_of("inventory.category.create")["fields"]}
+    assert labels(category) == [painted["name"], painted["tax_category_key"]] == ["Nombre", "Tipo de IVA / Impuesto"]
     sold_out = cards.card(get("inventory.product.set_sold_out"), {"product": "Vino", "sold_out": True}, "es")
     assert labels(sold_out) == ["Producto", SCREENS["products"]["soldOut"]]
     count = cards.card(get("inventory.stock.count"), {"product": "Vino", "stock": "4", "reason": "recuento"}, "es")

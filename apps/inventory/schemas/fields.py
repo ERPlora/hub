@@ -29,6 +29,8 @@ CATEGORIES = gettext_noop("Categories")
 FILE_ROWS = gettext_noop("File rows")
 #: The category form's own name for its tax category.
 TAX_RATE = gettext_noop("Tax rate")
+#: What no form asks (``base.operation_form``): the record a write acts on is its screen's, and a datum no screen shows.
+NOT_IN_FORM = {"form": False}
 # What the assistant's card calls the record a write acts on by its id (its Spanish in this app's catalog), as the
 # screens call one («Delete product», «New category»), never «Record».
 T_PRODUCT = gettext_noop("Product")
@@ -113,11 +115,13 @@ class ProductRefIn(Schema):
 
 
 class CategoryRefIn(Schema):
-    id: UUID | None = Field(None, title=T_CATEGORY, description="The category's id.", json_schema_extra=A_CATEGORY)
+    id: UUID | None = Field(
+        None, title=T_CATEGORY, description="The category's id.", json_schema_extra={**A_CATEGORY, **NOT_IN_FORM}
+    )
     category: Said | None = Field(
         None,
         description="The category's name or slug, when its id is not known.",
-        json_schema_extra=assistant.unless_given(A_CATEGORY_SAID, "id"),
+        json_schema_extra={**assistant.unless_given(A_CATEGORY_SAID, "id"), **NOT_IN_FORM},
     )
 
     @model_validator(mode="after")

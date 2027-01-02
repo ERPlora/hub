@@ -10,6 +10,7 @@ from pydantic import ConfigDict, StringConstraints
 from apps.inventory.schemas.fields import (
     MAX_BATCH,
     MAX_CATEGORIES,
+    NOT_IN_FORM,
     ORDER,
     TAX_RATE,
     CategoryRefIn,
@@ -89,13 +90,19 @@ class CategoryIn(Schema):
     slug: Slug = Field(
         "", description="Lowercase with dashes; empty = made from the name."
     )
-    description: Description = Field("", description="Free description.")
+    description: Description = Field("", description="Free description.", json_schema_extra=NOT_IN_FORM)
     icon: Icon = Field(
-        "ion:cube-outline", description="Iconify icon (e.g. ion:wine-outline) for the till's strip."
+        "ion:cube-outline",
+        description="Iconify icon (e.g. ion:wine-outline) for the till's strip.",
+        json_schema_extra=NOT_IN_FORM,
     )
-    color: Colour = Field("#3880ff", description="Colour #rrggbb for the till's strip.")
+    color: Colour = Field("#3880ff", description="Colour #rrggbb for the till's strip.", json_schema_extra=NOT_IN_FORM)
     order: int | None = Field(
-        None, ge=0, le=1_000_000, description="Position on the till's strip: lower first, ties by name; empty = after the last one."
+        None,
+        ge=0,
+        le=1_000_000,
+        description="Position on the till's strip: lower first, ties by name; empty = after the last one.",
+        json_schema_extra=NOT_IN_FORM,
     )
     tax_category_key: TaxKey | None = Field(
         None, title=TAX_RATE, description="Key of a tax category (Taxes app), optional.", json_schema_extra=A_TAX_CATEGORY
@@ -121,10 +128,12 @@ class CategoryPatchIn(CategoryRefIn):
 
     name: CategoryName | None = Field(None, description="New name.")
     slug: Slug | None = Field(None, description="New slug.")
-    description: Description | None = Field(None, description="New description.")
-    icon: Icon | None = Field(None, description="New icon.")
-    color: Colour | None = Field(None, description="New colour.")
-    order: int | None = Field(None, ge=0, le=1_000_000, description="New position on the till's strip.")
+    description: Description | None = Field(None, description="New description.", json_schema_extra=NOT_IN_FORM)
+    icon: Icon | None = Field(None, description="New icon.", json_schema_extra=NOT_IN_FORM)
+    color: Colour | None = Field(None, description="New colour.", json_schema_extra=NOT_IN_FORM)
+    order: int | None = Field(
+        None, ge=0, le=1_000_000, description="New position on the till's strip.", json_schema_extra=NOT_IN_FORM
+    )
     tax_category_key: _text(64) | None = Field(
         None, title=TAX_RATE, description="Key of the new tax category; an empty text removes it.", json_schema_extra=A_TAX_CATEGORY
     )
