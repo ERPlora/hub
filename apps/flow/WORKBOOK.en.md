@@ -777,7 +777,7 @@ run yet.".
 Involved: FLOW-F13, FLOW-F15, FLOW-F21, FLOW-F22, FLOW-F23, CUSTOMER-F16
 
 ### FLOW-F17 Ask the assistant for an automation
-<!-- from WORKBOOK.md sha256:9e8d36148498 -->
+<!-- from WORKBOOK.md sha256:5d9f80b2d231 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: assistant
@@ -793,8 +793,11 @@ Steps:
    the notices and actions of the apps involved, and then reads whole, with the data each action asks for, only
    the ones it will use: in a business with many apps too, it reaches any action and uses the real names and
    data, without warning you that it could not check them. It knows the data a notice brings from the last time it
-   happened in your business, each with what it is (an amount, a date, a yes or a no, a value of a list); those of one that has not happened yet, or one that did not come that time, it guesses,
-   and it tells you that doubt by the name the datum has on the screens ("Difference"), never by its internal one.
+   happened in your business, each with what it is (an amount, a date, a yes or a no, a value of a list), and those of
+   one that has not happened yet from what its app sends: in a business that has just opened, the task of a low-stock
+   notice says which product to order. Of these last ones it only knows what each is when its app declares it (an
+   amount, a value of a list). A datum that did not come that time it guesses, and it tells you that doubt by the name
+   the datum has on the screens ("Difference"), never by its internal one.
    Before leaving it, it shows you its card and waits
    for your yes, like any change it asks you for. The card says the name, when it starts and each step with the
    same phrases as the list and the editor ("When a till is closed", "Every day at 10:00", "Create a task",

@@ -8,6 +8,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { timeAsSaved } from './date-time-fields';
 import { api } from './hub-api';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
@@ -86,7 +87,7 @@ test('ONLINE_ORDER-F17: a delivery order of an erased customer loses its address
   } finally {
     await spanish.close();
   }
-  expect(psql(`select count(*) from sale_order where label like '%${later}' and source = 'online' and status = 'open'`)).toBe('0');
+  expect(psql(`select count(*) from sale_order where label like '% · ${timeAsSaved(later)}' and source = 'online' and status = 'open'`)).toBe('0');
 
   await rowAction(page, LIST, sent.id, 'reject');
   const confirm = page.locator('.ep-confirm-dialog').last();

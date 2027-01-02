@@ -124,7 +124,7 @@ test('STAFF-F21 (paso 3: la comisión del día): the owner sees what each profes
     const view = shown(page);
     await expect(view.locator('[data-testid=staff-commissions-period-today]')).toHaveClass(/segment-button-checked/);
     await expect(rowOf(page, ana.id)).toContainText('€26.00');
-    await expect(rowOf(page, ana.id)).toContainText('15 %');
+    await expect(rowOf(page, ana.id)).toContainText('15%');
     await expect(rowOf(page, ana.id)).toContainText('€3.90');
     await expect(rowOf(page, luis.id)).toContainText('€18.00');
     await expect(rowOf(page, luis.id)).toContainText('€1.80');

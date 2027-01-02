@@ -35,7 +35,7 @@ async function said(
     throw new ApiError(404, 'not_found', 'x');
   });
   const asked = { operation: 'inventory.product.create', app: 'inventory', app_name: 'Inventario', input };
-  const card = await writeCard(asked, 'Frase', await cardWords(client, asked.operation, (key) => key));
+  const card = await writeCard(asked, 'Frase', await cardWords(client, asked, (key) => key));
   return cardLine(card, { locale: 'es', t: (key) => key }).replace(/\u00a0/g, ' ').split('\n').slice(2);
 }
 
@@ -154,14 +154,14 @@ it('paints an amount in the currency the Hub answers with the words, though the 
   business = undefined;
   call.mockResolvedValue({ fields: { price: datumWords('Precio', { money: true }) }, risk: 'normal', money: { currency: 'EUR', decimals: 2 } });
   const asked = { operation: 'inventory.product.create', app: 'inventory', app_name: 'Inventario', input: { price: 1800 } };
-  const card = await writeCard(asked, 'Frase', await cardWords(client, asked.operation, (key) => key));
+  const card = await writeCard(asked, 'Frase', await cardWords(client, asked, (key) => key));
   expect(cardLine(card, { locale: 'es', t: (key) => key }).replace(/\u00a0/g, ' ')).toMatch(/\nPrecio: 18,00 €$/);
 });
 
 it('with no words of its operation says each datum by its own name, and is taken as dangerous', async () => {
   call.mockRejectedValue(new ApiError(0, 'network_error', 'x'));
   const asked = { operation: 'inventory.product.create', app: 'inventory', app_name: 'Inventario', input: { sort_order: 2 } };
-  const card = await writeCard(asked, 'Frase', await cardWords(client, asked.operation, (key) => key));
+  const card = await writeCard(asked, 'Frase', await cardWords(client, asked, (key) => key));
   expect(card).toMatchObject({ risk: 'high', confirm_word: 'base.assistant.card.confirmWord' });
   expect(card.fields.at(-1)).toMatchObject({ label: 'Sort order', value: '2' });
 });
@@ -185,7 +185,7 @@ describe('what the card leaves out and whose words say an object', () => {
       throw new ApiError(404, 'not_found', 'x');
     });
     const asked = { operation: 'flow.flow.create', app: 'flow', app_name: 'Automatizaciones', input: { steps: [{ operation: 'task.task.create', params: { title: 'Reponer', priority: 'high' } }] } };
-    const card = await writeCard(asked, 'Frase', await cardWords(client, asked.operation, (key) => key));
+    const card = await writeCard(asked, 'Frase', await cardWords(client, asked, (key) => key));
     expect(cardLine(card, { locale: 'es', t: (key) => key }).split('\n').slice(2)).toEqual(['Pasos: Acción: Crear una tarea · Con: Título: Reponer · Prioridad: Alta']);
   });
 

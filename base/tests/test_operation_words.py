@@ -9,9 +9,19 @@ from live.errors import NotFound
 from live.operations import get, registry
 from pydantic import BaseModel, Field, SecretStr
 
-from base.operation_words import ANSWER_DEPTH, answer_marks, answered_marks, datum_words, record_read, risk_of, shapes, words_of
+from base.operation_words import (
+    ANSWER_DEPTH,
+    answer_marks,
+    answered_marks,
+    answered_names,
+    datum_words,
+    record_read,
+    risk_of,
+    shapes,
+    words_of,
+)
 from base.schemas.operations import OperationWordsOut
-from base.weekdays import numbering
+from base.weekdays import IsoWeekday, Weekday, numbering
 
 
 def spanish(operation: str) -> dict:
@@ -83,7 +93,7 @@ def test_a_record_with_a_currency_of_its_own_says_where_it_is_read():
 
 def test_the_words_of_every_operation_are_as_the_read_answers_them():
     for name in list(registry):
-        answered = {"answer": answered_marks(name), "money": {"currency": "EUR", "decimals": 2}}
+        answered = {"answer": answered_marks(name), "names": answered_names(name), "money": {"currency": "EUR", "decimals": 2}}
         OperationWordsOut.model_validate({"risk": risk_of(name), "fields": words_of(name)} | answered)
 
 
@@ -118,6 +128,20 @@ def test_optional_nested_and_recursive_data_are_told_and_end():
     assert words["size"]["options"] == {}
 
 
+class Week(BaseModel):
+    weekday: Weekday | None = None
+    iso: IsoWeekday = 1
+
+
+@pytest.mark.parametrize(("language", "monday", "sunday"), [("es", "Lunes", "Domingo"), ("en", "Monday", "Sunday")])
+def test_a_day_of_the_week_no_field_of_its_app_names_is_said_by_its_name(language, monday, sunday):
+    """A weekly automation said «Día de la semana: 0»: a day its app keeps in no field of its models had no name."""
+    with translation.override(language):
+        words = datum_words(get("reservation.reservation.create"), Week.model_json_schema())
+    assert (words["weekday"]["options"]["0"], words["weekday"]["options"]["6"]) == (monday, sunday)
+    assert (words["iso"]["options"]["1"], words["iso"]["options"]["7"]) == (monday, sunday)
+
+
 # ── What an answer carries that its number alone does not say ────────────────────────────────────────────────────
 
 
@@ -132,6 +156,36 @@ def test_the_revenue_of_a_period_tells_its_sum_as_an_amount_as_well_as_its_parts
     marks = answered_marks("invoice.invoice.revenue")
     summed = ("base", "tax", "total", "invoice_base", "ticket_base", "previous.base")
     assert {path: marks.get(path) for path in summed} == dict.fromkeys(summed, "money")
+
+
+@pytest.mark.parametrize(
+    ("language", "first", "walk_in"), [("es", "1ª compra", "En el local"), ("en", "1st purchase", "Walk-in")]
+)
+def test_an_answer_says_the_name_its_screens_give_each_code_of_a_closed_list_through_its_lists(language, first, walk_in):
+    """The assistant of the browser said «la etapa «lead» y origen «walk-in»» of a customer the list calls «Contacto»:
+    it read each code as the API writes it."""
+    with translation.override(language):
+        names = answered_names("customer.customer.list")
+    assert (names["rows.lifecycle_stage"]["first_purchase"], names["rows.source"]["walk_in"]) == (first, walk_in)
+    if language == "es":
+        assert names["rows.lifecycle_stage"]["lead"] == "Contacto"
+
+
+def test_the_state_of_a_printer_is_named_as_the_column_of_its_list_says_it():
+    with translation.override("es"):
+        assert answered_names("printing.printer.list")["rows.state"]["waiting"] == "Esperando"
+
+
+def test_the_values_under_the_open_keys_of_an_object_are_named_at_the_object():
+    """What an API key may do in each app: each app is a key of its own, and the actions under it are named the same."""
+    with translation.override("es"):
+        assert answered_names("base.api_key.detail")["scopes{}"]["delete"] == "Borrar"
+
+
+def test_an_answer_leaves_out_a_name_that_only_capitalizes_its_code_and_the_days_of_the_week():
+    names = answered_names("reservation.time_slot.list")
+    assert all(name.casefold() != code.casefold() for codes in names.values() for code, name in codes.items())
+    assert "rows.day_of_week" not in names
 
 
 def test_an_answer_with_nothing_to_say_has_no_marks():

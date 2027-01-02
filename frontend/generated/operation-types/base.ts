@@ -1796,6 +1796,8 @@ export interface OperationCheckIn {
 export interface OperationCheckOut {
   /** Why the write would do nothing; none when nothing is known against it. */
   refused: OperationRefusal | null;
+  /** The data of the card in the words of the write's app, with the ones it works out (the change of a charge in cash); none when the write is refused or its app says none of its own. */
+  said: AssistantFieldOut[] | null;
 }
 
 /** An app, and which of its operations. */
@@ -1899,6 +1901,8 @@ export interface OperationWordsOut {
   fields: Record<string, DatumWords>;
   /** The numbers of its answer that say another thing, by their path through its objects and lists (`rows.price`): an amount in the minor unit of its currency, or a day of the week (from Monday, 0 or 1). */
   answer: Record<string, 'money' | 'weekday' | 'iso_weekday'>;
+  /** The name the screens give each code of a closed list of its answer, in the person's language, by the path of its datum through its objects and lists (`rows.status`) and at an object whose keys are open (`scopes{}`). */
+  names: Record<string, Record<string, string>>;
   /** The business's currency, which its amounts are said in unless a datum names another. */
   money: BusinessMoney;
 }
@@ -2772,7 +2776,7 @@ declare module '@erplora/ui/sdk' {
     'base.location.list': { input: Record<string, never>; output: LocationListOut };
     /** The notices of the person's device: what the apps on tell, with their texts filled in, and support's answers to the person, newest first. */
     'base.notice.list': { input: Record<string, never>; output: NoticeListOut };
-    /** Says whether a write would be refused, without running it, and why. It is refused when its data do not fit what it takes or when its app already knows it cannot be done: a record that is not there, a time that cannot be booked. */
+    /** Says whether a write would be refused, without running it, and why. It is refused when its data do not fit what it takes or when its app already knows it cannot be done: a record that is not there, a time that cannot be booked. One that is not refused says too the data of its card, when its app says them in its own words: the sentence to read out to a customer, the apps that go off with another, the change of a charge in cash. */
     'base.operation.check': { input: OperationCheckIn; output: OperationCheckOut };
     /** The contracts of an app's operations: what each is for and the JSON Schema of what it takes and answers, with the app's other operations listed to ask for next. Only the operations with a route; empty asks for all of the app's, within a limit of size. */
     'base.operation.describe': { input: OperationDescribeIn; output: OperationDescribeOut };
@@ -2786,7 +2790,7 @@ declare module '@erplora/ui/sdk' {
     'base.operation.preview': { input: OperationPreviewIn; output: OperationPreviewOut };
     /** What the role of the person who asks does not let them run: the writes of the apps on they may not do, with who of the business can, in a sentence and by name. */
     'base.operation.reach': { input: Record<string, never>; output: OperationReachOut };
-    /** How the screens name each datum an operation takes, in the person's language. Also whether the operation is dangerous, which numbers of its answer are amounts or days of the week, and the business's currency its amounts are said in. For drawing the confirmation card of a write before the person says yes. */
+    /** How the screens name each datum an operation takes, in the person's language. Also whether the operation is dangerous, which numbers of its answer are amounts or days of the week, the name of each code of a closed list of its answer, and the business's currency its amounts are said in. For drawing the confirmation card of a write before the person says yes. */
     'base.operation.words': { input: OperationWordsIn; output: OperationWordsOut };
     /** Removes a person's badge: the card stops opening anything at once; their account and PIN stay. */
     'base.person.badge_remove': { input: PersonIn; output: PersonDetailOut };

@@ -1239,7 +1239,7 @@ finishes by itself as soon as the freeze is lifted.
 Involved: BASE-F31, BASE-F32, BASE-F18, BASE-F21
 
 ### BASE-F23 Turn an app off
-<!-- from WORKBOOK.md sha256:ebd5ec46a15e -->
+<!-- from WORKBOOK.md sha256:483ec2afa8b3 -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1264,6 +1264,7 @@ In: the business's apps, what each one needs and which ones the business chose.
 Out: the app turned off in this business, and the ones that came only with it, with their data intact.
 If it fails: if another running app needs it, nothing changes; if it cannot be turned off, it offers no "Turn off". With
 "Cancel", nothing changes either. From the assistant, a name that fits several apps shows no card: it asks which one.
+Nor does an app another running one needs: it says which one to turn off first ("Turn off Reservations first.").
 Involved: VERIFACTU-F32, BASE-F24, BASE-F25, BASE-F26
 
 ### BASE-F24 Turn an app back on
@@ -3966,7 +3967,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:ef815866e3df -->
+<!-- from WORKBOOK.md sha256:2ab03acd278f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3980,11 +3981,13 @@ Steps:
      open does not go on: a new one starts.
   2. They ask for what they need in their own words. The assistant looks at what can be done in each app that is on,
      reads the data and the app's help and answers, just as if the person opened the screens themselves. It knows the
-     name of each app that is on and what it is for, so it understands which app the person means: "the agent" is the
-     Agent app, not the assistant itself. If what they ask belongs to an app the business has turned off, it tells
+     name of each app that is on and what it is for, also of the ones their role does not let them see, so it
+     understands which app the person means: "the agent" is the Agent app, not the assistant itself, and it tells an
+     employee that their role does not let them assign it and who can. If what they ask belongs to an app the business has turned off, it tells
      them so and that it is turned on in Apps › "Add apps", without doing it with another app. It tells when something
      happened in the time of the business, as the
-     screens do; an amount, in its currency ("€25.00"), and a date or a series that repeats, with its day of the week.
+     screens do; an amount, in its currency ("€25.00"); a date or a series that repeats, with its day of the week, and
+     each option of a list, by the name its screen gives it ("1st purchase", "Walk-in", "Waiting"), never by its code.
      Before proposing a change it asks one short question, and proposes nothing, if the person tells
      something without asking for anything ("3 bottles got broken"), if what they name fits more than one record or
      none for sure, if a required datum is missing that no read gives, or if it can be once or always ("we're closed
@@ -3999,10 +4002,14 @@ Steps:
      once: if it goes by its identifier and by its name, only the record touched shows. What goes inside a list or
      inside another datum also has its label in their language ("Line: Draught beer", "Works: No"), and what the Hub
      fills on its own and the person never reads (the version of the check the screen read, the key of a step inside its
-     automation, what Microsoft sends on the way back from signing in) does not show. An automation shows in the words
-     of its editor: how it starts ("Kind: Something happens"), what has to happen ("What happens: An item crosses its
-     minimum stock"), each step by what it does ("Step: Do something · Action: Create a task") and what each step sends
-     in the words of that action ("With: Priority: High"). A record whose name the person cannot read shows its
+     automation, what Microsoft sends on the way back from signing in) does not show. An automation shows in the
+     phrases of its list and its editor (FLOW-F17): when it starts ("Starts with: When an item crosses its minimum
+     stock") and each step ("Steps: Create a task"). When the app of the action has something the person must see
+     before saying yes, the card shows it among those data, worked out by the Hub and not by the assistant: the sentence
+     to read out to a customer when their consent is noted ("Read it out loud", CUSTOMER-F14), the apps that turn off or
+     on with another ("Other apps", BASE-F23 and BASE-F24) or, when charging in cash, the "Total" and the "Change"
+     (SALE-F01). A new custom field says which records it is of by their name ("In: Customers"), and the
+     value of a yes or no field as the record shows it ("Value: Yes"). A record whose name the person cannot read shows its
      identifier, and a password is covered. The sentence is in the person's language, and a text
      of theirs that is saved (a reason, a note) keeps their words. With
      "Run it" it is done; with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they
@@ -4046,7 +4053,8 @@ In: the session, the message and the files they attach.
 Out: whatever was accepted, done as if the person did it. Each message counts towards the month's limit (BASE-F104).
 If it fails: as with the other assistant (BASE-F106). What the Hub is already known to refuse (a value that is not
 valid, a record that does not exist, what the action's app checks) never reaches the card: the assistant says why, or
-corrects the value and goes on; and if the app has another action that does the same with a manager's approval
+corrects the value and goes on; nor does a card show when the Hub does not answer that check, as nobody would know what
+it has to say; and if the app has another action that does the same with a manager's approval
 (deleting a check with something ordered on it, SALE-F18), it proposes that one and says the approval will be needed.
 If a change is refused later, the receipt says why and nothing is
 saved; if the assistant proposes it again, it changes only what the refusal names and keeps the rest of the data, also

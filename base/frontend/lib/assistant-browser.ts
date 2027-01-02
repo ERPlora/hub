@@ -13,13 +13,14 @@ import type { SessionMe } from '@erplora/ui/shell';
 import type { Router } from 'vue-router';
 
 import { type AskApproval, questionOf, withApproval } from './approval';
-import { answerTold, type AnswerWords, answerWords } from './assistant-answer';
+import type { OperationWordsOut } from '../../../frontend/generated/operation-types/base';
+import { answerTold, answerWords, withCodes } from './assistant-answer';
 import { appsTold } from './assistant-apps';
 import { attachedContent, attachedName, withAttachments } from './assistant-attachments';
 import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
 import { drawnCard } from './assistant-card-preview';
 import { CONTRACTS_TOLD, contractsOf, operationsCatalog } from './assistant-catalog';
-import { refusalOf, type RefusedFirst, WRITE_REFUSED } from './assistant-check';
+import { checkedFirst, type RefusedFirst, WRITE_REFUSED } from './assistant-check';
 import { withoutDays } from './assistant-days';
 import { findTool } from './assistant-find';
 import { operationNamed, type Operations, screenIndex } from './assistant-index';
@@ -46,8 +47,8 @@ interface Asked {
   kind: RanOperation['kind'];
   app: string;
   app_name: string;
-  /** What its answer is told with. */
-  words?: Promise<AnswerWords | undefined>;
+  /** What its answer is told with, and its card drawn with. */
+  words?: Promise<OperationWordsOut | undefined>;
 }
 
 /** The client, for an operation whose name the model gives. */
@@ -169,25 +170,31 @@ interface Writing {
   drafts: Drafts;
   t: Translate;
   ask?: AskApproval;
-  words: ReturnType<typeof answerWords>;
+}
+
+/** `asked` with the words its answer is told with, and each name the model gave of an option sent as its code. */
+async function worded(client: LiveClient, asked: Asked, words: ReturnType<typeof answerWords>): Promise<Asked> {
+  const told = words(client, asked.operation);
+  return { ...asked, input: withCodes(asked.input, (await told)?.fields), words: told };
 }
 
 /** The write `asked`, once nothing is known against it and the person says yes to its card. */
-async function written(client: LiveClient, { asked, summary, confirm, files }: Pick<PageCall, 'confirm' | 'files'> & { asked: Asked; summary: string }, { attempts, drafts, t, ask, words }: Writing) {
+async function written(client: LiveClient, { asked, summary, confirm, files }: Pick<PageCall, 'confirm' | 'files'> & { asked: Asked; summary: string }, { attempts, drafts, t, ask }: Writing) {
   const again = attempts.sent(asked);
   const input = withAttachments(attempts.keyed(asked), files, attachedContent);
-  const refusal = again ? undefined : await refusalOf(client, asked.operation, input);
-  if (refusal) {
+  const checked = again ? { said: attempts.said(asked) } : await checkedFirst(client, asked.operation, input).catch((unanswered: unknown) => ({ unanswered }));
+  if (!('said' in checked)) {
     attempts.unsent(asked);
-    return refusedFirst(asked, refusal);
+    return 'refusal' in checked ? refusedFirst(asked, checked.refusal) : failed(asked, checked.unanswered);
   }
-  const shown = { ...asked, summary, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
+  attempts.saying(asked, checked.said);
+  const shown = { ...asked, summary, said: checked.said, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
   const card = await drawnCard(client, shown, t);
   if ('refused' in card || !(await confirm(card)).accepted) {
     if (!again) attempts.unsent(asked);
     return 'refused' in card ? failed(asked, card.refused) : cancelled(asked);
   }
-  const reply = await called(client, { ...asked, input, words: words(client, asked.operation) }, ask);
+  const reply = await called(client, { ...asked, input }, ask);
   attempts.ended(asked, reply);
   if (reply.parts.ran?.outcome === 'ok') drafts.sent(asked.input);
   return reply;
@@ -205,7 +212,7 @@ function screenOf(router: () => Router) {
 export function assistantBrowser({ me, router, t }: AssistantPage, ask?: AskApproval): AssistantBrowser {
   const screen = screenOf(router);
   const wordsOf = answerWords();
-  const writing: Writing = { attempts: attemptKeys(), drafts: screen.drafts, t, ask, words: wordsOf };
+  const writing: Writing = { attempts: attemptKeys(), drafts: screen.drafts, t, ask };
   const appsLines = appsTold();
   const reach = roleReach();
   const catalog = operationsCatalog();
@@ -215,10 +222,10 @@ export function assistantBrowser({ me, router, t }: AssistantPage, ask?: AskAppr
   async function write(client: LiveClient, args: Record<string, unknown>, { confirm, files }: PageCall) {
     const asked = await asking(client, args, 'command');
     if (reach.denies(asked.operation)) return replied(asked, { error: ROLE_DENIED }, { outcome: 'refused' });
-    return written(client, { asked, summary: summaryOf(args), confirm, files }, writing);
+    return written(client, { asked: await worded(client, asked, wordsOf), summary: summaryOf(args), confirm, files }, writing);
   }
 
-  const read = (client: LiveClient, asked: Asked) => called(client, { ...asked, words: wordsOf(client, asked.operation) }, ask);
+  const read = async (client: LiveClient, asked: Asked) => called(client, await worded(client, asked, wordsOf), ask);
 
   const hubTools = (client: LiveClient): AssistantPageTool[] => [
     { ...DESCRIBE, run: async ({ app, operations }) => contractsOf(client, String(app), (operations as unknown[] | undefined)?.map(String)) },

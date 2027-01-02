@@ -1209,6 +1209,7 @@ Entra: las apps del negocio, lo que necesita cada una y cuáles eligió el negoc
 Sale: la app apagada en este negocio, y las que llegaron solo con ella, con sus datos intactos.
 Si falla: si otra app en marcha la necesita, no cambia nada; si no se puede desactivar, no ofrece «Desactivar». Con
 «Cancelar», tampoco cambia nada. Desde el asistente, un nombre que vale para varias apps no saca tarjeta: pregunta cuál.
+Tampoco la saca una app que otra en marcha necesita: dice cuál hay que desactivar antes («Desactiva antes Reservas.»).
 Implicados: VERIFACTU-F32, BASE-F24, BASE-F25, BASE-F26
 
 ### BASE-F24 Volver a activar una app
@@ -3849,11 +3850,13 @@ Pasos:
      que siguiera abierta no continúa: empieza una nueva.
   2. Pide lo que necesita con sus palabras. El asistente mira qué se puede hacer en cada app activa, consulta los
      datos y la ayuda de la app y contesta, igual que si la persona abriera ella las pantallas. Sabe el nombre de cada
-     app activa y para qué sirve, así que entiende de qué app le habla la persona: «el agente» es la app Agente, no el
-     propio asistente. Si lo que pide es de una app que el negocio tiene apagada, se lo dice y le indica que se
+     app activa y para qué sirve, también de las que su rol no le deja ver, así que entiende de qué app le habla la
+     persona: «el agente» es la app Agente, no el propio asistente, y a un empleado le dice que su rol no le deja
+     asignarlo y quién puede. Si lo que pide es de una app que el negocio tiene apagada, se lo dice y le indica que se
      enciende en Apps › «Añadir apps», sin hacerlo con otra app. La hora a la que pasó algo la dice en la hora del
-     negocio, como las pantallas; un importe, en su moneda («25,00 €»), y una fecha o una serie que se repite, con su día
-     de la semana. Antes de proponer un
+     negocio, como las pantallas; un importe, en su moneda («25,00 €»); una fecha o una serie que se repite, con su día
+     de la semana, y cada opción de una lista, por el nombre que le da su pantalla («Contacto», «En el local»,
+     «Esperando»), nunca por su código. Antes de proponer un
      cambio hace una pregunta corta, y no propone nada, si la persona cuenta algo sin pedir nada («se han roto 3
      botellas»), si lo que nombra encaja con más de un registro o con ninguno seguro, si falta un dato obligatorio que
      ninguna consulta da o si puede ser una vez o siempre («cerramos el viernes»). Lo que se sabe consultando lo
@@ -3869,9 +3872,13 @@ Pasos:
      dentro de una lista o de otro dato lleva también su etiqueta en su idioma («Línea: Caña de cerveza», «Trabaja: No»),
      y lo que el Hub pone por su cuenta y la persona no lee (la versión de la cuenta que leyó la pantalla, la clave de un
      paso dentro de su automatización, lo que manda Microsoft al volver de iniciar sesión) no sale. Una automatización
-     sale con las palabras de su editor: cómo arranca («Tipo: Pasa algo»), qué tiene que pasar («Qué pasa: Un
-     artículo cruza su stock mínimo»), cada paso por lo que hace («Paso: Hacer algo · Acción: Crear una tarea») y lo que
-     manda cada paso con las palabras de esa acción («Con: Prioridad: Alta»). Un
+     sale con las frases de su lista y de su editor (FLOW-F17): cuándo arranca («Arranca con: Cuando un artículo cruza su
+     stock mínimo») y cada paso («Pasos: Crear una tarea»). Cuando la app de la acción tiene algo que
+     la persona ha de ver antes de decir que sí, la tarjeta lo enseña entre esos datos, calculado por el Hub y no por el
+     asistente: la frase que se le lee a un cliente al apuntar su consentimiento («Léelo en voz alta», CUSTOMER-F14), las
+     apps que se apagan o se encienden con otra («Otras apps», BASE-F23 y BASE-F24) o, al cobrar en efectivo, el «Total» y
+     el «Cambio» (SALE-F01). Un campo propio nuevo dice de qué fichas es por su nombre
+     («En: Clientes»), y el valor de un campo de sí o no, como la ficha («Valor: Sí»). Un
      registro cuyo nombre la persona no puede leer sale con su identificador,
      y una contraseña, tapada. La frase va en el idioma de la persona, y un texto suyo que se guarda (un motivo, una nota)
      va con sus palabras. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo
@@ -3917,7 +3924,8 @@ Sale: lo que se haya aceptado, hecho como si lo hiciera la persona. Cada mensaje
 (BASE-F104).
 Si falla: igual que con el otro asistente (BASE-F106). Lo que ya se sabe que el Hub va a rechazar (un dato que no vale,
 un registro que no existe, lo que comprueba la app de esa acción) no llega a la tarjeta: el asistente dice por qué, o
-corrige el dato y sigue; y si la app tiene otra acción que hace lo mismo con la aprobación de un responsable (eliminar
+corrige el dato y sigue; tampoco sale la tarjeta si el Hub no contesta a esa comprobación, porque no se sabría qué tiene
+que decir; y si la app tiene otra acción que hace lo mismo con la aprobación de un responsable (eliminar
 una cuenta con algo pedido, SALE-F18), propone esa y avisa de que hará falta. Si un cambio se rechaza después, el recibo
 dice por qué y no se guarda nada; si el asistente lo vuelve a proponer, cambia solo lo que dice el rechazo y conserva los demás datos, también los
 que tomó de un fichero adjunto. Un fichero adjuntado antes de recargar la página ya no está: no sale la tarjeta y el

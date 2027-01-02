@@ -128,12 +128,45 @@ describe('useTill: the check on screen, once it is read', () => {
     return got;
   }
 
-  it('with no check on screen, or with the check already read, it is there at once', async () => {
+  it('with no check on screen, nothing: the hub is not asked', async () => {
     const s = await setup();
     expect((await reading(s)).check).toBeNull();
+    expect(s.sent()).toEqual([]);
+  });
+
+  it('a check already on screen is read again from the hub: what it says now, not what this screen last heard', async () => {
+    const s = await setup();
     s.reply(CHECK);
     await s.till().addProduct(product({ id: 'p1' }), null);
-    expect((await reading(s)).check?.id).toBe('o1');
+    const now = order({ id: 'o1', version: 3, lines: [line({ id: 'l1' }), line({ id: 'l2' })] });
+    s.reply(now);
+    expect((await reading(s)).check).toEqual(now);
+    expect(s.sent().at(-1)).toMatchObject({ path: '/api/sale/orders/detail', query: { order_id: 'o1' } });
+  });
+
+  // A till kept behind another page follows nothing: the assistant may have charged its check meanwhile (hub#5715).
+  it('a check on screen charged meanwhile, unheard, is let go and said: nothing is on screen', async () => {
+    const s = await setup();
+    s.reply(CHECK);
+    await s.till().addProduct(product({ id: 'p1' }), null);
+    s.reply(order({ id: 'o1', version: 2, status: 'completed' }));
+    expect((await reading(s)).check).toBeNull();
+    expect(s.till().orderId.value).toBeNull();
+    expect(toastError).toHaveBeenCalledWith('That check is already closed: the screen starts a new one.');
+  });
+
+  it('a check on screen the hub cannot find is let go; without an answer, what this screen knows', async () => {
+    const s = await setup();
+    s.reply(CHECK);
+    await s.till().addProduct(product({ id: 'p1' }), null);
+    s.net.onApi(() => Response.json({ error: { code: 'sale.order_not_found', message: 'No such check.' } }, { status: 404 }));
+    expect((await reading(s)).check).toBeNull();
+    expect(s.till().orderId.value).toBeNull();
+    const offline = await setup();
+    offline.reply(CHECK);
+    await offline.till().addProduct(product({ id: 'p1' }), null);
+    offline.net.onApi(() => Promise.reject(new TypeError('Failed to fetch')));
+    expect((await reading(offline)).check).toEqual(CHECK);
   });
 
   it('a check the device remembers is known before its lines (the till mounted afresh): it waits for its live result', async () => {

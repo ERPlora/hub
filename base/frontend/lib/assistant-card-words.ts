@@ -4,7 +4,7 @@ import type { AssistantCard, Money } from '@erplora/ui/components';
 import { isQueryRoute, type LiveClient } from '@erplora/ui/sdk';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
-import type { DatumWords } from '../../../frontend/generated/operation-types/base';
+import type { DatumWords, OperationWordsOut } from '../../../frontend/generated/operation-types/base';
 import type { Translate } from './translate';
 import { businessNow } from './zone';
 
@@ -24,11 +24,21 @@ export interface CardWords {
   read: (operation: string, input: Data) => Promise<Data | undefined>;
 }
 
+/** What `base.operation.words` answers that a card is drawn with. */
+type Told = Pick<OperationWordsOut, 'risk' | 'fields'> & { money?: Money };
+
+/** A write to draw the card of, with the words of its operation when they were already asked for. */
+export interface WordsOf {
+  operation: string;
+  words?: Promise<Told | undefined>;
+}
+
 /** The words of `operation` in the language of the person, with the business's currency as the Hub says it: the tab
  *  may not know the business yet when the first card comes. With none at hand, its data go by their own names, its
  *  amounts in the currency the tab knows, and it is taken as dangerous. */
-export async function cardWords(client: LiveClient, operation: string, t: Translate): Promise<CardWords> {
-  const told = await client.api.call('base.operation.words', { operation }).catch(() => ({ risk: 'high' as const, fields: {}, money: undefined }));
+export async function cardWords(client: LiveClient, { operation, words }: WordsOf, t: Translate): Promise<CardWords> {
+  const fallback: Told = { risk: 'high', fields: {} };
+  const told = (await words) ?? (await client.api.call('base.operation.words', { operation }).catch(() => fallback));
   const business = businessNow(client);
   const money = told.money ?? (business && { currency: business.currency, decimals: business.currency_decimals });
   return { operation, risk: told.risk, t, fields: told.fields, zone: business?.timezone, money, read: readOnce(client) };

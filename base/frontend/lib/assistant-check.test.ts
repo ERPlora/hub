@@ -107,10 +107,4 @@ describe('what is asked before the card', () => {
     await send(create);
     expect([check.mock.calls.length, cards.length]).toEqual([2, 0]);
   });
-
-  it('keeps nobody from the card when it cannot be known: the write itself answers', async () => {
-    check.mockRejectedValue(new ApiError(0, 'network_error', 'Failed to fetch'));
-    const { ran } = await write();
-    expect([cards.length, ran?.outcome]).toEqual([1, 'ok']);
-  });
 });

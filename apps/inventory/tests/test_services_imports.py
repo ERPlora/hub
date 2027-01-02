@@ -27,6 +27,7 @@ from apps.inventory.tests.test_services import (
     write_off,
 )
 from apps.tax.models import TaxCategory
+from apps.tax.schemas.aliases import AliasResolveIn
 
 from .conftest import HUB_DB, ctx_with
 
@@ -402,16 +403,25 @@ EXPORT_FIELDS = {
 
 
 def exported_rows():
-    """The product export read back as the import's rows (its headers are the import's)."""
+    """The product export read back as the rows the browser's import sends: its headers are the import's, and each
+    fiscal text goes as the key Taxes reads in it, as the import asks ``tax.alias.resolve`` before sending them."""
     import csv
     import io
 
     from apps.inventory.schemas.products import ProductFiltersIn
 
     content = run("inventory.product.export", ProductFiltersIn()).content.lstrip("﻿")
-    return [
+    rows = [
         {field: cells[header] for header, field in EXPORT_FIELDS.items()} for cells in csv.DictReader(io.StringIO(content))
     ]
+    return [row | {"tax_category_key": key_read_in(row["tax_category_key"])} for row in rows]
+
+
+def key_read_in(text):
+    """The key of the tax category Taxes reads in a fiscal text; a text it does not read stays as it is."""
+    if not text:
+        return text
+    return run("tax.alias.resolve", AliasResolveIn(text=text)).tax_category_key or text
 
 
 def test_the_catalog_exported_and_imported_again_is_skipped_untouched_even_with_a_negative_stock():
@@ -436,13 +446,14 @@ def test_an_exported_catalog_imports_into_an_empty_one_as_it_was():
 
     assert import_products(*rows).created == 1
     again = Product.objects.get(is_deleted=False)
-    assert (again.name, again.price, again.cost, again.stock, again.unit, again.ean13) == (
+    assert (again.name, again.price, again.cost, again.stock, again.unit, again.ean13, again.tax_category.key) == (
         "=Gambas",
         1250,
         820,
         Decimal("2.5"),
         "kg",
         "8412345678905",
+        TAX,
     )
 
 
