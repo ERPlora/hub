@@ -54,7 +54,7 @@ async function threeSizes(page: Page, name: string): Promise<void> {
 
 /** The fields of the dialog in the order it shows them: the name each one goes by, its label and its placeholder. */
 async function fieldsOf(dialog: Locator): Promise<Array<Record<string, string | null>>> {
-  return dialog.locator('ion-input, ion-select, ion-toggle').evaluateAll((controls) =>
+  return dialog.locator('ion-input, ion-textarea, ion-select, ion-toggle').evaluateAll((controls) =>
     controls
       .filter((control) => !control.closest('ion-popover'))
       .map((control) => ({
@@ -91,7 +91,7 @@ for (const language of ['en', 'es'] as const) {
 
     await dialog.locator('[data-testid=tax-category-form-key] input').fill('e2e.photo_form');
     await dialog.locator('[data-testid=tax-category-form-name] input').fill('E2E photo');
-    await dialog.locator('[data-testid=tax-category-form-description] input').fill('A category of the photos');
+    await dialog.locator('[data-testid=tax-category-form-description]').locator('input, textarea').fill('A category of the photos');
     await threeSizes(page, `category-new-filled-${language}`);
     await dialog.locator('[data-testid=tax-category-form-submit]').click();
     await expect(dialog).toBeHidden();

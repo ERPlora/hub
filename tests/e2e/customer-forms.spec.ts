@@ -228,7 +228,7 @@ for (const language of ['en', 'es'] as const) {
 
       await inputOf(dialog, `${dialogId}-name`).fill(name);
       if (kind === 'group') {
-        await inputOf(dialog, `${dialogId}-description`).fill('The customers of the photos');
+        await dialog.locator(`[data-testid=${dialogId}-description]`).locator('input, textarea').fill('The customers of the photos');
         await either(dialog, `${dialogId}-order`, `${dialogId}-sort_order`).locator('input').fill('5');
       } else {
         await pickSelect(page, dialog.locator(`[data-testid=${dialogId}-color]`), language === 'en' ? /^Green$/ : /^Verde$/);
