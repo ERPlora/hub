@@ -160,12 +160,12 @@ def test_whoever_holds_only_the_writes_permission_of_the_app_gets_its_card(write
 @pytest.mark.parametrize("role", ["hub_employee", "hub_accountant"])
 @pytest.mark.parametrize("write", WRITES)
 def test_whoever_may_not_do_the_write_hears_no_booking_of_the_words(role, write):
-    """The employee sees the inbox and may not act on it; the accountancy firm sees neither: no card, and no name."""
+    """The employee sees the inbox and may not act on it; the accountancy firm sees neither: no card, and no name of
+    the booking. The full names, because the examples of other apps' tools may share a surname."""
     make_salon()
     plan = asked(write, {"customer": "Pablo"}, ctx_for(role))
     assert (plan["confirm"], plan["pending"]) == (None, [])
-    # The tools carry the examples of other apps, with names of their own.
-    assert "Ruiz" not in str({key: value for key, value in plan.items() if key != "tools"})
+    assert [name for name in ("Pablo Ruiz", "Bea Ruiz") if name in str(plan)] == []
 
 
 # ── The yes holds only for the booking the card showed ────────────────────────────────────────────────────────────────
