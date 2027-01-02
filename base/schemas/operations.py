@@ -104,8 +104,8 @@ class OperationNameIn(Schema):
         max_length=200, description="The datum, by its path in the data: `payments.method`.", examples=["sale_id"]
     )
     value: str = Field(
-        max_length=4000,
-        description="What the datum says of the record: its id, its number or its name; a datum that is an object, as JSON.",
+        max_length=500,
+        description="What the datum says of the record: its id, its number or its name.",
         examples=["0190fbe5-9a01-7bc3-8d45-f60718293a4b"],
     )
     beside: Json[dict[str, str | int | float | bool | None]] = Field(

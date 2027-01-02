@@ -16,18 +16,8 @@ export interface CardOf {
   said?: AssistantField[] | null;
 }
 
-/** The read that says each text of the data of another operation a datum holds (a step's `params`, which may carry
- *  data of its automation), and where that datum is. */
-interface Texts {
-  refers: NonNullable<DatumWords['refers']>;
-  at: DatumAt;
-}
-
-/** Where the data of an object are said: the words of the object and, inside a datum that has it, `texts`. */
-type Within = CardWords & { path?: string; texts?: Texts };
-
 /** Where a datum is said: the words of its object, the object itself and the path of the datum. */
-type Place = Within & DatumAt;
+type Place = CardWords & DatumAt;
 
 const HIDDEN = '••••••••';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -75,33 +65,21 @@ async function listOf(items: unknown[], words: DatumWords | undefined, at: Place
 
 /** The words an object is said with: those of the operation the datum beside it names (the data a step sends), else its
  *  own. */
-async function objectWords(words: DatumWords | undefined, at: Place): Promise<Within> {
+async function objectWords(words: DatumWords | undefined, at: Place): Promise<CardWords & { path?: string }> {
   const operation = words?.input_of ? at.beside[words.input_of] : undefined;
   const told = typeof operation === 'string' ? await at.read('base.operation.words', { operation }) : undefined;
   const fields = told?.fields as CardWords['fields'] | undefined;
-  const texts = words?.input_of && words.refers ? { refers: words.refers, at } : at.texts;
-  return fields && typeof operation === 'string' ? { ...at, operation, fields, path: undefined, texts } : { ...at, fields: words?.fields ?? {}, texts };
-}
-
-/** A text or a figure by its words; else, a text by the read of the texts it is among; else, as it is. */
-async function scalarOf(value: string | number, words: DatumWords | undefined, at: Place): Promise<string> {
-  const said = value !== '' && words ? await saidAs(value, words, at) : undefined;
-  const texts = said === undefined && typeof value === 'string' && value !== '' ? at.texts : undefined;
-  const named = texts && (await recordName(String(value), texts.refers, texts.at));
-  return (said ?? named ?? textOf(String(value), at.zone)) || '—';
-}
-
-/** An object its app names in words (a condition) by them; any other, or one that cannot be named, by its data. */
-async function objectOf(value: CardOf['input'], words: DatumWords | undefined, at: Place): Promise<string> {
-  const named = words?.refers && !words.input_of ? await recordName(JSON.stringify(value), words.refers, at) : undefined;
-  return named ?? ((await linesOf(value, await objectWords(words, at))).join(' · ') || '—');
+  return fields && typeof operation === 'string' ? { ...at, operation, fields, path: undefined } : { ...at, fields: words?.fields ?? {} };
 }
 
 async function valueOf(value: unknown, words: DatumWords | undefined, at: Place): Promise<string> {
   if (typeof value === 'boolean') return yesOrNo(value);
-  if (typeof value === 'string' || typeof value === 'number') return scalarOf(value, words, at);
+  if (typeof value === 'string' || typeof value === 'number') {
+    const said = value !== '' && words ? await saidAs(value, words, at) : undefined;
+    return (said ?? textOf(String(value), at.zone)) || '—';
+  }
   if (Array.isArray(value)) return (await listOf(value, words, at)) || '—';
-  return objectOf((value ?? {}) as CardOf['input'], words, at);
+  return (await linesOf((value ?? {}) as CardOf['input'], await objectWords(words, at))).join(' · ') || '—';
 }
 
 /** `guest_phone` → `Guest phone`: a datum its operation has no words for. */
@@ -114,7 +92,7 @@ const given = (value: unknown) => value !== undefined && value !== null && value
 
 /** Each datum of `input`, by its label and its value; a record another datum of `input` names instead, the key of an
  *  attempt and a datum of the system, not at all. `at` has the path of `input` when it is the object of a datum. */
-async function dataOf(input: CardOf['input'], at: Within): Promise<AssistantField[]> {
+async function dataOf(input: CardOf['input'], at: CardWords & { path?: string }): Promise<AssistantField[]> {
   const place = { ...at, money: await moneyOf(input, at), beside: input };
   const words = (name: string) => (Object.hasOwn(at.fields, name) ? at.fields[name] : undefined);
   const unseen = (name: string) => words(name)?.hidden || words(name)?.refers?.unless.some((other) => given(input[other]));

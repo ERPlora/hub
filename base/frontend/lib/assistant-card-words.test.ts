@@ -189,44 +189,6 @@ describe('what the card leaves out and whose words say an object', () => {
     expect(cardLine(card, { locale: 'es', t: (key) => key }).split('\n').slice(2)).toEqual(['Pasos: Acción: Crear una tarea · Con: Título: Reponer · Prioridad: Alta']);
   });
 
-  it('says an object its app names in words by them, asked with the object as JSON and the data beside it', async () => {
-    const filter = { 'input.difference': { neq: 0 } };
-    const trigger = {
-      event: datumWords('Qué pasa', { refers: { ...namedBy('flow.event.get', ['label']), param: 'event' } }),
-      filter: datumWords('Filtro', { refers: { ...namedBy('flow.condition.get', ['label'], { within: ['event'] }), param: 'when' } }),
-    };
-    const names = { 'trigger.event': 'Se cierra una caja', 'trigger.filter': 'Diferencia distinto de 0' };
-    const input = { trigger: { event: 'cash_register.session.closed', filter } };
-    expect(await said(input, { trigger: datumWords('Arranca con', { fields: trigger }) }, names)).toEqual([
-      'Arranca con: Qué pasa: Se cierra una caja · Filtro: Diferencia distinto de 0',
-    ]);
-    expect(reads()).toContainEqual(named('trigger.filter', JSON.stringify(filter), JSON.stringify({ event: 'cash_register.session.closed' })));
-  });
-
-  it('says an object its app cannot name by its own data', async () => {
-    const fields = { filter: datumWords('Filtro', { refers: { ...namedBy('flow.condition.get', ['label']), param: 'when' } }) };
-    expect(await said({ filter: { total: 5 } }, fields, { filter: null })).toEqual(['Filtro: Total: 5']);
-  });
-
-  it('says each text a step sends with the data of its automation by their names, as its app says them', async () => {
-    const texts = { ...namedBy('flow.text.get', ['label']), param: 'text' };
-    const step = { operation: datumWords('Acción'), params: datumWords('Con', { input_of: 'operation', refers: texts }) };
-    const task = { title: datumWords('Título'), priority: datumWords('Prioridad', { options: { high: 'Alta' } }), note: datumWords('Nota') };
-    const title = 'Revisar el descuadre de la caja {{input.number}}';
-    call.mockImplementation(async (operation: string, asked: { operation?: string; datum?: string; value?: string }) => {
-      if (operation === 'base.operation.words') return { fields: asked.operation === 'task.task.create' ? task : { steps: datumWords('Pasos', { fields: step }) }, risk: 'normal' };
-      if (operation === 'base.operation.name' && asked.datum === 'steps.params') return { name: asked.value === title ? 'Revisar el descuadre de la caja «Número»' : null };
-      throw new ApiError(404, 'not_found', 'x');
-    });
-    const sent = { steps: [{ operation: 'task.task.create', params: { title, priority: 'high', note: 'Urgente' } }] };
-    const card = await writeCard({ operation: 'flow.flow.create', app: 'flow', app_name: 'Automatizaciones', input: sent }, 'Frase', await cardWords(client, { operation: 'flow.flow.create' }, (key) => key));
-    expect(cardLine(card, { locale: 'es', t: (key) => key }).split('\n').slice(2)).toEqual([
-      'Pasos: Acción: task.task.create · Con: Título: Revisar el descuadre de la caja «Número» · Prioridad: Alta · Nota: Urgente',
-    ]);
-    const asked = call.mock.calls.filter(([operation]) => operation === 'base.operation.name').map(([, input]) => input);
-    expect(asked).toEqual([title, 'Urgente'].map((value) => ({ operation: 'flow.flow.create', datum: 'steps.params', value, beside: '{}' })));
-  });
-
   it('says such an object by its own data when the action it names has no words', async () => {
     const fields = { operation: datumWords('Acción'), params: datumWords('Con', { input_of: 'operation' }) };
     expect(await said({ operation: 'task.task.create', params: { priority: 'high' } }, fields)).toEqual(['Acción: task.task.create', 'Con: Priority: high']);

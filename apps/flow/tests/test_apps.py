@@ -18,8 +18,6 @@ PERMISSIONS = ["flow.view", "flow.manage", "flow.answer", "flow.answer_manager"]
 QUERIES = {
     "flow.operation.get",
     "flow.event.get",
-    "flow.condition.get",
-    "flow.text.get",
     "flow.flow.list",
     "flow.flow.detail",
     "flow.flow.status",

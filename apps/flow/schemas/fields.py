@@ -92,11 +92,6 @@ A_DRAFT = names("flow.draft.get")
 A_RUN = names("flow.run.get", name=("label",))
 A_QUESTION = names("flow.question.get", name=("title",))
 AN_EVENT = names("flow.event.get", by="event", name=("label",))
-#: A condition and a text a run fills with data, said on a write's card as the editor says them; the «Only when…» of an
-#: event with that event, whose data may take a value of a list. The data of a step are each a text of this kind.
-A_CONDITION = names("flow.condition.get", by="when", name=("label",))
-AN_EVENT_CONDITION = names("flow.condition.get", by="when", name=("label",), within=("event",))
-A_TEXT = names("flow.text.get", by="text", name=("label",))
 
 # Field descriptions shared by several schemas (the assistant reads them).
 D_FLOW_ID = "The automation's id. Give it, or its name in `flow`."

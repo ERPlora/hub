@@ -1845,7 +1845,7 @@ export interface OperationNameIn {
   operation: string;
   /** The datum, by its path in the data: `payments.method`. */
   datum: string;
-  /** What the datum says of the record: its id, its number or its name; a datum that is an object, as JSON. */
+  /** What the datum says of the record: its id, its number or its name. */
   value: string;
   /** The data of its own object, as JSON: the ones its record is read with, as its words say. */
   beside?: string;

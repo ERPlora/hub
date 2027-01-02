@@ -11,7 +11,6 @@ from pydantic import AwareDatetime, field_validator, model_validator
 from apps.flow.models import EVENT_MAX_LENGTH
 from apps.flow.schemas.fields import (
     AN_EVENT,
-    AN_EVENT_CONDITION,
     BAD_EVENT,
     FILTER_INPUT_ONLY,
     NO_EVENT,
@@ -35,7 +34,6 @@ class EventTrigger(Document):
     )
     filter: Condition = Field(
         default_factory=dict,
-        json_schema_extra=AN_EVENT_CONDITION,
         description="«Only when…»: comparisons on what the event brings (`input.…`), as in a condition's `when`.",
     )
 

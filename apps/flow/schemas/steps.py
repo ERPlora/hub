@@ -10,8 +10,6 @@ from pydantic import AfterValidator, StringConstraints, ValidationError, Validat
 
 from apps.flow import document, phrasing
 from apps.flow.schemas.fields import (
-    A_CONDITION,
-    A_TEXT,
     AN_ACTION,
     ASK_THEN,
     BAD_ACTION,
@@ -39,21 +37,18 @@ D_RUN_IF = "«Only if…»: comparisons as in a condition's `when`."
 D_ON_ERROR = "What a failure of this step does: `stop` (none) or `continue`."
 # A step's kind, as the editor's buttons say it.
 STEP_KIND = {"choices_of": "step_kind"}
-#: A step's «Only if…» and what its failure does, alike in every step that has them.
-RunIf = Annotated[StepCondition | None, Field(title=gettext_noop("Only if"), description=D_RUN_IF, json_schema_extra=A_CONDITION)]
-OnError = Annotated[Literal["stop", "continue"] | None, Field(title=gettext_noop("If it fails"), description=D_ON_ERROR)]
 
 
 class _OperationStep(Document):
     id: StepId = Field(json_schema_extra=SYSTEM_DATUM,
         description="The step's id; later steps read what it leaves as `steps.<id>.<field>`."
     )
-    run_if: RunIf = None
-    on_error: OnError = None
+    run_if: StepCondition | None = Field(None, title=gettext_noop("Only if"), description=D_RUN_IF)
+    on_error: Literal["stop", "continue"] | None = Field(None, title=gettext_noop("If it fails"), description=D_ON_ERROR)
     operation: str = Field(title=gettext_noop("Action"), json_schema_extra=AN_ACTION,
         max_length=96, description="The operation of another app, by its name."
     )
-    params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra={**input_of("operation"), **A_TEXT},
+    params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra=input_of("operation"),
         default_factory=dict,
         description="What the operation receives, each input by its name.",
     )
@@ -93,12 +88,12 @@ class ConditionStep(Document):
         description="Only continue if: otherwise the run ends here, without error.",
         json_schema_extra=STEP_KIND,
     )
-    when: StepCondition = Field(description=D_CONDITION, json_schema_extra=A_CONDITION)
+    when: StepCondition = Field(description=D_CONDITION)
 
 
 class DelayStep(Document):
     id: StepId = Field(json_schema_extra=SYSTEM_DATUM, description="The step's id.")
-    run_if: RunIf = None
+    run_if: StepCondition | None = Field(None, title=gettext_noop("Only if"), description=D_RUN_IF)
     kind: Literal["delay"] = Field(title=gettext_noop("Step"), description="Wait, counted from the previous step.", json_schema_extra=STEP_KIND)
     seconds: int = Field(title=gettext_noop("Wait (seconds)"),
         ge=document.MIN_DELAY_SECONDS,
@@ -131,7 +126,7 @@ class HttpStep(Document):
     id: StepId = Field(json_schema_extra=SYSTEM_DATUM, description="The step's id; later steps read `steps.<id>.status` and `steps.<id>.body`.")
     kind: Literal["http"] = Field(title=gettext_noop("Step"), description="Call another system: an https request, after the step's permission.", json_schema_extra=STEP_KIND)
     method: Literal["GET", "POST", "PUT", "PATCH", "DELETE"] = Field("POST", title=gettext_noop("Method"), description="The HTTP method.")
-    url: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)] = Field(title=gettext_noop("Address"), json_schema_extra=A_TEXT,
+    url: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)] = Field(title=gettext_noop("Address"),
         description="The address: https:// and its host written by hand; `{{…}}` data only in the path or the "
         "query (percent-encoded). Its origin is the permission it asks for (`http:https://host`)."
     )
@@ -144,11 +139,11 @@ class HttpStep(Document):
         "(`Bearer {{secret.SHOP_KEY}}`); `flow.secret.list` says which are saved, so ask which one to use.",
     )
     body: Annotated[str, StringConstraints(max_length=65536)] = Field(
-        "", json_schema_extra=A_TEXT, description="What to send, as text (a datum inserted in a JSON body is JSON-escaped)."
+        "", description="What to send, as text (a datum inserted in a JSON body is JSON-escaped)."
     )
     timeout: int = Field(10, title=gettext_noop("Seconds to wait"), ge=1, le=30, description="Seconds to wait for the answer, 1 to 30.")
-    run_if: RunIf = None
-    on_error: OnError = None
+    run_if: StepCondition | None = Field(None, title=gettext_noop("Only if"), description=D_RUN_IF)
+    on_error: Literal["stop", "continue"] | None = Field(None, title=gettext_noop("If it fails"), description=D_ON_ERROR)
 
     @field_validator("url")
     @classmethod
@@ -171,8 +166,8 @@ class AskStep(Document):
         description="The step's id; later steps read `steps.<id>.approved`, `.expired`, `.note` and `.answered_by`."
     )
     kind: Literal["ask"] = Field(title=gettext_noop("Step"), description="Ask someone first: the run waits for a person's yes or no.", json_schema_extra=STEP_KIND)
-    title: _text(300, 1) = Field(json_schema_extra=A_TEXT, description="The question, with `{{…}}` data filled in when it is asked.")
-    details: _text(2000) = Field("", json_schema_extra=A_TEXT, description="More words under the question, with `{{…}}` data.")
+    title: _text(300, 1) = Field(description="The question, with `{{…}}` data filled in when it is asked.")
+    details: _text(2000) = Field("", description="More words under the question, with `{{…}}` data.")
     role: QuestionRole = Field(
         "",
         description="Who answers: '' whoever runs the business, `manager` or `employee` (they always can too).",
@@ -187,7 +182,7 @@ class AskStep(Document):
         description="Nobody answered in time: `no` (what a no does), `stop` or `continue`.",
         json_schema_extra=ASK_THEN,
     )
-    run_if: RunIf = None
+    run_if: StepCondition | None = Field(None, title=gettext_noop("Only if"), description=D_RUN_IF)
 
 
 OperationName = Annotated[str, StringConstraints(strip_whitespace=True, max_length=96, pattern=NAME_RE.pattern)]
@@ -204,12 +199,12 @@ D_PINNED = (
 
 class UnansweredNotice(Document):
     operation: OperationName = Field(title=gettext_noop("Action"), json_schema_extra=AN_ACTION, description="The action done: a permission of the automation.")
-    params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra={**input_of("operation"), **A_TEXT}, default_factory=dict, description="What it receives, each input by its name.")
+    params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra=input_of("operation"), default_factory=dict, description="What it receives, each input by its name.")
 
 
 class WaitingNotice(Document):
     operation: OperationName = Field(title=gettext_noop("Action"), json_schema_extra=AN_ACTION, description="The action that tells them: a permission of the automation.")
-    params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra={**input_of("operation"), **A_TEXT}, default_factory=dict, description="What it receives, each input by its name.")
+    params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra=input_of("operation"), default_factory=dict, description="What it receives, each input by its name.")
     said: InputName = Field(title=gettext_noop("Words said"),
         description="The input of `params` the assistant words, in the language of whoever waits; without its words, "
         "the one written there goes."
@@ -229,7 +224,7 @@ class AssistantStep(Document):
         "names and the automation was granted.",
         json_schema_extra=STEP_KIND,
     )
-    prompt: _text(4000, 1) = Field(title=gettext_noop("What to ask it"), json_schema_extra=A_TEXT, description="What it is asked to do, with `{{…}}` data filled in when it runs.")
+    prompt: _text(4000, 1) = Field(title=gettext_noop("What to ask it"), description="What it is asked to do, with `{{…}}` data filled in when it runs.")
     tools: list[OperationName] = Field(title=gettext_noop("What it may use"), json_schema_extra=AN_ACTION,
         default_factory=list,
         max_length=20,
@@ -253,8 +248,8 @@ class AssistantStep(Document):
         "`steps.<id>.<name>`, a text, empty when it writes nothing.",
     )
     max_rounds: int = Field(6, title=gettext_noop("Most turns"), ge=1, le=10, description="Most times it may answer before it must be done: 1 to 10.")
-    run_if: RunIf = None
-    on_error: OnError = None
+    run_if: StepCondition | None = Field(None, title=gettext_noop("Only if"), description=D_RUN_IF)
+    on_error: Literal["stop", "continue"] | None = Field(None, title=gettext_noop("If it fails"), description=D_ON_ERROR)
 
 
 Step = Annotated[
