@@ -92,7 +92,7 @@ const original = ref<CustomerFields>();
 const form = ref<CustomerFields>();
 const fieldValues = ref<Record<string, OperationFieldValue | undefined>>({});
 /** The contact the card came without: it stays as it is. */
-const unseen = ref<string[]>([]);
+const unseen = computed(() => (customer.value ? unseenFields(customer.value) : []));
 /** The form and the custom fields as the edit opened. */
 const opened = ref('');
 const edited = () => JSON.stringify([form.value, fieldValues.value]);
@@ -127,7 +127,6 @@ function startEdit(): void {
   panel.value = null;
   original.value = fieldsFromDetail(customer.value);
   form.value = { ...original.value };
-  unseen.value = unseenFields(customer.value);
   fieldValues.value = customFieldValues(customer.value.custom_fields, locale.value);
   update.error.value = null;
   toSave.forget();

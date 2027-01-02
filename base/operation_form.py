@@ -54,7 +54,7 @@ def form_fields(op: Operation, schema: dict) -> list[dict]:
         shape = _scalar(prop, defs)
         if shape is None or words[name]["hidden"] or prop.get(FORM) is False:
             continue
-        fields.append(_field(op, name, prop, shape, words[name], name in required))
+        fields.append({**_field(op, name, prop, shape, words[name]), "required": name in required})
     return fields
 
 
@@ -84,7 +84,8 @@ def _long_text(op: Operation, name: str) -> bool:
     return bool(found) and isinstance(found[0], models.TextField)
 
 
-def _field(op: Operation, name: str, prop: dict, shape: dict, words: dict, required: bool) -> dict:
+def _field(op: Operation, name: str, prop: dict, shape: dict, words: dict) -> dict:
+    """The datum ``name`` as its form shows it; whether it is required is its object's to say."""
     search = _search(words["refers"])
     kind = "reference" if search else _kind(op, name, shape, words)
     values = [*shape.get("enum", []), *([shape["const"]] if "const" in shape else [])]
@@ -93,7 +94,6 @@ def _field(op: Operation, name: str, prop: dict, shape: dict, words: dict, requi
         "name": name,
         "label": words["label"],
         "kind": kind,
-        "required": required,
         **{key: shape.get(limit) for key, limit in LIMITS.items()},
         "options": [{"value": str(value), "label": words["options"].get(str(value), str(value))} for value in values],
         "placeholder": _example(prop, shape),
