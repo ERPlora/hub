@@ -691,7 +691,7 @@ could not be read" and imports nothing.
 Involved: TAX-F15
 
 ### INVENTORY-F11 Download the catalog in CSV to import it back
-<!-- from WORKBOOK.md sha256:7e29a8cef745 -->
+<!-- from WORKBOOK.md sha256:0252aca8e706 -->
 Status: done
 Actor: administrator, manager
 Screen: Products, Categories
@@ -707,7 +707,8 @@ Steps:
 In: the products or the categories that match the search and the filters.
 Out: the file, with the same headers the import recognises (Name, SKU, Price, Cost, Stock, Threshold,
 EAN-13, Description, Allergens, Unit, Tax category, Active), a column per own field of the business and the figures as they read on screen (€2.20, 3
-units), so it can be imported back without changing anything. Only the file of whoever sees the costs carries the
+units), so it can be imported back without changing anything. The tax category goes by its name in the language of
+whoever downloads ("Product — generic"), which the import recognises, never by its key. Only the file of whoever sees the costs carries the
 "Cost" column; the file of whoever does not see them comes out without it. It neither saves nor tells
 anything.
 If it fails: with no products, the file carries only the header. Without permission to export, the CSV of **Download**
