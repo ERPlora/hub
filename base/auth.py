@@ -139,6 +139,11 @@ def saas_url(path: str) -> str:
     return f"{settings.SAAS_URL.rstrip('/')}{path}"
 
 
+def account_url() -> str:
+    """The page of the person's account on erplora.com: their data, their password and their sessions."""
+    return saas_url(f"{SAAS_PANEL_PATH}/account")
+
+
 def saas_internal_url(path: str) -> str:
     """``path`` on the SaaS's internal URL: for every server-to-server ``/internal/*`` call."""
     return f"{settings.SAAS_INTERNAL_URL.rstrip('/')}{path}"

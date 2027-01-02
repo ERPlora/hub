@@ -3587,7 +3587,10 @@ Pasos:
      Tampoco lo que crea, cambia, enseña o borra un secreto: poner o quitar un PIN o una placa, crear, renovar o revocar
      una API key, subir o quitar el certificado, las claves de los pagos y de otros servicios, y conectar o desconectar
      una cuenta de correo o el número de WhatsApp. Pedido al asistente, tampoco por el propietario, dice en una frase que
-     se hace en su pantalla y da el enlace («Empleados › API keys», «Mi perfil»). Lo mismo hace el asistente que trabaja
+     se hace en su pantalla y da el enlace («Empleados › API keys», «Mi perfil»). La contraseña con la que se entra es la
+     de la cuenta de erplora.com, y en Mi perfil solo está el PIN: si se le pide cambiarla, lo dice y pone debajo «Ir a
+     Mi cuenta», que abre esa cuenta en otra pestaña; a quien no la recuerda le dice que
+     ponga una nueva desde la pantalla de entrada de erplora.com. En una caja abierta con PIN lo dice sin el botón. Lo mismo hace el asistente que trabaja
      desde el navegador (BASE-F144).
 Entra: el riesgo que la app declara en cada acción y sus datos; si la declara, su vista previa, leída con el permiso
 de la acción, como lo demás de la tarjeta (BASE-F97): quien puede enviar una factura por correo sin poder ver las

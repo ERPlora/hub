@@ -1,6 +1,6 @@
 // The card that asks to type starts, on a touch screen, on what it confirms: the keyboard opens when the box is touched,
 // never over a card nobody has read. With a mouse the box has the cursor. And what the assistant's answers and cards do
-// with an app that is off: a button that goes there, and the card that turns it on. The model is a
+// with an app that is off and with the password: a button that goes there, and the card that turns the app on. The model is a
 // script (played-turn.ts); every card is cancelled, so nothing changes.
 // flow: BASE-F97 BASE-F98 BASE-F144
 import { type Browser, type BrowserContext, type BrowserContextOptions, expect, type Page, test } from '@playwright/test';
@@ -78,6 +78,23 @@ test('BASE-F98 — with a mouse the card that asks to type has the cursor in its
   await expect(typed(page)).toBeFocused();
   await capture(page, 'hub-5731-mouse');
   await cancel(page);
+  await context.close();
+});
+
+test('BASE-F98 — the password of the account is a button that opens the account', async ({ browser }) => {
+  const [context, page] = await spanishOwner(browser);
+  const turn = playedTurn(page, TURN);
+  await openBrowserPanelAtHome(page);
+  const account = await page.evaluate(() => JSON.parse(document.getElementById('hub-home')!.textContent!).account_url as string);
+  expect(account).toMatch(/^https?:\/\//);
+  turn.script.push(says(`La contraseña con la que entras es la de tu cuenta de erplora.com: cámbiala en [Mi cuenta](${account}).`));
+  await ask(page, 'Cámbiame la contraseña');
+  const button = panel(page).getByTestId('assistant-go-outside');
+  await expect(button).toHaveText(/Ir a Mi cuenta/);
+  await expect(panel(page)).not.toContainText('No te fíes');
+  await captures(page, 'hub-5710-account');
+  const [opened] = await Promise.all([context.waitForEvent('page'), button.click()]);
+  expect(opened.url() === 'about:blank' ? account : opened.url()).toContain(new URL(account).host);
   await context.close();
 });
 

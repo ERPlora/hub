@@ -3687,7 +3687,7 @@ the card open nothing is done, and the answer ends in "The answer was cut off." 
 Involved: BASE-F98, BASE-F99, BASE-F101
 
 ### BASE-F98 Dangerous actions: type to confirm, or not from the chat
-<!-- from WORKBOOK.md sha256:e9238b9c5571 -->
+<!-- from WORKBOOK.md sha256:f528d60cd3ed -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3711,7 +3711,10 @@ Steps:
      renewing or revoking an API key, uploading or removing the certificate, the keys of payments and of other
      services, and connecting or disconnecting an email account or the WhatsApp number. Asked of the assistant, by the
      owner too, it says in one sentence that it is done on its screen and gives the link ("Employees › API keys", "My
-     profile"). The assistant that works from the browser does the same (BASE-F144).
+     profile"). The password they sign in with is the one of the erplora.com account, and My profile only has the PIN:
+     asked to change it, it says so and puts "Go to My account" below, which opens that account in another tab; whoever
+     does not remember it is told to set a new one from the sign-in screen of erplora.com. At a till opened
+     with a PIN it says so without the button. The assistant that works from the browser does the same (BASE-F144).
 In: the risk the app declares in each action, and its data; if it declares one, its preview, read with the action's
 permission, like the rest of the card (BASE-F97): whoever may email an invoice without being able to see the invoices
 sees which address it goes to.

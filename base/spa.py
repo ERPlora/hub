@@ -42,7 +42,7 @@ from base.attempt_fields import attempt_fields
 from base.access import CREDENTIAL_SESSION_KEY
 from base.assistant import server_chat
 from base.ai import browser_mode
-from base.auth import SAAS_PANEL_PATH, saas_url
+from base.auth import SAAS_PANEL_PATH, account_url, saas_url
 from base.models.sessions import SessionOwner
 from base.operations import HostScopeResolver
 from base.permissions import OPEN_MANAGEMENT
@@ -93,7 +93,7 @@ def _on_erplora(request: HttpRequest, hub, *, account: bool) -> dict[str, str]:
     business = saas_url(f"{SAAS_PANEL_PATH}/businesses/{hub.id}") if _may_manage(request) else ""
     return {
         "plan_url": saas_store.plans_url(hub.slug, hub.id),
-        "account_url": saas_url(f"{SAAS_PANEL_PATH}/account"),
+        "account_url": account_url(),
         # Where the Support screen says to write when erplora.com does not answer.
         "support_email": settings.SUPPORT_EMAIL,
         # «Members» of the business, where people are invited.
