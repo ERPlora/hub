@@ -33,6 +33,7 @@ WRITTEN = {
     "attempt_key": "first-attempt",
     "to": "ana@bar.example",
     "send_from": "citas@bar.example",
+    "when": '{"input.total": {"gte": 10000}}',
 }
 
 #: The reads that ask, inside, for a permission of a door their write goes through too, by write and read, and why.

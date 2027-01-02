@@ -26,11 +26,17 @@ interface Place {
   money: Money | undefined;
 }
 
-/** The name of the code `value` at `path`, or at the object whose open keys hold it (`scopes{}`); none without one. */
+/** `path` and, for each of its keys, the same path with that key as one of the open keys of its object:
+ *  `scopes.sale` is also `scopes{}`, and `events.data.total.kind`, `events.data{}.kind`. */
+function pathsOf(path: string): string[] {
+  const keys = path.split('.');
+  return [path, ...keys.slice(1).map((_, at) => [`${keys.slice(0, at + 1).join('.')}{}`, ...keys.slice(at + 2)].join('.'))];
+}
+
+/** The name of the code `value` at `path`, or under the open keys of an object on its way; none without one. */
 function nameOf(value: string | number, path: string, names: Place['names']): string | undefined {
-  const open = path.replace(/\.[^.]+$/, '{}');
-  const found = (Object.hasOwn(names, path) ? names[path] : undefined) ?? (Object.hasOwn(names, open) ? names[open] : undefined);
-  return found && Object.hasOwn(found, value) ? found[value] : undefined;
+  const found = pathsOf(path).find((at) => Object.hasOwn(names, at));
+  return found !== undefined && Object.hasOwn(names[found], value) ? names[found][value] : undefined;
 }
 
 /** What goes beside an answer whose amounts could not be told in their currency. */

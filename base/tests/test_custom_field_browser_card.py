@@ -8,7 +8,9 @@ import pytest
 from live.operations import get
 
 from apps.customer.models import Customer
+from base.models.custom_fields import CustomField
 from base.operation_words import record_read
+from base.permissions import VIEW_HOME
 
 from apps.customer.tests.conftest import HUB_DB, ctx_for, custom_field, in_business_a
 
@@ -34,6 +36,14 @@ def test_records_the_business_does_not_have_have_no_name():
     assert ask("base.record_field.entity", entity="nothing.here")["label"] is None
 
 
+def test_records_the_role_of_the_person_does_not_see_have_no_name():
+    """The fields of the staff ask for a permission of their own: without it, the read does not say those records exist."""
+    op = get("base.record_field.entity")
+    asked = op.input.model_validate({"entity": "staff.member"})
+    assert op(ctx_for(language="es"), asked).label == "Personal"
+    assert op(ctx_for(permissions={VIEW_HOME}, language="es"), asked).label is None
+
+
 def test_the_records_of_a_new_field_on_its_card_are_named_by_that_read():
     assert record_read("base.record_field.create", "entity")["read"] == "base.record_field.entity"
 
@@ -49,6 +59,14 @@ def test_a_value_the_screen_shows_as_written_has_no_words_of_its_own():
     """The card says it itself: a text as written, a day in the person's language."""
     field = custom_field(name="Preferencia", field_type="select", options=["Terraza", "Dentro"])
     assert ask("base.record_field.value", field_id=str(field.id), value="Terraza") == {"label": None}
+
+
+def test_the_value_of_a_field_of_records_the_person_does_not_see_is_not_said():
+    field = CustomField.objects.create(entity="staff.member", name="Carnet de conducir", field_type="boolean")
+    op = get("base.record_field.value")
+    asked = op.input.model_validate({"field_id": str(field.id), "value": "true"})
+    assert op(ctx_for(language="es"), asked).label == "Sí"
+    assert op(ctx_for(permissions={VIEW_HOME}, language="es"), asked).label is None
 
 
 def test_the_value_of_a_field_on_its_card_is_read_with_its_field():

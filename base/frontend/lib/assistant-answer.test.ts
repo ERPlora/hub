@@ -60,7 +60,7 @@ describe('answerTold', () => {
 });
 
 describe('the codes of a closed list', () => {
-  const NAMES: OperationWordsOut['names'] = { 'rows.lifecycle_stage': { lead: 'Contacto' }, 'rows.source': { walk_in: 'En el local' }, 'scopes{}': { delete: 'Borrar' } };
+  const NAMES: OperationWordsOut['names'] = { 'rows.lifecycle_stage': { lead: 'Contacto' }, 'rows.source': { walk_in: 'En el local' }, 'scopes{}': { delete: 'Borrar' }, 'events.data{}.kind': { amount: 'Importe' } };
   const named = (result: unknown) => answerTold(result, { answer: {}, names: NAMES, money: EUR }, { timezone: 'Europe/Madrid' }).result;
 
   it('are told by the name their screens give them, in place of the code', () => {
@@ -70,6 +70,11 @@ describe('the codes of a closed list', () => {
 
   it('under the open keys of an object are told by the names of the object', () => {
     expect(named({ scopes: { customer: ['read', 'delete'], '*': ['delete'] } })).toEqual({ scopes: { customer: ['read', 'Borrar'], '*': ['Borrar'] } });
+  });
+
+  it('inside the objects under the open keys of an object are told by their names too', () => {
+    const events = [{ event: 'sale.sale.completed', data: { total: { kind: 'amount', label: 'Total' } } }];
+    expect(named({ events })).toEqual({ events: [{ event: 'sale.sale.completed', data: { total: { kind: 'Importe', label: 'Total' } } }] });
   });
 
   it('that their screens do not name, and the same text at another datum, are told as they are', () => {

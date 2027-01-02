@@ -52,7 +52,7 @@ test('BASE-F144 — it describes, reads and writes with the API: the row is ther
   await expect(lastAnswer(page)).toContainText('Listo.');
   await expect(receipts(page).last()).toContainText('Done: Create in Demo');
   expect(await named(context, name)).toBe(1);
-  expect(seen[0].page_tools.map((tool) => tool.name).slice(0, 5)).toEqual(['hub_describe', 'hub_read', 'hub_write', 'screen_read', 'screen_fill']);
+  expect(seen[0].page_tools.map((tool) => tool.name).slice(0, 6)).toEqual(['hub_describe', 'hub_read', 'hub_write', 'hub_find', 'screen_read', 'screen_fill']);
   expect(seen[0].index).toMatch(/^demo: item\(/m);
   // Each app on goes by its id, its name and what it is for, as the Apps screen says them.
   expect(seen[0].index).toMatch(
