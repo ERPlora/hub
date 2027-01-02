@@ -13,6 +13,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { expectTheServersWords, featureNotice, noticeButton, serverCounter } from './action-center';
 import { capture } from './captures';
+import { timeAsSaved } from './date-time-fields';
 import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
@@ -156,7 +157,7 @@ test('ONLINE_ORDER-F10, F11: a pickup order accepted opens its takeaway check wi
   await rowAction(page, LIST, orderId, 'accept');
   await expect(toasts(page).last()).toContainText(`${PICKUP_NAME}’s pickup order is on its way to the kitchen.`);
   await expect(row).toHaveCount(0);
-  const checkId = acceptedCheck(`${PICKUP_NAME} · ${later}`, PICKUP_NAME, orderId, 'takeaway');
+  const checkId = acceptedCheck(`${PICKUP_NAME} · ${timeAsSaved(later)}`, PICKUP_NAME, orderId, 'takeaway');
 
   // The phone sees it accepted without touching anything.
   await expect(sent).toHaveAttribute('data-status', 'accepted', BY_ITSELF);
@@ -187,7 +188,7 @@ test('ONLINE_ORDER-F15: a delivery order accepted opens its check with the deliv
   await expect(row).toHaveCount(0);
 
   // Its own check ends in the delivery line, its charge with where it goes and the phone in its note.
-  const checkId = acceptedCheck(`${DELIVERY_NAME} · ${later}`, DELIVERY_NAME, orderId, 'delivery');
+  const checkId = acceptedCheck(`${DELIVERY_NAME} · ${timeAsSaved(later)}`, DELIVERY_NAME, orderId, 'delivery');
   const note = `${ADDRESS} · ${POSTAL_CODE} · +34 600 222 333`;
   const charge = psql(`select id from sale_orderline where order_id = '${checkId}' and tax_category_key = 'restaurant.delivery'`);
   expect(psql(`select unit_price || ' ' || notes from sale_orderline where id = '${charge}'`)).toBe(`250 ${note}`);
