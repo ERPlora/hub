@@ -2,7 +2,8 @@
 // meanwhile (by the assistant, on another device) is read again before the till asks about it: «Charge» on the next
 // appointment opens that appointment's check, says the other one is closed, and never asks «You have a check in
 // progress» about a check that is no longer open (hub#5715). Everything a run creates is named «e2e Apt Behind
-// <stamp>…»; what any run left under that name is deleted before each test and after the last.
+// <stamp>…» and deleted before and after it, with what a run cut short left under that name; each repetition books
+// another Monday, so the day it opens is not the one the one before opened.
 import { type Page, expect, test } from '@playwright/test';
 
 import { aMonday, cleanSalonAndCards } from './appointment-helpers';
@@ -18,14 +19,13 @@ import { toastSaying } from './toast-helpers';
 
 const FAMILY = 'e2e Apt Behind';
 const TAG = `${FAMILY} ${stamp()}`;
-const DAY = aMonday();
 
 function cleanUp(): void {
   cleanSales();
   cleanSalonAndCards(FAMILY);
 }
 
-test.beforeEach(cleanUp);
+test.beforeAll(cleanUp);
 test.afterAll(() => {
   cleanUp();
   restoreDrawer();
@@ -61,17 +61,18 @@ function liveReads(page: Page) {
 }
 
 test('a check charged while the till is behind the agenda is not asked about: «Charge» on the next appointment opens its check', async ({ browser }) => {
+  const day = aMonday(test.info().repeatEachIndex);
   const { context, page } = await ownerPage(browser, '/appointment/agenda');
   try {
     await saveSessionForTheSweep(context);
     await drawerOff(context);
-    const { card, book } = await martaForACut(context, TAG, DAY);
+    const { card, book } = await martaForACut(context, TAG, day);
     const first = await book('10:00');
     const next = await book('11:00');
     const calendar = () => shown(page).locator('[data-testid=appointment-toolbar-calendar]');
     const reads = liveReads(page);
 
-    await pickDay(page, calendar(), DAY);
+    await pickDay(page, calendar(), day);
     await rowAction(page, 'appointment-list', first.id, 'charge');
     await page.waitForURL(/\/sale\/pos/);
     const title = shown(page).locator('[data-testid=pos-check-title]');
@@ -83,7 +84,7 @@ test('a check charged while the till is behind the agenda is not asked about: «
     await letGo;
     await chargeByApi(context, { order_id: check, payments: [{ method: 'card' }] });
 
-    await pickDay(page, calendar(), DAY);
+    await pickDay(page, calendar(), day);
     await rowAction(page, 'appointment-list', next.id, 'charge');
     await page.waitForURL(/\/sale\/pos/);
     await expect(title).toHaveValue(`${card.name} · ${next.number}`);
