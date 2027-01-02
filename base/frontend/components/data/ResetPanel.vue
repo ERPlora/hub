@@ -11,9 +11,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useBaseI18n } from '../../lib/i18n';
-import type { BlueprintApp, ImportRow, Removal } from '../../operations/blueprints';
-import type { HubReset } from '../../operations/reset';
-import type { ResetProgress } from '../../operations/dumps';
+import type { BlueprintAppOut, HubResetOut, ImportOut, RemovalOut, ResetStateOut } from '../../../../frontend/generated/operation-types/base';
 import DumpsCard from './DumpsCard.vue';
 import '../../data.css';
 import { whoDidIt } from '../../lib/who-acted';
@@ -43,7 +41,7 @@ function when(iso: string): string {
   return formatDateTime(iso, locale.value, { timeZone: zone.value });
 }
 
-function removalLines(apps: Removal[]): { text: string; problems: string[]; failed: boolean }[] {
+function removalLines(apps: RemovalOut[]): { text: string; problems: string[]; failed: boolean }[] {
   return apps.flatMap((app) => [
     { text: t('base.data.reset.removed', { app: app.label, n: app.removed }), problems: [], failed: false },
     ...(app.failed
@@ -53,13 +51,13 @@ function removalLines(apps: Removal[]): { text: string; problems: string[]; fail
 }
 
 // ── Undo an import ──
-const undoing = ref<ImportRow | null>(null);
+const undoing = ref<ImportOut | null>(null);
 const undoOpen = ref(false);
 const undoPending = ref(false);
 const undoError = ref<FormModalError | null>(null);
 const undone = ref<{ text: string; problems: string[]; failed: boolean }[]>([]);
 
-function askUndo(row: ImportRow): void {
+function askUndo(row: ImportOut): void {
   undoing.value = row;
   undoError.value = null;
   undoOpen.value = true;
@@ -83,15 +81,15 @@ async function undo(): Promise<void> {
 }
 
 // ── Reset the business ──
-const plan = ref<HubReset | undefined>();
+const plan = ref<HubResetOut | undefined>();
 const planFailed = ref(false);
 const chosen = ref(new Set<string>());
 const resetOpen = ref(false);
 const resetPending = ref(false);
 const resetError = ref<FormModalError | null>(null);
 // The sections just asked, said at once as «copying» until the live copies tell the next step.
-const asked = ref<BlueprintApp[] | null>(null);
-const progress = computed<ResetProgress | null>(() =>
+const asked = ref<BlueprintAppOut[] | null>(null);
+const progress = computed<ResetStateOut | null>(() =>
   asked.value
     ? { state: 'copying', sections: asked.value, requested_by: '', error: '', removed: [], finished_at: null }
     : (copies?.data.value?.reset ?? null),
@@ -100,7 +98,7 @@ const busy = computed(() => progress.value?.state === 'copying' || progress.valu
 const sectionNames = computed(() => (progress.value?.sections ?? []).map((section) => section.label).join(', '));
 // When the last reset had ended as this visit began: the server keeps it for good, and only one that ends now is news.
 const endedBefore = ref<string | null>();
-const justDone = (last: ResetProgress | null | undefined): boolean =>
+const justDone = (last: ResetStateOut | null | undefined): boolean =>
   last?.state === 'done' && last.finished_at !== endedBefore.value;
 const reset = computed(() => (progress.value && justDone(progress.value) ? removalLines(progress.value.removed) : []));
 const FAILURES = ['dumps_unavailable', 'dump_failed', 'emptying_failed', 'hub_not_ready'];

@@ -25,7 +25,7 @@ import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useAttempted } from '../../../../base/frontend/lib/attempted';
 import { actionFailed } from '../lib/action-failed';
-import type { ReportRowOut, ReportSort } from '../operations';
+import type { ReportListIn, ReportRowOut } from '../../../../frontend/generated/operation-types/reports';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const t = useT();
@@ -35,7 +35,7 @@ const session = useSession();
 const client = useLiveClient();
 const { confirm } = useConfirm();
 const canManage = computed(() => session.can('reports.manage'));
-const list = useServerTable<ReportSort>({ operation: 'reports.report.list', sort: '-updated_at' });
+const list = useServerTable<NonNullable<ReportListIn['sort']>>({ operation: 'reports.report.list', sort: '-updated_at' });
 const paging = tablePaging(list);
 const { data, status, pending: listPending, error, refresh } = useLiveList('reports.report.list', () => list.query.value, () => list.windows.value);
 const renaming = shallowRef<ReportRowOut | null>(null);

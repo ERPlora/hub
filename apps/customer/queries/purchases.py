@@ -4,7 +4,7 @@ any."""
 from django.db.models import Count, F, IntegerField, Q, Sum, Value
 from django.db.models.functions import Coalesce
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.customer.models import Customer, Purchase
 from apps.customer.queries.reads import _ordered, find_customer, page
@@ -21,16 +21,10 @@ from . import contact
     permission="customer.view",
     input=PurchaseListIn,
     output=PurchasePage,
-    ai=AI(
-        "Paginated purchase history of a customer: each sale with its amount in cents, currency and status (paid or "
-        "voided); voided ones are kept.",
-        asks={
-            "en": ("what has Sara bought?", "how much has Pedro spent with us?", "show Ana's purchases"),
-            "es": ("¿qué ha comprado Sara?", "¿cuánto se ha gastado Pedro con nosotros?", "las compras de Ana"),
-        },
-    ),
 )
 def list_purchases(ctx: OperationContext, params: PurchaseListIn) -> dict:
+    """The purchase history of a customer: each sale with its amount, currency and status (paid, voided or
+    refunded). It filters by status and by days; the voided ones are kept."""
     customer = find_customer(ctx, params.customer_id, params.customer)
     purchases = Purchase.objects.filter(customer=customer)
     if params.search:
@@ -52,16 +46,10 @@ def list_purchases(ctx: OperationContext, params: PurchaseListIn) -> dict:
     permission="customer.view",
     input=DivergencesIn,
     output=DivergencePage,
-    ai=AI(
-        "Reconciliation audit: the customers whose purchase count or spend disagree with their purchase history. "
-        "Empty means healthy.",
-        asks={
-            "en": ("check the customer spend figures for mismatches", "are the customers' spend totals right?"),
-            "es": ("revisa si cuadra el gasto de cada cliente", "¿está bien calculado el gasto de los clientes?"),
-        },
-    ),
 )
 def purchase_divergences(ctx: OperationContext, params: DivergencesIn) -> dict:
+    """The customers whose purchase count or spend do not agree with their purchase history, as an audit of the
+    figures. Empty means that all agree."""
     confirmed = Q(purchases__status=Purchase.Status.CONFIRMED)
     # The spend is what was paid minus what came back (refund lines carry a negative amount).
     spent = confirmed | Q(purchases__status=Purchase.Status.REFUNDED)

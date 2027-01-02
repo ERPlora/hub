@@ -12,7 +12,7 @@
 import type { OpName, OutputOf } from '@erplora/ui/sdk';
 import { computed, ref, watch } from 'vue';
 
-import type { SortDir } from '../operations/fields';
+import type { RecordListIn } from '../../../../frontend/generated/operation-types/verifactu';
 import { type ListWindow, MAX_WINDOW, useLiveWindows } from './useLiveWindows';
 
 /** The largest page the server serves (`schemas.PageIn.limit`). */
@@ -23,7 +23,7 @@ export type { ListWindow };
 export interface ServerTableOptions {
   /** Column the server sorts by at first. */
   sort: string;
-  dir?: SortDir;
+  dir?: NonNullable<RecordListIn['dir']>;
   pageSize?: number;
   /** The longest search the list takes (`max_length` of its schema's `search`). */
   maxSearch: number;
@@ -49,7 +49,7 @@ export function useServerTable<Op extends OpName>(op: Op, options: ServerTableOp
   /** Pages shown from `page` on: 1 on a desk; each end of the list reached on a phone adds one. */
   const windowPages = ref(1);
   const sort = ref(options.sort);
-  const dir = ref<SortDir>(options.dir ?? 'asc');
+  const dir = ref<NonNullable<RecordListIn['dir']>>(options.dir ?? 'asc');
 
   /** Shows page `n` alone (the desk pager, a new search, a crossed breakpoint). */
   function goToPage(n: number): void {
@@ -71,7 +71,7 @@ export function useServerTable<Op extends OpName>(op: Op, options: ServerTableOp
     goToPage(0);
   }
 
-  function setSort(next: { sort: string; dir: SortDir }): void {
+  function setSort(next: { sort: string; dir: NonNullable<RecordListIn['dir']> }): void {
     sort.value = next.sort;
     dir.value = next.dir;
     goToPage(0);

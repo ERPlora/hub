@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { LOADED_CERTIFICATE } from '../__tests__/config-fixture';
 import { mountVerifactu } from '../__tests__/mount-verifactu';
-import type { ConfigOut } from '../operations-config';
+import type { ConfigOut } from '../../../../frontend/generated/operation-types/verifactu';
 import OwnCertificateProof from './OwnCertificateProof.vue';
 
 async function setup(proof: ConfigOut['own_certificate']['aeat_proof']) {

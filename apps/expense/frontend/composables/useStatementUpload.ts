@@ -8,20 +8,20 @@ import { type Ref, watch } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { uploadContent } from '../lib/uploadContent';
-import type { BankStatement } from '../operations/bank';
+import type { StatementOut } from '../../../../frontend/generated/operation-types/expense';
 
-export function useStatementUpload(statements: Ref<readonly BankStatement[]>) {
+export function useStatementUpload(statements: Ref<readonly StatementOut[]>) {
   const { t, locale } = useBaseI18n();
   const command = useCommand('expense.statement.upload');
   const waiting = new Set<string>();
 
-  function summary(statement: BankStatement): string {
+  function summary(statement: StatementOut): string {
     const from = formatDate(statement.period_from, locale.value);
     const to = formatDate(statement.period_to, locale.value);
     return t('expense.bank.import.summary', { n: statement.charges_read, from, to });
   }
 
-  function said(statement: BankStatement): void {
+  function said(statement: StatementOut): void {
     if (statement.status === 'read') {
       toastSuccess(t('expense.bank.statementRead', { name: statement.file_name, summary: summary(statement) }));
       return;

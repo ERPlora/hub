@@ -1,4 +1,4 @@
-"""What the assistant's card says of the custom fields a change sets (``ai={"summary": said_values}``): each by its name
+"""What the assistant's card says of the custom fields a change sets (``confirm=Confirm(summary=said_values)``): each by its name
 and its value as the record shows it — a yes or no in the person's language, a day as the card writes one, a number with
 the language's decimal mark, a field left empty by a dash —, never the code the write takes («true», «2027-01-02»)."""
 

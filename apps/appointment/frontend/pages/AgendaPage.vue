@@ -42,8 +42,7 @@ import { dayOf, formatDayMonth, formatTime, timeOf, wallInput, weekDays } from '
 import type { OutcomeText } from '../lib/outcome';
 import { sayOutcome } from '../lib/say-outcome';
 import { allows, STATUS_CHOICES } from '../lib/states';
-import type { AppointmentOut, AppointmentRow } from '../operations/appointments';
-import type { BlockedTimeOut } from '../operations/blocked_times';
+import type { AppointmentOut, AppointmentRow, BlockedTimeOut } from '../../../../frontend/generated/operation-types/appointment';
 import { useAddressChoice, useAddressDay } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';

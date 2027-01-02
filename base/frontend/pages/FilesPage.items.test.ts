@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { byTestid, file, freshEachTest, input, listing, menu, open, posted, reply } from '../__tests__/files-page';
 import { mocks } from '../__tests__/files-page-spies';
 import { flush } from '../__tests__/mount-base';
-import type { FileItem } from '../operations/files';
+import type { FileItemOut } from '../../../frontend/generated/operation-types/base';
 
 vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/files-page-spies')).componentsWithSpies(importOriginal));
 vi.mock('@erplora/ui/sdk', async (importOriginal) => (await import('../__tests__/files-page-spies')).sdkWithFetchSpy(importOriginal));
@@ -27,13 +27,13 @@ describe('FilesPage · open and download', () => {
     await menu(m, 'marzo.pdf', 'open');
     const preview = m.wrapper.findComponent({ name: 'FilePreview' });
     expect(preview.props('open')).toBe(true);
-    expect((preview.props('file') as FileItem).path).toBe('marzo.pdf');
+    expect((preview.props('file') as FileItemOut).path).toBe('marzo.pdf');
   });
 
   it('a tap on a file opens it too', async () => {
     const m = await open();
     await m.wrapper.find('[data-item="foto.png"] [data-testid="files-item-main"]').trigger('click');
-    expect((m.wrapper.findComponent({ name: 'FilePreview' }).props('file') as FileItem).path).toBe('foto.png');
+    expect((m.wrapper.findComponent({ name: 'FilePreview' }).props('file') as FileItemOut).path).toBe('foto.png');
   });
 
   it('«Download» asks the hub for the file and saves it with its name', async () => {

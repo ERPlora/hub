@@ -6,10 +6,8 @@
 // account has no staff record.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { LanesOut } from '../operations/agenda';
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow, LanesOut, SettingsOut } from '../../../../frontend/generated/operation-types/appointment';
 import { appointmentRow } from '../__tests__/rows';
-import type { SettingsOut } from '../operations/settings';
 
 import { withFirstEntries } from '../../../../base/frontend/__tests__/app-menu';
 import { memoryStorage } from '../../../../base/frontend/__tests__/mount-base';

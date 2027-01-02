@@ -35,7 +35,7 @@ import { countryChoices } from '../lib/countries';
 import { formatPercent } from '../lib/format';
 import { useCategoryFilter } from '../lib/pickers';
 import { OPERATION_CLASSES, ruleName, TAX_TYPES } from '../lib/rules';
-import type { RuleListIn, RuleOut } from '../operations/rules';
+import type { RuleListIn, RuleOut } from '../../../../frontend/generated/operation-types/tax';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('tax');

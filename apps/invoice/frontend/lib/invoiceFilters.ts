@@ -5,9 +5,7 @@
 // table says it under the field (the page, with `amountFilterErrors` on `TOTAL_ENDS`).
 import type { DataTableFilters } from '@erplora/ui/components';
 
-import type { InvoiceStatusFilter } from '../invoice-dates';
-import type { InvoiceSource, InvoiceType } from '../operations/fields';
-import type { InvoiceListIn } from '../operations/invoices';
+import type { InvoiceListIn, InvoiceRowOut } from '../../../../frontend/generated/operation-types/invoice';
 import { filterCents, type Money } from './format';
 import { SOURCE_CODES, STATUS_FILTERS, TYPE_CODES } from './invoice';
 
@@ -26,9 +24,9 @@ export function reversedDates(values: DataTableFilters): boolean {
 /** What the list query takes from the filters, the totals in minor units of the business's `money`. */
 export function filterQuery(values: DataTableFilters, money?: Money): Partial<InvoiceListIn> {
   const query: Partial<InvoiceListIn> = {};
-  if (STATUS_FILTERS.includes(values.status as InvoiceStatusFilter)) query.status = values.status as InvoiceStatusFilter;
-  if (TYPE_CODES.includes(values.invoice_type as InvoiceType)) query.invoice_type = values.invoice_type as InvoiceType;
-  if (SOURCE_CODES.includes(values.source_type as InvoiceSource)) query.source_type = values.source_type as InvoiceSource;
+  if (STATUS_FILTERS.includes(values.status as NonNullable<InvoiceListIn['status']>)) query.status = values.status as NonNullable<InvoiceListIn['status']>;
+  if (TYPE_CODES.includes(values.invoice_type as InvoiceRowOut['invoice_type'])) query.invoice_type = values.invoice_type as InvoiceRowOut['invoice_type'];
+  if (SOURCE_CODES.includes(values.source_type as NonNullable<InvoiceListIn['source_type']>)) query.source_type = values.source_type as NonNullable<InvoiceListIn['source_type']>;
   const series = typed(values, 'series_code');
   if (series) query.series_code = series.toUpperCase();
   if (!reversedDates(values)) {

@@ -8,32 +8,19 @@ import pytest
 from django.utils import timezone
 from live.context import OperationContext
 from live.errors import NotFound, OperationError, PermissionDenied
-from live.operations import Hidden, get
+from live.operations import get
 from pydantic import ValidationError
 
 from apps.online_order.models import DeliveryZone
 from base import access, activation, operations_told
 from base import cards
 from base.models.access import TrustedDevice
-from base.operations_catalog import write_catalog
 from base.queries.app_help import ready_apps
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 
 __all__ = ["in_business_a"]
 
 pytestmark = HUB_DB
-
-
-@pytest.fixture(scope="module")
-def folder(tmp_path_factory):
-    directory = tmp_path_factory.mktemp("catalogue") / "operations"
-    write_catalog(directory)
-    return directory
-
-
-@pytest.fixture(autouse=True)
-def written(folder, settings):
-    settings.OPERATIONS_CATALOG_DIR = folder
 
 
 DATA = {
@@ -63,7 +50,7 @@ def ask(name: str, *permissions: str, language: str = "en", **data) -> dict:
 )
 def test_they_are_reads_of_whoever_sees_the_home_and_no_tool_of_the_server_s_assistant(name):
     op = get(name)
-    assert (op.kind, op.permission, op.ai) == ("query", get("base.help.get").permission, Hidden(reason="system"))
+    assert (op.kind, op.permission, op.not_for_models) == ("query", get("base.help.get").permission, "system")
     with pytest.raises(PermissionDenied):
         ask(name, "sale.view", **DATA.get(name, {}))
 

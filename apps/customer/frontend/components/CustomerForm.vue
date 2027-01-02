@@ -26,7 +26,7 @@ import {
 } from '../lib/customerForm';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import CustomFieldsForm from '../../../../base/frontend/components/CustomFieldsForm.vue';
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 
 const form = defineModel<CustomerFields>({ required: true });
 const fieldValues = defineModel<Record<string, string>>('fieldValues', { default: () => ({}) });

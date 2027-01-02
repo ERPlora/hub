@@ -23,7 +23,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.models.sales import Sale
@@ -181,24 +181,11 @@ def session_out(session: TableSession) -> dict:
     input=SessionListIn,
     output=SessionPage,
     expose_api=True,
-    ai={
-        "description": "List the checks of the room (open, closed, transferred, merged, parked), newest first, with "
-        "their table, zone, waiter, guests, times and what their check of Sales charged.",
-        "asks": {
-            "en": (
-                "which table checks are still open?",
-                "show me today's closed table checks",
-                "show me the history of table checks",
-            ),
-            "es": (
-                "¿qué cuentas de mesa siguen abiertas?",
-                "enséñame las cuentas de mesa cerradas hoy",
-                "enséñame el historial de cuentas de mesa",
-            ),
-        },
-    },
 )
 def list_sessions(ctx: OperationContext, params: SessionListIn) -> dict:
+    """Lists the table checks of the room, newest first, with their table, zone, waiter, guests, times and what their
+    check of Sales charged. Filters by status (open, closed, transferred, merged, parked), zone, table, waiter and the
+    business day they opened."""
     rows = sessions_now()
     for text in (params.search, params.table_number):
         if text and text.strip():
@@ -234,22 +221,11 @@ def list_sessions(ctx: OperationContext, params: SessionListIn) -> dict:
     input=SessionRefIn,
     output=SessionOut,
     expose_api=True,
-    ai={
-        "description": "Get one table check by its id, or the open check of a table by its number («table 4»), with "
-        "its check of Sales, guests, waiter, customer and what it charged.",
-        "asks": {
-            "en": (
-                "how many guests are on table 4's check?",
-                "since when has table 5's check been open?",
-            ),
-            "es": (
-                "¿cuántos comensales tiene la cuenta de la mesa 4?",
-                "¿desde cuándo está abierta la cuenta de la mesa 5?",
-            ),
-        },
-    },
 )
 def get_session(ctx: OperationContext, params: SessionRefIn) -> dict:
+    """Returns one table check by its id, or the open check of a table by the table's number (and zone, when the number
+    repeats). It carries its check of Sales, guests, waiter, customer, times and what it charged; a table with two open
+    checks is refused by number and needs the check's id."""
     return session_rows(
         [find_session(params.id, params.table, params.zone, rows=sessions_now())]
     )[0]
@@ -262,21 +238,10 @@ def get_session(ctx: OperationContext, params: SessionRefIn) -> dict:
     input=ByOrderIn,
     output=SessionsOut,
     expose_api=True,
-    ai={
-        "description": "Find the table of a check of Sales: the table checks that hold it, newest first.",
-        "asks": {
-            "en": (
-                "which table is this check at?",
-                "what table is Ana's check sitting at?",
-            ),
-            "es": (
-                "¿en qué mesa está esta cuenta?",
-                "¿a qué mesa pertenece la cuenta de Ana?",
-            ),
-        },
-    },
 )
 def sessions_by_order(ctx: OperationContext, params: ByOrderIn) -> dict:
+    """Finds the table checks that hold a check of Sales, newest first: the table a sale was served at. The list is
+    empty when no table check holds it."""
     rows = (
         sessions_now()
         .filter(order_id=params.order_id)
@@ -293,7 +258,6 @@ def sessions_by_order(ctx: OperationContext, params: ByOrderIn) -> dict:
     permission="table.view_session",
     input=ByOrdersIn,
     output=SessionsOut,
-    ai=INTERNAL,
 )
 def sessions_by_orders(ctx: OperationContext, params: ByOrdersIn) -> dict:
     rows = (
@@ -311,22 +275,10 @@ def sessions_by_orders(ctx: OperationContext, params: ByOrdersIn) -> dict:
     input=LineRefIn,
     output=LineOut,
     expose_api=True,
-    ai={
-        "description": "Get one line of the check of Sales of a table check by its id: its name and quantity, as "
-        "splitting the check lists it.",
-        "asks": {
-            "en": (
-                "what is that line on the table's check?",
-                "show me that line of table 4's check",
-            ),
-            "es": (
-                "¿qué es esa línea de la cuenta de la mesa?",
-                "¿cuántas unidades lleva esa línea de la mesa?",
-            ),
-        },
-    },
 )
 def get_line(ctx: OperationContext, params: LineRefIn) -> dict:
+    """Returns one line of the check of Sales of a table check, by the line's id: its name, quantity and unit, as
+    splitting the check lists it."""
     held = TableSession.objects.filter(is_deleted=False, order_id__isnull=False).values("order_id")
     line = OrderLine.objects.live().filter(pk=params.id, order_id__in=held).first()
     if line is None:

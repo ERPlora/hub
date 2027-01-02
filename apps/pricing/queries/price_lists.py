@@ -19,25 +19,12 @@ from base.text_search import contains_text
     input=PriceListListIn,
     output=Page[PriceListOut],
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "who do I give special conditions to?",
-                "show me the special conditions for partners and distributors",
-                "how many special conditions are still in force?",
-            ),
-            "es": (
-                "¿para quién tengo condiciones especiales?",
-                "enséñame las condiciones de socios y distribuidores",
-                "¿cuántas condiciones especiales siguen en vigor?",
-            ),
-        },
-        "description": "List the price lists (the active ones by default): code, name, currency, whether the "
-        "prices carry the tax, customer group, dates, whether it is the general list and how many prices it has. "
-        "Search by code or name; filter by currency, group, tax or status."
-    },
 )
 def list_price_lists(ctx: OperationContext, params: PriceListListIn) -> dict:
+    """Lists the price lists, the active ones by default: code, name, currency, tax basis, customer group, dates, general
+    or not and how many prices it has.
+
+    Searches by code or name; filters by currency, customer group, tax basis and status."""
     rows = _status(_lists(), params.status)
     if params.search:
         rows = rows.filter(contains_text(params.search, "code", "name"))
@@ -62,21 +49,8 @@ def list_price_lists(ctx: OperationContext, params: PriceListListIn) -> dict:
     input=PriceListRefIn,
     output=PriceListOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "is the Hospitality one valid all year or does it end?",
-                "give me the details of Hospitality, HOST-24",
-                "until when is Hospitality valid?",
-            ),
-            "es": (
-                "¿lo de Hostelería vale todo el año o caduca?",
-                "dame el detalle de Hostelería, la HOST-24",
-                "¿qué fechas tiene la de Hostelería?",
-            ),
-        },
-        "description": "Get one price list by its id, its code or its name (e.g. «wholesale list»).",
-    },
 )
 def get_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
+    """One price list, active or not, by its id, code or name: currency, tax basis, customer group, dates, whether it is
+    the general list and how many prices it has."""
     return list_row(find_list(data.id, data.price_list, rows=_lists()))

@@ -10,9 +10,10 @@ from typing import Any
 
 from django.utils import timezone, translation
 from django.utils.translation import gettext
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, OperationError
-from live.operations import AI, operation
+from live.operations import operation
 from live.operations import get as get_operation
 from live.outbox import record_event
 
@@ -64,23 +65,12 @@ def _import_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) 
     permission=ADMINISTER_HUB,
     input=BlueprintSourceIn,
     output=BlueprintSummaryOut,
-    ai=AI(
-        description="Says what a template of the catalogue brings, app by app, before loading it; it writes nothing.",
-        asks={
-            "en": ("what does the hair salon template bring?", "before loading it, what's inside the bar template?"),
-            "es": (
-                "antes de cargarla, ¿qué incluye la plantilla de bar?",
-                "¿qué viene en la plantilla de restaurante?",
-            ),
-        },
-    ),
 )
 def blueprint_inspect(ctx: OperationContext, data: BlueprintSourceIn) -> dict:
-    """What a template or an uploaded file brings and what of it would load here.
+    """What a template of the catalogue or an uploaded file brings and what of it would load in this business, app by
+    app; it writes nothing.
 
-    It writes nothing: a command only because its input is a file, which no query string carries (a query is served
-    by GET), like the rehearsal (``dry_run``) of the apps' imports.
-    """
+    A command only because a file does not fit in a query string. Load it with base.blueprint.import."""
     with translation.override(ctx.language):
         bundle, seed = blueprint.preview.open_source(data.template, data.file_base64)
         return blueprint.preview.summary(ctx, bundle, seed=seed)
@@ -92,46 +82,20 @@ def blueprint_inspect(ctx: OperationContext, data: BlueprintSourceIn) -> dict:
     permission=ADMINISTER_HUB,
     input=BlueprintImportIn,
     output=ImportOut,
-    ai={
-        "description": (
-            "Loads a template of the catalogue (a restaurant, a hair salon…), or a copy of a business the person "
-            "attached in the chat (a .blueprint.zip, from another business or a backup: its name in file_base64), "
-            "into this business: turns on its apps "
-            "that are off (with the apps they need, within the plan's limit of apps), then loads its menu or services, "
-            "its tables and the rest of its apps' data, app by app; what is already there is left as it was. An app "
-            "still being set up («waiting») brings its data by itself when it is ready: nothing to do but say so. "
-            "Returns the report of what went in, with why an app could not be turned on. Never brings people, PINs or "
-            "fiscal data. Use this, not blueprint.list or blueprint.inspect, when asked to load, import or apply one. "
-            f"A copy is made in the business it comes from. {blueprint.export.TO_ANOTHER_BUSINESS} "
-            f"{blueprint.export.ONLY_ON_THAT_SCREEN}"
-        ),
-        "risk": "high",
-        "asks": {
-            "en": (
-                "load the restaurant template",
-                "set me up like a hair salon",
-                "fill the business with the café starter menu",
-                "import the restaurant template",
-                "load this copy of another business I attached",
-            ),
-            "es": (
-                "carga la plantilla de restaurante",
-                "quiero empezar con la plantilla de bar",
-                "importa la plantilla de restaurante",
-                "cárgame la copia de otro bar que te he adjuntado",
-            ),
-        },
-        "summary": _import_summary,
-    },
+    confirm=Confirm(risk="high", summary=_import_summary),
 )
 def blueprint_import(ctx: OperationContext, data: BlueprintImportIn) -> dict:
-    """Load a template, a file or what a load left out and keep its report and the rows it created.
+    """Loads a template of the catalogue, an uploaded .blueprint.zip, or what an earlier load left out. It keeps its
+    report and the rows it created, so it can be undone.
 
-    First it turns on the apps the blueprint lists that are off (a hub is born with every app off),
-    each through ``base.app.enable`` and in this transaction; one refused (the plan's limit, no right to it) stays
-    off, loads nothing and its report says why. A backup turns on the apps it lists too. One whose tables its hub's
-    database is still making (``creating``) is waited for: a template's part of it loads when the worker turns it on
-    (``_load_what_waited``); a file is not kept, so its report says to upload it again."""
+    It first turns on the apps the blueprint lists that are off; one refused (the plan's limit, no right to it) stays
+    off, loads nothing and its report says why. An app still being set up is waited for: a template's part of it loads
+    once the app is on, while a file is not kept, so its report says to upload it again. What the business already has
+    stays as it was.
+
+    The file of a business is made in it, on Settings › Data and backups › Export: as a template, never the customers,
+    or as a backup, the customers too. It takes the data of the apps chosen, the products and services with their own
+    photos, and never the business's history, people, PINs or fiscal data."""
     with translation.override(ctx.language):
         retried = None
         if data.retry_of is not None:
@@ -182,20 +146,11 @@ def blueprint_import(ctx: OperationContext, data: BlueprintImportIn) -> dict:
     permission=ADMINISTER_HUB,
     input=ImportUndoIn,
     output=ImportUndoOut,
-    ai=AI(
-        description=(
-            "Undoes one load of a template or a file: removes exactly the rows it brought; what was made afterwards "
-            "stays."
-        ),
-        risk="high",
-        asks={
-            "en": ("undo the template I just loaded", "take back that import, it was the wrong file"),
-            "es": ("deshaz la plantilla que acabo de cargar", "echa atrás esa importación, era el archivo equivocado"),
-        },
-    ),
+    confirm=Confirm(risk="high"),
 )
 def import_undo(ctx: OperationContext, data: ImportUndoIn) -> dict:
-    """Remove exactly the rows one load created, once."""
+    """Undoes a load: removes exactly the rows it created, once, through each app's own delete. Rows already gone count
+    as removed; rows an app refuses to remove are reported with the reason."""
     with translation.override(ctx.language):
         load = ImportBatch.objects.select_for_update().filter(pk=data.id).first()
         if load is None:

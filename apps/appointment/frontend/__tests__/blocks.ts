@@ -1,6 +1,6 @@
 // The blocked times the tests of blocking time share: a lunch of Ana's that happens once, and the same lunch repeating
 // every day until the end of the month.
-import type { BlockedTimeOut } from '../operations/blocked_times';
+import type { BlockedTimeOut } from '../../../../frontend/generated/operation-types/appointment';
 
 export const LUNCH: BlockedTimeOut = {
   id: 'b1',

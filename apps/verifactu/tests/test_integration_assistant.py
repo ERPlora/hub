@@ -111,9 +111,8 @@ def test_no_write_of_verifactu_that_takes_a_secret_is_an_assistant_tool():
 
 
 def test_the_certificate_and_its_password_are_never_asked_for_in_a_chat():
-    upload = get("verifactu.certificate.upload")
-    assert shared.description(upload).startswith("Not an assistant tool")
-    assert not assistant.tools.is_tool(upload)
+    assert get("verifactu.certificate.upload").not_for_models == "secret"
+    assert not assistant.tools.is_tool(get("verifactu.certificate.upload"))
 
 
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)

@@ -35,8 +35,7 @@ import {
   type Sector,
   templatesOf,
 } from '../lib/templates';
-import type { CatalogOut } from '../operations/catalog';
-import type { FlowOut } from '../operations/flows';
+import type { CatalogOut, FlowOut } from '../../../../frontend/generated/operation-types/flow';
 
 const props = defineProps<{ catalog: CatalogOut | null; flows: readonly FlowOut[]; openCard: string | null }>();
 const emit = defineEmits<{ created: [flow: FlowOut]; openFlow: [flow: FlowOut]; guide: [] }>();
@@ -101,7 +100,8 @@ async function use(card: FlowTemplate): Promise<void> {
   using.value = card.id;
   errors.value = { ...errors.value, [card.id]: undefined as unknown as ApiError };
   try {
-    const flow = await create.run({ ...toPayload(buildDocument(card, phrasing.value)), gallery_card: card.id }, card.id);
+    const from = { gallery_card: card.id };
+    const flow = await create.run({ ...toPayload(buildDocument(card, phrasing.value)), ...from }, card.id);
     emit('created', flow);
   } catch (failure) {
     using.value = null;

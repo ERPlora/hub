@@ -6,9 +6,8 @@
 import { IonCheckbox } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
-import type { DataChoice } from '../lib/document';
-import type { CatalogOut } from '../operations/catalog';
-import type { Condition, Step } from '../operations/document';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
+import type { Condition, DataChoice, Step } from '../lib/document';
 import ConditionRows from './ConditionRows.vue';
 
 type Optionable = Exclude<Step, { kind: 'condition' }>;

@@ -42,22 +42,10 @@ def series_row(series: QuoteSeries) -> dict:
     permission="invoice.view_quote",
     input=QuoteNumberingGetIn,
     output=QuoteNumberingOut,
-    ai={
-        "asks": {
-            "en": (
-                "what number will the next quote get?",
-                "how are our quotes numbered?",
-            ),
-            "es": (
-                "¿qué número llevará el próximo presupuesto?",
-                "¿cómo se numeran los presupuestos?",
-            ),
-        },
-        "description": "This year's numbering of the quotes, apart from the invoice series: its prefix, its format and "
-        "the number the next quote will carry, WITHOUT using it.",
-    },
 )
 def get_quote_numbering(ctx: OperationContext, params: QuoteNumberingGetIn) -> dict:
+    """Read this year's numbering of the quotes, apart from the invoice series: its prefix, its format and the number
+    the next quote will carry, without using it."""
     year = business_today().year
     series = QuoteSeries.objects.filter(year=year).first()
     if series is not None:

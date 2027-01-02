@@ -21,7 +21,7 @@ import {
   useRecordWindow,
   useServerTable,
 } from '@erplora/ui/components';
-import { type InputOf, type OutputOf, useCommand, useLiveClient } from '@erplora/ui/sdk';
+import { type InputOf, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { IonBadge, IonButton, IonChip, IonLabel, IonProgressBar, IonToggle } from '@ionic/vue';
 import { HubIcon } from '@erplora/ui/shell';
@@ -42,8 +42,9 @@ import { filterParams, filtersInUse, PRICE_ENDS, PRODUCT_STATUSES, type ProductS
 import { useCustomFieldList } from '../../../../base/frontend/lib/custom-field-list';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
+import type { ProductDetailOut, ProductListRow, ProductOut } from '../../../../frontend/generated/operation-types/inventory';
 
-type Product = OutputOf<'inventory.product.list'>['rows'][number];
+type Product = ProductOut & Partial<Pick<ProductListRow, 'field_values'> & Pick<ProductDetailOut, 'custom_fields'>>;
 
 const { t, locale } = useT();
 const business = useBusinessMoney();

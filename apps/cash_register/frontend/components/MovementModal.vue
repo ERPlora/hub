@@ -19,7 +19,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useLocale, useT } from '../composables/useT';
 import { formatMoney, useBusinessMoney } from '../lib/money';
 import { refusal } from '../lib/refusal';
-import type { ManualType } from '../operations/fields';
+import type { MovementAddIn } from '../../../../frontend/generated/operation-types/cash_register';
 
 const props = defineProps<{ session: { id: string; number: string } | null }>();
 
@@ -30,7 +30,7 @@ const locale = useLocale();
 const business = useBusinessMoney();
 const command = useAttemptedWrite('cash_register.movement.add', 'cash-movement');
 
-const type = shallowRef<ManualType>('in');
+const type = shallowRef<MovementAddIn['type']>('in');
 const amount = shallowRef('');
 const concept = shallowRef('');
 /** «Register» was pressed: the amount says what is wrong with it even if it was never left. */

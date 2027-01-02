@@ -13,6 +13,7 @@ from apps.kitchen.schemas.fields import (
     A_CHECK,
     A_CHECK_LINE,
     DISHES,
+    EXAMPLE_CHECK_ID,
     OF_ORDER_TYPE,
     TICKET_TYPE,
     In,
@@ -26,24 +27,29 @@ from apps.kitchen.schemas.tickets import TicketOut
 
 class TicketSendIn(In):
     order_id: UUID = Field(
-        description="The open check whose pending lines go to the kitchen.", json_schema_extra=A_CHECK
+        description="The id of the open check of Sales whose pending lines go to the kitchen.",
+        json_schema_extra=A_CHECK,
+        examples=[EXAMPLE_CHECK_ID],
     )
     label: Label = Field(
         "",
         description="What the kitchen reads as the check's name (Table 4); empty: the check's title.",
+        examples=["Table 4"],
     )
     channel: OrderType = Field(
         "dine_in",
         title=TICKET_TYPE,
-        description="dine_in, takeaway or delivery.",
+        description="dine_in (eat in), takeaway or delivery.",
         json_schema_extra=OF_ORDER_TYPE,
+        examples=["dine_in"],
     )
     priority: Literal["normal", "rush"] = Field(
-        "normal", description="rush sends it urgent."
+        "normal", description="normal, or rush to send it urgent.", examples=["rush"]
     )
     waiter: Label = Field(
         "",
         description="Who attends the check as the till names it («Atiende»); empty: who sends it.",
+        examples=["Lucía"],
     )
 
 

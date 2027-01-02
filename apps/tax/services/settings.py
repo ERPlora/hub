@@ -1,6 +1,7 @@
 """The writes of the business's tax settings (TAX-F11)."""
 
 from django.db import IntegrityError
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import InvalidPayload
 from live.operations import atomic, operation
@@ -37,27 +38,15 @@ def _actor(ctx: OperationContext) -> str:
     permission="tax.manage",
     input=TaxSettingsIn,
     output=TaxSettingsOut,
-    ai={
-        "asks": {
-            "en": (
-                "set the business's tax region to the Canary Islands",
-                "we are in Ceuta: charge IPSI instead of VAT",
-                "go back to the national VAT, with no special region",
-            ),
-            "es": (
-                "cambia la región fiscal del negocio a Canarias",
-                "estamos en Melilla: pasa el negocio al IPSI",
-                "quita la región de Canarias y vuelve al IVA de la península",
-            ),
-        },
-        "description": "Keep the business's tax region: ES-CN (Canary Islands, IGIC), ES-CE (Ceuta, IPSI), ES-ML "
-        "(Melilla, IPSI), or empty for the whole country (VAT). From then on every sale and invoice charges the "
-        "rule of that region; a category without one cannot be charged there until it has it (the national VAT "
-        "never applies in those territories).",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def update_settings(ctx: OperationContext, data: TaxSettingsIn) -> dict:
+    """Keep the business's tax region: ES-CN (Canary Islands, IGIC), ES-CE (Ceuta, IPSI), ES-ML (Melilla, IPSI), or empty
+    for the whole country (VAT).
+
+    From then on every sale and invoice charges the rule of that region; a category without one cannot be charged there
+    until it has it, because the national VAT never applies in those territories.
+    """
     country, _kept = business_jurisdiction()
     region = data.region_code
     if region and region not in TAX_REGIONS.get(country, ()):

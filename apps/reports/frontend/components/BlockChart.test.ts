@@ -2,14 +2,14 @@ import { BarChart, BarList, LineChart, type Money } from '@erplora/ui/components
 import { describe, expect, it } from 'vitest';
 
 import { mountReports } from '../__tests__/mount-reports';
-import type { ChartKind } from '../operations';
+import type { ChartOut } from '../../../../frontend/generated/operation-types/reports';
 import type { ChartOutput } from '../lib/outputs';
 import BlockChart from './BlockChart.vue';
 
 const CHART: ChartOutput = { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [500, null], format: 'number' };
 const MONEY: Money = { currency: 'EUR', decimals: 2 };
 
-async function setup(kind: ChartKind, chart: ChartOutput = CHART, money?: Money) {
+async function setup(kind: ChartOut['kind'], chart: ChartOutput = CHART, money?: Money) {
   return mountReports(BlockChart, { props: { chart, kind, label: 'Sales this month', money } });
 }
 

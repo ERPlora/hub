@@ -2,7 +2,7 @@ import { FLOOR_WALK_IN, type FloorParty } from '@erplora/ui/components';
 
 import { holdName } from '../lib/floor';
 import { clock } from '../lib/format';
-import type { HoldShownOut, TableOut } from '../operations/floor';
+import type { HoldShownOut, TableOut } from '../../../../frontend/generated/operation-types/table';
 import { useLocale, useT } from './useT';
 
 /** What a write that sits a party says of whose it is. */

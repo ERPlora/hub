@@ -8,7 +8,7 @@ from uuid import UUID
 
 from django.utils import timezone
 from live.context import OperationContext, Scope, system_context
-from live.operations import INTERNAL, get, operation
+from live.operations import get, operation
 
 from apps.chat.mail import LEASE, hand_over
 from apps.chat.models import Conversation
@@ -23,8 +23,8 @@ from base.operations import is_demo_hub
 RUN_BATCH = 50
 
 
-# Not an assistant tool: the scheduled task of every minute.
-@operation("chat.team_alert.run", kind="command", permission=RECEIVE, input=NoIn, output=RunOut, ai=INTERNAL)
+# The scheduled task of every minute.
+@operation("chat.team_alert.run", kind="command", permission=RECEIVE, input=NoIn, output=RunOut)
 def run_team_alerts(ctx: OperationContext, data: NoIn) -> dict:
     if is_demo_hub(ctx.scope):
         return {"queued": 0}
@@ -52,14 +52,13 @@ def deliver(scope: Scope, conversation_id: UUID) -> None:
         get("chat.team_alert.record")(system, kept)
 
 
-# Not an assistant tool: each delivery of the task.
+# Each delivery of the task.
 @operation(
     "chat.team_alert.claim",
     kind="command",
     permission=RECEIVE,
     input=ConversationRef,
     output=AlertClaimOut,
-    ai=INTERNAL,
 )
 def claim(ctx: OperationContext, data: ConversationRef) -> dict:
     now = timezone.now()
@@ -73,14 +72,13 @@ def claim(ctx: OperationContext, data: ConversationRef) -> dict:
     return {"claimed": True, "letters": letters, "unread_since": row.unread_since}
 
 
-# Not an assistant tool: each delivery of the task.
+# Each delivery of the task.
 @operation(
     "chat.team_alert.record",
     kind="command",
     permission=RECEIVE,
     input=AlertRecordIn,
     output=AlertRecordOut,
-    ai=INTERNAL,
 )
 def record(ctx: OperationContext, data: AlertRecordIn) -> dict:
     row = Conversation.objects.select_for_update().filter(pk=data.conversation_id).first()

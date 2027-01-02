@@ -1,8 +1,7 @@
 import type { FloorTable } from '@erplora/ui/components';
 
 import type { Translate } from '../composables/useT';
-import type { TableOut } from '../operations/floor';
-import type { SettingsOut } from '../operations/settings';
+import type { SettingsOut, TableOut } from '../../../../frontend/generated/operation-types/table';
 import { holdName } from './floor';
 import { paintedRatio } from './floor-fit';
 import { clock, durationTone, formatMoney, minutesSince, type Money } from './format';

@@ -5,7 +5,6 @@ from django.apps import apps
 from django.conf import settings
 from django.utils import translation
 from live.live_registry import live_registry
-from live.operations import INTERNAL, Hidden
 from live.meta import (
     BellCounter,
     Category,
@@ -178,9 +177,8 @@ REPLY_ONLY = {
 THE_NUMBER = {"whatsapp_inbox.channel.connect", "whatsapp_inbox.channel.disconnect"}
 
 
-def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
-    # The assistant uses the app by voice and text with the user's own session: it sees every
-    # operation; sending, closing and erasing are high risk (it asks before).
+def test_the_operations_their_doors_and_their_risk():
+    # Sending, closing and erasing are high risk (it asks before).
     from live.operations import registry
 
     ops = {name: op for name, op in registry.items() if name.startswith("whatsapp_inbox.")}
@@ -197,20 +195,11 @@ def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
     # read of the business; WHATSAPP_INBOX-F20 agent_turn.*, the agent's turn in a conversation, and WHATSAPP_INBOX-F22
     # proposal.*, what it leaves waiting for the yes of the team.
     assert len(ops) == 75
-    for name, op in ops.items():
-        if name in CARD_ONLY | HOME_ONLY | CHECK_ONLY | NOTICE_ONLY | LINK_ONLY | REPLY_ONLY:
-            assert op.ai is INTERNAL and op.expose_api is False, name
-            continue
-        if name in THE_NUMBER:
-            assert op.ai == Hidden(reason="secret", risk="high"), name
-            assert op.expose_api is (name not in NOT_FOR_API_KEYS), name
-            continue
-        assert isinstance(op.ai, dict) and len(str(op.ai.get("description", ""))) > 20, name
-        if op.kind == "command":
-            assert op.ai.get("risk") == ("high" if name in HIGH_RISK else "normal"), name
-        else:
-            assert "risk" not in op.ai, name
-        assert op.expose_api is (name not in NOT_FOR_API_KEYS), name
+    only_the_hubs = CARD_ONLY | HOME_ONLY | CHECK_ONLY | NOTICE_ONLY | LINK_ONLY | REPLY_ONLY
+    assert {name for name, op in ops.items() if not op.expose_api} == only_the_hubs | NOT_FOR_API_KEYS
+    assert {name for name, op in ops.items() if op.confirmation.risk == "high"} == HIGH_RISK | THE_NUMBER
+    not_for_models = {name: op.not_for_models for name, op in ops.items() if op.not_for_models}
+    assert not_for_models == dict.fromkeys(NOTICE_ONLY | LINK_ONLY, "system") | dict.fromkeys(THE_NUMBER, "secret")
 
 
 def test_the_worker_resumes_what_was_left_for_erplora():

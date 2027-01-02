@@ -9,7 +9,7 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, PermissionDenied
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.sale.models.sales import Sale
 from apps.sale.queries.payment_methods import find_method
@@ -53,7 +53,6 @@ def refuse_pool_to_others(ctx: OperationContext, pool: bool) -> None:
     permission=RECORD_A_TIP,
     input=SaleSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_sale(ctx: OperationContext, data: SaleSaidIn) -> dict:
     """The sale a tip is recorded on; none said, none (the tip goes to the pool, if the caller may put it there)."""
@@ -70,7 +69,6 @@ def find_said_sale(ctx: OperationContext, data: SaleSaidIn) -> dict:
     permission=RECORD_A_TIP,
     input=MethodSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_method(ctx: OperationContext, data: MethodSaidIn) -> dict:
     """The payment method a tip was paid with; none said, none (a tip to the pool is in cash)."""
@@ -86,7 +84,6 @@ def find_said_method(ctx: OperationContext, data: MethodSaidIn) -> dict:
     permission=CHANGE_THE_SPLIT,
     input=RoleSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_role(ctx: OperationContext, data: RoleSaidIn) -> dict:
     """A role a line of a rule names: one of its pool, or the role that gives or receives in a tip-out."""
@@ -100,7 +97,6 @@ def find_said_role(ctx: OperationContext, data: RoleSaidIn) -> dict:
     permission=CHANGE_THE_SPLIT,
     input=RuleLinesIn,
     output=FoundAllOut,
-    ai=INTERNAL,
 )
 def find_rule_roles(ctx: OperationContext, data: RuleLinesIn) -> dict:
     """Every role the lines of a rule take, as the rule takes them: the pool's, then each tip-out's giver and receiver."""

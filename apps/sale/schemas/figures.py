@@ -12,10 +12,10 @@ from apps.tax.schemas.jurisdiction import TerritoryTaxKind
 
 class PeriodIn(Schema):
     date_from: date | None = Field(
-        None, description="From this business day (inclusive); empty = since always."
+        None, description="From this business day (inclusive); empty = since always.", examples=["2027-01-01"]
     )
     date_to: date | None = Field(
-        None, description="Up to this business day (inclusive); empty = up to today."
+        None, description="Up to this business day (inclusive); empty = up to today.", examples=["2027-01-31"]
     )
 
 
@@ -54,14 +54,14 @@ class StatsOut(Schema):
 
 
 class TodayOut(Schema):
-    day: date = Field(description="Today's business day.")
-    total: int = Field(description="Sold today, in cents.", json_schema_extra={"money": True})
-    tickets: int = Field(description="Tickets today.")
+    day: date = Field(description="Today's business day.", examples=["2027-01-15"])
+    total: int = Field(description="Sold today, in cents.", json_schema_extra={"money": True}, examples=[184350])
+    tickets: int = Field(description="Tickets today.", examples=[97])
 
 
 class DayTotal(Schema):
-    day: date = Field(description="Business day.")
-    total: int = Field(description="Sold that day, in cents.", json_schema_extra={"money": True})
+    day: date = Field(description="Business day.", examples=["2027-01-15"])
+    total: int = Field(description="Sold that day, in cents.", json_schema_extra={"money": True}, examples=[184350])
 
 
 class LastDaysOut(Schema):
@@ -105,4 +105,4 @@ class ByStaffOut(Schema):
 
 
 class BusinessDayOut(Schema):
-    today: date = Field(description="Today in the business's time zone.")
+    today: date = Field(description="Today in the business's time zone.", examples=["2027-01-15"])

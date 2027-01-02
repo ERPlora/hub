@@ -1,5 +1,6 @@
 """Saving the tip settings (TIP-F01): only what is sent changes, and saving the same records nothing."""
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -34,20 +35,11 @@ def _suggestions(settings: Settings, data: SettingsPatchIn) -> dict | None:
     input=SettingsPatchIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("change the tip suggestions to 5 %, 10 % and 15 %", "suggest 1 €, 2 € and 5 € as tips when paying by card"),
-            "es": ("pide propina al cobrar", "con tarjeta sugiere de propina 1 €, 2 € y 5 €"),
-        },
-        "description": "Change the tip settings, only in what is sent: whether a tip is asked for at the charge, which "
-        "of the three suggestions comes chosen (0: no tip), whether another amount is allowed, and the three "
-        "suggestions of a payment method, each a percentage (1 to 100) or an amount in cents, none twice.",
-        "risk": "normal",
-        "items": {"methods": assistant_card.methods},
-        "check": "tip.settings.get",
-    },
+    confirm=Confirm(check="tip.settings.get", items={"methods": assistant_card.methods}),
 )
 def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
+    """Changes the charge's tip settings, only what is sent: asking for a tip, the preselected suggestion, another
+    amount or a payment method's three suggestions."""
     settings = Settings.objects.select_for_update().first() or Settings()
     sent = {field: getattr(data, field) for field in FLAGS if getattr(data, field) is not None}
     changed = [field for field, value in sent.items() if value != getattr(settings, field)]

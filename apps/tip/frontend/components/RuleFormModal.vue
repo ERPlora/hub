@@ -16,14 +16,14 @@ import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import '../../../../base/frontend/settings.css';
 import { lineError, newPoolLine, type PoolLine, roleOptions, type RuleDraft, ruleDraft, ruleInput } from '../lib/split';
-import type { RuleOut, SplitBy } from '../operations/split';
+import type { RuleOut } from '../../../../frontend/generated/operation-types/tip';
 import './rule-lines.css';
 import TipOutsField from './TipOutsField.vue';
 
 const open = defineModel<boolean>('open', { required: true });
 const props = defineProps<{ rule: RuleOut | null }>();
 
-const SPLITS: readonly SplitBy[] = ['hours', 'equal'];
+const SPLITS: readonly RuleOut['split_by'][] = ['hours', 'equal'];
 
 const t = useT();
 const locale = useLocale();

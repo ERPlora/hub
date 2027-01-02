@@ -24,7 +24,7 @@ import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { cardsAsListed, ZONE_FILTER, zoneOptions } from '../lib/qr-cards';
-import type { TableCodeOut } from '../operations';
+import type { TableCodeOut } from '../../../../frontend/generated/operation-types/online_order';
 import QrCardsWindow from '../../../../base/frontend/components/QrCardsWindow.vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';

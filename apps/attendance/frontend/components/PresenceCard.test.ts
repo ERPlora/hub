@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { errorFrame, flush, mountAttendance } from '../__tests__/mount-attendance';
-import type { PresenceOut } from '../operations';
+import type { PresenceOut } from '../../../../frontend/generated/operation-types/attendance';
 import PresenceCard from './PresenceCard.vue';
 
 const ANA: PresenceOut = {

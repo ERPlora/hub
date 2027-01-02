@@ -17,6 +17,9 @@ from apps.kitchen.schemas.fields import (
     A_PRODUCT,
     ADD_A_DISH,
     DISHES,
+    EXAMPLE_CHECK_ID,
+    EXAMPLE_DISH_IDS,
+    EXAMPLE_PRODUCT_ID,
     MAX_ITEMS,
     SAY_WHAT_DISH,
     Destination,
@@ -51,7 +54,7 @@ class ItemOut(Schema):
         "one derived from it)."
     )
     position: int = Field(description="Its place in the ticket.")
-    product_id: UUID | None = Field(description="Inventory's product, if it is one.")
+    product_id: UUID | None = Field(description="The id of its product in Inventory, if it is one.")
     name: str = Field(description="What to cook.")
     quantity: Decimal = Field(description="How many.")
     unit: str = Field(description="Unit of the quantity.")
@@ -81,10 +84,11 @@ class ItemOut(Schema):
         description="The printer function it prints on: kitchen or bar."
     )
     status: ItemStatus = Field(
-        description="pending, preparing, ready, served, cancelled or voided."
+        description="pending (not started), preparing (being cooked), ready (done), served (out of the pass), cancelled "
+        "(its ticket was cancelled) or voided (the till took it off the check)."
     )
     void_reason: str = Field(description="Why the till voided it.")
-    ready_at: dt.datetime | None = Field(description="When it was marked ready.")
+    ready_at: dt.datetime | None = Field(description="When it was marked ready (ISO 8601, in UTC).")
     allergy: Allergy
     allergy_in_dish: AllergyInDish
 
@@ -100,28 +104,34 @@ class TicketOut(Schema):
         description="How the board heads its card: where it goes, or else its type, and its short number (Table 4 · "
         "#0012)."
     )
-    order_type: OrderType = Field(description="dine_in, takeaway or delivery.")
-    priority: Priority = Field(description="normal, rush or vip.")
+    order_type: OrderType = Field(description="dine_in (eat in), takeaway or delivery.")
+    priority: Priority = Field(
+        description="normal; rush (urgent: first on the board); or vip (sent as VIP by the till: after the rush ones, "
+        "and a rush does not change it)."
+    )
     status: TicketStatus = Field(
-        description="pending, preparing, ready, served or cancelled."
+        description="pending (received, not started), preparing (being cooked), ready (waiting at the pass), served "
+        "(out of the pass) or cancelled."
     )
     round_no: int = Field(description="The round of its check (1 the first).")
     waiter: PersonName = Field(description="Who sent it; empty when nobody of the staff did (an online order's round).")
     online: bool = Field(description="Its check is an online order's: the card and the paper say «Online order».")
     notes: str = Field(description="Notes of the whole ticket.")
     order_id: UUID | None = Field(
-        description="The check of Sales it came from; none for one made by hand."
+        description="The id of the check of Sales it came from; none for one made by hand."
     )
     received_at: dt.datetime = Field(
-        description="When it was sent (the card's clock counts from here)."
+        description="When it was sent (ISO 8601, in UTC); the card's clock counts from here."
     )
-    started_at: dt.datetime | None = Field(description="When the kitchen started it.")
-    ready_at: dt.datetime | None = Field(description="When it was ready.")
-    served_at: dt.datetime | None = Field(description="When it was served.")
-    cancelled_at: dt.datetime | None = Field(description="When it was cancelled.")
+    started_at: dt.datetime | None = Field(description="When the kitchen started it (ISO 8601, in UTC).")
+    ready_at: dt.datetime | None = Field(description="When it was ready (ISO 8601, in UTC).")
+    served_at: dt.datetime | None = Field(description="When it was served (ISO 8601, in UTC).")
+    cancelled_at: dt.datetime | None = Field(description="When it was cancelled (ISO 8601, in UTC).")
     rush_count: int = Field(description="How many times it was rushed.")
     total: int = Field(
-        description="Informative total in cents (the kitchen never charges).", json_schema_extra={"money": True}
+        description="Informative total of its dishes in cents of the business's currency, at the till's prices (with "
+        "or without VAT, as the business enters them); the kitchen never charges.",
+        json_schema_extra={"money": True},
     )
     saved: bool = Field(
         description="False for a round of Sales the kitchen shows but has not saved yet."
@@ -147,17 +157,21 @@ class TicketReprintOut(TicketOut):
 
 class TicketListIn(PageIn):
     search: str | None = Field(
-        None, max_length=120, description="Part of the number or of the label."
+        None, max_length=120, description="Part of the number or of the label.", examples=["Table 4"]
     )
     status: TicketStatus | None = Field(
-        None, description="Only tickets of this status."
+        None,
+        description="Only tickets of this status: pending, preparing, ready (at the pass), served or cancelled.",
+        examples=["cancelled"],
     )
-    order_type: OrderType | None = Field(None, description="Only tickets of this type.")
+    order_type: OrderType | None = Field(
+        None, description="Only tickets of this type: dine_in, takeaway or delivery.", examples=["takeaway"]
+    )
     priority: Priority | None = Field(
-        None, description="Only tickets of this priority."
+        None, description="Only tickets of this priority: normal, rush or vip.", examples=["rush"]
     )
     sort: TicketSort = Field(
-        "-received_at", description="Order: a field, «-» first for descending."
+        "-received_at", description="Order: a field, «-» first for descending.", examples=["-received_at"]
     )
 
 
@@ -166,21 +180,25 @@ class TicketRowOut(Schema):
     number: str = Field(description="Its number, YYYYMMDD-NNNN.")
     short_number: str = Field(description="Its last four digits.")
     label: str = Field(description="Where it goes.")
-    order_type: OrderType = Field(description="dine_in, takeaway or delivery.")
-    priority: Priority = Field(description="normal, rush or vip.")
+    order_type: OrderType = Field(description="dine_in (eat in), takeaway or delivery.")
+    priority: Priority = Field(description="normal, rush (urgent) or vip.")
     status: TicketStatus = Field(
-        description="pending, preparing, ready, served or cancelled."
+        description="pending (received, not started), preparing (being cooked), ready (waiting at the pass), served "
+        "(out of the pass) or cancelled."
     )
     round_no: int = Field(description="The round of its check.")
     items_count: int = Field(
         description="How many dishes still count (not voided nor cancelled)."
     )
-    total: int = Field(description="Informative total in cents.", json_schema_extra={"money": True})
-    received_at: dt.datetime = Field(description="When it was sent.")
-    started_at: dt.datetime | None = Field(description="When the kitchen started it.")
-    ready_at: dt.datetime | None = Field(description="When it was ready.")
-    served_at: dt.datetime | None = Field(description="When it was served.")
-    order_id: UUID | None = Field(description="The check of Sales it came from.")
+    total: int = Field(
+        description="Informative total in cents of the business's currency, at the till's prices.",
+        json_schema_extra={"money": True},
+    )
+    received_at: dt.datetime = Field(description="When it was sent (ISO 8601, in UTC).")
+    started_at: dt.datetime | None = Field(description="When the kitchen started it (ISO 8601, in UTC).")
+    ready_at: dt.datetime | None = Field(description="When it was ready (ISO 8601, in UTC).")
+    served_at: dt.datetime | None = Field(description="When it was served (ISO 8601, in UTC).")
+    order_id: UUID | None = Field(description="The id of the check of Sales it came from; none for one made by hand.")
     saved: bool = Field(description="False for a round the kitchen has not saved yet.")
 
 
@@ -188,7 +206,7 @@ TicketPage = Page[TicketRowOut]
 
 
 class ByOrderIn(In):
-    order_id: UUID = Field(description="The check of Sales.")
+    order_id: UUID = Field(description="The id of the check of Sales.", examples=[EXAMPLE_CHECK_ID])
 
 
 class TicketsOut(Schema):
@@ -199,14 +217,17 @@ class TicketsOut(Schema):
 
 class NoticesIn(In):
     since: dt.datetime | None = Field(
-        None, description="Only tickets received from this instant on; empty = the last 24 hours."
+        None,
+        description="Only tickets received from this instant on (ISO 8601 with its UTC offset); empty = the last 24 "
+        "hours.",
+        examples=["2026-10-14T20:30:00+02:00"],
     )
-    limit: int = Field(20, ge=1, le=50, description="How many notices, the newest first (1 to 50).")
+    limit: int = Field(20, ge=1, le=50, description="How many notices, the newest first (1 to 50).", examples=[20])
 
 
 class NoticeOut(Schema):
     id: UUID = Field(description="The ticket's id, the same before and after the relay saves it.")
-    at: dt.datetime = Field(description="When the ticket was received.")
+    at: dt.datetime = Field(description="When the ticket was received (ISO 8601, in UTC).")
     number: str = Field(description="The ticket's number, YYYYMMDD-NNNN.")
     label: str = Field(description="Where the ticket goes; empty when it has no label.")
     dish_names: str = Field(description="The dishes, separated by commas.")
@@ -218,15 +239,26 @@ class NoticesOut(Schema):
 
 
 class ManualItemIn(In):
-    product_id: UUID | None = Field(None, description="A product of the catalogue.", json_schema_extra=A_PRODUCT)
+    product_id: UUID | None = Field(
+        None,
+        description="The id of a product of the catalogue (Inventory).",
+        json_schema_extra=A_PRODUCT,
+        examples=[EXAMPLE_PRODUCT_ID],
+    )
     product: Said | None = Field(
-        None, description="A product of the catalogue by its name.", json_schema_extra=A_DISH_PRODUCT_SAID
+        None,
+        description="A product of the catalogue by its name.",
+        json_schema_extra=A_DISH_PRODUCT_SAID,
+        examples=["Cheeseburger"],
     )
     name: _text(200) = Field(
-        "", description="What to cook, when it is not a product of the catalogue.", json_schema_extra=IN_OWN_WORDS
+        "",
+        description="What to cook, when it is not a product of the catalogue.",
+        json_schema_extra=IN_OWN_WORDS,
+        examples=["Mixed salad"],
     )
-    quantity: Quantity = Field(Decimal("1"), description="How many.")
-    notes: Note = Field("", description="A note for the cook.", json_schema_extra=IN_OWN_WORDS)
+    quantity: Quantity = Field(Decimal("1"), description="How many (up to three decimals).", examples=[2])
+    notes: Note = Field("", description="A note for the cook.", json_schema_extra=IN_OWN_WORDS, examples=["No onion"])
 
     @model_validator(mode="after")
     def _dish_named(self):
@@ -237,12 +269,17 @@ class ManualItemIn(In):
 
 class TicketCreateIn(AttemptIn, In):
     order_type: OrderType | None = Field(
-        None, description="dine_in, takeaway or delivery; none: the settings' default."
+        None, description="dine_in, takeaway or delivery; none: the settings' default.", examples=["dine_in"]
     )
-    label: Label = Field("", description="Where it goes (Staff, Table 4).")
-    notes: Notes = Field("", description="Notes for the whole ticket.")
+    label: Label = Field("", description="Where it goes (Staff, Table 4).", examples=["Staff"])
+    notes: Notes = Field("", description="Notes for the whole ticket.", examples=["Crew meal before service"])
     items: list[ManualItemIn] = Field(
-        title=DISHES, description="Its dishes (at least one).", max_length=MAX_ITEMS
+        title=DISHES,
+        description="Its dishes (at least one).",
+        max_length=MAX_ITEMS,
+        examples=[
+            [{"product": "Cheeseburger", "quantity": 2}, {"name": "Mixed salad", "notes": "Dressing on the side"}]
+        ],
     )
 
     @field_validator("items")
@@ -255,19 +292,24 @@ class TicketCreateIn(AttemptIn, In):
 
 class TicketCancelIn(TicketRefIn):
     reason: Reason = Field(
-        "", title=gettext_noop("Reason"), description="Why it is cancelled (it shows in the History)."
+        "",
+        title=gettext_noop("Reason"),
+        description="Why it is cancelled (it shows in the History).",
+        examples=["The customers left"],
     )
 
 
 class TicketRushIn(TicketRefIn):
-    rush: bool = Field(True, description="True rushes it; false takes the rush away.")
+    rush: bool = Field(True, description="True rushes it; false takes the rush away.", examples=[True])
 
 
 class ItemBumpIn(TicketRefIn):
     item_ids: list[Annotated[UUID, Field(json_schema_extra=A_DISH)]] = Field(
         default_factory=list,
         title=DISHES,
-        description="The dishes; empty: every dish of the ticket in the station's scope.",
+        description="The dishes, by the ids their ticket gives them; empty: every dish of the ticket in the station's "
+        "scope.",
+        examples=[EXAMPLE_DISH_IDS],
     )
     station: StationScope
 

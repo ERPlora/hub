@@ -19,7 +19,7 @@ import { blankLine, type DraftLine } from '../components/lines';
 import SheetBody from '../components/SheetBody.vue';
 import SheetLinesEditor from '../components/SheetLinesEditor.vue';
 import SheetParties from '../components/SheetParties.vue';
-import type { QuoteOut } from '../operations/quotes';
+import type { QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 import WithholdingSelect from '../components/WithholdingSelect.vue';
 
 /** What a question of the sheet answers. */

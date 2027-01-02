@@ -5,7 +5,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import NotFound, OperationError
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 
 from base import blueprint
 from base.models import Hub
@@ -64,22 +64,12 @@ def gets_copies(hub: Hub) -> bool:
     permission=OWN_BUSINESS,
     input=HubDumpsIn,
     output=HubDumpsOut,
-    ai=AI(
-        description=(
-            "Lists the full copies of this business's data that ERPlora keeps for 90 days (one before each reset, one "
-            "when the business is deleted): when each was made and how big it is, newest first; and how the last "
-            "reset of the business went (copying, emptying, done or failed, and what was removed)."
-        ),
-        asks={
-            "en": ("do I have a backup of my data?", "show me the copies of my data made before the reset"),
-            "es": ("¿tengo una copia de seguridad de mis datos?", "¿cómo fue el restablecimiento del negocio?"),
-        },
-    ),
 )
 def hub_dumps(ctx: OperationContext, data: HubDumpsIn) -> dict:
-    """Settings › Data's «Copies»: the copies of the business's own database, without their links
-    (``base.hub.dump_link`` gives one on each click), and how its last reset went (``base.services``, «The reset of a
-    business»)."""
+    """The copies of the business's database, newest first, and how its last reset went; without their links, which
+    base.hub.dump_link gives one at a time.
+
+    One is made before each reset and when the business is deleted, and each is kept for 90 days."""
     with translation.override(ctx.language):
         hub = Hub.objects.get(slug=ctx.scope.key)
         return {
@@ -98,10 +88,10 @@ def hub_dumps(ctx: OperationContext, data: HubDumpsIn) -> dict:
     permission=OWN_BUSINESS,
     input=HubDumpLinkIn,
     output=HubDumpLinkOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def hub_dump_link(ctx: OperationContext, data: HubDumpLinkIn) -> dict:
-    """The link of one copy of the business's data, signed for 15 minutes when it is asked (each «Download»); a copy of
+    """A download link for one copy of the business's database, signed for 15 minutes from when it is asked; a copy of
     another business is not found."""
     from base.tenancy import dumps
 
@@ -119,7 +109,7 @@ def hub_dump_link(ctx: OperationContext, data: HubDumpLinkIn) -> dict:
 
 # Not an assistant tool: the platform's door (/internal, the SaaS), no person.
 @operation(
-    "base.hub.dump_list", kind="query", permission=None, input=HubGetIn, output=InternalDumpsOut, ai=INTERNAL
+    "base.hub.dump_list", kind="query", permission=None, input=HubGetIn, output=InternalDumpsOut
 )
 def hub_dump_list(ctx: OperationContext, data: HubGetIn) -> dict:
     """The copies of ``data.id``'s data (``GET /internal/hubs/{id}/dumps``, the SaaS's panel and its mails of a

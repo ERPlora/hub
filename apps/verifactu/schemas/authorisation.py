@@ -13,6 +13,13 @@ from apps.verifactu.schemas.fields import RepresentationCode, _text
 DocumentName = Literal[
     "signed_model", "id_copy", "signature_sample", "representation_proof"
 ]
+#: The start of a PDF («%PDF-1.7») in base64.
+EXAMPLE_PDF = "JVBERi0xLjcKJeLjz9MKMSAwIG9iago8PC9UeXBlL0NhdGFsb2c+PgplbmRvYmoK"
+D_REPRESENTATION = (
+    "`none`: not signed; `submitted`: under review at ERPlora; `approved`: approved, ERPlora files for the business; "
+    "`returned`: sent back with the reviewer's note, to correct and send again; `revoked`: no longer in force, to "
+    "send again."
+)
 
 
 class RepresentationSubmissionOut(Schema):
@@ -29,19 +36,15 @@ class RepresentationSubmissionOut(Schema):
 
 
 class RepresentationStepOut(Schema):
-    status: RepresentationCode = Field(
-        description="none, submitted, approved, returned or revoked."
-    )
-    at: dt.datetime = Field(description="When it happened.")
+    status: RepresentationCode = Field(description=D_REPRESENTATION)
+    at: dt.datetime = Field(description="When it happened: ISO 8601, in UTC.")
     version: int | None = Field(description="The authorisation's number, when sent from here.")
     reason: str = Field(description="The reviewer's note.")
 
 
 class RepresentationOut(Schema):
-    status: RepresentationCode = Field(
-        description="none, submitted, approved, returned or revoked."
-    )
-    updated_at: dt.datetime | None = Field(description="When it last changed.")
+    status: RepresentationCode = Field(description=D_REPRESENTATION, examples=["submitted"])
+    updated_at: dt.datetime | None = Field(description="When it last changed: ISO 8601, in UTC.")
     reason: str = Field(description="The reviewer's note.")
     linked: bool = Field(
         False,
@@ -75,23 +78,28 @@ class RepresentationSubmitIn(Schema):
         "",
         title=gettext_noop("ID number of the person signing"),
         description="Tax ID (DNI or NIE) of whoever signs; for a self-employed business, left empty: its own.",
+        examples=["12345678Z"],
     )
     signer_name: _text(200) = Field(
         "",
         title=gettext_noop("Full name of the person signing"),
         description="Full name of whoever signs; for a self-employed business, left empty: its own.",
+        examples=["María García López"],
     )
     signer_document_type: Literal["dni", "nie"] = Field(
         title=gettext_noop("Identity document"),
         description="The signer's identity document: dni or nie.",
+        examples=["dni"],
     )
     signed_model_base64: SecretStr = Field(
         title=gettext_noop("Signed model"),
         description="The official model, signed by hand and scanned or with AutoFirma: a PDF in base64.",
+        examples=[EXAMPLE_PDF],
     )
     id_copy_base64: SecretStr = Field(
         title=gettext_noop("Copy of the identity document"),
         description="Copy of the signer's identity document: a PDF in base64.",
+        examples=[EXAMPLE_PDF],
     )
     signature_sample_base64: SecretStr = Field(
         SecretStr(""),
@@ -115,8 +123,11 @@ class RepresentationRecordIn(Schema):
 
 
 class RepresentationModelOut(Schema):
-    filename: str = Field(description="The file's name.")
-    content_type: str = Field(description="The file's type: application/pdf.")
+    filename: str = Field(
+        description="The file's name.", examples=["anexo-i-otorgamiento-representacion-erplora.pdf"]
+    )
+    content_type: str = Field(description="The file's type: application/pdf.", examples=["application/pdf"])
     content_base64: str = Field(
-        description="The official model (Anexo I of Convenio 17) with Invoicing's issuer written in, a PDF in base64."
+        description="The official model (Anexo I of Convenio 17) with Invoicing's issuer written in, a PDF in base64.",
+        examples=[EXAMPLE_PDF],
     )

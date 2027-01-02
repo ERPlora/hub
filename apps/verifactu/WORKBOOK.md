@@ -1255,28 +1255,11 @@ app: gh:verifactu#139). Tests: `test_apps.py` (declaración, textos `en` + `es`,
 `test_queries.py` (`route_ready_for_production`), `RecentEventsPanel.test.ts` y la e2e
 `tests/e2e/fix-verifactu-setup-hooks.spec.ts`.
 
-### El asistente: lo que dice la persona para cada herramienta (hub#1089)
+### El asistente
 
-Las 30 herramientas dicen sus `asks`, las frases en `en` y `es` con que una persona las pide (`live.E020`: VeriFactu
-está en `LIVE_ASSISTANT_ASKS_REQUIRED` y `base/tests/test_assistant_asks.py` exige que cada frase traiga su herramienta
-entre las diez primeras, por rol). Sin ellos, «los cinco acontecimientos fiscales más recientes», «valida la cadena»,
-«adelanta el registro de la cola» o «sella el registro de la factura de prueba» no traían su herramienta entre las que
-ve el modelo (VERIFACTU-F13, F22, F26, F31): contestaba que no tenía herramienta, mandaba a la pantalla de
-Recuperación o creaba otra factura de prueba. Hablan de «Hacienda», «AEAT», «huella», «cadena», «cola» y
-«contingencia», y nombran un registro por su número («el registro 12») o por su factura. Nunca dicen «presenta» (la
-raíz de la presencia de Control horario), «pregunta» (las preguntas de Automatizaciones), «este mes», «factura» en la
-de prueba (empuja las sondas de numeración de Facturación), ni en inglés «record» (la raíz de «recordatorio», de
-WhatsApp) o «waiting» (la de «waiter»). Hasta ERPlora/live#71 el asistente leía además «sella» como una venta,
-«producción» como un producto y «comprueba» como una compra; ya las lee como lo que son.
-`tests/test_assistant_asks.py` mide con las frases reales de la QA de la capa 2
-(`tests/e2e/qa/probes/*-es-verifactu-*.json`), nunca con los propios asks, y con una frase propia por herramienta que
-solo la trae con sus asks; el empleado recibe las de enviar y nunca las de subsanar, anular o configurar (las sondas
-de esas salen rechazadas), y ningún test sale de la máquina
-(ni la AEAT de pruebas ni la de producción). Hasta ERPlora/live#76, la sonda de pasar a producción («activa el envío
-real… comprobando antes que la cuenta y la autorización estén listas») se ofrecía la 34.ª de 40: «la cuenta» (la de
-ERPlora) se leía como la cuenta de una mesa y pasaban delante las escrituras de Ventas que la toman. Lo que se nombra de
-pasada, en la parte de la frase que abre con un gerundio («comprobando…»), ya no cuenta como lo que «activa» enciende, y
-la sonda trae la herramienta la 8.ª.
+Lo que hace cada operación lo dice su docstring, que sale en el OpenAPI. Subir o quitar el certificado y enviar
+la autorización firmada no se ofrecen a un modelo (`not_for_models`): llevan un certificado con su contraseña o
+un documento de identidad.
 
 La tarjeta de confirmación de una escritura (BASE-F97) dice qué registro toca por el número de su factura, como la
 lista de registros y la ficha: reintentar, reenviar, preguntar a la AEAT, subsanar o anular el registro de una factura
@@ -1288,7 +1271,7 @@ negocio, y una automatización sin nadie detrás, no ven esa línea. La marca de
 
 Dicho por su número y no por su id, el registro lo busca `verifactu.record.find` y la factura que sellar,
 `verifactu.record.invoice` (`queries/said.py`), igual que la acción (`find_record` y `find_invoice`), y cada escritura los
-declara como su comprobación (`"check"` de su `ai=`): un número que no es de nadie no saca tarjeta, y el «sí» solo vale
+declara como su comprobación (`check` de su `confirm=`): un número que no es de nadie no saca tarjeta, y el «sí» solo vale
 para el registro que la tarjeta encontró. Piden el permiso de la escritura (subsanar o anular, o enviar a la AEAT; sellar
 para la factura), nunca el de ver los registros, y no son herramienta del asistente ni tienen ruta. El número al lado del
 id no se lee: la acción toma el id. Test: `test_assistant_said_records.py` y `test_said.py`.

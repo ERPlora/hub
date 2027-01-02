@@ -10,7 +10,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed } from 'vue';
 
-import type { ProductOut } from '../../../../inventory/frontend/operations/products';
+import type { ProductOut } from '../../../../../frontend/generated/operation-types/inventory';
 import { useLocale } from '../../composables/useT';
 import { currencySign, useBusinessMoney } from '../../lib/format';
 import PosItemTile from './PosItemTile.vue';

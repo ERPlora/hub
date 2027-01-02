@@ -6,18 +6,18 @@ import { describe, expect, it } from 'vitest';
 
 import { CURRENCY_LIST_ITEMS } from '../__tests__/fixtures';
 import { mountReports } from '../__tests__/mount-reports';
-import type { Output } from '../operations';
+import type { BlockResultOut } from '../../../../frontend/generated/operation-types/reports';
 import BlockOutputs from './BlockOutputs.vue';
 
 const sheet = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'report-block.css'), 'utf8');
 
-const OUTPUTS: Output[] = [
+const OUTPUTS: BlockResultOut['outputs'][number][] = [
   { type: 'text', text: 'Sales are up.' },
   { type: 'figure', label: 'Sales', value: 1200.5, format: 'currency' },
   { type: 'chart', kind: 'line', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [500, 700.5], format: 'number' },
 ];
 
-async function setup(outputs: Output[] = OUTPUTS, chartView = 'line') {
+async function setup(outputs: BlockResultOut['outputs'][number][] = OUTPUTS, chartView = 'line') {
   return mountReports(BlockOutputs, {
     props: { outputs, chartView, money: { currency: 'EUR', decimals: 2 }, label: 'Sales this month' },
   });
@@ -64,7 +64,7 @@ describe('BlockOutputs', () => {
   });
 
   it('renders a returned table with headers and localized numbers', async () => {
-    const m = await setup([{ type: 'table', columns: ['Day', 'Sales'], rows: [['Monday', 1200.5]] }], '');
+    const m = await setup([{ type: 'table', columns: ['Day', 'Sales'], rows: [['Monday', 1200.5]], formats: {} }], '');
     const table = m.wrapper.get('table');
     expect(table.findAll('th').map((cell) => cell.text())).toContain('Sales');
     expect(table.text()).toContain('1,200.5');
@@ -72,7 +72,7 @@ describe('BlockOutputs', () => {
   });
 
   it('writes the amounts of a table in the business currency with its decimals, as its figures', async () => {
-    const amounts: Output = { type: 'table', columns: ['Method', 'Amount'], rows: [['Card', 665.6], ['Cash', 2.2]], formats: { Amount: 'currency' } };
+    const amounts: BlockResultOut['outputs'][number] = { type: 'table', columns: ['Method', 'Amount'], rows: [['Card', 665.6], ['Cash', 2.2]], formats: { Amount: 'currency' } };
     const m = await setup([amounts], '');
     const cells = m.wrapper.findAll('td');
     expect(cells.map((cell) => cell.text())).toEqual(['Card', '€665.60', 'Cash', '€2.20']);
@@ -80,7 +80,7 @@ describe('BlockOutputs', () => {
   });
 
   it('writes the values of a chart of amounts in the business currency, in its data table and its list', async () => {
-    const amounts: Output = { type: 'chart', kind: 'bar', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [500, 700.5], format: 'currency' };
+    const amounts: BlockResultOut['outputs'][number] = { type: 'chart', kind: 'bar', title: 'Sales by day', labels: ['Mon', 'Tue'], values: [500, 700.5], format: 'currency' };
     const m = await setup([amounts], 'table');
     expect(m.wrapper.findAll('td').map((cell) => cell.text())).toEqual(['Mon', '€500.00', 'Tue', '€700.50']);
     await m.wrapper.setProps({ chartView: 'list' });
@@ -88,7 +88,7 @@ describe('BlockOutputs', () => {
   });
 
   it('keeps a wide table at its intrinsic width inside a keyboard-scrollable region, its caption in sight', async () => {
-    const m = await setup([{ type: 'table', columns: ['Day', 'Sales'], rows: [['Monday', 1200.5]] }], '');
+    const m = await setup([{ type: 'table', columns: ['Day', 'Sales'], rows: [['Monday', 1200.5]], formats: {} }], '');
     const region = m.wrapper.get('[data-testid="block-output-table"]');
     expect(region.attributes('role')).toBe('region');
     expect(region.attributes('tabindex')).toBe('0');

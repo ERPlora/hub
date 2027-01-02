@@ -19,7 +19,7 @@ import { draftOf, inputOf, refusesAmount, unplacedErrors, withChangesSince, type
 import { inputVat } from '../lib/inputVat';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
-import type { ExpenseDetail } from '../operations/expense';
+import type { ExpenseOut } from '../../../../frontend/generated/operation-types/expense';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ id: string }>();
@@ -48,7 +48,7 @@ const complete = ref(false);
 const editing = ref(false);
 /** Saving or confirming was tried: an amount its field refuses says so without leaving the field. */
 const tried = ref(false);
-const locallySaved = ref<ExpenseDetail>();
+const locallySaved = ref<ExpenseOut>();
 interface ReviewSummary {
   count: number;
   total: number;
@@ -74,13 +74,13 @@ const previousId = computed(() => queueIndex.value > 0 ? queueRows.value[queueIn
 const nextId = computed(() => queueIndex.value >= 0 ? queueRows.value[queueIndex.value + 1]?.id : undefined);
 const registry = computed(() => current.value?.registry_number === null || current.value?.registry_number === undefined ? '' : `${current.value.registry_year}-${current.value.registry_number}`);
 
-function take(expense: ExpenseDetail): void {
+function take(expense: ExpenseOut): void {
   draft.value = draftOf(expense, locale.value, money.value);
   synced.value = JSON.stringify(draft.value);
 }
 
 /** The Hub saved `sent`: the form shows what it kept, and what was typed meanwhile stays, still to save. */
-function takeSaved(corrected: ExpenseDetail, sent: ExpenseDraft): void {
+function takeSaved(corrected: ExpenseOut, sent: ExpenseDraft): void {
   const now = draft.value;
   locallySaved.value = corrected;
   take(corrected);
@@ -172,7 +172,7 @@ function openQueueExpense(id: string, replace = false): void {
   else void router.push(location);
 }
 
-function finishConfirmation(confirmed: ExpenseDetail): void {
+function finishConfirmation(confirmed: ExpenseOut): void {
   settle();
   summary.value = {
     count: summary.value.count + 1,

@@ -15,7 +15,7 @@ import {
   expectWindowSaysMoneyUnreadable,
 } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import { business, errorFrame, flush, mountInventory, ok, POLISH, product, refusal, subId, UNITS } from '../__tests__/mount-inventory';
 import StockModal from './StockModal.vue';
 import { typeText } from '../__tests__/ionic-controls';
@@ -31,7 +31,7 @@ async function setup(
   kind: 'receive' | 'count' | 'write_off',
   props: Record<string, unknown> = {},
   locale: 'en' | 'es' = 'en',
-  answer?: Business | null,
+  answer?: BusinessOut | null,
 ) {
   const m = await mountInventory(StockModal, {
     props: { open: true, kind, product: product({ stock: '5.000' }), units: UNITS.rows, ...props },

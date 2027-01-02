@@ -13,7 +13,7 @@ import { overlayStub } from '../__tests__/sheet';
 import { RENOVATIONS, TEMPLATE_READ, templateList } from '../__tests__/template';
 import { plain } from '../lib/format';
 import { INVOICE_SHEET, QUOTE_SHEET } from '../lib/sheetReads';
-import type { QuoteOut } from '../operations/quotes';
+import type { QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 import InvoiceSheetPage from './InvoiceSheetPage.vue';
 import QuoteSheetPage from './QuoteSheetPage.vue';
 

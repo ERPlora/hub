@@ -7,11 +7,10 @@ import { business, click, flush, mountInvoice, OWNER } from '../__tests__/mount-
 import { QUOTE } from '../__tests__/quote';
 import { screen } from '../__tests__/screen';
 import { overlayStub } from '../__tests__/sheet';
-import { NO_TEMPLATES, RENOVATIONS, TEMPLATE_READ, templateList, WEDDINGS } from '../__tests__/template';
+import { NO_TEMPLATES, RENOVATIONS, RENOVATIONS_SENT, TEMPLATE_READ, templateList, WEDDINGS } from '../__tests__/template';
 import TemplateFormModal from '../components/TemplateFormModal.vue';
 import { plain } from '../lib/format';
-import type { QuoteOut } from '../operations/quotes';
-import type { TemplateRowOut } from '../operations/templates';
+import type { QuoteOut, TemplateRowOut } from '../../../../frontend/generated/operation-types/invoice';
 import QuoteSheetPage from './QuoteSheetPage.vue';
 
 vi.mock('@erplora/ui/shell', (actual) => import('../../../../base/frontend/__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));
@@ -69,7 +68,7 @@ describe('QuoteSheetPage: a new quote and its template', () => {
     expect(s.texts()).toEqual(expect.arrayContaining(['Materials not included', 'Thank you']));
     expect(plain(s.find('sheet-template').text())).toBe('Renovations');
     await s.fill();
-    expect(await s.save(CREATE)).toMatchObject({ template_id: 't1', notes: 'Thank you', blocks: RENOVATIONS.blocks });
+    expect(await s.save(CREATE)).toMatchObject({ template_id: 't1', notes: 'Thank you', blocks: RENOVATIONS_SENT });
   });
 
   it('waits for its texts with the shape of the sheet, and says so when they cannot be read', async () => {

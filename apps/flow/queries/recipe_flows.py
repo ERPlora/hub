@@ -5,7 +5,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.flow import document, recipes
 from apps.flow.models import Flow
@@ -39,28 +39,12 @@ def built_flow(ref: str, *, lock: bool = False) -> Flow:
     permission=VIEW,
     input=RecipeListIn,
     output=RecipeListOut,
-    ai={
-        "asks": {
-            "en": (
-                "which ready-made automations can I turn on?",
-                "show me the recipes the apps bring",
-            ),
-            "es": (
-                "¿qué recetas de automatización traen mis apps?",
-                "enséñame las automatizaciones listas para usar",
-            ),
-        },
-        "description": "The ready-made automations the active apps bring («fill the gap when a customer cancels»), "
-        "with what each one does, the permissions it asks for and why, and, when it was turned on here, its "
-        "automation, whether it is on, whether its app brings a newer version and what a repair would add; "
-        "and the ones this business cannot use, with why. When one does what was asked, turn it on with "
-        "`flow.recipe.enable`, never a copy of it with `flow.flow.create` or `flow.draft.propose`. Whether one built "
-        "here lacks what its app brings today is its `installed`, never a guess: `flow.recipe.repair` adds what a "
-        "repair would add and `flow.recipe.restore` gives it its app's version back."
-    },
 )
 def list_recipes(ctx: OperationContext, data: RecipeListIn) -> dict:
-    """The recipes from the ``offset``-th on, and the ones set aside."""
+    """Lists the ready-made automations the active apps bring, with what each does, the permissions it asks for and why,
+    and the automation built here from it, if any. Also the ones this business cannot use and why; offset reads on
+    where a cut list stopped. One that does what is wanted is turned on with flow.recipe.enable, not copied with
+    flow.flow.create or flow.draft.propose; flow.recipe.repair adds what its app brought since it was built."""
     offered, set_aside = recipes.shelf(ctx.scope)
     mine = {flow.recipe: flow for flow in live_flows().exclude(recipe="")}
     rows = []
@@ -116,7 +100,6 @@ def list_recipes(ctx: OperationContext, data: RecipeListIn) -> dict:
     permission=VIEW,
     input=RecipeRefIn,
     output=RecipeCardOut,
-    ai=INTERNAL,
 )
 def recipe_card(ctx: OperationContext, data: RecipeRefIn) -> dict:
     """A ready-made automation by its name, what it does and each permission it asks for with why, as its card on the
@@ -136,7 +119,6 @@ def recipe_card(ctx: OperationContext, data: RecipeRefIn) -> dict:
     permission=VIEW,
     input=BuiltRecipeIn,
     output=FlowOut,
-    ai=INTERNAL,
 )
 def recipe_automation(ctx: OperationContext, data: BuiltRecipeIn) -> dict:
     """The automation this business built from a ready-made one, as the list names it: the one turning it off,

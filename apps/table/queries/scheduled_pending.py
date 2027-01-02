@@ -22,10 +22,7 @@ from .holds import SYSTEM, held
     permission=SYSTEM,
     input=NoIn,
     output=PendingOut,
-    ai={
-        "description": "System only, for the scheduler: when the window of the first table set aside ends "
-        "(table.hold.expire); none when no table is set aside."
-    },
 )
 def next_expiry(ctx: OperationContext, data: NoIn) -> dict:
+    """When the window of the first table set aside ends; none when no table is set aside."""
     return {"at": held().aggregate(at=Min("held_until"))["at"]}

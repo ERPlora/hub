@@ -6,7 +6,7 @@ import datetime as dt
 from django.db.models import OuterRef, Prefetch, Subquery
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.queries.conversations import REPLY, UNREAD, display_name
@@ -24,15 +24,12 @@ NOTICES_WINDOW = dt.timedelta(hours=24)
     permission=REPLY,
     input=NoIn,
     output=UnreadCountOut,
-    ai=AI(
-        description="How many visitors of the business's website said something nobody of the team has read.",
-        asks={
-            "en": ("how many website chats are unread?", "do I have messages in the website chat?"),
-            "es": ("¿cuántos chats de la web hay sin leer?", "¿tengo mensajes en el chat de la web?"),
-        },
-    ),
 )
 def count_unread(ctx: OperationContext, data: NoIn) -> dict:
+    """Counts the chat conversations with a message of the customer nobody of the team has read yet: the number on the
+    bell.
+
+    Which ones they are: chat.conversation.notices, or chat.conversation.list with unread."""
     return {"count": Conversation.objects.filter(UNREAD).count()}
 
 
@@ -42,24 +39,14 @@ def count_unread(ctx: OperationContext, data: NoIn) -> dict:
     permission=REPLY,
     input=NoticesIn,
     output=NoticesOut,
-    ai=AI(
-        description="The visitors of the business's website who said something nobody has read yet, the latest first: "
-        "each with when and how the last thing they said starts; of the last 24 hours unless another start is given.",
-        asks={
-            "en": (
-                "what's new in the website chat?",
-                "what came last in the website chat?",
-            ),
-            "es": (
-                "¿qué hay de nuevo en el chat de la web?",
-                "¿qué es lo último que nos han puesto en el chat de la web?",
-            ),
-        },
-    ),
 )
 def notices(ctx: OperationContext, data: NoticesIn) -> dict:
-    """Each unread conversation whose customer wrote since ``data.since``, by their last message: the device tells each
-    (conversation, message instant) once, so a customer writing again is told again, and an answer of the team is not."""
+    """The chat conversations whose customer wrote something still unread, newest first, with when and how their last
+    message starts.
+
+    Those of the last 24 hours, unless since says another start. The device's notices and the ring of every open Hub
+    read it: each (conversation, message instant) is told once, so a customer writing again is told again, and an answer
+    of the team is not."""
     since = data.since or timezone.now() - NOTICES_WINDOW
     last = Message.objects.filter(conversation=OuterRef("pk"), author=Message.Author.CUSTOMER).order_by("-created_at", "-id")
     rows = list(

@@ -9,7 +9,7 @@ import type { Component } from 'vue';
 
 import { ACCOUNTANT, click, EMPLOYEE, flush, type MountOptions, mountVerifactu } from '../__tests__/mount-verifactu';
 import { plain } from '../lib/format';
-import type { QueueRowOut } from '../operations/contingency';
+import type { QueueRowOut } from '../../../../frontend/generated/operation-types/verifactu';
 import ContingencyPage from './ContingencyPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';

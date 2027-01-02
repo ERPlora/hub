@@ -9,7 +9,7 @@ import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import type { TablePaymentOut, TablePaymentStatus } from '../operations/table-payment';
+import type { TablePaymentOut } from '../../../../frontend/generated/operation-types/online_order';
 import { REREAD_MS } from './rereadWhile';
 import { CONFIRMATION_WAIT_MS, useTablePayment } from './useTablePayment';
 
@@ -19,7 +19,7 @@ const NOT_FOUND = new ApiError(404, 'online_order.payment_not_found', 'That paym
 /** As the door writes it, to the microsecond. */
 const STARTED = '2026-12-04T13:05:00.250000Z';
 
-function payment(status: TablePaymentStatus, id = 'pay-1'): TablePaymentOut {
+function payment(status: TablePaymentOut['status'], id = 'pay-1'): TablePaymentOut {
   return { id, status, amount: 2550, started_at: STARTED };
 }
 

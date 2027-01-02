@@ -3,7 +3,7 @@
 // what changed; clearing a field is a change).
 import { describe, expect, it } from 'vitest';
 
-import type { CustomerDetailOut } from '../operations/cards';
+import type { CustomerDetailOut } from '../../../../frontend/generated/operation-types/customer';
 import {
   blankCustomer,
   createInput,

@@ -3,7 +3,7 @@
 // the product or the service it comes from.
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogItemOut } from '../operations/catalog';
+import type { CatalogItemOut } from '../../../../frontend/generated/operation-types/invoice';
 import { catalogLine, catalogOption } from './catalog';
 
 const EUR = { currency: 'EUR', decimals: 2 };

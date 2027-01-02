@@ -3,6 +3,7 @@ ticket's very figures.
 """
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -41,30 +42,13 @@ TICKET_RECTIFIED = _(
     permission="invoice.add_invoice",
     input=SubstituteIn,
     output=IssueOut,
-    ai={
-        "check": ("invoice.invoice.find", "invoice.invoice.customer"),
-        "asks": {
-            "en": (
-                "turn the ticket of sale 20261103-0012 into a full invoice for Carpintería Lema",
-                "give the customer a full invoice with their details for their ticket",
-                "turn the simplified one of sale 20261103-0012 into a full one",
-            ),
-            "es": (
-                "pasa el tique de la venta 20261103-0012 a factura completa a nombre de Carpintería Lema",
-                "el cliente pide su tique en factura con sus datos",
-            ),
-        },
-        "description": "The customer asks for the full invoice of their ticket: issue a full invoice (F3) that replaces "
-        "the ticket of a sale (by the ticket's number), with the customer's name, tax ID and address (or their card) and the ticket's "
-        "very figures. The ticket is not touched. A ticket has one; asking again answers it without issuing another.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high", check=("invoice.invoice.find", "invoice.invoice.customer")),
 )
 def substitute(ctx: OperationContext, data: SubstituteIn) -> dict:
     """Give a customer the full invoice of their ticket (by its id or number): a full invoice (F3) that replaces it,
-    with the ticket's very figures. The ticket is not touched. It needs the customer's name, tax ID and
-    address: what is left out comes from their customer card, and one that neither gives refuses it, so ask the
-    customer for it before. A ticket has one full invoice: asking again answers it without issuing another."""
+    with the ticket's very figures. The ticket is not touched. It needs the customer's name, tax ID and address: what
+    is left out comes from their customer card, and one that neither gives refuses it, so it is asked of the
+    customer. A ticket has one full invoice: asking again answers it without issuing another."""
     card = _chosen_card(ctx, data)
     ticket = find_invoice(ctx, data.invoice_id, data.number, lock=True)
     refuse_platform_invoice(ticket)

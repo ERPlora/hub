@@ -6,7 +6,7 @@ import { IonChip } from '@ionic/vue';
 
 import { useT } from '../composables/useT';
 import { PRIORITY_TONE, STATUS_TONE } from '../lib/format';
-import type { TaskOut } from '../operations';
+import type { TaskOut } from '../../../../frontend/generated/operation-types/task';
 import './task-marks.css';
 
 defineProps<{ task: Pick<TaskOut, 'status' | 'priority' | 'tags'> }>();

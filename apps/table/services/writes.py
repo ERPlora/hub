@@ -38,11 +38,6 @@ SESSION_NOT_ACTIVE = _(
     "That check is not open: it does not exist in this business, or it has already been closed, "
     "transferred, merged or parked."
 )
-#: What the assistant is told of every write that sits a party at a table.
-WHOSE_PARTY = (
-    "At a table a reservation shows Reserved, ask whose party it is: that reservation's (reservation_id, from the "
-    "table's reservations in table.table.get) or nobody's (walk_in)."
-)
 BILL_MISMATCH = _("This table's bill has changed. Reload the list and try again.")
 ORDER_NOT_OPEN = _("That check is no longer open in Sales.")
 ORDER_ELSEWHERE = _("That check is already at table %(table)s.")

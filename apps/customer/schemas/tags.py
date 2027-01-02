@@ -4,11 +4,14 @@ from typing import Literal
 from uuid import UUID
 
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from apps.customer.schemas.fields import TAG_COLOR, Page, PageIn, TagRefIn, _text
 
 
 class TagListIn(PageIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"is_active": True}]})
+
     search: str | None = Field(
         None, max_length=200, description="Text to look for in the name."
     )
@@ -27,6 +30,8 @@ class TagListIn(PageIn):
 
 
 class TagIn(Schema):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"name": "Terrace"}]})
+
     name: _text(60, 1) = Field(
         description="The tag's name, unique among the active tags."
     )
@@ -36,6 +41,8 @@ class TagIn(Schema):
 
 
 class TagPatchIn(TagRefIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"tag": "Terrace", "name": "Prefers terrace"}]})
+
     name: _text(60, 1) | None = Field(None, description="The new name.")
     color: _text(20, 1) | None = Field(None, title=TAG_COLOR, description="The new color.")
     is_active: bool | None = Field(

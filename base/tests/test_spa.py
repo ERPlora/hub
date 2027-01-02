@@ -194,7 +194,6 @@ def test_the_shell_embeds_this_hub_s_name_and_where_its_plan_is_changed_on_the_s
         "table_tools": table_tools.declared(),
         # Whether it also has the assistant of the browser, and whether the chat runs on the server (the tests below).
         "assistant_browser": False,
-        "assistant_catalog": False,
         "assistant_server": True,
     }
 
@@ -207,13 +206,6 @@ def test_the_shell_says_whether_this_business_also_has_the_assistant_of_the_brow
     client.force_login(make_user("bea", host=B.key, role="hub_employee"))
     _, other = json_block(client.get("/demo/items", HTTP_HOST=f"{B.key}.localhost:8000"), "hub-home")
     assert other["assistant_browser"] is False
-
-
-def test_the_shell_says_whether_the_assistant_of_the_browser_reads_the_catalogue(client, settings, make_user):
-    settings.ASSISTANT_BROWSER_HUBS = settings.ASSISTANT_CATALOG_HUBS = [A.key]
-    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
-    _, home = json_block(client.get("/demo/items", HTTP_HOST=HOST), "hub-home")
-    assert home["assistant_catalog"] is True
 
 
 def test_the_assistant_of_the_browser_knows_the_field_of_each_write_that_is_the_key_of_its_attempt(

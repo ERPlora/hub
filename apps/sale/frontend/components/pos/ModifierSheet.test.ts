@@ -4,7 +4,7 @@
 // order chosen; the server values them.
 import { describe, expect, it } from 'vitest';
 
-import type { TargetGroupOut } from '../../../../modifier/frontend/operations';
+import type { TargetGroupOut } from '../../../../../frontend/generated/operation-types/modifier';
 import { expectHeard } from '../../../../../base/frontend/__tests__/native-button';
 import { click, mountSale, scrolledWhile, settle } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';

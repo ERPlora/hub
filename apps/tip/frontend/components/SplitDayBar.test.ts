@@ -8,8 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flush } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { confirm } from '../__tests__/confirm-spy';
 import { MANAGER, mountTip } from '../__tests__/mount-tip';
-import type { PoolOut } from '../operations/pools';
-import type { PreviewOut } from '../operations/split';
+import type { PoolOut, PreviewOut } from '../../../../frontend/generated/operation-types/tip';
 import SplitDayBar from './SplitDayBar.vue';
 
 vi.mock('@erplora/ui/components', async (original) => (await import('../__tests__/confirm-spy')).componentsConfirming(original));

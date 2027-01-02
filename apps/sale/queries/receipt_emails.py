@@ -12,7 +12,7 @@ from django.utils import translation
 from django.utils.translation import pgettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.operations import INTERNAL, get, operation
+from live.operations import get, operation
 
 from apps.invoice.queries.emails import QUEUED_AT_MOST, SENDING_AT_MOST, SUBJECT, Message
 from apps.invoice.queries.emails import REASONS as INVOICE_REASONS
@@ -112,8 +112,8 @@ def receipt_message(ctx: OperationContext, sale_id: UUID, *, duplicate: bool) ->
     expose_api=True,
 )
 def list_emails(ctx: OperationContext, params: ReceiptEmailListIn) -> dict:
-    """The emails the receipt of one sale was sent in, the newest first: to which address, when, whether each left and, if
-    not, why; and the email on the card of its customer."""
+    """The emails the receipt of one sale was sent in, the newest first: to which address, when and whether each left.
+    One that did not leave says why; the email on the card of the sale's customer comes too."""
     sale = visible_sale(ctx, params.sale_id, params.sale)
     with translation.override(ctx.language):
         return {
@@ -136,7 +136,6 @@ def _stuck_at(status: str, waits: dt.timedelta) -> dt.datetime | None:
     input=ReceiptEmailResumeIn,
     output=PendingOut,
     # Not an assistant tool: the scheduler's ``pending`` of the task that resumes them.
-    ai=INTERNAL,
 )
 def next_resume(ctx: OperationContext, data: ReceiptEmailResumeIn) -> dict:
     """When the first email nobody took, or one that stopped while it was sent, is due to be resumed

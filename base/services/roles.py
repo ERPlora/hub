@@ -7,10 +7,11 @@ from functools import partial
 from django.db import IntegrityError
 from django.utils import translation
 from django.utils.translation import gettext, gettext_lazy as _, ngettext
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, PermissionDenied
 from live.meta import all_live_app_configs
-from live.operations import AI, atomic, on_commit, operation
+from live.operations import atomic, on_commit, operation
 from live.outbox import record_event
 
 from base import events, queries, roles
@@ -38,29 +39,13 @@ STATE_LABELS = {
     permission=MANAGE_ROLES,
     input=RoleCreateIn,
     output=RoleRowOut,
-    ai=AI(
-        description=(
-            "Makes a role of this business by duplicating another, basic or the business's own: it allows the same "
-            "until base.role.update changes it. Give it the name the person says. It never allows more than who makes "
-            "it may do."
-        ),
-        asks={
-            "en": (
-                "create a Cashier role from the employee one",
-                "duplicate the manager role and call it Shift lead",
-                "make a new role for the kitchen copied from the employee one",
-            ),
-            "es": (
-                "crea el rol Cajero a partir del de empleado",
-                "duplica el rol de encargado y llámalo Jefe de turno",
-                "hazme un rol nuevo para cocina copiado del de empleado",
-            ),
-        },
-    ),
 )
 def role_create(ctx: OperationContext, data: RoleCreateIn) -> dict:
-    """«Duplicate»: the states the other role shows for a basic one, the saved ones for one of the business's own (what
-    it was not saved with stays to review in the copy too)."""
+    """Makes a role of the business's own as a copy of another, basic or own, with a new name and description; it starts
+    with what the other allows.
+
+    It never allows more than the person who makes it may do. Change what it allows with
+    base.role.update and give it to a person with base.role.assign."""
     basic = queries.roles.basic_role(data.based_on)
     if basic is None:
         source = queries.roles.business_role(data.based_on)
@@ -105,34 +90,14 @@ def _update_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) 
     permission=MANAGE_ROLES,
     input=RoleUpdateIn,
     output=RoleRowOut,
-    ai={
-        "description": (
-            "Changes a role the business made (never a basic one: duplicate it with base.role.create): its name, its "
-            "description or what it allows. Send only the permissions that change, by their name in base.role.detail. "
-            "It never allows more than who changes it may do, and nobody changes the role they hold themselves (mine "
-            "in base.role.detail). Whoever has the role notices at once."
-        ),
-        "risk": "high",
-        # The role said in words, found as the write finds it: several or none draw no card.
-        "check": "base.role.find",
-        "preview": {"operation": "base.role.find", "fields": ["members"]},
-        "summary": _update_summary,
-        "asks": {
-            "en": (
-                "the Cashier role shouldn't be able to void sales",
-                "let the Shift lead role see the costs",
-                "rename the Cashier role to Evening till",
-            ),
-            "es": (
-                "que el rol Cajero no pueda anular ventas",
-                "deja que el rol Jefe de turno vea los costes",
-                "cambia el nombre del rol Cajero a Caja de tarde",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="base.role.find", preview={"operation": "base.role.find", "fields": ["members"]}, summary=_update_summary),
 )
 def role_update(ctx: OperationContext, data: RoleUpdateIn) -> dict:
-    """«Save»: what is sent changes and nothing else; every open device of the business reads it again."""
+    """Changes a role of the business's own: its name, its description or what it allows, permission by permission; only
+    what is sent changes.
+
+    Every open device of the business reads the change at once. A basic role is never changed, nor the role the person
+    who asks holds, and none is given more than they may do."""
     sent = data.model_dump(exclude_none=True, exclude={"role"})
     if not sent:
         raise InvalidPayload(gettext("Nothing to change."), code="base.nothing_to_change")
@@ -176,22 +141,10 @@ def _changed_states(ctx: OperationContext, role: BusinessRole, changes: dict[str
     permission=MANAGE_ROLES,
     input=RoleIn,
     output=RoleDeleteOut,
-    ai={
-        "description": (
-            "Deletes a role the business made, for good; never a basic one. Refused while somebody of the business has "
-            "it."
-        ),
-        "risk": "high",
-        "check": "base.role.find",
-        "preview": {"operation": "base.role.find", "fields": ["members"]},
-        "asks": {
-            "en": ("delete the Cashier role", "we don't use the Shift lead role any more, remove it"),
-            "es": ("borra el rol Cajero", "ya no usamos el rol Jefe de turno, elimínalo"),
-        },
-    },
+    confirm=Confirm(risk="high", check="base.role.find", preview={"operation": "base.role.find", "fields": ["members"]}),
 )
 def role_delete(ctx: OperationContext, data: RoleIn) -> dict:
-    """«Delete»: while nobody of the business holds it; whoever left with it, or it never ruled, keeps none."""
+    """Deletes a role of the business's own, only while nobody of the business holds it."""
     role = _own_role(ctx, data.role)
     key = str(role.pk)
     members = queries.roles.members_by_role(ctx.scope)[key]
@@ -218,32 +171,14 @@ def role_delete(ctx: OperationContext, data: RoleIn) -> dict:
     permission=MANAGE_ROLES,
     input=RoleAssignIn,
     output=RoleAssignOut,
-    ai={
-        "description": (
-            "Gives a person one of the business's own roles (origin own in base.role.list), or returns them to the one "
-            "of their invitation. Never the owner, the accountancy firm nor oneself, and never more than who gives it "
-            "may do. It takes effect at once. Another basic one is given on erplora.com."
-        ),
-        "risk": "high",
-        # The person and the role said in words, found as the write finds them: several or none draw no card.
-        "check": ("base.role.person", "base.role.find"),
-        "preview": {"operation": "base.role.find", "fields": ["members"]},
-        "asks": {
-            "en": (
-                "give Luis the Cashier role",
-                "put Ana on the Shift lead role",
-                "take the Cashier role away from Luis",
-            ),
-            "es": (
-                "dale a Luis el rol Cajero",
-                "pon a Ana con el rol Jefe de turno",
-                "quítale a Luis el rol Cajero",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check=("base.role.person", "base.role.find"), preview={"operation": "base.role.find", "fields": ["members"]}),
 )
 def role_assign(ctx: OperationContext, data: RoleAssignIn) -> dict:
-    """«Role in this business»: the person's open devices follow what they may do now without signing in again."""
+    """Gives a person a role of the business's own, or returns them to the role of their invitation. Their open devices
+    follow what they may do now, without signing in again.
+
+    Other basic roles are given on erplora.com. Refused for the owner, the accountancy firm, oneself and anyone who is
+    not below the person who asks, or for a role that allows more than they may do."""
     person = queries.people.person_of(ctx, data.person)
     why = people_rules.role_refusal(
         actor=queries.people.signed_in_username(ctx),

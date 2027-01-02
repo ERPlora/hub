@@ -4,7 +4,7 @@
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { computed, ref } from 'vue';
 
-import type { TableCheckOut } from '../operations/table-payment';
+import type { TableCheckOut } from '../../../../frontend/generated/operation-types/online_order';
 import { rereadWhile } from './rereadWhile';
 
 export function useTableCheck(api: ApiClient, code: string) {

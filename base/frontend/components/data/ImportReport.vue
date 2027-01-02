@@ -11,11 +11,11 @@ import { useRouter } from 'vue-router';
 import { pendingApps, RETRY_BLOCKED_KEY, statusPill, stillLoading } from '../../lib/data';
 import { useBaseI18n } from '../../lib/i18n';
 import { useBusinessZone } from '../../lib/zone';
-import type { DatasetLoad, ImportRow } from '../../operations/blueprints';
+import type { DatasetLoadOut, ImportOut } from '../../../../frontend/generated/operation-types/base';
 import '../../data.css';
 
 const props = withDefaults(
-  defineProps<{ load: ImportRow; unfinished?: boolean; retrying?: boolean; retryError?: string }>(),
+  defineProps<{ load: ImportOut; unfinished?: boolean; retrying?: boolean; retryError?: string }>(),
   { unfinished: false, retrying: false, retryError: '' },
 );
 const emit = defineEmits<{ retry: []; templates: [] }>();
@@ -49,7 +49,7 @@ function pill(status: string): { tone: ReturnType<typeof statusPill>['tone']; la
 }
 
 /** Each figure with its own singular or plural, in words that fit any part: «1 new row · 2 were already there». */
-function counts(dataset: DatasetLoad): string {
+function counts(dataset: DatasetLoadOut): string {
   return [
     t('base.data.report.counts.created', { n: dataset.created }),
     t('base.data.report.counts.already', { n: dataset.already }),

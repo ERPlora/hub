@@ -12,11 +12,11 @@ import ReconnectingNotice from '../components/ReconnectingNotice.vue';
 import RoleEditor from '../components/RoleEditor.vue';
 import { useBaseI18n } from '../lib/i18n';
 import { roleName } from '../lib/people';
-import type { RolePermission } from '../operations/people';
+import type { RolePermissionOut } from '../../../frontend/generated/operation-types/base';
 import '../settings.css';
 import { readFailed } from '../lib/live-read';
 
-const TONES: Record<RolePermission['state'], StatusPillTone> = { on: 'success', approval: 'warning', off: 'neutral' };
+const TONES: Record<RolePermissionOut['state'], StatusPillTone> = { on: 'success', approval: 'warning', off: 'neutral' };
 
 const { t, locale } = useBaseI18n();
 const route = useRoute();

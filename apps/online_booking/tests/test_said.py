@@ -8,7 +8,7 @@ import dataclasses
 import pytest
 from django.utils import timezone
 from live.errors import Conflict, NotFound, PermissionDenied
-from live.operations import INTERNAL, registry
+from live.operations import registry
 
 from apps.online_booking.tests.conftest import B, HUB_DB, TUESDAY, at, ctx_for, make_appointment, make_customer, run
 from apps.online_booking.tests.test_assistant_card_records import LUCIAS, PABLOS, WEDNESDAY, make_salon
@@ -40,7 +40,7 @@ def holding(*permissions: str):
 
 def test_it_is_no_tool_of_the_assistant_nor_a_route():
     op = registry[READ]
-    assert (op.kind, op.ai, op.expose_api, op.permission) == ("query", INTERNAL, False, None)
+    assert (op.kind, op.ai_spec(), op.expose_api, op.permission) == ("query", None, False, None)
 
 
 def test_a_booking_is_found_by_its_number_as_the_diary_names_it():

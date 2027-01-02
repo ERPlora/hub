@@ -1,6 +1,6 @@
 // What the tests of the menus' public page share (COMBO-F17): a published menu as the page reads it, and how a test
 // reads what a line of it says.
-import type { PublicComboOut } from '../operations-public';
+import type { PublicComboOut } from '../../../../frontend/generated/operation-types/combo';
 
 /** «Menu of the day», 13,50 €: lentils (gluten, celery) and salad (−0,50 €) to start, hake (+2,00 €, fish) as a main. */
 export const PUBLIC_MENU: PublicComboOut = {

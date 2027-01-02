@@ -3,7 +3,7 @@ import type { Ref } from 'vue';
 
 import { seriesChange, type SlotChange } from '../lib/booking';
 import { describeUpdate, type OutcomeText } from '../lib/outcome';
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow } from '../../../../frontend/generated/operation-types/appointment';
 import { useLocale, useT } from './useT';
 
 export interface SeriesEdit {

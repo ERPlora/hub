@@ -5,9 +5,10 @@ import base64
 
 from django.utils import timezone, translation
 from django.utils.translation import gettext
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound
-from live.operations import AI, operation
+from live.operations import operation
 
 from base import blueprint, home, listing
 from base.apps_on import active_apps
@@ -39,28 +40,13 @@ IMPORTS_SHOWN = 50
     permission=ADMINISTER_HUB,
     input=BlueprintListIn,
     output=BlueprintListOut,
-    ai=AI(
-        description=(
-            "Lists the templates of businesses this hub can load (a restaurant, a hair salon…): what each one brings "
-            "(its apps, its menu or services, its tables) and whether this business is still empty."
-        ),
-        asks={
-            "en": (
-                "which business templates can I start from?",
-                "show me the business templates",
-                "is there a business template for a bakery?",
-            ),
-            "es": (
-                "¿qué plantillas de negocio hay?",
-                "¿tenéis alguna plantilla para una panadería?",
-                "enséñame los modelos de negocio para empezar",
-            ),
-        },
-    ),
 )
 def blueprint_list(ctx: OperationContext, data: BlueprintListIn) -> dict:
-    """One seed per vertical, in the business's language (the person's when it has none): the hub's country first,
-    then that language, then the hub's vertical."""
+    """The catalogue of templates to start a business with example data, one per kind of business, in its language. Each
+    with the apps it turns on and what it brings.
+
+    The business's country first, then its language, then its kind of business. Also whether the business has nothing a
+    template brings yet."""
     with translation.override(ctx.language):
         hub = Hub.objects.filter(slug=ctx.scope.key).first()
         country, vertical, language = (hub.country, hub.vertical, hub.language) if hub else ("", "", "")
@@ -83,22 +69,15 @@ def blueprint_list(ctx: OperationContext, data: BlueprintListIn) -> dict:
     permission=ADMINISTER_HUB,
     input=BlueprintExportIn,
     output=BlueprintFileOut,
-    ai=AI(
-        description=(
-            "Writes a .blueprint.zip of this business: the apps chosen and, of those marked, their data. A template "
-            "never takes personal data (customers); a backup takes them. People, PINs and fiscal data never."
-        ),
-        risk="high",
-        # Only for live.E020 (it checks the whole app): base.assistant.tools.NOT_FROM_CHAT keeps this out of the chat
-        # (pinned by base/tests/test_assistant_tools.py).
-        asks={
-            "en": ("make a backup of the whole business", "export my menu as a template for the other bar"),
-            "es": ("haz una copia de seguridad del negocio", "exporta mi carta como plantilla para el otro local"),
-        },
-    ),
+    confirm=Confirm(risk="high"),
 )
 def blueprint_export(ctx: OperationContext, data: BlueprintExportIn) -> dict:
-    """The file of the apps and datasets chosen, in base64 for the screen to save."""
+    """Makes a file of the business's data, to keep as a backup or share as a template, in base64 to save as a
+    .blueprint.zip. It holds the apps chosen, the ones whose data travels and which datasets.
+
+    A backup takes the customers too; a template never carries personal data. Products and services go with their own
+    photos. The business's history, people, PINs and fiscal data travel in neither. What can travel, app by app, comes
+    from base.dataset.list. Another business loads the file with base.blueprint.import."""
     with translation.override(ctx.language):
         hub = Hub.objects.filter(slug=ctx.scope.key).first()
         on = active_apps(ctx.scope)
@@ -150,19 +129,10 @@ def blueprint_export(ctx: OperationContext, data: BlueprintExportIn) -> dict:
     permission=ADMINISTER_HUB,
     input=ImportListIn,
     output=ImportListOut,
-    ai=AI(
-        description=(
-            "Lists the templates and files loaded into this business, newest first, each with its report, whether it "
-            "can be undone and whether what did not go in can be loaded again."
-        ),
-        asks={
-            "en": ("what have we imported so far?", "list the templates we loaded"),
-            "es": ("¿qué importaciones hemos hecho?", "lista las plantillas que hemos cargado"),
-        },
-    ),
 )
 def import_list(ctx: OperationContext, data: ImportListIn) -> dict:
-    """The loads, newest first; the last one, when it did not go in whole and stands, is shown first."""
+    """The loads of templates and files into the business, newest first (the last 50), and the last one apart when it
+    did not go in whole and was not undone."""
     loads = list(ImportBatch.objects.order_by("-created_at", "-id")[:IMPORTS_SHOWN])
     latest = loads[0] if loads else None
     unfinished = latest if latest and latest.status != ImportBatch.Status.COMPLETE and latest.undone_at is None else None
@@ -178,16 +148,10 @@ def import_list(ctx: OperationContext, data: ImportListIn) -> dict:
     permission=ADMINISTER_HUB,
     input=ImportIdIn,
     output=ImportOut,
-    ai=AI(
-        description="Reads one import, a template or file loaded into this business, by its id, as the list of loads shows it.",
-        asks={
-            "en": ("what did that template load bring in?", "show me the report of yesterday's import"),
-            "es": ("¿qué metió esa carga de plantilla?", "enséñame el informe de la importación de ayer"),
-        },
-    ),
 )
 def import_detail(ctx: OperationContext, data: ImportIdIn) -> dict:
-    """One load of Settings › Data, as its row."""
+    """One load of a template or a file into the business, by its id, as the list of loads shows it. Its report app by
+    app, the rows it created and whether it can be undone or retried."""
     load = ImportBatch.objects.filter(pk=data.id).first()
     if load is None:
         raise NotFound(gettext("This load is not there any more."))
@@ -200,18 +164,10 @@ def import_detail(ctx: OperationContext, data: ImportIdIn) -> dict:
     permission=ADMINISTER_HUB,
     input=DatasetListIn,
     output=DatasetListOut,
-    ai=AI(
-        description=(
-            "Lists the apps on in this business and, of each, what can travel in an export and how many rows it has."
-        ),
-        asks={
-            "en": ("what data can I export?", "how many rows does each app have?"),
-            "es": ("¿cuántos registros tiene cada app?", "¿qué se puede sacar en una exportación?"),
-        },
-    ),
 )
 def dataset_list(ctx: OperationContext, data: DatasetListIn) -> dict:
-    """Every app on, with its datasets and their rows: what an export can take."""
+    """Every app on in the business, with its datasets and how many rows each has: what an export can take, and whether
+    the app keeps data that never travels."""
     with translation.override(ctx.language):
         hub = Hub.objects.filter(slug=ctx.scope.key).first()
         on = active_apps(ctx.scope)

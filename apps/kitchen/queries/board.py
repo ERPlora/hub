@@ -81,23 +81,12 @@ def _chips(views: list[TicketView], stations: dict[UUID, Station], scope) -> lis
     input=BoardIn,
     output=BoardOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what's cooking right now?",
-                "what's left on the grill?",
-            ),
-            "es": (
-                "¿qué tiene pendiente ahora la plancha?",
-                "¿qué hay en marcha en la pantalla?",
-            ),
-        },
-        "description": "The kitchen display: the tickets being cooked (rush first, then VIP, then the oldest) and "
-        "the ones waiting at the pass, with their dishes, for every station or one («what is pending on the "
-        "grill»). Also what the cash close asks: the tickets not served yet."
-    },
 )
 def board(ctx: OperationContext, params: BoardIn) -> dict:
+    """Returns the kitchen display: the tickets being cooked (rush first, then VIP, then the oldest) and those waiting
+    at the pass, with their dishes.
+
+    For every station or only one; it also tells which tickets are not served yet."""
     scope = find_scope(params.station)
     views = [
         view for view in in_flight_views(current_settings()) if view.status in IN_FLIGHT
@@ -130,22 +119,10 @@ def board(ctx: OperationContext, params: BoardIn) -> dict:
     input=AllDayIn,
     output=AllDayOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "how many burgers are left to cook?",
-                "how many of each dish do we still have to make?",
-            ),
-            "es": (
-                "¿cuántas hamburguesas quedan por hacer?",
-                "dame el total de platos pendientes de cada puesto",
-            ),
-        },
-        "description": "What is left to cook, added up per dish and station across every ticket being cooked, most "
-        "first; for one station if named («how many burgers are left on the grill»)."
-    },
 )
 def all_day(ctx: OperationContext, params: AllDayIn) -> dict:
+    """Adds up what is left to cook per dish and station across every ticket being cooked, most first, for every station
+    or only one."""
     scope = find_scope(params.station)
     stations = station_map()
     totals: dict[tuple, Decimal] = defaultdict(Decimal)

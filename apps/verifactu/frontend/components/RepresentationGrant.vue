@@ -19,8 +19,7 @@ import { saveFile } from '../../../../base/frontend/lib/download';
 import { useLocale, useT } from '../composables/useT';
 import { fileToBase64 } from '../lib/files';
 import { refusal } from '../lib/refusal';
-import type { RepresentationDocument, RepresentationOut, RepresentationSubmitIn } from '../operations/authorisation';
-import type { ConfigOut } from '../operations-config';
+import type { ConfigOut, RepresentationOut, RepresentationSubmissionOut, RepresentationSubmitIn } from '../../../../frontend/generated/operation-types/verifactu';
 import GrantDocument from './GrantDocument.vue';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
@@ -28,7 +27,7 @@ const props = defineProps<{ config: ConfigOut; canConfigure: boolean }>();
 
 /** The contract's ceiling per document (the old module took 10 MB). */
 const MAX_DOCUMENT_BYTES = 5 * 1024 * 1024;
-const DOCUMENTS: RepresentationDocument[] = ['signed_model', 'id_copy', 'signature_sample', 'representation_proof'];
+const DOCUMENTS: RepresentationSubmissionOut['documents'][number][] = ['signed_model', 'id_copy', 'signature_sample', 'representation_proof'];
 /** The refusals said in the person's words, by their code (`fiscal.*` from the SaaS or the Hub, `verifactu.*`). */
 const KNOWN_REFUSALS = new Set([
   'signer_required',
@@ -75,7 +74,7 @@ const resendOpen = shallowRef(false);
 const signerName = shallowRef('');
 const signerNif = shallowRef('');
 const documentType = shallowRef<'dni' | 'nie'>('dni');
-const files = reactive<Record<RepresentationDocument, File | null>>({
+const files = reactive<Record<RepresentationSubmissionOut['documents'][number], File | null>>({
   signed_model: null,
   id_copy: null,
   signature_sample: null,
@@ -121,7 +120,7 @@ function errorText(error: unknown): string {
   return refusal(error, t('verifactu.grant.failed'))?.message ?? t('verifactu.grant.failed');
 }
 
-function onPick(name: RepresentationDocument, file: File): void {
+function onPick(name: RepresentationSubmissionOut['documents'][number], file: File): void {
   problem.value = null;
   if (file.size > MAX_DOCUMENT_BYTES) {
     problem.value = t('verifactu.grant.tooLarge');

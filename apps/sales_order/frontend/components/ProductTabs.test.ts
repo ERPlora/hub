@@ -4,7 +4,7 @@ import { ref } from 'vue';
 
 import { useOrderDraft } from '../composables/useOrderDraft';
 import type { CatalogQuery, Products } from '../composables/useProducts';
-import type { CatalogOut, UsualOut } from '../operations';
+import type { CatalogOut, UsualOut } from '../../../../frontend/generated/operation-types/sales_order';
 import { COLA, flush, LOIN, mountSalesOrder, productRow } from '../__tests__/mount-sales-order';
 import ProductTabs from './ProductTabs.vue';
 

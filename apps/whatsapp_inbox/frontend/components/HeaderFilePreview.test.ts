@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { mountInbox, settle } from '../__tests__/mount-inbox';
-import type { TemplateSampleOut } from '../operations/template_samples';
+import type { TemplateSampleOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import HeaderFilePreview from './HeaderFilePreview.vue';
 
 const ID = 'preview';

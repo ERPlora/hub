@@ -21,7 +21,7 @@ import {
 } from '../__tests__/mount-chat';
 import { conversationRow, mountConversations } from '../__tests__/team';
 import ConversationWindow from '../components/ConversationWindow.vue';
-import type { ConversationOut } from '../operations';
+import type { ConversationOut } from '../../../../frontend/generated/operation-types/chat';
 import ConversationsPage from './ConversationsPage.vue';
 import source from './ConversationsPage.vue?raw';
 

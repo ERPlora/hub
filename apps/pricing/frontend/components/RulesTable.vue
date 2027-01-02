@@ -27,14 +27,13 @@ import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { useRowActivation } from '../composables/useRowActivation';
 import { useT } from '../composables/useT';
 import { DEFAULT_STATUS, statusColumn } from '../lib/status';
-import type { RuleType, Status } from '../operations/fields';
-import type { RuleListIn, RuleOut, RuleScope } from '../operations/rules';
+import type { RuleListIn, RuleOut } from '../../../../frontend/generated/operation-types/pricing';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import RuleFormModal from './RuleFormModal.vue';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
-const TYPES: readonly RuleType[] = ['percent', 'fixed', 'buy_x_get_y', 'tiered'];
-const SCOPES: readonly RuleScope[] = ['all', 'products', 'services', 'category', 'product', 'service'];
+const TYPES: readonly RuleOut['rule_type'][] = ['percent', 'fixed', 'buy_x_get_y', 'tiered'];
+const SCOPES: readonly RuleOut['applies_to'][] = ['all', 'products', 'services', 'category', 'product', 'service'];
 
 const session = useSession();
 const t = useT();
@@ -47,9 +46,9 @@ const query = computed<Partial<RuleListIn>>(() => {
   return {
     ...(f.code ? { code: f.code } : {}),
     ...(f.name ? { name: f.name } : {}),
-    ...(f.rule_type ? { rule_type: f.rule_type as RuleType } : {}),
-    ...(f.applies_to ? { applies_to: f.applies_to as RuleScope } : {}),
-    status: (f.status || 'all') as Status,
+    ...(f.rule_type ? { rule_type: f.rule_type as RuleOut['rule_type'] } : {}),
+    ...(f.applies_to ? { applies_to: f.applies_to as RuleOut['applies_to'] } : {}),
+    status: (f.status || 'all') as NonNullable<RuleListIn['status']>,
   };
 });
 const table = useServerTable<NonNullable<RuleListIn['sort']>, 'split'>({

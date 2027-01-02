@@ -13,7 +13,7 @@ import { computed, ref } from 'vue';
 import CategoryFormModal from '../components/CategoryFormModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useT } from '../composables/useT';
-import type { CategoryOut } from '../operations/categories';
+import type { CategoryListIn, CategoryOut } from '../../../../frontend/generated/operation-types/service';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
@@ -25,7 +25,7 @@ const canAdd = computed(() => session.can('service.add_category'));
 const canChange = computed(() => session.can('service.change_category'));
 const canDelete = computed(() => session.can('service.delete_category'));
 
-const table = useServerTable({ operation: 'service.category.list', sort: 'sort_order' });
+const table = useServerTable<NonNullable<CategoryListIn['sort']>>({ operation: 'service.category.list', sort: 'sort_order' });
 const paging = tablePaging(table);
 const { data: result, status, pending, error, refresh } = useLiveList('service.category.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));

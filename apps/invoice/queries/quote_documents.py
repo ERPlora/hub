@@ -9,6 +9,7 @@ from django.template.loader import render_to_string
 from django.utils import translation
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 
@@ -135,24 +136,12 @@ def printed_quote(ctx: OperationContext, quote: Quote) -> bytes:
     input=QuoteRefIn,
     output=QuotePdfOut,
     expose_api=True,
-    ai={
-        # A file with the customer's name for a person to download: no automation runs it alone.
-        "risk": "high",
-        "asks": {
-            "en": (
-                "give me quote PRE-2026-000001 as a PDF",
-                "save the Reformas Lema quote as a PDF, I want to print it",
-            ),
-            "es": (
-                "dame el PDF del presupuesto PRE-2026-000001",
-                "bájame en PDF el presupuesto de Reformas Lema, que lo quiero imprimir",
-            ),
-        },
-        "description": "One quote (by its number) for the person to download, on the A4 page of an invoice: titled "
-        "quote and with its validity.",
-    },
+    # A file with the customer's name for a person to download: no automation runs it alone.
+    confirm=Confirm(risk="high"),
 )
 def quote_pdf(ctx: OperationContext, params: QuoteRefIn) -> dict:
+    """Write one quote, by its id or number, as a PDF file for the person to download: the A4 page of an invoice, titled
+    quote and with its validity."""
     quote = find_quote(params.quote_id, params.number)
     return {
         "filename": file_name(quote.number),

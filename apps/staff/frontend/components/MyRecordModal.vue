@@ -8,7 +8,7 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, formatPercent, useBusinessMoney } from '../lib/format';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
-import type { MemberMineOut } from '../operations/members';
+import type { MemberMineOut } from '../../../../frontend/generated/operation-types/staff';
 import RecordFields from './RecordFields.vue';
 
 const props = defineProps<{

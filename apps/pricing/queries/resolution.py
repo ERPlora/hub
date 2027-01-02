@@ -254,25 +254,12 @@ def resolve_line(ctx: OperationContext, data: ResolveIn) -> dict:
     input=ResolveIn,
     output=ResolveOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "work out what three croissants cost Nuria",
-                "how much do three croissants come to for Nuria?",
-                "calculate a beer for the hotels' group, with its discount",
-            ),
-            "es": (
-                "calcula lo que cuestan tres croissants para Nuria",
-                "¿cuánto paga Nuria por tres croissants con su descuento?",
-                "calcula cuánto cuesta una caña para el grupo de hoteles",
-            ),
-        },
-        "description": "The price of a line: give the product (by its name or SKU) or the service (by its name), "
-        "and if you know them the customer (name, phone or email), the quantity and the moment. It answers the "
-        "catalog price, the price that applies and the price list it comes from (the general list or the "
-        "customer's group's; the lowest wins), the automatic discount of the best rule and the total, in cents. "
-        "It changes nothing."
-    },
 )
 def resolve_price(ctx: OperationContext, data: ResolveIn) -> dict:
+    """Works out the price of one sale line without changing anything: catalog price, applied price, the price list it
+    comes from and the best automatic discount.
+
+    The article is a product (by its id, name or SKU) or a service (by its id or name); the customer (by its id, name,
+    phone or email), the quantity and the moment are optional. Among the general list and the customer's group's lists
+    the lowest price wins. It also answers the total of the line; amounts are in cents of the list's currency."""
     return resolve_line(ctx, data)

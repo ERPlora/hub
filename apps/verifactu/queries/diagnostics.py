@@ -17,21 +17,11 @@ from .route import wait
     permission=VIEW,
     input=NoInput,
     output=DiagnosticLastOut,
-    ai={
-        "description": "The result of the last VeriFactu connection test, or none.",
-        "asks": {
-            "en": (
-                "what did the last connection diagnostic say?",
-                "did the last VeriFactu diagnostic pass?",
-            ),
-            "es": (
-                "¿qué dio el último diagnóstico de conexión con Hacienda?",
-                "¿pasó VeriFactu el último diagnóstico?",
-            ),
-        },
-    },
 )
 def last_diagnostic(ctx: OperationContext, data: NoInput) -> DiagnosticLastOut:
+    """Reads the result of the last VeriFactu connection test, or none if it never ran.
+
+    verifactu.diagnostic.run runs a new one."""
     event = (
         Event.objects.filter(kind=Event.Kind.CONNECTION_TEST)
         .order_by("-created_at", "-id")

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { flush, ionValue, mountSale } from '../../__tests__/mount-sale';
 import { REFUND_OPTIONS } from '../../__tests__/refund-options';
-import type { SaleRow } from '../../operations/sales';
+import type { SaleRow } from '../../../../../frontend/generated/operation-types/sale';
 import RefundForm from './RefundForm.vue';
 import RefundModal from './RefundModal.vue';
 

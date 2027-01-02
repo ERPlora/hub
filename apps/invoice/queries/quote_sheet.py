@@ -35,8 +35,8 @@ def quote_line_defaults(ctx: OperationContext, params: LineDefaultsIn) -> dict:
     output=CategoryRatesOut,
 )
 def quote_category_rates(ctx: OperationContext, params: CategoryRatesIn) -> dict:
-    """The rate and the equivalence surcharge that tax categories, by their keys, give an item of a quote on its date:
-    today's without one, and none where no tax rule applies that day."""
+    """The rate and the equivalence surcharge that tax categories, by their keys, give an item of a quote on its date.
+    Without a date, today's; none where no tax rule applies that day."""
     return category_rates.category_rates.fn(ctx, params)
 
 
@@ -48,8 +48,8 @@ def quote_category_rates(ctx: OperationContext, params: CategoryRatesIn) -> dict
     output=CatalogItemsOut,
 )
 def quote_catalog(ctx: OperationContext, params: CatalogItemListIn) -> dict:
-    """The products and the services an item of a quote can take, for whoever makes quotes and issues no invoices: each
-    with its price before tax and the key and rate of its tax category."""
+    """The products and the services an item of a quote can take, for whoever makes quotes and issues no invoices. Each
+    comes with its price before tax and the key and rate of its tax category."""
     return catalog.list_catalog_items.fn(ctx, params)
 
 

@@ -1,20 +1,20 @@
 import { formatMoney, formatPercent, formatQuantity, type Money } from '@erplora/ui/components';
 
-import type { BlockOut, ChartKind, Output } from '../operations';
+import type { BlockOut, BlockResultOut, ChartOut } from '../../../../frontend/generated/operation-types/reports';
 
-export type ChartOutput = Extract<Output, { type: 'chart' }>;
-export type FigureOutput = Extract<Output, { type: 'figure' }>;
-export type TableOutput = Extract<Output, { type: 'table' }>;
+export type ChartOutput = Extract<BlockResultOut['outputs'][number], { type: 'chart' }>;
+export type FigureOutput = Extract<BlockResultOut['outputs'][number], { type: 'figure' }>;
+export type TableOutput = Extract<BlockResultOut['outputs'][number], { type: 'table' }>;
 export type Recovery = 'retry' | 'again' | 'change' | 'none';
 
 /** What a block paints as a panel of the Home: its first figure and its chart, drawn as the notebook draws it. */
 export interface BlockPanelView {
   figure: FigureOutput | undefined;
   chart: ChartOutput | undefined;
-  view: ChartKind | undefined;
+  view: ChartOut['kind'] | undefined;
 }
 
-export const CHART_ICONS: Record<ChartKind, string> = {
+export const CHART_ICONS: Record<ChartOut['kind'], string> = {
   line: 'ion:trending-up-outline',
   bar: 'ion:bar-chart-outline',
   list: 'ion:list-outline',
@@ -47,18 +47,17 @@ export function pinnable(block: BlockOut): boolean {
   return Boolean(figure || chart);
 }
 
-export function availableViews(block: BlockOut): ChartKind[] {
+export function availableViews(block: BlockOut): ChartOut['kind'][] {
   return chartOf(block) ? ['line', 'bar', 'list'] : [];
 }
 
 export function tableOfChart(chart: ChartOutput, valueLabel = 'Value'): TableOutput {
-  const table: TableOutput = {
+  return {
     type: 'table',
     columns: [chart.title || valueLabel, valueLabel],
     rows: chart.labels.map((label, index) => [label, chart.values[index] ?? null]),
+    formats: chart.format === 'number' ? {} : { [valueLabel]: chart.format },
   };
-  if (chart.format !== 'number') table.formats = { [valueLabel]: chart.format };
-  return table;
 }
 
 export function tableCell(value: unknown, locale: string): string {

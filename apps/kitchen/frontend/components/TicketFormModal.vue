@@ -17,17 +17,16 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import { useT } from '../composables/useT';
 import { searchProducts } from '../lib/pickers';
-import type { OrderType } from '../operations/fields';
-import type { ManualItemIn, TicketOut } from '../operations/tickets';
+import type { ManualItemIn, TicketOut } from '../../../../frontend/generated/operation-types/kitchen';
 
-const props = withDefaults(defineProps<{ defaultType?: OrderType }>(), { defaultType: 'dine_in' });
+const props = withDefaults(defineProps<{ defaultType?: TicketOut['order_type'] }>(), { defaultType: 'dine_in' });
 
 const open = defineModel<boolean>('open', { default: false });
 
 const canDismiss = useUnsavedFormOnOpen('kitchen-ticket-form', () => ({ type: type.value, label: label.value, notes: notes.value, dishes: dishes.value.map(({ product, name, quantity, notes }) => ({ product, name, quantity, notes })) }), open);
 const emit = defineEmits<{ saved: [ticket: TicketOut] }>();
 
-const TYPES: readonly OrderType[] = ['dine_in', 'takeaway', 'delivery'];
+const TYPES: readonly TicketOut['order_type'][] = ['dine_in', 'takeaway', 'delivery'];
 
 interface Dish {
   key: number;
@@ -44,7 +43,7 @@ const command = useAttemptedWrite('kitchen.ticket.create', 'kitchen-ticket', () 
 
 let next = 0;
 const dish = (): Dish => ({ key: next++, product: null, name: '', quantity: '1', notes: '' });
-const type = ref<OrderType>(props.defaultType);
+const type = ref<TicketOut['order_type']>(props.defaultType);
 const label = ref('');
 const notes = ref('');
 const dishes = ref<Dish[]>([dish()]);

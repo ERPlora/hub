@@ -5,18 +5,18 @@ import { IonBadge, IonButton, IonItem, IonLabel } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
-import type { ChartView, Output } from '../operations';
+import type { BlockOut, BlockResultOut } from '../../../../frontend/generated/operation-types/reports';
 import { figureText, tableCells, tableOfChart, type ChartOutput } from '../lib/outputs';
 import BlockChart from './BlockChart.vue';
 import './report-block.css';
 
 const props = defineProps<{
-  outputs: readonly Output[];
-  chartView: ChartView | '';
+  outputs: readonly BlockResultOut['outputs'][number][];
+  chartView: BlockOut['chart'] | '';
   label: string;
   money?: Money;
 }>();
-const emit = defineEmits<{ download: [file: Extract<Output, { type: 'file' }>] }>();
+const emit = defineEmits<{ download: [file: Extract<BlockResultOut['outputs'][number], { type: 'file' }>] }>();
 const locale = useLocale();
 const t = useT();
 const figures = computed(() => props.outputs.filter((output) => output.type === 'figure'));

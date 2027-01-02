@@ -15,9 +15,7 @@ import { computed, shallowRef, watch } from 'vue';
 
 import { useT } from '../../composables/useT';
 import { tillTaxName } from '../../lib/breakdown';
-import type { PreviewOut } from '../../operations/checkout';
-import type { OrderLineOut, OrderOut, OrderRow } from '../../operations/orders';
-import type { SettingsOut } from '../../operations/settings';
+import type { OrderLineOut, OrderOut, OrderRow, PreviewOut, SettingsOut } from '../../../../../frontend/generated/operation-types/sale';
 import CartFooter from './CartFooter.vue';
 import CartHeading from './CartHeading.vue';
 import CartLines from './CartLines.vue';

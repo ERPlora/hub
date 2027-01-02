@@ -18,7 +18,7 @@ import { useLoadMoreList } from '../../composables/useLoadMoreList';
 import { useLocale, useT } from '../../composables/useT';
 import { throughManager } from '../../lib/approval';
 import { formatMoney, useBusinessMoney } from '../../lib/format';
-import type { OrderRow } from '../../operations/orders';
+import type { OrderRow } from '../../../../../frontend/generated/operation-types/sale';
 import { refusal } from '../../lib/refusal';
 import { shortTime } from './till';
 import { overlayOnTop } from '../../../../../base/frontend/lib/system-back';

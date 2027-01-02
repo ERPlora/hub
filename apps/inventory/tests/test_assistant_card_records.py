@@ -8,7 +8,7 @@ import dataclasses
 
 import pytest
 from live.context import OperationContext, Scope
-from live.operations import INTERNAL, get, registry
+from live.operations import get, registry
 
 from apps.inventory.models import Category, Product
 from apps.inventory.tests.conftest import A, HUB_DB, ctx_for
@@ -301,12 +301,12 @@ def test_a_record_of_another_business_is_left_out(hub_a, hub_b):
 
 def test_the_read_that_names_a_category_is_no_tool_route_nor_live_query():
     """``inventory.category.get`` exists for the card alone: the model finds a category in its list, the screens and
-    the API read the list; so it is no tool of the assistant (``INTERNAL``) nor a route of the API."""
+    the API read the list; so it is no tool of the assistant nor a route of the API."""
     read = registry["inventory.category.get"]
-    assert (read.kind, read.permission, read.ai, read.expose_api) == (
+    assert (read.kind, read.permission, read.not_for_models, read.expose_api) == (
         "query",
         "inventory.view_category",
-        INTERNAL,
+        "system",
         False,
     )
 

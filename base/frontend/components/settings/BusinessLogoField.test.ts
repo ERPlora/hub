@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { business, EMPLOYEE, flush, mountBase, OWNER } from '../../__tests__/mount-base';
-import type { Business } from '../../operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import BusinessLogoField from './BusinessLogoField.vue';
 
 const LOGO = { id: '0123456789abcdef.png', url: '/p/media/hub/logo/0123456789abcdef.png', print_url: '/p/media/hub/logo/0123456789abcdef.print.png' };
-const WITH_LOGO: Partial<Business> = { logo_url: LOGO.url, logo_print_url: LOGO.print_url };
+const WITH_LOGO: Partial<BusinessOut> = { logo_url: LOGO.url, logo_print_url: LOGO.print_url };
 
 type Answer = { status: number; body: unknown };
 
-async function field(options: { shown?: Partial<Business>; session?: typeof OWNER; answer?: Answer; locale?: 'en' | 'es' } = {}) {
+async function field(options: { shown?: Partial<BusinessOut>; session?: typeof OWNER; answer?: Answer; locale?: 'en' | 'es' } = {}) {
   const answer = options.answer ?? { status: 200, body: LOGO };
   const m = await mountBase(BusinessLogoField, {
     props: { business: business(options.shown) },

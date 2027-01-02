@@ -26,12 +26,10 @@ from .reservations import unconfirmed
     permission=SYSTEM,
     input=NoIn,
     output=PendingOut,
-    ai={
-        "description": "System only, for the scheduler: when the window of the first pending reservation nobody "
-        "confirmed ends (reservation.reservation.release_unconfirmed); none when no reservation is pending."
-    },
 )
 def next_release(ctx: OperationContext, data: NoIn) -> dict:
+    """When the window of the first pending reservation nobody confirmed ends; none when no reservation is
+    pending."""
     first = unconfirmed().only("date", "time").first()
     if first is None:
         return {"at": None}

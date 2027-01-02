@@ -7,11 +7,11 @@ The notes are those the image ships, so the stand-ins here replace what the imag
 import datetime as dt
 
 import pytest
-from live.assistant import description
 from live.context import OperationContext
 from live.errors import PermissionDenied
 from live.operations import get
 
+from base.operation_description import description_of
 from base import release_notes
 from base.release_notes import Note, Text
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
@@ -51,8 +51,7 @@ def test_anyone_in_the_business_reads_it_without_its_database_and_the_assistant_
     op = get("base.release_note.list")
 
     assert (op.kind, op.permission, op.database) == ("query", "base.view_home", False)
-    assert description(op)
-    assert set(op.ai.asks) == {"en", "es"}
+    assert description_of(op)
     with pytest.raises(PermissionDenied):
         run("en", "base.something_else")
 

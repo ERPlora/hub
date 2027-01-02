@@ -7,10 +7,11 @@ descuento de una categoría») found no rule either. Price lists says that «el 
 regla de descuento de los cafés» is, and its rules say they are the discount a product or a category gets by itself.
 """
 
+import inspect
+
 import pytest
 from django.apps import apps
 from live import assistant as shared
-from live.assistant import description
 from live.operations import get
 
 from base import assistant
@@ -88,14 +89,6 @@ def test_a_discount_on_a_line_of_a_table_still_offers_the_line_discount_first(ca
     assert "pricing.rule.update" not in names or line < names.index("pricing.rule.update")
 
 
-@pytest.mark.parametrize("name", ["pricing.rule.list", "pricing.rule.update"])
-def test_a_rule_is_told_as_the_discount_a_product_or_a_category_gets_by_itself(name):
-    assert "the discount a product or a category gets by itself on every sale (the coffee discount)" in description(
-        get(name)
-    )
-
-
 def test_creating_a_rule_says_a_lower_one_takes_nothing_off_what_another_covers():
-    assert "a lower discount for what a rule already covers is a change of that rule" in description(
-        get("pricing.rule.create")
-    )
+    said = " ".join(inspect.getdoc(get("pricing.rule.create").fn).split())
+    assert "a lower discount for what a rule already covers is a change of that rule" in said

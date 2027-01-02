@@ -10,10 +10,12 @@ import { expenseDetail, expenseRow } from '../__tests__/fixtures';
 import { ACCOUNTANT, flush, type MountOptions, mountExpense } from '../__tests__/mount-expense';
 import { openReview } from '../__tests__/review-page';
 import SupplierFormModal from '../components/SupplierFormModal.vue';
-import type { Supplier } from '../operations/expense';
+import type { SupplierDetailOut, SupplierListRow } from '../../../../frontend/generated/operation-types/expense';
 import ExpenseDetailPage from './ExpenseDetailPage.vue';
 import SuppliersPage from './SuppliersPage.vue';
 import { itOpensItsRecordAtItsAddress } from '../../../../frontend/testing/record-window';
+
+type Supplier = Omit<SupplierListRow, 'field_values'> & Partial<Pick<SupplierListRow, 'field_values'> & Pick<SupplierDetailOut, 'custom_fields'>>;
 
 afterEach(() => {
   document.body.innerHTML = '';

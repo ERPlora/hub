@@ -5,6 +5,7 @@ quotes already made keep their numbers."""
 
 from django.db.models import F
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.operations import operation
@@ -48,26 +49,11 @@ def take_quote_number(series: QuoteSeries) -> tuple[int, str]:
     permission="invoice.manage_series",
     input=QuoteNumberingIn,
     output=QuoteNumberingOut,
-    ai={
-        "asks": {
-            "en": (
-                "our quotes should start with the OF prefix",
-                "number the quotes as OF/2026/001",
-                "begin the estimate numbers with OFE",
-            ),
-            "es": (
-                "que los presupuestos empiecen por OF",
-                "cambia el prefijo de los presupuestos a OFE",
-            ),
-        },
-        "description": "Change the numbering of the quotes (never an invoice series): its prefix and its format, as an "
-        "invoice series' (with {year} and {seq}). Only what is sent changes; it numbers the quotes made from now on, "
-        "and the next years start at 1 with it.",
-        "risk": "normal",
-        "summary": numbering_cards.changed_quotes,
-    },
+    confirm=Confirm(summary=numbering_cards.changed_quotes),
 )
 def update_quote_numbering(ctx: OperationContext, data: QuoteNumberingIn) -> dict:
+    """Change the numbering of the quotes (never an invoice series), only in what is sent: its prefix and its format,
+    with {year} and {seq}. It numbers the quotes made from now on, and each new year starts at 1."""
     series = QuoteSeries.objects.select_for_update().get(pk=quote_series_of_year(_today().year, ctx).pk)
     wanted = {"prefix": data.prefix, "format": data.format}
     changes = {field: value for field, value in wanted.items() if value is not None and getattr(series, field) != value}

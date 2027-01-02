@@ -12,16 +12,16 @@ from apps.task.models import Task as Todo
 from base import outbound
 from base.actors import AGENT
 from base.tests.agent_turns import (
-    TURN, calls_tool, no_agent_pauses, operations_catalog, results, said, together, wants, words, written_catalog,
+    TURN, calls_tool, no_agent_pauses, results, said, together, wants, words,
 )
 from base.tests.fake_gateway import gateway
 from control.models.hubs import Hub
 
 from .conftest import HUB_DB, A, in_business_a, run, turn_off, with_replies
 
-__all__ = ["gateway", "in_business_a", "no_agent_pauses", "operations_catalog", "written_catalog"]
+__all__ = ["gateway", "in_business_a", "no_agent_pauses"]
 
-pytestmark = [HUB_DB, pytest.mark.usefixtures("operations_catalog", "no_agent_pauses")]
+pytestmark = [HUB_DB, pytest.mark.usefixtures("no_agent_pauses")]
 
 ASKED = [{"role": "user", "content": "Leave a task to call Ana"}]
 WORK = Task(app="flow", language="en", instructions="Do what is asked.")

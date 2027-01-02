@@ -79,8 +79,8 @@ READ_BY = (
     )),
 )
 #: The frontend outside the apps' folders, which pytest's tests only read as files: base's, the shell's but its
-#: generated/ (the server reads it, and builds it from its registries), @erplora/ui and ESLint's files.
-FRONTEND = re.compile(r"packages/ui|(?:base/)?frontend/(?!generated/).+|eslint[^/]*")
+#: generated/ (the server reads it, but for operation-types/, which only the pages do), @erplora/ui and ESLint's files.
+FRONTEND = re.compile(r"packages/ui|(?:base/)?frontend/(?!generated/(?!operation-types/)).+|eslint[^/]*")
 #: How a test names the frontend in its strings: a frontend folder or a path under one, a file of the frontend,
 #: @erplora/ui, ESLint's files or git's list or search of the repository's files. Inside an app only @erplora/ui and
 #: base's frontend count: a frontend folder there is the app's own, which runs when the app changes. @erplora/ui by its

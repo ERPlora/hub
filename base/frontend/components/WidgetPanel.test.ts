@@ -1,14 +1,14 @@
 import { HubIcon } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { WidgetDef } from '../operations/home';
+import type { WidgetOut } from '../../../frontend/generated/operation-types/base';
 import { openItemsPanel } from '../__tests__/home-fixtures';
 import { business, errorFrame, flush, mountBase, POLISH, subId } from '../__tests__/mount-base';
 import { appComponent, preloaded } from '../lib/app-components';
 import WidgetPanel from './WidgetPanel.vue';
 import source from './WidgetPanel.vue?raw';
 
-async function panel(fields: Partial<WidgetDef> = {}, locale: 'en' | 'es' = 'en') {
+async function panel(fields: Partial<WidgetOut> = {}, locale: 'en' | 'es' = 'en') {
   return mountBase(WidgetPanel, { props: { widget: openItemsPanel(fields) }, locale });
 }
 

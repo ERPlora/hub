@@ -7,7 +7,7 @@ import { computed, ref, watch } from 'vue';
 import { dayOf, formatDay, formatTime, timeOf } from '../../../appointment/frontend/lib/clock';
 import { STATUS_TONE } from '../../../appointment/frontend/lib/states';
 import { useLocale, useT } from '../composables/useT';
-import type { BookedOut, PublicBookingOut } from '../operations';
+import type { BookedOut, PublicBookingOut } from '../../../../frontend/generated/operation-types/online_booking';
 import BookedServices from './BookedServices.vue';
 import CancelDialog from './CancelDialog.vue';
 

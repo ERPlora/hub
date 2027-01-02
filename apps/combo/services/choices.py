@@ -5,6 +5,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
@@ -109,24 +110,14 @@ def _product_free(
     input=OptionIn,
     output=OptionSavedOut,
     expose_api=True,
-    ai={
-        "description": "Offer a product as a choice of a course («put the lentils in Starters of the menu of the "
-        "day», «hake in Mains with 2 euros supplement»): it goes last. The supplement adds to the closed price.",
-        "risk": "normal",
-        "check": ("combo.option.course", "combo.option.product"),
-        "asks": {
-            "en": (
-                "add the salad as a starter in the vegan menu",
-                "offer the steak as a main with 3 extra",
-            ),
-            "es": (
-                "incorpora la ensalada a los entrantes del menú vegano",
-                "que se pueda elegir entrecot de segundo con 3 de suplemento",
-            ),
-        },
-    },
+    confirm=Confirm(check=("combo.option.course", "combo.option.product")),
 )
 def create_option(ctx: OperationContext, data: OptionIn) -> dict:
+    """Offers a product of the catalogue as a choice of a course, last in its order, with an optional supplement on the
+    menu's closed price.
+
+    Only an active product sold by the unit may be a choice, once per course, and a course holds up to 40 choices. The
+    answer says how the menu is left for the till."""
     group = _locked_group(data)
     field = "product_id" if data.product_id else "product"
     product = _sellable_product(data.product_id, data.product, field)
@@ -156,24 +147,13 @@ def create_option(ctx: OperationContext, data: OptionIn) -> dict:
     input=OptionBulkIn,
     output=GroupSavedOut,
     expose_api=True,
-    ai={
-        "description": "Offer several products at once in a course, without supplement, in the order given; all "
-        "or nothing.",
-        "risk": "normal",
-        "check": ("combo.option.course", "combo.option.bulk_check"),
-        "asks": {
-            "en": (
-                "add soup, salad and gazpacho as starters all at once",
-                "put several desserts in the kids' menu in one go",
-            ),
-            "es": (
-                "añade de golpe sopa, ensalada y gazpacho de entrante, en este orden y todos sin suplemento",
-                "mete varios postres a la vez en el menú infantil",
-            ),
-        },
-    },
+    confirm=Confirm(check=("combo.option.course", "combo.option.bulk_check")),
 )
 def bulk_create_options(ctx: OperationContext, data: OptionBulkIn) -> dict:
+    """Offers several products at once as choices of one course, without supplement and in the order given; all of them
+    go in or none does.
+
+    One already in the course refuses the whole list. The answer says how the menu is left for the till."""
     group = _locked_group(data)
     products = [
         _sellable_product(product_id, None, "product_ids")
@@ -205,28 +185,15 @@ def bulk_create_options(ctx: OperationContext, data: OptionBulkIn) -> dict:
     input=OptionPatchIn,
     output=OptionSavedOut,
     expose_api=True,
-    ai={
-        "description": "Change a choice: its supplement, mark it sold out («no flan today in the menu of the "
-        "day»: is_available false) or back on offer, mark it always on the menu («the beef steak is always on the "
-        "menu»: always_on_menu true; false takes the mark off), or replace its product. It keeps its place.",
-        "risk": "normal",
-        # The choice as the write will find it, before its card: the yes holds to it (hub#1231).
-        "check": ("combo.option.find", "combo.option.new_product"),
-        "asks": {
-            "en": (
-                "the custard is sold out in the kids' menu",
-                "make the steak supplement 4 in the vegan menu",
-                "the salad stays on the menu of the day every day",
-            ),
-            "es": (
-                "se han acabado las natillas del menú infantil",
-                "el entrecot del menú vegano pasa a llevar 4 de suplemento",
-                "la ensalada está siempre en el menú del día, no cambia",
-            ),
-        },
-    },
+    # The choice as the write will find it, before its card: the yes holds to it (hub#1231).
+    confirm=Confirm(check=("combo.option.find", "combo.option.new_product")),
 )
 def update_option(ctx: OperationContext, data: OptionPatchIn) -> dict:
+    """Changes a choice: its supplement, whether it is sold out today, whether it is always on the menu, or its product;
+    it keeps its place.
+
+    Only the fields sent change. A choice is named by its id, or by its product and its menu, with its course when the
+    product is in several."""
     found = find_option(
         data.id,
         combo_id=data.combo_id,
@@ -271,23 +238,12 @@ def update_option(ctx: OperationContext, data: OptionPatchIn) -> dict:
     input=OptionRefIn,
     output=PartDeletedOut,
     expose_api=True,
-    ai={
-        "description": "Remove a choice from its course.",
-        "risk": "high",
-        "check": "combo.option.find",
-        "asks": {
-            "en": (
-                "take the gazpacho off the starters of the vegan menu",
-                "we no longer offer soup in the kids' menu",
-            ),
-            "es": (
-                "quita el gazpacho de los entrantes del menú vegano",
-                "ya no damos sopa en el menú infantil",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="combo.option.find"),
 )
 def delete_option(ctx: OperationContext, data: OptionRefIn) -> dict:
+    """Removes a choice from its course, named by its id or by its product and its menu.
+
+    The answer says how the menu is left for the till."""
     option = find_option(
         data.id,
         combo_id=data.combo_id,
@@ -311,24 +267,13 @@ def delete_option(ctx: OperationContext, data: OptionRefIn) -> dict:
     input=OptionReorderIn,
     output=GroupOut,
     expose_api=True,
-    ai={
-        "description": "Put the choices of a course in a new order (the order the till shows them in): give every "
-        "choice id, in order.",
-        "risk": "normal",
-        "check": "combo.option.course",
-        "asks": {
-            "en": (
-                "put the salad first among the starters of the vegan menu",
-                "sort the desserts of the kids' menu: ice cream, custard, fruit",
-            ),
-            "es": (
-                "que la ensalada salga la primera entre los entrantes del menú vegano",
-                "ordena los postres del menú infantil: helado, natillas y fruta",
-            ),
-        },
-    },
+    confirm=Confirm(check="combo.option.course"),
 )
 def reorder_options(ctx: OperationContext, data: OptionReorderIn) -> dict:
+    """Puts the choices of a course in a new order, the order the till shows them in; every choice of the course goes in
+    the list, by id.
+
+    Answers the course with its choices in the new order."""
     group = _locked_group(data)
     _reordered(group.options.select_for_update(), data.option_ids)
     record_event(
@@ -348,13 +293,11 @@ def reorder_options(ctx: OperationContext, data: OptionReorderIn) -> dict:
     permission=SYSTEM,
     input=DropProductIn,
     output=DroppedOut,
-    ai={
-        "description": "Remove from every menu the choices of a product deleted from the catalogue (run by the "
-        "platform when Inventory reports the deletion).",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def drop_product(ctx: OperationContext, data: DropProductIn) -> dict:
+    """Remove from every menu the choices of a product deleted from the catalogue (run by the platform when Inventory
+    reports the deletion)."""
     options = list(
         ChoiceOption.objects.select_for_update()
         .select_related("group")

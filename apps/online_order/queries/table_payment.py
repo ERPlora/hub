@@ -10,7 +10,7 @@ from dataclasses import replace
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.online_order import queries
 from apps.online_order.schemas.table_payment import TablePaymentIn, TablePaymentOut
@@ -53,7 +53,6 @@ def payment_not_found() -> NotFound:
     permission=PUBLIC,
     input=TablePaymentIn,
     output=TablePaymentOut,
-    ai=INTERNAL,
 )
 def public_payment(ctx: OperationContext, data: TablePaymentIn) -> dict:
     reader = table_reader(ctx)

@@ -4,7 +4,7 @@ force), the figures of every card and the cards a phone number is."""
 from django.db.models import Count, Q, QuerySet, Sum, Value
 from django.db.models.functions import Coalesce
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.customer import consent_notice
 from apps.customer.models import Consent, Customer
@@ -108,26 +108,10 @@ def _customers(ctx: OperationContext, params: CustomerFilters) -> QuerySet:
     permission="customer.view",
     input=CustomerListIn,
     output=CustomerPage,
-    ai=AI(
-        "Lists the business's customers, 50 per page, with a search over name, email, phone, tax id and company and "
-        "filters by stage, source, activity, purchases, spend and the day of their birthday.",
-        asks={
-            "en": (
-                "show me my customers",
-                "who are my best clients?",
-                "find the customers from Acme",
-                "whose birthday is today?",
-            ),
-            "es": (
-                "¿qué clientes tengo?",
-                "búscame los clientes de la empresa Acme",
-                "pásame las clientas que más gastan",
-                "¿quién cumple años hoy?",
-            ),
-        },
-    ),
 )
 def list_customers(ctx: OperationContext, params: CustomerListIn) -> dict:
+    """Lists the business's customers, with a search over name, email, phone, tax id and company. It filters by
+    stage, source, active or not, purchases, spend, last purchase and the day of their birthday."""
     found = page(_customers(ctx, params), params)
     with_values(ctx, Customer, found["rows"])
     return found
@@ -139,16 +123,11 @@ def list_customers(ctx: OperationContext, params: CustomerListIn) -> dict:
     permission="customer.view",
     input=CustomerRefIn,
     output=CustomerDetailOut,
-    ai=AI(
-        "Retrieves a customer's whole card by its id or by its name, phone or email: contact and tax details, "
-        "birthday and anniversary, groups, tags, custom fields and consent per channel.",
-        asks={
-            "en": ("what do we know about Marta?", "pull up Luis's details", "bring up Carmen's card"),
-            "es": ("¿qué sabemos de Marta?", "dame los datos de la clienta Carmen", "¿quién es Luis Gómez?"),
-        },
-    ),
 )
 def customer_detail(ctx: OperationContext, data: CustomerRefIn) -> dict:
+    """A customer's whole card, by its id or by its name, phone or email: contact and tax details, birthday and
+    anniversary, groups, tags, custom fields and consent. Its purchases are in customer.purchase.list and its
+    history in customer.activity.list."""
     return load_detail(ctx, find_customer(ctx, data.id, data.customer))
 
 
@@ -158,19 +137,9 @@ def customer_detail(ctx: OperationContext, data: CustomerRefIn) -> dict:
     permission="customer.view",
     input=CustomerStatsIn,
     output=CustomerStatsOut,
-    ai=AI(
-        "Returns the customer figures: how many customers, how many active, how many VIP, and the revenue.",
-        asks={
-            "en": ("what are our customer stats?", "give me our customer figures"),
-            "es": (
-                "¿cuántos clientes VIP hay?",
-                "¿cuánto nos han dejado los clientes en total?",
-                "dame las cifras de clientes",
-            ),
-        },
-    ),
 )
 def customer_stats(ctx: OperationContext, data: CustomerStatsIn) -> dict:
+    """The figures of the business's customers: how many, how many active, how many VIP and the revenue."""
     return Customer.objects.live().aggregate(
         total=Count("id"),
         active=Count("id", filter=Q(is_active=True)),
@@ -185,25 +154,11 @@ def customer_stats(ctx: OperationContext, data: CustomerStatsIn) -> dict:
     permission="customer.view",
     input=ByPhoneIn,
     output=PhoneMatchOut,
-    ai=AI(
-        "Finds the customers whose phone is the same number as `phone`, however it was typed (spaces, dashes, + or "
-        "00, the business's country for a number without prefix, the bare digits WhatsApp sends); another country's "
-        "code is another person, and an unreadable number matches nobody.",
-        asks={
-            "en": (
-                "whose number is 600 111 222?",
-                "who's calling from +34 612 345 678?",
-                "look up this phone number",
-            ),
-            "es": (
-                "¿de quién es el 600 111 222?",
-                "me llama el 612345678, ¿es clienta?",
-                "busca quién tiene este móvil",
-            ),
-        },
-    ),
 )
 def customers_by_phone(ctx: OperationContext, data: ByPhoneIn) -> dict:
+    """Finds the customers who have a phone number, however it was typed: with spaces, dashes, + or 00, or the bare
+    digits WhatsApp sends. A number without prefix is read in the business's country; the same digits in another
+    country are another person, and an unreadable number matches nobody."""
     numbers = candidates(data.phone, business_country(ctx))
     if not numbers:
         return {"rows": []}

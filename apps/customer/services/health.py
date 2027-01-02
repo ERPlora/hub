@@ -4,7 +4,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.customer import events
@@ -20,7 +20,7 @@ HEALTH_TEST_DATE_MISSING = _("Enter the date of the test.")
 
 
 # Special category data (GDPR art. 9): kept only while the card's last health decision is a grant,
-# erased when it is withdrawn. No ``ai`` and no ``expose_api``: never for the assistant nor an API key.
+# erased when it is withdrawn. ``not_for_models`` and no ``expose_api``: never for the assistant nor an API key.
 
 
 def _health_fact(
@@ -75,9 +75,11 @@ def _health_fact(
     permission="customer.manage",
     input=HealthGrantIn,
     output=HealthOut,
-    ai=INTERNAL,
+    not_for_models="health",
 )
 def grant_health(ctx: OperationContext, data: HealthGrantIn) -> dict:
+    """Records that a customer gave explicit permission to keep their health data, with the exact words that were
+    read out. Without it customer.health.update is refused."""
     customer = find_customer(ctx, data.customer_id, data.customer, lock=True)
     _health_fact(ctx, data, customer, Consent.State.GRANTED)
     return load_health(customer)
@@ -91,9 +93,11 @@ def grant_health(ctx: OperationContext, data: HealthGrantIn) -> dict:
     permission="customer.manage",
     input=HealthWithdrawIn,
     output=HealthOut,
-    ai=INTERNAL,
+    not_for_models="health",
 )
 def withdraw_health(ctx: OperationContext, data: HealthWithdrawIn) -> dict:
+    """Records that a customer withdrew the permission to keep their health data, and deletes those data in the same
+    step."""
     customer = find_customer(ctx, data.customer_id, data.customer, lock=True)
     _health_fact(ctx, data, customer, Consent.State.WITHDRAWN)
     # Withdrawing the only ground to keep them erases them in the same step (GDPR arts. 7.3, 17.1.b).
@@ -109,9 +113,12 @@ def withdraw_health(ctx: OperationContext, data: HealthWithdrawIn) -> dict:
     permission="customer.manage",
     input=HealthIn,
     output=HealthOut,
-    ai=INTERNAL,
+    not_for_models="health",
 )
 def update_health(ctx: OperationContext, data: HealthIn) -> dict:
+    """Saves a customer's health and allergies data: the allergies and the day and result of the last sensitivity
+    (patch) test. The three are replaced by what is sent. It is refused without the customer's permission
+    (customer.health.grant), with a test day still to come and with a result without its day."""
     customer = find_customer(ctx, data.customer_id, data.customer, lock=True)
     fact = health_consent(customer)
     if fact is None or fact.state != Consent.State.GRANTED:

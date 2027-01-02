@@ -11,7 +11,7 @@ import { pageOf } from '../__tests__/fixtures';
 import { EMPLOYEE, flush, MANAGER, type MountOptions, mountCustomer, VIEWER } from '../__tests__/mount-customer';
 import EntityDeleteDialog from '../components/EntityDeleteDialog.vue';
 import TagFormModal from '../components/TagFormModal.vue';
-import type { TagRow } from '../operations/tags';
+import type { TagRow } from '../../../../frontend/generated/operation-types/customer';
 import TagListPage from './TagListPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';

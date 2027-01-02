@@ -14,6 +14,7 @@ class InvoiceExportIn(InvoiceFiltersIn):
         False,
         description="Adds up as the income report: a full invoice that replaced a ticket never counts, even when its "
         "ticket was issued outside the dates asked. By default it adds up as the invoice list.",
+        examples=[False],
     )
 
 

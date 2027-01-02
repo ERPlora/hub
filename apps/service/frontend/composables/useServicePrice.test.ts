@@ -7,10 +7,10 @@ import { defineComponent, h } from 'vue';
 
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { PricingType } from '../operations/catalog';
+import type { ServiceOut } from '../../../../frontend/generated/operation-types/service';
 import { useServicePrice } from './useServicePrice';
 
-function priced(locale: 'en' | 'es', amount: string, type: PricingType): string {
+function priced(locale: 'en' | 'es', amount: string, type: ServiceOut['pricing_type']): string {
   const i18n = createShellI18n({ locale, messages: { en, es } });
   const wrapper = mount(
     defineComponent({

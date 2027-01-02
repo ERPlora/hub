@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { CHECK } from '../__tests__/table-check';
-import type { TablePaymentOut, TablePayOut } from '../operations/table-payment';
+import type { TablePaymentOut, TablePayOut } from '../../../../frontend/generated/operation-types/online_order';
 import { useTablePay } from './useTablePay';
 
 const CODE = 'c'.repeat(22);

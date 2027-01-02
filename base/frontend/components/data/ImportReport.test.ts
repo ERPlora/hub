@@ -2,14 +2,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { load, waitingLoad } from '../../__tests__/data-fixtures';
 import { flush, mountBase } from '../../__tests__/mount-base';
-import type { ImportRow } from '../../operations/blueprints';
+import type { ImportOut } from '../../../../frontend/generated/operation-types/base';
 import ImportReport from './ImportReport.vue';
 
 afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const PARTIAL: Partial<ImportRow> = {
+const PARTIAL: Partial<ImportOut> = {
   status: 'partial',
   retry: true,
   retry_blocked: '',
@@ -21,6 +21,7 @@ const PARTIAL: Partial<ImportRow> = {
         id: 'inventory',
         label: 'Inventory',
         status: 'partial',
+        reason: '',
         datasets: [
           {
             key: 'inventory.product',
@@ -34,9 +35,9 @@ const PARTIAL: Partial<ImportRow> = {
           },
         ],
       },
-      { id: 'table', label: 'Tables', status: 'already', datasets: [] },
-      { id: 'kitchen', label: 'Kitchen', status: 'inactive', datasets: [] },
-      { id: 'weird', label: 'Weird', status: 'exploded' as never, datasets: [] },
+      { id: 'table', label: 'Tables', status: 'already', reason: '', datasets: [] },
+      { id: 'kitchen', label: 'Kitchen', status: 'inactive', reason: '', datasets: [] },
+      { id: 'weird', label: 'Weird', status: 'exploded' as never, reason: '', datasets: [] },
     ],
   },
 };
@@ -65,7 +66,7 @@ describe('ImportReport', () => {
       report: {
         status: 'partial',
         dropped: [],
-        apps: [{ id: 'inventory', label: 'Inventory', status: 'partial', datasets: [part('Categories', 1, 2, 1), part('Products', 2, 1, 3)] }],
+        apps: [{ id: 'inventory', label: 'Inventory', status: 'partial', reason: '', datasets: [part('Categories', 1, 2, 1), part('Products', 2, 1, 3)] }],
       },
     });
     const lines = async (locale: 'en' | 'es') => {
@@ -99,14 +100,14 @@ describe('ImportReport', () => {
   });
 
   it('says why an app of the blueprint could not be turned on', async () => {
-    const refused: Partial<ImportRow> = {
+    const refused: Partial<ImportOut> = {
       ...PARTIAL,
       report: {
         status: 'partial',
         dropped: [],
         apps: [
           { id: 'kitchen', label: 'Kitchen', status: 'inactive', reason: 'You have reached the 1-app limit of your plan.', datasets: [] },
-          { id: 'table', label: 'Tables', status: 'inactive', datasets: [] },
+          { id: 'table', label: 'Tables', status: 'inactive', reason: '', datasets: [] },
         ],
       },
     };

@@ -13,12 +13,13 @@ import re
 import pytest
 from django.apps import apps
 from django.db import IntegrityError
-from live.assistant import description, risk
+from live.assistant import risk
 from live.context import OperationContext, Scope
 from live.errors import Conflict, NotFound, OperationError, PermissionDenied
 from live.models import OutboxEvent
 from live.operations import atomic, get
 
+from base.operation_description import description_of
 from base import activation, apps_on, events
 from base.activation import OFF, ON, Activation
 from base.entitlement import EntitlementBlocked
@@ -252,7 +253,7 @@ def test_the_commands_are_for_who_runs_the_business_and_told_to_the_assistant():
     for name in ("base.app.enable", "base.app.disable"):
         op = get(name)
         assert (op.kind, op.permission, op.input, op.output) == ("command", ADMIN, AppChangeIn, AppChangeOut)
-        assert description(op)
+        assert description_of(op)
     assert risk(get("base.app.enable")) == "normal"
     assert risk(get("base.app.disable")) == "high"
 
@@ -419,7 +420,7 @@ def test_the_read_says_which_app_a_name_names_and_whether_it_is_on(monkeypatch):
 def test_the_read_is_for_who_sees_the_home_and_told_to_the_assistant():
     op = get("base.app.get")
     assert (op.kind, op.permission) == ("query", HOME)
-    assert description(op)
+    assert description_of(op)
 
 
 @HUB_DB

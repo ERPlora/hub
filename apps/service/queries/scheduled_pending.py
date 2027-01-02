@@ -23,10 +23,7 @@ from .reads import SYSTEM
     permission=SYSTEM,
     input=NoIn,
     output=PendingOut,
-    ai={
-        "description": "System only, for the scheduler: when the first session held at the till reaches the end of "
-        "its day (service.session.expire); none when no session is held."
-    },
 )
 def next_expiry(ctx: OperationContext, data: NoIn) -> dict:
+    """When the first session held at the till reaches the end of its day; none when no session is held."""
     return {"at": held_sessions().aggregate(at=Min("hold_until"))["at"]}

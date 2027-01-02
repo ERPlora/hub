@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { mountFlow, page, settle } from '../__tests__/mount-flow';
 import { emptyDocument } from '../lib/document';
-import type { DraftOut } from '../operations/drafts';
+import type { DraftOut } from '../../../../frontend/generated/operation-types/flow';
 import FlowEditor from './FlowEditor.vue';
 import NewFlowBody from './NewFlowBody.vue';
 

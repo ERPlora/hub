@@ -6,7 +6,7 @@ import { GENERIC, genericAt } from '../__tests__/category-rates';
 import { business, flush, mountComposable } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
 import { takeSavedQuote } from '../lib/savedQuote';
-import type { QuoteOut } from '../operations/quotes';
+import type { QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 import { type QuoteDraft, useQuoteDraft } from './useQuoteDraft';
 import { useQuoteSheetActions } from './useQuoteSheetActions';
 

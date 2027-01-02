@@ -17,10 +17,7 @@ import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
-import type { TableShape } from '../operations/fields';
-import type { TableOut } from '../operations/floor';
-import type { TableMoveIn, TablePatchIn } from '../operations/tables';
-import type { ZoneOut } from '../operations/zones';
+import type { TableMoveIn, TableOut, TablePatchIn, ZoneOut } from '../../../../frontend/generated/operation-types/table';
 
 const props = withDefaults(
   defineProps<{
@@ -40,7 +37,7 @@ const open = defineModel<boolean>('open', { default: false });
 
 const canDismiss = useUnsavedFormOnOpen('table-form', () => form.value, open);
 
-const SHAPES: readonly TableShape[] = ['square', 'round', 'rectangle'];
+const SHAPES: readonly TableOut['shape'][] = ['square', 'round', 'rectangle'];
 const NO_ZONE = '';
 const SIDES = ['width', 'height'] as const;
 
@@ -52,7 +49,7 @@ interface Form {
   width: string;
   height: string;
   name: string;
-  shape: TableShape;
+  shape: TableOut['shape'];
   status: 'available' | 'blocked';
   zone: string;
   active: boolean;

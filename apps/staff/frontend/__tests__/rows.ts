@@ -1,10 +1,7 @@
 // A person, a role, a time-off request and a schedule as the staff lists give them, for the tests of their screens.
-import type { MemberOut } from '../operations/members';
-import type { RoleOut } from '../operations/roles';
-import type { ScheduleOut } from '../operations/schedules';
-import type { TimeOffOut } from '../operations/time_off';
+import type { MemberRowOut, RoleOut, ScheduleOut, TimeOffOut } from '../../../../frontend/generated/operation-types/staff';
 
-export const member = (id: string, over: Partial<MemberOut> = {}): MemberOut => ({
+export const member = (id: string, over: Partial<MemberRowOut> = {}): MemberRowOut => ({
   id,
   first_name: 'Ana',
   last_name: 'López',
@@ -19,6 +16,8 @@ export const member = (id: string, over: Partial<MemberOut> = {}): MemberOut => 
   is_bookable: true,
   hire_date: null,
   color: '',
+  field_values: {},
+  hourly_rate: null,
   ...over,
 });
 

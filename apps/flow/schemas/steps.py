@@ -23,7 +23,7 @@ from apps.flow.schemas.fields import (
     STEP_READS_LATER,
     STEP_READS_NOTHING,
     WAIT_RANGE,
-    In,
+    Document,
     QuestionRole,
     StepCondition,
     StepId,
@@ -39,7 +39,7 @@ D_ON_ERROR = "What a failure of this step does: `stop` (none) or `continue`."
 STEP_KIND = {"choices_of": "step_kind"}
 
 
-class _OperationStep(In):
+class _OperationStep(Document):
     id: StepId = Field(json_schema_extra=SYSTEM_DATUM,
         description="The step's id; later steps read what it leaves as `steps.<id>.<field>`."
     )
@@ -82,7 +82,7 @@ class QueryStep(_OperationStep):
     )
 
 
-class ConditionStep(In):
+class ConditionStep(Document):
     id: StepId = Field(json_schema_extra=SYSTEM_DATUM, description="The step's id.")
     kind: Literal["condition"] = Field(title=gettext_noop("Step"),
         description="Only continue if: otherwise the run ends here, without error.",
@@ -91,7 +91,7 @@ class ConditionStep(In):
     when: StepCondition = Field(description=D_CONDITION)
 
 
-class DelayStep(In):
+class DelayStep(Document):
     id: StepId = Field(json_schema_extra=SYSTEM_DATUM, description="The step's id.")
     run_if: StepCondition | None = Field(None, title=gettext_noop("Only if"), description=D_RUN_IF)
     kind: Literal["delay"] = Field(title=gettext_noop("Step"), description="Wait, counted from the previous step.", json_schema_extra=STEP_KIND)
@@ -122,7 +122,7 @@ HeaderName = Annotated[
 OWN_HEADERS = frozenset({"host", "content-length", "transfer-encoding", "connection"})
 
 
-class HttpStep(In):
+class HttpStep(Document):
     id: StepId = Field(json_schema_extra=SYSTEM_DATUM, description="The step's id; later steps read `steps.<id>.status` and `steps.<id>.body`.")
     kind: Literal["http"] = Field(title=gettext_noop("Step"), description="Call another system: an https request, after the step's permission.", json_schema_extra=STEP_KIND)
     method: Literal["GET", "POST", "PUT", "PATCH", "DELETE"] = Field("POST", title=gettext_noop("Method"), description="The HTTP method.")
@@ -161,7 +161,7 @@ class HttpStep(In):
         return value
 
 
-class AskStep(In):
+class AskStep(Document):
     id: StepId = Field(json_schema_extra=SYSTEM_DATUM,
         description="The step's id; later steps read `steps.<id>.approved`, `.expired`, `.note` and `.answered_by`."
     )
@@ -197,12 +197,12 @@ D_PINNED = (
 )
 
 
-class UnansweredNotice(In):
+class UnansweredNotice(Document):
     operation: OperationName = Field(title=gettext_noop("Action"), json_schema_extra=AN_ACTION, description="The action done: a permission of the automation.")
     params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra=input_of("operation"), default_factory=dict, description="What it receives, each input by its name.")
 
 
-class WaitingNotice(In):
+class WaitingNotice(Document):
     operation: OperationName = Field(title=gettext_noop("Action"), json_schema_extra=AN_ACTION, description="The action that tells them: a permission of the automation.")
     params: dict[str, Any] = Field(title=gettext_noop("With"), json_schema_extra=input_of("operation"), default_factory=dict, description="What it receives, each input by its name.")
     said: InputName = Field(title=gettext_noop("Words said"),
@@ -214,7 +214,7 @@ class WaitingNotice(In):
     )
 
 
-class AssistantStep(In):
+class AssistantStep(Document):
     id: StepId = Field(json_schema_extra=SYSTEM_DATUM,
         description="The step's id; later steps read `steps.<id>.text` (what the assistant answered) and, when a change "
         "waited for a person, `.approved`, `.note` and `.answered_by`."

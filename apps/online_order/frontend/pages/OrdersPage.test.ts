@@ -8,7 +8,7 @@ import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, offeredRowActions, openRow, pressRowAction } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { WaitingOrderOut } from '../operations';
+import type { WaitingOrderOut } from '../../../../frontend/generated/operation-types/online_order';
 import { flush, itFollowsTheListLive, type MountOptions, mountListPage, ORDER_VIEWER, STAFF, waitingRow } from '../__tests__/mount-online-order';
 import OrdersPage from './OrdersPage.vue';
 import { layOutTables } from '../../../../frontend/testing/table-box';

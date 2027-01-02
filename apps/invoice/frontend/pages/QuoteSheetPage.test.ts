@@ -16,7 +16,7 @@ import { NO_TEMPLATES } from '../__tests__/template';
 import PageFrame from '../../../../base/frontend/components/PageFrame.vue';
 import SendEmailModal from '../components/SendEmailModal.vue';
 import { plain } from '../lib/format';
-import type { QuoteOut } from '../operations/quotes';
+import type { QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 import QuoteSheetPage from './QuoteSheetPage.vue';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));

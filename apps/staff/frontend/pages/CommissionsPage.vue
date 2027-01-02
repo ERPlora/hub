@@ -17,14 +17,14 @@ import { computed } from 'vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, formatPercent, useBusinessMoney } from '../lib/format';
-import type { CommissionPeriod, CommissionReportIn, CommissionReportRow } from '../operations/commissions';
+import type { CommissionReportIn, CommissionReportRow } from '../../../../frontend/generated/operation-types/staff';
 import { useAddressChoice, useAddressDay } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('staff');
 
-type Choice = CommissionPeriod | 'custom';
+type Choice = NonNullable<CommissionReportIn['period']> | 'custom';
 
 const CHOICES: readonly Choice[] = ['today', 'yesterday', 'this_week', 'this_month', 'custom'];
 

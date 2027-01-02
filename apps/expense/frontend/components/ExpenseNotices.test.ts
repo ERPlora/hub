@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { expenseDetail } from '../__tests__/fixtures';
 import { mountExpense } from '../__tests__/mount-expense';
-import type { ExpenseDetail } from '../operations/expense';
+import type { ExpenseOut } from '../../../../frontend/generated/operation-types/expense';
 import ExpenseNotices from './ExpenseNotices.vue';
 
 describe('ExpenseNotices', () => {
@@ -20,7 +20,7 @@ describe('ExpenseNotices', () => {
     expect(notices[0].text()).toContain('by hand');
   });
 
-  const NOTHING_READ: Partial<ExpenseDetail> = {
+  const NOTHING_READ: Partial<ExpenseOut> = {
     status: 'to_review', reading_failure: '', supplier_name: '', supplier_tax_id: '', number: '', issue_date: null,
     total: 0, category: '', vat_breakdown: [],
   };

@@ -75,16 +75,16 @@ D_RULE = "The discount rule's code or name (e.g. 2X1), when its id is not known.
 
 
 class Tier(In):
-    min_quantity: Quantity = Field(description="From this quantity on.")
-    percent: Percent = Field(description="The percent taken off the line, up to 100 with two decimals.")
+    min_quantity: Quantity = Field(description="From this quantity on.", examples=[10])
+    percent: Percent = Field(description="The percent taken off the line, up to 100 with two decimals.", examples=[5])
 
 
 class RuleListIn(PageIn):
-    search: Search | None = Field(None, description=D_SEARCH + " Code or name.")
+    search: Search | None = Field(None, description=D_SEARCH + " Code or name.", examples=["coffee"])
     code: Search | None = Field(None, description="Part of the code.")
     name: Search | None = Field(None, description="Part of the name.")
-    rule_type: RuleType | None = Field(None, description="Only rules of this type.")
-    applies_to: RuleScope | None = Field(None, description="Only rules of this scope.")
+    rule_type: RuleType | None = Field(None, description="Only rules of this type.", examples=["percent"])
+    applies_to: RuleScope | None = Field(None, description="Only rules of this scope.", examples=["category"])
     customer_group_id: UUID | None = Field(None, description="Only the rules of this customer group.")
     status: Status = Field("active", description=D_STATUS)
     sort: Literal["code", "name", "rule_type", "priority"] = Field(
@@ -94,9 +94,12 @@ class RuleListIn(PageIn):
 
 
 class RuleRefIn(In):
-    id: UUID | None = Field(None, title=DISCOUNT_RULE, description=D_RULE_ID, json_schema_extra=A_RULE)
+    id: UUID | None = Field(
+        None, title=DISCOUNT_RULE, description=D_RULE_ID, json_schema_extra=A_RULE, examples=["01957a3e-5a61-7276-a8f9-0a1b2c3d4e5f"]
+    )
     rule: Said | None = Field(
-        None, validate_default=True, title=DISCOUNT_RULE, description=D_RULE, json_schema_extra=A_RULE_SAID
+        None, validate_default=True, title=DISCOUNT_RULE, description=D_RULE, json_schema_extra=A_RULE_SAID,
+        examples=["COFFEE-10"],
     )
 
     @field_validator("rule")
@@ -116,23 +119,32 @@ D_SCOPE = (
 
 
 class RuleIn(In):
-    code: Code = Field(description=D_CODE)
-    name: Name = Field(description=D_NAME)
-    rule_type: RuleType = Field(description=D_RULE_TYPE)
-    percent: Percent | None = Field(None, description="percent: the percent taken off the line, up to 100.")
+    code: Code = Field(description=D_CODE, examples=["COFFEE-10"])
+    name: Name = Field(description=D_NAME, examples=["10% off coffees"])
+    rule_type: RuleType = Field(description=D_RULE_TYPE, examples=["percent"])
+    percent: Percent | None = Field(
+        None, description="percent: the percent taken off the line, up to 100.", examples=[10]
+    )
     amount: PositiveCents | None = Field(None, description="fixed: cents taken off each unit of the price sold (each kg of an article priced per kg).")
-    buy_quantity: Units | None = Field(None, description="buy_x_get_y: the units of the price that are paid (the X).")
-    get_quantity: Units | None = Field(None, description="buy_x_get_y: the units of the price that are free (the Y), rounded down.")
+    buy_quantity: Units | None = Field(
+        None, description="buy_x_get_y: the units of the price that are paid (the X).", examples=[2]
+    )
+    get_quantity: Units | None = Field(
+        None, description="buy_x_get_y: the units of the price that are free (the Y), rounded down.", examples=[1]
+    )
     tiers: list[Tier] = Field(
         default_factory=list,
         max_length=MAX_TIERS,
         description="tiered: up to 10 tiers by rising quantity (in the unit of the price), each with the percent from it on.",
+        examples=[[{"min_quantity": 10, "percent": 5}, {"min_quantity": 20, "percent": 10}]],
     )
-    applies_to: RuleScope = Field("all", description=D_SCOPE)
+    applies_to: RuleScope = Field("all", description=D_SCOPE, examples=["category"])
     category_id: UUID | None = Field(
         None, description="category: the category's id (Inventory).", json_schema_extra=A_CATEGORY
     )
-    category: Said | None = Field(None, description="category: the category's name, when its id is not known.", json_schema_extra=A_CATEGORY_SAID)
+    category: Said | None = Field(
+        None, description="category: the category's name, when its id is not known.", json_schema_extra=A_CATEGORY_SAID, examples=["Coffees"]
+    )
     product_id: UUID | None = Field(None, description="product: " + D_PRODUCT_ID, json_schema_extra=A_PRODUCT)
     product: Said | None = Field(None, description="product: " + D_PRODUCT, json_schema_extra=A_PRODUCT_SAID)
     service_id: UUID | None = Field(None, description="service: " + D_SERVICE_ID, json_schema_extra=A_SERVICE)
@@ -142,8 +154,8 @@ class RuleIn(In):
     )
     customer_group: Said | None = Field(None, title=CUSTOMER_GROUP, description="Only for the members of this group. " + D_GROUP, json_schema_extra=A_GROUP_SAID)
     min_quantity: Quantity | None = Field(None, description="Only from this quantity of the line on, in the unit of its price (kg of an article priced per kg).")
-    valid_from: dt.date | None = Field(None, description=D_FROM)
-    valid_until: dt.date | None = Field(None, description=D_UNTIL)
+    valid_from: dt.date | None = Field(None, description=D_FROM, examples=["2026-07-01"])
+    valid_until: dt.date | None = Field(None, description=D_UNTIL, examples=["2026-08-31"])
     priority: Priority = Field(DEFAULT_PRIORITY, description="With equal discounts, the lower number wins; 100 by default.")
 
 
@@ -153,7 +165,9 @@ class RulePatchIn(RuleRefIn):
     code: Code | None = Field(None, description=D_CODE)
     name: Name | None = Field(None, description=D_NAME)
     rule_type: RuleType | None = Field(None, description=D_RULE_TYPE)
-    percent: Percent | None = Field(None, description="percent: the percent taken off the line, up to 100.")
+    percent: Percent | None = Field(
+        None, description="percent: the percent taken off the line, up to 100.", examples=[15]
+    )
     amount: PositiveCents | None = Field(None, description="fixed: cents taken off each unit of the price sold (each kg of an article priced per kg).")
     buy_quantity: Units | None = Field(None, description="buy_x_get_y: the units of the price that are paid (the X).")
     get_quantity: Units | None = Field(None, description="buy_x_get_y: the units of the price that are free (the Y), rounded down.")
@@ -173,7 +187,7 @@ class RulePatchIn(RuleRefIn):
     customer_group: Said | None = Field(None, title=CUSTOMER_GROUP, description="Only for the members of this group. " + D_GROUP, json_schema_extra=A_GROUP_SAID)
     min_quantity: Quantity | None = Field(None, description="Only from this quantity of the line on, in the unit of its price (kg of an article priced per kg).")
     valid_from: dt.date | None = Field(None, description=D_FROM)
-    valid_until: dt.date | None = Field(None, description=D_UNTIL)
+    valid_until: dt.date | None = Field(None, description=D_UNTIL, examples=["2026-09-30"])
     priority: Priority | None = Field(None, description="With equal discounts, the lower number wins.")
 
     _required = field_validator("code", "name", "rule_type", "applies_to", "priority", "tiers")(

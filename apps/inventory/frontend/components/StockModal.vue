@@ -12,7 +12,7 @@
 // A receipt or a write-off whose answer is lost on its way says that it could not be confirmed, and pressing again is
 // the same attempt, which the server does not do twice.
 import { FormModal, missingOf, MoneyInput, parseMoney } from '@erplora/ui/components';
-import { type OutputOf, useCommand } from '@erplora/ui/sdk';
+import { useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonItem, IonLabel, IonList, IonNote } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -24,8 +24,9 @@ import type { Unit } from '../composables/useUnits';
 import { formatQuantity, formatSignedQuantity, useBusinessMoney } from '../lib/format';
 import { quantityDifference, readQuantity } from '../lib/quantity';
 import QuantityInput from './QuantityInput.vue';
+import type { ProductDetailOut, ProductListRow, ProductOut } from '../../../../frontend/generated/operation-types/inventory';
 
-type Product = OutputOf<'inventory.product.list'>['rows'][number];
+type Product = ProductOut & Partial<Pick<ProductListRow, 'field_values'> & Pick<ProductDetailOut, 'custom_fields'>>;
 export type StockAction = 'receive' | 'count' | 'write_off';
 
 const props = defineProps<{ kind: StockAction; product: Product | null; units: readonly Unit[] }>();

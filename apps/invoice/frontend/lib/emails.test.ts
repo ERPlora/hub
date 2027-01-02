@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { SENT } from '../__tests__/emails';
-import type { InvoiceEmailOut } from '../operations/emails';
+import type { InvoiceEmailOut } from '../../../../frontend/generated/operation-types/invoice';
 import { emailLine, emailWords, lastFailure } from './emails';
 
 const t = (key: string, values: Record<string, string> = {}) => `${key}(${Object.values(values).join('|')})`;

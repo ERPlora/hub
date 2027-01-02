@@ -7,7 +7,7 @@ from uuid import UUID
 
 from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.inventory.queries.categories import category_of
 from apps.inventory.queries.products import product_of
@@ -53,7 +53,6 @@ def _product(ctx: OperationContext, product_id: UUID | None, said: str | None) -
     permission=None,  # MOVE_STOCK or CHANGE_PRODUCTS, checked below
     input=_ProductLineRef,
     output=ProductOut,
-    ai=INTERNAL,
 )
 def check_product(ctx: OperationContext, data: _ProductLineRef) -> dict:
     """The product a count, a write-off or a category link names."""
@@ -67,7 +66,6 @@ def check_product(ctx: OperationContext, data: _ProductLineRef) -> dict:
     permission=MOVE_STOCK,
     input=ReceiveIn,
     output=ProductsOut,
-    ai=INTERNAL,
 )
 def check_products(ctx: OperationContext, data: ReceiveIn) -> dict:
     """The products a reception names, once every line names one the business has."""
@@ -81,7 +79,6 @@ def check_products(ctx: OperationContext, data: ReceiveIn) -> dict:
     permission=CHANGE_PRODUCTS,
     input=CategoryLinkRefIn,
     output=CategoryOut,
-    ai=INTERNAL,
 )
 def check_category(ctx: OperationContext, data: CategoryLinkRefIn) -> dict:
     """The category a write puts a product in or takes it out of."""

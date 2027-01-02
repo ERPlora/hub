@@ -9,7 +9,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.sale.models.payments import SalePayment
 from apps.sale.models.refunds import Refund, RefundLine
@@ -208,24 +208,10 @@ def sale_detail(sale: Sale, *, already: bool = False) -> dict:
     input=SaleRefIn,
     output=SaleOut,
     expose_api=True,
-    ai=AI(
-        description="Get a sale by its id or its number (e.g. 20261014-0007): header, lines with their VAT, tenders with "
-        "tendered and change, the tax breakdown, what was refunded and, if voided, why.",
-        asks={
-            "en": (
-                "show me sale 20261014-0007",
-                "what was on the last ticket?",
-                "how did they pay sale 12?",
-            ),
-            "es": (
-                "enséñame la venta 20261014-0007",
-                "¿qué llevaba el último ticket?",
-                "¿cómo pagaron la venta 12?",
-            ),
-        },
-    ),
 )
 def get_sale(ctx: OperationContext, params: SaleRefIn) -> dict:
+    """One sale by its id or its number: header, lines with their VAT, tenders, the tax breakdown, what was refunded
+    and, if voided, why. Each tender says what was handed over and the change."""
     with translation.override(ctx.language):
         return sale_detail(visible_sale(ctx, params.sale_id, params.sale))
 
@@ -236,22 +222,10 @@ def get_sale(ctx: OperationContext, params: SaleRefIn) -> dict:
     permission="sale.view_sale",
     input=SaleByKeyIn,
     output=SaleByKeyOut,
-    ai=AI(
-        description="Find the sale recorded with a charge attempt's key: a charge whose answer was lost resolves to the "
-        "very sale it created instead of a second one.",
-        asks={
-            "en": (
-                "the card charge froze, did it go through?",
-                "did that payment get recorded or should I charge again?",
-            ),
-            "es": (
-                "se quedó colgado al cobrar, ¿entró el cobro?",
-                "¿se llegó a guardar el pago o lo cobro otra vez?",
-            ),
-        },
-    ),
 )
 def sale_by_key(ctx: OperationContext, params: SaleByKeyIn) -> dict:
+    """The sale recorded with a charge attempt's key, if any: a charge whose answer was lost resolves to the very
+    sale it created instead of a second one."""
     sale = SALES.visible(ctx).filter(idempotency_key=params.idempotency_key).first()
     with translation.override(ctx.language):
         return {"found": sale is not None, "sale": sale_detail(sale) if sale else None}
@@ -319,24 +293,12 @@ def sale_row(sale: Sale, taxed: dict[UUID, tuple[int, int]]) -> dict:
     input=SaleListIn,
     output=SalePage,
     expose_api=True,
-    ai=AI(
-        description="List the sales, newest first: search by number or customer; filter by status (completed, voided, "
-        "refunded), payment method (any of its tenders), customer, professional, business days (inclusive) and total in cents.",
-        asks={
-            "en": (
-                "show me yesterday's sales",
-                "what did Ana López buy this month?",
-                "find the card sales from Monday",
-            ),
-            "es": (
-                "enséñame las ventas de ayer",
-                "¿qué ha comprado Ana López este mes?",
-                "busca las ventas pagadas con tarjeta",
-            ),
-        },
-    ),
 )
 def list_sales(ctx: OperationContext, params: SaleListIn) -> dict:
+    """Lists the sales, newest first by default, searched by number or customer's name.
+
+    Filters by status, payment method (any of its tenders), customer, professional, business days (inclusive) and
+    total in cents; sale.sale_line.list lists what they sold, line by line."""
     sales = filtered_sales(ctx, params).annotate(
         voucher_lines_left=Count(
             "lines",

@@ -26,14 +26,14 @@ import CancelDialog from '../components/CancelDialog.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLocale, useT } from '../composables/useT';
 import { allowed, type InboxAction, inboxActions } from '../lib/actions';
-import type { BookingListIn, BookingOut, BookingRow, BookingSort, BookingStatus } from '../operations';
+import type { BookingListIn, BookingOut, BookingRow } from '../../../../frontend/generated/operation-types/online_booking';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { formatPhone } from '../../../../base/frontend/lib/phone-display';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('online_booking');
 
-const STATUSES: readonly BookingStatus[] = ['pending', 'confirmed', 'in_progress', 'completed', 'cancelled', 'no_show'];
+const STATUSES: readonly BookingRow['status'][] = ['pending', 'confirmed', 'in_progress', 'completed', 'cancelled', 'no_show'];
 const ICONS: Record<InboxAction, string> = {
   confirm: 'checkmark-outline',
   complete: 'checkmark-circle-outline',
@@ -61,10 +61,10 @@ const query = computed<Partial<BookingListIn>>(() => {
   return {
     ...text,
     ...(date ? { date_from: date, date_to: date } : {}),
-    ...(status ? { status: status as BookingStatus } : {}),
+    ...(status ? { status: status as BookingRow['status'] } : {}),
   };
 });
-const table = useServerTable<BookingSort, 'split'>({
+const table = useServerTable<NonNullable<BookingListIn['sort']>, 'split'>({
   operation: 'online_booking.booking.list',
   sort: '-booked_at',
   sortForm: 'split',
@@ -262,7 +262,7 @@ async function confirmDelete(): Promise<void> {
       <template #status="{ row }">
         <StatusPill
           size="sm"
-          :tone="STATUS_TONE[row.status as BookingStatus]"
+          :tone="STATUS_TONE[row.status as BookingRow['status']]"
           :label="t(`online_booking.bookings.status.${row.status}`)"
         />
       </template>

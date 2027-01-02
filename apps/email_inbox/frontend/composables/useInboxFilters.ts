@@ -9,13 +9,12 @@ import { computed, type Ref, ref } from 'vue';
 
 import { formatDay, isoDay } from '../../../../base/frontend/lib/home-dates';
 import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
-import type { AccountOut } from '../operations/accounts';
-import type { ConversationStatus, ViewName } from '../operations/conversations';
+import type { ConversationListIn, ConversationOut, EmailAccountOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import type { InboxFilters } from './useInboxList';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 
-const STATUSES: readonly ConversationStatus[] = ['open', 'pending', 'closed'];
-const VIEWS: readonly ViewName[] = ['important', 'other'];
+const STATUSES: readonly ConversationOut['status'][] = ['open', 'pending', 'closed'];
+const VIEWS: readonly NonNullable<ConversationListIn['view']>[] = ['important', 'other'];
 const LOOKUP_ROWS = 20;
 const LABELS: Record<string, string> = {
   status: 'email_inbox.inbox.filters.status',
@@ -28,7 +27,7 @@ const LABELS: Record<string, string> = {
 
 function toQuery(applied: DataTableFilters): InboxFilters {
   const query: InboxFilters = {};
-  if (applied.status) query.status = applied.status as ConversationStatus;
+  if (applied.status) query.status = applied.status as ConversationOut['status'];
   if (applied.assigned) query.assigned = applied.assigned;
   if (applied.customer_id) query.customer_id = applied.customer_id;
   if (applied.received_since) query.received_since = applied.received_since;
@@ -37,7 +36,7 @@ function toQuery(applied: DataTableFilters): InboxFilters {
   return query;
 }
 
-function usePeople(accountId: () => string, accounts: () => readonly AccountOut[]) {
+function usePeople(accountId: () => string, accounts: () => readonly EmailAccountOut[]) {
   const client = useLiveClient();
   const session = useSession();
   return async (search: string): Promise<DataTableFilterOption[]> => {
@@ -77,7 +76,7 @@ function useChips(filters: Ref<DataTableFilters>, nameOf: (key: string) => strin
 }
 
 /** What the list is of, picked outside its table: the account, by its address, and the view. */
-function useScreenFilters(accounts: () => readonly AccountOut[]) {
+function useScreenFilters(accounts: () => readonly EmailAccountOut[]) {
   const t = useT();
   return computed<DataTableFilterField[]>(() => [
     { key: 'account_id', type: 'select', label: t('email_inbox.accounts.label'), options: accounts().map(({ id, address }) => ({ value: id, label: address })) },
@@ -85,7 +84,7 @@ function useScreenFilters(accounts: () => readonly AccountOut[]) {
   ]);
 }
 
-export function useInboxFilters(accountId: () => string, accounts: () => readonly AccountOut[]) {
+export function useInboxFilters(accountId: () => string, accounts: () => readonly EmailAccountOut[]) {
   const t = useT();
   const client = useLiveClient();
   const filters = ref<DataTableFilters>({});

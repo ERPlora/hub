@@ -7,7 +7,7 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.redsys.apps import PAY
 from apps.redsys.models import Environment, Payment, Settings
@@ -61,7 +61,6 @@ def assessed(ctx: OperationContext, order_id: UUID) -> dict:
     permission=PAY,
     input=OfferIn,
     output=OfferOut,
-    ai=INTERNAL,
 )
 def offer(ctx: OperationContext, data: OfferIn) -> dict:
     return assessed(ctx, data.order_id)
@@ -73,7 +72,6 @@ def offer(ctx: OperationContext, data: OfferIn) -> dict:
     permission=PAY,
     input=StatusIn,
     output=StatusOut,
-    ai=INTERNAL,
 )
 def payment_status(ctx: OperationContext, data: StatusIn) -> dict:
     payment = Payment.objects.filter(pk=data.id).first()

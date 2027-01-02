@@ -5,10 +5,10 @@ import { inject } from 'vue';
 import { formatMoney, useBusinessMoney } from '../../../appointment/frontend/lib/format';
 import { useServicePrice } from '../../../service/frontend/composables/useServicePrice';
 import { PUBLIC_DOOR } from '../lib/door';
-import type { ServicePrice, ServiceTerms } from '../operations';
+import type { BookedServiceOut, PublicServiceOut } from '../../../../frontend/generated/operation-types/online_booking';
 import { useLocale, useT } from './useT';
 
-export function useServiceTerms(): (terms: ServicePrice & Partial<ServiceTerms>) => string {
+export function useServiceTerms(): (terms: Omit<BookedServiceOut, 'name'> & Partial<Pick<PublicServiceOut, 'duration_minutes'>>) => string {
   const t = useT();
   const locale = useLocale();
   const money = inject(PUBLIC_DOOR, null)?.money ?? useBusinessMoney();

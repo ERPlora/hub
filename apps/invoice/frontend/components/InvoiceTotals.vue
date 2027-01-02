@@ -10,13 +10,12 @@ import { useLocale, useT } from '../composables/useT';
 import { formatMoney, moneyOf } from '../lib/format';
 import { taxRows } from '../lib/invoice';
 import { withholdingOf } from '../lib/withholding';
-import type { WithholdingOut } from '../invoice-withholding';
-import type { InvoiceOut } from '../operations/invoices';
+import type { InvoiceOut } from '../../../../frontend/generated/operation-types/invoice';
 
 const props = defineProps<{
   /** An invoice, or a quote: a quote has no breakdown and withholds nothing. */
   invoice: Pick<InvoiceOut, 'base_amount' | 'tax_amount' | 'total_amount' | 'currency' | 'currency_decimals'> &
-    Partial<Pick<InvoiceOut, 'tax_breakdown'> & WithholdingOut>;
+    Partial<Pick<InvoiceOut, 'tax_breakdown'> & Pick<InvoiceOut, 'withholding_rate' | 'withholding_amount' | 'payable_amount'>>;
 }>();
 
 const t = useT();

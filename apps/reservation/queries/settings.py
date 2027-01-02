@@ -32,21 +32,9 @@ def settings_row(settings: Settings) -> dict:
     input=NoIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "how far ahead can guests book?",
-                "are reservations confirmed automatically?",
-            ),
-            "es": (
-                "¿qué antelación piden los ajustes de reservas?",
-                "¿las reservas se confirman solas?",
-            ),
-        },
-        "description": "Reads the book's rules: guests per reservation, notice and days ahead, default duration, "
-        "automatic confirmation, phone or email required, when an unconfirmed reservation is released, and the "
-        "business's time zone."
-    },
 )
 def get_settings(ctx: OperationContext, params: NoIn) -> dict:
+    """The rules of the reservation book, and the business's time zone: guests per reservation, notice, days ahead
+    and default duration. Also whether reservations are confirmed by themselves, whether a phone or an email is
+    required and when an unconfirmed one is released."""
     return settings_row(current_settings())

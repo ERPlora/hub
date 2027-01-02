@@ -19,23 +19,10 @@ def current_settings() -> Settings:
     input=ConfigGetIn,
     output=ConfigOut,
     expose_api=True,
-    ai={
-        "description": "Get the inventory settings: selling without stock, the default low-stock threshold and stock tracking.",
-        "asks": {
-            "en": (
-                "how is my inventory set up?",
-                "can I sell without stock right now?",
-                "what is the low stock threshold?",
-            ),
-            "es": (
-                "¿cómo tengo configurado el inventario?",
-                "¿ahora puedo vender sin stock?",
-                "¿cuál es el aviso de stock bajo?",
-            ),
-        },
-    },
 )
 def get_config(ctx: OperationContext, data: ConfigGetIn) -> dict:
+    """The inventory settings: whether a sale may leave the stock below zero, the default low-stock threshold of new
+    products and whether stock is tracked."""
     return config_row(current_settings())
 
 

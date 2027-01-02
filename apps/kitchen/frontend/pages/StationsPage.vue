@@ -14,7 +14,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import StationFormModal from '../components/StationFormModal.vue';
 import { useLocale, useT } from '../composables/useT';
 import { joinList } from '../lib/format';
-import type { StationOut } from '../operations/stations';
+import type { StationListIn, StationOut } from '../../../../frontend/generated/operation-types/kitchen';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
@@ -25,7 +25,7 @@ const t = useT();
 const locale = useLocale();
 const canManage = computed(() => session.can('kitchen.manage_station'));
 
-const table = useServerTable({ sort: 'sort_order' });
+const table = useServerTable<NonNullable<StationListIn['sort']>>({ sort: 'sort_order' });
 const { data: result, status, pending, error, refresh } = useLiveList('kitchen.station.list', () => table.query.value, () => table.windows.value);
 const blocked = computed(() => blockingError(error.value));
 

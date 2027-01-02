@@ -17,7 +17,7 @@ import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
-import type { DeliveryZoneOut } from '../operations';
+import type { DeliveryZoneOut } from '../../../../frontend/generated/operation-types/online_order';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import DeliveryZoneFormModal from './DeliveryZoneFormModal.vue';

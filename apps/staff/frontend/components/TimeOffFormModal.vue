@@ -14,7 +14,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useT } from '../composables/useT';
 import { LEAVE_TYPES } from '../lib/enums';
 import { asCombo, memberSearch } from '../lib/pickers';
-import type { LeaveType, TimeOffFieldsIn } from '../operations/time_off';
+import type { TimeOffRequestIn, TimeOffOut } from '../../../../frontend/generated/operation-types/staff';
 
 const props = defineProps<{
   /** `create`: anyone's, with Member; `request`: one's own. */
@@ -28,7 +28,7 @@ const canDismiss = useUnsavedFormOnOpen('staff-time-off-form', () => form.value,
 interface TimeOffForm {
   member_id: string;
   member_name: string;
-  leave_type: LeaveType;
+  leave_type: TimeOffOut['leave_type'];
   start_date: string;
   end_date: string;
   is_full_day: boolean;
@@ -78,7 +78,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 /** The absence as the server takes it: the hours only for part of a day. */
-function fields(): TimeOffFieldsIn {
+function fields(): TimeOffRequestIn {
   const f = form.value;
   return {
     leave_type: f.leave_type,
@@ -140,7 +140,7 @@ async function save(): Promise<void> {
           interface="popover"
           :error-text="fieldErrors.leave_type"
           :class="invalid(fieldErrors.leave_type)"
-          @ion-change="set('leave_type', ($event.detail.value || 'vacation') as LeaveType)"
+          @ion-change="set('leave_type', ($event.detail.value || 'vacation') as TimeOffOut['leave_type'])"
         >
           <ion-select-option
             v-for="type in LEAVE_TYPES"

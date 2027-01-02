@@ -3,7 +3,7 @@ import { useSession } from '@erplora/ui/shell';
 import { computed, type ComputedRef, shallowRef } from 'vue';
 import { useRoute } from 'vue-router';
 
-import type { AppHelp, HelpFlow, HelpScreen } from '../operations-help';
+import type { AppHelpOut, HelpFlowOut, HelpScreenOut } from '../../../frontend/generated/operation-types/base';
 import { type HubHome, readJsonBlock } from './embedded';
 
 declare module 'vue-router' {
@@ -37,14 +37,14 @@ export function useScreenHelp(): { app: ComputedRef<string | undefined>; availab
 }
 
 export interface HelpFlowGroup {
-  screen: HelpScreen;
-  flows: HelpFlow[];
+  screen: HelpScreenOut;
+  flows: HelpFlowOut[];
 }
 
 /** What the window's content takes and hands on to its list of tasks: the help, the tab in view and the module's icon. */
 export interface HelpViewProps {
-  help: AppHelp;
-  current?: HelpScreen;
+  help: AppHelpOut;
+  current?: HelpScreenOut;
   icon: string;
 }
 
@@ -56,7 +56,7 @@ export interface HelpViewEmits {
 
 const normalizedPath = (path: string): string => (path === '/' ? path : path.replace(/\/+$/, ''));
 
-export function resolveScreen(screens: HelpScreen[], routePath: string): HelpScreen | undefined {
+export function resolveScreen(screens: HelpScreenOut[], routePath: string): HelpScreenOut | undefined {
   const path = normalizedPath(routePath);
   return screens
     .filter((screen) => {
@@ -68,7 +68,7 @@ export function resolveScreen(screens: HelpScreen[], routePath: string): HelpScr
 
 /** The Hub's own screen in view: `pattern` is its route with the parameters unread. A hash that names no tab of the page
  *  opens the page's first tab, as the page itself does. */
-export function resolvePlatformScreen(screens: HelpScreen[], pattern: string, hash: string): HelpScreen | undefined {
+export function resolvePlatformScreen(screens: HelpScreenOut[], pattern: string, hash: string): HelpScreenOut | undefined {
   const tabs = screens.filter((screen) => screen.path.split('#')[0] === pattern);
   return tabs.find((screen) => screen.path === `${pattern}${hash}`) ?? tabs[0];
 }
@@ -79,14 +79,14 @@ const folded = (text: string): string =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLocaleLowerCase();
 
-export function flowMatches(flow: HelpFlow, query: string): boolean {
+export function flowMatches(flow: HelpFlowOut, query: string): boolean {
   const needle = folded(query.trim());
   return !needle || folded(`${flow.title}\n${flow.steps}`).includes(needle);
 }
 
-const UNLISTED_SCREEN: HelpScreen = { id: 'unlisted', title: '', path: '', text: '' };
+const UNLISTED_SCREEN: HelpScreenOut = { id: 'unlisted', title: '', path: '', text: '' };
 
-export function organizeFlows(help: AppHelp, currentId: string | undefined, query: string): HelpFlowGroup[] {
+export function organizeFlows(help: AppHelpOut, currentId: string | undefined, query: string): HelpFlowGroup[] {
   const ordered = [...help.screens].sort((one) => (one.id === currentId ? -1 : 0));
   const groups = ordered.flatMap((screen) => {
     const flows = help.flows.filter((flow) => flow.screens.includes(screen.id) && flowMatches(flow, query));
@@ -99,14 +99,14 @@ export function organizeFlows(help: AppHelp, currentId: string | undefined, quer
   return unlisted.length ? [...groups, { screen: UNLISTED_SCREEN, flows: unlisted }] : groups;
 }
 
-const cache = new Map<string, AppHelp>();
+const cache = new Map<string, AppHelpOut>();
 
 export function resetHelpCache(): void {
   cache.clear();
 }
 
 export function createHelpStore(client: LiveClient) {
-  async function read(app: string, language: string): Promise<AppHelp> {
+  async function read(app: string, language: string): Promise<AppHelpOut> {
     const key = `${app}\0${language}`;
     const cached = cache.get(key);
     if (cached) return cached;

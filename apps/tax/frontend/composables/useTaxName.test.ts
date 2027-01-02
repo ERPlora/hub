@@ -10,19 +10,18 @@ import { describe, expect, it } from 'vitest';
 import { errorFrame, flush, mountTax } from '../__tests__/mount-tax';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { TerritoryTaxKind } from '../operations/jurisdiction';
-import type { TaxSettingsOut } from '../operations/settings';
+import type { TaxSettingsOut } from '../../../../frontend/generated/operation-types/tax';
 import { taxNameKey, useTaxKind, useTaxName } from './useTaxName';
 
 const SETTINGS = 'tax.settings.get';
 
-function settings(tax_kind: TerritoryTaxKind, region_code: string | null = null): TaxSettingsOut {
+function settings(tax_kind: TaxSettingsOut['tax_kind'], region_code: string | null = null): TaxSettingsOut {
   return { country_code: 'ES', region_code, regions: ['ES-CN', 'ES-CE', 'ES-ML'], tax_kind, updated_at: null };
 }
 
 async function setup(locale: 'en' | 'es' = 'en') {
   let name: ComputedRef<string> | undefined;
-  let kind: ComputedRef<TerritoryTaxKind | undefined> | undefined;
+  let kind: ComputedRef<TaxSettingsOut['tax_kind'] | undefined> | undefined;
   const Host = defineComponent({
     setup() {
       name = useTaxName();

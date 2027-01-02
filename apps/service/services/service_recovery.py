@@ -4,7 +4,7 @@ it that Staff still has.
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.service.models.catalog import Assignment, Service
 from apps.service.queries.catalog import find_service, load_service
@@ -34,16 +34,15 @@ MEMBER_GONE_LEFT = _("came back without the professional %(member)s: no longer i
     permission=SYSTEM,
     input=ServiceRecoverIn,
     output=ServiceRecoveredOut,
-    ai=INTERNAL,
 )
 def recover_service(ctx: OperationContext, data: ServiceRecoverIn) -> dict:
     """A service of a separate copy the business no longer has, made again with who performed it there, all
     or nothing, each by the operation its screen uses: the service by ``service.service.create``; each professional the
-    business still has by ``service.assignment.assign`` (SERVICE-F31), with their own minutes and price. One who left
+    business still has by ``service.assignment.assign``, with their own minutes and price. One who left
     (terminated) or whom the business no longer has is not assigned: Staff no longer books them, and the output says it
     came back without them, and why (``left_out``). It is their main service only if the business gave them none since
     (the business's choice stays), and it comes back switched off, by ``service.assignment.update``, if it was. Its
-    image of the library comes back as ``service.service.set_image`` sets it (SERVICE-F34); a photo of its own does not
+    image of the library comes back as ``service.service.set_image`` sets it; a photo of its own does not
     (``base.images.from_copy``). It keeps which of the copy's it is made again for (``stands_for``), for the apps whose
     records hang from that one (``queries.recovery.services_standing_for``)."""
     made = create_service(ctx, ServiceCreateIn.model_validate(data.model_dump(include=set(ServiceIn.model_fields))))

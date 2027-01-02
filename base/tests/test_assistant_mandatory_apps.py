@@ -11,11 +11,11 @@ from pathlib import Path
 import pytest
 from django.apps import apps
 from django.utils import translation
-from live.assistant import description
 from live.context import OperationContext
 from live.errors import PermissionDenied
 from live.operations import get
 
+from base.operation_description import description_of
 from base import activation
 from base.business import country_name
 from base.models import Hub
@@ -86,7 +86,7 @@ def test_reading_an_app_says_whether_the_country_requires_it(country, app, manda
 
 @pytest.mark.parametrize("name", ["base.app.enable", "base.app.disable", "base.app.get"])
 def test_the_descriptions_of_apps_point_the_model_at_the_datum_that_says_an_app_never_goes_off(name):
-    said = description(get(name))
+    said = description_of(get(name))
     assert "mandatory" in said
     assert "base.app.get" in said or name == "base.app.get"
 

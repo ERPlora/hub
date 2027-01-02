@@ -11,7 +11,7 @@ import { computed, type EffectScope, effectScope, onScopeDispose, shallowRef, wa
 
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatPercent } from '../lib/format';
-import type { RuleOut, RuleParentIn } from '../operations/rules';
+import type { RuleOut, RuleParentIn } from '../../../../frontend/generated/operation-types/tax';
 import type { Page } from '../../../../frontend/sdk-types';
 
 const props = defineProps<{
@@ -38,7 +38,7 @@ const slot = computed<RuleParentIn | null>(() => {
   const rate = props.rate.trim();
   const region = props.region.trim();
   return {
-    country_code: props.country,
+    country_code: props.country as RuleParentIn['country_code'],
     region_code: REGION.test(region) ? region : undefined,
     tax_category_key: props.category,
     rate_pct: RATE.test(rate) && Number(rate) <= 100 ? rate : undefined,

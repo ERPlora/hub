@@ -15,10 +15,9 @@ import { computed, ref, shallowRef, watch } from 'vue';
 import { bytesToBase64 } from '../../../../base/frontend/lib/data';
 import { useFillableTemplates } from '../composables/useFillableTemplates';
 import { useLocale, useT } from '../composables/useT';
-import { asCallText } from '../lib/document';
+import { asCallText, type Step } from '../lib/document';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
 import { formatFileSize, HEADER_FILE_RULES, headerFileKind, judgeHeaderFile } from '../lib/headerFile';
-import type { CatalogOut } from '../operations/catalog';
-import type { Step } from '../operations/document';
 import ValueBox from './ValueBox.vue';
 
 interface TemplateParam {

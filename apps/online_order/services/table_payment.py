@@ -8,7 +8,7 @@ that came first leaves the old code starting nothing. Each tap is a payment of i
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.online_order.models import TableCode
 from apps.online_order.queries import table_of
@@ -44,7 +44,6 @@ def _counted(ctx: OperationContext, table_id) -> None:
     permission=PUBLIC,
     input=TablePayIn,
     output=TablePayOut,
-    ai=INTERNAL,
 )
 def public_pay(ctx: OperationContext, data: TablePayIn) -> dict:
     table = table_of(table_reader(ctx), data.code, codes=TableCode.objects.select_for_update())

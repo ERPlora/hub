@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { approvalDialog, approvalSettled, asksApproval } from '../__tests__/approval-dialog';
 import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { json, mountWindow, refusal, sent } from '../__tests__/mount-customer';
-import type { TagRow } from '../operations/tags';
+import type { TagRow } from '../../../../frontend/generated/operation-types/customer';
 import TagFormModal from './TagFormModal.vue';
 
 vi.mock('@ionic/vue', async (importOriginal) => (await import('../__tests__/approval-dialog')).ionicWithApprovalDialog(importOriginal));

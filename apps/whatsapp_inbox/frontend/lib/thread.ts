@@ -1,7 +1,6 @@
 // The thread of a conversation (WHATSAPP_INBOX-F05, F36): its messages and its internal notes in one
 // timeline, oldest first, the way a thread is read downwards (the server pages both newest first).
-import type { MessageOut } from '../operations/messages';
-import type { NoteOut } from '../operations/notes';
+import type { MessageOut, NoteOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 
 export type ThreadItem =
   | { type: 'message'; id: string; at: string; message: MessageOut }

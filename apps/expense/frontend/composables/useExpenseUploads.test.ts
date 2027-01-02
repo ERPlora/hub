@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 
 import { expenseDetail, expenseRow, fileOfSize } from '../__tests__/fixtures';
 import { flush, mountExpense } from '../__tests__/mount-expense';
-import type { ExpenseRow } from '../operations/expense';
+import type { ExpenseRowOut } from '../../../../frontend/generated/operation-types/expense';
 import { type UploadFailure, useExpenseUploads } from './useExpenseUploads';
 
 async function setup() {
-  const source = ref<ExpenseRow[]>([]);
+  const source = ref<ExpenseRowOut[]>([]);
   const opened: string[] = [];
   const reviewed: string[] = [];
   const Host = defineComponent({

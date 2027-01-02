@@ -591,17 +591,13 @@ Los avisos nunca llevan la posición ni el motivo de una corrección (datos pers
   ficha no dada de baja) y los eventos (`events.WHO_IS_IN`, el `refresh_on` del panel y el `live()` de las dos).
   `tests/test_integration_home.py` lo pasa por `base.widget.list` real, con dos negocios, y la e2e
   `tests/e2e/fix-attendance-setup-hooks.spec.ts`, por el Inicio del dueño en 390, 834 y 1440.
-- Asistente: toda operación declara `ai={"asks", "description", "risk"}` (`risk` solo en las acciones; `high`
-  en corregir) y todo campo de entrada lleva `description`. Las `asks` son tres frases en `en` y tres en `es`
-  de lo que dice una persona para pedirla: Control horario está en `LIVE_ASSISTANT_ASKS_REQUIRED`, así que
-  `base/tests/test_assistant_asks.py` comprueba que cada una trae su herramienta entre las diez primeras para
-  cada rol, y `tests/test_assistant_asks.py`, que las frases reales de la QA del dueño
-  (`tests/e2e/qa/probes/owner-es-attendance-*.json`) llegan a la suya sin ser una de sus `asks` (hub#1099).
+- Asistente: cada operación dice lo que hace en su docstring y todo campo de entrada lleva `description`; corregir es
+  de riesgo alto (`confirm=Confirm(risk="high")`).
   Para el Hub, «mi salida» y «mi entrada» (en inglés, «my departure», «my exit» y «my arrival») son fichar
   (`clock`, F01) (`assistant_synonyms`, en `apps.py`): «registra mi salida» o «apunta mi entrada» traen su
   herramienta entre las diez primeras para cada papel. Van solo detrás de «mi»: «la salida de», «su entrada» o
   «una salida» dicen también el dinero del cajón, la mercancía que entra, una entrada de la lista de espera o lo
-  que sale del pase, y `tests/test_assistant_asks.py` falla si el grupo las nombra.
+  que sale del pase.
   Ninguna descripción manda confirmar antes: la tarjeta de `attendance.record.correct` es la confirmación, y
   pedirlo en la descripción hace que el asistente pregunte en el chat sin sacarla (lo guarda
   `tests/test_guardrails_assistant.py` para todo el Hub).

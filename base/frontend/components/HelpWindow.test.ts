@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createAssistant, installAssistant, useAssistant } from '@erplora/ui/components';
 
-import type { AppHelp } from '../operations-help';
+import type { AppHelpOut } from '../../../frontend/generated/operation-types/base';
 import { iconOnly, iconOnlyNamed } from '../__tests__/icon-only';
 import { EMPLOYEE, flush, help, memoryStorage, mountBase } from '../__tests__/mount-base';
 import { resetHelpCache } from '../lib/help';
@@ -12,7 +12,7 @@ import HelpWindow from './HelpWindow.vue';
 
 interface SetupOptions {
   app?: string;
-  answer?: AppHelp;
+  answer?: AppHelpOut;
   onApi?: () => Response | Promise<Response>;
   session?: typeof EMPLOYEE;
   path?: string;
@@ -206,7 +206,7 @@ describe('HelpWindow', () => {
 });
 
 describe('HelpWindow on the screens of the Hub itself', () => {
-  const platform: AppHelp = {
+  const platform: AppHelpOut = {
     ...help,
     app: 'base',
     name: 'ERPlora',

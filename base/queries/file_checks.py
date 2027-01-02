@@ -6,7 +6,7 @@ import posixpath
 from django.core.files.storage import storages
 from django.utils import translation
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from base import files
 from base.operations import hub_id
@@ -20,7 +20,6 @@ from base.schemas.files import FileDeleteIn, FileFolderCreateIn, FileMoveIn, Fil
     permission=UPLOAD_FILES,
     input=FilePlaceIn,
     output=FilePathOut,
-    ai=INTERNAL,
 )
 def check_upload(ctx: OperationContext, data: FilePlaceIn) -> dict:
     with translation.override(ctx.language):
@@ -34,7 +33,6 @@ def check_upload(ctx: OperationContext, data: FilePlaceIn) -> dict:
     permission=UPLOAD_FILES,
     input=FileFolderCreateIn,
     output=FilePathOut,
-    ai=INTERNAL,
 )
 def check_create_folder(ctx: OperationContext, data: FileFolderCreateIn) -> dict:
     with translation.override(ctx.language):
@@ -47,7 +45,6 @@ def check_create_folder(ctx: OperationContext, data: FileFolderCreateIn) -> dict
     permission=UPLOAD_FILES,
     input=FileRenameIn,
     output=FilePathOut,
-    ai=INTERNAL,
 )
 def check_rename(ctx: OperationContext, data: FileRenameIn) -> dict:
     with translation.override(ctx.language):
@@ -60,7 +57,6 @@ def check_rename(ctx: OperationContext, data: FileRenameIn) -> dict:
     permission=DELETE_FILES,
     input=FileMoveIn,
     output=FilePathOut,
-    ai=INTERNAL,
 )
 def check_move(ctx: OperationContext, data: FileMoveIn) -> dict:
     with translation.override(ctx.language):
@@ -73,7 +69,6 @@ def check_move(ctx: OperationContext, data: FileMoveIn) -> dict:
     permission=DELETE_FILES,
     input=FileDeleteIn,
     output=FilePathOut,
-    ai=INTERNAL,
 )
 def check_delete(ctx: OperationContext, data: FileDeleteIn) -> dict:
     with translation.override(ctx.language):

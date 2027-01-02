@@ -178,3 +178,17 @@ def test_a_certificate_file_is_one_mb_at_most():
     errors = refused(schemas.own_certificate.CertificateUploadIn, {"p12_base64": larger})
     assert list(errors) == ["p12_base64"]
     assert "1 MB" in errors["p12_base64"]
+
+
+@pytest.mark.parametrize("field", ["rectified", "substituted"])
+def test_a_record_answers_each_invoice_it_rectifies_or_replaces_by_issuer_number_and_date(field):
+    record = schemas.records.RecordOut
+    item = record.model_json_schema()["properties"][field]["items"]
+    assert set(record.model_json_schema()["$defs"][item["$ref"].rsplit("/", 1)[-1]]["properties"]) == {
+        "issuer_nif",
+        "number",
+        "issue_date",
+    }
+    stored = [{"issuer_nif": "B12345678", "number": "F-2026-1", "issue_date": "2026-03-01"}]
+    answered = pydantic.TypeAdapter(record.model_fields[field].annotation)
+    assert answered.dump_python(answered.validate_python(stored), mode="json") == stored

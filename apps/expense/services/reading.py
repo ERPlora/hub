@@ -8,8 +8,9 @@ already taken by another are skipped, and the work itself runs after the COMMIT 
 
 from django.db.models import F, QuerySet
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.expense import events, reader
@@ -33,7 +34,6 @@ AMOUNTS = ("vat_breakdown", "withholding_amount", "total")
     permission=SYSTEM,
     input=ExpenseRefIn,
     output=CountOut,
-    ai=INTERNAL,
 )
 def start(ctx: OperationContext, data: ExpenseRefIn) -> dict:
     return {"count": _send(ctx, Expense.objects.filter(pk=data.id))}
@@ -45,7 +45,6 @@ def start(ctx: OperationContext, data: ExpenseRefIn) -> dict:
     permission=SYSTEM,
     input=NothingIn,
     output=CountOut,
-    ai=INTERNAL,
 )
 def resume_due(ctx: OperationContext, data: NothingIn) -> dict:
     """Sends again the documents of expenses and the bank statements whose reading was left half-way."""
@@ -80,7 +79,6 @@ def _send(ctx: OperationContext, rows: QuerySet[Expense]) -> int:
     permission=SYSTEM,
     input=ReadingRecordIn,
     output=CountOut,
-    ai=INTERNAL,
 )
 def record(ctx: OperationContext, data: ReadingRecordIn) -> dict:
     """What was read, or why it was not, on an expense still being read; nothing on any other."""
@@ -120,15 +118,11 @@ def _recorded(ctx: OperationContext, expense: Expense, failure: str) -> None:
     input=ExpenseRefIn,
     output=ExpenseOut,
     expose_api=True,
-    ai={
-        "description": "Takes the data of an expense out of its document once more, by its id, when nothing answered "
-        "the first time or the month's messages had run out. Any other is filled in on its screen.",
-        "check": "expense.reading.retry_check",
-    },
+    confirm=Confirm(check="expense.reading.retry_check"),
 )
 def retry(ctx: OperationContext, data: ExpenseRefIn) -> dict:
-    """Sends again a document whose reading waiting may have mended (an assistant that did not answer, the month's
-    messages used up)."""
+    """Reads the document of an expense again, by its id, when its first reading failed as `unavailable` (no answer) or
+    `quota` (the month's readings used up). Any other expense is refused: it is filled in by hand."""
     expense = find_expense(data.id, lock=True)
     refuse_read_again(ctx, expense)
     expense.status, expense.reading_failure = Expense.Status.READING, ""

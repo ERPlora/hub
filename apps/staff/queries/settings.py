@@ -13,24 +13,12 @@ from apps.staff.schemas.settings import SettingsGetIn, SettingsOut
     permission="staff.view",
     input=SettingsGetIn,
     output=SettingsOut,
-    ai={
-        "asks": {
-            "en": (
-                "what working day does a new schedule propose by default?",
-                "what are the default shift hours?",
-                "which break does a new schedule suggest?",
-            ),
-            "es": (
-                "¿qué jornada propone por defecto un horario nuevo?",
-                "¿cuál es el horario por defecto de los turnos?",
-                "¿cuánto descanso trae por defecto un turno recién creado?",
-            ),
-        },
-        "description": "Returns the default working day that a new schedule proposes (start, end and break)."
-    },
 )
 def get_settings(ctx: OperationContext, data: SettingsGetIn) -> dict:
-    """The saved settings, or the defaults while the business has saved none (STAFF-F22)."""
+    """Returns the default working day that a new schedule proposes: its start and end time (HH:MM) and its break in
+    minutes.
+
+    While the business has saved none, the defaults."""
     return settings_out(saved_settings())
 
 

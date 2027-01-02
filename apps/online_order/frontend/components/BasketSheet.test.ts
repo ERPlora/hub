@@ -12,7 +12,7 @@ import { type AheadDetails, NO_DETAILS, type Way } from '../lib/ahead';
 import type { BasketLine } from '../lib/basket';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { MenuZoneOut } from '../operations';
+import type { MenuZoneOut } from '../../../../frontend/generated/operation-types/online_order';
 import BasketSheet from './BasketSheet.vue';
 
 const CROQUETTES: BasketLine = {

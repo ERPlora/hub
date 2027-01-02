@@ -3,6 +3,7 @@
 from django.utils import timezone
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -35,16 +36,14 @@ COPY = _("Copy of %(title)s")
     permission="reports.manage",
     input=ReportCreateIn,
     output=ReportOut,
-    ai={
-        "description": "Opens a new empty report, the person's alone until it is saved with its name, and in place of "
-        "the one they had left unsaved. Its blocks are asked for on its own page of Reports, where the person writes "
-        "what to see: this adds none.",
-        "items": {"sources": assistant_cards.opened_with},
-        "summary": assistant_cards.new_report,
-    },
+    confirm=Confirm(summary=assistant_cards.new_report, items={"sources": assistant_cards.opened_with}),
 )
 def create_report(ctx: OperationContext, data: ReportCreateIn) -> dict:
-    """A notebook, unsaved and its opener's; the one they had left unsaved goes, so each person has one at most."""
+    """Opens a new empty report, a notebook only the person sees until it is saved with its name, in place of the one they
+    had left unsaved.
+
+    Each person has one unsaved notebook at most. It adds no block: ``reports.block.run`` asks for them. A screen's list
+    with its filters can open it (``sources``); without one, its blocks read any data."""
     me = acting_hub_user(ctx)
     Report.objects.filter(saved_at__isnull=True, created_by=me).delete()
     start = opening(data)
@@ -71,7 +70,7 @@ def create_report(ctx: OperationContext, data: ReportCreateIn) -> dict:
 def save_report(ctx: OperationContext, data: ReportTitleIn) -> dict:
     """Saves with its name a report that was open and unsaved, for everybody who can see Reports.
 
-    Saving one already saved keeps its new name and who saved it last."""
+    Saving one already saved keeps its new name and who saved it last. ``reports.report.rename`` only changes the name."""
     me = acting_hub_user(ctx)
     report = find_report(me, data.id, lock=True)
     report.title = data.title
@@ -91,7 +90,7 @@ def save_report(ctx: OperationContext, data: ReportTitleIn) -> dict:
     output=ReportOut,
 )
 def rename_report(ctx: OperationContext, data: ReportTitleIn) -> dict:
-    """Changes the name of a report."""
+    """Changes the name of a report; unlike ``reports.report.save``, an unsaved notebook stays unsaved."""
     me = acting_hub_user(ctx)
     report = find_report(me, data.id, lock=True)
     report.title = data.title
@@ -107,13 +106,13 @@ def rename_report(ctx: OperationContext, data: ReportTitleIn) -> dict:
     permission="reports.manage",
     input=ReportPeriodIn,
     output=ReportOut,
-    ai={
-        "description": "Changes the period of a report, which sets the dates of all its blocks. Their results stay as "
-        "they were until the person opens the report on its page of Reports, which calculates every block again.",
-        "summary": assistant_cards.with_every_date_said,
-    },
+    confirm=Confirm(summary=assistant_cards.with_every_date_said),
 )
 def set_period(ctx: OperationContext, data: ReportPeriodIn) -> dict:
+    """Changes the period of a report, which sets the dates of all its blocks.
+
+    Their results stay as they were until the report is opened on its page of Reports, which calculates every block
+    again."""
     me = acting_hub_user(ctx)
     report = find_report(me, data.id, lock=True)
     report.period, report.period_from, report.period_to = data.period, data.period_from, data.period_to
@@ -131,7 +130,9 @@ def set_period(ctx: OperationContext, data: ReportPeriodIn) -> dict:
     output=ReportOut,
 )
 def duplicate_report(ctx: OperationContext, data: ReportDuplicateIn) -> dict:
-    """Copies a report with all its blocks, already saved, with a name that says it is a copy."""
+    """Copies a report with all its blocks, already saved, with a name that says it is a copy.
+
+    Sent again with the same ``attempt_key``, it answers the copy it made."""
     me = acting_hub_user(ctx)
     if (already := report_before(data)) is not None:
         return report_out(already, me)
@@ -170,13 +171,10 @@ def duplicate_report(ctx: OperationContext, data: ReportDuplicateIn) -> dict:
     permission="reports.manage",
     input=ReportRefIn,
     output=DeletedOut,
-    ai={
-        "description": "Deletes a report for good, with all its blocks.",
-        "risk": "high",
-        "check": "reports.report.find",
-    },
+    confirm=Confirm(risk="high", check="reports.report.find"),
 )
 def delete_report(ctx: OperationContext, data: ReportRefIn) -> dict:
+    """Deletes a report for good, with all its blocks; ``reports.block.delete`` deletes one block alone."""
     report = find_report(acting_hub_user(ctx), data.id, lock=True)
     report_id = report.pk
     report.delete()

@@ -1,5 +1,5 @@
 // A voucher sold, as `service.grant.list` answers it, for the tests of the voucher sheets and dialogs.
-import type { ListedGrantOut } from '../operations/grants';
+import type { ListedGrantOut } from '../../../../frontend/generated/operation-types/service';
 
 export const GRANT: ListedGrantOut = {
   id: 'g1',

@@ -6,13 +6,10 @@
 // offered: hiding it would be a gap, naming it plainly is only cosmetic.
 import { formatDateTime, formatTimeOfDay, type StatusPillTone } from '@erplora/ui/components';
 
-import type { CatalogOut, EventChoiceOut } from '../operations/catalog';
-import type { Condition, Step, Trigger } from '../operations/document';
-import type { ClauseOut } from '../operations/dry_run';
-import type { RunStatus } from '../operations/fields';
-import type { FlowState } from '../operations/flows';
-import type { LogEntry } from '../operations/runs';
-import { callOrigin, conditionRows, delayParts, type DelayUnit, valueToParts } from './document';
+import type { CatalogOut, ClauseOut, EventChoiceOut, FlowOut, RunOut } from '../../../../frontend/generated/operation-types/flow';
+import type { LogEntry } from './history';
+import { callOrigin, conditionRows, valueToParts, type Condition, type Step, type Trigger } from './document';
+import { delayParts, type DelayUnit } from './waits';
 import { figureText, joined } from './figures';
 import { isPath } from './paths';
 
@@ -264,8 +261,8 @@ export function describeStep(step: Step, w: FlowWords): string {
 }
 
 /** How a run ended, with the tone of what it means (a condition that stopped it is no error). */
-export function runStatusPill(status: RunStatus, p: Phrasing, log: readonly LogEntry[] = []): { tone: StatusPillTone; label: string } {
-  const tones: Record<RunStatus, StatusPillTone> = {
+export function runStatusPill(status: RunOut['status'], p: Phrasing, log: readonly LogEntry[] = []): { tone: StatusPillTone; label: string } {
+  const tones: Record<RunOut['status'], StatusPillTone> = {
     running: 'info',
     waiting: 'warning',
     calling: 'info',
@@ -281,14 +278,14 @@ export function runStatusPill(status: RunStatus, p: Phrasing, log: readonly LogE
 
 /** A run parked on «Ask the agent» waits for the assistant, not for another system (FLOW-F38): also between two
  *  of its turns, when its last line is what the assistant used. */
-export function waitsForAssistant(status: RunStatus, log: readonly LogEntry[]): boolean {
+export function waitsForAssistant(status: RunOut['status'], log: readonly LogEntry[]): boolean {
   return status === 'calling' && log.at(-1)?.kind === 'assistant';
 }
 
-const STATE_TONES: Record<FlowState, StatusPillTone> = { active: 'success', paused: 'neutral', unfinished: 'warning' };
+const STATE_TONES: Record<FlowOut['state'], StatusPillTone> = { active: 'success', paused: 'neutral', unfinished: 'warning' };
 
 /** The pill of a state: active, paused, or on without the permissions it asks for («Unfinished»). */
-export const stateWords = (state: FlowState, p: Phrasing): { tone: StatusPillTone; label: string } => ({ tone: STATE_TONES[state], label: p.t(`flow.${state}`) });
+export const stateWords = (state: FlowOut['state'], p: Phrasing): { tone: StatusPillTone; label: string } => ({ tone: STATE_TONES[state], label: p.t(`flow.${state}`) });
 
 /** The pill of an automation whose state is not read from the server (one being edited), worked out as it does. */
 export function statePill(flow: { enabled: boolean; missing_grants: readonly string[] }, p: Phrasing): { tone: StatusPillTone; label: string } {

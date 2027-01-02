@@ -8,7 +8,7 @@ import uuid
 
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.verifactu import gateway
 from apps.verifactu.models.chains import SendControl
@@ -28,7 +28,7 @@ LEASE = dt.timedelta(seconds=gateway.LONGEST_WAIT_SECONDS + 60)
 
 
 @operation(
-    "verifactu.sending.claim", kind="command", permission=SYSTEM, input=ChainIn, output=ClaimOut, ai=INTERNAL
+    "verifactu.sending.claim", kind="command", permission=SYSTEM, input=ChainIn, output=ClaimOut,
 )
 def claim(ctx: OperationContext, data: ChainIn) -> ClaimOut:
     """What to hand the gateway of the chain now, its turn taken; nothing when it cannot leave or is not due."""
@@ -48,7 +48,7 @@ def claim(ctx: OperationContext, data: ChainIn) -> ClaimOut:
 
 
 @operation(
-    "verifactu.sending.record", kind="command", permission=SYSTEM, input=AnsweredIn, output=TransmitOut, ai=INTERNAL
+    "verifactu.sending.record", kind="command", permission=SYSTEM, input=AnsweredIn, output=TransmitOut,
 )
 def record(ctx: OperationContext, data: AnsweredIn) -> TransmitOut:
     """Keep what the gateway answered, if the turn is still this sending's: another one's answer says how it ended."""

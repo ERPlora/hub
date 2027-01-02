@@ -251,8 +251,7 @@ class TestWhoMayLook:
 
 
 def test_it_is_an_internal_query_of_control():
-    from live.operations import INTERNAL
     from live.operations import get as get_operation
 
     op = get_operation("control.cluster.sizes")
-    assert (op.kind, op.app_label, op.ai_spec(), op.fn.__module__) == ("query", "control", INTERNAL, "control.queries")
+    assert (op.kind, op.app_label, op.permission, op.fn.__module__) == ("query", "control", None, "control.queries")

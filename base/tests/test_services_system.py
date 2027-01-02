@@ -8,13 +8,13 @@ import json
 
 import pytest
 from django.utils import timezone
-from live.assistant import description
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.live_registry import live_registry
 from live.models import OutboxEvent
 from live.operations import get
 
+from base.operation_description import description_of
 from base import events, relay
 from base.services import relay_runs
 from base.models.relay import EventDelivery
@@ -65,7 +65,7 @@ def recorded(name):
 def test_each_command_is_for_who_runs_the_business_and_told_to_the_assistant(name, db):
     op = get(name)
     assert (op.kind, op.permission) == ("command", ADMIN)
-    assert description(op)
+    assert description_of(op)
 
 
 # ── Resend one ───────────────────────────────────────────────────────────────────────────────────────────────

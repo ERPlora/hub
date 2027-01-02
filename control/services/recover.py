@@ -3,7 +3,7 @@
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from control import events
@@ -19,7 +19,6 @@ from control.services.actor import _who, platform_admin_only
     permission=None,
     input=CopyRecoverIn,
     output=CopyRecoveryOut,
-    ai=INTERNAL,
 )
 def copy_recover(ctx: OperationContext, data: CopyRecoverIn) -> dict:
     """Ask the worker to bring back into its business what the separate copy ``data.copy_id`` holds and the business

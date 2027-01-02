@@ -6,13 +6,13 @@ import { afterEach, beforeEach, vi } from 'vitest';
 
 import { mocks } from './files-page-spies';
 import { flush, mountBase, OWNER } from './mount-base';
-import type { FileItem, FilesListing } from '../operations/files';
+import type { FileItemOut, FileListOut } from '../../../frontend/generated/operation-types/base';
 import FilesPage from '../pages/FilesPage.vue';
 
 export const OP = 'base.file.list';
 const ADMIN = { ...OWNER, permissions: [...OWNER.permissions, 'base.view_files', 'base.upload_files', 'base.delete_files'] };
 
-export function file(path: string, over: Partial<FileItem> = {}): FileItem {
+export function file(path: string, over: Partial<FileItemOut> = {}): FileItemOut {
   const name = path.slice(path.lastIndexOf('/') + 1);
   return {
     path,
@@ -21,11 +21,13 @@ export function file(path: string, over: Partial<FileItem> = {}): FileItem {
     modified: '2026-10-24T08:00:00Z',
     content_type: 'application/pdf',
     preview: 'pdf',
+    opens: '',
+    read: null,
     ...over,
   };
 }
 
-export function listing(over: Partial<FilesListing> = {}): FilesListing {
+export function listing(over: Partial<FileListOut> = {}): FileListOut {
   return {
     folder: '',
     crumbs: [],
@@ -36,11 +38,13 @@ export function listing(over: Partial<FilesListing> = {}): FilesListing {
     files: [file('marzo.pdf'), file('foto.png', { content_type: 'image/png', preview: 'image', size: 300 })],
     space: { used_bytes: 1536 * 1024, limit_bytes: null },
     can: { upload: true, delete: true },
+    app: '',
+    app_folders: [],
     ...over,
   };
 }
 
-export async function open(options: Parameters<typeof mountBase>[1] = {}, data: FilesListing | null = listing()) {
+export async function open(options: Parameters<typeof mountBase>[1] = {}, data: FileListOut | null = listing()) {
   const m = await mountBase(FilesPage, {
     path: '/files',
     routes: ['/files'],

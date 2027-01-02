@@ -5,14 +5,14 @@ import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { RECIPIENT } from '../__tests__/invoice-create';
 import { business, errorFrame, flush, mountComposable, OWNER, subId } from '../__tests__/mount-invoice';
 import { QUOTE } from '../__tests__/quote';
-import type { QuoteOut } from '../operations/quotes';
+import type { QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 import { useInvoiceDraft } from './useInvoiceDraft';
 import { useQuoteInvoice } from './useQuoteInvoice';
 
 const ACCEPTED: QuoteOut = {
   ...QUOTE,
   status: 'accepted',
-  blocks: [{ kind: 'text', title: 'Object', body: 'Kitchen' }, { kind: 'lines' }, { kind: 'annex', title: 'Plans', body: 'Floor 1' }],
+  blocks: [{ kind: 'text', title: 'Object', body: 'Kitchen' }, { kind: 'lines', title: '', body: '' }, { kind: 'annex', title: 'Plans', body: 'Floor 1' }],
 };
 const INVOICED: QuoteOut = {
   ...ACCEPTED,

@@ -13,7 +13,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import { useT } from '../composables/useT';
 import { searchServiceCategories } from '../lib/pickers';
-import type { CategoryOut, CategoryPatchIn } from '../operations/categories';
+import type { CategoryOut, CategoryPatchIn } from '../../../../frontend/generated/operation-types/service';
 
 const props = defineProps<{
   /** The category being edited; `null` = «New category». */

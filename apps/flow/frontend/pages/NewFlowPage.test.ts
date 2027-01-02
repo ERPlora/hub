@@ -5,8 +5,7 @@ import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { itReleasesOnLeave, pageEnters, pageLeft } from '../../../../base/frontend/__tests__/page-view';
-import type { DraftOut } from '../operations/drafts';
-import type { FlowOut } from '../operations/flows';
+import type { DraftOut, FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { click, ionChecked, ionValue, mountFlow, page, settle } from '../__tests__/mount-flow';
 import FlowEditor from '../components/FlowEditor.vue';
 import { SAVED_FLOW } from '../__tests__/saved-flow';
@@ -105,7 +104,7 @@ describe('NewFlowPage', () => {
 
     itReleasesOnLeave(async () => {
       const call = { id: 's1', kind: 'http', method: 'GET', url: 'https://example.com/', headers: {}, body: '', timeout: 10 };
-      const calling = { ...DRAFT, definition: { ...DRAFT.definition, steps: [call] } } as DraftOut;
+      const calling = { ...DRAFT, definition: { ...DRAFT.definition, steps: [call] } } as unknown as DraftOut;
       const m = await setup('/flow/automations/new?draft=d1');
       const openCall = async () => {
         await m.result('flow.draft.list', page([calling], 1, 100));

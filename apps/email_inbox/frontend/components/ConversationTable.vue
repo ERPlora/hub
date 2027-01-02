@@ -22,7 +22,7 @@ import { computed } from 'vue';
 import { listLink } from '../../../../base/frontend/lib/list-link';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { listTime } from '../lib/time';
-import type { ConversationListIn, ConversationOut, ListOrder } from '../operations/conversations';
+import type { ConversationListIn, ConversationOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import DraftMark from './DraftMark.vue';
 
 const props = defineProps<{
@@ -37,7 +37,7 @@ const props = defineProps<{
   /** A search or a filter narrows the list: an empty one says «No results». */
   filtered: boolean;
   search: string;
-  order: ListOrder;
+  order: NonNullable<ConversationListIn['order']>;
   /** What the inbox asks its list for, without the page: what the table's «Download» and «Analyze» read. */
   query: ConversationListIn;
   filters: DataTableFilters;
@@ -58,7 +58,7 @@ const emit = defineEmits<{
   loadMore: [];
   retry: [];
   'update:search': [value: string];
-  'update:order': [value: ListOrder];
+  'update:order': [value: NonNullable<ConversationListIn['order']>];
   filtersChange: [filters: DataTableFilters];
 }>();
 

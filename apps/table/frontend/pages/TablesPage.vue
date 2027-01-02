@@ -26,16 +26,14 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import TableFormModal from '../components/TableFormModal.vue';
 import { useT } from '../composables/useT';
 import { STATUS_TONE } from '../lib/floor';
-import type { ShownTableStatus } from '../operations/fields';
-import type { TableOut } from '../operations/floor';
-import type { TableListIn } from '../operations/tables';
+import type { TableListIn, TableOut } from '../../../../frontend/generated/operation-types/table';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('table');
 
-const STATUSES: readonly ShownTableStatus[] = ['available', 'occupied', 'reserved', 'blocked', 'inactive'];
+const STATUSES: readonly TableOut['shown_status'][] = ['available', 'occupied', 'reserved', 'blocked', 'inactive'];
 
 const session = useSession();
 const t = useT();
@@ -52,7 +50,7 @@ const query = computed<Partial<TableListIn>>(() => {
     ...(f.number ? { number: f.number } : {}),
     ...(f.name ? { name: f.name } : {}),
     ...(f.zone_id ? { zone_id: f.zone_id } : {}),
-    ...(f.status ? { status: f.status as ShownTableStatus } : {}),
+    ...(f.status ? { status: f.status as TableOut['shown_status'] } : {}),
   };
   const min = wholeFilter(f.capacity_from);
   const max = wholeFilter(f.capacity_to);
@@ -60,7 +58,7 @@ const query = computed<Partial<TableListIn>>(() => {
   if (max !== undefined) out.capacity_max = max;
   return out;
 });
-const table = useServerTable({ operation: 'table.table.list', sort: 'number', filters: () => query.value });
+const table = useServerTable<NonNullable<TableListIn['sort']>>({ operation: 'table.table.list', sort: 'number', filters: () => query.value });
 const paging = tablePaging(table);
 
 function onFilters(now: DataTableFilters): void {

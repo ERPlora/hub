@@ -4,6 +4,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from apps.customer.schemas.fields import ANNUAL_DATE, CHANNEL, SOURCE, STAGE
 
@@ -38,6 +39,19 @@ class ImportRowIn(Schema):
 
 
 class ImportIn(Schema):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "rows": [
+                        {"name": "Lucía Martín", "phone": "600 111 222"},
+                        {"name": "Bar La Plaza", "tax_id": "B12345674", "city": "Madrid"},
+                    ],
+                },
+            ],
+        }
+    )
+
     rows: list[ImportRowIn] = Field(
         min_length=1,
         max_length=50,

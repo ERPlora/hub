@@ -36,7 +36,7 @@ import { useWallNow } from '../../../../base/frontend/lib/zone';
 import { formatShortDate, formatTime } from '../lib/clock';
 import { CUSTOMER_CONTACT, phoneColumns } from '../lib/guestContact';
 import { allows, cancellationNote, type RowAction, shortNote, statusTone, UNCONFIRMED } from '../lib/states';
-import type { ReservationOut, ReservationStatus } from '../operations/reservations';
+import type { ReservationListIn, ReservationOut } from '../../../../frontend/generated/operation-types/reservation';
 import { useAddressDay } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
@@ -46,7 +46,7 @@ const tabs = useAppTabs('reservation');
 
 /** The zone until the settings say the business's. */
 const FALLBACK_ZONE = 'Europe/Madrid';
-const STATUSES: readonly ReservationStatus[] = ['pending', 'confirmed', 'seated', 'completed', 'cancelled', 'no_show'];
+const STATUSES: readonly ReservationOut['status'][] = ['pending', 'confirmed', 'seated', 'completed', 'cancelled', 'no_show'];
 
 const session = useSession();
 const t = useT();
@@ -71,7 +71,7 @@ function setDay(value: string): void {
 const figures = useLive('reservation.availability.day', () => ({ date: day.value }));
 const figuresFailed = computed(() => (readFailed(figures.status.value, figures.error.value, figures.data.value !== undefined) ? (figures.error.value?.message ?? 'error') : null));
 
-const table = useServerTable({ sort: 'starts_at' });
+const table = useServerTable<NonNullable<ReservationListIn['sort']>>({ sort: 'starts_at' });
 // Another day starts from the first page, once the address says it, so the table writes over it.
 watch(day, () => table.goToPage(0));
 const filters = ref<DataTableFilters>({});
@@ -85,7 +85,7 @@ const query = computed(() => {
   return {
     // A search looks through the whole book: the guest who booked next Friday is found from today.
     ...(searching.value ? {} : { date_from: day.value, date_to: day.value }),
-    ...(f.status ? { status: f.status as ReservationStatus } : {}),
+    ...(f.status ? { status: f.status as ReservationOut['status'] } : {}),
     ...(f.guest_name ? { guest_name: f.guest_name } : {}),
     ...(f.guest_phone ? { guest_phone: f.guest_phone } : {}),
     ...(f.time ? { time: f.time } : {}),

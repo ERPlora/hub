@@ -5,13 +5,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { flush, mountBase } from '../../__tests__/mount-base';
-import type { HubDumps } from '../../operations/dumps';
+import type { HubDumpsOut } from '../../../../frontend/generated/operation-types/base';
 import DumpsCard from './DumpsCard.vue';
 
 const data = vi.hoisted(() => ({ downloadFrom: vi.fn() }));
 vi.mock('../../lib/data', async (original) => ({ ...(await original<typeof import('../../lib/data')>()), ...data }));
 
-const DUMPS: HubDumps = {
+const DUMPS: HubDumpsOut = {
   reset: null,
   dumps: [
     { id: 'd2', kind: 'offboarding', created_at: '2026-10-31T10:20:00Z', bytes: 1.5 * 1024 * 1024 },
@@ -19,7 +19,7 @@ const DUMPS: HubDumps = {
   ],
 };
 
-type Props = { dumps?: HubDumps; failed?: boolean };
+type Props = { dumps?: HubDumpsOut; failed?: boolean };
 
 async function card(props: Props, answer: (url: string) => Response = () => Response.json({ url: 'https://s3.example/d2?X-Amz-Expires=900', expires_at: '2026-10-31T10:35:00Z' }), locale: 'en' | 'es' = 'en') {
   const m = await mountBase(DumpsCard, { props, locale, onApi: ({ url }) => answer(url) });

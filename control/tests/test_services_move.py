@@ -184,11 +184,10 @@ def test_a_cluster_a_hub_is_moving_to_or_that_keeps_a_moved_copy_or_a_leftover_i
 
 
 def test_the_move_is_an_internal_command_of_control():
-    from live.operations import INTERNAL
     from live.operations import get as get_operation
 
     op = get_operation("control.hub.move")
-    assert (op.kind, op.app_label, op.ai_spec(), op.fn.__module__) == ("command", "control", INTERNAL, "control.services.move")
+    assert (op.kind, op.app_label, op.permission, op.fn.__module__) == ("command", "control", None, "control.services.move")
 
 
 class TestCancelAMove:

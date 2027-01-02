@@ -114,25 +114,15 @@ def calculate_tax(  # noqa: PLR0913
     permission="tax.view",
     input=CalculateIn,
     output=CalculationOut,
-    ai={
-        "asks": {
-            "en": (
-                "how much VAT does a 12 euro meal carry?",
-                "work out the tax of 50 euros at the reduced rate",
-                "calculate base, tax and total for a 30 € book",
-            ),
-            "es": (
-                "¿cuánto IVA lleva un menú de 15 euros?",
-                "calcula el impuesto de 40 € de cerveza con el IVA incluido",
-                "¿qué base y qué total salen de 100 € en la categoría de libros?",
-            ),
-        },
-        "description": "Resolve and calculate the tax of an amount in cents for a tax category (its key, name or "
-        "alias), in the business's country and region unless a country is named: base, tax, total, the rate and "
-        "the fiscal qualification of the operation. Without an applicable rule it fails instead of guessing a rate."
-    },
 )
 def calculate(ctx: OperationContext, params: CalculateIn) -> dict:
+    """Calculate the tax of an amount in cents for a tax category: base, tax, total, the rate applied and the fiscal
+    qualification of the operation.
+
+    The category is named by its key, its name or an alias, and the rule is the one in force on the date given (the
+    business's today by default) in the business's country and region, unless a country is named. Without an applicable
+    rule it fails with tax.no_rate instead of guessing a rate, unless allow_missing_rate asks for 0 %.
+    """
     category = category_by_reference(params.tax_category_key)
     country_code, region_code = asked_jurisdiction(params.country_code, params.region_code)
     return calculate_tax(

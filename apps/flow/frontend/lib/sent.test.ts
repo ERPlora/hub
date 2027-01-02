@@ -2,13 +2,15 @@
 import { describe, expect, it } from 'vitest';
 
 import { catalogNames, internalCodesIn } from '../__tests__/internal-codes';
-import type { FieldOut } from '../operations/catalog';
+import type { FieldOut } from '../../../../frontend/generated/operation-types/flow';
 import type { Phrasing } from './phrasing';
 import { sentText } from './sent';
+import { fieldOf } from '../__tests__/catalog';
 
 const p: Phrasing = { t: (key) => ({ 'flow.choices.allergens.egg': 'Huevo', 'flow.picker.yes': 'Sí' })[key] ?? key, te: (key) => key === 'flow.choices.allergens.egg', locale: 'es', timeZone: 'Europe/Madrid' };
-const field = (given: Partial<FieldOut>): FieldOut => ({ name: 'tags', type: 'array', required: false, description: '', choices: [], ...given });
-const said = (given: Partial<FieldOut>, value: unknown) => sentText(value, { operation: 'inventory.product.create', field: field(given) }, p);
+type Given = Partial<Parameters<typeof fieldOf>[0]>;
+const field = (given: Given): FieldOut => fieldOf({ name: 'tags', type: 'array', ...given });
+const said = (given: Given, value: unknown) => sentText(value, { operation: 'inventory.product.create', field: field(given) }, p);
 
 describe('sentText', () => {
   it('says each value of a list, a record by its name and one of a closed list by its words', () => {

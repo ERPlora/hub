@@ -10,7 +10,7 @@ import ListNotices, { blockingError, type ListRefusal } from '../../../sale/fron
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { refusal } from '../../../sale/frontend/lib/refusal';
 import { poolText, tipOutTexts } from '../lib/split';
-import type { RuleOut } from '../operations/split';
+import type { RuleOut } from '../../../../frontend/generated/operation-types/tip';
 import RuleFormModal from './RuleFormModal.vue';
 import { readFailure } from '../../../../base/frontend/lib/live-read';
 

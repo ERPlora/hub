@@ -12,9 +12,10 @@ from babel.numbers import get_currency_precision
 from django.db import DatabaseError
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import AppInactive, Conflict, OperationError
-from live.operations import AI, INTERNAL, UnknownOperation, atomic, get, operation
+from live.operations import UnknownOperation, atomic, get, operation
 from live.outbox import record_event
 
 from apps.sale import events, paper
@@ -139,30 +140,15 @@ def _note_bill_requested(ctx: OperationContext, order: Order) -> None:
     input=SalePrintIn,
     output=PaperOut,
     expose_api=True,
-    ai={
-        "description": "Print a sale's receipt (or its full invoice) again on the receipt printer, marked as a "
-        "duplicate, by the sale's id or number. With no receipt printer for it, its fiscal document still pending, "
-        "its VeriFactu record unreadable or Printing's settings leaving receipts to another device, it fails and says why: nothing "
-        "was printed. When the answer says no "
-        "device that prints that printer is on, say it stays in that printer's queue until a device set up in "
-        "Printing › Devices prints it, never that it was printed. It creates no sale nor fiscal document.",
-        "risk": "normal",
-        "check": "sale.sale.get",
-        "asks": {
-            "en": (
-                "print the last ticket again",
-                "reprint the receipt of sale 7",
-                "print her a copy of the invoice of sale 7",
-            ),
-            "es": (
-                "imprime otra vez el último ticket",
-                "sácame una copia del tique de la venta 7",
-                "vuelve a imprimir la factura de esa venta",
-            ),
-        },
-    },
+    confirm=Confirm(check="sale.sale.get"),
 )
 def print_sale(ctx: OperationContext, data: SalePrintIn) -> dict:
+    """Prints a sale's receipt (or its full invoice) again on the receipt printer, marked as a duplicate, by the
+    sale's id or number.
+
+    When it cannot be printed (no receipt printer, its fiscal document still pending) it fails with the reason.
+    waits_for_device tells whether it waits in the queue for a device to print it. It creates no sale nor fiscal
+    document."""
     sale = visible_sale(ctx, data.sale_id, data.sale)
     with translation.override(ctx.language):
         detail = SaleOut.model_validate(sale_detail(sale))
@@ -181,27 +167,14 @@ def print_sale(ctx: OperationContext, data: SalePrintIn) -> dict:
     input=OrderRefIn,
     output=PaperOut,
     expose_api=True,
-    ai=AI(
-        description="Print the bill of an open check for the table (not an invoice: no number, no payment) on the "
-        "receipt printer. Each call prints one. With no receipt printer for it, or with Printing's settings leaving bills "
-        "to another device, it fails and says why: nothing was printed. When the answer says no device that prints that printer is on, say it stays in that printer's queue "
-        "until a device set up in Printing › Devices prints it, never that it was printed. Once queued, its table shows "
-        "on the floor plan that the bill was requested until the check is charged in full.",
-        risk="normal",
-        asks={
-            "en": (
-                "print the bill for table 4",
-                "bring them the check on paper",
-            ),
-            "es": (
-                "imprime la cuenta de la mesa 4",
-                "sácame la precuenta de la terraza",
-                "tráeles la cuenta en papel",
-            ),
-        },
-    ),
 )
 def print_bill(ctx: OperationContext, data: OrderRefIn) -> dict:
+    """Prints the bill of an open check for the table (not an invoice: no number, no payment) on the receipt printer,
+    once per call.
+
+    When it cannot be printed it fails with the reason. waits_for_device tells whether it waits in the queue for a
+    device to print it. Its table shows on the floor plan that the bill was requested until the check is charged in
+    full."""
     order = find_order(data.order_id, lock=True)
     valued = preview(ctx, PreviewIn(order_id=data.order_id))
     currency = business_currency(ctx)
@@ -235,11 +208,11 @@ def print_bill(ctx: OperationContext, data: OrderRefIn) -> dict:
     input=OrderRefIn,
     output=BillNoteOut,
     expose_api=True,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def note_bill(ctx: OperationContext, data: OrderRefIn) -> dict:
-    """The screen printed an open check's bill on the device, as no receipt printer took it: the check notes it as the
-    printer's bill does (TABLE-F34). The assistant prints nothing by itself, so it is not one of its tools."""
+    """Notes that an open check's bill was printed on the device itself, when no receipt printer took it. The check
+    records it as a bill from the printer, and its table shows the bill requested."""
     order = _still_open(data.order_id)
     _note_bill_requested(ctx, order)
     return {"order_id": order.id, "bill_printed_at": order.bill_printed_at}

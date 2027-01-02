@@ -4,8 +4,7 @@ import { useCommand } from '@erplora/ui/sdk';
 import { computed, type ComputedRef } from 'vue';
 
 import { type FlowDocument, toPayload } from '../lib/document';
-import type { DraftOut } from '../operations/drafts';
-import type { FlowOut } from '../operations/flows';
+import type { DraftOut, FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { useAttempted } from '../../../../base/frontend/lib/attempted';
 import { usePhrasing } from './usePhrasing';
 

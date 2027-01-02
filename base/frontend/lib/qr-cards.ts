@@ -2,23 +2,22 @@
 // PDF and the receipt printer take them as they are. The PDF downloads from the window or from a screen's own bar.
 import { useLiveClient } from '@erplora/ui/sdk';
 
-import type { QrCardsAsked } from '../operations/qr-cards';
-import '../operations/qr-cards';
+import type { QrCardsIn } from '../../../frontend/generated/operation-types/base';
 import { type FileDownload, useFileDownload } from './server-file';
 
 /** The page of the cards, framed and printed by the window. */
 export const QR_CARDS_PAGE = '/api/qr_cards/page';
 
-export function qrCardsAsked(source: string, params: Record<string, unknown> = {}): QrCardsAsked {
+export function qrCardsAsked(source: string, params: Record<string, unknown> = {}): QrCardsIn {
   return { source, params: JSON.stringify(params) };
 }
 
-export function qrCardsPage(asked: QrCardsAsked): string {
+export function qrCardsPage(asked: QrCardsIn): string {
   return `${QR_CARDS_PAGE}?${new URLSearchParams({ ...asked }).toString()}`;
 }
 
 export interface QrCardsPdf {
-  download(asked: QrCardsAsked): Promise<void>;
+  download(asked: QrCardsIn): Promise<void>;
   preparing: FileDownload['preparing'];
 }
 

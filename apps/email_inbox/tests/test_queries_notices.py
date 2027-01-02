@@ -10,7 +10,7 @@ import datetime as dt
 import pytest
 from django.utils import timezone
 from live.errors import PermissionDenied
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.email_inbox.models import AccountAccess, Conversation, Message
 from base.sensitive import VIEW_CUSTOMER_CONTACT
@@ -33,7 +33,7 @@ NOTICE_READS = (
 @pytest.mark.parametrize("name", NOTICE_READS)
 def test_the_bell_and_device_reads_are_no_assistant_tool_nor_route(name):
     op = get(name)
-    assert (op.ai, op.expose_api) == (INTERNAL, False)
+    assert (op.not_for_models, op.expose_api) == ("system", False)
 
 
 def ago(minutes: int) -> dt.datetime:

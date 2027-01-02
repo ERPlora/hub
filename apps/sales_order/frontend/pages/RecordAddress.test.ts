@@ -6,7 +6,7 @@ import { afterEach, describe } from 'vitest';
 
 import { type BusinessMountOptions, mountSalesOrder, orderOut, orderRow, page } from '../__tests__/mount-sales-order';
 import OrderViewModal from '../components/OrderViewModal.vue';
-import type { OrderRow } from '../operations';
+import type { OrderRow } from '../../../../frontend/generated/operation-types/sales_order';
 import OrderListPage from './OrderListPage.vue';
 import { itOpensItsRecordAtItsAddress } from '../../../../frontend/testing/record-window';
 

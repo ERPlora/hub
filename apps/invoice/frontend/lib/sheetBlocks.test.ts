@@ -25,7 +25,7 @@ const uids = (list: readonly SheetBlock[]) => list.map((block) => block.uid);
 
 describe('sheetBlocksOf', () => {
   it('keeps the blocks in their order, each with its own uid', () => {
-    const list = sheetBlocksOf([{ kind: 'text', title: 'Object', body: 'Move' }, { kind: 'lines' }, { kind: 'annex', title: 'A', body: 'B' }]);
+    const list = sheetBlocksOf([{ kind: 'text', title: 'Object', body: 'Move' }, { kind: 'lines', title: '', body: '' }, { kind: 'annex', title: 'A', body: 'B' }]);
     expect(list.map((block) => block.kind)).toEqual(['text', 'lines', 'annex']);
     expect(new Set(uids(list)).size).toBe(3);
   });

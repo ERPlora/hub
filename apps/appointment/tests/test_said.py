@@ -7,7 +7,7 @@ checks ask for, any of them, and never for a permission to see that they do not 
 import pytest
 from django.apps import apps
 from live.errors import Conflict, NotFound, PermissionDenied
-from live.operations import INTERNAL, get, registry
+from live.operations import get, registry
 from pydantic import ValidationError
 
 from apps.schedule.queries.outputs import day_label
@@ -53,7 +53,7 @@ def refused(read: str, data: dict) -> str:
 @pytest.mark.parametrize("read", READS)
 def test_each_read_is_no_tool_of_the_assistant_nor_a_route(read):
     op = registry[read]
-    assert (op.kind, op.ai, op.expose_api) == ("query", INTERNAL, False)
+    assert (op.kind, op.ai_spec(), op.expose_api) == ("query", None, False)
 
 
 def as_holding(read: str, permissions: set[str]):

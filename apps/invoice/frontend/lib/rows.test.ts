@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { LineKind } from '../operations/fields';
+import type { InvoiceLineOut } from '../../../../frontend/generated/operation-types/invoice';
 import { lineRows } from './rows';
 
-const row = (position: number, kind: LineKind, subtotal: number | null = null) => ({ position, kind, description: `${kind} ${position}`, subtotal });
+const row = (position: number, kind: InvoiceLineOut['kind'], subtotal: number | null = null) => ({ position, kind, description: `${kind} ${position}`, subtotal });
 
 describe('lineRows', () => {
   it('numbers only the items, one after the other', () => {

@@ -11,13 +11,13 @@ import { ref, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { categoryCombo } from '../lib/pickers';
-import type { AliasSource } from '../operations/aliases';
+import type { AliasOut } from '../../../../frontend/generated/operation-types/tax';
 
 const open = defineModel<boolean>('open', { default: false });
 
-const SOURCES: readonly AliasSource[] = ['learned', 'shipped'];
+const SOURCES: readonly AliasOut['source'][] = ['learned', 'shipped'];
 
-const blank = () => ({ alias: '', category: '', source: 'learned' as AliasSource });
+const blank = () => ({ alias: '', category: '', source: 'learned' as AliasOut['source'] });
 const form = ref(blank());
 const { run, error, pending } = useCommand('tax.alias.create');
 

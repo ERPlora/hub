@@ -12,7 +12,7 @@ import { useRoute, useRouter } from 'vue-router';
 
 import { HEALTH_PILLS } from '../lib/home-health';
 import { useBaseI18n } from '../lib/i18n';
-import type { HomeHealthItem } from '../operations/home';
+import type { HealthItemOut } from '../../../frontend/generated/operation-types/base';
 import '../home.css';
 
 const { t } = useBaseI18n();
@@ -22,7 +22,7 @@ const route = useRoute();
 const router = useRouter();
 
 const runsTheBusiness = computed(() => session.can('base.administer_hub'));
-const items = ref<HomeHealthItem[]>();
+const items = ref<HealthItemOut[]>();
 const failed = ref(false);
 const loading = computed(() => items.value === undefined && !failed.value);
 const shown = computed(() => runsTheBusiness.value && (items.value === undefined || items.value.length > 0));

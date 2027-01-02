@@ -12,6 +12,7 @@ from django.core.files.storage import storages
 from django.db import IntegrityError
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, OperationError
 from live.operations import atomic, on_commit, operation
@@ -43,7 +44,8 @@ NOT_KEPT = _("The document could not be kept. Try again in a moment.")
     expose_api=True,
 )
 def upload(ctx: OperationContext, data: ExpenseUploadIn) -> dict:
-    """Adds to the expenses an invoice or a receipt the business received, from its PDF or its photo: it is read apart and waits to be reviewed. The same file again gives the expense it already is."""
+    """Adds to the expenses an invoice or a receipt the business received, from its PDF or its photo: it is read apart and
+    waits to be reviewed. An electricity or phone bill goes in so. The same file again gives the expense it already is."""
     expense, existing = receive(ctx, data)
     return {"expense": detail(expense), "existing": existing}
 
@@ -91,19 +93,11 @@ def keep(ctx: OperationContext, key: str, raw: bytes) -> None:
     input=ExpenseRefIn,
     output=DiscardedOut,
     expose_api=True,
-    ai={
-        "description": "Deletes a received invoice or receipt that is not confirmed yet, by its id, with its document: "
-        "for a duplicate or a document that is not an expense. A confirmed one is corrected instead. It cannot be "
-        "undone.",
-        "risk": "high",
-        "does": ("delete", "remove"),
-        "asks": {
-            "en": ("throw away that duplicate supplier bill", "delete the expense I uploaded by mistake"),
-            "es": ("quita ese gasto repetido", "ese gasto lo subí por error, quítalo"),
-        },
-    },
+    confirm=Confirm(risk="high"),
 )
 def discard(ctx: OperationContext, data: ExpenseRefIn) -> dict:
+    """Deletes a received invoice or receipt not yet confirmed, by its id, with its document: for a duplicate or a document
+    that is not an expense. A confirmed one is refused, as it is corrected instead. It cannot be undone."""
     expense = find_expense(data.id, lock=True)
     if expense.status == Expense.Status.CONFIRMED:
         with translation.override(ctx.language):

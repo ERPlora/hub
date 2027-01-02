@@ -6,12 +6,11 @@
 // (`days.<i>.<field>`): the window says one line per day, under that day's row.
 import { type FormModalError, isoTime } from '@erplora/ui/components';
 
-import type { DayIn, ScheduleOut } from '../operations/schedules';
-import type { SettingsOut } from '../operations/settings';
+import type { DayIn, ScheduleOut, SettingsOut } from '../../../../frontend/generated/operation-types/staff';
 import { WEEKDAYS } from './enums';
 
 export interface WeekRow {
-  weekday: number;
+  weekday: DayIn['weekday'];
   working: boolean;
   /** `HH:MM`. */
   start: string;
@@ -58,7 +57,7 @@ export function proposedBreak(workday: Workday): Pick<WeekRow, 'breakStart' | 'b
 }
 
 /** The working day as a weekday's row. */
-function proposedDay(weekday: number, working: boolean, workday: Workday): WeekRow {
+function proposedDay(weekday: DayIn['weekday'], working: boolean, workday: Workday): WeekRow {
   return { weekday, working, start: workday.start, end: workday.end, ...proposedBreak(workday) };
 }
 

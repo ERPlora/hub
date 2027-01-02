@@ -8,7 +8,7 @@ import type { Component } from 'vue';
 
 import { BYE, flush, memoryRouter, mountInShell, overBase, type ShellMountOptions } from '../../__tests__/mount-in-shell';
 import { OWNER } from '../../__tests__/mount-base';
-import type { CustomFieldRow } from '../../operations/custom_fields';
+import type { CustomFieldRow } from '../../../../frontend/generated/operation-types/base';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 import CustomFieldModal from './CustomFieldModal.vue';
 import CustomFieldsPanel from './CustomFieldsPanel.vue';

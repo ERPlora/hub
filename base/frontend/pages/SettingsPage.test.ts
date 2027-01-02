@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EMPLOYEE, flush, type MountOptions, mountBase, OWNER } from '../__tests__/mount-base';
 import { itReleasesOnLeave } from '../__tests__/page-view';
-import type { DeviceRow } from '../operations/devices';
+import type { DeviceOut } from '../../../frontend/generated/operation-types/base';
 import SettingsPage from './SettingsPage.vue';
 
 // The owner holds every permission, Printing's included.
@@ -159,7 +159,7 @@ describe('SettingsPage — General', () => {
 });
 
 describe('SettingsPage: a device name discarded on the way out', () => {
-  const BAR: DeviceRow = {
+  const BAR: DeviceOut = {
     id: '0192d5c4-0000-7000-8000-000000000001',
     name: 'Bar',
     agent: 'Chrome · Android',
