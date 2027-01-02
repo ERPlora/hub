@@ -216,8 +216,9 @@ test('BASE-F144 — an automation is said in the words of its editor, and the ke
     await openBrowserAssistant(page);
 
     await askForACard(page, 'Avísame cuando quede poco stock');
-    const said = ['Kind: Something happens', 'What happens: An item crosses its minimum stock', 'Crossing equal to Low stock', 'Step: Do something'];
-    for (const words of [...said, 'Action: Create a task', 'Restock “Name”', 'Priority: High']) await expect(card(page)).toContainText(words);
+    for (const said of ['Name: Low stock', 'Starts with: When an item crosses its minimum stock', 'Steps: Create a task']) {
+      await expect(card(page)).toContainText(said);
+    }
     for (const code of ['restock', 'threshold_crossed', 'input.', 'Eq:', '{{']) await expect(card(page)).not.toContainText(code);
     await shotsKept(page, 'BASE-F144-AUTOMATION', () => expect(card(page)).toBeVisible());
     await page.setViewportSize({ width: 1440, height: 900 });

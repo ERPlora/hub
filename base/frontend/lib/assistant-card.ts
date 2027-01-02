@@ -1,8 +1,10 @@
 // The card of a write of the assistant that works from the browser: the sentence the model wrote for the person and,
-// below, every datum that is really sent as the screens say it, so the person can check that both say the same.
+// below, every datum that is really sent as the screens say it, so the person can check that both say the same; in the
+// words of its app when it declares them.
 import { type AssistantCard, type AssistantField, assistantMessages, formatDateTime, formatMoney, formatTimeOfDay } from '@erplora/ui/components';
 
 import type { DatumWords } from '../../../frontend/generated/operation-types/base';
+import { saidData } from './assistant-card-said';
 import { type CardWords, type DatumAt, moneyOf, recordName } from './assistant-card-words';
 
 export interface CardOf {
@@ -10,6 +12,8 @@ export interface CardOf {
   app: string;
   app_name: string;
   input: Record<string, unknown>;
+  /** Its data as its app says them, worked out by the Hub; none when it says none of its own. */
+  said?: AssistantField[] | null;
 }
 
 /** The read that says each text of the data of another operation a datum holds (a step's `params`, which may carry
@@ -123,24 +127,30 @@ async function dataOf(input: CardOf['input'], at: Within): Promise<AssistantFiel
   );
 }
 
-const linesOf = async (input: CardOf['input'], at: CardWords) => (await dataOf(input, at)).map(({ label, value }) => `${label}: ${value}`);
+const lineOf = ({ label, value }: AssistantField) => `${label}: ${value}`;
+const linesOf = async (input: CardOf['input'], at: CardWords) => (await dataOf(input, at)).map(lineOf);
+
+type Sent = Pick<CardOf, 'input' | 'said'>;
+
+/** The data of the card: as the app of the write says them or, when it says none, each one that is sent. */
+const shownData = ({ input, said }: Sent, words: CardWords) => (said ? saidData(said, words, () => dataOf(input, words)) : dataOf(input, words));
 
 /** What a dangerous write asks to type, how many records or else the word, and each datum in a line of its own. */
-async function dangerous(input: CardOf['input'], sentence: string, words: CardWords): Promise<Pick<AssistantCard, 'fields' | 'count' | 'confirm_word'>> {
+async function dangerous({ input, said }: Sent, sentence: string, words: CardWords): Promise<Pick<AssistantCard, 'fields' | 'count' | 'confirm_word'>> {
   const count = Array.isArray(input.ids) && input.ids.length ? input.ids.length : null;
   const summary: AssistantField = { name: 'summary', label: words.t('base.assistant.card.summary'), kind: 'text', titled: true, value: sentence };
-  return { fields: [summary, ...(await dataOf(input, words))], count, confirm_word: count ? String(count) : words.t('base.assistant.card.confirmWord') };
+  return { fields: [summary, ...(await shownData({ input, said }, words))], count, confirm_word: count ? String(count) : words.t('base.assistant.card.confirmWord') };
 }
 
-async function normal(input: CardOf['input'], sentence: string, words: CardWords): Promise<Pick<AssistantCard, 'fields' | 'count' | 'confirm_word'>> {
-  const lines = await linesOf(input, words);
+async function normal({ input, said }: Sent, sentence: string, words: CardWords): Promise<Pick<AssistantCard, 'fields' | 'count' | 'confirm_word'>> {
+  const lines = (await shownData({ input, said }, words)).map(lineOf);
   const value = [sentence, ...(lines.length ? ['', ...lines] : [])].join('\n');
   return { fields: [{ name: 'summary', label: '', kind: 'text', value }], count: null, confirm_word: '' };
 }
 
 /** The card: `summary` in one line and, below, the lines of what is sent, in the words of its operation; a dangerous
  *  one, with what the person types to confirm it. */
-export async function writeCard({ operation, app, app_name, input }: CardOf, summary: string, words: CardWords): Promise<AssistantCard> {
+export async function writeCard({ operation, app, app_name, ...sent }: CardOf, summary: string, words: CardWords): Promise<AssistantCard> {
   const sentence = summary.replace(/\s+/g, ' ').trim();
   return {
     operation,
@@ -149,6 +159,6 @@ export async function writeCard({ operation, app, app_name, input }: CardOf, sum
     action: operation.split('.').at(-1) ?? '',
     risk: words.risk,
     blocked: false,
-    ...(await (words.risk === 'normal' ? normal : dangerous)(input, sentence, words)),
+    ...(await (words.risk === 'normal' ? normal : dangerous)(sent, sentence, words)),
   };
 }

@@ -40,6 +40,19 @@ class AppVetoed(Conflict):
         return envelope
 
 
+class AppRequired(Conflict):
+    """Turning off an app another app on needs: 409, with those apps (they go off first)."""
+
+    def __init__(self, message: str, *, required_by: list[str]) -> None:
+        super().__init__(message, code="base.app_required")
+        self.required_by = list(required_by)
+
+    def envelope(self) -> dict:
+        envelope = super().envelope()
+        envelope["error"]["required_by"] = list(self.required_by)
+        return envelope
+
+
 def app_off_refusal(  # noqa: PLR0913, PLR0917
     ctx: OperationContext,
     label: str,
@@ -70,13 +83,27 @@ def app_off_refusal(  # noqa: PLR0913, PLR0917
 def refuse_off(
     ctx: OperationContext, label: str, current: Mapping[str, activation.Activation], graph: activation.Graph, country: str
 ) -> None:
-    """409 ``base.app_vetoed`` when ``label`` can't go off because an app refuses, with the reason the Apps screen shows
-    under it (``app_off_refusal``): what ``base.app.disable`` answers, and its card's check before anyone is asked."""
+    """409 when ``label`` can't go off: ``base.app_vetoed`` when an app refuses, with the reason the Apps screen shows
+    under it (``app_off_refusal``), or ``base.app_required`` while an app on needs it, naming the ones to turn off. What
+    ``base.app.disable`` answers, and its card's check before anyone is asked."""
     kept = activation.mandatory_on(current, country)
     said = activation.refusals(activation.keeping_on(label, current, graph, kept), ctx=ctx, kept=kept, country=country)
     refused = app_off_refusal(ctx, label, current, graph, said, kept)
     if refused is not None:
         raise AppVetoed(refused[1], app=refused[0])
+    needed = activation.required_by(label, current, graph)
+    if needed:
+        # The ones to turn off: those chosen (what came along goes off with them).
+        first = [other for other in needed if current[other].chosen] or needed
+        raise AppRequired(_turn_off_first(first, ctx.language), required_by=needed)
+
+
+def _turn_off_first(labels: list[str], language: str) -> str:
+    """«Turn off A and B first.», as the screens order and join names."""
+    with translation.override(language):
+        names = {config.label: str(config.verbose_name) for config in module_configs()}
+        said = listing.joined(listing.ordered(names.get(label, label) for label in labels), language)
+        return gettext("Turn off %(apps)s first.") % {"apps": said}
 
 
 # Not an assistant tool: the Apps screen's own read; the assistant knows the apps by its catalogue.

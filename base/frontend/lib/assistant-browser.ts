@@ -20,7 +20,7 @@ import { attachedContent, attachedName, withAttachments } from './assistant-atta
 import { attemptKeys, withoutKeys } from './assistant-attempt-keys';
 import { drawnCard } from './assistant-card-preview';
 import { CONTRACTS_TOLD, contractsOf, operationsCatalog } from './assistant-catalog';
-import { refusalOf, type RefusedFirst, WRITE_REFUSED } from './assistant-check';
+import { checkedFirst, type RefusedFirst, WRITE_REFUSED } from './assistant-check';
 import { withoutDays } from './assistant-days';
 import { findTool } from './assistant-find';
 import { operationNamed, type Operations, screenIndex } from './assistant-index';
@@ -182,12 +182,13 @@ async function worded(client: LiveClient, asked: Asked, words: ReturnType<typeof
 async function written(client: LiveClient, { asked, summary, confirm, files }: Pick<PageCall, 'confirm' | 'files'> & { asked: Asked; summary: string }, { attempts, drafts, t, ask }: Writing) {
   const again = attempts.sent(asked);
   const input = withAttachments(attempts.keyed(asked), files, attachedContent);
-  const refusal = again ? undefined : await refusalOf(client, asked.operation, input);
-  if (refusal) {
+  const checked = again ? { said: attempts.said(asked) } : await checkedFirst(client, asked.operation, input).catch((unanswered: unknown) => ({ unanswered }));
+  if (!('said' in checked)) {
     attempts.unsent(asked);
-    return refusedFirst(asked, refusal);
+    return 'refusal' in checked ? refusedFirst(asked, checked.refusal) : failed(asked, checked.unanswered);
   }
-  const shown = { ...asked, summary, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
+  attempts.saying(asked, checked.said);
+  const shown = { ...asked, summary, said: checked.said, input: withAttachments(withoutKeys(asked.operation, asked.input), files, attachedName) };
   const card = await drawnCard(client, shown, t);
   if ('refused' in card || !(await confirm(card)).accepted) {
     if (!again) attempts.unsent(asked);
