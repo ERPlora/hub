@@ -1,17 +1,22 @@
 """What the assistant never does from the chat (``base.assistant.tools.NOT_FROM_CHAT``) and what its instructions say of
 it (``base.assistant.not_from_chat``): the screen where the person does each one, linked."""
 
+from types import SimpleNamespace
+
 import pytest
 from django.utils import translation
 from live import assistant as shared
 from live.meta import all_live_app_configs
+from live.context import OperationContext
 from live.operations import Hidden, get
 
+from base.access import CREDENTIAL_SESSION_KEY
 from base.assistant import not_from_chat
 from base.assistant.tools import NOT_FROM_CHAT, is_tool
 from base.platform_screens import SCREENS
 from base.secret_operations import SECRET_OPERATIONS
 from base.services.assistant import linkable_screens
+from base.tenancy.tests.business import A
 from base.tests.assistant_context import EMPLOYEE, ctx
 
 EVERY_APP = {config.label: config for config in all_live_app_configs()}
@@ -21,12 +26,28 @@ PASSWORD = (
     "password the person signs in with, which is the one of their erplora.com account. Who does not remember it sets a "
     "new one with «Forgot your password?», where they sign in to erplora.com"
 )
+NO_LINK = (
+    "- Their account on erplora.com, which this session has no link to, and no screen of this business: the password the "
+    "person signs in with, which is the one of their erplora.com account. Who does not remember it sets a new one with "
+    "«Forgot your password?», where they sign in to erplora.com. Write no address for it"
+)
 API_KEYS = "base.api_key.create, base.api_key.rotate, base.api_key.revoke"
 
 
 @pytest.fixture(autouse=True)
 def erplora(settings):
     settings.SAAS_URL = "https://erplora.test"
+
+
+def entered(held, credential="account") -> OperationContext:
+    """Who holds ``held`` in a session opened with ``credential``: their erplora.com account, or a PIN on a shared till."""
+    return OperationContext(
+        scope=A,
+        actor=SimpleNamespace(get_username=lambda: "saas:42"),
+        permissions=frozenset(held),
+        language="en",
+        request=SimpleNamespace(session={CREDENTIAL_SESSION_KEY: credential}, hub=object()),
+    )
 
 
 def said_to(who) -> str:
@@ -74,9 +95,17 @@ def test_only_what_the_person_may_do_on_a_screen_they_may_open():
 
 @pytest.mark.parametrize("held", [EVERYTHING, EMPLOYEE])
 def test_the_password_is_the_one_of_their_account_on_erplora_com_for_whoever_asks(held):
-    header, *_, last = said_to(ctx(held)).splitlines()
+    header, *_, last = said_to(entered(held)).splitlines()
     assert last == PASSWORD
     assert "the password they sign in with" in header
+
+
+@pytest.mark.parametrize("who", [entered(EMPLOYEE, "pin"), entered(EMPLOYEE, "badge"), ctx(EMPLOYEE)])
+def test_whoever_did_not_enter_with_their_account_is_given_no_address_of_it(who):
+    """The chat has no «Go to My account» for them, and an address it does not know is shown as one not to trust."""
+    told = said_to(who)
+    assert told.splitlines()[-1] == NO_LINK
+    assert "http" not in told
 
 
 def test_nothing_is_said_to_whoever_may_do_none():
