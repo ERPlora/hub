@@ -1121,7 +1121,7 @@ Pasos:
    cuando cambias entre **Responder** y **Responder a todos** o cuando contestas a otro correo del hilo. Un borrador que
    abre un botón y dejas sin tocar se descarta al salir; uno que ya tenías no se descarta nunca solo. Si lo pulsas
    mientras la respuesta anterior de la conversación aún sale «Enviando…», el redactor se abre en cuanto sale, con la
-   respuesta nueva a quien toque; si la deshaces, la abre a ella, como la dejaste.
+   respuesta nueva a quien toque; si la deshaces, la abre a ella, como un borrador que ya tenías.
 3. Escribe y envía como al contestar: sale en el mismo hilo, citando el correo al que respondes.
 Entra: la conversación, el correo al que se responde y el texto.
 Sale: la respuesta, como en EMAIL_INBOX-F12, con los demás en copia.
