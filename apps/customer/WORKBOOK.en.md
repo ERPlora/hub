@@ -314,7 +314,7 @@ was erased.
 Involved: CUSTOMER-F24, BASE-F119
 
 ### CUSTOMER-F04 Edit the card and its custom fields
-<!-- from WORKBOOK.md sha256:8c5f938b33ad -->
+<!-- from WORKBOOK.md sha256:f49c84564fad -->
 Status: done
 Actor: everyone who manages cards (owner, administrator, manager, employee)
 Screen: Customer card
@@ -874,7 +874,7 @@ If it fails: if it matches two or more cards, it creates none and leaves it to t
 Involved: WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F37, APPOINTMENT-F18
 
 ### CUSTOMER-F27 Create, change and delete customer groups
-<!-- from WORKBOOK.md sha256:654916990fa5 -->
+<!-- from WORKBOOK.md sha256:f3ba34306a47 -->
 Status: done
 Actor: owner, administrator, manager (deleting: owner and administrator); an employee does not open
 Groups: by its address, "No access" (BASE-F118)
@@ -948,7 +948,7 @@ returned: "This customer is no longer available.". A deactivated card is returne
 Involved: APPOINTMENT-F01, SERVICE-F16, SALE-F05
 
 ### CUSTOMER-F31 See the customers' figures
-<!-- from WORKBOOK.md sha256:8b3b6fc1342f -->
+<!-- from WORKBOOK.md sha256:c8f5eed04d02 -->
 Status: done
 Actor: everyone
 Screen: Customers
