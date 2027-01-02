@@ -219,6 +219,24 @@ msgstr "Productos"
 msgid "Kitchen ticket name"
 msgstr "Nombre en la comanda"
 
+msgid "Minimum"
+msgstr "Mínimo"
+
+msgid "Maximum"
+msgstr "Máximo"
+
+msgid "An option can be chosen more than once"
+msgstr "Se puede repetir una opción"
+
+msgid "Empty: the kitchen reads the name."
+msgstr "Vacío: cocina lee el nombre."
+
+msgid "0, optional; 1 or more, required."
+msgstr "0, opcional; 1 o más, obligatorio."
+
+msgid "0, no ceiling."
+msgstr "0, sin techo."
+
 msgid "Say which category: its id, or its name."
 msgstr "Di qué categoría: su id, o su nombre."
 

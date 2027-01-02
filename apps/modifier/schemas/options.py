@@ -15,6 +15,7 @@ from apps.modifier.schemas.fields import (
     AN_OPTION,
     AN_OPTION_BY_NAME,
     KITCHEN_TICKET_NAME,
+    NOT_IN_FORM,
     OPTION,
     OWN_TAX_CATEGORY,
     SAY_WHICH_GROUP,
@@ -43,11 +44,11 @@ OptionSort = Literal[
 class _OwningGroup(_Input):
     """The group an option belongs to or a link hangs: by ``group_id`` or by its name (``group``)."""
 
-    group_id: UUID | None = Field(None, description="The group's id.", json_schema_extra=A_GROUP)
+    group_id: UUID | None = Field(None, description="The group's id.", json_schema_extra={**A_GROUP, **NOT_IN_FORM})
     group: Said | None = Field(
         None,
         description="The group's name, when its id is not known (e.g. «Extras»).",
-        json_schema_extra=A_GROUP_SAID,
+        json_schema_extra={**A_GROUP_SAID, **NOT_IN_FORM},
     )
 
     @model_validator(mode="after")
@@ -72,22 +73,22 @@ class OptionListIn(PageIn):
 
 
 class OptionRefIn(_Input):
-    id: UUID | None = Field(None, title=OPTION, description="The option's id.", json_schema_extra=AN_OPTION)
+    id: UUID | None = Field(None, title=OPTION, description="The option's id.", json_schema_extra={**AN_OPTION, **NOT_IN_FORM})
     option: Said | None = Field(
         None,
         title=OPTION,
         description="The option's name, when its id is not known (e.g. «No onion»).",
-        json_schema_extra=unless_given(AN_OPTION_BY_NAME, "id"),
+        json_schema_extra={**unless_given(AN_OPTION_BY_NAME, "id"), **NOT_IN_FORM},
     )
     group_id: UUID | None = Field(
         None,
         description="Its group's id, when two groups have an option with that name.",
-        json_schema_extra=A_GROUP,
+        json_schema_extra={**A_GROUP, **NOT_IN_FORM},
     )
     group: Said | None = Field(
         None,
         description="Its group's name, when two groups have an option with that name.",
-        json_schema_extra=A_GROUP_OF_AN_OPTION,
+        json_schema_extra={**A_GROUP_OF_AN_OPTION, **NOT_IN_FORM},
     )
 
     @model_validator(mode="after")

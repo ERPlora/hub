@@ -11,10 +11,12 @@ import pytest
 from django.apps import apps
 from live import assistant as shared
 from live.context import OperationContext, Scope
+from django.utils import translation
 from live.operations import get, registry
 
 from base import assistant
 import base.cards
+from base.operation_form import form_of
 from base.tenancy.context import use_hub
 from base.tests.test_assistant import technical_names
 from base.tests.test_assistant_card_values_references import AN_ID, unnamed
@@ -80,19 +82,33 @@ def test_the_card_names_the_own_tax_category_of_an_option_as_its_form_does():
         assert labels(base.cards.card(get(name), arguments, "en")) == [tax_en]
 
 
+def painted(operation: str, language: str) -> dict[str, str]:
+    """The label the form of ``operation`` paints for each of its data, in ``language``."""
+    with translation.override(language):
+        return {field["name"]: field["label"] for field in form_of(operation)["fields"]}
+
+
 def test_the_card_names_the_kitchen_name_as_the_group_and_option_forms_do():
     """What the kitchen ticket reads, in both languages: the forms' «Nombre en la comanda», not Menús' «Nombre de
     cocina» (hub#663), and their «Kitchen ticket name», not the model's «Kitchen name» (hub#958)."""
-    for name, form in (
-        ("modifier.group.create", "groups"),
-        ("modifier.group.update", "groups"),
-        ("modifier.option.create", "options"),
-        ("modifier.option.update", "options"),
-    ):
-        arguments = {"kitchen_name": "SALSA"}
-        said, said_en = SCREENS[form]["form"]["kitchenName"], SCREENS_EN[form]["form"]["kitchenName"]
-        assert labels(base.cards.card(get(name), arguments, "es")) == [said], name
-        assert labels(base.cards.card(get(name), arguments, "en")) == [said_en], name
+    arguments = {"kitchen_name": "SALSA"}
+    for language, screens, said in (("es", SCREENS, "Nombre en la comanda"), ("en", SCREENS_EN, "Kitchen ticket name")):
+        for name in ("modifier.group.create", "modifier.group.update"):
+            assert labels(base.cards.card(get(name), arguments, language)) == [painted(name, language)["kitchen_name"]] == [said]
+        for name in ("modifier.option.create", "modifier.option.update"):
+            assert labels(base.cards.card(get(name), arguments, language)) == [screens["options"]["form"]["kitchenName"]] == [said]
+
+
+def test_the_card_names_how_many_options_a_group_asks_for_as_its_form_does():
+    """«Mínimo», «Máximo» and «Se puede repetir una opción», as the group form paints them, not the model's «Mínimo de
+    elecciones»."""
+    arguments = {"min_choices": 1, "max_choices": 2, "allow_repeat": True}
+    for name in ("modifier.group.create", "modifier.group.update"):
+        for language in ("es", "en"):
+            said = painted(name, language)
+            expected = [said["min_choices"], said["max_choices"], said["allow_repeat"]]
+            assert labels(base.cards.card(get(name), arguments, language)) == expected
+    assert expected == ["Minimum", "Maximum", "An option can be chosen more than once"]
 
 
 # ── The records a write names by their id (hub#672) ──────────────────────────────────────────────────────────────────

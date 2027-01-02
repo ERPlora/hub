@@ -28,6 +28,16 @@ PRODUCTS = gettext_noop("Products")
 OWN_TAX_CATEGORY = gettext_noop("Own tax category")
 #: The forms' name for it; the model's own, «kitchen name», is the Django admin's (hub#958).
 KITCHEN_TICKET_NAME = gettext_noop("Kitchen ticket name")
+#: How the group form names how many options are chosen, and whether one repeats.
+MINIMUM = gettext_noop("Minimum")
+MAXIMUM = gettext_noop("Maximum")
+REPEATS = gettext_noop("An option can be chosen more than once")
+#: What the group form says under a datum whose empty or zero means something.
+KITCHEN_NAME_HINT = {"hint": gettext_noop("Empty: the kitchen reads the name.")}
+MINIMUM_HINT = {"hint": gettext_noop("0, optional; 1 or more, required.")}
+MAXIMUM_HINT = {"hint": gettext_noop("0, no ceiling.")}
+#: What no form asks (``base.operation_form``): the group or the option a write acts on is its screen's.
+NOT_IN_FORM = {"form": False}
 
 # The assistant's card names the record a write acts on by these reads (base/cards/__init__.py ``REFERS``), run as whoever
 # asks, never by its id: a group, a product and a category by their names; an option by its name and its group, because

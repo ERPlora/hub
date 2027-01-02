@@ -13,7 +13,14 @@ from apps.modifier.schemas.fields import (
     A_GROUP,
     A_GROUP_BY_NAME,
     GROUP,
+    KITCHEN_NAME_HINT,
     KITCHEN_TICKET_NAME,
+    MAXIMUM,
+    MAXIMUM_HINT,
+    MINIMUM,
+    MINIMUM_HINT,
+    NOT_IN_FORM,
+    REPEATS,
     SAY_WHICH_GROUP,
     Choices,
     KitchenName,
@@ -47,11 +54,11 @@ GroupSort = Literal[
 
 
 class GroupRefIn(_Input):
-    id: UUID | None = Field(None, title=GROUP, description="The group's id.", json_schema_extra=A_GROUP)
+    id: UUID | None = Field(None, title=GROUP, description="The group's id.", json_schema_extra={**A_GROUP, **NOT_IN_FORM})
     group: Said | None = Field(
         None,
         description="The group's name, when its id is not known (e.g. «Sauces»).",
-        json_schema_extra=unless_given(A_GROUP_BY_NAME, "id"),
+        json_schema_extra={**unless_given(A_GROUP_BY_NAME, "id"), **NOT_IN_FORM},
     )
 
     @model_validator(mode="after")
@@ -81,19 +88,25 @@ class GroupIn(_Input):
         description="The group's name, unique in the business (e.g. «Sauces»)."
     )
     kitchen_name: KitchenName = Field(
-        "", title=KITCHEN_TICKET_NAME, description="Its name on the kitchen ticket; empty = the name."
+        "",
+        title=KITCHEN_TICKET_NAME,
+        description="Its name on the kitchen ticket; empty = the name.",
+        json_schema_extra=KITCHEN_NAME_HINT,
     )
     min_choices: Choices = Field(
         0,
+        title=MINIMUM,
         description="How many options must be chosen at least; 1 or more makes the group required.",
+        json_schema_extra=MINIMUM_HINT,
     )
     max_choices: Choices = Field(
         0,
+        title=MAXIMUM,
         description="How many options may be chosen at most; 0 = no ceiling, otherwise not below the minimum.",
-        json_schema_extra=no_limit(),
+        json_schema_extra={**no_limit(), **MAXIMUM_HINT},
     )
     allow_repeat: bool = Field(
-        False, description="True: the same option may be chosen more than once."
+        False, title=REPEATS, description="True: the same option may be chosen more than once."
     )
     sort_order: Order = Field(
         0, description="Where the group shows in the till: lower first."
@@ -113,14 +126,16 @@ class GroupPatchIn(GroupRefIn):
 
     name: Name | None = Field(None, description="New name.")
     kitchen_name: KitchenName | None = Field(
-        None, title=KITCHEN_TICKET_NAME, description="New kitchen name; empty = the name."
+        None, title=KITCHEN_TICKET_NAME, description="New kitchen name; empty = the name.", json_schema_extra=KITCHEN_NAME_HINT
     )
     min_choices: Choices | None = Field(
-        None, description="New minimum; 1 or more makes it required."
+        None, title=MINIMUM, description="New minimum; 1 or more makes it required.", json_schema_extra=MINIMUM_HINT
     )
-    max_choices: Choices | None = Field(None, description="New maximum; 0 = no ceiling.", json_schema_extra=no_limit())
+    max_choices: Choices | None = Field(
+        None, title=MAXIMUM, description="New maximum; 0 = no ceiling.", json_schema_extra={**no_limit(), **MAXIMUM_HINT}
+    )
     allow_repeat: bool | None = Field(
-        None, description="Whether the same option may be chosen more than once."
+        None, title=REPEATS, description="Whether the same option may be chosen more than once."
     )
     sort_order: Order | None = Field(None, description="New order.")
 
