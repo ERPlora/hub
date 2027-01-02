@@ -36,7 +36,7 @@ NOT_BY_REFERENCE = {
     "customer.purchase.record": "Sales' reaction: a sale whose customer the business does not have changes nothing",
     "customer.purchase.refund": "Sales' reaction: the refund of a sale Customers never recorded changes nothing",
     "customer.purchase.void": "Sales' reaction: voiding a sale Customers never recorded changes nothing",
-    "tax.rule.create": "it needs a tax category the business has, and a made-up one is refused before its parent",
+    "tax.rule.create": "a parent no rule has is refused as incoherent, as a root in another country is",
     "tax.rule.list": "parent_id filters the list: a parent no rule has lists nothing",
 }
 
