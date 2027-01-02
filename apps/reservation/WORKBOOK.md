@@ -354,9 +354,11 @@ Pasos:
    nombre («Crear en Reservas: Lucía Gómez · Fecha: 15 oct 2026 · Hora: 14:00»). Si ninguna ficha tiene ese
    número, el asistente pregunta el nombre antes de sacar ninguna tarjeta, y no se crea ninguna ficha. Quien
    no ve el contacto de los clientes no nombra a nadie solo por su teléfono.
-6. Por voz, sin teléfono («apúntame una mesa para seis mañana a las nueve a nombre de Carmen Ruiz»): si el
-   negocio pide un teléfono en cada reserva (de fábrica, sí) y ni la frase ni la ficha elegida lo traen, el
-   asistente lo pregunta antes de sacar la tarjeta; lo mismo con el correo cuando el negocio lo pide.
+6. Por voz, sin teléfono («apúntame una mesa para seis mañana a las nueve a nombre de Carmen Ruiz»): el
+   asistente busca antes su ficha en Clientes por ese nombre y, si la tiene, la reserva va a su ficha con su
+   teléfono, sin preguntarlo. Si el negocio pide un teléfono en cada reserva (de fábrica, sí) y ni la frase ni la
+   ficha lo traen (ninguna ficha tiene ese nombre, o la suya no lleva teléfono), el asistente lo pregunta antes de
+   sacar la tarjeta; lo mismo con el correo cuando el negocio lo pide.
 7. Por voz, a una hora a la que no se puede reservar (cerrado, sin franja, día bloqueado, franja llena o la mesa ya
    reservada: los motivos de «Si falla»): el asistente lo dice antes de sacar la tarjeta y propone otra hora. Con la
    franja llena pregunta si se reserva igualmente.

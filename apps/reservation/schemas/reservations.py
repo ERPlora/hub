@@ -211,7 +211,10 @@ class ReservationIn(AttemptIn, In):
     )
     customer: Said | None = Field(
         None,
-        description="The guest's customer card by name, phone or email, when its id is not known.",
+        description=(
+            "The guest's customer card by name, phone or email, when its id is not known. A guest named without a "
+            "phone is looked up here first, so the phone on their card counts."
+        ),
         json_schema_extra=A_BOOKING_CUSTOMER_SAID,
     )
     guest_name: GuestName = Field("", description=D_GUEST_NAME)
