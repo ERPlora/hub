@@ -155,7 +155,7 @@ lost, mark it sold out or delete it. Tapping the row opens its card, with the ba
 The table's toolbar imports the catalog from a CSV or an Excel and downloads it in Excel, PDF or CSV.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:42e5441c259a -->
+<!-- from WORKBOOK.md sha256:fff6d4e1a4b6 -->
 Table with Name, SKU, Price (with the quantity it is for when that is not one unit: "€32.00 / kg",
 "€6.50 / 100 g"), Stock ("—" for an item without stock control) and Status: an
 active/inactive switch, "Yes"/"No" for whoever cannot change products, or the mark "Not configured ·
@@ -181,9 +181,9 @@ The **+** and "Edit" open the form's side panel: Name, SKU (when creating, with 
 number it automatically (10000, 10001…)."; locked when editing: "The SKU is the product's identity: it is not
 edited"), Price, "Cost (<currency>)", "Initial stock" (only when
 creating), "Low stock threshold", "EAN-13", "Description", "Type" ("Physical" or "Service", only when
-creating), the "Track stock for this item" box with its note, "Unit of measure", "Approximate weight per box
+creating), the "Track stock for this item" switch with its note, "Unit of measure", "Approximate weight per box
 (kg)" (only with a unit of weight), "Tax category"
-("Pick a tax category"), "Categories" (if there are any), the "Show on website" box (ticked when
+("Pick a tax category"), "Categories" (if there are any), the "Show on website" switch (on when
 creating) and the business's own fields (INVENTORY-F40), and "Save" / "Save changes" ("Saving…"). If the name or the tax category is missing when it is
 pressed, each is marked ("Fill in this field.").
 
@@ -272,13 +272,13 @@ without deleting its products: they just stop being in it. The table's toolbar i
 an Excel and downloads them in Excel, PDF or CSV.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:956fe74b960f -->
+<!-- from WORKBOOK.md sha256:1c825bd595f8 -->
 Table with Name, Slug and Products (how many active ones it has, sold-out ones included: the same
 figure as the till's category strip, which shows them too); search box "Search category…"; 25 per page;
 **Import** (CSV or Excel) and **Download**. It opens in the till's order: each category's position and, at the same position,
 its name. The "Sort categories" button (the icon alone, with its name as label and title) opens the
 window that orders the whole strip (F37): it is there for whoever may change categories and when there
-are two or more. The **+** and the row (or "Edit") open the panel: Name, "Slug (optional)",
+are two or more. The **+** and the row (or "Edit") open the panel: Name, "Slug" ("optional"),
 "Tax rate" ("— (default)" or a tax category), "Cancel editing" and "Save" / "Save changes". "Delete"
 opens "Delete category" with what is going to happen and "Delete and unlink" / "Cancel". Empty: "No
 categories.". Loading: "Loading…".
@@ -377,7 +377,7 @@ same, in the browser too (hub#1023).
 All the flows are common to both verticals (restaurant and hair salon).
 
 ### INVENTORY-F01 Create a product
-<!-- from WORKBOOK.md sha256:e92fd59e9000 -->
+<!-- from WORKBOOK.md sha256:57261d5dfbcb -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -391,11 +391,11 @@ Steps:
    price takes "2.20", "1,234.56" or whatever is pasted from the
    screen; on leaving the field it is rewritten in the business's format. Optional are "Cost
    (EUR)" (in the business's currency: "Cost (PLN)" in Poland), "Initial stock", "Low stock threshold"
-   (empty = 10), "EAN-13" and "Description".
+   (empty, the one in Inventory's settings), "EAN-13" and "Description".
 3. Choose "Type" ("Physical" or "Service"), the "Unit of measure" ("Unit (ud)" to begin with) and the
    "Tax category". Each tax category says its type ("Product — generic · 21 %", "… · exempt") and
    none is chosen beforehand.
-4. On a physical product, the "Track stock for this item" box comes ticked or not according to the
+4. On a physical product, the "Track stock for this item" switch comes on or off according to the
    business's setting, with the note "Following the hub setting". Tapping it fixes the decision for
    this item.
 5. If there are categories, search in "Categories" for the ones that group the product on the till
@@ -529,13 +529,13 @@ If it fails: the refusals of the product's edit form.
 Involved: SALE-F01, TAX-F01
 
 ### INVENTORY-F06 Create and edit a category
-<!-- from WORKBOOK.md sha256:52cd0b6cc93a -->
+<!-- from WORKBOOK.md sha256:e16dcc378caf -->
 Status: done
 Actor: administrator, manager
 Screen: Categories
 Steps:
 1. In **Categories**, tap **+** (or tap a row to edit it: "Editing category — Drinks").
-2. Type the Name. If you leave "Slug (optional)" empty, it fills itself with the name in lower case
+2. Type the Name. If you leave "Slug" empty (it says "optional"), it fills itself with the name in lower case
    and with hyphens. When editing, leaving it empty keeps the one it had; through the assistant or the
    API, an empty slug is remade from the name (a category is never left without a slug). Choose, if you
    want, "Tax rate" ("— (default)" leaves it empty).
@@ -956,14 +956,14 @@ to change these settings. Ask an administrator if you need it." shows.
 Involved: SALE-F01
 
 ### INVENTORY-F20 Decide which items have stock control
-<!-- from WORKBOOK.md sha256:020eda224833 -->
+<!-- from WORKBOOK.md sha256:44ab9d05807d -->
 Status: done
 Actor: administrator, manager
 Screen: Products
 Steps:
-1. In the form of a physical product, look at "Track stock for this item": ticked or not according to
+1. In the form of a physical product, look at "Track stock for this item": on or off according to
    what applies to it today; below, "Following the hub setting" while it is not touched.
-2. Untick it so it is catalog only ("Catalog only: sales do not move its stock") or tick it so it has
+2. Turn it off so it is catalog only ("Catalog only: sales do not move its stock") or on so it has
    stock even if the business does not.
 3. Save. In **Products**, the Stock column of an item without control shows "—".
 In: the business's "Track stock" setting, to show what applies before deciding.
@@ -1403,18 +1403,18 @@ Involved: INVENTORY-F01, INVENTORY-F02, INVENTORY-F09, INVENTORY-F11, INVENTORY-
 KITCHEN-F32
 
 ### INVENTORY-F36 Show or hide a product on the website
-<!-- from WORKBOOK.md sha256:e571df59deab -->
+<!-- from WORKBOOK.md sha256:4dd41ef82438 -->
 Status: done
 Actor: administrator, manager, assistant, API
 Screen: Products, Product card
 Steps:
 1. A product is sold at the till but must not appear on the menu of the business's website (the staff meal, a dish
    only offered at the bar). In **Products**, in its row's "⋮" menu, tap "Hide from website", or open "Edit" and
-   untick the "Show on website" box: under it the note "Your website’s catalog leaves it out; the till still sells
+   turn off the "Show on website" switch: under it the note "Your website’s catalog leaves it out; the till still sells
    it." appears. Press "Save changes".
-2. When creating a product the box comes ticked: it shows on the website unless you untick it.
+2. When creating a product the switch comes on: it shows on the website unless you turn it off.
 3. The product's card says "Website: Shown" or "Hidden".
-4. To bring it back, tap "Show on website" in its row's "⋮" or tick the box again.
+4. To bring it back, tap "Show on website" in its row's "⋮" or turn the switch on again.
 In: the product (by the screen, or by its SKU or its name from the assistant or the API, which do it with the same
 change of the product, INVENTORY-F02, and the same permissions: "hide the product Coffee from the website" asks for
 the confirmation card first) and whether it shows or not.

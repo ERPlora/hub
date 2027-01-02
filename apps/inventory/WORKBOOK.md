@@ -182,9 +182,9 @@ fila abre la ficha. Si la fila no tiene sitio, salen columnas de la tabla, nunca
 El **+** y «Editar» abren el panel lateral del formulario: Nombre, SKU (al crear, con la nota «Déjalo vacío
 para numerarlo solo (10000, 10001…).»; bloqueado al editar: «El SKU es la identidad del producto: no se edita»), Precio, «Coste (<moneda>)», «Stock inicial» (solo al
 crear), «Umbral stock bajo», «EAN-13», «Descripción», «Tipo» («Físico» o «Servicio», solo al
-crear), la casilla «Controlar stock de este artículo» con su nota, «Unidad de medida», «Peso aproximado
-por caja (kg)» (solo con una unidad de peso), «Categoría fiscal» («Elige una categoría fiscal»), «Categorías» (si hay alguna), la casilla «Mostrar en la página web»
-(marcada en un alta) y los campos propios del negocio (INVENTORY-F40), y «Guardar» / «Guardar cambios» («Guardando…»). Si al pulsarlo falta el nombre o la categoría
+crear), el interruptor «Controlar stock de este artículo» con su nota, «Unidad de medida», «Peso aproximado
+por caja (kg)» (solo con una unidad de peso), «Categoría fiscal» («Elige una categoría fiscal»), «Categorías» (si hay alguna), el interruptor «Mostrar en la página web»
+(encendido en un alta) y los campos propios del negocio (INVENTORY-F40), y «Guardar» / «Guardar cambios» («Guardando…»). Si al pulsarlo falta el nombre o la categoría
 fiscal, cada uno sale marcado («Rellena este campo.»).
 
 La foto del artículo (INVENTORY-F30 a F32): la tabla lleva delante del nombre, en su misma celda, la
@@ -268,8 +268,8 @@ Tabla con Nombre, Slug y Productos (cuántos activos tiene, agotados incluidos: 
 tira de categorías del TPV, que también los enseña); buscador «Buscar categoría…»; 25 por página; **Importar** (CSV o
 Excel) y **Descargar**. Abre en el orden del TPV: la posición de cada categoría y, a igual posición, el nombre. El
 botón «Ordenar categorías» (solo el icono, con su nombre como etiqueta y título) abre la ventana que ordena
-la tira entera (F37): sale a quien puede cambiar categorías y cuando hay dos o más. El **+** y la fila (o «Editar») abren el panel: Nombre, «Slug
-(opcional)», «Tipo de IVA / Impuesto» («— (por defecto)» o una categoría fiscal), «Cancelar
+la tira entera (F37): sale a quien puede cambiar categorías y cuando hay dos o más. El **+** y la fila (o «Editar») abren el panel: Nombre, «Slug»
+(«opcional»), «Tipo de IVA / Impuesto» («— (por defecto)» o una categoría fiscal), «Cancelar
 edición» y «Guardar» / «Guardar cambios». «Eliminar» abre «Eliminar categoría» con lo que va a
 pasar y «Eliminar y desvincular» / «Cancelar». Vacía: «Sin categorías.». Cargando: «Cargando…».
 Una categoría se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
@@ -375,12 +375,12 @@ Pasos:
    número es su SKU para siempre, como uno escrito. Lo hace también el asistente o la API si no lo dicen. El
    precio admite «2,20», «1.234,56» o lo que se pegue de la
    pantalla; al salir del campo se reescribe en el formato del negocio. Son opcionales «Coste
-   (EUR)» (en la moneda del negocio: «Coste (PLN)» en Polonia), «Stock inicial», «Umbral stock bajo» (vacío = 10), «EAN-13» y «Descripción».
+   (EUR)» (en la moneda del negocio: «Coste (PLN)» en Polonia), «Stock inicial», «Umbral stock bajo» (vacío, el de los ajustes de Inventario), «EAN-13» y «Descripción».
 3. Elige «Tipo» («Físico» o «Servicio»), la «Unidad de medida» («Unidad (ud)» de entrada) y la
    «Categoría fiscal». Cada categoría fiscal dice su tipo («Producto — general · 21 %», «… ·
    exento») y no hay ninguna elegida de antemano.
-4. En un producto físico, la casilla «Controlar stock de este artículo» sale marcada o no según el
-   ajuste del negocio, con la nota «Sigue el ajuste del hub». Tocarla fija la decisión para este
+4. En un producto físico, el interruptor «Controlar stock de este artículo» sale encendido o no según el
+   ajuste del negocio, con la nota «Sigue el ajuste del hub». Tocarlo fija la decisión para este
    artículo.
 5. Si hay categorías, busca en «Categorías» las que agrupan el producto en el TPV y elígelas una a
    una: cada una sale debajo del campo, con su botón para quitarla.
@@ -516,7 +516,7 @@ Pantalla: Categorías
 Pasos:
 1. En **Categorías**, pulsa **+** (o toca una fila para editarla: «Editando categoría —
    Bebidas»).
-2. Escribe el Nombre. Si dejas vacío «Slug (opcional)», se rellena solo con el nombre en
+2. Escribe el Nombre. Si dejas vacío «Slug» (dice «opcional»), se rellena solo con el nombre en
    minúsculas y con guiones. Al editar, dejarlo vacío conserva el que tenía; por el asistente o la
    API, un slug vacío se rehace con el nombre (nunca queda una categoría sin slug). Elige, si
    quieres, «Tipo de IVA / Impuesto» («— (por defecto)» lo deja vacío).
@@ -928,10 +928,10 @@ Estado: hecho
 Actor: administrador, responsable
 Pantalla: Productos
 Pasos:
-1. En el formulario de un producto físico, mira «Controlar stock de este artículo»: marcada o no
+1. En el formulario de un producto físico, mira «Controlar stock de este artículo»: encendido o no
    según lo que vale hoy para él; debajo, «Sigue el ajuste del hub» mientras no se toque.
-2. Desmárcala para que sea solo de catálogo («Solo catálogo: las ventas no mueven su stock») o
-   márcala para que lleve stock aunque el negocio no lo haga.
+2. Apágalo para que sea solo de catálogo («Solo catálogo: las ventas no mueven su stock») o
+   enciéndelo para que lleve stock aunque el negocio no lo haga.
 3. Guarda. En **Productos**, la columna Stock de un artículo sin control enseña «—».
 Entra: el ajuste «Controlar stock» del negocio, para enseñar lo que vale antes de decidir.
 Sale: la decisión del artículo; Inventario avisa del cambio. Vale la del artículo; si no tiene, la
@@ -1361,11 +1361,11 @@ Pantalla: Productos, Ficha del producto
 Pasos:
 1. Un producto se vende en el TPV pero no tiene que salir en la carta de la página web del negocio (la comida del
    personal, un plato que solo se ofrece en la barra). En **Productos**, en el menú «⋮» de su fila, toca «Ocultar de
-   la página web», o abre «Editar» y desmarca la casilla «Mostrar en la página web»: debajo sale la nota «El
+   la página web», o abre «Editar» y apaga el interruptor «Mostrar en la página web»: debajo sale la nota «El
    catálogo de tu página web no lo enseña; el TPV lo sigue vendiendo.». Pulsa «Guardar cambios».
-2. Al dar de alta un producto la casilla sale marcada: se ve en la página web salvo que la desmarques.
+2. Al dar de alta un producto el interruptor sale encendido: se ve en la página web salvo que lo apagues.
 3. La ficha del producto dice «Página web: Visible» u «Oculto».
-4. Para que vuelva a salir, toca «Mostrar en la página web» en el «⋮» de su fila o marca otra vez la casilla.
+4. Para que vuelva a salir, toca «Mostrar en la página web» en el «⋮» de su fila o enciende otra vez el interruptor.
 Entra: el producto (por la pantalla, o por su SKU o su nombre desde el asistente o la API, que lo hacen con el mismo
 cambio del producto, INVENTORY-F02, y los mismos permisos: «oculta el producto Café de la página web» pide antes la
 tarjeta de confirmación) y si se muestra o no.
