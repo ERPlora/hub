@@ -86,8 +86,8 @@ def test_a_column_of_json_objects_arrives_as_dicts(source):
 
 @pytest.mark.parametrize(
     "values",
-    [["[1, 2]", "soon"], ["[draft]", "[final]"], ["{", "}"], ['"VIP"', '"New"']],
-    ids=["not-all-lists", "not-json", "broken-braces", "quoted-words"],
+    [["[1, 2]", "soon"], ["[1, 2]", '"soon"'], ["[draft]", "[final]"], ["{", "}"], ['"VIP"', '"New"']],
+    ids=["not-all-lists", "a-list-among-quoted-words", "not-json", "broken-braces", "quoted-words"],
 )
 def test_a_text_column_that_is_not_all_json_lists_or_objects_keeps_its_values(source, values):
     content = "note\n" + "".join('"{}"\n'.format(value.replace('"', '""')) for value in values)
