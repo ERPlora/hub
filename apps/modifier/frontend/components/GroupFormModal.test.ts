@@ -3,18 +3,29 @@
 // to» (its categories and products), with «Create»; Edit opens «Editing group — {name}» with «Save», which sends only
 // what changed. The group is saved first and then, when the marks changed, what it applies to. A refusal goes under
 // its field (a taken name, a maximum below the minimum) and what was typed stays.
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import type { Answers } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
+import { formsOfTheScreens } from '../../../../frontend/__tests__/operation-forms';
 import type { GroupOut } from '../operations';
 import { CATALOG, FREE } from '../__tests__/link-catalog';
 import { click, ionChecked, ionValue, mountModifier, settle } from '../__tests__/mount-modifier';
 import GroupFormModal from './GroupFormModal.vue';
 
-type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; errorText?: string; helperText?: string; disabled?: boolean };
+type Control = HTMLElement & {
+  label?: string;
+  value?: unknown;
+  checked?: boolean;
+  errorText?: string;
+  helperText?: string;
+  disabled?: boolean;
+  maxlength?: number;
+};
+
+afterEach(() => formsOfTheScreens());
 
 const SAUCES: GroupOut = {
   id: 'g1',
@@ -135,6 +146,36 @@ describe('GroupFormModal: New group', () => {
     await click(s.save());
     expect((s.posts()[0].body as Record<string, unknown>).min_choices).toBe('1.5');
     expect(s.field('min_choices').errorText).toBe('Enter a whole number.');
+  });
+});
+
+describe('GroupFormModal: the fields of its operation’s model', () => {
+  it('each field is named, limited and explained as the server describes it', async () => {
+    formsOfTheScreens({
+      'modifier.group.create': (form) => ({
+        ...form,
+        fields: form.fields.map((field) => (field.name === 'name' ? { ...field, label: 'Title', max_length: 80, hint: 'As the till says it.' } : field)),
+      }),
+    });
+    const s = await setup();
+    expect([s.field('name').label, s.field('name').maxlength, s.field('name').helperText]).toEqual(['Title', 80, 'As the till says it.']);
+    expect(s.field('kitchen_name').maxlength).toBe(255);
+  });
+
+  it('editing paints the model of the update, where nothing but a name it sends is required', async () => {
+    const s = await setup(SAUCES);
+    await ionValue(s.field('name'), '', 'ionInput');
+    expect(await markedOnPress(s.save())).toEqual(['name']);
+    expect(s.posts()).toEqual([]);
+  });
+
+  it('an emptied number is sent as a new group starts it, 0', async () => {
+    const s = await setup(SAUCES);
+    s.answer(200, { ...SAUCES, min_choices: 0 });
+    await ionValue(s.field('min_choices'), '', 'ionInput');
+    await ionValue(s.field('sort_order'), '', 'ionInput');
+    await click(s.save());
+    expect(s.posts().map((call) => call.body)).toEqual([{ id: 'g1', min_choices: 0, sort_order: 0 }]);
   });
 });
 

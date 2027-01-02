@@ -43,20 +43,10 @@
       "form": {
         "titleNew": "New group",
         "titleEdit": "Editing group — {name}",
-        "name": "Name",
-        "kitchenName": "Kitchen ticket name",
-        "kitchenHint": "Empty: the kitchen reads the name.",
-        "min": "Minimum",
-        "minHint": "0, optional; 1 or more, required.",
-        "max": "Maximum",
-        "maxHint": "0, no ceiling.",
-        "repeat": "An option can be chosen more than once",
-        "order": "Order",
         "categories": "Categories",
         "products": "Products",
         "create": "Create",
-        "save": "Save",
-        "maxBelowMin": "The maximum cannot be below the minimum (0 = no ceiling)."
+        "save": "Save"
       },
       "delete": {
         "title": "Delete group",

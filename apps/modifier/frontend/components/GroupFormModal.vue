@@ -1,20 +1,17 @@
 <script setup lang="ts">
-// MODIFIER-F02 «Crear un grupo», F03 «Cambiar un grupo» and F05: «New group» asks for the old screen's Name,
-// «Kitchen ticket name», «Minimum» and «Maximum» (what their 0 means goes under each), plus whether
-// an option can repeat, the Order and «Applies to», its categories and products; Edit opens «Editing group — {name}»
-// and sends only what changed with `modifier.group.update`. The group is saved first and then, when the marks changed,
-// what it applies to (`modifier.link.replace`); refused after creating, the dialog goes on editing the new group. The
-// rules (a maximum below the minimum, a taken name) are the server's: its refusal stays in the dialog, under its field,
-// and what was typed stays.
-import { DecimalInput, FormModal, missingOf, serverWhole } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
-import { IonInput, IonToggle } from '@ionic/vue';
+// MODIFIER-F02 «Crear un grupo», F03 «Cambiar un grupo» and F05: «New group» and «Editing group — {name}» paint the
+// fields of their operation's model, the minimum and the maximum side by side, then «Applies to», its categories and
+// products. An edit sends only what changed with `modifier.group.update`. The group is saved first and then, when the
+// marks changed, what it applies to (`modifier.link.replace`); refused after creating, the dialog goes on editing the
+// new group. The rules are the server's: its refusal stays in the dialog, under its field, and what was typed stays.
+import { FormModal, type OperationFieldValue, OperationFields, type OperationSentValue } from '@erplora/ui/components';
+import { type InputOf, useCommand } from '@erplora/ui/sdk';
 import { computed, ref, watch } from 'vue';
 
-import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { useOperationFormDialog } from '../../../../base/frontend/lib/operation-form-dialog';
 
 import { useT } from '../composables/useT';
-import type { GroupIn, GroupOut, GroupPatchIn } from '../operations';
+import type { GroupOut } from '../operations';
 import GroupAppliesToFields, { type AppliesTo } from './GroupAppliesToFields.vue';
 
 const props = defineProps<{
@@ -24,17 +21,10 @@ const props = defineProps<{
 
 const open = defineModel<boolean>('open', { default: false });
 
-interface Form {
-  name: string;
-  kitchenName: string;
-  min: string;
-  max: string;
-  repeat: boolean;
-  order: string;
-}
-
-const EMPTY: Form = { name: '', kitchenName: '', min: '0', max: '0', repeat: false, order: '0' };
 const NOWHERE: AppliesTo = { category_ids: [], product_ids: [] };
+const NAMES = ['name', 'kitchen_name'];
+const CHOICES = ['min_choices', 'max_choices'];
+const REST = ['allow_repeat', 'sort_order'];
 
 const t = useT();
 const creation = useCommand('modifier.group.create');
@@ -45,7 +35,6 @@ const saved = ref<GroupOut | null>(null);
 const pending = computed(() => creation.pending.value || update.pending.value || replace.pending.value);
 const error = computed(() => replace.error.value ?? (saved.value ? update.error.value : creation.error.value));
 const title = computed(() => (saved.value ? t('modifier.groups.form.titleEdit', { name: saved.value.name }) : t('modifier.groups.form.titleNew')));
-const form = ref<Form>({ ...EMPTY });
 const appliesTo = ref<AppliesTo>(NOWHERE);
 /** What the group applied to when its catalog came; `null` until then, or when it could not be read. */
 const carried = ref<AppliesTo | null>(null);
@@ -56,73 +45,51 @@ const appliesToChanged = computed(
     !(sameIds(appliesTo.value.category_ids, carried.value.category_ids) && sameIds(appliesTo.value.product_ids, carried.value.product_ids)),
 );
 
-function fromGroup(group: GroupOut | null): Form {
-  if (!group) return { ...EMPTY };
-  return {
-    name: group.name,
-    kitchenName: group.kitchen_name,
-    min: String(group.min_choices),
-    max: String(group.max_choices),
-    repeat: group.allow_repeat,
-    order: String(group.sort_order),
-  };
+/** The group as its form holds it: each datum of the form, a number as text. */
+function opened(group: GroupOut, names: string[]): Record<string, OperationFieldValue> {
+  const stored = group as unknown as Record<string, unknown>;
+  return Object.fromEntries(names.map((name) => [name, typeof stored[name] === 'boolean' ? stored[name] : String(stored[name] ?? '')]));
 }
+
+// The marks the catalog brings are what the group already carries, not a change.
+const { form, created, values, canDismiss } = useOperationFormDialog({
+  create: 'modifier.group.create',
+  edit: 'modifier.group.update',
+  open,
+  inside: 'modifier-group-form',
+  record: () => props.group?.id,
+  start: (rules) => (props.group ? opened(props.group, rules.names()) : rules.blank()),
+  onOpen: () => {
+    creation.error.value = null;
+    update.error.value = null;
+    replace.error.value = null;
+  },
+  held: () => (appliesToChanged.value ? appliesTo.value : null),
+});
 
 watch(
   () => [open.value, props.group?.id] as const,
   ([isOpen]) => {
     if (!isOpen) return;
     saved.value = props.group;
-    form.value = fromGroup(props.group);
     appliesTo.value = NOWHERE;
     carried.value = null;
-    creation.error.value = null;
-    update.error.value = null;
-    replace.error.value = null;
   },
   { immediate: true },
 );
 
-const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
-const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
-/** A whole number as the server takes it; anything else as typed, for the server to refuse. */
-const whole = (value: string): number => (serverWhole(value) ?? value.trim()) as number;
-
-function fields(): Required<GroupIn> {
-  const f = form.value;
-  return {
-    name: f.name.trim(),
-    kitchen_name: f.kitchenName.trim(),
-    min_choices: whole(f.min || '0'),
-    max_choices: whole(f.max || '0'),
-    allow_repeat: f.repeat,
-    sort_order: whole(f.order || '0'),
-  };
-}
-
-function patch(group: GroupOut): GroupPatchIn {
-  const out: GroupPatchIn = { id: group.id };
-  const now = fields();
-  const before: Required<GroupIn> = {
-    name: group.name,
-    kitchen_name: group.kitchen_name,
-    min_choices: group.min_choices,
-    max_choices: group.max_choices,
-    allow_repeat: group.allow_repeat,
-    sort_order: group.sort_order,
-  };
-  for (const key of Object.keys(now) as Array<keyof GroupIn>) {
-    if (now[key] !== before[key]) (out as Record<string, unknown>)[key] = now[key];
-  }
-  return out;
+/** What the window sends: what was typed, and an emptied number as a new group starts it. */
+function fields(): Record<string, OperationSentValue> {
+  const fresh = created.rules.value;
+  return { ...fresh.sent(fresh.blank()), ...form.rules.value.sent(values.value) };
 }
 
 /** The group created, or changed when something of it changed. */
 async function saveGroup(): Promise<GroupOut> {
   const group = saved.value;
-  if (!group) return creation.run(fields());
-  const changes = patch(group);
-  return Object.keys(changes).length > 1 ? update.run(changes) : group;
+  if (!group) return creation.run(fields() as unknown as InputOf<'modifier.group.create'>);
+  const changes = Object.entries(fields()).filter(([name, value]) => value !== (group as unknown as Record<string, unknown>)[name]);
+  return changes.length ? update.run({ id: group.id, ...Object.fromEntries(changes) }) : group;
 }
 
 /** Closed as it was when all went (Ionic paints it while it leaves): only what it applies to refused keeps it open, on
@@ -143,13 +110,6 @@ async function save(): Promise<void> {
   }
   open.value = false;
 }
-
-// The marks the catalog brings are what the group already carries, not a change.
-const canDismiss = useUnsavedFormOnOpen(
-  'modifier-group-form',
-  () => ({ form: form.value, appliesTo: appliesToChanged.value ? appliesTo.value : null }),
-  open,
-);
 </script>
 
 <template>
@@ -161,78 +121,21 @@ const canDismiss = useUnsavedFormOnOpen(
     :submit-label="saved ? $t('modifier.groups.form.save') : $t('modifier.groups.form.create')"
     :pending="pending"
     :error="error"
-    :missing="missingOf({ name: form.name })"
+    :missing="form.rules.value.missing(values)"
     :ranges="[['min_choices', 'max_choices']]"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
       <div class="modifier-form">
-        <ion-input
-          data-testid="modifier-group-form-name"
-          name="name"
-          :value="form.name"
-          :label="$t('modifier.groups.form.name')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          :maxlength="255"
-          :error-text="fieldErrors.name"
-          :class="invalid(fieldErrors.name)"
-          @ion-input="form = { ...form, name: text($event.detail.value) }"
-        />
-        <ion-input
-          data-testid="modifier-group-form-kitchen_name"
-          name="kitchen_name"
-          :value="form.kitchenName"
-          :label="$t('modifier.groups.form.kitchenName')"
-          :helper-text="$t('modifier.groups.form.kitchenHint')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          :maxlength="255"
-          :error-text="fieldErrors.kitchen_name"
-          :class="invalid(fieldErrors.kitchen_name)"
-          @ion-input="form = { ...form, kitchenName: text($event.detail.value) }"
-        />
-        <div class="modifier-form__pair">
-          <DecimalInput
-            whole
-            testid="modifier-group-form-min_choices"
-            name="min_choices"
-            :model-value="form.min"
-            :label="$t('modifier.groups.form.min')"
-            :helper-text="$t('modifier.groups.form.minHint')"
-            :error-text="fieldErrors.min_choices"
-            @update:model-value="form = { ...form, min: $event }"
-          />
-          <DecimalInput
-            whole
-            testid="modifier-group-form-max_choices"
-            name="max_choices"
-            :model-value="form.max"
-            :label="$t('modifier.groups.form.max')"
-            :helper-text="$t('modifier.groups.form.maxHint')"
-            :error-text="fieldErrors.max_choices"
-            @update:model-value="form = { ...form, max: $event }"
-          />
-        </div>
-        <ion-toggle
-          data-testid="modifier-group-form-allow_repeat"
-          :checked="form.repeat"
-          label-placement="end"
-          justify="start"
-          @ion-change="form = { ...form, repeat: $event.detail.checked }"
-        >
-          {{ $t('modifier.groups.form.repeat') }}
-        </ion-toggle>
-        <DecimalInput
-          whole
-          testid="modifier-group-form-sort_order"
-          name="sort_order"
-          :model-value="form.order"
-          :label="$t('modifier.groups.form.order')"
-          :error-text="fieldErrors.sort_order"
-          @update:model-value="form = { ...form, order: $event }"
+        <OperationFields
+          v-for="part in [NAMES, CHOICES, REST]"
+          :key="part[0]"
+          v-model="values"
+          :class="{ 'modifier-form__pair': part === CHOICES }"
+          :form="form"
+          :only="part"
+          testid="modifier-group-form"
+          :field-errors="fieldErrors"
         />
         <GroupAppliesToFields
           v-model="appliesTo"
@@ -250,8 +153,6 @@ const canDismiss = useUnsavedFormOnOpen(
   gap: 14px;
 }
 .modifier-form__pair {
-  display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 14px;
 }
 </style>

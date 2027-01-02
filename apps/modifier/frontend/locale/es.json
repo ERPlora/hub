@@ -43,20 +43,10 @@
       "form": {
         "titleNew": "Nuevo grupo",
         "titleEdit": "Editando grupo — {name}",
-        "name": "Nombre",
-        "kitchenName": "Nombre en la comanda",
-        "kitchenHint": "Vacío: cocina lee el nombre.",
-        "min": "Mínimo",
-        "minHint": "0, opcional; 1 o más, obligatorio.",
-        "max": "Máximo",
-        "maxHint": "0, sin techo.",
-        "repeat": "Se puede repetir una opción",
-        "order": "Orden",
         "categories": "Categorías",
         "products": "Productos",
         "create": "Crear",
-        "save": "Guardar",
-        "maxBelowMin": "El máximo no puede ser menor que el mínimo (0 = sin techo)."
+        "save": "Guardar"
       },
       "delete": {
         "title": "Borrar grupo",
