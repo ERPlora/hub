@@ -133,6 +133,15 @@ class OperationWordsOut(Schema):
             "(`rows.price`): an amount in the minor unit of its currency, or a day of the week (from Monday, 0 or 1)."
         )
     )
+    names: dict[str, dict[str, str]] = Field(
+        default_factory=dict,
+        description=(
+            "The name the screens give each code of a closed list of its answer, in the person's language, by the path "
+            "of its datum through its objects and lists (`rows.status`) and at an object whose keys are open "
+            "(`scopes{}`)."
+        ),
+        examples=[{"rows.lifecycle_stage": {"lead": "Contacto"}}],
+    )
     money: BusinessMoney = Field(
         description="The business's currency, which its amounts are said in unless a datum names another."
     )

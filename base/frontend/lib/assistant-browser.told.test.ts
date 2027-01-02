@@ -6,6 +6,7 @@ import type { SessionMe } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { assistantPage } from '../__tests__/assistant-page';
+import { datumWords } from '../__tests__/datum-words';
 import { OWNER } from '../__tests__/mount-base';
 import { OPERATIONS_INDEX } from '../__tests__/operations-index';
 import { pageCall } from '../__tests__/page-call';
@@ -93,5 +94,24 @@ describe('what the model sends', () => {
     await use('hub_write', { operation: 'demo.item.create', input: { day_of_week: '2 (Wed)' }, summary: 'Un artículo' });
     expect(call.mock.calls).toEqual([['demo.item.list', { date: '2027-01-13' }], ['demo.item.create', { day_of_week: 2 }]]);
     expect(checked).toHaveBeenCalledWith('base.operation.check', { operation: 'demo.item.create', input: { day_of_week: 2 } });
+  });
+});
+
+describe('a value of a closed list', () => {
+  const STAGE = { risk: 'normal', fields: { lifecycle_stage: datumWords('Etapa', { options: { lead: 'Contacto' } }) }, answer: {}, names: { 'rows.lifecycle_stage': { lead: 'Contacto' } }, money: MONEY };
+
+  it('is read by the model by its name, never by its code', async () => {
+    words.mockResolvedValue(STAGE);
+    call.mockResolvedValue({ rows: [{ name: 'Lucía Gómez', lifecycle_stage: 'lead' }] });
+    expect(await assistant()('hub_read', LIST)).toEqual({ operation: 'demo.item.list', result: { rows: [{ name: 'Lucía Gómez', lifecycle_stage: 'Contacto' }] } });
+  });
+
+  it('that the model gives back by its name reaches the check, the card and the API as its code', async () => {
+    words.mockResolvedValue(STAGE);
+    const use = assistant();
+    await use('hub_read', { ...LIST, input: { lifecycle_stage: 'Contacto' } });
+    await use('hub_write', { operation: 'demo.item.create', input: { lifecycle_stage: 'Contacto' }, summary: 'Una clienta' });
+    expect(call.mock.calls).toEqual([['demo.item.list', { lifecycle_stage: 'lead' }], ['demo.item.create', { lifecycle_stage: 'lead' }]]);
+    expect(checked).toHaveBeenCalledWith('base.operation.check', { operation: 'demo.item.create', input: { lifecycle_stage: 'lead' } });
   });
 });

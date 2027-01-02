@@ -15,7 +15,9 @@ from live import assistant as shared
 from live.operations import Operation, registry
 from ninja import Field, Schema
 
-from base.operation_words import MAX_DEPTH, datum_words
+from base.assistant.screen_words import closed_codes
+from base.assistant.tools import NOT_FROM_CHAT
+from base.operation_words import MAX_DEPTH, answer_names, datum_words
 from base.schemas.assistant import SYSTEM_DATUM
 from base.weekdays import numbering
 from base.tests.po import po_entries
@@ -192,6 +194,48 @@ def test_every_day_of_the_week_the_api_takes_or_answers_is_declared_as_one():
     assert found == []
 
 
+#: The codes the assistant of the browser still reads as they are, by operation and by path, because no screen names
+#: them yet: those of the server's assistant (``assistant_closed_lists_known.json``, fiscal for the most part) and those
+#: of the reads only the browser's may call. Only ever shrink: naming a code takes it off.
+KNOWN_UNNAMED = {
+    **json.loads(Path(__file__).with_name("assistant_closed_lists_known.json").read_text(encoding="utf-8"))["unnamed"],
+    **json.loads(Path(__file__).with_name("browser_closed_lists_known.json").read_text(encoding="utf-8")),
+}
+
+
+def browser_operations() -> list[Operation]:
+    """What the assistant of the browser may call: the operations with a route but those never done from the chat."""
+    return [op for op in routed_operations() if op.name not in NOT_FROM_CHAT]
+
+
+def unnamed_in_answers(operations) -> dict[str, dict[str, list[str]]]:
+    """The codes of the closed lists ``operations`` answer that the assistant of the browser reads as they are, by
+    operation and by path: ``answer_names`` has no name for them, nor do their screens one that is only their code
+    with other capitals."""
+    found: dict[str, dict[str, list[str]]] = {}
+    for op in operations:
+        names = answer_names(op)
+        for at, prop in shared.schema_data(shared.output_schema(op)):
+            codes = () if numbering(prop) else closed_codes(op, at.name, at.mark, prop) or ()
+            said = names.get(at.path.replace("[]", ""), {})
+            left = {str(code) for code in codes if str(code) not in said and not _only_capitals(op, at, code)}
+            if left:
+                at_path = found.setdefault(op.name, {})
+                at_path[at.path] = sorted(left | set(at_path.get(at.path, ())))
+    return dict(sorted(found.items()))
+
+
+def _only_capitals(op: Operation, at, code) -> bool:
+    said = shared.screen_name(op, at.name, at.mark, code)
+    return said is not None and said.casefold() == str(code).casefold()
+
+
+def test_every_code_an_answer_carries_reaches_the_assistant_of_the_browser_by_its_name_but_the_known_ones():
+    """The assistant of the browser said «la etapa «lead» y origen «walk-in»» of a customer the list calls «Contacto»: it
+    read the answer as the API writes it. A new closed list its screens do not name fails here."""
+    assert unnamed_in_answers(browser_operations()) == dict(sorted(KNOWN_UNNAMED.items()))
+
+
 class LineIn(Schema):
     line_id: str
     weekday: int = Field(0, description="0 = Monday … 6 = Sunday.")
@@ -228,6 +272,7 @@ def test_the_checks_find_an_untranslated_name_an_unnamed_value_and_a_version_ins
     assert system_data_shown(refund) == ["demo.item.refund:version"]
     schema = shared.input_schema(refund)
     assert list(days_by_number(schema, schema.get("$defs", {}))) == ["lines.weekday"]
+    assert unnamed_in_answers([refund]) == {"demo.item.refund": {"lines[].trigger_code": ["event"]}}
 
 
 def test_a_label_said_the_same_in_both_languages_counts_only_when_a_catalogue_says_so():

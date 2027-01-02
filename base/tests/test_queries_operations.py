@@ -90,6 +90,13 @@ def test_the_words_of_an_operation_bring_the_currency_of_the_business_the_card_p
     assert ask("base.operation.words", operation="inventory.product.create")["money"] == {"currency": "EUR", "decimals": 2}
 
 
+def test_the_words_of_an_operation_name_each_code_of_a_closed_list_of_its_answer():
+    """The assistant of the browser said «lead» and «walk-in» of a customer the list calls «Contacto»: with these names it
+    reads the customer's stage and source by them."""
+    names = ask("base.operation.words", language="es", operation="customer.customer.list")["names"]
+    assert (names["rows.lifecycle_stage"]["lead"], names["rows.source"]["walk_in"]) == ("Contacto", "En el local")
+
+
 def test_the_words_of_an_operation_are_in_the_language_of_the_person():
     said = {
         language: ask("base.operation.words", language=language, operation="inventory.product.create")["fields"]["price"]

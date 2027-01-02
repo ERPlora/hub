@@ -3966,7 +3966,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:453fbc0da7f7 -->
+<!-- from WORKBOOK.md sha256:cdc53169e3f0 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3985,7 +3985,8 @@ Steps:
      employee that their role does not let them assign it and who can. If what they ask belongs to an app the business has turned off, it tells
      them so and that it is turned on in Apps › "Add apps", without doing it with another app. It tells when something
      happened in the time of the business, as the
-     screens do; an amount, in its currency ("€25.00"), and a date or a series that repeats, with its day of the week.
+     screens do; an amount, in its currency ("€25.00"); a date or a series that repeats, with its day of the week, and
+     each option of a list, by the name its screen gives it ("1st purchase", "Walk-in", "Waiting"), never by its code.
      Before proposing a change it asks one short question, and proposes nothing, if the person tells
      something without asking for anything ("3 bottles got broken"), if what they name fits more than one record or
      none for sure, if a required datum is missing that no read gives, or if it can be once or always ("we're closed
