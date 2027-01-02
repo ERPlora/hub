@@ -11,6 +11,7 @@ from pydantic import AwareDatetime, field_validator, model_validator
 from apps.flow.models import EVENT_MAX_LENGTH
 from apps.flow.schemas.fields import (
     AN_EVENT,
+    AN_EVENT_CONDITION,
     BAD_EVENT,
     FILTER_INPUT_ONLY,
     NO_EVENT,
@@ -20,6 +21,7 @@ from apps.flow.schemas.fields import (
     Document,
     Time,
 )
+from base.weekdays import Weekday
 
 #: How an automation starts, as the editor names each way (``FlowConfig.choices``).
 TRIGGER_KIND = {"choices_of": "trigger_kind"}
@@ -33,6 +35,7 @@ class EventTrigger(Document):
     )
     filter: Condition = Field(
         default_factory=dict,
+        json_schema_extra=AN_EVENT_CONDITION,
         description="«Only when…»: comparisons on what the event brings (`input.…`), as in a condition's `when`.",
     )
 
@@ -62,8 +65,8 @@ class ScheduleTrigger(Document):
         description="How often: day, week or month."
     )
     time: Time = Field(description="At what time, HH:MM (24 h).")
-    weekday: int | None = Field(
-        None, title=gettext_noop("Day of the week"), ge=0, le=6, description="For `week`: the day, 0 = Monday … 6 = Sunday."
+    weekday: Weekday | None = Field(
+        None, title=gettext_noop("Day of the week"), description="For `week`: the day, 0 = Monday … 6 = Sunday."
     )
     day: int | None = Field(
         None, title=gettext_noop("Day of the month"),

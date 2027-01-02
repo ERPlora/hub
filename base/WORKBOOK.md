@@ -3871,7 +3871,10 @@ Pasos:
      paso dentro de su automatización, lo que manda Microsoft al volver de iniciar sesión) no sale. Una automatización
      sale con las palabras de su editor: cómo arranca («Tipo: Pasa algo»), qué tiene que pasar («Qué pasa: Un
      artículo cruza su stock mínimo»), cada paso por lo que hace («Paso: Hacer algo · Acción: Crear una tarea») y lo que
-     manda cada paso con las palabras de esa acción («Con: Prioridad: Alta»). Un
+     manda cada paso con las palabras de esa acción («Con: Prioridad: Alta»); su «Solo si…» y la condición de un paso,
+     con las frases del editor («Diferencia distinto de 0»), un dato de la automatización que va dentro de un texto, por
+     su nombre («Revisar el descuadre de la caja «Número»»), y el día de una automatización semanal, por el suyo («Día
+     de la semana: Lunes»). Un
      registro cuyo nombre la persona no puede leer sale con su identificador,
      y una contraseña, tapada. La frase va en el idioma de la persona, y un texto suyo que se guarda (un motivo, una nota)
      va con sus palabras. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo

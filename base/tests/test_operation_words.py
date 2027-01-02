@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, SecretStr
 
 from base.operation_words import ANSWER_DEPTH, answer_marks, answered_marks, datum_words, record_read, risk_of, shapes, words_of
 from base.schemas.operations import OperationWordsOut
-from base.weekdays import numbering
+from base.weekdays import IsoWeekday, Weekday, numbering
 
 
 def spanish(operation: str) -> dict:
@@ -116,6 +116,20 @@ def test_optional_nested_and_recursive_data_are_told_and_end():
     assert words["currency"]["currency"] == {"read": "", "param": "", "code": ""}
     # An option nobody named is not told: the card says it as it is sent.
     assert words["size"]["options"] == {}
+
+
+class Week(BaseModel):
+    weekday: Weekday | None = None
+    iso: IsoWeekday = 1
+
+
+@pytest.mark.parametrize(("language", "monday", "sunday"), [("es", "Lunes", "Domingo"), ("en", "Monday", "Sunday")])
+def test_a_day_of_the_week_no_field_of_its_app_names_is_said_by_its_name(language, monday, sunday):
+    """A weekly automation said «Día de la semana: 0»: a day its app keeps in no field of its models had no name."""
+    with translation.override(language):
+        words = datum_words(get("reservation.reservation.create"), Week.model_json_schema())
+    assert (words["weekday"]["options"]["0"], words["weekday"]["options"]["6"]) == (monday, sunday)
+    assert (words["iso"]["options"]["1"], words["iso"]["options"]["7"]) == (monday, sunday)
 
 
 # ── What an answer carries that its number alone does not say ────────────────────────────────────────────────────

@@ -3966,7 +3966,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:ef815866e3df -->
+<!-- from WORKBOOK.md sha256:f4b7789a063c -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -4002,7 +4002,9 @@ Steps:
      automation, what Microsoft sends on the way back from signing in) does not show. An automation shows in the words
      of its editor: how it starts ("Kind: Something happens"), what has to happen ("What happens: An item crosses its
      minimum stock"), each step by what it does ("Step: Do something · Action: Create a task") and what each step sends
-     in the words of that action ("With: Priority: High"). A record whose name the person cannot read shows its
+     in the words of that action ("With: Priority: High"); its "Only if…" and the condition of a step, in the phrases of
+     the editor ("Difference not equal to 0"), a datum of the automation inside a text, by its name ("Check the
+     difference of till “Number”"), and the day of a weekly automation, by its own ("Day of the week: Monday"). A record whose name the person cannot read shows its
      identifier, and a password is covered. The sentence is in the person's language, and a text
      of theirs that is saved (a reason, a note) keeps their words. With
      "Run it" it is done; with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they

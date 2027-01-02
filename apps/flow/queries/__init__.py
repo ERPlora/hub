@@ -16,6 +16,7 @@
 
 from . import (
     call_keys as call_keys,
+    card_words as card_words,
     catalog as catalog,
     drafts as drafts,
     dry_run as dry_run,

@@ -209,18 +209,16 @@ test('BASE-F144 — an automation is said in the words of its editor, and the ke
   await login(page, A, '/');
   await turnOnMissing(context, A, ['flow', 'task', 'inventory'], turnedOn);
   try {
-    const trigger = { kind: 'event', event: 'inventory.stock.threshold_crossed' };
-    const steps = [{ id: 'restock', kind: 'command', operation: 'task.task.create', params: { title: 'Restock', priority: 'high' } }];
+    const trigger = { kind: 'event', event: 'inventory.stock.threshold_crossed', filter: { 'input.crossing': { eq: 'below' } } };
+    const steps = [{ id: 'restock', kind: 'command', operation: 'task.task.create', params: { title: 'Restock {{input.name}}', priority: 'high' } }];
     const input = { name: 'Low stock', trigger, steps };
     await scripted(page, [[['hub_write', { operation: 'flow.flow.create', input, summary: 'Create the low stock automation' }]]]);
     await openBrowserAssistant(page);
 
     await askForACard(page, 'Avísame cuando quede poco stock');
-    for (const said of ['Kind: Something happens', 'What happens: An item crosses its minimum stock', 'Step: Do something', 'Action: Create a task', 'Priority: High']) {
-      await expect(card(page)).toContainText(said);
-    }
-    await expect(card(page)).not.toContainText('restock');
-    await expect(card(page)).not.toContainText('threshold_crossed');
+    const said = ['Kind: Something happens', 'What happens: An item crosses its minimum stock', 'Crossing equal to Low stock', 'Step: Do something'];
+    for (const words of [...said, 'Action: Create a task', 'Restock “Name”', 'Priority: High']) await expect(card(page)).toContainText(words);
+    for (const code of ['restock', 'threshold_crossed', 'input.', 'Eq:', '{{']) await expect(card(page)).not.toContainText(code);
     await shotsKept(page, 'BASE-F144-AUTOMATION', () => expect(card(page)).toBeVisible());
     await page.setViewportSize({ width: 1440, height: 900 });
     await decide(page, 'cancel');

@@ -250,7 +250,7 @@ def describe_clause(path: str, op: str, value: Any, p: Phrasing) -> str:
     return f"{what} {operator} {_value_text(shown, p)}"
 
 
-def _templated(text: Any, p: Phrasing) -> str:
+def templated(text: Any, p: Phrasing) -> str:
     """A text with ``{{…}}`` data, each datum by its words between the quotation marks of its language."""
     if text is None:
         return ""
@@ -302,7 +302,7 @@ def _asked(key: str, field: str, empty: str) -> Callable[[dict, Phrasing], str]:
     """A step that says a text of its own: a question, or what it asks the assistant."""
 
     def describe(step: dict, p: Phrasing) -> str:
-        text = _templated(step.get(field), p)
+        text = templated(step.get(field), p)
         said = p.words["steps"]["describe"]
         return _fill(said[key], **{field: text}) if text else said[empty]
 

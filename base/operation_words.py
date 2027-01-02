@@ -12,7 +12,7 @@ from live import assistant as shared
 from live.errors import NotFound
 from live.operations import Operation, registry
 
-from base.weekdays import numbering
+from base.weekdays import numbering, weekday_name
 
 #: How deep an object inside another is told: a schema may hold itself.
 MAX_DEPTH = 4
@@ -153,9 +153,13 @@ def _first(shapes: list[dict], mark: str) -> object:
 
 
 def _options(op: Operation, name: str, shape: dict) -> Iterator[tuple[str, str]]:
-    """The values of a closed list that have a name, each with it: one alone (``const``) too."""
+    """The values of a closed list that have a name, each with it: one alone (``const``) too. A day of the week no field
+    of its app names goes by the day's name."""
     app_label, field = shared.choices_of(op.app_label, name, shape)
+    first = {"weekday": 0, "iso_weekday": 1}.get(numbering(shape) or "")
     for value in [*shape.get("enum", []), *([shape["const"]] if "const" in shape else [])]:
         label = shared.choice_label(app_label, op.name.split(".")[1], field, value)
+        if label is None and first is not None:
+            label = weekday_name(value - first)
         if label is not None:
             yield str(value), str(label)
