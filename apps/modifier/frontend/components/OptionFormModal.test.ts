@@ -4,17 +4,28 @@
 // what changed (an emptied tax category gives the dish's back). A supplement that is not an amount is
 // never sent; the server's refusals go under their field.
 import { Combo } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
+import { formsOfTheScreens } from '../../../../frontend/__tests__/operation-forms';
 import type { Business } from '../../../../base/frontend/operations/business';
 import type { GroupOut, OptionOut } from '../operations';
 import { expectSaveWaitsForMoney, expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { business, click, ionChecked, ionValue, JAPANESE, KUWAITI, mountModifier, POLISH, settle } from '../__tests__/mount-modifier';
 import OptionFormModal from './OptionFormModal.vue';
 
-type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; errorText?: string; helperText?: string; disabled?: boolean };
+type Control = HTMLElement & {
+  label?: string;
+  value?: unknown;
+  checked?: boolean;
+  errorText?: string;
+  helperText?: string;
+  disabled?: boolean;
+  maxlength?: number;
+};
+
+afterEach(() => formsOfTheScreens());
 
 const DRINKS = { id: 'g1', name: 'Drinks' } as GroupOut;
 const SODA: OptionOut = {
@@ -273,6 +284,40 @@ describe('OptionFormModal: the business answers after the form opened', () => {
     expect({ whileWaiting, onceAnswered: s.field('price_delta').errorText || undefined }).toEqual({ whileWaiting: [typed, undefined], onceAnswered: undefined });
     await click(s.save());
     expect(s.sent().map((call) => (call.body as { price_delta: number }).price_delta)).toEqual([delta]);
+  });
+});
+
+describe('OptionFormModal: the rules of its operation’s model', () => {
+  type Field = { name: string; max_length: number | null; required: boolean; default: unknown };
+  const changed = (changes: Record<string, Partial<Field>>) => (form: { fields: Field[] }) => ({
+    ...form,
+    fields: form.fields.map((field) => ({ ...field, ...changes[field.name] })),
+  });
+
+  it('limits and requires what the server says, and starts a new option as its model does', async () => {
+    formsOfTheScreens({
+      'modifier.option.create': changed({
+        name: { max_length: 80 },
+        kitchen_name: { max_length: 60, required: true },
+        is_default: { default: true },
+        sort_order: { default: 7 },
+      }) as never,
+    });
+    const s = await setup();
+    expect([s.field('name').maxlength, s.field('kitchen_name').maxlength]).toEqual([80, 60]);
+    expect([s.field('is_default').checked, s.field('sort_order').value]).toEqual([true, '7']);
+    expect(await markedOnPress(s.save())).toEqual(['name', 'kitchen_name']);
+  });
+
+  it('editing reads the model of the update: an emptied name is marked, an emptied order is sent as 0', async () => {
+    const s = await setup(SODA);
+    await ionValue(s.field('name'), '', 'ionInput');
+    expect(await markedOnPress(s.save())).toEqual(['name']);
+    s.answer(200, { ...SODA, sort_order: 0 });
+    await ionValue(s.field('name'), 'Soda', 'ionInput');
+    await ionValue(s.field('sort_order'), '', 'ionInput');
+    await click(s.save());
+    expect(s.sent().map((call) => call.body)).toEqual([{ id: 'o1', sort_order: 0 }]);
   });
 });
 

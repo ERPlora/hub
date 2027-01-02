@@ -4,11 +4,12 @@
 // business answers; signed: negative is a discount; empty or 0, free), «Own tax category» (searched in Taxes; empty =
 // the dish's), «Chosen by default», the allergens it adds to the dish (MODIFIER-F11) and Order; Edit opens «Editing
 // option — {name}» and sends only what changed with `modifier.option.update` (an emptied tax category sends `''`, the
-// dish's again). «Create» / «Save» wait in grey until the business has answered its money (the supplement is read in
-// it; hub#918). A supplement that is not an amount is never sent; the server's refusals (a taken name, too many
-// defaults, an own line worth nothing, an allergen off the list) stay under their field.
-import { type AllergenCode, AllergenSelect, Combo, type ComboOption, DecimalInput, FormModal, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
-import { useCommand, useLiveClient } from '@erplora/ui/sdk';
+// dish's again). What is required, the longest names and what a new option starts with are the model's of the
+// operation it sends (`base.operation.form`). «Create» / «Save» wait in grey until the business has answered its money
+// (the supplement is read in it; hub#918). A supplement that is not an amount is never sent; the server's refusals (a
+// taken name, too many defaults, an own line worth nothing, an allergen off the list) stay under their field.
+import { type AllergenCode, AllergenSelect, Combo, type ComboOption, DecimalInput, FormModal, moneyFieldText, MoneyInput, parseMoney, useOperationForm } from '@erplora/ui/components';
+import { type InputOf, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -18,7 +19,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { searchTaxCategories } from '../lib/pickers';
-import type { GroupOut, OptionIn, OptionOut, OptionPatchIn } from '../operations';
+import type { GroupOut, OptionOut, OptionPatchIn } from '../operations';
 
 const props = defineProps<{
   /** The group the option belongs to. */
@@ -29,14 +30,15 @@ const props = defineProps<{
 
 const open = defineModel<boolean>('open', { default: false });
 
+/** What the window holds, by the name the server gives each datum; the supplement as typed. */
 interface Form {
   name: string;
-  kitchenName: string;
+  kitchen_name: string;
   price: string;
   tax: ComboOption | null;
-  isDefault: boolean;
+  is_default: boolean;
   allergens: AllergenCode[];
-  order: string;
+  sort_order: string;
 }
 
 const t = useT();
@@ -45,13 +47,18 @@ const client = useLiveClient();
 const money = useBusinessMoney();
 const creation = useCommand('modifier.option.create');
 const update = useCommand('modifier.option.update');
+const created = useOperationForm('modifier.option.create');
+const edited = useOperationForm('modifier.option.update');
+/** What the server judges each datum by: the model of the operation «Save» sends. */
+const model = computed(() => (props.option ? edited : created).model.value);
+const rules = computed(() => (props.option ? edited : created).rules.value);
 const pending = computed(() => creation.pending.value || update.pending.value);
 const error = computed(() => (props.option ? update.error.value : creation.error.value));
 const title = computed(() =>
   props.option ? t('modifier.options.form.titleEdit', { name: props.option.name }) : t('modifier.options.form.titleNew'),
 );
 const searchTax = computed(() => searchTaxCategories(client, t, locale.value));
-const form = ref<Form>({ name: '', kitchenName: '', price: '', tax: null, isDefault: false, allergens: [], order: '0' });
+const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 /** The fourteen are refused as one group: each mark tells the window, which takes their refusal away. */
 const allergensChanged = useGroupChange('allergensGroup');
 /** A save was tried: a supplement that is not an amount says so even before leaving the field. */
@@ -63,23 +70,31 @@ function setAllergens(allergens: AllergenCode[]): void {
 }
 
 function fromOption(option: OptionOut | null): Form {
-  if (!option) return { name: '', kitchenName: '', price: '', tax: null, isDefault: false, allergens: [], order: '0' };
+  if (!option) {
+    const start = created.rules.value.blank();
+    const [name, kitchen_name, price, sort_order] = [start.name, start.kitchen_name, start.price_delta, start.sort_order].map(text);
+    return { name, kitchen_name, price, tax: null, is_default: start.is_default === true, allergens: [], sort_order };
+  }
   return {
     name: option.name,
-    kitchenName: option.kitchen_name,
+    kitchen_name: option.kitchen_name,
     price: moneyFieldText(option.price_delta, locale.value, money.value),
     tax: option.tax_category_key ? { id: option.tax_category_key, label: option.tax_category_name ?? option.tax_category_key } : null,
-    isDefault: option.is_default,
+    is_default: option.is_default,
     allergens: [...option.allergens],
-    order: String(option.sort_order),
+    sort_order: String(option.sort_order),
   };
 }
+const form = ref<Form>(fromOption(null));
+/** What the window opened with, to tell whether the person has touched it. */
+let startedWith = '';
 
 watch(
   () => [open.value, props.option?.id] as const,
   ([isOpen]) => {
     if (!isOpen) return;
     form.value = fromOption(props.option);
+    startedWith = JSON.stringify(form.value);
     tried.value = false;
     creation.error.value = null;
     update.error.value = null;
@@ -97,43 +112,23 @@ watch(money, (now, before) => {
   form.value = { ...form.value, price: props.option ? moneyFieldText(props.option.price_delta, locale.value, now) : '' };
 });
 
-const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
-/** A whole number as the server takes it; anything else as typed, for the server to refuse. */
-const whole = (value: string): number => (serverWhole(value) ?? value.trim()) as number;
 
-function fields(cents: number): Required<Omit<OptionIn, 'group' | 'group_id'>> {
-  const f = form.value;
-  return {
-    name: f.name.trim(),
-    kitchen_name: f.kitchenName.trim(),
-    price_delta: cents,
-    tax_category_key: f.tax?.id ?? '',
-    is_default: f.isDefault,
-    sort_order: whole(f.order || '0'),
-    allergens: f.allergens,
-  };
+/** What the window sends: what was typed as the server reads it, and an emptied order as a new option starts it. */
+function fields(cents: number): Record<string, unknown> {
+  const { name, kitchen_name, is_default, sort_order, tax, allergens } = form.value;
+  const untouched = created.rules.value.sent(created.rules.value.blank());
+  const typed = rules.value.sent({ name, kitchen_name, is_default, sort_order });
+  return { ...untouched, ...typed, price_delta: cents, tax_category_key: tax?.id ?? '', allergens };
 }
 
 /** Two values of a field are the same; two lists of allergens, when they hold the same codes in the same order. */
 const same = (a: unknown, b: unknown): boolean => (Array.isArray(a) && Array.isArray(b) ? a.join() === b.join() : a === b);
 
 function patch(option: OptionOut, cents: number): OptionPatchIn {
-  const out: OptionPatchIn = { id: option.id };
-  const now = fields(cents);
-  const before = {
-    name: option.name,
-    kitchen_name: option.kitchen_name,
-    price_delta: option.price_delta,
-    tax_category_key: option.tax_category_key ?? '',
-    is_default: option.is_default,
-    sort_order: option.sort_order,
-    allergens: option.allergens,
-  };
-  for (const key of Object.keys(now) as Array<keyof typeof now>) {
-    if (!same(now[key], before[key])) (out as Record<string, unknown>)[key] = now[key];
-  }
-  return out;
+  const stored: Record<string, unknown> = { ...option, tax_category_key: option.tax_category_key ?? '' };
+  const changes = Object.entries(fields(cents)).filter(([key, value]) => !same(value, stored[key]));
+  return { id: option.id, ...Object.fromEntries(changes) };
 }
 
 async function save(): Promise<void> {
@@ -147,12 +142,21 @@ async function save(): Promise<void> {
   const cents = read.cents ?? 0;
   try {
     if (props.option) await update.run(patch(props.option, cents));
-    else await creation.run({ group_id: props.group.id, ...fields(cents) });
+    else await creation.run({ group_id: props.group.id, ...fields(cents) } as InputOf<'modifier.option.create'>);
   } catch {
     return; // The dialog paints the error; what was typed stays.
   }
   open.value = false;
 }
+
+/** What «Save» marks: what the model requires in what the window sends (an empty supplement is free). */
+const missing = computed(() => rules.value.missing(fields(0)));
+
+// Opened before the model of a new option arrived: it starts again with what a new one starts with, while untouched.
+watch(created.model, (now, before) => {
+  if (!open.value || !now || before || props.option || JSON.stringify(form.value) !== startedWith) return;
+  form.value = fromOption(null);
+});
 
 // An untouched supplement follows the business's money when it answers after the window opened: that is no change.
 const canDismiss = useUnsavedFormOnOpen(
@@ -161,7 +165,7 @@ const canDismiss = useUnsavedFormOnOpen(
     const stored = props.option ? moneyFieldText(props.option.price_delta, locale.value, money.value) : '';
     return { ...form.value, price: form.value.price === stored ? null : form.value.price };
   },
-  open,
+  () => open.value && !!model.value,
 );
 </script>
 
@@ -174,7 +178,7 @@ const canDismiss = useUnsavedFormOnOpen(
     :submit-label="option ? $t('modifier.options.form.save') : $t('modifier.options.form.create')"
     :pending="pending"
     :error="error"
-    :missing="missingOf({ name: form.name })"
+    :missing="missing"
     :submit-disabled="!money"
     @submit="save"
   >
@@ -189,7 +193,7 @@ const canDismiss = useUnsavedFormOnOpen(
           label-placement="floating"
           fill="outline"
           mode="md"
-          :maxlength="255"
+          :maxlength="rules.maxLength('name')"
           :error-text="fieldErrors.name"
           :class="invalid(fieldErrors.name)"
           @ion-input="form = { ...form, name: text($event.detail.value) }"
@@ -197,15 +201,15 @@ const canDismiss = useUnsavedFormOnOpen(
         <ion-input
           data-testid="modifier-option-form-kitchen_name"
           name="kitchen_name"
-          :value="form.kitchenName"
+          :value="form.kitchen_name"
           :label="$t('modifier.options.form.kitchenName')"
           label-placement="floating"
           fill="outline"
           mode="md"
-          :maxlength="255"
+          :maxlength="rules.maxLength('kitchen_name')"
           :error-text="fieldErrors.kitchen_name"
           :class="invalid(fieldErrors.kitchen_name)"
-          @ion-input="form = { ...form, kitchenName: text($event.detail.value) }"
+          @ion-input="form = { ...form, kitchen_name: text($event.detail.value) }"
         />
         <MoneyInput
           v-model="form.price"
@@ -232,10 +236,10 @@ const canDismiss = useUnsavedFormOnOpen(
         <ion-toggle
           data-testid="modifier-option-form-is_default"
           name="is_default"
-          :checked="form.isDefault"
+          :checked="form.is_default"
           label-placement="end"
           justify="start"
-          @ion-change="form = { ...form, isDefault: $event.detail.checked }"
+          @ion-change="form = { ...form, is_default: $event.detail.checked }"
         >
           {{ $t('modifier.options.form.default') }}
         </ion-toggle>
@@ -261,10 +265,10 @@ const canDismiss = useUnsavedFormOnOpen(
           whole
           testid="modifier-option-form-sort_order"
           name="sort_order"
-          :model-value="form.order"
+          :model-value="form.sort_order"
           :label="$t('modifier.options.form.order')"
           :error-text="fieldErrors.sort_order"
-          @update:model-value="form = { ...form, order: $event }"
+          @update:model-value="form = { ...form, sort_order: $event }"
         />
       </div>
     </template>
