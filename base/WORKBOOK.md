@@ -3876,7 +3876,8 @@ Pasos:
      manda cada paso con las palabras de esa acción («Con: Prioridad: Alta»); su «Solo si…» y la condición de un paso,
      con las frases del editor («Diferencia distinto de 0»), un dato de la automatización que va dentro de un texto, por
      su nombre («Revisar el descuadre de la caja «Número»»), y el día de una automatización semanal, por el suyo («Día
-     de la semana: Lunes»). Un
+     de la semana: Lunes»). Un campo propio nuevo dice de qué fichas es por su nombre («En: Clientes»), y el valor de
+     un campo de sí o no, como la ficha («Valor: Sí»). Un
      registro cuyo nombre la persona no puede leer sale con su identificador,
      y una contraseña, tapada. La frase va en el idioma de la persona, y un texto suyo que se guarda (un motivo, una nota)
      va con sus palabras. Con «Ejecutar» se hace; con «Cancelar» no se hace nada, y el asistente lo sabe. Si lo

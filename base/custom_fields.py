@@ -17,6 +17,7 @@ from dataclasses import dataclass
 
 from django.db.models import Model
 from django.utils.functional import Promise
+from django.utils.translation import pgettext
 from live.meta import all_live_app_configs
 
 #: The attribute of a ``LiveAppConfig`` that names its records with custom fields.
@@ -81,3 +82,15 @@ def permission_of(model: type[Model] | Model) -> str | None:
     """The permission the fields of the records of ``model`` ask for, besides the record's own."""
     return declared()[entity_of(model)].permission
 
+
+
+#: How a yes or no field's value may be written, and what it is kept as.
+BOOLEANS = {"true": "true", "1": "true", "false": "false", "0": "false"}
+
+
+def yes_or_no(value: str) -> str | None:
+    """A yes or no field's ``value`` as its record shows it, in the active language; ``None`` when it is neither."""
+    kept = BOOLEANS.get(value.lower())
+    if kept is None:
+        return None
+    return pgettext("custom field value", "Yes") if kept == "true" else pgettext("custom field value", "No")

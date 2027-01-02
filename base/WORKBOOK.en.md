@@ -3966,7 +3966,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:cdc53169e3f0 -->
+<!-- from WORKBOOK.md sha256:ca7766c3f8ee -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -4006,7 +4006,8 @@ Steps:
      minimum stock"), each step by what it does ("Step: Do something · Action: Create a task") and what each step sends
      in the words of that action ("With: Priority: High"); its "Only if…" and the condition of a step, in the phrases of
      the editor ("Difference not equal to 0"), a datum of the automation inside a text, by its name ("Check the
-     difference of till “Number”"), and the day of a weekly automation, by its own ("Day of the week: Monday"). A record whose name the person cannot read shows its
+     difference of till “Number”"), and the day of a weekly automation, by its own ("Day of the week: Monday"). A new custom field says which records it is
+     of by their name ("In: Customers"), and the value of a yes or no field as the record shows it ("Value: Yes"). A record whose name the person cannot read shows its
      identifier, and a password is covered. The sentence is in the person's language, and a text
      of theirs that is saved (a reason, a note) keeps their words. With
      "Run it" it is done; with "Cancel" nothing is done, and the assistant knows. If a manager has to approve it, they
