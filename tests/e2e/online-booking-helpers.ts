@@ -1,7 +1,7 @@
 // What the Online booking specs share: the cast (Appointments' salon, `openForACut`, with the booking page on), the
 // clean-up of a spec's rows by the name they carry, and the settings of Appointments and of the page read before a spec
 // and put back after it, with the business without the logo a spec uploaded.
-import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
 import { psql } from './psql';
@@ -11,7 +11,7 @@ import { hasBusinessLogo, removeBusinessLogo } from './business-logo';
 import { cardDeletes } from './customer-helpers';
 import { pickDay } from './date-time-fields';
 import { shown } from './page-on-view';
-import { ownerPage, post, rowAction } from './service-helpers';
+import { noHorizontalScroll, ownerPage, post, rowAction } from './service-helpers';
 
 /** Removes every row a spec named `tag…`: its bookings, the salon (`salonCleanUp`) and its customers. */
 function cleanUp(tag: string): void {
@@ -125,4 +125,19 @@ export async function fillTheBookingPage(page: Page, who: Cast, day: string, nam
   await page.locator('[data-testid="ob-preview-time-10:00"]').click();
   await page.locator('[data-testid=ob-preview-name] input').fill(name);
   await page.locator('[data-testid=ob-preview-phone] input').fill(`6${String(Date.now()).slice(-8)}`);
+}
+
+/** `page` does not scroll sideways (`label`) with the personal `link` of the booking as wide as its token can make it.
+ *  The token is random base64url: where it has a «-» the browser may break the link there, and without one it cannot, so
+ *  measured as it comes a box that grows under the link fails one booking in two. The link is measured without its «-»
+ *  and then shows its own text again. */
+export async function fitsAnyToken(page: Page, link: Locator, label: string): Promise<void> {
+  const text = (await link.textContent()) ?? '';
+  expect(text.length, 'a personal link to measure').toBeGreaterThan(40);
+  await link.evaluate((element, unbroken) => (element.textContent = unbroken), text.replaceAll('-', '0'));
+  try {
+    await noHorizontalScroll(page, label);
+  } finally {
+    await link.evaluate((element, own) => (element.textContent = own), text);
+  }
 }
