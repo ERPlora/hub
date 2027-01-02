@@ -71,6 +71,9 @@ def merged_page(  # noqa: PLR0913, PLR0917
 ) -> tuple[list[dict], int]:
     """A page of two sorted sources: ``first`` (few rows, in memory) and ``rest`` (a sorted queryset of
     any size, read only around the page). Returns the page's rows and the total."""
+    total = len(first) + rest.count()
+    if offset >= total:
+        return [], total
     first = sorted(first, key=key, reverse=descending)
 
     def before(a: tuple, b: tuple) -> bool:
@@ -84,7 +87,7 @@ def merged_page(  # noqa: PLR0913, PLR0917
         included = [item for item in first if not before(key(item), pivot)]
     start = skip + (len(first) - len(included))
     merged = sorted(window + included, key=key, reverse=descending)
-    return merged[offset - start : offset - start + limit], len(first) + rest.count()
+    return merged[offset - start : offset - start + limit], total
 
 
 def _final_row(ticket: Ticket) -> dict:

@@ -3,7 +3,7 @@ name = "hub"
 version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
-    "django>=6.1",
+    "django>=6.1.4",
     "daphne>=4.2",
     "erplora-live",
     "psycopg[binary,pool]>=3.3",
@@ -23,7 +23,7 @@ dependencies = [
     "croniter>=6",
     "geopy>=2.5",
     "django-storages[s3]>=1.14.6",
-    "pillow>=12.3.0",
+    "pillow>=13.0.0",
     "argon2-cffi>=25.1",
     "xlsxwriter>=3.2.9",
     "imapclient>=4.3",
