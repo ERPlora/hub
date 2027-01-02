@@ -6,13 +6,13 @@ import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useLocale } from '../composables/useT';
-import type { WithholdingRate } from '../invoice-withholding';
+import type { InvoiceCreateIn } from '../../../../frontend/generated/operation-types/invoice';
 import { formatPercent } from '../lib/format';
 import { HOME_COUNTRY } from '../lib/recipient';
 import { WITHHOLDING_RATES } from '../lib/withholding';
 
 defineProps<{ errorText?: string }>();
-const rate = defineModel<WithholdingRate | null>({ required: true });
+const rate = defineModel<NonNullable<InvoiceCreateIn['withholding_rate']> | null>({ required: true });
 
 /** What the select holds for «No withholding». */
 const NONE = 0;
@@ -33,7 +33,7 @@ const asked = computed(() => (business.value?.country || HOME_COUNTRY) === HOME_
     :value="rate ?? NONE"
     :error-text="errorText"
     :class="{ 'ion-invalid': !!errorText, 'ion-touched': !!errorText }"
-    @ion-change="rate = ($event.detail.value || null) as WithholdingRate | null"
+    @ion-change="rate = ($event.detail.value || null) as NonNullable<InvoiceCreateIn['withholding_rate']> | null"
   >
     <ion-select-option :value="NONE">
       {{ $t('invoice.withholding.none') }}

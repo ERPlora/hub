@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { resolveIcon } from '../../../../packages/ui/src/shell/icons';
 import { EMPLOYEE, click, flush, ionChecked, ionValue, mountAttendance, settle } from '../__tests__/mount-attendance';
 import { between, pressEnter, refusalMarks } from '../../../../base/frontend/__tests__/settings-form';
-import type { SettingsOut } from '../operations';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/attendance';
 import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import SettingsPage from './SettingsPage.vue';
 

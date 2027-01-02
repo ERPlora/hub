@@ -19,8 +19,8 @@ export interface RowActivation {
 }
 
 /** `page` with the row `id` marked as being activated; nothing before the list's first result or without an id. */
-function marked<P extends { rows: Row[] }>(page: P | undefined, id: string | undefined): P | undefined {
-  if (!page || id === undefined) return undefined;
+function marked<P extends { rows: Row[] }>(page: P | undefined, id: string | null | undefined): P | undefined {
+  if (!page || !id) return undefined;
   return { ...page, rows: page.rows.map((row) => (row.id === id ? { ...row, activating: true } : row)) };
 }
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { TemplateLogoIn } from '../operations/templates';
+import type { TemplateLogoIn } from '../../../../frontend/generated/operation-types/invoice';
 
 /** A template's own logo in its window: what it shows (empty: the business's) and the file to upload when it is saved. */
 export interface LogoDraft {

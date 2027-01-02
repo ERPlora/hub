@@ -24,11 +24,9 @@ from .reads import SYSTEM, review_hours
     permission=SYSTEM,
     input=EmptyIn,
     output=PendingOut,
-    ai={
-        "description": "System only, for the scheduler: when the first working day still open becomes a forgotten "
-        "one (attendance.record.review_stale); none when no day is open."
-    },
 )
 def next_review(ctx: OperationContext, data: EmptyIn) -> dict:
+    """For the scheduler: when the first working day still open becomes a forgotten one
+    (attendance.record.review_stale); none when no day is open."""
     first = Record.objects.filter(status=Record.Status.OPEN).aggregate(at=Min("clock_in_at"))["at"]
     return {"at": None if first is None else first + dt.timedelta(hours=review_hours())}

@@ -103,7 +103,7 @@ test.beforeAll(async ({ browser }) => {
 
 test.afterAll(async () => {
   try {
-    for (const id of psql(`select id from sale_order where label = '${NAME} · ${later}' and status = 'open'`).split('\n').filter(Boolean)) {
+    for (const id of psql(`select id from sale_order where label like '${NAME} · %' and status = 'open'`).split('\n').filter(Boolean)) {
       expect((await api(started.owner, A, 'POST', '/sale/orders/void_ordered', { order_id: id })).status).toBe(200);
     }
     relayPass();

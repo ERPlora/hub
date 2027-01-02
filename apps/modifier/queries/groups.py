@@ -30,22 +30,10 @@ _GROUP_ORDER = {
     input=GroupListIn,
     output=Page[GroupOut],
     expose_api=True,
-    ai={
-        "description": "List the modifier groups (sauces, doneness, extras…) with their rule, how many options "
-        "they have and how many products and categories they apply to; a minimum of 1 or more means required.",
-        "asks": {
-            "en": (
-                "which modifier groups have we set up?",
-                "what add-ons and extras do we offer with the dishes?",
-            ),
-            "es": (
-                "¿qué grupos de suplementos usamos?",
-                "enséñame los extras que se pueden pedir con los platos",
-            ),
-        },
-    },
 )
 def list_groups(ctx: OperationContext, params: GroupListIn) -> dict:
+    """Lists the modifier groups, a page at a time, with their rule, how many options they have and how many products
+    and categories they apply to. Filters by name and by required or optional."""
     groups = groups_with_counts()
     if params.search:
         groups = groups.filter(contains_text(params.search, "name", "kitchen_name"))
@@ -69,21 +57,10 @@ def list_groups(ctx: OperationContext, params: GroupListIn) -> dict:
     input=GroupRefIn,
     output=GroupOut,
     expose_api=True,
-    ai={
-        "description": "Get one modifier group, named by its id or its name (e.g. «group Sauces»), with its rule.",
-        "asks": {
-            "en": (
-                "how many sauces can be picked in the Sauces group?",
-                "what are the minimum and maximum of the Doneness group?",
-            ),
-            "es": (
-                "¿cuántas salsas se pueden elegir en el grupo Salsas?",
-                "dime el mínimo y el máximo del grupo Punto de la carne",
-            ),
-        },
-    },
 )
 def get_group(ctx: OperationContext, data: GroupRefIn) -> dict:
+    """Reads one modifier group, by its id or its name, with its rule: minimum and maximum choices and whether an option
+    may repeat."""
     return group_row(find_group(data.id, data.group, rows=groups_with_counts()))
 
 
@@ -94,21 +71,9 @@ def get_group(ctx: OperationContext, data: GroupRefIn) -> dict:
     input=CategoryRefIn,
     output=CategoryRefOut,
     expose_api=True,
-    ai={
-        "description": "Name by its id, or find by its name, the Inventory category a modifier group applies to, as "
-        "the list of what a group applies to names it.",
-        "asks": {
-            "en": (
-                "how is Pizzas named when it takes add-ons?",
-                "find Sandwiches to hang extras on it",
-            ),
-            "es": (
-                "¿cómo se identifica Bocadillos al colgarle suplementos?",
-                "busca Pizzas, la de los extras",
-            ),
-        },
-    },
 )
 def get_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
+    """Reads an Inventory category by its id, or finds it by its name, as the list of what a modifier group applies to
+    names it."""
     category = find_category(data.id, data.category)
     return {"id": category.id, "name": category.name}

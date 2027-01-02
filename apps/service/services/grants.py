@@ -4,6 +4,7 @@ voucher's row first and reading its balance again afterwards.
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -65,21 +66,14 @@ def _grant_payload(grant: Grant) -> dict:
     input=GrantIn,
     output=GrantOut,
     expose_api=True,
-    ai={
-        "description": "Grant (sell) a voucher of the catalog to a customer (by name or phone), with the amount paid "
-        "and the sale that charged it (and its line, if the sale charged several): its uses and validity are frozen "
-        "and its expiry counts from the purchase. If it was charged at the till, say the sale: without it, its "
-        "sessions count for nobody's commission.",
-        "risk": "normal",
-        "check": ("service.grant.package", "service.grant.customer"),
-        "summary": grant_card.summary,
-        "asks": {
-            "en": ("sell Inés the five-massage voucher", "Pilar has bought the laser pack, give it to her"),
-            "es": ("véndele a Inés el bono de cinco masajes", "Pilar ha comprado el bono de láser, dáselo"),
-        },
-    },
+    confirm=Confirm(check=("service.grant.package", "service.grant.customer"), summary=grant_card.summary),
 )
 def create_grant(ctx: OperationContext, data: GrantIn) -> dict:
+    """Sells a voucher of the catalog to a customer, with the amount paid and the sale that charged it; its terms are
+    frozen and its expiry counts from the purchase.
+
+    The customer is named by id, name, phone or email, and the sale's line is only needed when the sale charged several.
+    Without the sale that charged it at the till, its sessions count for nobody's commission."""
     package = find_package_on_sale(data.package_id, data.package, hold=True)
     customer = find_customer(ctx, data.customer_id, data.customer, lock=True)
     # A voucher given away charged nothing: no line has anything to leave out.
@@ -114,21 +108,12 @@ def create_grant(ctx: OperationContext, data: GrantIn) -> dict:
     input=VoidIn,
     output=GrantOut,
     expose_api=True,
-    ai={
-        "description": "Void a voucher sold by mistake, with the reason: only one never used. It can no longer be "
-        "spent and stays as a trail; no money moves (a refund is done in Sales). The voucher's id comes from "
-        "service.grant.list (by its owner's name or phone, or its package).",
-        "risk": "high",
-        "asks": {
-            "en": ("void Inés's voucher, it was sold by mistake", "void the voucher we just sold to Pilar"),
-            "es": (
-                "el bono de láser de Inés fue una equivocación, anúlalo",
-                "anula el bono que acabamos de venderle a Pilar",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high"),
 )
 def void_grant(ctx: OperationContext, data: VoidIn) -> dict:
+    """Voids a voucher sold by mistake, with the reason; only a voucher never used can be voided.
+
+    It can no longer be spent and stays as a record. No money moves: a refund is made in Sales."""
     lock_grant(data.id)
     grant = find_grant(data.id)
     refusal = void_refusal(grant)
@@ -158,18 +143,13 @@ def void_grant(ctx: OperationContext, data: VoidIn) -> dict:
     input=AdjustIn,
     output=GrantOut,
     expose_api=True,
-    ai={
-        "description": "Adjust a voucher sold, with the reason: give sessions or a later expiry as a courtesy, or take "
-        "sessions to correct its balance (never more than are left). It stays as a movement. The voucher's id comes "
-        "from service.grant.list (by its owner's name or phone, or its package).",
-        "risk": "high",
-        "asks": {
-            "en": ("give Inés two free sessions on her voucher", "extend Pilar's voucher by a month"),
-            "es": ("regálale dos sesiones a Inés en su bono", "alarga un mes la caducidad del bono de Pilar"),
-        },
-    },
+    confirm=Confirm(risk="high"),
 )
 def adjust_grant(ctx: OperationContext, data: AdjustIn) -> dict:
+    """Adjusts a voucher sold, with the reason: gives sessions or a later expiry as a courtesy, or takes sessions to
+    correct its balance.
+
+    It never takes more sessions than are left, and the adjustment stays among the voucher's movements."""
     lock_grant(data.id)
     if adjusted_before(data) is not None:
         return load_grant(ctx, data.id)
@@ -211,23 +191,14 @@ def adjust_grant(ctx: OperationContext, data: AdjustIn) -> dict:
     input=RedeemIn,
     output=RedemptionOut,
     expose_api=True,
-    ai={
-        "description": "Spend one session of a voucher sold (outside the till), optionally on a service it covers, "
-        "saying the professional who did it (its value counts in their production and commission; without one it "
-        "counts for nobody), and linked to an appointment or a sale. Refused when voided, expired or without sessions "
-        "left. The voucher's id comes from service.grant.list (by its owner's name or phone, or its package).",
-        "risk": "normal",
-        "check": ("service.service.find", "service.member.find"),
-        "asks": {
-            "en": ("use one session of Inés's massage voucher", "mark a session of Pilar's voucher as spent"),
-            "es": (
-                "gasta una sesión del bono de masajes de Inés",
-                "Paloma ha venido a su masaje, réstale una sesión del bono",
-            ),
-        },
-    },
+    confirm=Confirm(check=("service.service.find", "service.member.find")),
 )
 def redeem(ctx: OperationContext, data: RedeemIn) -> dict:
+    """Spends one session of a voucher sold outside the till, optionally on a service it covers, with the professional
+    who did it and its appointment or sale.
+
+    The session's value counts in that professional's production and commission; without one, it counts for nobody. It
+    is refused when the voucher is voided, expired or has no sessions left."""
     service = (
         find_service(data.service_id, data.service)
         if (data.service_id or data.service)

@@ -10,7 +10,7 @@ import { RouterLink } from 'vue-router';
 
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useLocale } from '../../../../base/frontend/lib/translate';
-import type { BlockOut } from '../operations';
+import type { BlockOut } from '../../../../frontend/generated/operation-types/reports';
 import { figureText, panelOf } from '../lib/outputs';
 import BlockChart from './BlockChart.vue';
 import './block-panel.css';

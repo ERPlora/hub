@@ -3,7 +3,7 @@
 // person would and each item naming the quote's item it invoices.
 import { describe, expect, it } from 'vitest';
 
-import type { QuoteLineOut } from '../operations/quotes';
+import type { QuoteLineOut } from '../../../../frontend/generated/operation-types/invoice';
 import { invoiceLinesOf, rowsToInvoice, taxChangedSince } from './quoteInvoice';
 
 const EUR = { currency: 'EUR', decimals: 2 };

@@ -6,7 +6,7 @@ import { computed } from 'vue';
 
 import { formatMoney, formatPercent, lineQuantity, linePrice, type Money } from '../lib/format';
 import { lineRows } from '../lib/rows';
-import type { InvoiceLineOut } from '../operations/invoices';
+import type { InvoiceLineOut } from '../../../../frontend/generated/operation-types/invoice';
 import { useLocale } from '../composables/useT';
 import './document-paper.css';
 

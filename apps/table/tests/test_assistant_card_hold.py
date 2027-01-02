@@ -129,15 +129,3 @@ def test_a_hold_found_in_another_conversation_is_released_with_its_card():
     assert plan["executed"][0]["outcome"] == "ok"
     hold.refresh_from_db()
     assert hold.status == "released"
-
-
-@pytest.mark.parametrize("name", ["table.hold.release", "table.hold.list"])
-def test_the_tools_say_how_a_hold_of_another_conversation_is_released(name):
-    said = {
-        "table.hold.release": "Release a table set aside by hand: its name is forgotten. It goes by its reference: "
-        "find it with table.hold.list (by its table, its name or its day), never ask the person for it.",
-        "table.hold.list": "List the tables set aside by hand and not released yet, today's and later ones, by their "
-        "table, whom they are for or their day: which table, when, for whom and the reference table.hold.release takes. "
-        "A reservation of Reservations is not one of them.",
-    }
-    assert get(name).ai["description"] == said[name]

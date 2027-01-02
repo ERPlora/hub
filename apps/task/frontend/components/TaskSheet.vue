@@ -31,13 +31,13 @@ import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../composables/useT';
 import { dueTone, formatDay, formatMoment, isClosed, STATUS_TONE } from '../lib/format';
 import { searchMembers } from '../lib/pickers';
-import type { TaskStatus } from '../operations';
+import type { TaskOut } from '../../../../frontend/generated/operation-types/task';
 import ComposeBox from './ComposeBox.vue';
 import TaskFormModal from './TaskFormModal.vue';
 import TaskMarks from './TaskMarks.vue';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
-const STATUSES: readonly TaskStatus[] = ['todo', 'in_progress', 'blocked', 'done', 'cancelled'];
+const STATUSES: readonly TaskOut['status'][] = ['todo', 'in_progress', 'blocked', 'done', 'cancelled'];
 
 const props = defineProps<{ taskId: string }>();
 const open = defineModel<boolean>('open', { default: false });
@@ -128,7 +128,7 @@ async function act(command: { run: (input: never) => Promise<unknown>; error: { 
   accepted?.();
 }
 
-function changeStatus(status: TaskStatus): void {
+function changeStatus(status: TaskOut['status']): void {
   if (!task.value || status === task.value.status) return;
   void act(setStatus, { id: task.value.id, status });
 }
@@ -286,7 +286,7 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
             mode="md"
             interface="popover"
             :disabled="busy || !canChange"
-            @ion-change="changeStatus($event.detail.value as TaskStatus)"
+            @ion-change="changeStatus($event.detail.value as TaskOut['status'])"
           >
             <ion-select-option
               v-for="status in STATUSES"

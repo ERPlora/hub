@@ -4,11 +4,11 @@ import { defineComponent } from 'vue';
 
 import { app as appRow } from '../__tests__/app-row';
 import { ADMIN, EMPLOYEE, errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
-import type { AppList, AppRow } from '../operations/apps';
+import type { AppListOut, AppOut } from '../../../frontend/generated/operation-types/base';
 import AppBlockedPage from './AppBlockedPage.vue';
 
 /** A paid app the business has no right to: blocked, off and nowhere to open. */
-function app(id: string, fields: Partial<AppRow> = {}): AppRow {
+function app(id: string, fields: Partial<AppOut> = {}): AppOut {
   return appRow(id, {
     category: 'catalog',
     category_label: 'Catalog and stock',
@@ -22,7 +22,7 @@ function app(id: string, fields: Partial<AppRow> = {}): AppRow {
 }
 
 const STORE = 'https://erplora.com/store/modules?business=h1';
-const LIST: AppList = {
+const LIST: AppListOut = {
   apps: [app('stock', { name: 'Stock' })],
   country_name: 'Spain',
   store_url: STORE,

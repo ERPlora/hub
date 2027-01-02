@@ -6,7 +6,7 @@ import dataclasses
 
 import pytest
 from live.errors import NotFound, PermissionDenied
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.verifactu.models.records import Record
 from apps.verifactu.tests.conftest import HUB_DB, ctx_for, run
@@ -90,4 +90,4 @@ def test_only_whoever_may_seal_an_invoice_hears_which_invoice_the_number_finds(i
 def test_they_are_no_tool_of_the_assistant_and_have_no_route():
     for name in (FIND_RECORD, FIND_INVOICE):
         op = get(name)
-        assert (op.kind, op.ai is INTERNAL, op.expose_api) == ("query", True, False), name
+        assert (op.kind, op.expose_api) == ("query", False), name

@@ -24,7 +24,7 @@ import { BLOCK, CONVERSATION, conversationRow, message, UNBLOCK } from '../__tes
 import FilePreview from '../../../../base/frontend/components/FilePreview.vue';
 import { useUnsentWriting } from '../../../../base/frontend/lib/unsent-writing';
 import { chatWriting } from '../lib/writing';
-import type { ConversationOut } from '../operations';
+import type { ConversationOut } from '../../../../frontend/generated/operation-types/chat';
 import TeamConversation from './TeamConversation.vue';
 import source from './TeamConversation.vue?raw';
 

@@ -2,7 +2,7 @@
 
 from django.db.models import Min
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.expense.models import BankStatement, Expense
 from apps.expense.queries.expenses import SYSTEM
@@ -16,7 +16,6 @@ from base.schemas.scheduler import PendingOut
     permission=SYSTEM,
     input=NothingIn,
     output=PendingOut,
-    ai=INTERNAL,
 )
 def next_resume(ctx: OperationContext, data: NothingIn) -> dict:
     """The earliest lease of a document of an expense or a bank statement being read."""

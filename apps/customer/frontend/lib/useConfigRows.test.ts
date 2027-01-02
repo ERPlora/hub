@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import { flush, mountCustomer, type MountOptions } from '../__tests__/mount-customer';
-import type { TagRow } from '../operations/tags';
+import type { TagRow } from '../../../../frontend/generated/operation-types/customer';
 import { useConfigRows } from './useConfigRows';
 
 const ROWS: TagRow[] = [{ id: 't1', name: 'Regular', color: 'primary', is_active: true, customer_count: 2 }];

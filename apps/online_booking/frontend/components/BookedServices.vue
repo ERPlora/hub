@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useServiceTerms } from '../composables/useServiceTerms';
-import type { BookedServiceOut } from '../operations';
+import type { BookedServiceOut } from '../../../../frontend/generated/operation-types/online_booking';
 
 defineProps<{ services: BookedServiceOut[] }>();
 const terms = useServiceTerms();

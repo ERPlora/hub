@@ -6,7 +6,7 @@ from django.db.models import F, QuerySet
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, PermissionDenied
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.sales_order.models import SalesOrder, SalesOrderLine
 from apps.sales_order.prices import rates_today
@@ -130,8 +130,10 @@ def _filtered(params: OrderListIn) -> QuerySet[SalesOrder]:
     expose_api=True,
 )
 def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
-    """The sales orders, the newest first, by part of their number or their customer's name, by status (pending, invoiced
-    or cancelled) or by customer: each with its delivery day, its sales rep, its total with VAT and its invoice."""
+    """Lists the sales orders, the newest first, by part of their number or their customer's name, by status or by
+    customer. Each has its delivery day, its sales rep, its total with VAT and its invoice; the whole order is
+    sales_order.order.get. By customer, the first one is their latest order, a cancelled one too; to repeat what
+    they last ordered, sales_order.order.usual."""
     column = F(params.sort).desc() if params.dir == "desc" else F(params.sort).asc()
     orders = _filtered(params).order_by(column, *NEWEST)
     return {
@@ -149,17 +151,11 @@ def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     input=OrderRefIn,
     output=OrderOut,
     expose_api=True,
-    ai={
-        "description": "One sales order by its number or id: its customer, days, sales rep, note, its "
-        "lines (boxes, kilos of what is sold by weight, price without VAT, discount, amount), its VAT by rate, its "
-        "total and, once invoiced, its invoice and how it is paid.",
-        "asks": {
-            "en": ("what is in order 142?", "show me the last order of Cervecería El Puerto"),
-            "es": ("¿qué lleva el pedido 142?", "enséñame el último pedido de la Cervecería El Puerto"),
-        },
-    },
 )
 def get_order(ctx: OperationContext, params: OrderRefIn) -> dict:
+    """One sales order, by its number or its id: its customer, days, sales rep, note, lines, VAT by rate, total and
+    status. A line has its boxes, the kilos of what is sold by weight, its price without VAT, its discount and its
+    amount. Once invoiced it also has its invoice and how it is paid."""
     return load_order(ctx, find_order(params.id, params.number))
 
 
@@ -169,7 +165,6 @@ def get_order(ctx: OperationContext, params: OrderRefIn) -> dict:
     permission="sales_order.manage",
     input=OrderRefIn,
     output=OrderOut,
-    ai=INTERNAL,
 )
 def check_pending(ctx: OperationContext, params: OrderRefIn) -> dict:
     """The order a change or a cancellation names, refused as they refuse it once it is no longer pending: what the

@@ -213,24 +213,15 @@ def _answer(ctx: OperationContext, own: Settings, appointment: Appointment, toke
     permission=PUBLIC,
     input=PublicBookIn,
     output=BookedOut,
-    ai={
-        "asks": {
-            "en": (
-                "book Maite in by herself for a cut on Thursday at 5 pm, mobile 622 000 111",
-                "make a self-booking as the customer would, anyone free is fine",
-            ),
-            "es": (
-                "resérvale a Maite por internet un tinte el jueves a las 17:00, móvil 622 000 111",
-                "reserva por internet como lo haría la clienta, con cualquiera que esté libre",
-            ),
-        },
-        "description": "Book from the public booking page as the customer: services (their ids, from "
-        "online_booking.public.services), a professional or anyone, a free time (one of online_booking.public.slots), "
-        "her name and mobile. Hands back the appointment number and her personal link token.",
-        "risk": "normal",
-    },
 )
 def public_book(ctx: OperationContext, data: PublicBookIn) -> dict:
+    """Books an appointment from the public booking page as the customer: services, a professional or anybody free, one
+    of the free times, her name and her mobile.
+
+    It answers the appointment number, its status (confirmed, or pending when the business confirms by hand) and her
+    personal link token, shown only once. The same attempt_key again answers the same booking; too many bookings from
+    one device or for the business in an hour answer 429.
+    """
     # First: the hub's public bookings wait for each other here (the limits and a new mobile's card).
     own = page_settings(lock=True)
     if (already := _booked_before(data)) is not None:

@@ -37,23 +37,13 @@ def _queue_row(record: Record) -> dict:
     permission=VIEW,
     input=ContingencyListIn,
     output=Page[QueueRowOut],
-    ai={
-        "description": "The queue: the VeriFactu records still to be sent (pending, or sent without answer), in the "
-        "order they go out, with their attempts, next attempt and last error. The rejected are never in it: how many "
-        "invoices are not in the AEAT yet is verifactu.stats.compliance_summary.",
-        "asks": {
-            "en": (
-                "what is queued for the AEAT?",
-                "show me the VeriFactu contingency queue",
-            ),
-            "es": (
-                "¿qué registros esperan en la cola de Hacienda?",
-                "enséñame la contingencia de VeriFactu",
-            ),
-        },
-    },
 )
 def list_queue(ctx: OperationContext, data: ContingencyListIn) -> dict:
+    """Lists the queue: the VeriFactu records still to go to the AEAT (pending, or sent without an answer), in the order
+    they go out.
+
+    Each with its attempts, next attempt and last error; searched by invoice number or last error, filtered by
+    environment, a page at a time. The rejected are never in it: verifactu.stats.compliance_summary counts them."""
     queryset = with_next_attempt(Record.objects.filter(status__in=Record.UNSENT))
     if data.environment:
         queryset = queryset.filter(environment=data.environment)

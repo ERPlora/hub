@@ -12,17 +12,17 @@ vi.mock('@erplora/ui/shell', async (original) => ({
 
 import { fileOfSize } from '../__tests__/fixtures';
 import { flush, mountExpense } from '../__tests__/mount-expense';
-import type { BankStatement } from '../operations/bank';
+import type { StatementOut } from '../../../../frontend/generated/operation-types/expense';
 import { useStatementUpload } from './useStatementUpload';
 
-const READING: BankStatement = {
+const READING: StatementOut = {
   id: 's1', file_name: 'october.pdf', status: 'reading', reading_failure: '', charges_read: 0, period_from: null,
   period_to: null, created_at: '2026-11-02T09:00:00Z',
 };
 const pdf = () => new File(['%PDF-1.4'], 'october.pdf', { type: 'application/pdf' });
 
 let uploading: ReturnType<typeof useStatementUpload>;
-const statements = ref<BankStatement[]>([]);
+const statements = ref<StatementOut[]>([]);
 
 async function setup() {
   statements.value = [];

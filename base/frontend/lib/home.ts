@@ -1,7 +1,7 @@
 // The rules of the Home the browser applies (the server already ordered, filtered and counted): the heading,
 // the fold of «Finish setting up your business», the steps that block invoicing, the panels this browser keeps on,
 // and «My apps» in the order this browser opens them.
-import type { SetupItem, SetupStatus, WidgetDef } from '../operations/home';
+import type { SetupItemOut, SetupStatusOut, WidgetOut } from '../../../frontend/generated/operation-types/base';
 
 // ── Heading ─────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -40,7 +40,7 @@ export interface ChecklistOptions {
 export interface ChecklistView {
   total: number;
   done: number;
-  rows: SetupItem[];
+  rows: SetupItemOut[];
   /** Steps the fold keeps out of sight. */
   hidden: number;
   /** Nothing pending nor unavailable. */
@@ -50,17 +50,17 @@ export interface ChecklistView {
 }
 
 /** The ⛔ before the rest; a stable sort, so each keeps the server's order among its own. */
-const legalFirst = (a: SetupItem, b: SetupItem) => Number(b.level === 'legal') - Number(a.level === 'legal');
+const legalFirst = (a: SetupItemOut, b: SetupItemOut) => Number(b.level === 'legal') - Number(a.level === 'legal');
 
-export function checklistView(status: SetupStatus | undefined, options: ChecklistOptions): ChecklistView {
+export function checklistView(status: SetupStatusOut | undefined, options: ChecklistOptions): ChecklistView {
   const all = status?.items ?? [];
-  const duplicated = (item: SetupItem) => item.state !== 'unavailable' && !!options.alreadyOnScreen?.includes(item.key);
+  const duplicated = (item: SetupItemOut) => item.state !== 'unavailable' && !!options.alreadyOnScreen?.includes(item.key);
   const items = options.expanded ? all : all.filter((item) => !duplicated(item));
   const total = status?.total ?? 0;
   const done = total - (status?.pending ?? 0) - (status?.unavailable ?? 0);
   const empty = !status || items.length === 0;
   const complete = !empty && (status?.pending ?? 0) === 0 && (status?.unavailable ?? 0) === 0;
-  let rows: SetupItem[] = [];
+  let rows: SetupItemOut[] = [];
   if (options.expanded) rows = items;
   else if (!complete) {
     // ⛔ and 🔴 in sight, 🟡 folded — unless only 🟡 is left (the card would be a headline over nothing). The ⛔ go
@@ -73,7 +73,7 @@ export function checklistView(status: SetupStatus | undefined, options: Checklis
 }
 
 /** The ⛔ steps still pending, while the server counts some: what «You cannot issue invoices yet» names. */
-export function blockingItems(status: SetupStatus | undefined): SetupItem[] {
+export function blockingItems(status: SetupStatusOut | undefined): SetupItemOut[] {
   if (!status || status.blocking_pending <= 0) return [];
   return status.items.filter((item) => item.level === 'legal' && item.state === 'pending');
 }
@@ -84,7 +84,7 @@ export function blockingItems(status: SetupStatus | undefined): SetupItem[] {
 export const BOARD_STORAGE_KEY = 'dashboard-hub';
 
 /** The panels on: the stored choice (in its order, without the ones whose app is gone), else the defaults. */
-export function activeWidgetKeys(stored: readonly string[] | null, catalogue: readonly WidgetDef[]): string[] {
+export function activeWidgetKeys(stored: readonly string[] | null, catalogue: readonly WidgetOut[]): string[] {
   const known = new Set(catalogue.map((widget) => widget.key));
   if (stored === null) return catalogue.filter((widget) => widget.default).map((widget) => widget.key);
   return stored.filter((key) => known.has(key));

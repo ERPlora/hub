@@ -43,6 +43,7 @@ CONFIG = SchemathesisConfig.from_dict(
 )
 ASKS_ERPLORA = "asks erplora.com, which the tests do not reach"
 NEEDS_THE_CATALOGUE = "reads the catalogue written when the image is built"
+SEALS_A_PASSWORD = "needs the key that seals the passwords, a secret"
 #: The routes no request is made to, and why.
 LEFT_OUT = {
     "agent.usage.get": ASKS_ERPLORA,
@@ -53,11 +54,12 @@ LEFT_OUT = {
     "whatsapp_inbox.channel.prepare": ASKS_ERPLORA,
     "verifactu.representation.model": ASKS_ERPLORA,
     "verifactu.representation.submit": "sends the signed representation to erplora.com: fiscal",
-    "email_inbox.account.update": "needs the key that seals the passwords, a secret",
+    "email_inbox.account.connect": SEALS_A_PASSWORD,
+    "email_inbox.account.discover": "asks the internet for the mail servers of the address, which the tests do not reach",
+    "email_inbox.account.update": SEALS_A_PASSWORD,
     "base.operation.describe": NEEDS_THE_CATALOGUE,
     "base.operation.find": NEEDS_THE_CATALOGUE,
     "base.operation.index": NEEDS_THE_CATALOGUE,
-    "kitchen.ticket.list": "known failure: hub#5695",
 }
 
 #: The routes that shorten what is too long instead of refusing it.

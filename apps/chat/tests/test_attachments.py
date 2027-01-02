@@ -7,7 +7,7 @@ import uuid
 import pytest
 from django.core.files.storage import storages
 from live.errors import NotFound, OperationError
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.chat.keys import key_for
 from apps.chat.models import Attachment, Conversation
@@ -27,7 +27,7 @@ CARMEN = "carmen@correo.example"
 def test_declaration():
     op = get("chat.public.attachment")
     assert (op.kind, op.permission, op.input, op.output) == ("query", "chat.public", PublicAttachmentIn, AttachmentOut)
-    assert op.ai_spec() == INTERNAL
+    assert op.ai_spec() is None
 
 
 def sent_photo() -> tuple[str, Attachment]:

@@ -4,7 +4,7 @@
 import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import type { TableCodeOut } from '../operations';
+import type { TableCodeOut } from '../../../../frontend/generated/operation-types/online_order';
 import { browserDownloads, outOfTheAppAfterEach } from '../../../../base/frontend/__tests__/app-download';
 import { codeRow, flush, type MountOptions, mountListPage, VIEWER } from '../__tests__/mount-online-order';
 import QrCodesPage from './QrCodesPage.vue';

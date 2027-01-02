@@ -6,7 +6,6 @@ from live.context import OperationContext
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
 from live.operations import registry
 
-from apps.expense.tests.test_assistant_open import OPENED
 from base import assistant
 from base.queries.apps import open_entries
 from base.tests.shell_icons import shell_icon_registry
@@ -246,19 +245,13 @@ def test_the_assistant_offers_everything_a_person_does_on_a_screen():
     assert {name for name, op in operations.items() if not assistant.tools.is_tool(op)} == NOT_TOOLS
 
 
-def test_every_tool_tells_the_assistant_what_it_does_and_the_ones_no_screen_opened_how_a_person_asks_for_it():
+def test_every_tool_tells_the_assistant_what_it_does():
     for name, op in expense_operations().items():
         if name in NOT_TOOLS:
             continue
         assert shared.description(op).strip(), name
-        if name in OPENED:
-            # The app's own words bring it (test_assistant_asks.py).
-            continue
-        assert len(op.ai["asks"]["en"]) >= 2 and len(op.ai["asks"]["es"]) >= 2, name
-        if op.kind == "command":
-            assert op.ai["risk"] in {"normal", "high"}, name
 
 
 def test_only_what_deletes_is_a_high_risk_command():
-    high = {name for name, op in expense_operations().items() if isinstance(op.ai, dict) and op.ai.get("risk") == "high"}
+    high = {name for name, op in expense_operations().items() if op.confirmation.risk == "high"}
     assert high == {"expense.expense.discard", "expense.statement.delete"}

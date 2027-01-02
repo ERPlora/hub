@@ -9,7 +9,7 @@ from django.utils.translation import gettext, pgettext
 from live.context import OperationContext
 from live.list_files import text_cell
 from live.meta import all_live_app_configs
-from live.operations import AI, operation
+from live.operations import operation
 
 from base import approvals as approval_rules, business
 from base.models.approvals import Approval
@@ -59,28 +59,13 @@ def approval_action(operation: str, figures: dict | None = None, currency: str |
     permission=ADMINISTER_HUB,
     input=ApprovalListIn,
     output=ApprovalListOut,
-    ai=AI(
-        description=(
-            "Lists, a page at a time and the newest first, the actions that need a manager's approval, the ones "
-            "approved with a PIN or badge and the ones done by somebody who needed no approval: when, what in words, "
-            "who, who approved it, how, and whether it was done; searches and filters them as the export does."
-        ),
-        asks={
-            "en": (
-                "who approved that discount?",
-                "show me today's approvals",
-                "what did the manager authorise with their PIN?",
-            ),
-            "es": (
-                "¿quién aprobó la anulación de ayer?",
-                "enséñame las aprobaciones de hoy",
-                "¿qué ha autorizado el encargado con su PIN?",
-            ),
-        },
-    ),
 )
 def approval_list(ctx: OperationContext, data: ApprovalListIn) -> dict:
-    """Employees › Approvals: a page of the record, read only, with the export's search and filters."""
+    """A page of the record of approvals, newest first by default. It holds the actions approved with a manager's PIN or
+    badge and those done by someone who needed no approval, in words, with who, how and whether they were done.
+
+    Read only. It searches and filters as base.approval.export does, which gives every action they keep as a CSV file.
+    """
     currency = _currency_of_figures(ctx)
     kept = _approvals_kept(data, currency)
     order = list_order(*APPROVAL_ORDER[data.sort], descending=data.dir == "desc")
@@ -154,21 +139,12 @@ def _approvals_kept(data: ApprovalExportIn, currency: str | None):
     permission=ADMINISTER_HUB,
     input=ApprovalExportIn,
     output=ApprovalExportOut,
-    ai=AI(
-        description=(
-            "Exports the record of approvals as a CSV file, the newest first, with the search and the filters of "
-            "Employees › Approvals (days, action, PIN, badge or no approval needed, done or not): when, what in words, "
-            "who approved it, who, how and whether it was done. It names people of the business."
-        ),
-        asks={
-            "en": ("show me last month's manager approvals", "list the approvals made with a badge this week"),
-            "es": ("enséñame las autorizaciones del mes pasado", "¿qué se aprobó con placa esta semana?"),
-        },
-    ),
 )
 def approval_export(ctx: OperationContext, data: ApprovalExportIn) -> dict:
-    """Employees › Approvals › «Export CSV» (BASE-F85): every action the list's search and filters keep, not only the
-    page it shows, in words and in the person's language."""
+    """The record of approvals as a CSV file in the person's language: every action the search and filters keep, not
+    only one page, newest first.
+
+    Same search and filters as base.approval.list. It names people of the business."""
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\r\n")
     writer.writerow(
@@ -205,14 +181,13 @@ def approval_export(ctx: OperationContext, data: ApprovalExportIn) -> dict:
     permission=VIEW_HOME,
     input=ApproversIn,
     output=ApproversOut,
-    ai={
-        "description": "Not an assistant tool: names who of the business can approve one refused action with their "
-        "PIN (they hold its permission and have a PIN), for the approval dialog."
-    },
+    not_for_models="system",
 )
 def approval_approvers(ctx: OperationContext, data: ApproversIn) -> dict:
-    """«Who approves it?»: the people of the business with a PIN who may do the action themselves, by name;
-    nobody for an action no app names."""
+    """Who of the business can approve a refused action with their PIN: the people who hold its permission and have a
+    PIN. Each by name and initials, with their PIN's length.
+
+    Nobody for an action no app offers to approve."""
     found = approval_rules.approvable(data.operation)
     if found is None:
         return {"people": []}

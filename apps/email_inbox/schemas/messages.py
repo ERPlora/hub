@@ -14,7 +14,9 @@ Direction = Literal["inbound", "outbound"]
 
 
 class MessageRefIn(Schema):
-    id: UUID = Field(title=gettext_noop("Email"), description="The email's id.")
+    id: UUID = Field(
+        title=gettext_noop("Email"), description="The email's id.", examples=["01a2cf4a-3acd-742a-bf1a-bc0faaf7ca6e"]
+    )
 
 
 class MessageListIn(ConversationPageIn):
@@ -79,8 +81,15 @@ class MessagePage(Page[MessageOut]):
 
 
 class MoveBackIn(Schema):
-    id: UUID = Field(title=gettext_noop("Email"), description="The email moved to a conversation of its own.")
-    conversation_id: UUID = Field(description="The conversation it came from, of its same account.")
+    id: UUID = Field(
+        title=gettext_noop("Email"),
+        description="The email moved to a conversation of its own.",
+        examples=["01a2cf4a-3acd-742a-bf1a-bc0faaf7ca6e"],
+    )
+    conversation_id: UUID = Field(
+        description="The conversation it came from, of its same account.",
+        examples=["01a2cf4a-3acd-742a-bf1a-bc0d7c361c63"],
+    )
 
 
 class MovedOut(Schema):

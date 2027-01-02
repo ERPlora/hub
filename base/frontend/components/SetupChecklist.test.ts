@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setupItem, setupStatus } from '../__tests__/home-fixtures';
 import { iconOnly, iconOnlyNamed } from '../__tests__/icon-only';
-import type { SetupItem, SetupStatus } from '../operations/home';
+import type { SetupItemOut, SetupStatusOut } from '../../../frontend/generated/operation-types/base';
 import { errorFrame, flush, memoryStorage, mountBase, subId } from '../__tests__/mount-base';
 import { narrowPage } from '../__tests__/narrow-page';
 import { createAssistant, installAssistant } from '@erplora/ui/components';
@@ -12,18 +12,18 @@ import SetupChecklist from './SetupChecklist.vue';
 vi.mock('@erplora/ui/shell', (actual) => import('../__tests__/narrow-page').then((m) => m.shellWithNarrowPage(actual)));
 
 /** A step titled «Title <key>», described and routed by its key. */
-function item(key: string, fields: Partial<SetupItem> = {}): SetupItem {
+function item(key: string, fields: Partial<SetupItemOut> = {}): SetupItemOut {
   return setupItem(key, { title: `Title ${key}`, description: `About ${key}`, route: `/${key.replace('.', '/')}`, ...fields });
 }
 
-function status(items: SetupItem[]): SetupStatus {
+function status(items: SetupItemOut[]): SetupStatusOut {
   return setupStatus(items);
 }
 
 async function setup(options: { routes?: string[]; locale?: 'en' | 'es' } = {}) {
   const m = await mountBase(SetupChecklist, options);
   const call = await m.live();
-  const show = (data: SetupStatus, rev?: number) => m.result(call, 'base.setup.status', data, rev);
+  const show = (data: SetupStatusOut, rev?: number) => m.result(call, 'base.setup.status', data, rev);
   const rows = () => m.wrapper.findAll('[data-testid="setup-row"]');
   return { ...m, call, show, rows };
 }

@@ -9,7 +9,7 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatTime } from '../lib/clock';
 import { spansLine } from '../lib/states';
-import type { SlotLoadOut } from '../operations/availability';
+import type { SlotLoadOut } from '../../../../frontend/generated/operation-types/reservation';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 

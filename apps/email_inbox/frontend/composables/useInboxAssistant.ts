@@ -18,7 +18,7 @@ import { provide, shallowRef } from 'vue';
 
 import { addressesNotSaid, type ComposerState, NOT_OPEN, READ_TOOL, readOut, versionOf, wanted, type Wanted, whyKept, WRITE_TOOL, writeRefusal } from '../lib/composerTools';
 import { reviewedIn, saidByThePerson } from '../lib/reviewedConversations';
-import type { ConversationOut } from '../operations/conversations';
+import type { ConversationOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import { COMPOSER_SLOT, type ComposerHandle } from './useComposerAssistant';
 
 /** The words of the action that, on a phone, closes the assistant to show what it wrote. */

@@ -37,23 +37,10 @@ def _settings_row_locked() -> TableSettings:
     input=SettingsIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "description": "Change the room settings: whether seating asks for the guests, and after how many minutes an "
-        "open check turns amber and red. Only what is sent changes.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "make tables turn red after 45 minutes",
-                "stop asking for guests when seating",
-            ),
-            "es": (
-                "que las mesas se pongan rojas a los 45 minutos",
-                "no preguntes los comensales al sentar",
-            ),
-        },
-    },
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
+    """Changes the room settings: whether seating asks for the guests and after how many minutes an open check turns
+    amber and then red. Only the fields sent change; red sooner than amber is refused."""
     changes = {
         field: value for field, value in data.model_dump(exclude_none=True).items()
     }

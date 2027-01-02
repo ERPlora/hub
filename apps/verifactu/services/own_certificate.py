@@ -6,9 +6,10 @@ import binascii
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import Hidden, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.verifactu import certificates, events
@@ -54,15 +55,15 @@ def _certificate_event(ctx, key: str, row: OwnCertificate) -> None:
     permission=CONFIGURE,
     input=CertificateUploadIn,
     output=ConfigOut,
-    ai={
-        "description": "Not an assistant tool (a certificate and its password are secrets, given on the screen and "
-        "never in a chat): upload the business's own certificate (.p12/.pfx in base64, with its password) to file its "
-        "VeriFactu records with it (the «own» route). It must belong to Invoicing's issuer, allow client "
-        "authentication and be in force; it replaces the one uploaded before and is kept encrypted, never shown again.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
+    not_for_models="secret",
 )
 def upload_certificate(ctx: OperationContext, data: CertificateUploadIn) -> ConfigOut:
+    """Uploads the business's own certificate (.p12/.pfx in base64, with its password) to file its VeriFactu records
+    with it, by the «own» route.
+
+    It must belong to Invoicing's issuer, allow client authentication and be in force. It replaces the one uploaded
+    before and is kept encrypted, never shown again."""
     if not certificates.storage_available():
         raise Conflict(
             str(CERTIFICATE_STORAGE_UNAVAILABLE),
@@ -119,9 +120,14 @@ def upload_certificate(ctx: OperationContext, data: CertificateUploadIn) -> Conf
     permission=CONFIGURE,
     input=NoInput,
     output=ConfigOut,
-    ai=Hidden(reason="secret", risk="high"),
+    confirm=Confirm(risk="high"),
+    not_for_models="secret",
 )
 def remove_certificate(ctx: OperationContext, data: NoInput) -> ConfigOut:
+    """Removes the business's own certificate from this Hub.
+
+    In testing, records then go out with ERPlora's seal; live on the «own» route, they wait in the queue until
+    another certificate is uploaded."""
     row = own_certificate()
     if row is not None:
         OwnCertificate.objects.filter(pk=row.pk).delete()

@@ -11,7 +11,7 @@ import type { Component } from 'vue';
 import { layOutPhone } from '../../../frontend/testing/table-box';
 
 import { errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
-import type { FailedEvent } from '../operations/failed_events';
+import type { FailedEventOut } from '../../../frontend/generated/operation-types/base';
 import FailedEvents from './FailedEvents.vue';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
@@ -22,7 +22,7 @@ vi.mock('@erplora/ui/components', async (importOriginal) => ({
 
 const OP = 'base.failed_event.list';
 
-function failed(id: string, over: Partial<FailedEvent> = {}): FailedEvent {
+function failed(id: string, over: Partial<FailedEventOut> = {}): FailedEventOut {
   return {
     id,
     event_id: `e-${id}`,
@@ -203,7 +203,7 @@ describe('FailedEvents', () => {
     await flush();
 
     expect(posted(m)).toEqual([['/api/system/failed-events/retry', { id: 'd1' }]]);
-    const retry = m.prop<Array<{ id: string; loading?: (row: FailedEvent) => boolean }>>('actions').find((a) => a.id === 'retry')!;
+    const retry = m.prop<Array<{ id: string; loading?: (row: FailedEventOut) => boolean }>>('actions').find((a) => a.id === 'retry')!;
     expect([retry.loading?.(failed('d1')), retry.loading?.(failed('d2'))]).toEqual([true, false]);
     answer(Response.json({ id: 'd1' }));
     await flush();

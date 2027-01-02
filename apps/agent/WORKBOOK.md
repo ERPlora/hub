@@ -12,8 +12,8 @@ que hace queda apuntado a su nombre.
 
 ### En detalle
 
-- **No es el asistente.** El asistente ayuda a la persona que tiene la app abierta; el agente trabaja solo. Cada uno
-  tiene su propio cupo en el plan y ninguno gasta el del otro.
+- **No es el asistente.** El asistente ayuda a la persona que tiene la app abierta; el agente trabaja solo, y así
+  lo dice su resumen en Apps. Cada uno tiene su propio cupo en el plan y ninguno gasta el del otro.
 - **Hay un agente por negocio.** Con un plan que lo incluye, trabaja desde el primer día en todas las apps que le dan
   trabajo: solo se quita de una o se vuelve a poner. Donde trabaja puede hacerlo todo menos lo que la plataforma le
   prohíbe.
@@ -226,14 +226,16 @@ Implicados: AGENT-F03, AGENT-F06
   única app con entrada propia en el menú lateral (`base/frontend/lib/sidebar.ts`), porque trabaja en las demás.
 - **Una app da trabajo al agente** poniendo `agent_work` en su `apps.py`: una frase traducible con lo que hace en ella.
   No hay otra lista (`work.py`). La pone solo la app cuyos eventos hacen trabajar al agente.
+- **Cada app que da trabajo al agente declara su lista de operaciones**: el agente no puede usar ninguna que no esté en la
+  lista de su tarea y, sin lista, solo contesta. Lo prohibido se sigue negando aunque una lista lo lleve.
 - **Dar una tarea al agente es llamar a `turn.run`** con un `Task` (`task.py`: la app, el idioma, el encargo, las
-  operaciones que puede usar o `None` para todas, lo que entrega junto a la respuesta y el actor de la cadena) y la
+  operaciones que puede usar, lo que entrega junto a la respuesta y el actor de la cadena) y la
   conversación. Corre en un hilo del worker (`turn.after_commit`), sin transacción ni conexión mientras espera al modelo, y
   devuelve la respuesta o lanza `turn.Failed` con su código. Con `work`, la app hace ella misma las llamadas de cada vuelta
   y puede dejar una esperando el sí de una persona, como Automatizaciones (`apps/flow/services/assistant_steps.py`), o
   fijar para quién trabaja, como la Bandeja de WhatsApp (`apps/whatsapp_inbox/services/agent_turns.py`).
-- **Tiene tres herramientas** (`tools.py`): `describe`, `read` y `write`, sobre el catálogo de operaciones
-  (`base/operations_told.py`), más `answer` (`answer.py`), con la que entrega la respuesta. Ninguna sabe nada de una app.
+- **Tiene tres herramientas** (`tools.py`): `describe`, `read` y `write`, sobre las operaciones de la tarea,
+  más `answer` (`answer.py`), con la que entrega la respuesta. Ninguna sabe nada de una app.
 - **Los hilos**: sus tareas ocupan como mucho `AGENT_THREADS` (2) de los hilos del trabajo lento del worker, y nunca el
   último: los demás envíos siempre tienen uno (`base/outbound.py`, `Lane`).
 - **La puerta de las operaciones es `acting.py`.** `run` ejecuta la que pide el modelo y dice lo que oye: el resultado como lo

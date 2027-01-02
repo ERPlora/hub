@@ -1,9 +1,10 @@
 """Saving the settings and the secret key; a payment half way keeps the details it was started with."""
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
-from live.operations import Hidden, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.redsys import events, signing_key
@@ -33,9 +34,15 @@ def _save(ctx: OperationContext, settings: Settings, fields: list[str]) -> None:
     input=SettingsIn,
     output=SettingsOut,
     expose_api=True,
-    ai=Hidden(reason="secret"),
+    not_for_models="secret",
 )
 def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
+    """Changes the Redsys settings: the merchant code, the terminal, the test or live environment and whether customers
+    pay their table's check by card.
+
+    Only the fields sent change. The live environment is refused outside the production Hub, and paying from the
+    table without the merchant code, the terminal and the key. The secret key is saved apart, with
+    redsys.settings.set_key."""
     settings = locked_single_row(Settings)
     changes = {
         field: value for field, value in data.model_dump(exclude_none=True).items() if getattr(settings, field) != value
@@ -62,14 +69,18 @@ def update_settings(ctx: OperationContext, data: SettingsIn) -> dict:
     permission=MANAGE_SETTINGS,
     input=KeyIn,
     output=SettingsOut,
-    ai={
-        "description": "Not an assistant tool: saves the secret key the business signs its Redsys payments with. NEVER "
-        "ask anybody for it in a conversation: the person types it in Redsys › Settings. It is never shown again.",
+    confirm=Confirm(
         # Nor an automation's: its step would keep the key.
-        "risk": "high",
-    },
+        risk="high",
+    ),
+    not_for_models="secret",
 )
 def set_key(ctx: OperationContext, data: KeyIn) -> dict:
+    """Saves, sealed, the secret key the business signs its Redsys payments with, replacing the one saved before; it is
+    never shown again.
+
+    It answers with the settings, which say only whether a key is saved. The rest of the settings change with
+    redsys.settings.update."""
     token = signing_key.sealed(data.key.get_secret_value())
     settings = locked_single_row(Settings)
     settings.key_token = token

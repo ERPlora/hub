@@ -8,7 +8,7 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import model_validator
+from pydantic import ConfigDict, model_validator
 
 from apps.customer.schemas.contact import EMAIL, PHONE
 from apps.reservation.schemas.fields import (
@@ -53,11 +53,19 @@ WaitlistSort = Literal[
 
 
 class WaitlistListIn(PageIn):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"date_from": "2026-10-23", "date_to": "2026-10-23", "is_converted": False}]}
+    )
+
     search: str | None = Field(
         None, max_length=100, description="Part of the guest's name (or phone or email, for whoever sees them)."
     )
-    date_from: dt.date | None = Field(None, description="From this day (included).")
-    date_to: dt.date | None = Field(None, description="Until this day (included).")
+    date_from: dt.date | None = Field(
+        None, description="From this day, YYYY-MM-DD on the business's calendar (included)."
+    )
+    date_to: dt.date | None = Field(
+        None, description="Until this day, YYYY-MM-DD on the business's calendar (included)."
+    )
     is_contacted: bool | None = Field(
         None, description="Only the contacted (true) or not contacted (false)."
     )
@@ -82,6 +90,20 @@ class WaitlistListIn(PageIn):
 
 
 class WaitlistIn(AttemptIn, In):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "guest_name": "Marcos Gil",
+                    "guest_phone": "611 222 333",
+                    "date": "2026-10-23",
+                    "preferred_time": "21:00",
+                    "party_size": 2,
+                },
+            ],
+        }
+    )
+
     customer_id: UUID | None = Field(
         None,
         description="The guest's customer card (an id of Customers).",
@@ -93,10 +115,12 @@ class WaitlistIn(AttemptIn, In):
     guest_name: GuestName = Field("", description=D_GUEST_NAME)
     guest_phone: Phone = Field("", description=D_GUEST_PHONE)
     guest_email: Email = Field("", description="The guest's email.")
-    date: dt.date = Field(description="The day they want, YYYY-MM-DD.")
-    preferred_time: dt.time = Field(description="The time they would like, HH:MM.")
+    date: dt.date = Field(description="The day they want, YYYY-MM-DD on the business's calendar.")
+    preferred_time: dt.time = Field(description="The time they would like, HH:MM on the business's clock.")
     party_size: Guests = Field(description="How many guests.")
-    notes: Notes = Field("", description="Notes.")
+    notes: Notes = Field(
+        "", description="Notes of the entry; the reservation it becomes keeps them as the guest's notes."
+    )
 
     @model_validator(mode="after")
     def _for_whom(self):
@@ -106,6 +130,8 @@ class WaitlistIn(AttemptIn, In):
 
 
 class WaitlistRefIn(In):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"guest": "Marcos Gil", "day": "2026-10-23"}]})
+
     id: UUID | None = Field(
         None,
         title=gettext_noop("Waitlist entry"),
@@ -132,6 +158,8 @@ class WaitlistRefIn(In):
 
 
 class WaitlistConvertIn(WaitlistRefIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"guest": "Marcos Gil", "day": "2026-10-23"}]})
+
     overbook: bool = Field(
         False,
         title=gettext_noop("Convert anyway"),
@@ -140,6 +168,12 @@ class WaitlistConvertIn(WaitlistRefIn):
 
 
 class WaitlistPatchIn(WaitlistRefIn):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [{"guest": "Marcos Gil", "is_contacted": True, "notes": "He calls back before 20:00"}],
+        }
+    )
+
     is_contacted: bool | None = Field(
         None, description="True once the guest has been called."
     )
@@ -148,21 +182,23 @@ class WaitlistPatchIn(WaitlistRefIn):
 
 class WaitlistOut(Schema):
     id: UUID = Field(description="The entry's id.")
-    customer_id: UUID | None = Field(description="The guest's customer card.")
+    customer_id: UUID | None = Field(description="The guest's customer card (an id of Customers); empty without one.")
     guest_name: str = Field(
         description="The guest's name; empty once the customer's data was erased."
     )
     guest_phone: str | None = PHONE
     guest_email: str | None = EMAIL
-    date: dt.date = Field(description="The day they want.")
-    preferred_time: dt.time = Field(description="The time they would like.")
+    date: dt.date = Field(description="The day they want, on the business's calendar.")
+    preferred_time: dt.time = Field(description="The time they would like, on the business's clock.")
     party_size: int = Field(description="How many guests.")
     notes: str = Field(description="Notes.")
     is_contacted: bool = Field(description="True once the guest has been called.")
-    contacted_at: dt.datetime | None = Field(description="When.")
-    is_converted: bool = Field(description="True once it became a reservation.")
-    reservation_id: UUID | None = Field(description="The reservation it became.")
-    created_at: dt.datetime = Field(description="When it was written down.")
+    contacted_at: dt.datetime | None = Field(
+        description="The instant (with its UTC offset) the guest was marked as called; empty if not."
+    )
+    is_converted: bool = Field(description="True once it became a reservation; false while the guest still waits.")
+    reservation_id: UUID | None = Field(description="The id of the reservation it became; empty while waiting.")
+    created_at: dt.datetime = Field(description="The instant (with its UTC offset) it was written down.")
 
 
 class WaitlistDetailOut(WaitlistOut):

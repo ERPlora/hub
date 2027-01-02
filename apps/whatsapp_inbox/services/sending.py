@@ -8,6 +8,7 @@ from uuid import UUID, uuid7
 
 from django.db import IntegrityError
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound, OperationError
 from live.operations import atomic, operation
@@ -157,29 +158,14 @@ def _target(ctx: OperationContext, data: SendIn) -> tuple[Conversation | None, s
     input=SendIn,
     output=MessageOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "reply to Nuria: see you tomorrow at 10",
-                "send the reminder template to +34 600 111 222",
-                "write to Jorge on WhatsApp that we open at 9",
-            ),
-            "es": (
-                "responde a Nuria: nos vemos mañana a las 10",
-                "envía la plantilla de recordatorio al +34 600 111 222",
-                "escríbele a Jorge por WhatsApp que abrimos a las 9",
-                "responde por WhatsApp a Nuria que su cita sigue en pie",
-            ),
-        },
-        "description": "Sends a WhatsApp message to a customer («reply to Ana», «send the reminder template to "
-        "+34 600 111 222»): free text only within 24 hours of the customer's last message, otherwise an approved "
-        "template with its variables; marketing templates only to customers who consented. Give a new "
-        "client_message_id per message (the same one if you retry it): it really goes out, once.",
-        "risk": "high",
-        "check": "whatsapp_inbox.conversation.find",
-    },
+    confirm=Confirm(risk="high", check="whatsapp_inbox.conversation.find"),
 )
 def send_message(ctx: OperationContext, data: SendIn) -> dict:
+    """Sends a WhatsApp message to a customer, in a conversation or to a number: free text only within 24 hours of
+    their last message, otherwise a template. The template is an approved one, with its variables; marketing ones go
+    only to customers who consented. client_message_id is new for each message and the same on a retry, so it goes
+    out once. It really goes out. The answer says queued: whether it was delivered and read is in
+    whatsapp_inbox.message.list."""
     already = kept_before(
         ctx, data.client_message_id, data.text, data.template, lambda text: signed(ctx, whatsapp_text(text))
     )
@@ -310,25 +296,11 @@ def _keep_message(
     input=MessageRefIn,
     output=MessageOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "retry the WhatsApp message that didn't go out",
-                "resend the failed message to Nuria",
-                "that message got stuck, try it again",
-            ),
-            "es": (
-                "reintenta el WhatsApp que no se envió",
-                "vuelve a mandar el mensaje fallido a Nuria",
-                "ese mensaje se quedó atascado, pruébalo otra vez",
-            ),
-        },
-        "description": "Hands a message that has not left (erplora.com did not answer or did not confirm it) to "
-        "erplora.com again, with the same key: it is never sent twice.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def retry_message(ctx: OperationContext, data: MessageRefIn) -> dict:
+    """Sends again a WhatsApp message that has not left (queued or sending), with the same key: the customer never
+    gets it twice. One that failed is not sent again: a new one is written."""
     message = (
         Message.objects.select_for_update(of=("self",))
         .select_related("sent_by")
@@ -377,27 +349,12 @@ def _in_language(ctx: OperationContext, data: NotifyIn) -> NotifyIn:
     input=NotifyIn,
     output=MessageOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "let Nuria know on WhatsApp that her order is ready",
-                "notify +34 600 111 222 on WhatsApp that the table is booked",
-                "tell Jorge on WhatsApp his appointment moved to Friday",
-            ),
-            "es": (
-                "manda un aviso por WhatsApp a Nuria: ya puede recoger su pedido",
-                "notifica al +34 600 111 222 por WhatsApp que tiene la mesa reservada",
-                "dile a Jorge por WhatsApp que su cita pasa al viernes",
-            ),
-        },
-        "description": "Tells a customer something by WhatsApp (an appointment or a reservation confirmed…), only in "
-        "the live conversation of exactly that international number (+34600111222): never a new conversation, "
-        "never a number written any other way. Free text within 24 hours of the customer's last message, "
-        "otherwise the approved template given. What an automation is granted to write to a customer.",
-        "risk": "normal",
-    },
 )
 def notify(ctx: OperationContext, data: NotifyIn) -> dict:
+    """Tells a customer something by WhatsApp, such as a booking confirmed, only if that exact international number
+    already has a live conversation. It never starts a new one. Within 24 hours of the customer's last message the
+    text goes as it is; later, the approved template given. To answer or to write first to somebody, use
+    whatsapp_inbox.message.send."""
     key = data.client_message_id or uuid7()
     already = kept_before(ctx, data.client_message_id, data.text, data.template)
     if already is not None:

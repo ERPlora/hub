@@ -9,17 +9,18 @@ import { ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
+import type { TimeSlotIn } from '../../../../frontend/generated/operation-types/reservation';
 import { useT } from '../composables/useT';
 import { WEEKDAYS } from '../lib/weekdays';
 
-const props = defineProps<{ weekday: number }>();
+const props = defineProps<{ weekday: TimeSlotIn['day_of_week'] }>();
 const open = defineModel<boolean>('open', { default: false });
 
 const canDismiss = useUnsavedFormOnOpen('reservation-slot-form', () => ({ day: day.value, start: start.value, end: end.value, max: max.value, maxCovers: maxCovers.value }), open);
 
 const t = useT();
 const create = useCommand('reservation.time_slot.create');
-const day = ref(0);
+const day = ref<TimeSlotIn['day_of_week']>(0);
 const start = ref('');
 const end = ref('');
 const max = ref('10');
@@ -89,7 +90,7 @@ async function save(): Promise<void> {
           interface="popover"
           :error-text="fieldErrors.day_of_week"
           :class="{ 'ion-invalid': !!fieldErrors.day_of_week, 'ion-touched': !!fieldErrors.day_of_week }"
-          @ion-change="day = Number($event.detail.value)"
+          @ion-change="day = Number($event.detail.value) as TimeSlotIn['day_of_week']"
         >
           <ion-select-option
             v-for="(name, index) in WEEKDAYS"

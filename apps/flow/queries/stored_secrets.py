@@ -30,22 +30,10 @@ def secret_row(secret: Secret) -> dict[str, Any]:
     permission=MANAGE,
     input=SecretListIn,
     output=SecretPageOut,
-    ai={
-        "asks": {
-            "en": (
-                "which secrets can my automations use?",
-                "what secret names are saved for automations?",
-            ),
-            "es": (
-                "¿qué secretos tienen guardados las automatizaciones?",
-                "dime los nombres de los secretos de las automatizaciones",
-            ),
-        },
-        "description": "The NAMES of the secrets the automations' calls to other systems can use (never their "
-        "values, which nothing gives back), and whether this server can keep secrets."
-    },
 )
 def list_secrets(ctx: OperationContext, data: SecretListIn) -> dict:
+    """Lists the names of the secrets saved for the automations' calls to other systems, never their values, and
+    whether this server can keep secrets. Up to 100, by name."""
     return {
         "rows": [secret_row(secret) for secret in Secret.objects.order_by("name", "id")[:100]],
         "available": vault.available(),

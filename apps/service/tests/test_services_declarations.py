@@ -47,7 +47,7 @@ pytestmark = HUB_DB
 )
 def test_declarations(name, permission, risk):
     op = get(name)
-    assert (op.kind, op.permission, op.ai["risk"]) == ("command", permission, risk)
+    assert (op.kind, op.permission, op.confirmation.risk) == ("command", permission, risk)
     # The reactions are the platform's: no API key reaches them.
     assert op.expose_api is (permission != "service.system")
 

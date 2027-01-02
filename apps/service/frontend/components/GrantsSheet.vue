@@ -10,8 +10,7 @@ import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, sessionsAndDays, useBusinessMoney } from '../lib/format';
 import { byWhom } from '../../../../base/frontend/lib/who-acted';
-import type { GrantOut, GrantSort, ListedGrantOut } from '../operations/grants';
-import type { PackageOut } from '../operations/packages';
+import type { GrantListIn, GrantOut, ListedGrantOut, PackageOut } from '../../../../frontend/generated/operation-types/service';
 import GrantAdjustModal from './GrantAdjustModal.vue';
 import GrantRedeemModal from './GrantRedeemModal.vue';
 import GrantVoidModal from './GrantVoidModal.vue';
@@ -27,10 +26,10 @@ const money = useBusinessMoney();
 const zone = useBusinessZone();
 const session = useSession();
 
-const table = useServerTable({ sort: '-granted_at' });
+const table = useServerTable<NonNullable<GrantListIn['sort']>>({ sort: '-granted_at' });
 const { data: result, status, pending, error, refresh } = useLiveList(
   'service.grant.list',
-  () => ({ package_id: props.pkg.id, sort: table.query.value.sort as GrantSort }),
+  () => ({ package_id: props.pkg.id, sort: table.query.value.sort }),
   () => table.windows.value,
 );
 

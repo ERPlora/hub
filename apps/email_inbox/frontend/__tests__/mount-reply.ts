@@ -1,7 +1,7 @@
 import { InboxComposer } from '@erplora/ui/components';
 
 import EmailComposer from '../components/EmailComposer.vue';
-import type { DraftOut } from '../operations/drafts';
+import type { DraftOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import { draftOut, LUCIA } from './draft-out';
 import { message, mountInbox } from './mount-inbox';
 

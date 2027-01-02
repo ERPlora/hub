@@ -5,6 +5,7 @@ following a customer's card merged into another (TABLE-F25, F26, F27, F29, F30, 
 import datetime as dt
 
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
@@ -54,24 +55,12 @@ def _hold_event(ctx: OperationContext, name: str, hold: Hold) -> None:
     input=HoldPlaceIn,
     output=HoldOut,
     expose_api=True,
-    ai={
-        "description": "Set a table aside by hand for a party («keep table 6 for Pedro from 21:00 to 23:00, 4 people»): "
-        "from an hour before it shows Reserved with the name. Asking again with the same reference changes the same hold.",
-        "risk": "normal",
-        "check": "table.table.find",
-        "asks": {
-            "en": (
-                "keep table 6 for Pedro from 9 to 11pm, 4 people",
-                "save table 3 for the Garcias tonight",
-            ),
-            "es": (
-                "guarda la 6 para Pedro de 21:00 a 23:00, 4 personas",
-                "apártame la mesa 3 para los García esta noche",
-            ),
-        },
-    },
+    confirm=Confirm(check="table.table.find"),
 )
 def place_hold(ctx: OperationContext, data: HoldPlaceIn) -> dict:
+    """Sets a table aside by hand for a party, from one moment to another with their time zone; from an hour before, the
+    table shows Reserved with the name. Sending the same source_ref again changes that hold instead of making
+    another."""
     table = find_table(data.table_id, data.table, data.zone)
     if not in_use(table):
         raise Conflict(str(TABLE_NOT_IN_USE), code="table.table_not_available")
@@ -103,24 +92,11 @@ def place_hold(ctx: OperationContext, data: HoldPlaceIn) -> dict:
     input=HoldReleaseIn,
     output=HoldOut,
     expose_api=True,
-    ai={
-        "description": "Release a table set aside by hand: its name is forgotten. It goes by its reference: find it "
-        "with table.hold.list (by its table, its name or its day), never ask the person for it.",
-        "risk": "normal",
-        "check": "table.hold.find",
-        "asks": {
-            "en": (
-                "release the table we kept for Pedro",
-                "drop the hold on table 6",
-            ),
-            "es": (
-                "suelta la mesa que guardamos para Pedro",
-                "ya no hace falta apartar la mesa 6, libérala",
-            ),
-        },
-    },
+    confirm=Confirm(check="table.hold.find"),
 )
 def release_hold(ctx: OperationContext, data: HoldReleaseIn) -> dict:
+    """Releases a table set aside, by the hold's reference and source: the hold ends and the name it painted on the
+    table is forgotten. table.hold.list gives the references of those set aside by hand."""
     hold = (
         Hold.objects.select_for_update()
         .filter(source=data.source, source_ref=data.source_ref, status=Hold.Status.HELD)
@@ -141,12 +117,9 @@ def release_hold(ctx: OperationContext, data: HoldReleaseIn) -> dict:
     permission=SYSTEM,
     input=NoIn,
     output=ExpiredOut,
-    ai={
-        "description": "Platform only: mark expired the holds whose window passed, forgetting their names.",
-        "risk": "normal",
-    },
 )
 def expire_holds(ctx: OperationContext, data: NoIn) -> dict:
+    """Marks expired the holds whose window passed and forgets their names."""
     over = list(held().select_for_update().filter(held_until__lte=timezone.now()).order_by("pk"))
     for hold in over:
         hold.status = Hold.Status.EXPIRED
@@ -175,12 +148,10 @@ RELEASING = {"cancelled", "no_show", "deleted"}
     permission=SYSTEM,
     input=ReservationStatusIn,
     output=HoldsChangedOut,
-    ai={
-        "description": "Platform only: a reservation confirmed holds its table; cancelled or not shown releases it.",
-        "risk": "normal",
-    },
 )
 def sync_reservation(ctx: OperationContext, data: ReservationStatusIn) -> dict:
+    """Holds the table of a reservation once confirmed, and releases it when the reservation is cancelled or not
+    shown."""
     current = (
         Hold.objects.select_for_update()
         .filter(source=Hold.Source.RESERVATION, source_ref=data.id)
@@ -222,13 +193,10 @@ def sync_reservation(ctx: OperationContext, data: ReservationStatusIn) -> dict:
     permission=SYSTEM,
     input=ReservationUpdatedIn,
     output=HoldsChangedOut,
-    ai={
-        "description": "Platform only: a reservation changed moves its hold (table, day, time, duration, guests, name); "
-        "one left without a table releases it.",
-        "risk": "normal",
-    },
 )
 def move_reservation(ctx: OperationContext, data: ReservationUpdatedIn) -> dict:
+    """Moves the hold of a reservation that changed (table, day, time, duration, guests, name); one left without a
+    table releases it."""
     hold = (
         Hold.objects.select_for_update()
         .select_related("table")
@@ -273,12 +241,9 @@ def move_reservation(ctx: OperationContext, data: ReservationUpdatedIn) -> dict:
     permission=SYSTEM,
     input=CustomerErasedIn,
     output=HoldsChangedOut,
-    ai={
-        "description": "Platform only: forget the name on every hold of a customer whose data was erased.",
-        "risk": "normal",
-    },
 )
 def forget_customer(ctx: OperationContext, data: CustomerErasedIn) -> dict:
+    """Forgets the name on every hold of a customer whose data was erased."""
     if data.id is None:
         return {"changed": 0}
     named = list(
@@ -301,13 +266,10 @@ def forget_customer(ctx: OperationContext, data: CustomerErasedIn) -> dict:
     permission=SYSTEM,
     input=MergedIn,
     output=HoldsChangedOut,
-    ai={
-        "description": "Platform only: the holds of a customer's card merged into another move to the card that "
-        "stays, so seating the party puts that card on the check (the name it was booked with does not change).",
-        "risk": "normal",
-    },
 )
 def reassign_customer(ctx: OperationContext, data: MergedIn) -> dict:
+    """Moves the holds of a merged customer card to the card that stays, so seating the party puts that card on the
+    check; the name it was booked with does not change."""
     # Nothing the plan paints changes: no notice.
     moved = Hold.objects.filter(customer_id=data.absorbed_id).update(customer_id=data.id)
     return {"changed": moved}

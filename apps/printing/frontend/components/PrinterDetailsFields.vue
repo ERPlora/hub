@@ -10,7 +10,7 @@ import { IonButton, IonInput, IonInputPasswordToggle, IonNote, IonSpinner } from
 import { computed, onMounted, shallowRef, useTemplateRef, type WritableComputedRef } from 'vue';
 
 import { readAsBase64 } from '../../../../base/frontend/lib/upload';
-import type { AssistantUsage } from '../../../../base/frontend/operations/usage';
+import type { AssistantUsageOut } from '../../../../frontend/generated/operation-types/base';
 import { useT, useTe } from '../composables/useT';
 import { brandKey, type PrinterDetails } from '../lib/setup';
 import { photoOffered, type SheetRead, sheetRead } from '../lib/sheet';
@@ -34,7 +34,7 @@ const t = useT();
 const te = useTe();
 const client = useLiveClient();
 const reading = useCommand('printing.printer.read_sheet');
-const usage = shallowRef<AssistantUsage | null | 'failed'>(null);
+const usage = shallowRef<AssistantUsageOut | null | 'failed'>(null);
 const said = shallowRef<Said | null>(null);
 const camera = useTemplateRef<{ open: () => void }>('camera');
 const picker = useTemplateRef<{ open: () => void }>('picker');

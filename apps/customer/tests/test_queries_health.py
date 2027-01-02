@@ -6,7 +6,7 @@ from datetime import timedelta
 import pytest
 from django.utils import timezone
 from live.errors import NotFound
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.customer.models import Consent, Customer, HealthRecord
 from apps.customer.schemas.cards import CustomerListIn
@@ -29,7 +29,7 @@ def test_the_health_query_is_for_the_screen_only():
         HealthDetailIn,
         HealthOut,
     )
-    assert (op.ai, op.expose_api) == (INTERNAL, False)
+    assert (op.not_for_models, op.expose_api) == ("health", False)
 
 
 def test_without_permission_the_health_block_holds_nothing():

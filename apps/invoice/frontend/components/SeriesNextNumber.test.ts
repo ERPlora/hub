@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { mountInvoice } from '../__tests__/mount-invoice';
-import type { SeriesOut } from '../operations/series';
+import type { SeriesOut } from '../../../../frontend/generated/operation-types/invoice';
 import SeriesNextNumber from './SeriesNextNumber.vue';
 
 const OP = 'invoice.series.preview';

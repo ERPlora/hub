@@ -7,7 +7,7 @@ import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { mountInShell, overBase, type ShellMountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { AgentPlan, Assignment, ProhibitionGroup } from '../operations';
+import type { AgentPlanOut, AssignmentOut, ProhibitionGroupOut } from '../../../../frontend/generated/operation-types/agent';
 
 export const OWNER: SessionMe = withMenu('agent', {
   user: { id: 'u1', label: 'Ana' },
@@ -20,7 +20,7 @@ export const OWNER: SessionMe = withMenu('agent', {
 /** Sees where the agent works and may not change it. */
 export const READER: SessionMe = { ...OWNER, permissions: ['base.view_home', 'agent.view'] };
 
-export const WHATSAPP: Assignment = {
+export const WHATSAPP: AssignmentOut = {
   app: 'whatsapp_inbox',
   name: 'WhatsApp inbox',
   icon: 'ion:chatbubbles-outline',
@@ -28,7 +28,7 @@ export const WHATSAPP: Assignment = {
   active: true,
   assigned: false,
 };
-export const AUTOMATIONS: Assignment = {
+export const AUTOMATIONS: AssignmentOut = {
   app: 'flow',
   name: 'Automations',
   icon: 'ion:sync-outline',
@@ -36,8 +36,8 @@ export const AUTOMATIONS: Assignment = {
   active: true,
   assigned: true,
 };
-export const PAID: AgentPlan = { included: true, replies_per_month: 1500, missing: null };
-export const NEVER: ProhibitionGroup[] = [
+export const PAID: AgentPlanOut = { included: true, replies_per_month: 1500, missing: null };
+export const NEVER: ProhibitionGroupOut[] = [
   { key: 'money', title: 'Money', entries: [{ title: 'Charge', reason: 'Taking money needs a person.' }] },
   {
     key: 'data',

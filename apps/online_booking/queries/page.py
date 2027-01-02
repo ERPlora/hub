@@ -21,21 +21,14 @@ DEFAULT_TITLE = _("Book an appointment")
     permission=PUBLIC,
     input=NoIn,
     output=PageOut,
-    ai={
-        "asks": {
-            "en": (
-                "what do customers see when they open my booking link?",
-                "show me the welcome text and colour of the self-booking screen",
-            ),
-            "es": (
-                "¿qué aspecto tiene mi web de reservas para las clientas?",
-                "enséñame el logo y la bienvenida que ve quien reserva por internet",
-            ),
-        },
-        "description": "What the public booking page shows: whose it is, its title, texts, colour, logo and booking rules."
-    },
 )
 def public_page(ctx: OperationContext, data: NoIn) -> dict:
+    """What the public booking page shows before a customer books: whose business it is, its title, texts and colour,
+    and the booking rules she must know.
+
+    Whose business it is comes as its name, its logo and its privacy policy. While the page does not take bookings it
+    answers 404.
+    """
     own = page_settings()
     rules = current_rules()
     return PageOut.owner(ctx) | {

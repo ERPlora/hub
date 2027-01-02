@@ -17,12 +17,11 @@ import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { useNotBrought } from '../composables/useNotBrought';
 import { usePhrasing } from '../composables/usePhrasing';
 import type { ValueOption } from '../lib/choices';
-import { partsToValue, type ValuePart, valueToParts } from '../lib/document';
+import { partsToValue, type ValuePart, valueToParts, type Step } from '../lib/document';
 import { figureText, isDecimalText, readValue, readWhole } from '../lib/figures';
 import { fieldMoment, instantOf, type Moment } from '../lib/moments';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
 import { pathLabel } from '../lib/phrasing';
-import type { CatalogOut } from '../operations/catalog';
-import type { Step } from '../operations/document';
 import InsertButton from './InsertButton.vue';
 import NotBroughtNote from './NotBroughtNote.vue';
 

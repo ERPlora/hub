@@ -1,6 +1,6 @@
 // Test data of the group form's «Applies to»: what `modifier.link.catalog` answers for «Sauces», which carries the
 // Burgers category and the Nuggets, and the same catalog for a new group, with nothing marked.
-import type { LinkCatalogOut } from '../operations-links';
+import type { LinkCatalogOut } from '../../../../frontend/generated/operation-types/modifier';
 
 export const CATALOG: LinkCatalogOut = {
   categories: [

@@ -11,7 +11,7 @@ import { IonButton, IonInput, IonLabel, IonSegment, IonSegmentButton, IonSpinner
 import { computed, shallowRef } from 'vue';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import type { Environment, SettingsIn, SettingsOut } from '../operations';
+import type { SettingsIn, SettingsOut } from '../../../../frontend/generated/operation-types/redsys';
 import '../../../../base/frontend/settings.css';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
@@ -19,7 +19,7 @@ interface Form {
   merchant_code: string;
   terminal: string;
   key: string;
-  environment: Environment;
+  environment: SettingsOut['environment'];
   table_payments: boolean;
   /** The server's, never set on the screen: what the key's field says, also right after a save. */
   key_saved: boolean;
@@ -31,7 +31,7 @@ const DETAILS = [
   { field: 'merchant_code', label: 'redsys.settings.merchantCode', maxlength: 9 },
   { field: 'terminal', label: 'redsys.settings.terminal', maxlength: 3 },
 ] as const;
-const ENVIRONMENTS: readonly Environment[] = ['test', 'live'];
+const ENVIRONMENTS: readonly SettingsOut['environment'][] = ['test', 'live'];
 /** The line beside the environment that says why «Live» is off on a Hub that is not production. */
 const LIVE_WHY = 'redsys-settings-environment-live-why';
 /** What the server takes; Redsys's keys are 32 characters. */
@@ -170,7 +170,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
           :aria-label="$t('redsys.settings.environment')"
           :aria-describedby="data.live_allowed ? undefined : LIVE_WHY"
           :value="form.environment"
-          @ion-change="set('environment', $event.detail.value as Environment)"
+          @ion-change="set('environment', $event.detail.value as SettingsOut['environment'])"
         >
           <ion-segment-button
             v-for="environment in ENVIRONMENTS"

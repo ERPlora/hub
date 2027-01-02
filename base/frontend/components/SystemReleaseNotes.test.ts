@@ -1,22 +1,22 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { flush, mountBase } from '../__tests__/mount-base';
-import type { ReleaseNote } from '../operations/system';
+import type { ReleaseNoteOut } from '../../../frontend/generated/operation-types/base';
 import SystemReleaseNotes from './SystemReleaseNotes.vue';
 
 const PATH = '/api/system/release-notes';
 
-const ALLERGENS: ReleaseNote = {
+const ALLERGENS: ReleaseNoteOut = {
   id: '2026-11-19-allergens',
   date: '2026-11-19',
   kind: 'new',
   title: 'Allergens on every product',
   body: 'Mark which allergens each product contains.',
 };
-const TABLES: ReleaseNote = { id: '2026-11-12-tables', date: '2026-11-12', kind: 'improved', title: 'Faster tables', body: 'The floor opens faster.' };
-const PRINTER: ReleaseNote = { id: '2026-11-03-printer', date: '2026-11-03', kind: 'fixed', title: 'The printer reconnects', body: 'It comes back alone.' };
+const TABLES: ReleaseNoteOut = { id: '2026-11-12-tables', date: '2026-11-12', kind: 'improved', title: 'Faster tables', body: 'The floor opens faster.' };
+const PRINTER: ReleaseNoteOut = { id: '2026-11-03-printer', date: '2026-11-03', kind: 'fixed', title: 'The printer reconnects', body: 'It comes back alone.' };
 
-const page = (items: ReleaseNote[]) => ({ items, total: items.length });
+const page = (items: ReleaseNoteOut[]) => ({ items, total: items.length });
 
 /** Mounts the list with the API holding its answer until `answer` is called with one. */
 async function held(options: Parameters<typeof mountBase>[1] = {}) {
@@ -32,7 +32,7 @@ async function held(options: Parameters<typeof mountBase>[1] = {}) {
   return { ...m, answer, asked: () => m.sent().filter((call) => call.path === PATH) };
 }
 
-async function listing(items: ReleaseNote[], options: Parameters<typeof mountBase>[1] = {}) {
+async function listing(items: ReleaseNoteOut[], options: Parameters<typeof mountBase>[1] = {}) {
   const m = await held(options);
   await m.answer(Response.json(page(items)));
   return m;

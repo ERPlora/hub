@@ -1,6 +1,6 @@
 // The page of an issued invoice mounted with its live invoice (`setup`), the invoice its tests show, and its A4
 // arriving in its frame (`arrives`).
-import type { InvoiceOut } from '../operations/invoices';
+import type { InvoiceOut } from '../../../../frontend/generated/operation-types/invoice';
 import InvoiceDocumentPage from '../pages/InvoiceDocumentPage.vue';
 import { plain } from '../lib/format';
 import { invoiceLine } from './invoice-line';
@@ -47,6 +47,8 @@ export const INVOICE: InvoiceOut = {
   remaining: 1210,
   paid_at: null,
   created_by: 'ana',
+  by_platform: false,
+  verifactu_status: null,
   lines: [invoiceLine({ quantity: '1.000', base_amount: 1000, tax_amount: 210, total_amount: 1210 })],
 };
 

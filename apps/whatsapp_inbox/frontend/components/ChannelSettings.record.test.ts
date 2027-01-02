@@ -11,7 +11,7 @@ import type { Component } from 'vue';
 
 import { approved } from '../__tests__/template-form';
 import { ADMIN, flush, type MountOptions, mountInbox } from '../__tests__/mount-inbox';
-import type { TemplateOut } from '../operations/templates';
+import type { TemplateOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import ChannelSettings from './ChannelSettings.vue';
 import TemplateFormModal from './TemplateFormModal.vue';
 import { itOpensItsRecordAtItsAddress } from '../../../../frontend/testing/record-window';

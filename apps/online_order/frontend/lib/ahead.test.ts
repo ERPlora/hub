@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { MenuZoneOut, PublicMenuOut } from '../operations';
+import type { MenuZoneOut, PublicMenuOut } from '../../../../frontend/generated/operation-types/online_order';
 import { type AheadDetails, aheadBlock, aheadWays, NO_DETAILS, turnedOffBy, zoneFor } from './ahead';
 
 const CENTRE: MenuZoneOut = { postal_codes: ['28001', '28002'], min_order: 1500, delivery_fee: 250 };

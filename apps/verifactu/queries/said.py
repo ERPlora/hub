@@ -5,7 +5,7 @@ it with the same read before its card: a number no record or invoice has draws n
 it checks ask for, never for viewing the records. No tool and no route."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.verifactu.schemas.fields import RecordRefIn
 from apps.verifactu.schemas.records import InvoiceFoundOut, RecordCreateIn, RecordFoundOut
@@ -24,7 +24,6 @@ SEAL = "verifactu.add_record"
     permission=None,  # any of ON_A_RECORD, checked below
     input=RecordRefIn,
     output=RecordFoundOut,
-    ai=INTERNAL,
 )
 def find_said_record(ctx: OperationContext, data: RecordRefIn) -> dict:
     require_any(ctx, ON_A_RECORD)
@@ -38,7 +37,6 @@ def find_said_record(ctx: OperationContext, data: RecordRefIn) -> dict:
     permission=SEAL,
     input=RecordCreateIn,
     output=InvoiceFoundOut,
-    ai=INTERNAL,
 )
 def find_said_invoice(ctx: OperationContext, data: RecordCreateIn) -> dict:
     invoice = find_invoice(data.invoice_id, data.number)

@@ -5,12 +5,12 @@
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { computed, onScopeDispose, ref, watch } from 'vue';
 
-import type { TablePaymentOut, TablePaymentStatus } from '../operations/table-payment';
+import type { TablePaymentOut } from '../../../../frontend/generated/operation-types/online_order';
 import { rereadWhile } from './rereadWhile';
 
 /** How long the page waits for the bank's confirmation before telling the customer to check with the staff. */
 export const CONFIRMATION_WAIT_MS = 120_000;
-const WAITING: readonly TablePaymentStatus[] = ['unconfirmed', 'refund_pending'];
+const WAITING: readonly TablePaymentOut['status'][] = ['unconfirmed', 'refund_pending'];
 /** The door answers so for a payment it does not know or a QR that no longer opens the table. */
 const FORGOTTEN = new Set(['online_order.payment_not_found', 'online_order.qr_not_active']);
 

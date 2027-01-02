@@ -11,7 +11,7 @@ import type { Component } from 'vue';
 
 import { BYE, EMPLOYEE, errorFrame, flush, type MountOptions, mountSale } from '../__tests__/mount-sale';
 import QuickNoteFormModal from '../components/backoffice/QuickNoteFormModal.vue';
-import type { QuickNoteOut } from '../operations/settings';
+import type { QuickNoteOut } from '../../../../frontend/generated/operation-types/sale';
 import QuickNotesPage from './QuickNotesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 

@@ -15,7 +15,7 @@ import { useLocale, useT } from '../../composables/useT';
 import { defaultIdType, HOME_COUNTRY, ID_TYPES, type Recipient, recipientComplete } from '../../lib/checkout/recipient';
 import { recipientIssue } from '../../lib/checkout/taxId';
 import { formatMoney, useBusinessMoney } from '../../lib/format';
-import type { IdType } from '../../operations/fields';
+import type { CompleteIn } from '../../../../../frontend/generated/operation-types/sale';
 
 const props = defineProps<{
   /** Why it is asked: «Invoice» was chosen, or the total is over the ticket limit. */
@@ -57,7 +57,7 @@ function setCountry(value: unknown): void {
 }
 
 function setIdType(value: unknown): void {
-  model.value = { ...model.value, idType: String(value ?? '') as IdType };
+  model.value = { ...model.value, idType: String(value ?? '') as NonNullable<CompleteIn['customer_id_type']> };
 }
 </script>
 

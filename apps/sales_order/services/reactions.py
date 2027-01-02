@@ -3,7 +3,7 @@ when two cards are merged, and forget the copied name of a card whose personal d
 
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.sales_order import events
@@ -26,7 +26,6 @@ def _updated(ctx: OperationContext, orders) -> None:
     permission=SYSTEM,
     input=MergedIn,
     output=ReactionOut,
-    ai=INTERNAL,
 )
 def reassign(ctx: OperationContext, data: MergedIn) -> dict:
     """The orders of a card merged into another move to the card that stays, with its name; one already gone takes
@@ -50,7 +49,6 @@ def reassign(ctx: OperationContext, data: MergedIn) -> dict:
     permission=SYSTEM,
     input=ErasedIn,
     output=ReactionOut,
-    ai=INTERNAL,
 )
 def forget_customer(ctx: OperationContext, data: ErasedIn) -> dict:
     """The orders of an erased card keep their lines and figures and forget the name they copied of it; its invoices

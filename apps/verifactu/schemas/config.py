@@ -9,7 +9,7 @@ from ninja import Field, Schema
 from pydantic import ConfigDict
 
 from apps.verifactu.schemas.authorisation import RepresentationIn, RepresentationOut
-from apps.verifactu.schemas.fields import EnvironmentCode, RouteCode, WaitOut
+from apps.verifactu.schemas.fields import EXAMPLE_NIF, EnvironmentCode, RouteCode, WaitOut
 from apps.verifactu.schemas.own_certificate import CertificateOut
 
 
@@ -28,10 +28,13 @@ class ProducerOut(Schema):
 
 
 class ConfigOut(Schema):
-    environment: EnvironmentCode = Field(description="testing or production.")
+    environment: EnvironmentCode = Field(
+        description="`testing`: the AEAT's test environment; `production`: the real AEAT.", examples=["testing"]
+    )
     route: RouteCode = Field(
         description="The route the records go by, never chosen: own while a valid own certificate is uploaded, erplora "
-        "(ERPlora files for you) without one; fixed when going live."
+        "(ERPlora files for the business) without one; fixed when going live.",
+        examples=["erplora"],
     )
     erplora_route_available: bool = Field(
         description="ERPlora's route is open to this business here; if not, only the own certificate goes live."
@@ -40,14 +43,14 @@ class ConfigOut(Schema):
         description="ERPlora's own business, whose records ERPlora's seal presents in its own name: there is no "
         "signed authorisation to sign or wait for."
     )
-    production_since: dt.datetime | None = Field(description="When it went live.")
-    production_open: bool = Field(description="This server lets a business go live.")
+    production_since: dt.datetime | None = Field(description="When it went live: ISO 8601, in UTC; none in testing.")
+    production_open: bool = Field(description="This server lets a business go live.", examples=[True])
     can_go_back: bool = Field(
-        description="It can go back to testing (no production record yet)."
+        description="It can go back to testing (no production record yet).", examples=[True]
     )
-    gateway_configured: bool = Field(description="This server has ERPlora's gateway.")
-    issuer_nif: str = Field(description="Invoicing's issuer tax ID.")
-    issuer_name: str = Field(description="Invoicing's issuer legal name.")
+    gateway_configured: bool = Field(description="This server has ERPlora's gateway.", examples=[True])
+    issuer_nif: str = Field(description="Invoicing's issuer tax ID.", examples=[EXAMPLE_NIF])
+    issuer_name: str = Field(description="Invoicing's issuer legal name.", examples=["Bar Casa Pepe SL"])
     producer: ProducerOut = Field(description="SistemaInformatico.")
     declaration_version: str = Field(description="Version of the responsible declaration.")
     declaration_url: str = Field(description="Where to read it.")
@@ -59,9 +62,9 @@ class ConfigOut(Schema):
         description="The signed authorisation, as the account says."
     )
     synced_at: dt.datetime | None = Field(
-        description="When the account last sent its data."
+        description="When the account last sent its data: ISO 8601, in UTC."
     )
-    route_ready: bool = Field(description="The route can file in this environment.")
+    route_ready: bool = Field(description="The route can file in this environment.", examples=[True])
     route_ready_for_production: bool = Field(
         description="The route could carry the records to the AEAT of production: the business's own valid "
         "certificate or, without one, ERPlora's with the signed authorisation approved (what the business has to do, "

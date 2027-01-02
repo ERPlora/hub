@@ -18,14 +18,14 @@ import {
   tap,
 } from '../__tests__/mount-base';
 import { expectReconnectingWhileTheTableLoads } from '../__tests__/offline-screen';
-import type { Person, Seats } from '../operations/people';
+import type { PersonOut, SeatsOut } from '../../../frontend/generated/operation-types/base';
 import PeopleList from './PeopleList.vue';
 import { layOutPhone } from '../../../frontend/testing/table-box';
 
 const MEMBERS_URL = 'http://localhost:8001/businesses/0199a1b2-0000-7000-8000-000000000001/members';
 const PLAN_URL = 'http://localhost:8001/store/plans?business=0199a1b2-0000-7000-8000-000000000001';
 
-function person(fields: Partial<Person> = {}): Person {
+function person(fields: Partial<PersonOut> = {}): PersonOut {
   return {
     id: 'saas:1',
     name: 'Olga Ruiz',
@@ -41,12 +41,12 @@ function person(fields: Partial<Person> = {}): Person {
   };
 }
 
-const PEOPLE: Person[] = [
+const PEOPLE: PersonOut[] = [
   person({ me: true }),
   person({ id: 'saas:3', name: 'Eva Gil', initials: 'EG', email: 'eva@example.com', role: 'hub_employee', role_name: 'Employee', ways: { account: true, pin: true, badge: true }, access: 'Account + PIN + Badge' }),
   person({ id: 'saas:5', name: 'Nuria', initials: 'N', email: 'nuria@example.com', role: 'hub_manager', role_name: 'Manager', entered: false }),
 ];
-const SEATS: Seats = { known: true, used: 3, limit: 5, full: false };
+const SEATS: SeatsOut = { known: true, used: 3, limit: 5, full: false };
 
 function embed(block: object | null) {
   document.head.innerHTML = block ? `<script id="hub-home" type="application/json">${JSON.stringify(block)}</script>` : '';

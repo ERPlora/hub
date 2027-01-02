@@ -2,6 +2,7 @@
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -13,7 +14,6 @@ from apps.table.queries.sessions import session_out
 from apps.table.schemas.sessions import SessionCloseIn, SessionOpenIn, SessionOut, SessionTransferIn
 from apps.table.services.writes import (
     BILL_MISMATCH,
-    WHOSE_PARTY,
     S,
     _bring_order,
     _event,
@@ -49,31 +49,17 @@ BILL_OPEN = _(
     input=SessionOpenIn,
     output=SessionOut,
     expose_api=True,
-    ai={
-        "description": "Seat a party at a free or reserved table («seat 3 at table 4»): its check opens in Sales titled "
-        "with the table. Use this, not sale.order.open, whenever people sit at a table: that one opens a check no "
-        "table holds. Without guests, the reservation's or the table's seats. Optionally bring an open check of Sales "
-        "to the table (its order_id, from sale.order.list), and put a customer (by name or phone) on the check. A "
-        "parked check of Sales brought here sits again as it was, with its guests, waiter and opening time. " + WHOSE_PARTY,
-        "risk": "normal",
-        "check": ("table.table.find", "table.session.customer"),
+    confirm=Confirm(
+        check=("table.table.find", "table.session.customer"),
         # Done by the waiter with the party in front, never by an automation (TABLE-F10).
-        "in_person": True,
-        "asks": {
-            "en": (
-                "seat 3 at table 4",
-                "a party of two just sat down at table 7",
-                "put Ana's check on table 4",
-            ),
-            "es": (
-                "sienta a tres en la mesa 4",
-                "han llegado dos para la mesa 7",
-                "abre la mesa 5 para cuatro",
-            ),
-        },
-    },
+        in_person=True,
+    ),
 )
 def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
+    """Seats a party at a free or reserved table and opens its check in Sales, titled with the table; unlike
+    sale.order.open, the table holds the check. Without guests_count it takes the reservation's guests or else the
+    table's seats, and order_id brings an open or parked check of Sales to the table instead of a new one; at a table
+    its reservations show as Reserved, reservation_id says whose party it is and walk_in that it has none."""
     if data.order_id is not None and (parked := _parked_holding(data.order_id)) is not None:
         return _reseat(ctx, parked, data)
     now = timezone.now()
@@ -116,27 +102,11 @@ def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
     input=SessionCloseIn,
     output=SessionOut,
     expose_api=True,
-    ai={
-        "description": "Close a table's check by hand and free the table if nothing else sits there. A check with "
-        "something ordered still open in Sales is refused (charge it, move it or delete it first); an empty one is "
-        "voided in Sales.",
-        "risk": "high",
-        "check": "table.session.get",
-        "asks": {
-            "en": (
-                "close table 4, they've left",
-                "free table 2, they didn't order anything",
-                "table 9 is done, close it",
-            ),
-            "es": (
-                "cierra la mesa 4, ya se han ido",
-                "libera la mesa 2, que no pidieron nada",
-                "la 9 ya ha terminado, ciérrala",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="table.session.get"),
 )
 def close_session(ctx: OperationContext, data: SessionCloseIn) -> dict:
+    """Closes a table's check by hand and frees the table when nothing else sits there. A check with lines still open in
+    Sales is refused until they are charged, moved or deleted; an empty check is voided in Sales."""
     session = _open_session(data)
     if data.order_id is not None and data.order_id != session.order_id:
         raise Conflict(str(BILL_MISMATCH), code="table.session_bill_mismatch")
@@ -175,28 +145,13 @@ def close_session(ctx: OperationContext, data: SessionCloseIn) -> dict:
     input=SessionTransferIn,
     output=SessionOut,
     expose_api=True,
-    ai={
-        "description": "Move a table's check to a free or reserved table («move table 4 to 6»): same check of Sales "
-        "(retitled), guests, waiter and notes; the old table frees if nothing else sits there. Use this, not "
-        "sale.order.set_label: retitling a check moves nobody. Both tables go by their number (and zone); at a table "
-        "with two checks, the check's id comes from table.table.get. " + WHOSE_PARTY,
-        "risk": "high",
-        "check": ("table.session.get", "table.session.destination"),
-        "asks": {
-            "en": (
-                "move table 4 to 6",
-                "they want to sit outside, take their check to table 12",
-                "transfer table 3's check to table 10",
-            ),
-            "es": (
-                "pasa la mesa 4 a la 6",
-                "los de la 3 se mudan a la mesa 10",
-                "se quieren ir fuera, llévate su cuenta a la mesa 12",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check=("table.session.get", "table.session.destination")),
 )
 def transfer_session(ctx: OperationContext, data: SessionTransferIn) -> dict:
+    """Moves a table's check to another free or reserved table with its check of Sales (retitled), guests, waiter and
+    notes. The old table frees if nothing else sits there, and renaming the check with sale.order.set_label moves
+    nobody; at a table its reservations show as Reserved, reservation_id says whose party it is and walk_in that it has
+    none."""
     source = _open_session(data)
     now = timezone.now()
     target = _seatable_table(data.to_table_id, data.to_table, data.to_zone)

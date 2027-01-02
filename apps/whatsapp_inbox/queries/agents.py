@@ -15,23 +15,9 @@ from base.text_search import contains_text
     permission="whatsapp_inbox.reply",
     input=AgentListIn,
     output=AgentPage,
-    ai={
-        "asks": {
-            "en": (
-                "which agents can answer the WhatsApp inbox?",
-                "which of our people answer WhatsApp conversations?",
-                "find Jorge among the WhatsApp agents",
-            ),
-            "es": (
-                "¿quién del equipo atiende la bandeja de WhatsApp?",
-                "¿qué personas pueden llevar las conversaciones de WhatsApp?",
-                "busca a Jorge entre los agentes de WhatsApp",
-            ),
-        },
-        "description": "The people of the business a WhatsApp conversation can be assigned to; search by name."
-    },
 )
 def list_agents(ctx: OperationContext, params: AgentListIn) -> dict:
+    """Lists the people of the business a WhatsApp conversation can be assigned to, by part of their name."""
     roles = team_roles(ctx)
     rows = by_shown_name(team(ctx, roles))
     if params.search:

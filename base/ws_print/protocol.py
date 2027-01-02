@@ -27,7 +27,7 @@ from base.ws_print.handshake import HandshakeMixin
 from base.ws_print.presence import HEARTBEAT_SECONDS, PresenceMixin
 from base.ws_print.printing import JOB_CLAIM, JOB_COMPLETE, JOB_FAIL, _not_taken, _validated
 from base.ws_print.refusals import FATAL_OPERATION_CODES, Refusal, _refusal_of
-from base.ws_print.wake import WakeMixin, _decode_frame, _waiting
+from base.ws_print.wake import WakeMixin, _decode_frame, _waiting, _watched
 
 # Its lines keep the name the channel always logged under, whichever module of the package writes them.
 logger = logging.getLogger("base.ws_print")
@@ -167,15 +167,14 @@ class PrintSocket(HandshakeMixin, AccessMixin, DevicesMixin, WakeMixin, Presence
             await self._follow()
             return True
         event, data = _decode_frame(item)
-        role = data.get("id")
         if event == "result":
             # The old hub's wake is «a job was just queued for a role you host»: a job waiting that the last result
             # did not show. A claim, a confirmation or a failure of this very device queues nothing new for it, and
             # its wake came late (the re-run is grouped), between a later claim and its idle.
-            device = self.device
-            waiting = {_waiting(row) for row in (data.get("data") or {}).get("rows", [])}
-            known = device.waiting.get(role)
-            device.waiting[role] = waiting
+            device, sub_id = self.device, data.get("id")
+            role, waiting = _watched(device, sub_id, (data.get("data") or {}).get("rows", []))
+            known = device.waiting.get(sub_id)
+            device.waiting[sub_id] = waiting
             news = set() if known is None else waiting - known
             ours = news & device.sent_back
             device.sent_back -= ours

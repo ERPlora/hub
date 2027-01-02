@@ -4,9 +4,8 @@
 import { twoWaysText } from '@erplora/ui/components';
 import { ApiError } from '@erplora/ui/sdk';
 
-import type { CatalogOut } from '../operations/catalog';
-import type { Condition, Step } from '../operations/document';
-import { conditionRows, fieldErrors, type FlowDocument } from './document';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
+import { conditionRows, fieldErrors, type FlowDocument, type Condition, type Step } from './document';
 
 /** What `doc` holds at `path` (`steps`, `0`, `params`, `title`), as text to compare. */
 function heldAt(doc: FlowDocument, path: readonly string[]): string {

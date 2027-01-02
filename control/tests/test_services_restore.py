@@ -197,14 +197,13 @@ class TestRestore(AskedFromATemporaryCluster):
         assert Cluster.objects.filter(pk=source.pk).exists()
 
     def test_the_restore_is_an_internal_command_of_control(self):
-        from live.operations import INTERNAL
         from live.operations import get as get_operation
 
         op = get_operation("control.hub.restore")
-        assert (op.kind, op.app_label, op.ai_spec(), op.fn.__module__) == (
+        assert (op.kind, op.app_label, op.permission, op.fn.__module__) == (
             "command",
             "control",
-            INTERNAL,
+            None,
             "control.services.restore",
         )
 
@@ -306,13 +305,12 @@ class TestRestoreAside(AskedFromATemporaryCluster):
         assert refused.value.code == "control.cluster_holds_hubs"
 
     def test_the_copy_aside_is_an_internal_command_of_control(self):
-        from live.operations import INTERNAL
         from live.operations import get as get_operation
 
         op = get_operation("control.hub.restore_aside")
-        assert (op.kind, op.app_label, op.ai_spec(), op.fn.__module__) == (
+        assert (op.kind, op.app_label, op.permission, op.fn.__module__) == (
             "command",
             "control",
-            INTERNAL,
+            None,
             "control.services.restore",
         )

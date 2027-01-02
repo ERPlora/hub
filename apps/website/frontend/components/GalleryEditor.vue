@@ -9,14 +9,13 @@ import { IonButton, IonNote } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useT } from '../composables/useT';
-import type { ImageRef } from '../operations';
 
 /** The most photos the gallery takes (schemas.MAX_GALLERY_IMAGES). */
 const MAX_PHOTOS = 12;
 
 const props = withDefaults(
   defineProps<{
-    modelValue: ImageRef[];
+    modelValue: ImageUploadValue[];
     upload: ImageUploader;
     disabled?: boolean;
     /** The server's refusal of one of these photos, if any. */
@@ -25,12 +24,12 @@ const props = withDefaults(
   { disabled: false, error: undefined },
 );
 
-const emit = defineEmits<{ 'update:modelValue': [value: ImageRef[]] }>();
+const emit = defineEmits<{ 'update:modelValue': [value: ImageUploadValue[]] }>();
 
 const t = useT();
 const room = computed(() => props.modelValue.length < MAX_PHOTOS);
 
-function emitPhotos(photos: ImageRef[]): void {
+function emitPhotos(photos: ImageUploadValue[]): void {
   if (!props.disabled) emit('update:modelValue', photos);
 }
 

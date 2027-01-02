@@ -6,7 +6,7 @@ import { app } from './app-row';
 import { confirmSpy } from './apps-page-spies';
 import { flush, mountBase } from './mount-base';
 import { sessionChanged } from '../lib/access';
-import type { AppList } from '../operations/apps';
+import type { AppListOut } from '../../../frontend/generated/operation-types/base';
 import AppsPage from '../pages/AppsPage.vue';
 
 const PopoverStub = { props: { isOpen: Boolean }, template: '<div v-if="isOpen"><slot /></div>' };
@@ -25,7 +25,7 @@ export const STOCK = app('stock', {
   category: 'catalog',
   category_label: 'Catalog and stock',
 });
-export const LIST: AppList = {
+export const LIST: AppListOut = {
   apps: [TAX, INVOICE, REPORTS, STOCK],
   country_name: 'Spain',
   store_url: STORE,

@@ -21,30 +21,36 @@ from base.consumer_prices import Pricer
 
 class ServicePriceOut(Schema):
     price: int | None = Field(
-        description="In cents; empty when the business does not show prices.", json_schema_extra={"money": True}
+        description="What the customer pays, in cents of the business's currency, tax included; empty when the "
+        "business does not show prices.",
+        json_schema_extra={"money": True},
+        examples=[3500],
     )
     pricing_type: PricingType | None = Field(
         description="How it is priced: fixed, hourly, from (a minimum), variable or free; empty when the business "
         "does not show prices.",
         json_schema_extra={"choices_of": "service.pricing_type"},
+        examples=["fixed"],
     )
 
 
 class ServiceTermsOut(ServicePriceOut):
-    duration_minutes: int | None = Field(description="Empty when the business does not show durations.")
+    duration_minutes: int | None = Field(
+        description="How long it lasts, in minutes; empty when the business does not show durations.", examples=[45]
+    )
 
 
 class ProfessionalTermsOut(ServiceTermsOut):
     """Who may do a service, with what it costs and lasts with them."""
 
-    id: UUID
-    name: str
+    id: UUID = Field(description="The professional's id in Staff.")
+    name: str = Field(description="The professional's name.", examples=["Ana López"])
 
 
 class BookedServiceOut(ServicePriceOut):
     """A service of a booking, at the price it was booked at."""
 
-    name: str
+    name: str = Field(description="The service's name when it was booked.", examples=["Cut and blow-dry"])
 
 
 def _paid(service: Service, priced: Pricer) -> Callable[[int], int]:

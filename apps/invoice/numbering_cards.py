@@ -1,4 +1,4 @@
-"""The assistant's card of a numbering (``ai={"summary": …}``): a new series, a changed one and the quotes' numbering.
+"""The assistant's card of a numbering (``confirm=Confirm(summary=…)``): a new series, a changed one and the quotes' numbering.
 Its format is said as the first number it gives («ZEV-2026-0001»), as the list of «Number format» and the Series table
 say it, and an empty prefix as the code the numbers carry: never the placeholders a format is kept with."""
 

@@ -13,8 +13,7 @@ import { computed } from 'vue';
 
 import PageNotices from '../components/PageNotices.vue';
 import { useT } from '../composables/useT';
-import type { OrderType, SoundTone } from '../operations/fields';
-import type { SettingsOut } from '../operations/settings';
+import type { SettingsOut, TicketOut } from '../../../../frontend/generated/operation-types/kitchen';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
@@ -22,7 +21,7 @@ const tabs = useAppTabs('kitchen');
 
 const TOGGLES = ['show_timer', 'color_coding', 'sound_enabled', 'print_pass', 'works_from_screen'] as const;
 const NUMBERS = ['warning_minutes', 'critical_minutes', 'sound_volume'] as const;
-const TYPES: readonly OrderType[] = ['dine_in', 'takeaway', 'delivery'];
+const TYPES: readonly TicketOut['order_type'][] = ['dine_in', 'takeaway', 'delivery'];
 const LABELS: Record<(typeof TOGGLES)[number] | (typeof NUMBERS)[number], [string, string | null]> = {
   show_timer: ['kitchen.settings.showTimer', null],
   color_coding: ['kitchen.settings.colorCoding', null],
@@ -35,7 +34,7 @@ const LABELS: Record<(typeof TOGGLES)[number] | (typeof NUMBERS)[number], [strin
 };
 
 type Form = Record<(typeof TOGGLES)[number], boolean> &
-  Record<(typeof NUMBERS)[number], string> & { sound_tone: SoundTone; default_order_type: OrderType };
+  Record<(typeof NUMBERS)[number], string> & { sound_tone: SettingsOut['sound_tone']; default_order_type: TicketOut['order_type'] };
 
 const session = useSession();
 const t = useT();

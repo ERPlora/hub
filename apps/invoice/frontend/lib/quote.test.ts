@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { linesReady, linePayload } from '../components/lines';
-import type { QuoteLineOut } from '../operations/quotes';
+import type { QuoteLineOut } from '../../../../frontend/generated/operation-types/invoice';
 import { draftLinesOf, QUOTE_STATUS_FILTERS, quoteFilterQuery, quoteStatus, quoteTone } from './quote';
 
 const EUR = { currency: 'EUR', decimals: 2 };

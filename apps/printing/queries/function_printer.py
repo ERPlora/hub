@@ -3,7 +3,7 @@
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.printing.models import Printer
 from apps.printing.schemas.settings import ChosenPrintersOut, SettingsPatchIn
@@ -39,7 +39,6 @@ def chosen_printer(field: str, ref: str | None, usage: str, *, hold: bool = Fals
     permission="printing.manage_settings",
     input=SettingsPatchIn,
     output=ChosenPrintersOut,
-    ai=INTERNAL,
 )
 def check_chosen_printers(ctx: OperationContext, params: SettingsPatchIn) -> dict:
     chosen = {field: chosen_printer(field, getattr(params, field), usage) for usage, field in DEFAULT_FIELDS.items()}

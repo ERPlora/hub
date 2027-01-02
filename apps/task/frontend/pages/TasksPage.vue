@@ -33,21 +33,21 @@ import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../composables/useT';
 import { dueTone as dueToneOn, formatDay, isClosed, PRIORITY_TONE, STATUS_TONE } from '../lib/format';
 import { keepCompletedInPlace } from '../lib/mine';
-import type { TaskListIn, TaskOut, TaskPriority, TaskSort, TaskStatus } from '../operations';
+import type { TaskListIn, TaskOut } from '../../../../frontend/generated/operation-types/task';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('task');
 
-const STATUSES: readonly TaskStatus[] = ['todo', 'in_progress', 'blocked', 'done', 'cancelled'];
-const PRIORITIES: readonly TaskPriority[] = ['low', 'medium', 'high', 'urgent'];
+const STATUSES: readonly TaskOut['status'][] = ['todo', 'in_progress', 'blocked', 'done', 'cancelled'];
+const PRIORITIES: readonly TaskOut['priority'][] = ['low', 'medium', 'high', 'urgent'];
 
 const session = useSession();
 const t = useT();
 const locale = useLocale();
 const zone = useBusinessZone();
 /** What the cells of the two tables paint, on the business's clock. */
-const dueTone = (due: string | null | undefined, status: TaskStatus) => dueToneOn(due, status, zone.value);
+const dueTone = (due: string | null | undefined, status: TaskOut['status']) => dueToneOn(due, status, zone.value);
 const canAdd = computed(() => session.can('task.add'));
 
 // «All» and «My tasks», the second only for whoever has a staff record.
@@ -66,14 +66,14 @@ const query = computed<Partial<TaskListIn>>(() => {
   return {
     ...(f.number ? { number: f.number } : {}),
     ...(f.title ? { title: f.title } : {}),
-    ...(f.status ? { status: f.status as TaskStatus } : {}),
-    ...(f.priority ? { priority: f.priority as TaskPriority } : {}),
+    ...(f.status ? { status: f.status as TaskOut['status'] } : {}),
+    ...(f.priority ? { priority: f.priority as TaskOut['priority'] } : {}),
     ...(f.due_date ? { due_from: f.due_date, due_to: f.due_date } : {}),
     ...(f.assignee_name ? { assignee: f.assignee_name } : {}),
     ...(f.project_id ? { project_id: f.project_id } : {}),
   };
 });
-const table = useServerTable<TaskSort>({ operation: 'task.task.list', sort: '-created_at', filters: () => query.value });
+const table = useServerTable<NonNullable<TaskListIn['sort']>>({ operation: 'task.task.list', sort: '-created_at', filters: () => query.value });
 const paging = tablePaging(table);
 
 function onFilters(now: DataTableFilters): void {

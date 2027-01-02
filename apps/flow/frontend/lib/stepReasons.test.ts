@@ -1,9 +1,8 @@
 import { ApiError } from '@erplora/ui/sdk';
 import { describe, expect, it } from 'vitest';
 
-import type { CatalogOut } from '../operations/catalog';
-import type { Condition, Step } from '../operations/document';
-import { emptyDocument, type FlowDocument } from './document';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
+import { emptyDocument, type FlowDocument, type Condition, type Step } from './document';
 import { correctedReasons, refuseTwoWays } from './stepReasons';
 
 const task = (over: Record<string, unknown> = {}): Step => ({ id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Call', notes: 'Soon' }, ...over }) as Step;

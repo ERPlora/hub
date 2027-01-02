@@ -4,9 +4,10 @@
 from django.db import IntegrityError
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import AI, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.sale import events
@@ -66,27 +67,12 @@ def locked_settings(ctx: OperationContext) -> Settings:
     permission="sale.manage_settings",
     input=SettingsPatchIn,
     output=SettingsOut,
-    ai=AI(
-        description="Change the till settings field by field: which payment types charge, products and services shown, "
-        "customer required, discounts and their cap (in %, per discount), parked checks, prices with VAT, the default "
-        "document (ticket or invoice) and the receipt's texts. What is not sent is kept.",
-        risk="normal",
-        asks={
-            "en": (
-                "make the customer mandatory to charge",
-                "cap discounts at 15%",
-                "invoices by default from now on",
-            ),
-            "es": (
-                "que no se pueda cobrar sin cliente",
-                "pon el descuento máximo en un 15 %",
-                "que cada venta salga con factura por defecto",
-                "cambia el texto del pie del ticket",
-            ),
-        },
-    ),
 )
 def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
+    """Changes the till settings: only the fields sent, the rest keep their value.
+
+    Which payment types charge, products and services shown, customer required, discounts and their cap (in %, per
+    discount), parked checks, prices with VAT, the default document (ticket or invoice) and the receipt's texts."""
     settings = locked_settings(ctx)
     sent = data.model_dump(exclude_unset=True, exclude_none=True)
     changes = {
@@ -113,25 +99,12 @@ def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
     permission="sale.add_paymentmethod",
     input=PaymentMethodIn,
     output=PaymentMethodOut,
-    ai=AI(
-        description="Add a payment method to the charge sheet (Bizum, bank transfer, vouchers…), saying its type: cash, "
-        "card, transfer or other. Without a type it is cash (it counts in the till and is limited from 1,000 €).",
-        risk="normal",
-        asks={
-            "en": (
-                "add Bizum as a way to pay",
-                "let customers pay by bank transfer",
-                "we take meal vouchers now",
-            ),
-            "es": (
-                "añade Bizum como forma de pago",
-                "quiero cobrar también por transferencia",
-                "mete los cheques restaurante como forma de pago",
-            ),
-        },
-    ),
 )
 def create_payment_method(ctx: OperationContext, data: PaymentMethodIn) -> dict:
+    """Adds a payment method to the charge sheet (Bizum, bank transfer, vouchers…) with its type: cash, card,
+    transfer or other.
+
+    Without a type it is cash: it counts in the till, and in Spain a charge in cash is limited from 1,000 €."""
     taken = {
         name.casefold() for name in PaymentMethod.objects.values_list("name", flat=True)
     }
@@ -169,23 +142,10 @@ def _department_out(ctx: OperationContext, department: Department) -> dict:
     permission="sale.manage_settings",
     input=DepartmentIn,
     output=DepartmentOut,
-    ai=AI(
-        description="Add a department to the till's open price: the name the cashier reads and the tax category (key, name "
-        "or alias) it charges at, at a position.",
-        risk="normal",
-        asks={
-            "en": (
-                "add a Bakery section for open prices at the reduced rate",
-                "create a section for loose sweets",
-            ),
-            "es": (
-                "crea una sección «Bollería» con el IVA de la comida",
-                "añade un departamento para las chuches a granel",
-            ),
-        },
-    ),
 )
 def create_department(ctx: OperationContext, data: DepartmentIn) -> dict:
+    """Adds a section to the till's open-price sheet: the name the cashier reads, the tax category it charges at
+    (key, name or alias) and its position."""
     if (already := department_before(data)) is not None:
         return _department_out(ctx, already)
     department = Department(
@@ -208,30 +168,13 @@ def create_department(ctx: OperationContext, data: DepartmentIn) -> dict:
     permission="sale.manage_settings",
     input=DepartmentUpdateIn,
     output=DepartmentOut,
-    ai={
-        "description": "Change the name, the tax category (the VAT its products charge: a cheaper reduced rate, the "
-        "standard one) or the position of a department of the open price. Pass its current name in department, or its "
-        "id when already known; never ask the person for an internal id. What was already sold keeps the name and the "
-        "VAT it was charged with.",
-        "risk": "normal",
-        "check": "sale.department.find",
-        "asks": {
-            "en": (
-                "move the drinks section to the standard VAT rate",
-                "rename the Misc section to Others",
-                "put the bakery section first",
-                "sweets go at the reduced rate",
-            ),
-            "es": (
-                "pon la sección de bebidas al IVA general",
-                "renombra el departamento «Varios» a «Otros»",
-                "pon la bollería la primera de las secciones",
-                "las chuches pásalas al IVA reducido",
-            ),
-        },
-    },
+    confirm=Confirm(check="sale.department.find"),
 )
 def update_department(ctx: OperationContext, data: DepartmentUpdateIn) -> dict:
+    """Changes the name, the tax category or the position of a section of the open-price sheet, named by its id or
+    its current name.
+
+    What was already sold keeps the name and the VAT it was charged with."""
     department = find_department(data.id, data.department, lock=True)
     if data.name is not None:
         department.name = data.name
@@ -251,24 +194,11 @@ def update_department(ctx: OperationContext, data: DepartmentUpdateIn) -> dict:
     permission="sale.manage_settings",
     input=DepartmentRefIn,
     output=DepartmentOut,
-    ai={
-        "description": "Retire a department of the open price (named by its id or its name). The lines already sold keep "
-        "their name and VAT.",
-        "risk": "normal",
-        "check": "sale.department.find",
-        "asks": {
-            "en": (
-                "get rid of the bakery section",
-                "delete the Misc department",
-            ),
-            "es": (
-                "quita la sección de bollería",
-                "borra el departamento «Varios»",
-            ),
-        },
-    },
+    confirm=Confirm(check="sale.department.find"),
 )
 def delete_department(ctx: OperationContext, data: DepartmentRefIn) -> dict:
+    """Retires a section of the open-price sheet, named by its id or its name; the lines already sold keep their name
+    and VAT."""
     department = find_department(data.id, data.department, lock=True)
     department.is_deleted = True
     department.deleted_at = timezone.now()
@@ -287,22 +217,9 @@ def delete_department(ctx: OperationContext, data: DepartmentRefIn) -> dict:
     permission="sale.manage_settings",
     input=QuickNoteIn,
     output=QuickNoteOut,
-    ai=AI(
-        description="Add a quick note to the till (e.g. «no salt»): it becomes a chip of the line-note sheet, at a position.",
-        risk="normal",
-        asks={
-            "en": (
-                "add 'no salt' to the dish notes",
-                "waiters should be able to tap 'well done'",
-            ),
-            "es": (
-                "añade «sin sal» a las notas de cocina",
-                "que los camareros puedan marcar «muy hecho»",
-            ),
-        },
-    ),
 )
 def create_quick_note(ctx: OperationContext, data: QuickNoteIn) -> dict:
+    """Adds a quick note to the till (no salt): a chip of the line-note sheet, at a position."""
     if (already := quick_note_before(data)) is not None:
         return quick_note_row(already)
     note = QuickNote(text=data.text, sort_order=data.sort_order, created_by=actor(ctx), **attempt_of(data))
@@ -319,28 +236,10 @@ def create_quick_note(ctx: OperationContext, data: QuickNoteIn) -> dict:
     permission="sale.manage_settings",
     input=QuickNoteUpdateIn,
     output=QuickNoteOut,
-    ai={
-        "description": "Change the text or the position of a quick note of the till. Pass its current text in quick_note, "
-        "or its id when already known; never ask the person for an internal id.",
-        "risk": "normal",
-        "check": "sale.quick_note.find",
-        "asks": {
-            "en": (
-                "change the 'no salt' note to 'low salt'",
-                "move 'no ice' to the top of the notes",
-                "the note should read 'gluten free' instead of 'no gluten'",
-                "where it says 'spicy', put 'hot'",
-            ),
-            "es": (
-                "cambia la nota «sin sal» por «poca sal»",
-                "sube «sin hielo» a la primera de las notas",
-                "la nota que pone «sin gluten», que diga «apto para celíacos»",
-                "escribe «sin lactosa» en vez de «sin leche»",
-            ),
-        },
-    },
+    confirm=Confirm(check="sale.quick_note.find"),
 )
 def update_quick_note(ctx: OperationContext, data: QuickNoteUpdateIn) -> dict:
+    """Changes the text or the position of a quick note of the till, named by its id or its current text."""
     note = find_quick_note(data.id, data.quick_note, lock=True)
     if data.text is not None:
         note.text = data.text
@@ -358,23 +257,10 @@ def update_quick_note(ctx: OperationContext, data: QuickNoteUpdateIn) -> dict:
     permission="sale.manage_settings",
     input=QuickNoteRefIn,
     output=QuickNoteOut,
-    ai={
-        "description": "Retire a quick note of the till (named by its id or its text). The notes already written keep their text.",
-        "risk": "normal",
-        "check": "sale.quick_note.find",
-        "asks": {
-            "en": (
-                "drop the 'no ice' note",
-                "remove the 'well done' note",
-            ),
-            "es": (
-                "quita la nota «sin hielo»",
-                "borra lo de «muy hecho» de las notas",
-            ),
-        },
-    },
+    confirm=Confirm(check="sale.quick_note.find"),
 )
 def delete_quick_note(ctx: OperationContext, data: QuickNoteRefIn) -> dict:
+    """Retires a quick note of the till, named by its id or its text; the notes already written keep their text."""
     note = find_quick_note(data.id, data.quick_note, lock=True)
     note.is_deleted = True
     note.deleted_at = timezone.now()

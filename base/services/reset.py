@@ -16,9 +16,10 @@ from uuid import UUID
 
 from django.utils import timezone, translation
 from django.utils.translation import gettext
+from live.confirm import Confirm
 from live.context import OperationContext, Scope
 from live.errors import Conflict, InvalidPayload, OperationError
-from live.operations import AI, INTERNAL, on_commit, operation
+from live.operations import on_commit, operation
 from live.outbox import notify, record_event
 
 from base import blueprint, events
@@ -48,29 +49,15 @@ def same_name(typed: str, name: str) -> bool:
     permission=OWN_BUSINESS,
     input=HubResetIn,
     output=HubResetOut,
-    ai=AI(
-        description=(
-            "With dry_run, says what each app of this business would lose if emptied and what name must be typed to "
-            "confirm. Without it, given the business's name typed exactly, copies all of the business's data and then "
-            "empties the apps chosen for good, in the background: Settings › Data shows when it is done and keeps the "
-            "copy."
-        ),
-        risk="high",
-        # Only for live.E020 (it checks the whole app): base.assistant.tools.NOT_FROM_CHAT keeps this out of the chat
-        # (pinned by base/tests/test_assistant_tools.py).
-        asks={
-            "en": ("wipe all the data and start over", "empty the business, I want to start from scratch"),
-            "es": ("borra todos los datos y empezamos de cero", "vacía el negocio, quiero empezar de nuevo"),
-        },
-    ),
+    confirm=Confirm(risk="high"),
+    not_for_models="empties_business",
 )
 def hub_reset(ctx: OperationContext, data: HubResetIn) -> dict:
-    """The plan of what each app would lose, or the reset of the apps chosen asked, with the business's name typed:
-    a copy of its database first, by the worker, and only then the sections emptied («The reset of a business»,
-    below).
+    """Empties the data of the apps chosen, with the business's name typed to confirm: the business's database is copied
+    first, and only then the sections are emptied. With dry_run, only the plan of what each app would lose.
 
-    Without a bucket for its copy it is unavailable (503); while one runs, a second one waits for it (409). ERPlora's own
-    hub is never emptied (409)."""
+    Unavailable (503) when there is nowhere to keep the copy; refused (409) while another reset runs, and always for
+    ERPlora's own business. How it went is read with base.hub.dumps."""
     from base.tenancy import dumps
 
     with translation.override(ctx.language):
@@ -189,7 +176,6 @@ def renew_lease(hub_id: UUID, lease: dt.timedelta, *, owner: str = LEASE_OWNER) 
     permission=None,
     input=HubResetApplyIn,
     output=HubResetApplyOut,
-    ai=INTERNAL,
 )
 def hub_reset_apply(ctx: OperationContext, data: HubResetApplyIn) -> dict:
     """Empty the sections of a reset whose copy was kept (``base.worker``), in the hub's own database, in one

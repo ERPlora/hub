@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 
 import { pick as pickIn, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { flush, mountStaff } from '../__tests__/mount-staff';
-import type { CommissionReportOut } from '../operations/commissions';
+import type { CommissionReportOut } from '../../../../frontend/generated/operation-types/staff';
 import CommissionsPage from './CommissionsPage.vue';
 
 const OP = 'staff.commission.report';

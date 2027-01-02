@@ -1,7 +1,7 @@
 import { ApiError } from '@erplora/ui/sdk';
 import { describe, expect, it } from 'vitest';
 
-import type { BookedOut, PublicBookingOut } from '../operations';
+import type { BookedOut, PublicBookingOut } from '../../../../frontend/generated/operation-types/online_booking';
 import { click, ionValue, mountOnlineBooking, settle } from '../__tests__/mount-online-booking';
 import BookedServices from './BookedServices.vue';
 import BookingResult from './BookingResult.vue';

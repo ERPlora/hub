@@ -1,8 +1,8 @@
 // The servers of an account as a form holds them. Written by hand, they start from the ports most providers use with
 // SSL/TLS (993 to read, 465 to send) and the address as the user, as Thunderbird proposes them; the server judges.
-import type { AccountOut, AccountServers } from '../operations/accounts';
+import type { EmailAccountOut, EmailAccountUpdateIn } from '../../../../frontend/generated/operation-types/email_inbox';
 
-export function emptyServers(address: string): AccountServers {
+export function emptyServers(address: string): Omit<EmailAccountUpdateIn, 'account_id' | 'password'> {
   return {
     imap_host: '',
     imap_port: 993,
@@ -16,7 +16,7 @@ export function emptyServers(address: string): AccountServers {
 }
 
 /** The servers Settings gives `row`; what it does not give, as written by hand. */
-export function serversOf(row: AccountOut): AccountServers {
+export function serversOf(row: EmailAccountOut): Omit<EmailAccountUpdateIn, 'account_id' | 'password'> {
   const usual = emptyServers(row.address);
   return {
     imap_host: row.imap_host ?? usual.imap_host,

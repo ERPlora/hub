@@ -5,7 +5,7 @@ from uuid import UUID
 from django.db.models import Max
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.customer import events
@@ -51,7 +51,6 @@ def _stage_after_void(stage: str, purchases_left: int) -> str:
     permission="customer.record_purchase",
     input=PurchaseRecordIn,
     output=PurchaseRecordOut,
-    ai=INTERNAL,
 )
 def record_purchase(ctx: OperationContext, data: PurchaseRecordIn) -> dict:
     nothing = {"sale_id": data.sale_id, "recorded": False}
@@ -115,7 +114,6 @@ def record_purchase(ctx: OperationContext, data: PurchaseRecordIn) -> dict:
     permission="customer.record_purchase",
     input=PurchaseVoidIn,
     output=PurchaseVoidOut,
-    ai=INTERNAL,
 )
 def void_purchase(ctx: OperationContext, data: PurchaseVoidIn) -> dict:
     nothing = {"sale_id": data.sale_id, "voided": False}
@@ -175,7 +173,6 @@ VOID_ATTEMPTS = 3
     permission="customer.record_purchase",
     input=PurchaseRefundIn,
     output=PurchaseRefundOut,
-    ai=INTERNAL,
 )
 def refund_purchase(ctx: OperationContext, data: PurchaseRefundIn) -> dict:
     nothing = {"sale_id": data.sale_id, "refund_id": data.refund_id, "refunded": False}

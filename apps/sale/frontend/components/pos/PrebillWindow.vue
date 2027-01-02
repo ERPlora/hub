@@ -2,7 +2,7 @@
 // The pre-bill as the till holds it: PrebillModal values the check while it is in the page, so it is out while closed
 // or with no check, and in from its opening until Ionic has closed it.
 import { useWindowMount } from '../../../../../base/frontend/lib/window-mount';
-import type { OrderOut } from '../../operations/orders';
+import type { OrderOut } from '../../../../../frontend/generated/operation-types/sale';
 import PrebillModal from './PrebillModal.vue';
 
 defineProps<{ order: OrderOut | null; customerName: string | null }>();

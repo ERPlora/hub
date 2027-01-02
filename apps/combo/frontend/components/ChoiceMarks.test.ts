@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { choice } from '../__tests__/menu-view';
 import { EMPLOYEE, mountCombo } from '../__tests__/mount-combo';
-import type { OptionOut } from '../operations';
+import type { OptionOut } from '../../../../frontend/generated/operation-types/combo';
 import ChoiceMarks from './ChoiceMarks.vue';
 
 async function setup(fields: Partial<OptionOut>, session = {}) {

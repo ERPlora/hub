@@ -32,7 +32,7 @@ import { useLocale, useT } from '../composables/useT';
 import { LEAVE_TYPES, REQUEST_STATUSES, requestStatusTone } from '../lib/enums';
 import { dailyHours, dayOfTimeOff, formatDate } from '../lib/format';
 import { memberSearch } from '../lib/pickers';
-import type { TimeOffDetailOut, TimeOffListIn, TimeOffOut } from '../operations/time_off';
+import type { TimeOffDetailOut, TimeOffListIn, TimeOffOut } from '../../../../frontend/generated/operation-types/staff';
 import { useAddressValue } from '../../../../base/frontend/lib/address-choice';
 import { useSearchedFilter } from '../../../../base/frontend/lib/searched-filter';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -61,7 +61,7 @@ const view = useAddressValue('view', {
 }) as WritableComputedRef<View>;
 /** The table's filters (its funnel, «All» only): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
-const table = useServerTable({ operation: 'staff.time_off.list', sort: '-start_date', filters: () => filterParams(filters.value) });
+const table = useServerTable<NonNullable<TimeOffListIn['sort']>>({ operation: 'staff.time_off.list', sort: '-start_date', filters: () => filterParams(filters.value) });
 watch([filters, view], ([now, which]) => table.restart({ narrowed: which === 'all' && Object.keys(now).length > 0 }));
 
 /** The filters as the query takes them: Full day is a yes/no. */

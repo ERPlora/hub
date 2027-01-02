@@ -6,11 +6,10 @@ import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { computed, type ComputedRef } from 'vue';
 
 import { type ServerFile, useFileDownload } from '../../../../base/frontend/lib/server-file';
-import type { MailRecipient } from '../../../../base/frontend/operations/people';
+import type { MailRecipient } from '../../../../base/frontend/components/MailRecipientSelect.vue';
 import type { DocumentFact, FactAction } from '../components/DocumentFacts.vue';
 import { type DocumentKind, emailLine, emailWords, lastFailure } from '../lib/emails';
-import type { EmailListOut, InvoiceEmailOut } from '../operations/emails';
-import '../operations/emails';
+import type { EmailListOut, InvoiceEmailOut } from '../../../../frontend/generated/operation-types/invoice';
 import { useLocale, useT } from './useT';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 

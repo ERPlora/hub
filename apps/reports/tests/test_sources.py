@@ -13,8 +13,9 @@ from django.apps import apps as installed
 from django.conf import settings
 from django.utils import timezone
 from live.context import system_context
-from live.meta import LiveAppConfig
-from live.operations import AI, Hidden, Operation, registry
+from live.meta import LiveAppConfig, declared_permissions
+from live.operations import Operation, registry
+from live.screens import used
 from ninja import Schema
 
 from apps.customer.models import Customer
@@ -339,7 +340,7 @@ LEDGER_LIST = Operation(
     input=EntryListIn,
     output=EntryListOut,
     expose_api=False,
-    ai=AI(description="Lists the entries of the ledger, a page at a time."),
+    ai=None,
     fn=lambda ctx, data: {"rows": [], "total": 0},
 )
 
@@ -352,6 +353,10 @@ def ledger(monkeypatch):
     import_module(settings.ROOT_URLCONF)
     monkeypatch.setitem(installed.app_configs, "ledger", LedgerConfig("ledger", types.ModuleType("ledger")))
     monkeypatch.setitem(registry, LEDGER_LIST.name, LEDGER_LIST)
+    # A screen reads it and a person may be given its permission, which the process reads once of the apps it starts with.
+    monkeypatch.setattr("live.screens.used", used | {LEDGER_LIST.name})
+    permissions = declared_permissions() | {LEDGER_LIST.permission}
+    monkeypatch.setattr("live.meta.declared_permissions", lambda: permissions)
     AppActivation.objects.create(host=A.key, app="ledger", state="on", chosen=True)
     activation.forget(A.key)
     yield
@@ -394,5 +399,5 @@ def test_only_the_lists_of_an_app_that_the_assistant_reads_a_page_at_a_time_are_
 def test_a_list_kept_from_the_assistant_is_not_offered(monkeypatch):
     name = "expense.statement.list"
     assert name in offered_keys(ctx_for("hub_admin"))
-    monkeypatch.setitem(registry, name, dataclasses.replace(registry[name], ai=Hidden(reason="system")))
+    monkeypatch.setitem(registry, name, dataclasses.replace(registry[name], ai=None, not_for_models="system"))
     assert name not in offered_keys(ctx_for("hub_admin"))

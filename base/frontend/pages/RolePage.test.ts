@@ -5,10 +5,10 @@ import type { Component } from 'vue';
 
 import { errorFrame, flush, ionChecked, mountBase, OWNER, subId } from '../__tests__/mount-base';
 import { inOutlet, itReleasesOnLeave } from '../__tests__/page-view';
-import type { RoleDetail } from '../operations/people';
+import type { RoleDetailOut } from '../../../frontend/generated/operation-types/base';
 import RolePage from './RolePage.vue';
 
-function employee(fields: Partial<RoleDetail> = {}): RoleDetail {
+function employee(fields: Partial<RoleDetailOut> = {}): RoleDetailOut {
   return {
     key: 'hub_employee',
     label: 'Empleado',

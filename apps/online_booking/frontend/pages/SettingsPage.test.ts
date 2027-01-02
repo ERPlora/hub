@@ -5,7 +5,7 @@
 // Services (`service.service.update`).
 import { describe, expect, it } from 'vitest';
 
-import type { SettingsOut } from '../operations';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/online_booking';
 import { pressEnter } from '../../../../base/frontend/__tests__/settings-form';
 import { click, errorFrame, flush, ionChecked, ionValue, MANAGER, type MountOptions, mountOnlineBooking, page, settle } from '../__tests__/mount-online-booking';
 import { itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';

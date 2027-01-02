@@ -5,7 +5,7 @@ import { defineComponent, h } from 'vue';
 import { mountFlow } from '../__tests__/mount-flow';
 import { SAVED_FLOW as FLOW } from '../__tests__/saved-flow';
 import { fromFlow } from '../lib/document';
-import type { DraftOut } from '../operations/drafts';
+import type { DraftOut } from '../../../../frontend/generated/operation-types/flow';
 import { type FlowSave, useFlowSave } from './useFlowSave';
 
 const ON = { ...fromFlow(FLOW), enabled: true };

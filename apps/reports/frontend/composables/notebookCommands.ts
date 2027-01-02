@@ -3,7 +3,7 @@ import { useLiveClient } from '@erplora/ui/sdk';
 import { useAttempted } from '../../../../base/frontend/lib/attempted';
 import { addToBoard } from '../../../../base/frontend/lib/home-board';
 import { useT } from '../../../../base/frontend/lib/translate';
-import type { BlockOut, ChartView, ReportOut, ReportPeriodIn } from '../operations';
+import type { BlockOut, ReportOut, ReportPeriodIn } from '../../../../frontend/generated/operation-types/reports';
 import { addCopy, keepResult, keepResults, moveBlock, removeBlock } from '../lib/blocks';
 import type { NotebookState } from './notebookState';
 
@@ -21,7 +21,7 @@ export function useNotebookCommands(id: string, state: NotebookState) {
     if (state.report.value) state.report.value = { ...state.report.value, blocks };
   };
 
-  async function setChart(block: BlockOut, chart: ChartView): Promise<void> {
+  async function setChart(block: BlockOut, chart: BlockOut['chart']): Promise<void> {
     state.apply(await client.api.call('reports.block.set_chart', { id: block.id, chart }));
   }
 

@@ -8,12 +8,12 @@ import { computed } from 'vue';
 import ReconnectingNotice from './ReconnectingNotice.vue';
 import { browserListQuery } from '../lib/browser-list-query';
 import { useBaseI18n } from '../lib/i18n';
-import type { EventLogEntry } from '../operations/system';
+import type { EventLogEntryOut } from '../../../frontend/generated/operation-types/base';
 import { useBusinessZone } from '../lib/zone';
 import { readFailed } from '../lib/live-read';
 
 const LEVELS = ['info', 'warning', 'error'] as const;
-const TONE: Record<EventLogEntry['level'], StatusPillTone> = { info: 'neutral', warning: 'warning', error: 'danger' };
+const TONE: Record<EventLogEntryOut['level'], StatusPillTone> = { info: 'neutral', warning: 'warning', error: 'danger' };
 
 const { t, locale } = useBaseI18n();
 const zone = useBusinessZone();
@@ -22,13 +22,13 @@ const { data, status, error: readError, refresh } = useLive('base.event.list', {
 /** What the table's «Download» and «Analyze» read: the log with the level and the search on screen. */
 const list = browserListQuery('base.event.list');
 
-const rows = computed<EventLogEntry[]>(() => data.value?.entries ?? []);
+const rows = computed<EventLogEntryOut[]>(() => data.value?.entries ?? []);
 const failed = computed(() => readFailed(status.value, readError.value, data.value !== undefined) && data.value === undefined);
 
 const when = (iso: string) =>
   formatDateTime(iso, locale.value, { timeZone: zone.value });
 
-const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
+const columns = computed<DataTableColumn<EventLogEntryOut>[]>(() => [
   { key: 'at', label: t('base.system.log.columns.at'), format: (_, row) => when(row.at), minWidth: '10rem' },
   {
     key: 'level',
@@ -72,21 +72,21 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
         <StatusPill
           data-testid="system-log-level"
           size="sm"
-          :tone="TONE[(row as EventLogEntry).level]"
-          :label="t(`base.system.log.levels.${(row as EventLogEntry).level}`)"
+          :tone="TONE[(row as EventLogEntryOut).level]"
+          :label="t(`base.system.log.levels.${(row as EventLogEntryOut).level}`)"
         />
       </template>
       <template #event="{ row }">
         <div class="system-log-event">
           <span>
-            <span data-testid="system-log-label">{{ (row as EventLogEntry).label }}</span>
-            · {{ (row as EventLogEntry).app_name }}
+            <span data-testid="system-log-label">{{ (row as EventLogEntryOut).label }}</span>
+            · {{ (row as EventLogEntryOut).app_name }}
           </span>
-          <span class="system-log-detail">{{ (row as EventLogEntry).detail }}</span>
+          <span class="system-log-detail">{{ (row as EventLogEntryOut).detail }}</span>
           <code
             class="system-log-name"
             data-testid="system-log-name"
-          >{{ (row as EventLogEntry).name }}</code>
+          >{{ (row as EventLogEntryOut).name }}</code>
         </div>
       </template>
     </DataTable>

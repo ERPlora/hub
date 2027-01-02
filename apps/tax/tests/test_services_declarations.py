@@ -45,14 +45,9 @@ def test_declarations(name, input, output, expose_api, risk):
         output,
         expose_api,
     )
-    # asks: what a person says to ask for it; does: what its name does not say (a rule created sets a rate); items:
-    # who says each rule of a batch on the card.
-    does = {"does"} if name == "tax.rule.create" else set()
-    items = {"items"} if name == "tax.rule.bulk_create" else set()
-    assert op.ai["description"].strip() and op.ai["risk"] == risk
-    assert set(op.ai) == {"asks", "description", "risk"} | does | items
-    if items:
-        assert op.ai["items"] == {"rules": assistant_card.rules}
+    assert op.confirmation.risk == risk
+    # Who says each rule of a batch on the card.
+    assert op.confirmation.items == ({"rules": assistant_card.rules} if name == "tax.rule.bulk_create" else None)
 
 
 # Permissions

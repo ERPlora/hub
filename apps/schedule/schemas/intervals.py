@@ -25,20 +25,30 @@ _INTERVAL_MESSAGES = {
 }
 
 
+#: A split shift, the usual example of a day's intervals (a morning and an evening stretch).
+EXAMPLE_SPLIT_SHIFT = [
+    {"open_time": "10:00", "close_time": "14:00"},
+    {"open_time": "17:00", "close_time": "20:00"},
+]
+
+
 class IntervalIn(Schema):
     open_time: dt.time = Field(
-        description="Opening time, HH:MM on the business's clock."
+        description="Opening time, HH:MM on the business's clock.", examples=["10:00"]
     )
     close_time: dt.time = Field(
         description="Closing time, HH:MM. Earlier than (or equal to) the opening crosses midnight (22:00–02:00); "
-        "00:00–00:00 is open 24 hours."
+        "00:00–00:00 is open 24 hours.",
+        examples=["14:00"],
     )
 
 
 class IntervalOut(Schema):
-    open_time: dt.time = Field(description="Opening time on the business's clock.")
+    open_time: dt.time = Field(
+        description="Opening time on the business's clock, HH:MM:SS.", examples=["10:00:00"]
+    )
     close_time: dt.time = Field(
-        description="Closing time; at or before the opening it crosses midnight."
+        description="Closing time, HH:MM:SS; at or before the opening it crosses midnight.", examples=["14:00:00"]
     )
 
 
@@ -62,6 +72,7 @@ def _intervals_field(**options: Any) -> Any:
         validate_default=True,
         title=T_INTERVALS,
         description=D_INTERVALS,
+        examples=[EXAMPLE_SPLIT_SHIFT],
         **options,
     )
 

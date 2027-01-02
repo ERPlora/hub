@@ -4,7 +4,7 @@
 import { type StreamManager } from '@erplora/ui/sdk';
 import { leaveWithoutAsking } from '@erplora/ui/shell';
 
-import type { SessionIdle } from '../operations/access';
+import type { SessionIdleOut } from '../../../frontend/generated/operation-types/base';
 
 import { doorRequest } from './door-request';
 import { readJsonBlock } from './embedded';
@@ -203,7 +203,7 @@ export function startWayIn(doc: Document, deps: WayInDeps): () => void {
   const leave = home?.access
     ? deps.stream.subscribe('base.session.idle', {}, (event) => {
         // A read that fails keeps the minutes the till had.
-        if (event.type === 'result') lock.set((event.data as SessionIdle).idle_minutes);
+        if (event.type === 'result') lock.set((event.data as SessionIdleOut).idle_minutes);
       })
     : () => undefined;
   const appearance = home?.preferences;

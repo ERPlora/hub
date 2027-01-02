@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { SettingsOut } from '../operations/settings';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/staff';
 import { click, ionChecked, ionValue, settle } from '../__tests__/mount-staff';
 import { setup, SUMMER } from '../__tests__/schedule-form';
 

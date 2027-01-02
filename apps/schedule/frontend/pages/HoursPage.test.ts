@@ -9,7 +9,7 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { WeekDayOut, WeekOut } from '../operations';
+import type { WeekDayOut, WeekOut } from '../../../../frontend/generated/operation-types/schedule';
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import {
   EMPLOYEE,

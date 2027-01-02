@@ -21,7 +21,7 @@ import { useRowEditing } from '../composables/useRowEditing';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate } from '../lib/format';
 import { hoursSummary } from '../lib/intervals';
-import type { SpecialDayListIn, SpecialDayOut } from '../operations';
+import type { SpecialDayListIn, SpecialDayOut } from '../../../../frontend/generated/operation-types/schedule';
 import PageNotices, { blockingError } from './PageNotices.vue';
 import { useListFailure } from '../../../../base/frontend/lib/live-read';
 import SpecialDayFormModal from './SpecialDayFormModal.vue';

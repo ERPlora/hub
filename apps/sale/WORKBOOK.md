@@ -848,7 +848,8 @@ Pasos:
    su cliente vuelve con ella.
 4. Si delante hay otra cuenta con líneas y sin mesa, pregunta «Tienes una cuenta a medias»:
    «Aparcarla y abrir», «Eliminarla y abrir» o «Cancelar». La cuenta de una mesa no pregunta nada: sigue
-   en su mesa y se abre la otra.
+   en su mesa y se abre la otra. Antes de preguntar vuelve a leer la de delante: si ya se cobró o se cerró
+   (también con el asistente mientras Vender no estaba delante), no pregunta: avisa como en el paso 5 y abre la otra.
 5. Al recargar la pantalla, cada dispositivo vuelve a la cuenta que tenía abierta. Mientras llegan sus líneas
    (también tras «Cambiar de usuario» o al tocar otra cuenta en **Cuentas abiertas**), la cuenta dice «Cargando la
    cuenta…» y el total «—», nunca que está vacía. Si mientras tanto se cobró o se cerró, en otro dispositivo
@@ -2667,7 +2668,7 @@ título, sus pasos y «Si falla»: ahí no van nombres de código, incidencias, 
   la línea) es el responsable que aprobó (`authoriser`, con `base.approvals.approval_of`); la venta anulada guarda quién la anuló y el
   registro de aprobaciones, quién la aprobó.
 - **Dónde lee Ventas una sesión gastada fuera del cobro** (SALE-F28, SERVICE-F21, hub#770): Ventas la guarda en su
-  propia tabla (`VoucherSession`) cuando Servicios se la dice (`sale.voucher_session.record`, `ai=INTERNAL`, sin
+  propia tabla (`VoucherSession`) cuando Servicios se la dice (`sale.voucher_session.record`, sin ruta ni
   `requires` nuevo), igual que copia en la línea lo que vale la del cobro (`SaleLine.voucher_value`, hub#783). No la
   lee de Servicios al pedir las cifras: así la producción de un periodo no cambia si Servicios se apaga (como la del
   cobro, `test_a_session_keeps_counting_with_services_off`) y el informe no pide permisos de Servicios. El día es el

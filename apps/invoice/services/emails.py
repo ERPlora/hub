@@ -7,6 +7,7 @@ from uuid import UUID
 
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext, Scope, system_context
 from live.errors import Conflict, InvalidPayload, OperationError
 from live.operations import get, operation
@@ -153,29 +154,18 @@ def _queue(ctx: OperationContext, data: EmailRequestIn, **document) -> dict:
     input=SendEmailIn,
     output=InvoiceEmailOut,
     expose_api=True,
-    ai={
-        "check": "invoice.invoice.find",
-        "asks": {
-            "en": (
-                "email Carpintería Lema theirs",
-                "drop it into Carpintería Lema's inbox",
-            ),
-            "es": (
-                "mándame por correo la factura de Carpintería Lema",
-                "envíale a Nuria por correo la factura de Carpintería Lema",
-            ),
-        },
-        "description": "Emails one invoice, with its PDF. From ERPlora's address it goes only to one of the business's "
-        "people, who forwards it to the customer: to the recipient given (invoice.email.list names them), or else to "
-        "whoever asks. From an address of the business's own it goes to the address given, or else to the one on the "
-        "customer's card. It leaves in a moment, really and once per call: invoice.email.list says whether "
-        "it left. The invoice does not change.",
-        # What leaves cannot be called back, and no automation sends it alone.
-        "risk": "high",
-        "preview": {"operation": "invoice.email.list", "fields": ["customer_email"]},
-    },
+    # What leaves cannot be called back, and no automation sends it alone.
+    confirm=Confirm(
+        risk="high",
+        check="invoice.invoice.find",
+        preview={"operation": "invoice.email.list", "fields": ["customer_email"]},
+    ),
 )
 def send_email(ctx: OperationContext, data: SendEmailIn) -> dict:
+    """Email one invoice with its PDF, really and once per call; invoice.email.list then says whether it left. From
+    ERPlora's address it goes only to one of the business's people (the recipient given, or whoever asks), who forwards
+    it; from an address of the business's own, to the address given or the one on the customer's card. The invoice does
+    not change."""
     return _queue(ctx, data, invoice=find_invoice(ctx, data.invoice_id, data.number))
 
 
@@ -186,29 +176,18 @@ def send_email(ctx: OperationContext, data: SendEmailIn) -> dict:
     input=SendQuoteEmailIn,
     output=InvoiceEmailOut,
     expose_api=True,
-    ai={
-        "check": "invoice.quote.find",
-        "asks": {
-            "en": (
-                "email me quote PRE-2026-000001 of Reformas Lema",
-                "put the Reformas Lema estimate in their inbox",
-            ),
-            "es": (
-                "mándame por correo el presupuesto PRE-2026-000001 de Reformas Lema",
-                "envíale a Nuria el presupuesto de Reformas Lema por correo",
-            ),
-        },
-        "description": "Emails one quote, with its PDF. From ERPlora's address it goes only to one of the business's "
-        "people, who forwards it to the customer: to the recipient given (invoice.quote_email.list names them), or "
-        "else to whoever asks. From an address of the business's own it goes to the email given, or else to the one "
-        "on the customer's card. It leaves in a moment, really and once per call: invoice.quote_email.list "
-        "says whether it left. A draft quote becomes pending, as sent; any other quote does not change.",
-        # What leaves cannot be called back, and no automation sends it alone.
-        "risk": "high",
-        "preview": {"operation": "invoice.quote_email.list", "fields": ["customer_email"]},
-    },
+    # What leaves cannot be called back, and no automation sends it alone.
+    confirm=Confirm(
+        risk="high",
+        check="invoice.quote.find",
+        preview={"operation": "invoice.quote_email.list", "fields": ["customer_email"]},
+    ),
 )
 def send_quote_email(ctx: OperationContext, data: SendQuoteEmailIn) -> dict:
+    """Email one quote with its PDF, really and once per call; invoice.quote_email.list then says whether it left. From
+    ERPlora's address it goes only to one of the business's people (the recipient given, or whoever asks), who forwards
+    it; from an address of the business's own, to the address given or the one on the customer's card. A draft quote
+    becomes pending, as sent."""
     quote = find_quote(data.quote_id, data.number, lock=True)
     asked = _queue(ctx, data, quote=quote)
     mark_draft_sent(ctx, quote)
@@ -255,12 +234,9 @@ def _handed_over(ctx: OperationContext, email_id: UUID, claimed: EmailClaimOut) 
     permission=DELIVER,
     input=EmailRefIn,
     output=EmailClaimOut,
-    ai={
-        "description": "System only: takes an email that waits to leave, so that nobody else sends it.",
-        "risk": "normal",
-    },
 )
 def claim_email(ctx: OperationContext, data: EmailRefIn) -> dict:
+    """Takes an email that waits to leave, so that nobody else sends it."""
     email = (
         InvoiceEmail.objects.select_for_update(skip_locked=True)
         .filter(pk=data.id, status=InvoiceEmail.Status.QUEUED)
@@ -286,12 +262,9 @@ def claim_email(ctx: OperationContext, data: EmailRefIn) -> dict:
     permission=DELIVER,
     input=EmailRecordIn,
     output=EmailRecordOut,
-    ai={
-        "description": "System only: keeps how an email ended, sent or why not.",
-        "risk": "normal",
-    },
 )
 def record_email(ctx: OperationContext, data: EmailRecordIn) -> dict:
+    """Keeps how an email ended, sent or why not."""
     email = (
         InvoiceEmail.objects.select_for_update(of=("self",))
         .select_related("invoice", "quote")
@@ -320,13 +293,10 @@ def _end(ctx: OperationContext, email: InvoiceEmail, failure: str) -> None:
     permission=DELIVER,
     input=EmailResumeIn,
     output=EmailResumeOut,
-    ai={
-        "description": "System only (the worker's scheduled task): hands over again the emails nobody took, and tells as "
-        "not confirmed the ones that stopped while they were sent.",
-        "risk": "normal",
-    },
 )
 def resume_emails(ctx: OperationContext, data: EmailResumeIn) -> dict:
+    """The worker's scheduled task: hands over again the emails nobody took, and tells as not confirmed the ones that
+    stopped while they were sent."""
     now = _now()
     waiting = InvoiceEmail.objects.select_for_update(of=("self",), skip_locked=True).order_by("status_at", "id")
     lost = waiting.filter(status=InvoiceEmail.Status.QUEUED, status_at__lt=now - QUEUED_AT_MOST)

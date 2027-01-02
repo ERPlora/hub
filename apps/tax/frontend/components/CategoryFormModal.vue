@@ -9,7 +9,7 @@ import { IonInput } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useT } from '../composables/useT';
-import type { CategoryOut } from '../operations/categories';
+import type { CategoryOut } from '../../../../frontend/generated/operation-types/tax';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 const props = withDefaults(defineProps<{ category?: CategoryOut | null }>(), { category: null });

@@ -27,7 +27,7 @@ import GroupFormModal from '../components/GroupFormModal.vue';
 import GroupSheet from '../components/GroupSheet.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useT } from '../composables/useT';
-import type { GroupListIn, GroupOut, GroupSort } from '../operations';
+import type { GroupListIn, GroupOut } from '../../../../frontend/generated/operation-types/modifier';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const session = useSession();
@@ -44,7 +44,7 @@ const query = computed<Partial<GroupListIn>>(() => {
     ...(f.required ? { required: f.required === 'true' } : {}),
   };
 });
-const table = useServerTable<GroupSort>({ operation: 'modifier.group.list', sort: 'sort_order', filters: () => query.value });
+const table = useServerTable<NonNullable<GroupListIn['sort']>>({ operation: 'modifier.group.list', sort: 'sort_order', filters: () => query.value });
 const paging = tablePaging(table);
 
 function onFilters(now: DataTableFilters): void {

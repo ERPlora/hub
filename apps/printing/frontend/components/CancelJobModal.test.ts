@@ -4,7 +4,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { click, ionValue, mountPrinting, words } from '../__tests__/mount-printing';
-import type { JobOut } from '../operations/jobs';
+import type { JobOut } from '../../../../frontend/generated/operation-types/printing';
 import CancelJobModal from './CancelJobModal.vue';
 
 const JOB = { id: 'j1', kind: 'document', document_type: 'receipt', reference: 'T-000123', status: 'failed' } as JobOut;

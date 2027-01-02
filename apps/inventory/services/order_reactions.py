@@ -1,6 +1,7 @@
 """Reaction to Sales orders (events.py; INVENTORY-F39): a delivered order lowers the stock of what it delivered, once,
 as a sale does. Sales orders is not required: its event is the only link."""
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 
@@ -16,15 +17,11 @@ from apps.inventory.services.writes import SYSTEM
     permission=SYSTEM,
     input=OrderDeliveredIn,
     output=SaleStockOut,
-    ai={
-        "description": "Lower the stock of what a sales order delivered, by its boxes or its real weight (run by the "
-        "platform when Sales orders reports a delivered order).",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def apply_delivery(ctx: OperationContext, data: OrderDeliveredIn) -> dict:
     """Each line lowers its product once, with the order as reference and its number and its invoice's for the ledger;
-    an order seen before changes nothing."""
+    an order seen before changes nothing. The platform runs it when Sales orders reports a delivered order."""
     order, created = sale_stock(data.id, SaleStock.State.UNMOVED)
     if not created:
         return sale_result(order, applied=False, movements=0)

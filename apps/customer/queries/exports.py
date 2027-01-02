@@ -5,8 +5,9 @@ import io
 from decimal import Decimal
 
 from django.utils.translation import pgettext
+from live.confirm import Confirm
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.customer.queries.cards import _customers
 from apps.customer.schemas.exports import CustomerExportIn, ExportOut, CustomerExportRow
@@ -34,17 +35,11 @@ def _cell(value) -> str:
     permission="customer.export",
     input=CustomerExportIn,
     output=ExportOut,
-    ai=AI(
-        "Exports every customer that matches the search and filters as a CSV file, with contact details, stage, "
-        "figures, groups and tags. It hands out personal data.",
-        risk="high",
-        asks={
-            "en": ("download a CSV of every customer", "give me a file with all my customers"),
-            "es": ("descárgame los clientes en un CSV", "exporta las clientas a un fichero"),
-        },
-    ),
+    confirm=Confirm(risk="high"),
 )
 def export_customers(ctx: OperationContext, params: CustomerExportIn) -> dict:
+    """Exports every customer that matches the search and the filters as a CSV file, with contact details, stage,
+    figures, groups and tags. It hands out personal data. To read them, use customer.customer.list."""
     cards = _customers(ctx, params).prefetch_related("groups", "tags")
     columns = visible_columns(ctx, CustomerExportRow)
     # «Spent» with the decimals of the business's currency (its country's: 0 in JPY), never two fixed.

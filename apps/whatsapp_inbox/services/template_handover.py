@@ -133,9 +133,9 @@ def remove_template(scope: Scope, template_id: UUID) -> None:
     permission=RECEIVE,
     input=TemplateRefIn,
     output=ClaimTemplateOut,
-    ai={"description": "System only: takes a template to hand to erplora.com (nobody else is on it).", "risk": "normal"},
 )
 def claim_submit(ctx: OperationContext, data: TemplateRefIn) -> dict:
+    """Takes a template to hand to erplora.com, so that nobody else hands it over."""
     row = (
         templates_of(ctx.scope).select_for_update(skip_locked=True)
         .filter(pk=data.id, submit_state__in=TEMPLATE_ON_ITS_WAY, deleted_at__isnull=True)
@@ -187,13 +187,10 @@ def _template_failure(kind: str, code: str, message: str) -> tuple[str, str]:
     permission=RECEIVE,
     input=RecordTemplateIn,
     output=RecordOut,
-    ai={
-        "description": "System only: records erplora.com's answer to a template: Meta took it (its id and verdict), "
-        "refused it with its reason, or no answer (to retry with the same key).",
-        "risk": "normal",
-    },
 )
 def record_submit(ctx: OperationContext, data: RecordTemplateIn) -> dict:
+    """Records erplora.com's answer to a template: Meta took it (its id and verdict), refused it with its reason, or
+    gave no answer, to retry with the same key."""
     row = templates_of(ctx.scope).select_for_update().filter(pk=data.id).first()
     if row is None:
         return {"status": None}
@@ -225,9 +222,9 @@ def record_submit(ctx: OperationContext, data: RecordTemplateIn) -> dict:
     permission=RECEIVE,
     input=TemplateRefIn,
     output=ClaimTemplateDeletionOut,
-    ai={"description": "System only: takes a template deleted here that Meta still has to delete.", "risk": "normal"},
 )
 def claim_delete(ctx: OperationContext, data: TemplateRefIn) -> dict:
+    """Takes a template deleted here that Meta still has to delete."""
     row = (
         templates_of(ctx.scope).select_for_update(skip_locked=True)
         .filter(pk=data.id, delete_state=Template.DeleteState.PENDING)
@@ -244,12 +241,9 @@ def claim_delete(ctx: OperationContext, data: TemplateRefIn) -> dict:
     permission=RECEIVE,
     input=RecordTemplateDeletionIn,
     output=RecordOut,
-    ai={
-        "description": "System only: records that erplora.com deleted a template at Meta; unconfirmed, it is asked again.",
-        "risk": "normal",
-    },
 )
 def record_delete(ctx: OperationContext, data: RecordTemplateDeletionIn) -> dict:
+    """Records that erplora.com deleted a template at Meta; unconfirmed, it is asked again."""
     row = templates_of(ctx.scope).select_for_update().filter(pk=data.id).first()
     if row is None or row.delete_state != Template.DeleteState.PENDING:
         return {"status": row.delete_state if row else None}

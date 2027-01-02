@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { RuleOut } from '../operations/split';
+import type { RuleOut } from '../../../../frontend/generated/operation-types/tip';
 import {
   hoursText,
   lineError,

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { ADMIN, ionValue, mountPrinting } from '../__tests__/mount-printing';
 import { printer } from '../__tests__/printers';
-import type { PrinterOut } from '../operations/printers';
+import type { PrinterOut } from '../../../../frontend/generated/operation-types/printing';
 import EncodingProbe from './EncodingProbe.vue';
 import PrinterAdvanced, { type PrinterProfile } from './PrinterAdvanced.vue';
 

@@ -2,9 +2,8 @@
 // a test double of ion-alert. Pages are mounted as the shell would.
 import type { SessionMe } from '@erplora/ui/shell';
 import { type Component, defineComponent, h } from 'vue';
-import type { Router } from 'vue-router';
 
-import { mountInShell } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { appMount, type AppMountOptions, signedIn } from '../../../../base/frontend/__tests__/mount-app';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -18,30 +17,16 @@ export const AlertStub = defineComponent({
   },
 });
 
-export const MANAGER: SessionMe = {
-  user: { id: 'u1', label: 'Ana' },
-  permissions: ['demo.view', 'demo.manage'],
-  menu: [],
-  apps: [],
-  language: 'en',
-};
+export const MANAGER = signedIn('demo', ['demo.view', 'demo.manage']);
 
 export const EMPLOYEE: SessionMe = { ...MANAGER, permissions: ['demo.view'] };
 
-export interface MountOptions {
-  props?: Record<string, unknown>;
-  path?: string;
-  locale?: 'en' | 'es';
-  session?: SessionMe;
-  stubs?: Record<string, unknown>;
-  /** The browser's own history with the entries below the page (`browserAt`). */
-  router?: Router;
-}
+const mount = appMount({ path: '/demo/items', session: MANAGER, messages: { en, es } });
 
-export async function mountDemo(component: Component, options: MountOptions = {}) {
-  const stubs = { IonAlert: AlertStub, ...options.stubs };
-  const mounted = await mountInShell(component, { ...options, stubs }, { path: '/demo/items', session: MANAGER, messages: { en, es }, router: options.router });
+export async function mountDemo(component: Component, options: AppMountOptions = {}) {
+  const mounted = await mount(component, { ...options, stubs: { IonAlert: AlertStub, ...options.stubs } });
   return { ...mounted, result: mounted.resultOn };
 }
 
+export type { AppMountOptions as MountOptions };
 export * from '../../../../base/frontend/__tests__/mount-in-shell';

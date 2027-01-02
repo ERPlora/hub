@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { TargetGroupOut } from '../../../../modifier/frontend/operations';
+import type { TargetGroupOut } from '../../../../../frontend/generated/operation-types/modifier';
 import type { ChoiceGroup } from '../../lib/modifierChoice';
 
 export interface SectionGroup extends ChoiceGroup {

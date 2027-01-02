@@ -41,6 +41,7 @@ from base.models import Hub
 from base.storage import hub_prefix
 from base.tenancy.context import current_alias
 from base.tests.test_image_catalog import image_library, webp  # noqa: F401 - the library fixture
+from base.operation_description import description_of
 from base.tests.test_images import hub_files  # noqa: F401 - the store fixture
 
 from .conftest import A, HOST, HUB_DB, ctx_for
@@ -138,11 +139,11 @@ def test_set_and_upload_are_commands_of_whoever_changes_products_and_upload_is_n
     assert (image_set.kind, image_set.permission, image_set.input, image_set.output, image_set.expose_api) == (
         "command", "inventory.change_product", ProductImageIn, ProductOut, True,
     )
-    assert image_set.ai["risk"] == "normal" and "catalog:" in image_set.ai["description"]
+    assert image_set.confirmation.risk == "normal" and "by its reference" in " ".join(description_of(image_set).split())
     assert (image_upload.kind, image_upload.permission, image_upload.input, image_upload.output) == (
         "command", "inventory.change_product", ProductImageUploadIn, ProductOut,
     )
-    assert image_upload.ai["description"].startswith("Not an assistant tool")
+    assert image_upload.not_for_models == "system"
 
 
 def test_suggest_is_a_read_for_whoever_sees_products_and_a_tool_of_the_assistant():
@@ -151,7 +152,7 @@ def test_suggest_is_a_read_for_whoever_sees_products_and_a_tool_of_the_assistant
     assert (op.kind, op.permission, op.input, op.output, op.expose_api) == (
         "query", "inventory.view_product", ProductImageSuggestIn, ProductImageSuggestOut, True,
     )
-    assert "image" in op.ai["description"] and "never" in op.ai["description"]
+    assert "It sets none" in description_of(op)
 
 
 def test_the_image_a_write_sets_is_named_on_the_assistants_card_by_its_title():

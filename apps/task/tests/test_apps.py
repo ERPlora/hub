@@ -4,10 +4,11 @@ and the assistant's contract of every operation (``ai`` and described input fiel
 import pytest
 from django.apps import apps
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
-from live.operations import AI, INTERNAL, MIN_ASKS, registry
+from live.operations import registry
 
 from apps.task import queries, services  # noqa: F401  (importing them registers the operations)
 from apps.task.tests.test_assistant_yes_for_its_card import DECLARED_CHECKS
+from base.cards import check_of
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
 
@@ -140,37 +141,24 @@ def test_navigation_is_the_two_tabs_of_the_old_module_with_registered_icons():
 def test_the_operations_of_the_app():
     operations = task_operations()
     assert {name for name, op in operations.items() if op.kind == "query"} == QUERIES | INTERNAL_READS
-    assert {name for name, op in operations.items() if op.ai is INTERNAL} == INTERNAL_READS
+    assert not any(operations[name].expose_api for name in INTERNAL_READS)
     assert {name for name, op in operations.items() if op.kind == "command"} == COMMANDS
 
 
-def test_every_operation_tells_the_assistant_what_it_does():
-    for name, op in task_operations().items():
-        if name in INTERNAL_READS:
-            continue
-        assert isinstance(op.ai, dict), name
-        assert str(op.ai.get("description", "")).strip(), name
-        expected = {"description", "risk"} if op.kind == "command" else {"description"}
-        if isinstance(op.ai_spec(), AI):  # a tool says what a person types to ask for it (live.E020)
-            expected |= {"asks"}
-            assert {language: len(op.ai.get("asks", {}).get(language, ())) >= MIN_ASKS for language in ("en", "es")} == {
-                "en": True,
-                "es": True,
-            }, name
-        if name in DECLARED_CHECKS:  # what a write takes by the words said, it checks before its card
-            expected |= {"check"}
-            assert op.ai["check"] == DECLARED_CHECKS[name], name
-        if op.permission == "task.change":  # an automation changes anybody's: who lets it must change any task too
-            expected |= {"yes_permission"}
-            assert op.ai["yes_permission"] == "task.change_all", name
-        assert set(op.ai) == expected, name
-        if op.kind == "command":
-            assert op.ai["risk"] in {"normal", "high"}, name
+def test_the_writes_check_what_they_take_by_words_before_their_card():
+    assert {name: check_of(op) for name, op in task_operations().items() if check_of(op)} == DECLARED_CHECKS
+
+
+def test_the_yes_to_a_change_of_a_task_takes_the_right_to_change_any():
+    # An automation changes anybody's: who lets it must be able to change any task too.
+    operations = {name: op for name, op in task_operations().items() if op.kind == "command"}
+    said = {name for name, op in operations.items() if op.confirmation.yes_permission == "task.change_all"}
+    assert said == {name for name, op in operations.items() if op.permission == "task.change"}
 
 
 def test_the_high_risk_commands():
     assert {
-        name for name, op in task_operations().items() if (op.ai or {}).get("risk") == "high"
+        name for name, op in task_operations().items() if op.confirmation.risk == "high"
     } == HIGH_RISK
 
 

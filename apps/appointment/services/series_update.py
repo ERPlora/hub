@@ -5,6 +5,7 @@ from collections import Counter
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, PermissionDenied
 from live.operations import operation
@@ -254,30 +255,17 @@ def _apply(ctx: OperationContext, series: Recurring, target: Recurring, data: Re
     input=RecurringUpdateIn,
     output=RecurringUpdatedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "from next week, move Teresa's repeating appointment to Wednesdays",
-                "change Carmen's weekly appointment to 11 am from now on",
-            ),
-            "es": (
-                "desde la semana que viene, la cita fija de Teresa pasa a los miércoles",
-                "cambia la cita fija de Carmen a las 11:00 de aquí en adelante",
-            ),
-        },
-        "description": "Edit a repeating appointment from one of its dates on (this and all following): its time, "
-        "length, repetition, weekday, professional (by name) or services; moves_to takes that date to another day and "
-        "the series follows it. Before that date nothing changes (the series "
-        "is split); appointments already charged, with their check open, in progress or completed are left alone; the booked ones that still "
-        "fall on the pattern move, the others are cancelled, and the ones that do not fit stay and are listed, "
-        "and the new dates that cannot be booked are listed with the reason (next_from: the date the ones "
-        "one run did not reach start from; appointment.recurring.materialize books them).",
-        "risk": "normal",
-        "check": ("appointment.staff.find", "appointment.service.find_all"),
-        "summary": assistant_cards.series_change,
-    },
+    confirm=Confirm(
+        check=("appointment.staff.find", "appointment.service.find_all"),
+        summary=assistant_cards.series_change,
+    ),
 )
 def update_series(ctx: OperationContext, data: RecurringUpdateIn) -> dict:
+    """Changes a repeating appointment from one of its dates on: its time, length, repetition, weekday, professional
+    or services. Before that date nothing changes. moves_to takes that date to another day, and the rest follow it.
+    The booked ones that still fit the pattern move and the others are cancelled; the ones charged, with their check
+    open, in progress or completed are left alone. What does not fit comes with its reason, and next_from is the
+    date appointment.recurring.materialize goes on from."""
     series = find_series(ctx, data.id, lock=True)
     if not may_change(ctx, series.staff_id):
         raise PermissionDenied(str(CHANGE_OWN_ONLY))

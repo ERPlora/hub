@@ -1,9 +1,9 @@
 // My profile mounted at its address with the profile it reads live and a fake API that answers what it saves.
-import type { Profile } from '../operations/profile';
+import type { ProfileOut } from '../../../frontend/generated/operation-types/base';
 import ProfilePage from '../pages/ProfilePage.vue';
 import { flush, mountBase } from './mount-base';
 
-export const PROFILE: Profile = {
+export const PROFILE: ProfileOut = {
   first_name: 'Ana',
   last_name: 'López',
   contact_email: 'ana@bar.example',
@@ -29,7 +29,7 @@ export const ok: Answer = (url, body) => {
 };
 
 /** My profile with `data` read (none while `null`), `answer` for what it sends, `calls` of a path and `type` in a field. */
-export async function profile(data: Profile | null = PROFILE, answer: Answer = ok, locale: 'en' | 'es' = 'en') {
+export async function profile(data: ProfileOut | null = PROFILE, answer: Answer = ok, locale: 'en' | 'es' = 'en') {
   const mounted = await mountBase(ProfilePage, {
     path: '/profile',
     routes: ['/profile'],

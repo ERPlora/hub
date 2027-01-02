@@ -9,7 +9,7 @@ through Services as the person, ``call_service``), and none of them waits for a 
 its card may change prices, and whoever sees prices already sees the names of what lists and rules point at."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.customer.queries.reads import find_group
 from apps.inventory.queries.reads import find_category, find_product
@@ -39,7 +39,6 @@ def _found(record) -> dict:
     permission="pricing.view",
     input=ListSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_list(ctx: OperationContext, data: ListSaidIn) -> dict:
     """The list a price goes in."""
@@ -52,7 +51,6 @@ def find_said_list(ctx: OperationContext, data: ListSaidIn) -> dict:
     permission="pricing.view",
     input=PriceItemRefIn,
     output=PriceItemDetailOut,
-    ai=INTERNAL,
 )
 def find_said_item(ctx: OperationContext, data: PriceItemRefIn) -> dict:
     """The price a removal takes: by its id, or by its list, its article and its from quantity."""
@@ -65,7 +63,6 @@ def find_said_item(ctx: OperationContext, data: PriceItemRefIn) -> dict:
     permission="pricing.view",
     input=ProductSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_product(ctx: OperationContext, data: ProductSaidIn) -> dict:
     """The product a price or a rule is for, one Inventory has not deleted; none said, none."""
@@ -80,7 +77,6 @@ def find_said_product(ctx: OperationContext, data: ProductSaidIn) -> dict:
     permission="pricing.view",
     input=ServiceSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_service(ctx: OperationContext, data: ServiceSaidIn) -> dict:
     """The service a price or a rule is for, through Services' own read as the person; none said, none."""
@@ -95,7 +91,6 @@ def find_said_service(ctx: OperationContext, data: ServiceSaidIn) -> dict:
     permission="pricing.view",
     input=CategorySaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_category(ctx: OperationContext, data: CategorySaidIn) -> dict:
     """The category a rule is for, one Inventory has not deleted; none said, none."""
@@ -110,7 +105,6 @@ def find_said_category(ctx: OperationContext, data: CategorySaidIn) -> dict:
     permission="pricing.view",
     input=GroupSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_group(ctx: OperationContext, data: GroupSaidIn) -> dict:
     """The customer group whose members get a list or a rule; none said, none (it is for nobody's group)."""

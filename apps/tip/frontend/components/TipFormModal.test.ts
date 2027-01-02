@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { click, flush, ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { expectUnsavedFormAsksBeforeClosing, expectUntouchedWindowClosesAtOnce } from '../../../../base/frontend/__tests__/unsaved-form';
 import { EMPLOYEE, MANAGER, mountTip } from '../__tests__/mount-tip';
-import type { SettingsOut } from '../operations';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/tip';
 import TipFormModal from './TipFormModal.vue';
 
 /** The key of the attempt every tip travels with. */

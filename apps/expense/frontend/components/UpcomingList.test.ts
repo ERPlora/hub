@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { h } from 'vue';
 
 import { flush, mountExpense } from '../__tests__/mount-expense';
-import type { BalanceBreakdown } from '../operations/expense';
+import type { BreakdownOut } from '../../../../frontend/generated/operation-types/expense';
 import UpcomingList from './UpcomingList.vue';
 
-const ROWS: BalanceBreakdown['upcoming'] = [
+const ROWS: BreakdownOut['upcoming'] = [
   { id: 'e1', supplier_name: 'Iberdrola', number: 'F-1', due_date: '2026-11-28', total: 34218, overdue: true },
   { id: 'e2', supplier_name: 'Makro', number: 'M-7', due_date: '2026-12-12', total: null, overdue: false },
 ];

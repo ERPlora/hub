@@ -2,7 +2,7 @@
 a card whose personal data was erased forget where they were delivered and what their attempt sent (ONLINE_ORDER-F17)."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.customer.services.writes import lock_customers
@@ -20,7 +20,6 @@ SYSTEM = "online_order.system"
     permission=SYSTEM,
     input=MergedIn,
     output=ReactionOut,
-    ai=INTERNAL,
 )
 def reassign_customer(ctx: OperationContext, data: MergedIn) -> dict:
     """The orders of a card merged into another move to the card that stays."""
@@ -40,7 +39,6 @@ def reassign_customer(ctx: OperationContext, data: MergedIn) -> dict:
     permission=SYSTEM,
     input=ErasedIn,
     output=ReactionOut,
-    ai=INTERNAL,
 )
 def erase_customer(ctx: OperationContext, data: ErasedIn) -> dict:
     """The delivery orders of an erased card lose where they went, also those already decided, and every order of the

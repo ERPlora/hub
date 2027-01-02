@@ -1,4 +1,4 @@
-"""The card of a charge through the assistant (``ai={"summary": charge_card.summary}``): how much it charges and how,
+"""The card of a charge through the assistant (``confirm=Confirm(summary=charge_card.summary)``): how much it charges and how,
 as the charge sheet says it — the total as the server values it, each tender by its method and what it pays, and what
 was handed over in cash with its change —, never the check's version, which only the charge sheet sends."""
 

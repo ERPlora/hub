@@ -17,6 +17,10 @@ import { settled } from './still';
 
 const READING = 'Este gasto aún se está leyendo';
 
+/** The month in course as the period selector names it: «diciembre de 2026». */
+export const monthInCourse = (): string =>
+  new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric' }).format(new Date());
+
 /** The hooks of a spec that uploads documents and has them read: Invoicing and Expenses on for its tests (off again
  *  after them, if it turned them on), the assistant's provider started before them, and none of the month's readings of
  *  `a` spent before each test, so the spec runs again and again without using up the plan's. What it uploads goes away

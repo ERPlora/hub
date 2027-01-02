@@ -7,7 +7,7 @@ import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { CategoryRowOut } from '../operations/categories';
+import type { CategoryRowOut } from '../../../../frontend/generated/operation-types/tax';
 import { click, EMPLOYEE, flush, type MountOptions, mountTax, settle } from '../__tests__/mount-tax';
 import CategoryFormModal from '../components/CategoryFormModal.vue';
 import CategoriesPage from './CategoriesPage.vue';

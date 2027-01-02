@@ -4,9 +4,9 @@ import pytest
 from live.context import OperationContext
 from live.errors import NotFound, PermissionDenied
 from live.meta import all_live_app_configs
-from live.operations import Hidden, get, registry
+from live.operations import get, registry
 
-from base import approvals
+from base import approvals, cards
 from base.cards import card_reads, check_of
 from base.operation_description import description_of
 from base.operations_told import _purpose
@@ -44,7 +44,7 @@ def made_tag() -> str:
 
 def test_whoever_sees_the_home_asks_it_and_the_assistant_of_the_server_does_not():
     op = get(CHECK)
-    assert (op.permission, op.ai) == (get("base.operation.words").permission, Hidden(reason="system"))
+    assert (op.permission, op.not_for_models) == (get("base.operation.words").permission, "system")
     with pytest.raises(PermissionDenied):
         op(asking(frozenset({"sale.view"})), op.input(operation="x", input={}))
 
@@ -107,6 +107,7 @@ def test_the_check_of_every_write_that_declares_one_is_asked(monkeypatch):
 
     monkeypatch.setattr(card_reads, "run", run)
     monkeypatch.setattr("live.assistant.invalid_arguments", lambda op, data: None)
+    monkeypatch.setattr(cards, "card", lambda *args, **kwargs: {"fields": []})
     for write in writes:
         asked.clear()
         assert check(write.name, {}) is None

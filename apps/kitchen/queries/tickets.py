@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.kitchen.models.settings import KitchenSettings
 from apps.kitchen.models.tickets import Ticket, TicketItem
@@ -71,6 +71,9 @@ def merged_page(  # noqa: PLR0913, PLR0917
 ) -> tuple[list[dict], int]:
     """A page of two sorted sources: ``first`` (few rows, in memory) and ``rest`` (a sorted queryset of
     any size, read only around the page). Returns the page's rows and the total."""
+    total = len(first) + rest.count()
+    if offset >= total:
+        return [], total
     first = sorted(first, key=key, reverse=descending)
 
     def before(a: tuple, b: tuple) -> bool:
@@ -84,7 +87,7 @@ def merged_page(  # noqa: PLR0913, PLR0917
         included = [item for item in first if not before(key(item), pivot)]
     start = skip + (len(first) - len(included))
     merged = sorted(window + included, key=key, reverse=descending)
-    return merged[offset - start : offset - start + limit], len(first) + rest.count()
+    return merged[offset - start : offset - start + limit], total
 
 
 def _final_row(ticket: Ticket) -> dict:
@@ -115,23 +118,13 @@ def _final_row(ticket: Ticket) -> dict:
     input=TicketListIn,
     output=TicketPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what got cancelled on the display today?",
-                "list this morning's rushes",
-            ),
-            "es": (
-                "¿qué se anuló ayer en la pantalla?",
-                "busca las urgentes de esta mañana",
-            ),
-        },
-        "description": "List the kitchen tickets, newest first, searching their number or label (Table 4) and "
-        "filtering by status, type or priority («which tickets were cancelled today»). Each one says when it was "
-        "received, started, ready and served: how long the kitchen takes to get a ticket out, by day, hour or type."
-    },
 )
 def list_tickets(ctx: OperationContext, params: TicketListIn) -> dict:
+    """Lists the kitchen tickets, newest first, searching their number or label and filtering by status, type or
+    priority.
+
+    Each row says when the ticket was received, started, ready and served, so the kitchen's times can be measured by
+    day, hour or type."""
     field_name = params.sort.lstrip("-")
     descending = params.sort.startswith("-")
     in_flight = [
@@ -179,22 +172,12 @@ NOTICES_WINDOW = dt.timedelta(hours=24)
     input=NoticesIn,
     output=NoticesOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "any new rounds just in?",
-                "what has just come in?",
-            ),
-            "es": (
-                "¿hay alguna comanda nueva?",
-                "¿qué acaba de llegar a la pantalla?",
-            ),
-        },
-        "description": "The new kitchen tickets, the newest first, with their destination, dishes and waiter; "
-        "a round fired by Sales is included before the relay saves it, with the same id it keeps afterwards."
-    },
 )
 def notices(ctx: OperationContext, params: NoticesIn) -> dict:
+    """Returns the newest kitchen tickets with where they go, their dishes and waiter: what a device announces as a new
+    ticket.
+
+    A round the till has just sent is included before the kitchen saves it, with the same id it keeps afterwards."""
     since = params.since or timezone.now() - NOTICES_WINDOW
     settings = current_settings()
     saved = Ticket.objects.filter(is_deleted=False, received_at__gte=since).prefetch_related("items")
@@ -293,22 +276,10 @@ def find_ticket_view(ref: TicketRefIn, settings: KitchenSettings) -> TicketView:
     input=TicketRefIn,
     output=TicketOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "how far along is number 12?",
-                "show me number 12 with its dishes",
-            ),
-            "es": (
-                "¿cómo van los platos de la 12?",
-                "¿qué platos le quedan a la 7?",
-            ),
-        },
-        "description": "One kitchen ticket with its dishes and their state, by its id, its number («ticket 12») or "
-        "its label («how is table 4 going»)."
-    },
 )
 def get_ticket(ctx: OperationContext, params: TicketRefIn) -> dict:
+    """Returns one kitchen ticket with its dishes and their state, by its id, its number («12») or its label
+    («Table 4»)."""
     return ticket_out(find_ticket_view(params, current_settings()))
 
 
@@ -336,7 +307,6 @@ def find_dish(item_id: UUID, settings: KitchenSettings) -> ItemView:
     permission="kitchen.view_ticket",
     input=ItemRefIn,
     output=ItemOut,
-    ai=INTERNAL,
 )
 def get_item(ctx: OperationContext, params: ItemRefIn) -> dict:
     """One dish by its id, for the assistant's card (``schemas.A_DISH``): the screens and the model read the dishes with
@@ -351,22 +321,11 @@ def get_item(ctx: OperationContext, params: ItemRefIn) -> dict:
     input=ByOrderIn,
     output=TicketsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "which rounds has table 4's check sent?",
-                "show me the rounds of this check",
-            ),
-            "es": (
-                "¿qué rondas ha mandado la cuenta de la mesa 4?",
-                "¿cómo van los platos de esta cuenta?",
-            ),
-        },
-        "description": "The kitchen tickets of a check of Sales (its rounds, also the ones of a check merged into "
-        "it), the newest round first, with their dishes and their state."
-    },
 )
 def tickets_of_order(ctx: OperationContext, params: ByOrderIn) -> dict:
+    """Returns the kitchen tickets of a check of Sales, the newest round first, with their dishes and their state.
+
+    The rounds of a check merged into it come too."""
     settings = current_settings()
     checks = joined_checks(params.order_id)
     lines = OrderLine.objects.filter(order_id__in=checks).values("id")

@@ -3,14 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markedOnPress } from '../__tests__/missing';
 import { accessibleName, errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
-import type { ApiAction, ApiKeyList, ApiKeyRow } from '../operations/api_keys';
+import type { ApiAppOut, ApiKeyListOut, ApiKeyOut } from '../../../frontend/generated/operation-types/base';
 import ApiKeysPanel from './ApiKeysPanel.vue';
 import { layOutPhone, layOutTables } from '../../../frontend/testing/table-box';
 
 // Shaped like a real token (`erpk_live_` + URL-safe base64) without looking like a leaked one to the secrets hook.
 const TOKEN = 'erpk_live_test-token-shown-once_0123456789-abcdefghij';
 
-function key(fields: Partial<ApiKeyRow> = {}): ApiKeyRow {
+function key(fields: Partial<ApiKeyOut> = {}): ApiKeyOut {
   return {
     id: '0199aaaa-0000-7000-8000-000000000001',
     name: 'Gestoría',
@@ -26,19 +26,19 @@ function key(fields: Partial<ApiKeyRow> = {}): ApiKeyRow {
   };
 }
 
-const ALL = ['read', 'create', 'update', 'delete'] as const;
-const APPS: ApiKeyList['apps'] = [
-  { id: 'reservation', name: 'Reservations', actions: [...ALL] },
+const ALL: ApiKeyListOut['apps'][number]['actions'] = ['read', 'create', 'update', 'delete'];
+const APPS: ApiKeyListOut['apps'] = [
+  { id: 'reservation', name: 'Reservations', actions: ALL },
   { id: 'invoice', name: 'Invoices', actions: ['read'] },
   { id: 'tax', name: 'Taxes', actions: ['read', 'update'] },
 ];
 /** Who asks may give everything but deleting in the reservations, only reading the taxes, and nothing on the invoices. */
-const GRANTABLE: ApiKeyList['grantable'] = {
+const GRANTABLE: ApiKeyListOut['grantable'] = {
   '*': ['read', 'create', 'update'],
   reservation: ['read', 'create', 'update'],
   tax: ['read'],
 };
-const LIST: ApiKeyList = {
+const LIST: ApiKeyListOut = {
   keys: [
     key(),
     key({ id: '0199aaaa-0000-7000-8000-000000000002', name: 'Tienda', scopes: { reservation: ALL }, created_by: '', last_used_at: '2026-10-23T10:00:00Z' }),
@@ -71,7 +71,7 @@ const tokenTitle = () => byTestId('api-key-token')?.querySelector('ion-title')?.
 const NO_BOX = 'Choose at least one app and what the key may do on it.';
 
 /** The box of `action` on `app` (`'*'`: every app), ticked or unticked. */
-async function tick(app: string, action: ApiAction, checked = true): Promise<void> {
+async function tick(app: string, action: ApiAppOut['actions'][number], checked = true): Promise<void> {
   byTestId(`api-key-form-${app}-${action}`)!.dispatchEvent(new CustomEvent('ionChange', { detail: { checked } }));
   await flush();
 }
@@ -105,7 +105,7 @@ async function create(): Promise<void> {
 }
 
 /** The panel with its keys and «New API key» open. */
-async function newKeyForm(options: Parameters<typeof mountBase>[1] = {}, list: ApiKeyList = LIST) {
+async function newKeyForm(options: Parameters<typeof mountBase>[1] = {}, list: ApiKeyListOut = LIST) {
   const m = await open(options);
   await m.result(m.call, 'base.api_key.list', list);
   await m.wrapper.get('[data-testid="api-keys-new"]').trigger('click');
@@ -114,7 +114,7 @@ async function newKeyForm(options: Parameters<typeof mountBase>[1] = {}, list: A
 }
 
 /** «Create key» on every app, with `actions` ticked. */
-async function createOnEveryApp(name: string, actions: readonly ApiAction[]): Promise<void> {
+async function createOnEveryApp(name: string, actions: readonly ApiAppOut['actions'][number][]): Promise<void> {
   await named(name);
   await where('all');
   for (const action of actions) await tick('*', action);

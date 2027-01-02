@@ -18,18 +18,15 @@ from .people import people_of, signed_in_role, without_address
     permission=VIEW_HOME,
     input=GrantorsIn,
     output=GrantorsOut,
-    ai={
-        "description": "Not an assistant tool: names who of the business can give the person a screen it may not "
-        "open (by changing its role on erplora.com), for the «No access» screen."
-    },
+    not_for_models="system",
 )
 def access_grantors(ctx: OperationContext, data: GrantorsIn) -> dict[str, Any]:
-    """The people who can give this person more access, by name only, from the top role.
+    """The people of the business who can give the person who asks more access, by name only, from the top role down.
 
-    On erplora.com a role is changed by someone who outranks the person and gives a role above theirs: there is a role
-    between the two. So an employee asks the owner or an administrator, and a manager only the owner; those invited who
-    have not entered yet count too. Never an email: an account without a name shows the part before its «@».
-    """
+    What the screen a person may not open shows. A role is changed on erplora.com by someone at least two roles above
+    the person, who gives a role between the two: an employee asks the owner or an administrator, and a manager only the
+    owner. People invited who have not entered yet count too; never an email, and an account without a name shows the
+    part of its email before the at sign."""
     rank = people_rules.role_rank(signed_in_role(ctx))
     return {
         "grantors": [

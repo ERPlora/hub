@@ -7,7 +7,7 @@ import { type Browser, type BrowserContext, expect, type Locator, type Page, tes
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { uniqueName } from './business';
-import { snapAtSizes } from './expense-helpers';
+import { monthInCourse, snapAtSizes } from './expense-helpers';
 import { api } from './hub-api';
 import { hostPage, saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
@@ -257,9 +257,6 @@ function quarters(today = new Date()) {
     previous: { label: `${ORDINALS[previousIndex - 1]} trimestre de ${previousYear}` },
   };
 }
-
-/** The month in course as the period selector names it: «diciembre de 2026». */
-const monthInCourse = () => new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric' }).format(new Date());
 
 async function chooseKind(page: Page, panel: Locator, kind: RegExp): Promise<void> {
   await panel.getByTestId('expense-period-type').click();

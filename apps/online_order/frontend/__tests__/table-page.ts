@@ -3,7 +3,7 @@
 // in an element.
 import type { SessionMe } from '@erplora/ui/shell';
 
-import type { OptionGroupOut, PublicOrderOut } from '../operations';
+import type { OptionGroupOut, PublicOrderOut } from '../../../../frontend/generated/operation-types/online_order';
 
 export const VISITOR: SessionMe = { user: null, permissions: [], menu: [], apps: [], language: 'en' };
 export const MONEY = { currency: 'EUR', decimals: 2 };

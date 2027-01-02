@@ -10,12 +10,13 @@ from typing import Any
 from django.db.models import Choices
 from django.utils import translation
 from django.utils.text import capfirst
-from live.assistant import description, input_schema, is_attempt_key, output_schema, resolved, risk
+from live.assistant import input_schema, is_attempt_key, output_schema, resolved, risk
 from live.context import OperationContext, Scope
 from live.meta import LiveAppConfig, module_configs
-from live.operations import INTERNAL, Operation, operation, registry
+from live.operations import Operation, operation, registry
 
 from base import apps_on
+from base.operation_description import description_of
 from apps.agent import acting
 from apps.flow import phrasing
 from apps.flow.schemas.catalog import CatalogIn, CatalogOut, EventNameOut, EventRefIn
@@ -130,15 +131,15 @@ def _grantable_of(apps: dict[str, LiveAppConfig]) -> dict[str, Operation]:
 
 
 def needs_a_person(op: Operation) -> bool:
-    """An action the assistant confirms before running (``ai.risk == "high"``: voiding, refunding,
-    erasing, sending to the tax agency…) or one done in person (``ai.in_person``: seating a party at the
+    """An action the assistant confirms before running (``Confirm.risk``, ``high``: voiding, refunding,
+    erasing, sending to the tax agency…) or one done in person (``Confirm.in_person``: seating a party at the
     door): never for an automation, which acts with nobody in front."""
     return risk(op) == "high" or in_person(op)
 
 
 def in_person(op: Operation) -> bool:
-    """An action done in person (``ai.in_person``, a key of the ``ai=`` dictionary: seating a party at the door)."""
-    return isinstance(op.ai, dict) and op.ai.get("in_person") is True
+    """An action done in person (``Confirm.in_person``: seating a party at the door)."""
+    return op.confirmation.in_person is True
 
 
 def asks_first(op: Operation) -> bool:
@@ -326,30 +327,13 @@ def in_part(data: CatalogIn, app: str, name: str) -> bool:
     permission=VIEW,
     input=CatalogIn,
     output=CatalogOut,
-    ai={
-        "asks": {
-            "en": (
-                "what can my automations react to, and what can they do?",
-                "which events and actions can I use in an automation?",
-            ),
-            "es": (
-                "¿qué eventos y acciones puedo usar en una automatización?",
-                "¿a qué puede reaccionar una automatización en mi negocio?",
-            ),
-        },
-        "description": "What an automation can start on and do in this business: the events of the active apps "
-        "(`sale.sale.completed`…) and the actions and reads it can be granted, with the data each one asks for. "
-        "One with `ask_first` only goes in an `assistant` step whose `mode` is `ask`. A business with many apps "
-        "has more than you can read at once: first read the names in the apps you need (`apps` and `only_names`), "
-        "then read whole only the events and actions you will use, by name (`names`). "
-        "An event read by name comes with its `data`: what it brought the last time it happened here, by path, each "
-        "with its name on the screens and its `kind`: an amount is in cents, and a step's text writes it as money. "
-        "Use those paths unchanged, with no doubt about them. An event may "
-        "bring at times a datum its last one did not: never say that it does not exist, that is a guess too. Empty "
-        "`data`: it has not happened here yet, or brought nothing. Put each guess in the draft's `notes`."
-    },
 )
 def read_catalog(ctx: OperationContext, data: CatalogIn) -> dict:
+    """What an automation can start on and do here: the events of the active apps and the actions and reads it can be
+    granted, with the data each one takes. Narrowed by apps or by names; an event read by its name also brings the
+    data it brought the last time it happened here, each datum with its path, its name on the screens and its kind
+    (an amount is in cents), and at times it may bring a datum its last one did not. One that has not happened here yet
+    brings what its app sends, a datum without its kind unless its app declares it (an amount, a value of a list)."""
     with translation.override(ctx.language):
         apps = active_apps(ctx.scope)
         # Read once per app: asked event by event, each one would walk every installed app again.
@@ -409,7 +393,7 @@ def _whole_action(name: str, op: Operation, apps: dict[str, LiveAppConfig]) -> d
         "kind": op.kind,
         "app": op.app_label,
         "app_name": str(apps[op.app_label].verbose_name),
-        "description": description(op),
+        "description": description_of(op),
         "fields": action_fields(op),
         "outputs": action_outputs(op),
         "output_choices": output_lists(op, phrasing.current()),
@@ -425,7 +409,6 @@ def _whole_action(name: str, op: Operation, apps: dict[str, LiveAppConfig]) -> d
     permission=VIEW,
     input=EventRefIn,
     output=EventNameOut,
-    ai=INTERNAL,
 )
 def event_name(ctx: OperationContext, data: EventRefIn) -> dict:
     """What happens for an automation to start, as its editor says it: the card of a write that starts one names its

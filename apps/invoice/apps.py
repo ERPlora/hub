@@ -211,17 +211,19 @@ class InvoiceConfig(LiveAppConfig):
     fiscal_archive_models = ("Issuer", "InvoiceSeries", "Invoice", "InvoiceLine")
 
     def ready(self) -> None:
-        # A quote's and an invoice's status as their lists show them, expired and overdue included, which no model field
-        # holds, and where the issuer comes from.
+        # A quote's and an invoice's status as their lists show them, expired and overdue included, and an invoice's
+        # source, erplora.com included, which no model field holds, and where the issuer comes from.
         from apps.invoice.models import Issuer  # the models are not loaded yet when this module is
         from apps.invoice.models_quote import SHOWN_STATUSES
         from apps.invoice.queries.overdue import SHOWN_STATUSES as SHOWN_INVOICE_STATUSES
+        from apps.invoice.queries.platform_reading import SHOWN_SOURCES
 
         self.choices = {
             **self.choices,
             "issuer_source": Issuer.Source.choices,
             "shown_status": SHOWN_STATUSES,
             "invoice_shown_status": SHOWN_INVOICE_STATUSES,
+            "invoice_shown_source": SHOWN_SOURCES,
         }
 
     def fiscal_documents_kept(self) -> bool:

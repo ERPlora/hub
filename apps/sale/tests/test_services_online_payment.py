@@ -12,7 +12,7 @@ from live.context import OperationContext
 from live.errors import Conflict, PermissionDenied
 from live.meta import declared_permissions
 from live.models import OutboxEvent
-from live.operations import INTERNAL, get, registry
+from live.operations import get, registry
 
 from apps.sale.models.payment_methods import PaymentMethod
 from apps.sale.models.refunds import Refund
@@ -131,7 +131,7 @@ def test_no_app_declares_the_permission_so_no_role_of_the_business_nor_automatio
 
 def test_it_is_no_tool_of_the_assistant_nor_opens_to_api_keys():
     op = get(ENSURE)
-    assert (op.ai, op.expose_api) == (INTERNAL, False)
+    assert op.expose_api is False
 
 
 def test_nobody_changes_or_deletes_a_method():

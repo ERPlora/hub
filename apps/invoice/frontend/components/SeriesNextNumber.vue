@@ -5,7 +5,7 @@ import { serverWhole } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 
 import { nextNumberShown } from '../lib/nextNumber';
-import type { SeriesOut } from '../operations/series';
+import type { SeriesOut } from '../../../../frontend/generated/operation-types/invoice';
 
 const props = defineProps<{
   series: SeriesOut;

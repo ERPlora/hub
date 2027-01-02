@@ -1,7 +1,7 @@
 import { dayRange } from '../../../../base/frontend/lib/day-range';
-import type { PeriodKey, ReportOut, ReportPeriod } from '../operations';
+import type { PeriodIn, ReportOut } from '../../../../frontend/generated/operation-types/reports';
 
-export const PERIOD_KEYS: readonly PeriodKey[] = [
+export const PERIOD_KEYS: readonly ReportOut['period'][] = [
   'today',
   'yesterday',
   'last_7_days',
@@ -16,7 +16,7 @@ export const PERIOD_KEYS: readonly PeriodKey[] = [
   '',
 ];
 
-export function customPeriodError(period: PeriodKey, from: string, to: string): boolean {
+export function customPeriodError(period: ReportOut['period'], from: string, to: string): boolean {
   return period === 'custom' && (!from || !to || to < from);
 }
 
@@ -27,6 +27,6 @@ export function periodText(report: Pick<ReportOut, 'period' | 'period_from' | 'p
   return t(`reports.periods.${period || 'all'}`);
 }
 
-export function samePeriod(one: ReportPeriod, other: ReportPeriod): boolean {
+export function samePeriod(one: PeriodIn, other: PeriodIn): boolean {
   return one.period === other.period && one.period_from === other.period_from && one.period_to === other.period_to;
 }

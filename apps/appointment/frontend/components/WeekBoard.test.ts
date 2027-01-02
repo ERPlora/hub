@@ -4,8 +4,7 @@
 // another day or row moves it keeping its time (never into the past).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { LaneOut } from '../operations/agenda';
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow, LaneOut } from '../../../../frontend/generated/operation-types/appointment';
 import { appointmentRow } from '../__tests__/rows';
 import { click, mountAppointment, settle } from '../__tests__/mount-appointment';
 import WeekBoard from './WeekBoard.vue';

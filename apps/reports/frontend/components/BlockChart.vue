@@ -3,11 +3,11 @@ import { BarChart, BarList, LineChart, type Money } from '@erplora/ui/components
 import { computed, shallowRef } from 'vue';
 
 import { useLocale } from '../../../../base/frontend/lib/translate';
-import type { ChartKind } from '../operations';
+import type { ChartOut } from '../../../../frontend/generated/operation-types/reports';
 import { chartValueText, type ChartOutput } from '../lib/outputs';
 import './report-block.css';
 
-const props = defineProps<{ chart: ChartOutput; kind: ChartKind; label: string; money?: Money }>();
+const props = defineProps<{ chart: ChartOutput; kind: ChartOut['kind']; label: string; money?: Money }>();
 const locale = useLocale();
 const touched = shallowRef('');
 const description = computed(() => props.chart.title || props.label);

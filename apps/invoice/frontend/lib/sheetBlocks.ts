@@ -1,7 +1,7 @@
 // The blocks of a sheet being written, in their order, with the mark of where the table and its totals stand: what «+»
 // inserts, «⋮» moves, duplicates and removes, and what the command takes. Each block carries a `uid` of the sheet's
 // own that survives moving and removing the others.
-import type { DocumentBlockIn, DocumentBlockOut } from '../operations/fields';
+import type { BlockIn, BlockOut } from '../../../../frontend/generated/operation-types/invoice';
 
 export type FreeKind = 'text' | 'annex';
 export type FreeSheetBlock = { uid: number; kind: FreeKind; title: string; body: string };
@@ -12,7 +12,7 @@ export const isFreeBlock = (block: SheetBlock): block is FreeSheetBlock => block
 const nextUid = (list: readonly SheetBlock[]): number => Math.max(0, ...list.map((block) => block.uid)) + 1;
 
 /** A document's blocks on its sheet; without the mark, the table goes first, as the server prints it. */
-export function sheetBlocksOf(blocks: readonly DocumentBlockOut[]): SheetBlock[] {
+export function sheetBlocksOf(blocks: readonly BlockOut[]): SheetBlock[] {
   const list: SheetBlock[] = blocks.map((block, index) =>
     block.kind === 'lines' ? { uid: index + 1, kind: 'lines' } : { uid: index + 1, kind: block.kind, title: block.title, body: block.body },
   );
@@ -20,7 +20,7 @@ export function sheetBlocksOf(blocks: readonly DocumentBlockOut[]): SheetBlock[]
 }
 
 /** The blocks as the command takes them: none at all when the sheet has no free block. */
-export function blocksPayload(list: readonly SheetBlock[]): DocumentBlockIn[] {
+export function blocksPayload(list: readonly SheetBlock[]): BlockIn[] {
   if (!list.some(isFreeBlock)) return [];
   return list.map((block) => (isFreeBlock(block) ? { kind: block.kind, title: block.title.trim(), body: block.body.trim() } : { kind: 'lines' }));
 }

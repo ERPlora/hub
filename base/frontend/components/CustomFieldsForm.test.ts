@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import { flush, mountBase } from '../__tests__/mount-base';
-import type { CustomFieldValueOut } from '../operations/custom_fields';
+import type { CustomFieldValueOut } from '../lib/custom-fields';
 import CustomFieldFacts from './CustomFieldFacts.vue';
 import CustomFieldsForm from './CustomFieldsForm.vue';
 

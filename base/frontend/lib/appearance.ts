@@ -10,9 +10,9 @@ import {
 import type { LiveClient } from '@erplora/ui/sdk';
 import type { Ref } from 'vue';
 
-import type { Preferences } from '../operations/profile';
+import type { PreferencesOut } from '../../../frontend/generated/operation-types/base';
 
-export type Appearance = Pick<Preferences, 'theme_mode' | 'palette'>;
+export type Appearance = Pick<PreferencesOut, 'theme_mode' | 'palette'>;
 
 /** Paints the person's own appearance on the open app; an empty mode and palette are the business's. */
 export function paintAppearance({ theme_mode, palette }: Appearance): void {

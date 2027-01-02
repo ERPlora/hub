@@ -45,8 +45,8 @@ def is_hidden(op: Operation) -> bool:
 
 
 def is_sensitive(op: Operation) -> bool:
-    if isinstance(op.ai, Hidden):
-        return op.ai.reason != "system"
+    if isinstance(hidden := op.ai_spec(), Hidden):
+        return hidden.reason != "system"
     return any(CREDENTIAL.search(name) for schema in (op.input, op.output) for name in texts(schema.model_json_schema()))
 
 

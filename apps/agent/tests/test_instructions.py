@@ -54,6 +54,5 @@ def test_too_many_to_tell_at_once_are_told_by_name_and_described_on_demand():
     assert "xxx" not in text
 
 
-def test_without_operations_of_its_own_it_looks_them_up_and_with_none_it_is_told_so():
-    assert "`describe` with nothing" in told()
-    assert "no tool" in told(operations={})
+def test_without_operations_it_is_told_that_it_has_no_tool():
+    assert "no tool" in told() and "`describe`" not in told()

@@ -1,15 +1,8 @@
-// The index of operations the assistant of the browser reads: a line per app that is on, its operations by entity.
+// The index of operations the server tells the assistant of the browser, read as the operations it may call, and the one
+// of the screens.
 import { describe, expect, it } from 'vitest';
 
-import { operationIndex, operationNamed, operationsOf, screenIndex } from './assistant-index';
-
-const ROUTES = {
-  'customer.customer.list': { method: 'get', path: '/api/customers' },
-  'customer.group.list': { method: 'get', path: '/api/groups' },
-  'customer.customer.update': { method: 'patch', path: '/api/customers/{id}' },
-  'sale.sale.create': { method: 'post', path: '/api/sales' },
-  'base.file.delete': { method: 'delete', path: '/api/files/{id}' },
-} as const;
+import { operationNamed, operationsIn, screenIndex } from './assistant-index';
 
 /** Two apps share an entity, and an app is called as an entity of another. */
 const INDEX = [
@@ -26,16 +19,15 @@ const INDEX = [
 ].map((name) => ({ name }));
 
 describe('the index of operations', () => {
-  it('has a line per app that is on, and always the platform, with «!» on what writes', () => {
-    const operations = operationsOf(ROUTES, ['customer']);
-    expect(operationIndex(operations)).toBe('base: file(delete!)\ncustomer: customer(list, update!); group(list)');
-  });
-
-  it('tells each operation as a read or a write', () => {
-    expect(operationsOf(ROUTES, ['sale'])).toEqual([
+  it('is read as the operations it names, each one a read or a write', () => {
+    const index = '[help]: the app has a help, which `base.help.get` reads.\nbase: file(delete!)\ncustomer: customer(list, update!); group(list) [help]';
+    expect(operationsIn(index)).toEqual([
       { name: 'base.file.delete', kind: 'command', risk: null },
-      { name: 'sale.sale.create', kind: 'command', risk: null },
+      { name: 'customer.customer.list', kind: 'query', risk: null },
+      { name: 'customer.customer.update', kind: 'command', risk: null },
+      { name: 'customer.group.list', kind: 'query', risk: null },
     ]);
+    expect(operationsIn('')).toEqual([]);
   });
 
   it('names an operation with or without the «!» the index puts on what writes', () => {

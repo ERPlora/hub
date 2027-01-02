@@ -9,6 +9,7 @@ import base64
 
 from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import operation
@@ -31,10 +32,7 @@ def gone() -> NotFound:
     permission="email_inbox.view",
     input=AttachmentFetchIn,
     output=LocatedOut,
-    ai={
-        "description": "Not an assistant tool: where a file of an email is, read apart from opening it.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def locate(ctx: OperationContext, data: AttachmentFetchIn) -> dict:
     """Where the file ``attachment_id`` of an email of the conversation is; a conversation out of reach is

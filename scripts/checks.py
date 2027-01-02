@@ -69,13 +69,15 @@ TESTS = "tests"
 OPERATIONS = re.compile(r"(?:base|apps/\w+)/(?:services|queries|schemas|api\w*|live)(?:/\w+)*\.py")
 #: The test that the committed op → route map is the one the API serves (manage.py export_operation_routes).
 ROUTE_MAP = "base/tests/test_export_operation_routes.py"
+#: The test that the committed types of the operations are the ones the command writes.
+OPERATION_TYPES = "base/tests/test_operation_types.py"
 #: The changes no test is named after that a test holding a closed list of them catches, with its path or a pattern of
 #: it: the map of every route, which has to be what the API serves; a migration, which the code of before has to
 #: survive; the operations of an app or of the platform, whose routes that map names, whose cards' reads need a sample
 #: of the data they take, whose answers' closed lists the assistant tells with the names the screens give them, whose
 #: descriptions quote no text of the screens in English, whose use on a screen opens them to the assistant, whose
-#: commands open to an API key by their verb, whose typed fields say their shape and whose long reads the assistant
-#: reads whole; and a catalog, whose texts follow the rules of every other's.
+#: commands open to an API key by their verb, whose typed fields say their shape, whose long reads the assistant
+#: reads whole and whose types the pages use; and a catalog, whose texts follow the rules of every other's.
 CONTRACTS = (
     (re.compile(r"frontend/generated/operations\.json"), ROUTE_MAP),
     (OPERATIONS, ROUTE_MAP),
@@ -87,6 +89,8 @@ CONTRACTS = (
     (OPERATIONS, "base/tests/test_api_actions.py"),
     (OPERATIONS, "base/tests/test_shapes.py"),
     (OPERATIONS, "base/tests/test_assistant_reads_whole.py"),
+    (OPERATIONS, OPERATION_TYPES),
+    (re.compile(r"frontend/(?:generated/operation-types/\w+|sdk-types)\.ts|apps/\w+/apps\.py"), OPERATION_TYPES),
     (re.compile(r"(?:\w+/)+locale/.+\.po"), "base/tests/test_locale_*.py"),
     (re.compile(r"(?:\w+/)+locale/.+\.po"), "base/tests/test_po.py"),
 )

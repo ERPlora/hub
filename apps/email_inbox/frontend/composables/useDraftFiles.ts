@@ -2,8 +2,7 @@
 import { computed, shallowRef } from 'vue';
 
 import { readAsBase64 } from '../../../../base/frontend/lib/upload';
-import type { AttachmentIn } from '../operations/messages';
-import type { DraftFileOut } from '../operations/drafts';
+import type { AttachmentIn, DraftFileOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 /** The most the files of one email may weigh together, as the Hub refuses them (`MAX_ATTACHMENTS`). */
 export const MAX_ATTACHMENTS = 25 * 1024 * 1024;

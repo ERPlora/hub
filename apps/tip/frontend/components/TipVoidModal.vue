@@ -11,7 +11,7 @@ import { computed, shallowRef, watch } from 'vue';
 import { useT } from '../../../sale/frontend/composables/useT';
 import { refusal } from '../../../sale/frontend/lib/refusal';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
-import type { TipOut } from '../operations';
+import type { TipOut } from '../../../../frontend/generated/operation-types/tip';
 
 const props = defineProps<{ tip: Pick<TipOut, 'id' | 'sale_number' | 'pool'> | null }>();
 

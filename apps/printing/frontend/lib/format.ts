@@ -4,9 +4,7 @@
 import { formatDateTime, type StatusPillTone } from '@erplora/ui/components';
 
 import type { DayOptions } from '../../../../base/frontend/lib/list-time';
-import type { JobStatus, PrinterState } from '../operations/fields';
-import type { JobOut } from '../operations/jobs';
-import type { PrinterOut } from '../operations/printers';
+import type { JobOut, PrinterOut } from '../../../../frontend/generated/operation-types/printing';
 
 /** A printer whose oldest job has waited longer than this is «Waiting» (the server's minute). */
 export const WAITING_AFTER_MS = 60_000;
@@ -37,7 +35,7 @@ export function jobFlags(job: JobOut, now: Date): { stale: boolean; retryable: b
 }
 
 /** A printer's state by the clock: inactive; failing; waiting (its oldest job, over a minute); ready. */
-export function printerState(printer: PrinterOut, now: Date): PrinterState {
+export function printerState(printer: PrinterOut, now: Date): PrinterOut['state'] {
   if (!printer.is_active) return 'inactive';
   const failed = printer.last_failed_at ? new Date(printer.last_failed_at).getTime() : null;
   const printed = printer.last_printed_at ? new Date(printer.last_printed_at).getTime() : null;
@@ -69,14 +67,14 @@ export function printerPaper(printer: PrinterOut, t: Translate): string {
   return printer.kind === 'system' ? t('printing.printers.a4') : t('printing.printers.paper', { n: printer.paper_width });
 }
 
-export const STATE_TONE: Readonly<Record<PrinterState, StatusPillTone>> = Object.freeze({
+export const STATE_TONE: Readonly<Record<PrinterOut['state'], StatusPillTone>> = Object.freeze({
   ready: 'success',
   waiting: 'warning',
   failing: 'danger',
   inactive: 'neutral',
 });
 
-export const JOB_TONE: Readonly<Record<JobStatus, StatusPillTone>> = Object.freeze({
+export const JOB_TONE: Readonly<Record<JobOut['status'], StatusPillTone>> = Object.freeze({
   pending: 'warning',
   sent: 'info',
   done: 'success',

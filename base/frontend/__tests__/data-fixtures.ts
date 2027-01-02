@@ -1,12 +1,12 @@
 // Rows of Settings › Data for its tests, shaped as base/schemas/ answers them.
-import type { AppDatasets, BlueprintSummary, ImportRow, Template } from '../operations/blueprints';
+import type { AppDatasetsOut, BlueprintSummaryOut, ImportOut, TemplateOut } from '../../../frontend/generated/operation-types/base';
 
-export function template(key: string, fields: Partial<Template> = {}): Template {
+export function template(key: string, fields: Partial<TemplateOut> = {}): TemplateOut {
   return {
     key,
     name: key.startsWith('hair') ? 'Hair salon' : 'Restaurant',
     description: `A ${key} ready to use`,
-    language: key.split('.')[1] ?? 'es',
+    language: key.endsWith('.en') ? 'en' : 'es',
     country: 'ES',
     vertical: key.split('.')[0],
     version: '1',
@@ -16,7 +16,7 @@ export function template(key: string, fields: Partial<Template> = {}): Template 
   };
 }
 
-export function summary(fields: Partial<BlueprintSummary> = {}): BlueprintSummary {
+export function summary(fields: Partial<BlueprintSummaryOut> = {}): BlueprintSummaryOut {
   return {
     name: 'Restaurant',
     language: 'es',
@@ -46,7 +46,7 @@ export function summary(fields: Partial<BlueprintSummary> = {}): BlueprintSummar
   };
 }
 
-export function load(fields: Partial<ImportRow> = {}): ImportRow {
+export function load(fields: Partial<ImportOut> = {}): ImportOut {
   return {
     id: '0192f0aa-0000-7000-8000-000000000001',
     name: 'Restaurant',
@@ -69,6 +69,7 @@ export function load(fields: Partial<ImportRow> = {}): ImportRow {
           id: 'inventory',
           label: 'Inventory',
           status: 'applied',
+          reason: '',
           datasets: [
             { key: 'inventory.product', label: 'Products', rows: 12, status: 'applied', created: 12, already: 0, failed: 0, problems: [] },
           ],
@@ -80,7 +81,7 @@ export function load(fields: Partial<ImportRow> = {}): ImportRow {
 }
 
 /** A load that still waits for an app (hub#609): being set up, or whose setup failed and keeps trying. */
-export function waitingLoad(status: 'waiting' | 'setup_failed' = 'waiting'): ImportRow {
+export function waitingLoad(status: 'waiting' | 'setup_failed' = 'waiting'): ImportOut {
   const retry = status === 'setup_failed';
   return load({
     status: 'partial',
@@ -95,7 +96,7 @@ export function waitingLoad(status: 'waiting' | 'setup_failed' = 'waiting'): Imp
 }
 
 /** The apps on as Export lists them: two with data that travels (one of it personal) and one with nothing of its own. */
-export const EXPORT_APPS: AppDatasets[] = [
+export const EXPORT_APPS: AppDatasetsOut[] = [
   {
     id: 'inventory',
     label: 'Inventory',

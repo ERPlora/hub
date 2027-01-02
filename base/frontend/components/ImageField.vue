@@ -15,7 +15,7 @@ import { ref, useTemplateRef } from 'vue';
 import { useGroupChange } from '../lib/group-change';
 import { useBaseI18n } from '../lib/i18n';
 import { type ImageDraft, readPhoto } from '../lib/item-image';
-import type { CatalogImage } from '../operations/catalog_images';
+import type { CatalogImageOut } from '../../../frontend/generated/operation-types/base';
 import ImageLibraryModal from './ImageLibraryModal.vue';
 import ItemImage from './ItemImage.vue';
 
@@ -62,7 +62,7 @@ function choose(): void {
   picker.value?.open();
 }
 
-function pick(image: CatalogImage): void {
+function pick(image: CatalogImageOut): void {
   error.value = '';
   hand({ reference: image.reference, url: image.url, data: null });
 }

@@ -6,7 +6,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import ValidationInfo, field_validator, model_validator
+from pydantic import ConfigDict, ValidationInfo, field_validator, model_validator
 
 from apps.appointment.schemas.fields import (
     A_MEMBER,
@@ -70,6 +70,22 @@ class RecurringRule(In):
 
 
 class RecurringCreateIn(AttemptIn, RecurringRule, CustomerOf):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "customer": "Julia Gómez",
+                    "services": [{"service": "Haircut"}],
+                    "staff": "Ana",
+                    "start_date": "2026-10-19",
+                    "frequency": "biweekly",
+                    "time": "10:00",
+                    "end_date": "2027-03-29",
+                },
+            ],
+        }
+    )
+
     services: Services = Field(description=D_SERVICES)
     staff_id: UUID | None = Field(None, description="The professional's id.", json_schema_extra=A_MEMBER)
     staff: StaffSaid = Field(None, validate_default=True, description="The professional's name.")
@@ -95,10 +111,16 @@ SeriesId = Annotated[
 
 
 class RecurringRefIn(In):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c01"}]})
+
     id: SeriesId
 
 
 class RecurringGetIn(RecurringRefIn):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c01", "from_date": "2026-11-02"}]}
+    )
+
     from_date: dt.date | None = Field(
         None,
         description="An edit would apply from this date: how many appointments it reaches.",
@@ -106,6 +128,19 @@ class RecurringGetIn(RecurringRefIn):
 
 
 class RecurringUpdateIn(In):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c01",
+                    "from_date": "2026-11-02",
+                    "time": "11:30",
+                    "staff": "Inés",
+                },
+            ],
+        }
+    )
+
     id: SeriesId
     from_date: dt.date = Field(
         title=gettext_noop("Applies from"),
@@ -138,6 +173,8 @@ class RecurringUpdateIn(In):
 
 
 class MaterializeIn(In):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c01"}]})
+
     id: SeriesId
     from_date: dt.date | None = Field(
         None,
@@ -152,6 +189,8 @@ class MaterializeIn(In):
 
 
 class RecurringListIn(PageIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"search": "Julia", "is_active": True}]})
+
     search: _text(100) = Field(
         "",
         description="Text in the customer's, a service's or the professional's name.",
@@ -165,29 +204,33 @@ class RecurringListIn(PageIn):
 
 
 class RecurringLineOut(Schema):
-    service_id: UUID
-    name: str
+    service_id: UUID = Field(description="The service's id.")
+    name: str = Field(description="The service's name.")
 
 
 class RecurringOut(Schema):
-    id: UUID
-    customer_id: UUID
-    customer_name: str
-    staff_id: UUID | None
+    id: UUID = Field(description="The repeating appointment's id.")
+    customer_id: UUID = Field(description="The customer's card id (Customers).")
+    customer_name: str = Field(description="The customer's name.")
+    staff_id: UUID | None = Field(description="The professional's id; empty = nobody yet.")
     staff_name: str = Field(description="Empty while it has no professional.")
-    services: list[RecurringLineOut]
-    service_names: str
-    frequency: Frequency
-    day_of_week: Weekday | None
-    time: dt.time
-    duration_minutes: int
-    start_date: dt.date
-    end_date: dt.date | None
-    max_occurrences: int | None
+    services: list[RecurringLineOut] = Field(description="Its services, in order.")
+    service_names: str = Field(description="Its services, by name.")
+    frequency: Frequency = Field(description="daily, weekly, biweekly (every two weeks) or monthly.")
+    day_of_week: Weekday | None = Field(
+        description="The weekday it falls on, Monday = 0; empty when it is not weekly nor biweekly."
+    )
+    time: dt.time = Field(description="The time each appointment starts, at the business's time.")
+    duration_minutes: int = Field(description="How many minutes each appointment lasts.")
+    start_date: dt.date = Field(description="From when it repeats.")
+    end_date: dt.date | None = Field(description="Its last possible date (included); empty = no end.")
+    max_occurrences: int | None = Field(description="How many appointments in all; empty = no limit.")
     ends: str = Field(description="When it ends, in the reader's words («After 6 appointments», its last day, «No end»).")
-    is_active: bool
-    split_from_id: UUID | None
-    created_at: dt.datetime
+    is_active: bool = Field(description="Whether it books new dates; false = paused.")
+    split_from_id: UUID | None = Field(
+        description="The repeating appointment it came from, when one was changed from a date on."
+    )
+    created_at: dt.datetime = Field(description="When it was created.")
 
 
 class RecurringDetailOut(RecurringOut):
@@ -210,18 +253,18 @@ class RecurringPage(Page[RecurringOut]):
 
 
 class SkippedOut(Schema):
-    occurrence_date: dt.date
-    code: str
-    message: str
+    occurrence_date: dt.date = Field(description="The date that was not booked.")
+    code: str = Field(description="The reason, as a code.")
+    message: str = Field(description="The reason, in the person's language.")
 
 
 class MaterializeOut(Schema):
-    recurring: RecurringOut
-    booked: int
+    recurring: RecurringOut = Field(description="The repeating appointment.")
+    booked: int = Field(description="How many appointments this run booked.")
     first_booked: dt.date | None = Field(description="The first date this run booked; empty when it booked none.")
     last_booked: dt.date | None = Field(description="The last date this run booked; empty when it booked none.")
-    already_booked: int
-    skipped: list[SkippedOut]
+    already_booked: int = Field(description="How many dates of the window were booked before.")
+    skipped: list[SkippedOut] = Field(description="The dates that did not fit, each with its reason.")
     next_from: dt.date | None = Field(
         description="Run again from this date to book the rest of the window."
     )
@@ -238,7 +281,7 @@ class RecurringUpdatedOut(Schema):
     recurring: RecurringOut = Field(
         description="The series from the date on (a new one when it was split)."
     )
-    moved: int
+    moved: int = Field(description="How many booked appointments moved.")
     cancelled: int = Field(
         description="Appointments that no longer fall on the pattern."
     )
@@ -261,4 +304,4 @@ class RecurringUpdatedOut(Schema):
 
 
 class RecurringDeletedOut(Schema):
-    id: UUID
+    id: UUID = Field(description="The repeating appointment's id.")

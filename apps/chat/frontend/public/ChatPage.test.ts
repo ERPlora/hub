@@ -14,7 +14,7 @@ import { CLOSE_WINDOW, PAGE_SHOWN } from '../../../../base/frontend/lib/public-w
 import type { PublicLook } from '../../../../base/frontend/lib/public-look';
 import { type DoorAnswer, fakeDoor, mountPage, settle, startAsCarmen, writeMessage } from '../__tests__/mount-page';
 import { type ConversationLink, NO_LINK } from '../composables/useConversationKey';
-import type { PublicPageOut } from '../operations';
+import type { PublicPageOut } from '../../../../frontend/generated/operation-types/chat';
 import ChatPage from './ChatPage.vue';
 
 const KEY = 'k'.repeat(43);

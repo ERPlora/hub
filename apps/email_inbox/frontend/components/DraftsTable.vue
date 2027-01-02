@@ -24,7 +24,7 @@ import { listLink } from '../../../../base/frontend/lib/list-link';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useScheduledSend } from '../composables/useScheduledSend';
 import { listTime } from '../lib/time';
-import type { DraftRowOut } from '../operations/drafts';
+import type { DraftRowOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = withDefaults(defineProps<{ zone: string | undefined; folder?: 'drafts' | 'scheduled' }>(), { folder: 'drafts' });

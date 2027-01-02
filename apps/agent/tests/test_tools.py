@@ -9,56 +9,51 @@ from apps.agent.gateway import Call
 from apps.agent.task import Task
 from apps.task.models import Task as Todo
 from base.operations_told import MAX_CHARS
-from base.tests.agent_turns import operations_catalog, written_catalog
 
-from .conftest import HUB_DB, A, turn_off, with_replies
-
-__all__ = ["operations_catalog", "written_catalog"]
+from .conftest import HUB_DB, A, with_replies
 
 CREATE = "task.task.create"
 LIST = "task.task.list"
 
 
 @pytest.fixture(autouse=True)
-def working(in_business_a, operations_catalog):
+def working(in_business_a):
     with_replies(1000)
 
 
-def task(*names: str | None) -> Task:
-    contracts = {name: {"kind": "command" if name == CREATE else "query", "input": {}} for name in names} if names else None
+def task(*names: str) -> Task:
+    contracts = {name: {"kind": "command" if name == CREATE else "query", "input": {}} for name in names}
     return Task(app="flow", language="en", instructions="", operations=contracts)
 
 
-def did(tool: str, arguments: dict | str, work: Task | None = None) -> dict:
+GIVEN = task(CREATE, LIST, "base.help.get", "sale.sale.complete", "task.task.invented")
+
+
+def did(tool: str, arguments: dict | str, work: Task = GIVEN) -> dict:
     sent = arguments if isinstance(arguments, str) else json.dumps(arguments)
-    return json.loads(tools.done(A, work or task(), Call("c1", tool, sent)))
+    return json.loads(tools.done(A, work, Call("c1", tool, sent)))
 
 
-def code(tool: str, arguments: dict | str, work: Task | None = None) -> str:
+def code(tool: str, arguments: dict | str, work: Task = GIVEN) -> str:
     return did(tool, arguments, work)["error"]["code"]
 
 
 pytestmark = HUB_DB
 
 
-def test_a_task_offers_the_three_and_one_with_no_operation_none():
-    assert [tool["name"] for tool in tools.offered(task())] == ["describe", "read", "write"]
+def test_a_task_with_operations_offers_the_three_tools():
     assert [tool["name"] for tool in tools.offered(task(LIST))] == ["describe", "read", "write"]
-    assert tools.offered(Task(app="flow", language="en", instructions="", operations={})) == []
 
 
-def test_with_nothing_said_it_describes_the_apps_that_are_on():
-    turn_off("task")
-    index = did("describe", {})["index"]
-    assert "customer: " in index and "create!" in index
-    assert "\ntask: " not in index
-
-
-def test_it_describes_the_operations_it_names():
-    told = did("describe", {"app": "task", "operations": ["task.create"]})
-    assert list(told["operations"]) == [CREATE]
-    assert "title" in told["operations"][CREATE]["input"]["properties"]
-    assert code("describe", {"app": "nothing"}) == "base.operations_app_missing"
+@pytest.mark.parametrize(("tool", "name"), [("read", LIST), ("read", "cash_register.session.list"), ("write", CREATE)])
+def test_a_task_that_lists_no_operation_can_use_none(tool, name):
+    unlisted = Task(app="flow", language="en", instructions="")
+    assert tools.offered(unlisted) == []
+    refused = did(tool, {"operation": name, "input": {"title": "x"}}, unlisted)["error"]
+    assert refused["code"] == "not_available"
+    assert refused["message"] == f"“{name}” is not one of the operations of this task."
+    assert did("describe", {}, unlisted) == {"operations": {}, "choose_from": []}
+    assert not Todo.objects.exists()
 
 
 def test_it_reads_the_help_of_an_app():
@@ -96,9 +91,6 @@ def test_data_written_as_text_is_the_data_it_writes(data):
 def test_what_cannot_be_done_goes_back_as_its_result(tool, arguments, expected):
     assert code(tool, arguments) == expected
     assert not Todo.objects.exists()
-
-
-# ── A task with operations of its own ────────────────────────────────────────────────────────────────────────────────
 
 
 def test_a_task_does_only_what_it_was_given():

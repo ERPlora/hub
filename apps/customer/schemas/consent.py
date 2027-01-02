@@ -6,6 +6,7 @@ from typing import Literal
 from uuid import UUID
 
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from apps.customer.schemas.fields import ConsentChannel, ConsentSource, CustomerOfIn, Page, PageIn, Purpose, _text
 from base.sensitive import CUSTOMER_CONTACT
@@ -13,6 +14,10 @@ from base.who_acted import says_platform
 
 
 class ConsentGrantIn(CustomerOfIn):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"customer": "Lucía Martín", "channel": "whatsapp", "source": "counter"}]}
+    )
+
     channel: ConsentChannel = Field(
         description="The channel: email, sms, whatsapp, phone or postal."
     )
@@ -32,6 +37,14 @@ class ConsentGrantIn(CustomerOfIn):
 
 
 class ConsentWithdrawIn(CustomerOfIn):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"customer": "Lucía Martín", "channel": "email", "source": "phone", "reason": "Too many emails"},
+            ],
+        }
+    )
+
     channel: ConsentChannel = Field(
         description="The channel: email, sms, whatsapp, phone or postal."
     )
@@ -52,10 +65,12 @@ class ConsentWithdrawIn(CustomerOfIn):
 
 
 class ConsentStateIn(CustomerOfIn):
-    pass
+    model_config = ConfigDict(json_schema_extra={"examples": [{"customer": "Lucía Martín"}]})
 
 
 class ConsentHistoryIn(CustomerOfIn, PageIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"customer": "Lucía Martín"}]})
+
     search: str | None = Field(
         None, max_length=200, description="Text to look for in the facts."
     )

@@ -1,15 +1,32 @@
+import { ApiError, useCommand } from '@erplora/ui/sdk';
 import { toastError, toastInfo } from '@erplora/ui/shell';
-import { computed, getCurrentScope, watch } from 'vue';
+import { computed, type EffectScope, getCurrentScope, type Ref, watch } from 'vue';
 
-import type { OrderOut } from '../../operations/orders';
+import type { OrderOut } from '../../../../../frontend/generated/operation-types/sale';
 import { useT } from '../useT';
 import type { CheckWrites } from './useCheckWrites';
 import type { TillOptions } from './useTill';
+
+/** `order` once `reading` is over. The wait runs in the till's own `scope`: it ends with the till if the till is left
+ *  before the check comes. */
+function whenRead(reading: Readonly<Ref<boolean>>, order: Readonly<Ref<OrderOut | null>>, scope: EffectScope | undefined): Promise<OrderOut | null> {
+  if (!reading.value) return Promise.resolve(order.value);
+  return new Promise((resolve) => {
+    const wait = () =>
+      watch(reading, (still) => {
+        if (still) return;
+        stop?.();
+        resolve(order.value);
+      });
+    const stop = scope ? scope.run(wait) : wait();
+  });
+}
 
 export function useFollowCheck(writes: CheckWrites, options: Pick<TillOptions, 'onJoined'>) {
   const { order, check, pendingLabel, inFlight, afterWrites, accept, release } = writes;
   const t = useT();
   const scope = getCurrentScope();
+  const get = useCommand('sale.order.get');
 
   function resume(orderId: string): void {
     order.value = null;
@@ -52,20 +69,18 @@ export function useFollowCheck(writes: CheckWrites, options: Pick<TillOptions, '
    *  do it must not pass for an empty screen. */
   const reading = computed(() => !!check.id.value && order.value?.id !== check.id.value);
 
-  /** The check on screen once it is read (`null` with none). */
-  function read(): Promise<OrderOut | null> {
-    const known = () => !reading.value;
-    if (known()) return Promise.resolve(order.value);
-    return new Promise((resolve) => {
-      const wait = () =>
-        watch(known, (done) => {
-          if (!done) return;
-          stop?.();
-          resolve(order.value);
-        });
-      // In the till's own scope: the wait ends with the till if it is left before the check comes.
-      const stop = scope ? scope.run(wait) : wait();
-    });
+  /** The check on screen as the hub has it now (`null` with none), not as this screen last heard it: a till kept behind
+   *  another page follows nothing, and its check may have been charged or closed meanwhile. Without an answer, what
+   *  this screen knows. */
+  async function read(): Promise<OrderOut | null> {
+    const id = check.id.value;
+    if (!id) return null;
+    try {
+      follow(await get.run({ order_id: id }));
+    } catch (failed) {
+      if (failed instanceof ApiError && failed.code === 'sale.order_not_found') gone();
+    }
+    return whenRead(reading, order, scope);
   }
 
   return { resume, follow, gone, read, reading };

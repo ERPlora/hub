@@ -35,7 +35,7 @@ import { useMayDeliver } from '../composables/useMayDeliver';
 import { type DraftItem, useOrderDraft } from '../composables/useOrderDraft';
 import { about } from '../lib/estimated';
 import { statusIcon, statusTone } from '../lib/status';
-import type { OrderListIn, OrderOut, OrderRow, OrderStatus, Payment, Terms } from '../operations';
+import type { DeliverIn, OrderListIn, OrderOut, OrderRow } from '../../../../frontend/generated/operation-types/sales_order';
 import { readFailure } from '../../../../base/frontend/lib/live-read';
 
 type Sort = NonNullable<OrderListIn['sort']>;
@@ -54,7 +54,7 @@ const mayDeliver = useMayDeliver();
 const filters = ref<DataTableFilters>({});
 const statusFilter = computed(() => {
   const chosen = filters.value.status;
-  return chosen === 'pending' || chosen === 'invoiced' || chosen === 'cancelled' ? (chosen as OrderStatus) : undefined;
+  return chosen === 'pending' || chosen === 'invoiced' || chosen === 'cancelled' ? (chosen as OrderRow['status']) : undefined;
 });
 const table = useServerTable<Sort, 'split'>({
   operation: 'sales_order.order.list',
@@ -117,7 +117,7 @@ async function openDelivery(row: OrderRow | OrderOut): Promise<void> {
   await readForDelivery(row.id, weighed);
 }
 
-async function deliver(choice: { payment: Payment; days: Terms }): Promise<void> {
+async function deliver(choice: { payment: DeliverIn['payment']; days: NonNullable<DeliverIn['days']> }): Promise<void> {
   const order = delivering.value;
   if (!order) return;
   try {

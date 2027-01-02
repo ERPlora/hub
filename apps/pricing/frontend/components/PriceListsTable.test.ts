@@ -6,7 +6,7 @@ import { EmptyState } from '@erplora/ui/components';
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import { business, POLISH, priceList } from '../__tests__/fixtures';
 import { EMPLOYEE, flush, mountPricing, type MountOptions, page } from '../__tests__/mount-pricing';
 import { itActivatesOnce, itKeepsDeleteInTheRowMenu, itRetriesAFailedLoad, itStartsOnTheActiveOnes, tableOf } from '../__tests__/table-checks';
@@ -22,7 +22,7 @@ const OLD = priceList({ id: 'l2', code: 'OLD', name: 'Old', customer_group_id: n
 
 
 /** The table live, with the hub's business answered (`null`: it has not answered yet). */
-async function setup(options: MountOptions = {}, owner: Business | null = business()) {
+async function setup(options: MountOptions = {}, owner: BusinessOut | null = business()) {
   const m = await mountPricing(PriceListsTable, options);
   await m.live();
   if (owner) await m.result('base.business.get', owner);

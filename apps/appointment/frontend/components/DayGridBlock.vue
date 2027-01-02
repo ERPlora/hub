@@ -3,7 +3,7 @@
 // The grid places it (the style it hands down) and owns the drag; the grip's press goes to it without bubbling.
 import { useT } from '../composables/useT';
 import { customerLabel } from '../lib/states';
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow } from '../../../../frontend/generated/operation-types/appointment';
 import './DayGridBlock.css';
 
 defineProps<{

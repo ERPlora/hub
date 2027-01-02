@@ -3,11 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { nextTick, ref } from 'vue';
 
 import { SITE } from '../__tests__/site';
-import { toDraft } from '../lib/draft';
-import type { SaveIn } from '../operations';
+import { type Draft, toDraft } from '../lib/draft';
 import { usePreviewReload } from './usePreviewReload';
 
-function withTitle(title: string): SaveIn {
+function withTitle(title: string): Draft {
   const draft = toDraft(SITE);
   draft.content.hero.title = title;
   return draft;
@@ -15,7 +14,7 @@ function withTitle(title: string): SaveIn {
 
 describe('usePreviewReload', () => {
   it('keeps its first key while the first draft arrives', async () => {
-    const saved = ref<SaveIn | null>(null);
+    const saved = ref<Draft | null>(null);
     const key = usePreviewReload(saved);
     saved.value = toDraft(SITE);
     await nextTick();
@@ -23,7 +22,7 @@ describe('usePreviewReload', () => {
   });
 
   it('goes up each time the saved draft says something new', async () => {
-    const saved = ref<SaveIn | null>(toDraft(SITE));
+    const saved = ref<Draft | null>(toDraft(SITE));
     const key = usePreviewReload(saved);
     saved.value = withTitle('Theirs');
     await nextTick();
@@ -34,7 +33,7 @@ describe('usePreviewReload', () => {
   });
 
   it('stays when the draft comes back as the server keeps it: no spaces around a text, no empty address lines', async () => {
-    const saved = ref<SaveIn | null>(withTitle('Fresh food '));
+    const saved = ref<Draft | null>(withTitle('Fresh food '));
     const key = usePreviewReload(saved);
     const kept = withTitle('Fresh food');
     kept.content.location.address_lines = [];
@@ -47,7 +46,7 @@ describe('usePreviewReload', () => {
     const photo = { id: '0192f0b2-0000-7000-8000-000000000001', url: '/p/media/a/website/img/b.png' };
     const sent = toDraft(SITE);
     sent.content.gallery.images = [photo];
-    const saved = ref<SaveIn | null>(sent);
+    const saved = ref<Draft | null>(sent);
     const key = usePreviewReload(saved);
     const gallery = { ...SITE.content.gallery, images: [{ ...photo, name: 'terraza.png' }] };
     saved.value = toDraft({ ...SITE, content: { ...SITE.content, gallery } });

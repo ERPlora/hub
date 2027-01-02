@@ -32,13 +32,9 @@ def _void_all(ctx: OperationContext, sale_id: UUID, by: str, reason: str) -> int
     permission=SYSTEM,
     input=SaleVoidedIn,
     output=ReactionOut,
-    ai={
-        "description": "Platform reaction to sale.sale.voided: the sale's tips are voided, and what they put in a "
-        "drawer goes out of the open one.",
-        "risk": "normal",
-    },
 )
 def void_sale_tips(ctx: OperationContext, data: SaleVoidedIn) -> dict:
+    """Voids the tips of a voided sale; what they put in a drawer goes out of the open one."""
     return {"changed": _void_all(ctx, data.sale_id, data.voided_by, data.reason)}
 
 
@@ -49,13 +45,9 @@ def void_sale_tips(ctx: OperationContext, data: SaleVoidedIn) -> dict:
     permission=SYSTEM,
     input=SaleRefundedIn,
     output=ReactionOut,
-    ai={
-        "description": "Platform reaction to sale.sale.refunded: a sale refunded whole has its tips voided; a refund "
-        "of only some lines leaves them.",
-        "risk": "normal",
-    },
 )
 def refund_sale_tips(ctx: OperationContext, data: SaleRefundedIn) -> dict:
+    """Voids the tips of a sale refunded whole; a refund of only some lines leaves them."""
     if not data.fully_refunded:
         return {"changed": 0}
     return {"changed": _void_all(ctx, data.sale_id, data.refunded_by, data.reason)}

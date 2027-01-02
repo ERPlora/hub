@@ -1,14 +1,15 @@
 """What does something a person asks, found by its words in the catalogue of operations.
 
-It searches what ``base.operations_search_index`` wrote with the image: the words of each operation (its name and its
-description, in English) and of each task of the WORKBOOKs (its title and its steps, in English and in Spanish), which
-lead to the operations the task uses. Nothing is asked outside, and what it finds is always of this code.
+It searches the index of ``base.operations_search_index``: the words of each operation (its name and its description,
+in English) and of each task of the WORKBOOKs (its title and its steps, in English and in Spanish), which lead to the
+operations the task uses. Nothing is asked outside, and what it finds is always of this code.
 """
 
 import re
 import unicodedata
 from collections import defaultdict
 from collections.abc import Callable, Mapping
+from functools import lru_cache
 
 import snowballstemmer
 
@@ -25,25 +26,31 @@ TASKS = 5
 OWN_WORDS = 0.6
 
 _WORD = re.compile(r"[^\W_]+")
+#: How many words keep their stem once cut: far more than the manuals say, and a bound on what people ask.
+_KEPT_STEMS = 65_536
 
 Scores = dict[str, float]
 
 
 def stems(text: str, language: str) -> list[str]:
     """The words of ``text`` cut to their stem, so a plural or another form of a verb is the same word."""
-    words = [word.casefold() for word in _WORD.findall(text)]
+    return [_stem(word.casefold(), language) for word in _WORD.findall(text)]
+
+
+@lru_cache(maxsize=_KEPT_STEMS)
+def _stem(word: str, language: str) -> str:
+    """The manuals say each word many times: it is cut once."""
     # A stemmer keeps the word it is cutting, so two threads never share one.
-    return [_without_accents(stem) for stem in snowballstemmer.stemmer(language).stemWords(words)]
+    return _without_accents(snowballstemmer.stemmer(language).stemWord(word))
 
 
 def _without_accents(word: str) -> str:
     return "".join(char for char in unicodedata.normalize("NFKD", word) if not unicodedata.combining(char))
 
 
-def find(catalog: Catalog, english: str, spanish: str, usable: Callable[[str], bool]) -> dict:
+def find(catalog: Catalog, index: Mapping, english: str, spanish: str, usable: Callable[[str], bool]) -> dict:
     """The operations ``usable`` lets through that fit best the same words said in English and in Spanish, the best with
-    their contract, and the tasks that led to them."""
-    index = catalog.search_index
+    their contract, and the tasks that led to them, by the ``index`` of ``catalog``."""
     in_english, in_spanish = stems(english, ENGLISH), stems(spanish, SPANISH)
     own = {name: score for name, score in _scores(index["operations"], in_english).items() if usable(name)}
     called = {task_id: [name for name in task["operations"] if usable(name)] for task_id, task in index["tasks"].items()}

@@ -3,7 +3,7 @@
 // order ticket writes it.
 import { orderTicketQuantity } from '@erplora/ui/components';
 
-import type { WaitingLineOut } from '../operations';
+import type { WaitingLineOut } from '../../../../frontend/generated/operation-types/online_order';
 
 function lineText(line: WaitingLineOut, locale: string): string {
   const picks = line.picks.length ? ` (${line.picks.join(', ')})` : '';

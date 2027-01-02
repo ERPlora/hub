@@ -12,7 +12,7 @@ import { attemptAt } from '../../../../base/frontend/lib/attempt';
 import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 
-import type { CustomerRow, Payment, Terms } from '../operations';
+import type { CustomerRow, DeliverIn } from '../../../../frontend/generated/operation-types/sales_order';
 import type { OrderDraft } from './useOrderDraft';
 
 const said = (failure: unknown) => (failure instanceof Error && failure.message ? failure.message : String(failure));
@@ -161,7 +161,7 @@ export function useTakeOrder(draft: OrderDraft) {
   const refusal = shallowRef<FormModalError | null>(null);
 
   /** Delivers and invoices the order on screen; its invoice's number, or `null` when it was refused. */
-  async function deliver(choice: { payment: Payment; days: Terms }): Promise<string | null> {
+  async function deliver(choice: { payment: DeliverIn['payment']; days: NonNullable<DeliverIn['days']> }): Promise<string | null> {
     const customer = draft.customer.value;
     const editing = draft.editing.value;
     if (!customer) return null;

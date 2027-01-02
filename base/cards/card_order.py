@@ -1,4 +1,4 @@
-"""The order of a write's card (``ai={"summary": …}``): the data that say what it is first, then what the card
+"""The order of a write's card (``confirm=Confirm(summary=…)``): the data that say what it is first, then what the card
 computes, then the rest as the form asks it. A normal card's line is read from its start (``cardLine`` of
 @erplora/ui), so a write whose form asks first for something else puts first what the person checks before saying yes:
 whom a payment goes to, the cart a line goes into, the guest of a booking."""

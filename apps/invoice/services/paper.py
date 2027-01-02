@@ -8,6 +8,7 @@ import uuid
 from django.db import DatabaseError
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import AppInactive, Conflict, OperationError
 from live.operations import UnknownOperation, atomic, operation
@@ -68,27 +69,13 @@ def _queued_job(ctx: OperationContext, request: dict):
     input=DocumentIn,
     output=PaperOut,
     expose_api=True,
-    ai={
-        "check": "invoice.invoice.find",
-        "asks": {
-            "en": (
-                "print FACT-2025-000317",
-                "print a duplicate of FACT-2025-000317",
-            ),
-            "es": (
-                "imprime la FACT-2025-000317",
-                "imprímeme un duplicado de la FACT-2025-000317",
-            ),
-        },
-        "description": "Print an invoice's A4 page (by its id or number) on the system printer, in the reader's "
-        "language and with its VeriFactu QR; duplicate marks it as a copy. Each call prints one. With no system "
-        "printer for it (or its VeriFactu record unreadable) it fails and says why: nothing was printed. When the answer "
-        "says no device that prints that printer is on, say it stays in that printer's queue until a device set up in "
-        "Printing › Devices prints it, never that it was printed. It issues nothing.",
-        "risk": "normal",
-    },
+    confirm=Confirm(check="invoice.invoice.find"),
 )
 def print_invoice(ctx: OperationContext, data: DocumentIn) -> dict:
+    """Print an invoice's A4 page, by its id or number, on the system printer, with its VeriFactu QR. Each call prints
+    one, in the reader's language, and duplicate marks it as a copy. With no system printer for it, or its VeriFactu
+    record unreadable, it fails and nothing is printed; waits_for_device says it is queued until a device prints it. It
+    issues nothing."""
     invoice = find_invoice(ctx, data.invoice_id, data.number)
     qr = qr_of(ctx, invoice)
     with translation.override(ctx.language):

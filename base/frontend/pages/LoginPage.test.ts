@@ -3,7 +3,7 @@ import { applySurface } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { flush, mountBase } from '../__tests__/mount-base';
-import type { AccessDoor } from '../operations/access';
+import type { AccessDoorOut } from '../../../frontend/generated/operation-types/base';
 import LoginPage from './LoginPage.vue';
 
 const access = vi.hoisted(() => ({ enterWith: vi.fn(), leaveTo: vi.fn() }));
@@ -13,10 +13,10 @@ vi.mock('../lib/door-request', () => door);
 
 const ANA = { id: 'c-ana', name: 'Ana López', initials: 'AL', pin_length: 4 };
 const BEA = { id: 'c-bea', name: 'Bea', initials: 'B', pin_length: 4 };
-const PIN_DOOR: AccessDoor = { pin: true, people: [ANA, BEA], wait: 0, plan_url: 'https://erplora.example/store/plans' };
-const NO_PIN: AccessDoor = { ...PIN_DOOR, pin: false, people: [] };
+const PIN_DOOR: AccessDoorOut = { pin: true, people: [ANA, BEA], wait: 0, plan_url: 'https://erplora.example/store/plans' };
+const NO_PIN: AccessDoorOut = { ...PIN_DOOR, pin: false, people: [] };
 
-function answering(...doors: (AccessDoor | Response)[]) {
+function answering(...doors: (AccessDoorOut | Response)[]) {
   let call = 0;
   return () => {
     const next = doors[Math.min(call++, doors.length - 1)];
@@ -24,7 +24,7 @@ function answering(...doors: (AccessDoor | Response)[]) {
   };
 }
 
-async function login(doors: (AccessDoor | Response)[], path = '/login?next=%2Fsale%2Fpos', locale: 'en' | 'es' = 'en') {
+async function login(doors: (AccessDoorOut | Response)[], path = '/login?next=%2Fsale%2Fpos', locale: 'en' | 'es' = 'en') {
   const mounted = await mountBase(LoginPage, { path, routes: ['/login'], session: null, status: 'live', onApi: answering(...doors), locale });
   await flush();
   const press = async (digits: string) => {

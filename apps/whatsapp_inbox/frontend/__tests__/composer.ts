@@ -1,7 +1,6 @@
 // The WhatsApp composer mounted as the conversation panel mounts it, with a conversation of `c1` whose window is open
 // at `NOW` unless the test says otherwise.
-import type { ChannelOut } from '../operations/channel';
-import type { ConversationDetailOut } from '../operations/conversations';
+import type { ChannelOut, ConversationDetailOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import MessageComposer from '../components/MessageComposer.vue';
 import { useUnsentWriting } from '../../../../base/frontend/lib/unsent-writing';
 import { inboxWriting } from '../lib/writing';

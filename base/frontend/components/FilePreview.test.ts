@@ -10,7 +10,7 @@ import { iconOnly, iconOnlyNamed } from '../__tests__/icon-only';
 import { lostFile, serverAnswers, serverSilent, stubReload } from '../__tests__/lost-file';
 import { accessibleName, flush, mountBase } from '../__tests__/mount-base';
 import { OFFICE_PREVIEW_MAX_BYTES } from '../lib/files';
-import type { FileItem } from '../operations/files';
+import type { FileItemOut } from '../../../frontend/generated/operation-types/base';
 import FilePreview from './FilePreview.vue';
 
 const mocks = vi.hoisted(() => ({ renderPdf: vi.fn() }));
@@ -20,19 +20,19 @@ vi.mock('@erplora/ui/sdk', async (importOriginal) => ({
 }));
 vi.mock('../lib/pdf', () => ({ renderPdf: mocks.renderPdf }));
 
-function item(name: string, preview: FileItem['preview'], content_type = 'text/plain'): FileItem {
-  return { path: `Facturas/${name}`, name, size: 10, modified: null, content_type, preview };
+function item(name: string, preview: FileItemOut['preview'], content_type = 'text/plain'): FileItemOut {
+  return { path: `Facturas/${name}`, name, size: 10, modified: null, content_type, preview, opens: '', read: null };
 }
 
 /** `file`, heavier than the preview reads. */
-const heavy = (file: FileItem): FileItem => ({ ...file, size: OFFICE_PREVIEW_MAX_BYTES + 1 });
+const heavy = (file: FileItemOut): FileItemOut => ({ ...file, size: OFFICE_PREVIEW_MAX_BYTES + 1 });
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const sample = (name: string) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '__tests__', 'files', name));
 const arrives = (bytes: BlobPart, name: string) => vi.mocked(fetchFile).mockResolvedValue({ blob: new Blob([bytes]), name });
 
-async function show(file: FileItem, locale: 'en' | 'es' = 'en') {
+async function show(file: FileItemOut, locale: 'en' | 'es' = 'en') {
   const m = await mountBase(FilePreview, { props: { file, open: true }, locale });
   await flush();
   return m;

@@ -24,6 +24,7 @@ import base.cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant import technical_names
 from base.tests.test_assistant_card_values_references import AN_ID
+from base.operation_description import description_of
 from base.tests.test_services_assistant import answered, waiting
 
 pytestmark = HUB_DB
@@ -57,15 +58,8 @@ def turn(*calls, role="hub_admin", decision=None, messages=None):
     return run("base.assistant.turn", data, ctx_for(role, language="es")).model_dump(mode="json")
 
 
-def test_close_the_drawer_offers_the_summary_and_the_close():
-    names = [tool["name"] for tool in turn()["tools"]]
-    assert "cash_register__session__closing_summary" in names
-    assert "cash_register__session__close" in names
-
-
 def test_the_close_tells_the_assistant_to_read_its_summary_first_and_to_name_the_session():
-    description = shared.description(get("cash_register.session.close"))
-    assert "cash_register.session.closing_summary" in description
+    assert "cash_register.session.closing_summary" in description_of(get("cash_register.session.close"))
     assert shared.risk(get("cash_register.session.close")) == "high"
     # The summary is a read the assistant may run by itself: never a card, never a change.
     summary = get("cash_register.session.closing_summary")

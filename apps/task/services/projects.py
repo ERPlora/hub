@@ -5,6 +5,7 @@ from uuid import UUID
 
 from django.db import IntegrityError
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import atomic, operation
@@ -32,24 +33,13 @@ def _project_exists() -> Conflict:
     input=ProjectIn,
     output=ProjectOut,
     expose_api=True,
-    ai={
-        "description": "Create a project to group related tasks, with a unique code, a name and an "
-        "optional colour and owner.",
-        "risk": "normal",
-        "check": "task.project.owner",
-        "asks": {
-            "en": (
-                "create a project called Refit with the code REF",
-                "new task project Opening, in orange",
-            ),
-            "es": (
-                "da de alta el proyecto Reformas, código REF",
-                "nuevo proyecto de tareas Apertura, de color naranja",
-            ),
-        },
-    },
+    confirm=Confirm(check="task.project.owner"),
 )
 def create_project(ctx: OperationContext, data: ProjectIn) -> dict:
+    """Creates a project to group related tasks, with a code no other project has (whatever its case), a name and an
+    optional colour and owner.
+
+    A code already taken is refused with 409 ``task.project_exists``; the owner may be named by id or by name."""
     owner = _member(data.owner_id, data.owner, id_field="owner_id", name_field="owner")
     if Project.objects.filter(code__iexact=data.code).exists():
         raise _project_exists()
@@ -70,24 +60,11 @@ def create_project(ctx: OperationContext, data: ProjectIn) -> dict:
     input=ProjectPatchIn,
     output=ProjectOut,
     expose_api=True,
-    ai={
-        "description": "Change a project's name, colour or owner, or take it out of use (is_active false) "
-        "and back; only the fields sent change. The code never changes.",
-        "risk": "normal",
-        "check": ("task.project.detail", "task.project.new_owner"),
-        "asks": {
-            "en": (
-                "rename the Opening project to Summer opening",
-                "make the Refit project green",
-            ),
-            "es": (
-                "cambia el nombre del proyecto Apertura a Apertura de verano",
-                "pon el proyecto Reformas en verde",
-            ),
-        },
-    },
+    confirm=Confirm(check=("task.project.detail", "task.project.new_owner")),
 )
 def update_project(ctx: OperationContext, data: ProjectPatchIn) -> dict:
+    """Changes a project's name, colour or owner, or takes it out of use (``is_active`` false) and back; only the fields
+    sent change and the code never does."""
     sent = data.model_fields_set
     owner_sent = True
     if "owner" in sent and data.owner is not None:
@@ -120,23 +97,10 @@ def update_project(ctx: OperationContext, data: ProjectPatchIn) -> dict:
     input=ProjectRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "description": "Delete a project for good; its tasks stay, without a project.",
-        "risk": "high",
-        "check": "task.project.detail",
-        "asks": {
-            "en": (
-                "delete the Opening project",
-                "get rid of the Refit project but keep its tasks",
-            ),
-            "es": (
-                "borra el proyecto Apertura",
-                "elimina el proyecto Reformas y deja sus tareas sueltas",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="task.project.detail"),
 )
 def delete_project(ctx: OperationContext, data: ProjectRefIn) -> dict:
+    """Deletes a project for good; its tasks stay, without a project."""
     project = _locked_project(data.id, data.project)
     payload = {"id": str(project.pk), "code": project.code}
     project.delete()

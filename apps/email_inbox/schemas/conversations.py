@@ -71,10 +71,18 @@ class ConversationRefIn(Schema):
     """A conversation by its ``id`` or as a person names it (``conversation``); the id wins."""
 
     id: UUID | None = Field(
-        None, title=CONVERSATION, description="The conversation's id.", json_schema_extra=A_CONVERSATION
+        None,
+        title=CONVERSATION,
+        description="The conversation's id.",
+        json_schema_extra=A_CONVERSATION,
+        examples=["01a2cf4a-3acd-742a-bf1a-bc0d7c361c63"],
     )
     conversation: Reference | None = Field(
-        None, validate_default=True, description=CONVERSATION_REFERENCE, json_schema_extra=A_CONVERSATION_SAID
+        None,
+        validate_default=True,
+        description=CONVERSATION_REFERENCE,
+        json_schema_extra=A_CONVERSATION_SAID,
+        examples=["Ana García"],
     )
 
     @field_validator("conversation")
@@ -98,28 +106,49 @@ def _is_uuid(value: str) -> bool:
 
 
 class ConversationListIn(PageIn):
-    account_id: UUID | None = Field(None, description="Only this account's; empty: every account one has access to.")
-    view: ViewName = Field("important", description="important (people's emails) or other (newsletters, notices).")
+    account_id: UUID | None = Field(
+        None,
+        description="Only this account's; empty: every account one has access to.",
+        examples=["01a2cf4a-3acc-746e-a3ea-4f49a79af87d"],
+    )
+    view: ViewName = Field(
+        "important", description="important (people's emails) or other (newsletters, notices).", examples=["important"]
+    )
     search: bounded(120) | None = Field(
         None,
         description="Part of the contact's or customer card's name, of the subject or of an email's text, or (for "
         "whoever sees the customers' contact details) of the address.",
+        examples=["christmas dinner"],
     )
-    status: ConversationStatus | None = Field(None, description="Only open, pending or closed conversations.")
-    assigned: bounded(40) | None = Field(None, description="«me» (assigned to the caller), «none» or a person's id.")
-    unread: bool | None = Field(None, description="True: only those with unread emails; false: the others.")
-    customer_id: UUID | None = Field(None, description="Only the conversations of this customer card.")
+    status: ConversationStatus | None = Field(
+        None, description="Only open, pending or closed conversations.", examples=["open"]
+    )
+    assigned: bounded(40) | None = Field(
+        None, description="«me» (assigned to the caller), «none» or a person's id.", examples=["me"]
+    )
+    unread: bool | None = Field(
+        None, description="True: only those with unread emails; false: the others.", examples=[True]
+    )
+    customer_id: UUID | None = Field(
+        None,
+        description="Only the conversations of this customer card.",
+        examples=["01a2cf4a-3acd-742a-bf1a-bc0e3c3d661b"],
+    )
     awaiting_reply: bool | None = Field(
         None,
         description="True: only the open ones whose last email is the other side's (somebody wrote and nobody "
         "answered yet, opened or not); false: the others.",
+        examples=[True],
     )
     received_since: date | None = Field(
         None,
         description="Only those whose last email from the other side came on this day (YYYY-MM-DD, on the business's "
         "clock) or later.",
+        examples=["2026-12-01"],
     )
-    order: Literal["newest", "oldest"] = Field("newest", description="newest (latest activity first) or oldest.")
+    order: Literal["newest", "oldest"] = Field(
+        "newest", description="newest (latest activity first) or oldest.", examples=["newest"]
+    )
 
     @field_validator("assigned")
     @classmethod
@@ -183,19 +212,24 @@ class AssignIn(ConversationRefIn):
         title=gettext_noop("Assigned to"),
         description="The id of the person to assign it to, who has access to the account.",
         json_schema_extra=names("base.hub_user.get"),
+        examples=["01a2cf4a-3acd-742a-bf1a-bc0bb1a15129"],
     )
-    unassign: bool = Field(False, title=gettext_noop("Remove assignment"), description="True: assign it to nobody.")
+    unassign: bool = Field(
+        False, title=gettext_noop("Remove assignment"), description="True: assign it to nobody.", examples=[False]
+    )
     assignee: Reference | None = Field(
         None,
         validate_default=True,
         title=gettext_noop("Assigned to"),
         description=ASSIGNEE_REFERENCE,
         json_schema_extra=A_ASSIGNEE_SAID,
+        examples=["Luis"],
     )
     only_if_unassigned: bool = Field(
         False,
         title=gettext_noop("Only if unassigned"),
         description="True («Assign to me»): refuse instead of taking it from somebody else.",
+        examples=[True],
     )
 
     @field_validator("assignee")
@@ -208,33 +242,43 @@ class AssignIn(ConversationRefIn):
 
 
 class SetStatusIn(ConversationRefIn):
-    status: ConversationStatus = Field(description="open, pending (waiting for the other side) or closed (done).")
+    status: ConversationStatus = Field(
+        description="open, pending (waiting for the other side) or closed (done).", examples=["closed"]
+    )
 
 
 class MoveIn(ConversationRefIn):
-    view: ViewName = Field(title=gettext_noop("Move to"), description="important or other.")
+    view: ViewName = Field(title=gettext_noop("Move to"), description="important or other.", examples=["other"])
     always: bool = Field(
         False,
         title=gettext_noop("Always this sender's"),
         description="True: the sender's next emails to this account go to that view too.",
+        examples=[True],
     )
 
 
 class LinkCustomerIn(ConversationRefIn):
     customer_id: UUID | None = Field(
-        None, description="The id of the customer card to join it to.", json_schema_extra=A_CUSTOMER
+        None,
+        description="The id of the customer card to join it to.",
+        json_schema_extra=A_CUSTOMER,
+        examples=["01a2cf4a-3acd-742a-bf1a-bc0e3c3d661b"],
     )
     create: bool = Field(
         False,
         title=gettext_noop("Create card"),
         description="True: create a card with the sender's name and address, and join it.",
+        examples=[True],
     )
-    unlink: bool = Field(False, title=gettext_noop("Unlink"), description="True: take the card off the conversation.")
+    unlink: bool = Field(
+        False, title=gettext_noop("Unlink"), description="True: take the card off the conversation.", examples=[False]
+    )
     customer: Reference | None = Field(
         None,
         validate_default=True,
         description=CARD_REFERENCE,
         json_schema_extra=A_CUSTOMER_SAID,
+        examples=["Ana García"],
     )
 
     @field_validator("customer")

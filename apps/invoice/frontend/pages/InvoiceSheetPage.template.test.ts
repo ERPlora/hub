@@ -8,7 +8,7 @@ import { CREATED, CustomerSearchStub, DEFAULTS, ISSUE, RECIPIENT, SeriesSelectSt
 import { business, click, flush, mountInvoice, OWNER } from '../__tests__/mount-invoice';
 import { screen } from '../__tests__/screen';
 import { overlayStub } from '../__tests__/sheet';
-import { NO_TEMPLATES, RENOVATIONS, TEMPLATE_READ, templateList, WEDDINGS } from '../__tests__/template';
+import { NO_TEMPLATES, RENOVATIONS, RENOVATIONS_SENT, TEMPLATE_READ, templateList, WEDDINGS, WEDDINGS_SENT } from '../__tests__/template';
 import RecipientFields from '../components/RecipientFields.vue';
 import { plain } from '../lib/format';
 import InvoiceSheetPage from './InvoiceSheetPage.vue';
@@ -57,7 +57,7 @@ describe('InvoiceSheetPage and its template', () => {
     const s = await setup();
     expect([s.paper(), s.find('sheet-logo').attributes('src')]).toEqual(['#aa3300', RENOVATIONS.logo_url]);
     expect(plain(s.find('sheet-template').text())).toBe('Renovations');
-    expect(await s.issue(ISSUE, CREATED)).toMatchObject({ template_id: 't1', notes: 'Thank you', blocks: RENOVATIONS.blocks });
+    expect(await s.issue(ISSUE, CREATED)).toMatchObject({ template_id: 't1', notes: 'Thank you', blocks: RENOVATIONS_SENT });
   });
 
   it('with nothing written, another one chosen brings its texts', async () => {
@@ -67,7 +67,7 @@ describe('InvoiceSheetPage and its template', () => {
     await click(s.find('sheet-template-menu-t2').element);
     await flush();
     expect(s.paper()).toBe('#225588');
-    expect(await s.issue(ISSUE, CREATED)).toMatchObject({ template_id: 't2', notes: '', blocks: WEDDINGS.blocks });
+    expect(await s.issue(ISSUE, CREATED)).toMatchObject({ template_id: 't2', notes: '', blocks: WEDDINGS_SENT });
   });
 
   it('without templates is as it was: the business’s logo, the theme’s colour and no texts', async () => {
@@ -83,7 +83,7 @@ describe('InvoiceSheetPage and its template', () => {
     expect([s.paper(), s.find('sheet-logo').attributes('src'), s.find('sheet-template').exists()]).toEqual(['#225588', WEDDINGS.logo_url, false]);
     expect(s.find('sheet-more').exists()).toBe(true);
     const body = await s.issue(CONVERT, { ...ACCEPTED, status: 'invoiced', invoices: [{ id: 'i9', number: 'FACT-2026-000009', can_open: true }] });
-    expect(body).toMatchObject({ quote_id: 'q1', blocks: ACCEPTED.blocks });
+    expect(body).toMatchObject({ quote_id: 'q1', blocks: [{ kind: 'lines' }, { kind: 'text', title: 'Scope', body: 'Two days' }] });
     expect(body).not.toHaveProperty('template_id');
   });
 });

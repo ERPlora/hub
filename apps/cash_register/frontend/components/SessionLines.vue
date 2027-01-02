@@ -9,7 +9,7 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { conceptOf, methodOf, typeOf } from '../lib/lines';
 import { formatSignedMoney, useBusinessMoney } from '../lib/money';
-import type { MovementListIn, MovementRow } from '../operations/movements';
+import type { MovementListIn, MovementRow } from '../../../../frontend/generated/operation-types/cash_register';
 import { whoDidIt } from '../../../../base/frontend/lib/who-acted';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { readFailed } from '../../../../base/frontend/lib/live-read';

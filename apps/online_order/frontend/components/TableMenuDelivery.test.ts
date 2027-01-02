@@ -10,7 +10,7 @@ import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
 import { addDish, type MenuPage, MENU, setupPickup } from '../__tests__/menu-page';
 import { click, ionValue, settle } from '../__tests__/mount-online-order';
 import { words } from '../__tests__/table-page';
-import type { MenuZoneOut, PublicMenuOut } from '../operations';
+import type { MenuZoneOut, PublicMenuOut } from '../../../../frontend/generated/operation-types/online_order';
 
 const CENTRE: MenuZoneOut = { postal_codes: ['28001'], min_order: 0, delivery_fee: 250 };
 const BOTH: PublicMenuOut = { ...MENU, table_number: null, zone_name: null, delivery_zones: [CENTRE] };

@@ -1,10 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
-import type { FileFolder } from '../operations/files';
+import type { FileFolderOut } from '../../../frontend/generated/operation-types/base';
 import FileTree from './FileTree.vue';
 
-const TREE: FileFolder[] = [
+const TREE: FileFolderOut[] = [
   { path: 'Contratos', name: 'Contratos', children: [] },
   { path: 'Facturas', name: 'Facturas', children: [{ path: 'Facturas/2026', name: '2026', children: [] }] },
 ];

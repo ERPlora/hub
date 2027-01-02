@@ -2,12 +2,12 @@
 // days of the week kept as a number with their name. It repeats what it reads, so it never has to work any of it out.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import type { AnswerMarks } from '../operations/catalog';
+import type { OperationWordsOut } from '../../../frontend/generated/operation-types/base';
 import { AMOUNTS_IN_CENTS, answerTold } from './assistant-answer';
 
 const EUR = { currency: 'EUR', decimals: 2 };
 /** The answer as told, with plain spaces. */
-const told = (result: unknown, answer: AnswerMarks | undefined) =>
+const told = (result: unknown, answer: OperationWordsOut['answer'] | undefined) =>
   JSON.parse(JSON.stringify(answerTold(result, answer && { answer, money: EUR }, { timezone: 'Europe/Madrid' })).replaceAll('\u00a0', ' ')) as unknown;
 
 beforeEach(() => void (document.documentElement.lang = 'es'));
@@ -35,7 +35,7 @@ describe('answerTold', () => {
 
   it('tells an amount in the currency of the nearest object that names one', () => {
     const result = { spent: 360, list: { currency: 'JPY', items: [{ price: 950 }, { currency: 'USD', price: 950 }] } };
-    const marks: AnswerMarks = { spent: 'money', 'list.items.price': 'money' };
+    const marks: OperationWordsOut['answer'] = { spent: 'money', 'list.items.price': 'money' };
     expect(told(result, marks)).toEqual({ result: { spent: '3,60 €', list: { currency: 'JPY', items: [{ price: '950 ¥' }, { currency: 'USD', price: '9,50 $' }] } } });
   });
 

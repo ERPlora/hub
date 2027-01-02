@@ -9,7 +9,7 @@ from uuid import UUID
 
 from django.utils import timezone
 from live.context import OperationContext, Scope, system_context
-from live.operations import INTERNAL, get, operation
+from live.operations import get, operation
 
 from apps.chat.mail import LEASE, hand_over
 from apps.chat.models import Conversation, Message
@@ -37,8 +37,8 @@ def queue(ctx: OperationContext, conversation: Conversation, message: Message) -
     return True
 
 
-# Not an assistant tool: the scheduled task of every minute.
-@operation("chat.reply_email.run", kind="command", permission=RECEIVE, input=NoIn, output=ReplyRunOut, ai=INTERNAL)
+# The scheduled task of every minute.
+@operation("chat.reply_email.run", kind="command", permission=RECEIVE, input=NoIn, output=ReplyRunOut)
 def run_reply_emails(ctx: OperationContext, data: NoIn) -> dict:
     rows = due(timezone.now()).select_for_update(skip_locked=True).order_by("email_due_at", "id")
     taken = list(rows.values_list("id", flat=True)[:RUN_BATCH])
@@ -60,9 +60,9 @@ def deliver(scope: Scope, message_id: UUID) -> None:
         get("chat.reply_email.record")(system, ReplyRecordIn(message_id=message_id, failure=failure))
 
 
-# Not an assistant tool: each delivery of an answer's email.
+# Each delivery of an answer's email.
 @operation(
-    "chat.reply_email.claim", kind="command", permission=RECEIVE, input=MessageRef, output=ReplyClaimOut, ai=INTERNAL
+    "chat.reply_email.claim", kind="command", permission=RECEIVE, input=MessageRef, output=ReplyClaimOut,
 )
 def claim(ctx: OperationContext, data: MessageRef) -> dict:
     now = timezone.now()
@@ -75,14 +75,13 @@ def claim(ctx: OperationContext, data: MessageRef) -> dict:
     return {"claimed": True, "letter": letter_of(ctx, row)}
 
 
-# Not an assistant tool: each delivery of an answer's email.
+# Each delivery of an answer's email.
 @operation(
     "chat.reply_email.record",
     kind="command",
     permission=RECEIVE,
     input=ReplyRecordIn,
     output=ReplyRecordOut,
-    ai=INTERNAL,
 )
 def record(ctx: OperationContext, data: ReplyRecordIn) -> dict:
     row = Message.objects.select_for_update().filter(pk=data.message_id, email_status=Status.SENDING).first()

@@ -12,7 +12,7 @@ import pytest
 from live.context import Scope, system_context
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.meta import all_live_app_configs
-from live.operations import INTERNAL, registry
+from live.operations import registry
 
 from base.tenancy.context import use_hub
 
@@ -58,7 +58,7 @@ def only(permission: str):
 @pytest.mark.parametrize("read", READS)
 def test_each_read_is_no_tool_of_the_assistant_nor_a_route_and_asks_for_the_permission_of_its_write(read):
     op = registry[read]
-    assert (op.kind, op.ai, op.expose_api, op.permission) == ("query", INTERNAL, False, SAID[read][1])
+    assert (op.kind, op.ai_spec(), op.expose_api, op.permission) == ("query", None, False, SAID[read][1])
 
 
 @pytest.mark.parametrize("read", READS)

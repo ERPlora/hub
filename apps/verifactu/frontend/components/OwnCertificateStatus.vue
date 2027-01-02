@@ -2,7 +2,7 @@
 import { StatusPill, type StatusPillTone } from '@erplora/ui/components';
 import { computed } from 'vue';
 
-import type { ConfigOut } from '../operations-config';
+import type { ConfigOut } from '../../../../frontend/generated/operation-types/verifactu';
 
 const props = defineProps<{
   certificate: ConfigOut['own_certificate'];

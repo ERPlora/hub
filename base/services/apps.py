@@ -20,6 +20,7 @@ from typing import Any
 
 from django.utils import timezone, translation
 from django.utils.translation import gettext, ngettext, pgettext_lazy
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, OperationError
 from live.meta import module_configs
@@ -27,7 +28,7 @@ from live.operations import on_commit as after_commit
 from live.operations import operation
 from live.outbox import record_event
 
-from base import activation, app_switch, blueprint, entitlement, events, home, listing, queries
+from base import activation, app_switch, blueprint, entitlement, events, home, queries
 from base.activation import CREATING, FAILED
 from base.models.activation import AppActivation
 from base.models import Hub
@@ -57,19 +58,6 @@ class AppLimitReached(OperationError):
     def envelope(self) -> dict:
         envelope = super().envelope()
         envelope["error"].update(max_apps=self.max_apps, enabled=self.enabled)
-        return envelope
-
-
-class AppRequired(Conflict):
-    """Turning off an app another app on needs: 409, with those apps (they go off first)."""
-
-    def __init__(self, message: str, *, required_by: list[str]) -> None:
-        super().__init__(message, code="base.app_required")
-        self.required_by = list(required_by)
-
-    def envelope(self) -> dict:
-        envelope = super().envelope()
-        envelope["error"]["required_by"] = list(self.required_by)
         return envelope
 
 
@@ -178,11 +166,6 @@ def _named(ctx: OperationContext, labels: Iterable[str]) -> list[dict[str, str]]
         return [{"id": label, "name": str(names.get(label, label))} for label in labels]
 
 
-def _names_said(ctx: OperationContext, labels: list[str]) -> str:
-    """«A», «A and B», «A, B, and C», in the language of who asks, as the screens order and join them."""
-    return listing.joined(listing.ordered(item["name"] for item in _named(ctx, labels)), ctx.language)
-
-
 def _app_answer(label: str, row: activation.Activation, along: list[dict[str, str]], *, already: bool) -> dict:
     """``already``: it was in that state before (on, or off), and nothing went on or off: the assistant says so."""
     return {"app": label, "state": row.state, "chosen": row.wanted and row.chosen, "along": along, "already": already}
@@ -216,8 +199,8 @@ def _enable_card(ctx: OperationContext, arguments: dict, fields: list[dict]) -> 
 
 def _disable_card(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
     """The card of turning an app off: what came along only with it goes off too (``app_switch``, never one the
-    business's country requires on). One another app on needs is only named: its yes is refused, saying which apps go
-    off first."""
+    business's country requires on). One another app on needs has no card: its check refuses it first
+    (``base.app.check_disable``)."""
     hub, config = _card_app(ctx, arguments)
     if config is None:
         return fields
@@ -233,43 +216,18 @@ def _disable_card(ctx: OperationContext, arguments: dict, fields: list[dict]) ->
     permission=ADMINISTER_HUB,
     input=AppChangeIn,
     output=AppChangeOut,
-    # A dict, not AI(...): AI has no ``check`` (base.cards.check_of), the read run before the card (hub#542).
-    ai={
-        "description": "Turns on one of this business's apps (by its name as the person says it, or its id), with the "
-        "apps it needs, which come along: it shows in the menu and can be used, with the data it had. Refused when the "
-        "plan's limit of apps is reached (turn one off, or upgrade the plan on erplora.com), a paid app is not "
-        "subscribed, the app itself says why not or the name fits several apps (ask which one). state=creating: it is "
-        "being set up and is on in a moment. already=true: it was on (or being set up) already, nothing changed. One "
-        "base.app.get says is mandatory can't be turned off once on: say so before turning it on. Use this when an app "
-        "should be available again, not another app's settings operation.",
-        "risk": "normal",
-        "check": "base.app.get",
-        "summary": _enable_card,
-        "asks": {
-            "en": (
-                "turn on the customers app",
-                "activate the bookings app",
-                "can you turn on the kitchen module?",
-                "bring back the time clock app I took off the menu",
-            ),
-            "es": (
-                "activa la app de clientes",
-                "ponme la app de cocina",
-                "activa el módulo de citas",
-                "recupera la app de fichajes que quité del menú",
-                "vuelve a dejar disponible la app de tareas",
-            ),
-        },
-    },
+    confirm=Confirm(check="base.app.get", summary=_enable_card),
 )
 def app_enable(ctx: OperationContext, data: AppChangeIn) -> dict:
-    """BASE-F18/F24: the app on and chosen, and what it needs on along with it (not chosen: it does not count). A
-    paid one without its right (or needing one) is 402 ``app_entitlement_blocked``; one more chosen app at the plan's
-    limit, 402 ``base.app_limit_reached`` (a lower limit than the chosen ones turns nothing off: it only refuses this),
-    but never one the business's country requires;
-    409 ``base.app_vetoed`` when it, or what would come along, refuses (``can_enable``, hub#694).
-    While the hub's tables for it (or for what it needs) are not made yet, ``creating`` (202): the worker makes them
-    and turns it on; one that failed is tried again."""
+    """Turns on one of the business's apps, by its name or its id, with the apps it needs, which come along: it shows in
+    the menu with the data it had.
+
+    Only the app named counts against the plan's limit of apps, never what comes along. Refused with 402 when a paid app
+    has no right to it («app_entitlement_blocked») or the plan's limit is reached («base.app_limit_reached»; never for
+    one the country requires), and with 409 when the app or one that comes along says why not («base.app_vetoed»).
+    A name that fits several apps is refused naming them. While its tables are being made it answers creating with 202
+    and is on in a moment; already is true when nothing changed. One base.app.get says is mandatory cannot be turned off
+    once on."""
     with activation.changing(ctx.scope.key):
         return _enable(ctx, data)
 
@@ -347,37 +305,15 @@ def _unchanged(hub: Hub | None, label: str, row: activation.Activation) -> dict:
     permission=ADMINISTER_HUB,
     input=AppChangeIn,
     output=AppChangeOut,
-    # A dict, not AI(...): AI has no ``check`` (base.cards.check_of), the read run before the card (hub#542).
-    ai={
-        "description": "Turns off one of this business's apps (by its name as the person says it, or its id): it "
-        "leaves everyone's menu and its screens stop opening; the apps that came along only with it go off too. Nothing "
-        "is deleted: turned on again, it has its data; an app the business's country requires (mandatory in "
-        "base.app.get) stays on. Refused while another app on needs it, when the business's country requires the app "
-        "on, when the app itself says why not yet or when the name fits several apps (ask which one). already=true: it "
-        "was off already.",
-        "risk": "high",
-        "check": ("base.app.get", "base.app.check_disable"),
-        "summary": _disable_card,
-        "asks": {
-            "en": (
-                "turn off the reservations app",
-                "we don't use tables anymore, switch that app off",
-                "deactivate the loyalty module",
-            ),
-            "es": (
-                "desactiva la app de reservas",
-                "apaga la app de mesas, ya no la usamos",
-                "quita el módulo de fidelización, no lo necesitamos",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check=("base.app.get", "base.app.check_disable"), summary=_disable_card),
 )
 def app_disable(ctx: OperationContext, data: AppChangeIn) -> dict:
-    """BASE-F23/F25: the app off, and what came along only with it but what the business's country requires on, which
-    stays on (hub#997). 409 ``base.app_required`` while an app on needs it (naming the ones to turn off first); 409
-    ``base.app_vetoed`` when it, one that would go off with it or one of those that need it refuses (``can_disable``, or
-    base's reason for one the country requires on: hub#619, hub#997; nobody can turn off
-    first one that refuses). Its tables are never dropped."""
+    """Turns off one of the business's apps, by its name or its id, with the apps that came along only with it. It
+    leaves everyone's menu and its screens stop opening, and nothing is deleted.
+
+    An app the business's country requires (mandatory in base.app.get) stays on. Refused with 409 while an app on needs
+    it, naming the ones to turn off first («base.app_required»), and when the app, one that would go off with it or one that needs it says why not
+    («base.app_vetoed»), and with the ones it fits when a name fits several. already is true when it was off already."""
     with activation.changing(ctx.scope.key):
         return _disable(ctx, data)
 
@@ -395,13 +331,6 @@ def _disable(ctx: OperationContext, data: AppChangeIn) -> dict:
     queries.apps.refuse_off(ctx, app, current, graph, country)
     # What the business's country requires on never goes off, by itself nor along with this one (hub#997).
     kept = activation.mandatory_on(current, country)
-    needed = activation.required_by(app, current, graph)
-    if needed:
-        # The ones to turn off: those chosen (what came along goes off with them).
-        first = [label for label in needed if current[label].chosen] or needed
-        with translation.override(ctx.language):
-            message = gettext("Turn off %(apps)s first.") % {"apps": _names_said(ctx, first)}
-        raise AppRequired(message, required_by=needed)
     changes = activation.disabling(app, current, graph, kept)
     _write_states(ctx.scope.key, changes)
     along = [label for label in changes if label != app]
@@ -417,33 +346,14 @@ def _disable(ctx: OperationContext, data: AppChangeIn) -> dict:
     permission=ADMINISTER_HUB,
     input=AppChangeIn,
     output=AppChangeOut,
-    # A dict, not AI(...): AI has no ``check`` (base.cards.check_of), the read run before the card (hub#542, hub#539).
-    ai={
-        "description": "Tries again to set up one of this business's apps that could not be turned on (its state "
-        "`failed` in base.app.list; by its name as the person says it, or its id), with what it needs that failed too: "
-        "it is set up in a moment and then shows in the menu. Refused for an app that is not waiting for it, or when the "
-        "name fits several apps (ask which one).",
-        "risk": "normal",
-        "check": "base.app.get",
-        "asks": {
-            "en": (
-                "the bookings app could not be turned on, try again",
-                "retry setting up the kitchen app",
-                "try turning on the website app again",
-            ),
-            "es": (
-                "la app de reservas no se pudo activar, inténtalo otra vez",
-                "reintenta preparar la app de cocina",
-                "vuelve a intentar activar la web",
-            ),
-        },
-    },
+    confirm=Confirm(check="base.app.get"),
 )
 def app_retry(ctx: OperationContext, data: AppChangeIn) -> dict:
-    """An app whose tables could not be made (``failed``) is ``creating`` again now, with what it needs
-    that failed too, and its hub rung (the worker also tries again by itself). 409 ``base.app_not_failed`` for any
-    other app; 409 ``base.app_vetoed`` when it refuses to go on (``can_enable``, as «Turn on»). The app by its name or
-    its id, as ``base.app.enable`` takes it (hub#539)."""
+    """Tries again to set up an app whose tables could not be made (state failed), with what it needs that failed too:
+    it is creating again and on in a moment.
+
+    Refused with 409 for an app that is not failed («base.app_not_failed») and when the app says why it cannot go on
+    («base.app_vetoed»). The app by its name or its id, as base.app.enable takes it."""
     with activation.changing(ctx.scope.key):
         hub = _business_hub(ctx)
         app = _business_module(ctx, data.app, hub).label

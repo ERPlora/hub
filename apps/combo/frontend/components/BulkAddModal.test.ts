@@ -6,10 +6,10 @@
 import { Combo, type ComboOption } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import { choice } from '../__tests__/menu-view';
 import { business, click, ionChecked, ionValue, mountCombo, page, POLISH, settle } from '../__tests__/mount-combo';
-import type { GroupOut } from '../operations';
+import type { GroupOut } from '../../../../frontend/generated/operation-types/combo';
 import BulkAddModal from './BulkAddModal.vue';
 
 /** What the shared `syncSearchbarInputName` was asked to name, written down at each call: the searchbar it
@@ -44,7 +44,7 @@ const PRODUCTS = [
   { id: 'p3', name: 'Soup', sku: 'SOU', price: 600, ...PORTION },
 ];
 
-async function setup(locale: 'en' | 'es' = 'en', catalogue: [number, unknown] = [200, page(PRODUCTS)], answer?: Business | null) {
+async function setup(locale: 'en' | 'es' = 'en', catalogue: [number, unknown] = [200, page(PRODUCTS)], answer?: BusinessOut | null) {
   const m = await mountCombo(BulkAddModal, {
     props: { open: false, course: COURSE },
     locale,

@@ -1,6 +1,7 @@
 """The team's notes on a conversation (WHATSAPP_INBOX-F36)."""
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import NotFound, PermissionDenied
 from live.operations import operation
@@ -26,25 +27,10 @@ NOTE_NOT_YOURS = _("You may only delete your own notes.")
     input=NoteAddIn,
     output=NoteOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "add a note to Nuria's chat: call her back after five",
-                "leave an internal note on Jorge's conversation",
-                "write down on Elena's WhatsApp that she prefers Tuesdays",
-            ),
-            "es": (
-                "añade una nota al chat de Nuria: llamarla después de las cinco",
-                "apunta en el WhatsApp de Elena que prefiere los martes",
-                "escribe una nota interna en la conversación de Jorge",
-            ),
-        },
-        "description": "Leaves an internal note on a WhatsApp conversation for the team; the customer never sees it.",
-        "risk": "normal",
-        "check": "whatsapp_inbox.conversation.find",
-    },
+    confirm=Confirm(check="whatsapp_inbox.conversation.find"),
 )
 def add_note(ctx: OperationContext, data: NoteAddIn) -> dict:
+    """Leaves an internal note on a WhatsApp conversation for the team; the customer never sees it."""
     conversation = find_conversation(ctx, data.id, data.conversation)
     author = acting_hub_user(ctx)
     note, added = add_internal_note(Note, conversation, data, author, clock.now())
@@ -61,24 +47,10 @@ def add_note(ctx: OperationContext, data: NoteAddIn) -> dict:
     input=NoteRefIn,
     output=NoteDeletedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "delete my note on Nuria's chat",
-                "remove the internal note about the deposit",
-                "take off the note I left on Jorge's conversation",
-            ),
-            "es": (
-                "borra la nota del chat de Nuria",
-                "elimina la nota interna sobre la señal",
-                "quita la nota que dejé en la conversación de Jorge",
-            ),
-        },
-        "description": "Deletes an internal note of a WhatsApp conversation: one's own, or anybody's for a manager.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def delete_note(ctx: OperationContext, data: NoteRefIn) -> dict:
+    """Deletes an internal note of a WhatsApp conversation: one's own, or anybody's for a manager."""
     note = (
         Note.objects.select_for_update()
         .filter(pk=data.id, conversation__erased_at__isnull=True)

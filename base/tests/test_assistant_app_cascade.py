@@ -11,9 +11,10 @@ from django.apps import apps
 
 from base import activation
 from base.models import Hub
+from base.queries.apps import AppRequired
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.po import catalogue_key, po_entries, untranslated
-from base.tests.test_app_activation import app_list, by_id, rows, set_rows
+from base.tests.test_app_activation import app_list, by_id, ctx, rows, run, set_rows
 from base.tests.test_services_assistant import answered, call, turn
 
 __all__ = ["in_business_a"]
@@ -69,9 +70,21 @@ def test_an_app_the_country_requires_stays_on_and_the_card_does_not_name_it():
     assert by_id(app_list(A, "es"))["sale"]["along_said"] == along
 
 
-def test_an_app_another_one_on_needs_is_only_named_its_yes_says_which_goes_off_first():
+def test_an_app_another_one_on_needs_draws_no_card_and_says_which_goes_off_first_as_the_write_does():
     the_rest_reservations_needs_chosen(reservation="on*", table="on", schedule="on")
-    assert card("base.app.disable", "table") == [("app", "Mesas")]
+    plan = turn(call("base.app.disable", {"app": "table"}), permissions=ADMIN)
+    assert plan["confirm"] is None
+    with pytest.raises(AppRequired) as refused:
+        run("base.app.disable", "table", context=ctx(language="es"))
+    assert refused.value.required_by == ["reservation"]
+    with pytest.raises(AppRequired) as checked:
+        run("base.app.check_disable", "table", context=ctx(language="es"))
+    assert str(checked.value) == str(refused.value) == "Desactiva antes Reservas."
+
+
+def test_an_app_already_off_passes_the_check_whatever_would_need_it():
+    set_rows()
+    assert run("base.app.check_disable", "table")["id"] == "table"
 
 
 def test_turning_reservations_on_names_the_apps_it_needs_that_are_off():

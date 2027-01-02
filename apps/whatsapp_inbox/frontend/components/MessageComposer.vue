@@ -18,8 +18,7 @@ import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useBefore } from '../composables/useBefore';
 import { emptyNote, emptyReply, type UnsentWriting } from '../lib/writing';
-import type { ChannelOut } from '../operations/channel';
-import type { ConversationDetailOut } from '../operations/conversations';
+import type { ChannelOut, ConversationDetailOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import TemplateSendModal from './TemplateSendModal.vue';
 
 const props = withDefaults(

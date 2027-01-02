@@ -6,7 +6,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fragment, tokens } from '../__tests__/tokens';
-import type { ReviewsOut } from '../operations';
+import type { ReviewsOut } from '../../../../frontend/generated/operation-types/website';
 import { hydrateReviews, listNodes, summaryNodes } from './reviews';
 import FIXTURE from './reviews.fixture.json';
 

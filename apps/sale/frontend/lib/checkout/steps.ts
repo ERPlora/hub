@@ -8,7 +8,7 @@
 // again. Once the sale is charged it records its own part of each payment (`afterCharge`, with the charge's attempt key,
 // so a retry records it once). What it adds is charged with the sale on its payment but kept apart from it: never its
 // price, never taxed.
-import type { SaleOut } from '../../operations/sales';
+import type { SaleOut } from '../../../../../frontend/generated/operation-types/sale';
 import type { ChargeBlock } from './blocks';
 import type { TenderMethod } from './tender';
 

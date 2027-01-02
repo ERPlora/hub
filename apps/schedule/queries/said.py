@@ -3,7 +3,7 @@ or a date), found as that write finds it: the assistant's card names the one fou
 same read before its card, so words several records fit, or none, draw no card. No tool and no route."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.schedule.schemas.overrides import OverrideOut, OverrideSaidIn
 from apps.schedule.schemas.special_days import SpecialDayOut, SpecialDaySaidIn
@@ -23,7 +23,6 @@ CORRECT_OR_DELETE = ("schedule.change", "schedule.delete")
     permission=None,  # either of CORRECT_OR_DELETE, checked below: no more than the writes it checks ask for
     input=SpecialDaySaidIn,
     output=SpecialDayOut,
-    ai=INTERNAL,
 )
 def find_special_day(ctx: OperationContext, data: SpecialDaySaidIn) -> dict:
     require_any(ctx, CORRECT_OR_DELETE)
@@ -36,7 +35,6 @@ def find_special_day(ctx: OperationContext, data: SpecialDaySaidIn) -> dict:
     permission=None,  # either of CORRECT_OR_DELETE, checked below
     input=OverrideSaidIn,
     output=OverrideOut,
-    ai=INTERNAL,
 )
 def find_override(ctx: OperationContext, data: OverrideSaidIn) -> dict:
     require_any(ctx, CORRECT_OR_DELETE)

@@ -1253,7 +1253,7 @@ asistente.
   por ese id y `_hang_from_copy`, el mismo camino que `recover`, lo cuelga otra vez de la ficha, sin quitarle nada ni
   pisar un valor que ya tenga; todo dentro del bloqueo de la ficha (`tests/test_concurrency.py`, una supresión de
   datos que llega a la vez espera y no deja la ficha viva). `customer.customer.restore` y `customer.customer.recover` no tienen ruta ni son herramientas del
-  asistente (`ai=INTERNAL`) y su permiso, `customer.restore`, no lo declara ninguna app: solo lo tiene el sistema.
+  asistente y su permiso, `customer.restore`, no lo declara ninguna app: solo lo tiene el sistema.
   Lee desde `0001_initial`; una migración que quite o renombre una de sus columnas, de las fichas, los grupos, las
   etiquetas o los campos, cambia también `recoverable_cards_in_copy` y su `reads_since`. Tests:
   `tests/test_recovery.py` (también de punta a punta, con la base del negocio y su copia),
@@ -1263,7 +1263,7 @@ asistente.
   devolución hasta la ficha.
 - Datos de salud (F32): `HealthRecord`, una fila por ficha, y su permiso en el libro `Consent` con
   `purpose = "health"` y sin canal. Sus cuatro operaciones (`customer.health.*`) declaran
-  `ai=INTERNAL` y no `expose_api`: los datos de salud no llegan al asistente ni a las API keys (RGPD
+  `not_for_models="health"` y no `expose_api`: los datos de salud no llegan al asistente ni a las API keys (RGPD
   art. 9, minimización). No salen en la lista, la búsqueda, la exportación ni `customer.customer.detail`.
   Los textos libres de la ficha que escribe el asistente (`customer.note.add`, el dato `notes` del alta y
   de la edición, los valores de los campos propios, `field_values`, y el texto de una entrada de
@@ -1276,11 +1276,8 @@ asistente.
   canal para que quepa en la tarjeta de una línea) y el servicio la guarda en el idioma de quien lo apunta.
   `customer.consent.grant` no la recibe, como tampoco la dirección: un texto enviado se ignora. Lo fija
   `tests/test_consent_notice.py` (hub#2671).
-- Toda operación declara `ai`: `AI(…)` con su descripción para el asistente, su `risk` en las escrituras y sus `asks`
-  (2–4 frases en `en` y `es`, como las diría quien la usa), o un diccionario con lo mismo cuando la escritura lleva
-  además el resumen de su tarjeta o su comprobación (`summary`, `check`); las de salud y las tres de compras que solo lanza la venta
-  (`customer.purchase.*`), `INTERNAL`. `tests/test_assistant_asks.py` comprueba que cada frase lleva a su herramienta
-  entre las 10 primeras del catálogo real del dueño, el encargado y el empleado. Todo campo de `schemas/` lleva su
+- Cada operación dice lo que hace en su docstring y, en `confirm=`, su riesgo, el resumen de su tarjeta y su comprobación
+  (`risk`, `summary`, `check`); las de salud llevan `not_for_models="health"`. Todo campo de `schemas/` lleva su
   descripción: son la herramienta del asistente. Las referencias humanas
   (nombre, teléfono, email) las resuelve `queries.reads.find_customer`, solo entre fichas vivas.
 - **Palabras del asistente** (`assistant_synonyms`, en `apps.py`): para el Hub, un cliente asignado a una cuenta, como
@@ -1290,12 +1287,12 @@ asistente.
   pedido?» pregunta por el cliente de la cuenta (`customer.order.customer`). Con «La cuenta de la mesa 4 es de Lucía,
   ponla a su nombre» el turno ofrece el enlace o, si no cabe en sus puestos, lo encuentra la búsqueda que hace el
   modelo («assign customer to an open check of a table»); abrir una cuenta nueva a nombre de alguien sigue ofreciendo
-  antes `sale.order.open`. Lo fija `tests/test_assistant_asks.py`.
+  antes `sale.order.open`.
 - La tarjeta de confirmación del asistente (BASE-F97) nombra cada registro que una escritura señala por su id con las
   marcas `refers` de `schemas/fields.py` (`A_CUSTOMER`, `A_GROUP`, `A_TAG`, `A_ORDER`), leídas como quien
   pregunta: la ficha con `customer.customer.detail` (solo las vivas, como sus pantallas) y el grupo y la
   etiqueta con `customer.group.detail` y `customer.tag.detail`, lecturas internas
-  (`ai=INTERNAL`, sin API) porque el modelo los encuentra en sus listas. El pedido es de Venta, que no es requisito:
+  (sin API) porque el modelo los encuentra en sus listas. El pedido es de Venta, que no es requisito:
   `customer.order.get` pide su nombre a `sale.record.get` por la puerta de la plataforma (`base.operations.call`,
   BASE-F84), con el permiso de esa lectura; con Venta apagada o ausente responde 409 `customer.sales_unavailable` y la
   tarjeta lo deja fuera, así que Clientes sigue sin depender de nadie. El id de una ficha, un grupo, una etiqueta o un
@@ -1310,9 +1307,8 @@ asistente.
   copia», no como los dos teléfonos: se ve quién se queda antes de algo que no se deshace. La fusión comprueba las dos
   con esas mismas lecturas antes de su tarjeta (`check`): si una referencia no encaja con una sola ficha viva, no sale
   tarjeta y el asistente oye el mismo aviso que la ficha (`customer.customer_ambiguous` o
-  `customer.customer_unavailable`). Su descripción para el asistente dice que
-  `customer` es la que se queda («A dentro de B»: B es `customer`, A es `absorbed`) y que no se para en leerlas:
-  `tests/test_assistant_asks.py` (hub#1084). Junto al id de su propia ficha (`id` para `customer`, `absorbed_id`
+  `customer.customer_unavailable`). Sus campos dicen que `customer` es la que se
+  queda y `absorbed` la duplicada (`tests/test_assistant_merge_card.py`). Junto al id de su propia ficha (`id` para `customer`, `absorbed_id`
   para `absorbed`), que `find_customer` usa sin mirar el nombre, la tarjeta deja ese nombre sin leer
   (`base.schemas.assistant.unless_given`, hub#1272; `UNLESS` de `tests/test_assistant_card_records.py`); junto al id de la otra
   ficha, lo lee.
@@ -1325,8 +1321,7 @@ asistente.
   `customer.tag.find` (las `*.detail` siguen nombrando por su id). Todas buscan con el mismo `find_customer`, `find_group` y
   `find_tag` que la escritura (`customer.customer.find`, por su id, también una ficha ya eliminada,
   como eliminarla o borrar sus datos otra vez; el grupo, la etiqueta o el campo activo antes que uno que ya no lo
-  está). Cada escritura comprueba esos datos con la misma lectura antes de su tarjeta (`check`, que pide declarar `ai`
-  como diccionario): si las palabras no encajan con uno solo, no sale tarjeta y el asistente oye el aviso de la
+  está). Cada escritura comprueba esos datos con la misma lectura antes de su tarjeta (`check`): si las palabras no encajan con uno solo, no sale tarjeta y el asistente oye el aviso de la
   lectura y pregunta cuál; lo encontrado va en la huella del «sí» (BASE-F97). Cada una de esas lecturas pide lo que
   piden las escrituras que comprueba, ni más ni otro distinto: se declara sin permiso (`permission=None`) y dentro llama
   a `base.permissions.require_any` con los de sus escrituras (`CARD_WRITES`, `HUNG_FROM_A_CARD`, `MERGE`,

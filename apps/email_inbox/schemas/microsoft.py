@@ -15,8 +15,16 @@ ONE_OF_THEM = _("Give the address to connect or the account to sign in again.")
 
 
 class MicrosoftSignInIn(Schema):
-    address: Address | None = Field(None, description="The mailbox to connect; none to sign in again to account_id.")
-    account_id: UUID | None = Field(None, description="The Microsoft account to sign in again; none to connect address.")
+    address: Address | None = Field(
+        None,
+        description="The mailbox to connect; none to sign in again to account_id.",
+        examples=["citas@salonaurora.es"],
+    )
+    account_id: UUID | None = Field(
+        None,
+        description="The Microsoft account to sign in again; none to connect address.",
+        examples=["01a2cf4a-3acc-746e-a3ea-4f49a79af87d"],
+    )
 
     @model_validator(mode="after")
     def _one_of_them(self) -> Self:
@@ -34,13 +42,28 @@ class MicrosoftSignInOut(Schema):
 
 
 class MicrosoftConnectIn(Schema):
-    state: Annotated[str, StringConstraints(min_length=1, max_length=1024)] = Field(json_schema_extra=SYSTEM_DATUM,
-        description="The state the sign-in left, as Microsoft gave it back."
+    state: Annotated[str, StringConstraints(min_length=1, max_length=1024)] = Field(
+        json_schema_extra=SYSTEM_DATUM,
+        description="The state the sign-in left, as Microsoft gave it back.",
+        examples=["eyJodWIiOiJsYS1icmFzYSJ9:1tZq8X:Vd3kQm9xN2pR7tLw0aB4cE6fH8jK1mO3"],
     )
-    code: Annotated[str, StringConstraints(max_length=4096)] | None = Field(None, json_schema_extra=SYSTEM_DATUM, description="Microsoft's code.")
-    error: Annotated[str, StringConstraints(max_length=128)] | None = Field(None, json_schema_extra=SYSTEM_DATUM, description="Microsoft's refusal.")
+    code: Annotated[str, StringConstraints(max_length=4096)] | None = Field(
+        None,
+        json_schema_extra=SYSTEM_DATUM,
+        description="Microsoft's authorization code, when the sign-in went through.",
+        examples=["0.AXkAq3x9Tm2bC0yLwZ1nR4sD8fJ6hK2pM5vQ7wE9yU1iO3aS"],
+    )
+    error: Annotated[str, StringConstraints(max_length=128)] | None = Field(
+        None,
+        json_schema_extra=SYSTEM_DATUM,
+        description="Microsoft's refusal, when the sign-in did not go through.",
+        examples=["access_denied"],
+    )
     error_description: Annotated[str, StringConstraints(max_length=2048)] | None = Field(
-        None, json_schema_extra=SYSTEM_DATUM, description="Microsoft's words for its refusal."
+        None,
+        json_schema_extra=SYSTEM_DATUM,
+        description="Microsoft's words for its refusal.",
+        examples=["AADSTS65004: User declined to consent to access the app."],
     )
 
 

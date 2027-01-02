@@ -1,4 +1,4 @@
-import type { BalancePeriod } from '../operations/expense';
+import type { BalanceOut } from '../../../../frontend/generated/operation-types/expense';
 
 type CalendarKind = 'month' | 'quarter' | 'half' | 'year';
 export type ExpensePeriodKind = CalendarKind | 'range';
@@ -10,7 +10,7 @@ export interface ExpensePeriodSelection {
   kind: ExpensePeriodKind;
   year: number;
   index: number;
-  period: BalancePeriod;
+  period: BalanceOut['period'];
   date_from: string;
   date_to: string;
 }
@@ -37,7 +37,7 @@ export function expensePeriod(kind: CalendarKind, year: number, index = 1): Expe
   const endMonth = month + MONTHS[kind] - 1;
   const lastDay = new Date(Date.UTC(year, endMonth, 0)).getUTCDate();
   return {
-    kind, year, index, period: code(kind, year, index) as BalancePeriod,
+    kind, year, index, period: code(kind, year, index) as BalanceOut['period'],
     date_from: `${year}-${pad(month)}-01`,
     date_to: `${year + Math.floor((endMonth - 1) / 12)}-${pad((endMonth - 1) % 12 + 1)}-${pad(lastDay)}`,
   };
@@ -45,7 +45,7 @@ export function expensePeriod(kind: CalendarKind, year: number, index = 1): Expe
 
 /** Any days, from `from` to `to` (`YYYY-MM-DD`), both included: its period is the ISO 8601 interval the server reads. */
 export function expenseRange(from: string, to: string): ExpensePeriodSelection {
-  return { kind: 'range', year: Number(from.slice(0, 4)), index: 1, period: `${from}/${to}` as BalancePeriod, date_from: from, date_to: to };
+  return { kind: 'range', year: Number(from.slice(0, 4)), index: 1, period: `${from}/${to}` as BalanceOut['period'], date_from: from, date_to: to };
 }
 
 /** The month in course on `today` (`YYYY-MM-DD`, the business's: `useBusinessToday`). */

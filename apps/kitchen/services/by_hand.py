@@ -3,6 +3,7 @@
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 
@@ -54,25 +55,14 @@ def _station_fields(station: Station) -> dict:
     input=TicketCreateIn,
     output=TicketOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "put through a crew meal with two burgers",
-                "add a dish to remake by hand",
-            ),
-            "es": (
-                "haz una comanda a mano para rehacer una ensalada",
-                "crea una comanda con dos bocadillos para el almuerzo",
-            ),
-        },
-        "description": "Make a kitchen ticket by hand, with no check (a staff meal, a dish to remake): its type, "
-        "where it goes, notes and its dishes (products of the catalogue by name, or free text), each to its station.",
-        "risk": "normal",
-        "summary": card_order.said_first("label", "items"),
-        "check": "kitchen.ticket.products",
-    },
+    confirm=Confirm(check="kitchen.ticket.products", summary=card_order.said_first("label", "items")),
 )
 def create_ticket(ctx: OperationContext, data: TicketCreateIn) -> dict:
+    """Makes a kitchen ticket by hand, with no check behind it (a staff meal, a dish to remake), and sends each dish to
+    its station.
+
+    Its dishes are products of the catalogue, by id or by name, or free text; without a type it takes the settings'
+    default."""
     settings = begin(ctx)
     if (already := ticket_before(data)) is not None:
         return out(already)

@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from live.context import OperationContext, Scope
 from live.errors import NotFound
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 
 from base import access, meter
 from base.models import Hub
@@ -102,17 +102,12 @@ def ended_by_the_device_limit():
     permission=VIEW_HOME,
     input=DeviceCurrentIn,
     output=DeviceCurrentOut,
-    ai=AI(
-        description="Says whether the device the person is using is shared (a till: PIN, a shift) or personal.",
-        asks={
-            "en": ("is this a shared device?", "what mode is this device in?", "does this device ask for a PIN?"),
-            "es": ("¿este aparato es de uso compartido?", "¿este dispositivo pide PIN?"),
-        },
-    ),
 )
 def device_current(ctx: OperationContext, data: DeviceCurrentIn) -> dict[str, Any]:
-    """«This device» of Settings › General: the mode of the browser that asks, and whether the hub knows it
-    (someone entered with an account from it). An unknown one reads as shared, the strict mode."""
+    """The mode of the browser that asks, shared or personal, who chose it and whether the hub knows this device
+    (someone entered with an account from it).
+
+    An unknown device reads as shared, the strict mode. Its mode is changed with base.device.mode_set."""
     device = device_of(ctx.request)
     if device is None:
         return {"known": False, "mode": access.SHARED, "mode_set_by": "", "mode_set_at": None}
@@ -125,24 +120,12 @@ def device_current(ctx: OperationContext, data: DeviceCurrentIn) -> dict[str, An
     permission=ADMINISTER_HUB,
     input=DeviceListIn,
     output=DeviceListOut,
-    ai=AI(
-        description=(
-            "Lists the devices someone entered this hub from: name, browser, shared or personal, whether someone is "
-            "using it right now or when it was last used, until when its session stays open, who entered last and "
-            "when, and which ones nobody used in 30 days."
-        ),
-        asks={
-            "en": (
-                "which devices are signed in to the business?",
-                "list the tablets and computers",
-                "which devices haven't been used in a month?",
-            ),
-            "es": ("lista las tablets y ordenadores del negocio", "¿qué aparatos llevan un mes sin usarse?"),
-        },
-    ),
 )
 def device_list(ctx: OperationContext, data: DeviceListIn) -> dict[str, Any]:
-    """«Devices» of Settings › General, the last used first: never a device's token, which is its proof."""
+    """The business's devices, the last used first. Each with its name, browser, mode, whether it has a session open,
+    who entered last and whether nobody used it in 30 days.
+
+    Never a device's token, which is its proof. Also how many unused ones base.device.prune would remove."""
     rows = sorted(_device_rows(ctx, list(TrustedDevice.objects.all())), key=lambda row: row["last_used_at"], reverse=True)
     return {"devices": rows, "unused": sum(row["unused"] for row in rows)}
 
@@ -153,21 +136,9 @@ def device_list(ctx: OperationContext, data: DeviceListIn) -> dict[str, Any]:
     permission=ADMINISTER_HUB,
     input=DeviceByIdIn,
     output=DeviceOut,
-    ai=AI(
-        description=(
-            "Reads one device someone entered this hub from, by its id, as the devices list shows it: its name first."
-        ),
-        asks={
-            "en": ("show me the kitchen tablet's details", "who used the bar device last?"),
-            "es": (
-                "¿quién entró el último en el dispositivo de la barra?",
-                "¿quién usó por última vez el ordenador de la oficina?",
-            ),
-        },
-    ),
 )
 def device_detail(ctx: OperationContext, data: DeviceByIdIn) -> dict[str, Any]:
-    """One device of «Devices», as its row: what the assistant's card names a device by."""
+    """One device of the business by its id, as the list of devices shows it."""
     return _device_rows(ctx, [_registered(data.id)])[0]
 
 
@@ -177,7 +148,6 @@ def device_detail(ctx: OperationContext, data: DeviceByIdIn) -> dict[str, Any]:
     permission=ADMINISTER_HUB,
     input=DeviceByIdIn,
     output=DeviceRemovalOut,
-    ai=INTERNAL,  # What «Remove this device» will do, on its assistant card.
 )
 def device_removal(ctx: OperationContext, data: DeviceByIdIn) -> dict[str, Any]:
     """When the device was last used, as «Devices» says it, and, for the one in hand, what «Devices» warns before
@@ -273,7 +243,6 @@ def unused_devices(here: TrustedDevice | None):
     permission=ADMINISTER_HUB,
     input=DevicePruneIn,
     output=DeviceUnusedOut,
-    ai=INTERNAL,  # What «Remove the unused» will remove, on its assistant card.
 )
 def device_unused(ctx: OperationContext, data: DevicePruneIn) -> dict[str, Any]:
     """The devices «Remove the unused» would remove now; with none, there is nothing to confirm."""

@@ -11,7 +11,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import { sessionChanged } from '../../lib/access';
 import { BLUEPRINT_FILE, bytesToBase64, MAX_FILE_BYTES, somethingPending } from '../../lib/data';
 import { useBaseI18n } from '../../lib/i18n';
-import type { BlueprintSource, BlueprintSummary, ImportRow, Template } from '../../operations/blueprints';
+import type { BlueprintSourceIn, BlueprintSummaryOut, ImportOut, TemplateOut } from '../../../../frontend/generated/operation-types/base';
 import BlueprintReview from './BlueprintReview.vue';
 import ImportReport from './ImportReport.vue';
 import TemplateCatalog from './TemplateCatalog.vue';
@@ -19,8 +19,8 @@ import '../../data.css';
 
 type Step =
   | { kind: 'choose' }
-  | { kind: 'review'; source: BlueprintSource; summary: BlueprintSummary }
-  | { kind: 'report'; load: ImportRow; last?: boolean };
+  | { kind: 'review'; source: BlueprintSourceIn; summary: BlueprintSummaryOut }
+  | { kind: 'report'; load: ImportOut; last?: boolean };
 
 const { t } = useBaseI18n();
 const session = useSession();
@@ -64,7 +64,7 @@ const reported = computed(() => {
 
 const reason = (error: unknown) => (error as ApiError | undefined)?.message ?? String(error);
 
-async function open(source: BlueprintSource, label: string): Promise<void> {
+async function open(source: BlueprintSourceIn, label: string): Promise<void> {
   readError.value = '';
   reading.value = label;
   try {
@@ -78,7 +78,7 @@ async function open(source: BlueprintSource, label: string): Promise<void> {
   }
 }
 
-function useTemplate(template: Template): void {
+function useTemplate(template: TemplateOut): void {
   void open({ template: template.key }, template.key);
 }
 
@@ -115,7 +115,7 @@ async function load(apps: string[]): Promise<void> {
   }
 }
 
-async function retry(of: ImportRow): Promise<void> {
+async function retry(of: ImportOut): Promise<void> {
   if (importer.pending.value) return;
   retryError.value = '';
   try {

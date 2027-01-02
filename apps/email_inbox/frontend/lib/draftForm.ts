@@ -1,17 +1,17 @@
 // What a draft holds as the composer edits it: To, Cc, Bcc, the subject and the text (its files go apart, as the server
 // keeps them or as the person picked them).
-import type { DraftOut, Recipient } from '../operations/drafts';
+import type { DraftOut, RecipientOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 export interface DraftForm {
-  to: Recipient[];
-  cc: Recipient[];
-  bcc: Recipient[];
+  to: RecipientOut[];
+  cc: RecipientOut[];
+  bcc: RecipientOut[];
   subject: string;
   text: string;
 }
 
 /** A new draft: a reply already goes to whom its conversation says; a new email, to nobody yet. */
-export function startingForm(to: readonly Recipient[]): DraftForm {
+export function startingForm(to: readonly RecipientOut[]): DraftForm {
   return { to: to.map((one) => ({ ...one })), cc: [], bcc: [], subject: '', text: '' };
 }
 
@@ -27,7 +27,7 @@ export function formOf(draft: DraftForm | DraftOut): DraftForm {
   };
 }
 
-const sameList = (a: readonly Recipient[], b: readonly Recipient[]) =>
+const sameList = (a: readonly RecipientOut[], b: readonly RecipientOut[]) =>
   a.length === b.length && a.every((one, at) => one.address === b[at].address && one.name === b[at].name);
 
 export function sameForm(a: DraftForm, b: DraftForm): boolean {
@@ -39,7 +39,7 @@ export function blank(form: DraftForm, start: DraftForm, files: number): boolean
   return files === 0 && form.text.trim() === '' && sameForm({ ...form, text: '' }, start);
 }
 
-const filled = (list: readonly Recipient[]) =>
+const filled = (list: readonly RecipientOut[]) =>
   list.map((one) => ({ address: one.address.trim(), name: one.name.trim() })).filter((one) => one.address !== '');
 
 /** What a save sends of the form. */

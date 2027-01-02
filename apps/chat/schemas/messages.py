@@ -39,11 +39,15 @@ def refuse_empty(text: str, files: list) -> None:
 
 class FileIn(Schema):
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)] = Field(
-        description="The file's name."
+        description="The file's name.", examples=["todays-menu.pdf"]
     )
-    content_type: str = Field("application/octet-stream", max_length=255, description="Its type (image/jpeg).")
-    data: Base64Data = Field(title=gettext_noop("File"),
+    content_type: str = Field(
+        "application/octet-stream", max_length=255, description="Its type (image/jpeg).", examples=["application/pdf"]
+    )
+    data: Base64Data = Field(
+        title=gettext_noop("File"),
         description="The file, in base64; from the assistant, the name of the one the person attached.",
+        examples=["JVBERi0xLjcK"],
         json_schema_extra=AN_ATTACHED_FILE,
     )
 
@@ -53,27 +57,31 @@ Files = Annotated[list[FileIn], AfterValidator(_within_a_message)]
 
 
 class FileOut(Schema):
-    id: UUID = Field(description="The file.")
+    id: UUID = Field(description="The file's id, for chat.attachment.get.")
     name: str = Field(description="Its name.")
     content_type: str = Field(description="Its type.")
     size: int = Field(description="Its size in bytes.")
 
 
 class MessageOut(Schema):
-    id: UUID = Field(description="The message.")
+    id: UUID = Field(description="The message's id.")
     author: Literal["customer", "agent"] = Field(
         description="Who wrote it: the customer or the business.",
         json_schema_extra={"choices_of": "chat.message_author"},
     )
     author_name: PersonName = Field(description="The name of whoever answered for the business; empty for the customer.")
     text: str = Field(description="What they wrote.")
-    created_at: dt.datetime = Field(description="When.")
+    created_at: dt.datetime = Field(description="When it was written, an ISO 8601 date and time with its offset.")
     attachments: list[FileOut] = Field(description="Its photos and files.")
 
 
 class MessagesIn(ConversationRefIn):
-    before: UUID | None = Field(None, description="The oldest message already shown, for the earlier ones.")
-    limit: int = Field(50, ge=1, le=100, description="How many messages, at most 100.")
+    before: UUID | None = Field(
+        None,
+        description="The id of the oldest message already shown, to read the ones before it; empty: the newest.",
+        examples=["0194f3a5-1d7b-7c02-8e41-6f2a3b4c5d6e"],
+    )
+    limit: int = Field(50, ge=1, le=100, description="How many messages, at most 100.", examples=[50])
 
 
 class MessagesOut(Schema):
@@ -82,7 +90,10 @@ class MessagesOut(Schema):
 
 
 class AttachmentIn(ConversationRefIn):
-    attachment_id: UUID = Field(description="The file, as the messages list it.")
+    attachment_id: UUID = Field(
+        description="The file's id, as the conversation's messages list it.",
+        examples=["0194f3a5-2e8c-7d13-a952-7a3b4c5d6e7f"],
+    )
 
 
 class AttachmentOut(Schema):

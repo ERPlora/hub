@@ -5,9 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type MaybeRefOrGetter, toValue } from 'vue';
 
-import type { CatalogOut } from '../operations/catalog';
-import type { DraftOut } from '../operations/drafts';
-import type { FlowOut } from '../operations/flows';
+import type { CatalogOut, DraftOut, FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { type Answers, click, ionChecked, ionValue, mountFlow, settle, whatsappReceived } from '../__tests__/mount-flow';
 import { SAVED_FLOW as FLOW } from '../__tests__/saved-flow';
 import { emptyDocument, fromFlow } from '../lib/document';
@@ -18,6 +16,7 @@ import PermissionsPanel from './PermissionsPanel.vue';
 import StepNode from './StepNode.vue';
 import TestPanel from './TestPanel.vue';
 import TriggerCard from './TriggerCard.vue';
+import { actionOf, catalogOf } from '../__tests__/catalog';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn(), toastSuccess: vi.fn(async () => undefined), useUnsavedScreen: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
@@ -38,7 +37,7 @@ afterEach(() => {
 /** Whether the editor holds its screen as unsaved: what it handed `useUnsavedScreen`, the first to sign up. */
 const holdsScreen = (): boolean => toValue(mocks.useUnsavedScreen.mock.calls[0][0] as MaybeRefOrGetter<boolean>);
 
-const CATALOG: CatalogOut = {
+const CATALOG = catalogOf({
   off_apps: [],
   events: [{ name: 'sale.sale.completed', app: 'sale', app_name: 'Sales' }],
   actions: [
@@ -52,10 +51,10 @@ const CATALOG: CatalogOut = {
       outputs: ['id', 'number'],
     },
   ],
-};
+});
 
 /** The narrow send of the WhatsApp inbox, as the catalog lists it (FLOW-F31). */
-const NOTIFY_ACTION: CatalogOut['actions'][number] = {
+const NOTIFY_ACTION = actionOf({
   name: 'whatsapp_inbox.message.notify',
   kind: 'command',
   app: 'whatsapp_inbox',
@@ -68,7 +67,7 @@ const NOTIFY_ACTION: CatalogOut['actions'][number] = {
     { name: 'client_message_id', type: 'uuid', required: false, description: '', choices: [] },
   ],
   outputs: ['id', 'status'],
-};
+});
 
 const BASE_ANSWERS: Answers = {
   '/api/flow/catalog': [200, CATALOG],

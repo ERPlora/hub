@@ -11,11 +11,11 @@ import { useRouter } from 'vue-router';
 
 import { useBaseI18n } from '../lib/i18n';
 import { roleKey } from '../lib/people';
-import type { PersonDetail } from '../operations/people';
+import type { PersonDetailOut } from '../../../frontend/generated/operation-types/base';
 import '../settings.css';
 import { readFailed } from '../lib/live-read';
 
-const props = defineProps<{ person: PersonDetail }>();
+const props = defineProps<{ person: PersonDetailOut }>();
 
 const REFUSALS: Readonly<Record<string, string>> = Object.freeze({
   'base.role_of_owner': 'base.person.role.refused.owner',

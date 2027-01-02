@@ -1,8 +1,6 @@
 // Fixtures of the sale document's tests: a charged sale (three lines: one with a note, a gift and a
 // weighed one; paid in cash with change), the business as the paper names it and the receipt settings.
-import type { BreakdownOut } from '../../../operations/checkout';
-import type { LetterheadOut, SaleOut } from '../../../operations/sales';
-import type { SettingsOut } from '../../../operations/settings';
+import type { BreakdownOut, LetterheadOut, SaleOut, SettingsOut } from '../../../../../../frontend/generated/operation-types/sale';
 
 /** The fiscal key of a row of the breakdown: subject VAT of the general regime. */
 export const SUBJECT_VAT: Pick<BreakdownOut, 'tax_type' | 'regime' | 'qualification' | 'exempt_reason'> = {
@@ -45,6 +43,7 @@ export function saleOut(over: Partial<SaleOut> = {}): SaleOut {
     notes: '',
     voided_at: null,
     voided_by: '',
+    voided_by_platform: false,
     void_reason: '',
     invoice_status: '',
     invoice_id: null,
@@ -56,6 +55,8 @@ export function saleOut(over: Partial<SaleOut> = {}): SaleOut {
     documents_pending: false,
     created_at: '2026-10-14T10:05:00Z',
     created_by: 'Ana',
+    created_by_platform: false,
+    printed: null,
     lines: [
       {
         id: 'l1',

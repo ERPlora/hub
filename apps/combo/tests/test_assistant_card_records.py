@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from django.apps import apps
 from live.context import OperationContext, Scope
-from live.operations import INTERNAL, get, registry
+from live.operations import get, registry
 
 from apps.combo.tests.conftest import HUB_DB, A, ctx_for, make_combo, make_group, make_option, make_product
 from base import cards
@@ -391,9 +391,9 @@ def test_a_record_of_another_business_is_left_out(hub_a, hub_b):
 
 def test_the_read_that_names_a_course_is_no_tool_route_nor_live_query():
     """``combo.group.get`` exists for the card alone: the model reads the courses with their menu, the screens and the
-    API read the menu; so it is no tool of the assistant (``INTERNAL``) nor a route of the API."""
+    API read the menu; so it is no tool of the assistant nor a route of the API."""
     read = registry["combo.group.get"]
-    assert (read.kind, read.permission, read.ai, read.expose_api) == ("query", "combo.view", INTERNAL, False)
+    assert (read.kind, read.permission, read.ai_spec(), read.expose_api) == ("query", "combo.view", None, False)
 
 
 @HUB_DB

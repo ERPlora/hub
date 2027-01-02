@@ -4,7 +4,7 @@ downloads as a PDF, and its image, the PNG or SVG its window downloads."""
 from django.utils import translation
 from django.utils.translation import pgettext
 from live.context import OperationContext
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 
 from apps.chat.schemas import NoIn
 from apps.chat.schemas.page_qr import PageQrOut
@@ -22,7 +22,6 @@ from .settings import MANAGE, page_url
     input=NoIn,
     output=QrCardsOut,
     expose_api=False,
-    ai=INTERNAL,
 )
 def page_cards(ctx: OperationContext, data: NoIn) -> QrCardsOut:
     with translation.override(ctx.language):
@@ -38,14 +37,9 @@ def page_cards(ctx: OperationContext, data: NoIn) -> QrCardsOut:
     permission=MANAGE,
     input=QrFileIn,
     output=PageQrOut,
-    ai=AI(
-        description="The QR code that takes whoever scans it to the page where visitors reach the team, as an image, "
-        "PNG or SVG, for the person to keep.",
-        asks={
-            "en": ("give me the QR code of the website chat", "I need the website chat QR code as an image"),
-            "es": ("dame el código QR del chat de la web", "necesito el QR del chat de la web en imagen"),
-        },
-    ),
 )
 def page_qr(ctx: OperationContext, data: QrFileIn) -> dict:
+    """The chat page's QR code as an image file, PNG (to print) or SVG (to scale), for the person to download or keep.
+
+    Scanning it opens the page where visitors write to the team; the page's address itself is in chat.settings.get."""
     return qr_file(page_url(ctx), data.format, f"{pgettext('file name', 'chat-qr')}-{ctx.scope.key}")

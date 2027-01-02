@@ -10,6 +10,7 @@ from ninja import Schema
 from pydantic import ValidationError
 
 from apps.sale import schemas as s
+from config.openapi import OwnerNamedJsonSchema
 
 
 def refused(schema, **data) -> set[str]:
@@ -206,3 +207,8 @@ def test_a_voucher_names_the_line_it_pays_and_the_voucher_sold():
     assert s.orders.OrderApplyVoucherIn(order_id=order, line_id=line, grant_id=grant).grant_id == grant
     assert refused(s.orders.OrderApplyVoucherIn, order_id=order, line_id=line) == {"grant_id"}
     assert s.orders.OrderLineRefIn(order_id=order, line_id=line).line_id == line
+
+
+def test_a_menu_line_says_whether_it_is_eaten_in_or_taken_away():
+    field = s.orders.ComboLineOut.model_json_schema(schema_generator=OwnerNamedJsonSchema)["properties"]["supply_kind"]
+    assert field["enum"] == ["service", "goods"]

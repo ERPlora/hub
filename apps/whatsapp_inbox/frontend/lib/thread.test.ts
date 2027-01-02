@@ -2,8 +2,7 @@
 // timeline, oldest first (the server pages them newest first).
 import { describe, expect, it } from 'vitest';
 
-import type { MessageOut } from '../operations/messages';
-import type { NoteOut } from '../operations/notes';
+import type { MessageOut, NoteOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import { kindLabel, quotedMessages, quoteText, reactionsByMessage, timeline } from './thread';
 
 const message = (id: string, sent_at: string): MessageOut => ({

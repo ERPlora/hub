@@ -26,13 +26,21 @@ const withCheck = (name: string) => async (page: Page): Promise<void> => {
   await expect(shown(page).locator('[data-testid^=pos-line-][data-testid$=-staff]').first()).toHaveText(`${PROFESSIONAL.first_name} ${PROFESSIONAL.last_name}`);
 };
 
+/** The plan opens on the first zone, and another one may be ahead of the seed's: its zone `zoneId` is picked. The mode
+ *  is left as the plan opens, in service; in «Edit plan» a tap on a table opens its form, not its window. */
+const onZone = (page: Page, zoneId: string): Promise<void> => shown(page).locator(`[data-testid=table-floor-zone-tab-${zoneId}]`).click();
+
 /** The window of the table of the plan that says `holder`, which asks whose party it is. */
-const openReserved = (holder: string) => (page: Page): Promise<void> =>
-  shown(page).locator('[data-testid^=table-floor-tile-]').filter({ hasText: holder }).click();
+const openReserved = (zoneId: string, holder: string) => async (page: Page): Promise<void> => {
+  await onZone(page, zoneId);
+  await shown(page).locator('[data-testid^=table-floor-tile-]').filter({ hasText: holder }).click();
+};
 
 /** The window of the occupied table whose next reservation is `holder`'s: its tile says only the hour, and its name to a screen reader. */
-const openOccupied = (holder: string) => (page: Page): Promise<void> =>
-  shown(page).locator('[data-testid^=table-floor-tile-]').filter({ has: page.getByRole('button', { name: holder }) }).click({ button: 'right' });
+const openOccupied = (zoneId: string, holder: string) => async (page: Page): Promise<void> => {
+  await onZone(page, zoneId);
+  await shown(page).locator('[data-testid^=table-floor-tile-]').filter({ has: page.getByRole('button', { name: holder }) }).click({ button: 'right' });
+};
 
 /** An open check with two of the dish `id`, titled long, served by `PROFESSIONAL`; the ones of an earlier run are voided
  *  first. */
@@ -63,18 +71,20 @@ const paidInCash = (cash: string) => async (page: Page): Promise<void> => {
   await expect(sheet.locator('[data-testid=sale-checkout-leg]')).toContainText('Cambio');
 };
 
-/** What of the till the walk opens, with the dish `id` on its check. `holders`: whose reservation a table paints
- *  Reserved, and whose is the next one of an occupied table. */
-export async function tillScreens(context: BrowserContext, dish: { id: string; name: string }, holders: { reserved: string; later: string }): Promise<RecordScreen[]> {
+/** What of the till the walk opens, with the dish `id` on its check. `holders`: the zone of both tables, whose
+ *  reservation one paints Reserved, and whose is the next one of the other, occupied. */
+export async function tillScreens(context: BrowserContext, dish: { id: string; name: string }, holders: { zone: string; reserved: string; later: string }): Promise<RecordScreen[]> {
   const methods = await api<{ rows: { id: string; type: string }[] }>(context, A, 'GET', '/sale/payment_methods');
   const cash = methods.data.rows.find((row) => row.type === 'cash')!.id;
+  const zones = await api<{ rows: { id: string; name: string }[] }>(context, A, 'GET', `/table/zones?name=${encodeURIComponent(holders.zone)}&limit=100`);
+  const zone = zones.data.rows.find((row) => row.name === holders.zone)!.id;
   const address = `/sale/pos?order=${await openCheck(context, dish.id)}`;
   const check = withCheck(dish.name);
   return [
     { screen: 'the till with a check', address, open: check },
     { screen: 'the check of the till, titled', address, open: check, atEach: openTillCart },
-    { screen: 'the window of a reserved table', address: '/table/floor-plan', open: openReserved(holders.reserved), whole: 'ion-modal[data-testid=table-sheet]', says: holders.reserved },
-    { screen: 'the window of an occupied table', address: '/table/floor-plan', open: openOccupied(holders.later), whole: 'ion-modal[data-testid=table-sheet]', says: holders.later },
+    { screen: 'the window of a reserved table', address: '/table/floor-plan', open: openReserved(zone, holders.reserved), whole: 'ion-modal[data-testid=table-sheet]', says: holders.reserved },
+    { screen: 'the window of an occupied table', address: '/table/floor-plan', open: openOccupied(zone, holders.later), whole: 'ion-modal[data-testid=table-sheet]', says: holders.later },
     { screen: 'the till, choosing a table', address, open: chooseTable, whole: '.pos-table-grid', says: holders.reserved },
     { screen: 'the till, a payment split', address, open: (page) => check(page).then(() => paidInCash(cash)(page)), whole: '.tender-list' },
   ];

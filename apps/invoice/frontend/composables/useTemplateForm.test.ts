@@ -4,7 +4,7 @@ import { nextTick, ref } from 'vue';
 
 import { flush, mountComposable } from '../__tests__/mount-invoice';
 import { RENOVATIONS, templateList, WEDDINGS } from '../__tests__/template';
-import type { TemplateOut } from '../operations/templates';
+import type { TemplateOut } from '../../../../frontend/generated/operation-types/invoice';
 import type { SheetTemplates } from './useSheetTemplates';
 import { NEW_TEMPLATE, useTemplateForm } from './useTemplateForm';
 

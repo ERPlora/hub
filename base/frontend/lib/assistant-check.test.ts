@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { assistantPage } from '../__tests__/assistant-page';
 import { embedHubHome, forgetHubHome } from '../__tests__/hub-home';
 import { OWNER } from '../__tests__/mount-base';
+import { OPERATIONS_INDEX } from '../__tests__/operations-index';
 import { pageCall } from '../__tests__/page-call';
 import { assistantBrowser } from './assistant-browser';
 
@@ -21,6 +22,7 @@ const client = {
     call: async (operation: string, input: unknown) => {
       if (operation === 'base.operation.check') return check(input);
       if (operation === 'base.operation.preview') return { preview: null };
+      if (operation === 'base.operation.index') return { index: OPERATIONS_INDEX };
       return operation === 'base.operation.words' ? { risk: 'normal', fields: {} } : asked(operation, input);
     },
   },
@@ -104,11 +106,5 @@ describe('what is asked before the card', () => {
     await send(create);
     await send(create);
     expect([check.mock.calls.length, cards.length]).toEqual([2, 0]);
-  });
-
-  it('keeps nobody from the card when it cannot be known: the write itself answers', async () => {
-    check.mockRejectedValue(new ApiError(0, 'network_error', 'Failed to fetch'));
-    const { ran } = await write();
-    expect([cards.length, ran?.outcome]).toEqual([1, 'ok']);
   });
 });

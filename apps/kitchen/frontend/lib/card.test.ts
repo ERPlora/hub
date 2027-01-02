@@ -4,13 +4,13 @@
 import { resolveIcon } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import type { ItemStatus, OrderType, Priority, TicketStatus } from '../operations/fields';
+import type { ItemOut, TicketOut } from '../../../../frontend/generated/operation-types/kitchen';
 import { ITEM_STATUS_ICONS, ORDER_TYPE_ICONS, PRIORITY_TONES, STATUS_TONES, waitOf } from './card';
 
-const ORDER_TYPES: OrderType[] = ['dine_in', 'takeaway', 'delivery'];
-const ITEM_STATUSES: ItemStatus[] = ['pending', 'preparing', 'ready', 'served', 'cancelled', 'voided'];
-const STATUSES: TicketStatus[] = ['pending', 'preparing', 'ready', 'served', 'cancelled'];
-const PRIORITIES: Exclude<Priority, 'normal'>[] = ['rush', 'vip'];
+const ORDER_TYPES: TicketOut['order_type'][] = ['dine_in', 'takeaway', 'delivery'];
+const ITEM_STATUSES: ItemOut['status'][] = ['pending', 'preparing', 'ready', 'served', 'cancelled', 'voided'];
+const STATUSES: TicketOut['status'][] = ['pending', 'preparing', 'ready', 'served', 'cancelled'];
+const PRIORITIES: Exclude<TicketOut['priority'], 'normal'>[] = ['rush', 'vip'];
 
 describe('the kitchen card tables', () => {
   it('say the wait in words and with an icon, from the semaphore, and nothing without colours', () => {

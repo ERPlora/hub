@@ -13,10 +13,10 @@ import { ApiError, fetchFile, type OutputOf, useCommand, useLive, useLiveClient 
 import { onIonViewDidLeave, onIonViewWillEnter } from '@ionic/vue';
 import { computed, onBeforeUnmount, onMounted, type Ref, shallowRef, watch } from 'vue';
 
-import type { SupportMessage } from '../operations/support';
+import type { SupportMessageOut } from '../../../frontend/generated/operation-types/base';
 
 type MessagesPage = OutputOf<'base.support.messages'>;
-type Thread = SupportChatThread<SupportMessage>;
+type Thread = SupportChatThread<SupportMessageOut>;
 
 /** What the server keeps of the screen a message was written from. */
 const PAGE_MAX = 500;
