@@ -5,7 +5,6 @@
 // they are opened.
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
-import { floorPlanOn } from './floor-run-helpers';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { chargeSheet } from './sale-checkout-helpers';
@@ -27,16 +26,19 @@ const withCheck = (name: string) => async (page: Page): Promise<void> => {
   await expect(shown(page).locator('[data-testid^=pos-line-][data-testid$=-staff]').first()).toHaveText(`${PROFESSIONAL.first_name} ${PROFESSIONAL.last_name}`);
 };
 
-/** The window of the table of the plan that says `holder`, which asks whose party it is. The plan opens on the first
- *  zone, and another one may be ahead of the seed's, so the zone `zoneId` is picked first. */
+/** The plan opens on the first zone, and another one may be ahead of the seed's: its zone `zoneId` is picked. The mode
+ *  is left as the plan opens, in service; in «Edit plan» a tap on a table opens its form, not its window. */
+const onZone = (page: Page, zoneId: string): Promise<void> => shown(page).locator(`[data-testid=table-floor-zone-tab-${zoneId}]`).click();
+
+/** The window of the table of the plan that says `holder`, which asks whose party it is. */
 const openReserved = (zoneId: string, holder: string) => async (page: Page): Promise<void> => {
-  await floorPlanOn(page, zoneId);
+  await onZone(page, zoneId);
   await shown(page).locator('[data-testid^=table-floor-tile-]').filter({ hasText: holder }).click();
 };
 
 /** The window of the occupied table whose next reservation is `holder`'s: its tile says only the hour, and its name to a screen reader. */
 const openOccupied = (zoneId: string, holder: string) => async (page: Page): Promise<void> => {
-  await floorPlanOn(page, zoneId);
+  await onZone(page, zoneId);
   await shown(page).locator('[data-testid^=table-floor-tile-]').filter({ has: page.getByRole('button', { name: holder }) }).click({ button: 'right' });
 };
 
