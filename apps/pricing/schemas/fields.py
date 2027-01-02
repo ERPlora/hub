@@ -10,7 +10,15 @@ from babel.numbers import get_currency_precision
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import AfterValidator, BeforeValidator, ConfigDict, StringConstraints, ValidationInfo, field_validator
+from pydantic import (
+    AfterValidator,
+    BeforeValidator,
+    ConfigDict,
+    StringConstraints,
+    ValidationInfo,
+    WithJsonSchema,
+    field_validator,
+)
 
 from apps.pricing.models import CODE_MAX_LENGTH, NAME_MAX_LENGTH, DiscountRule
 from base.schemas.assistant import names
@@ -47,15 +55,19 @@ A_SERVICE = names("pricing.catalog.get", by="service_id")
 A_CATEGORY = names("pricing.catalog.get", by="category_id")
 A_GROUP = names("pricing.catalog.get", by="customer_group_id")
 
+#: What no form asks (``base.operation_form``): the API and the assistant still take it.
+NOT_IN_FORM = {"form": False}
+
 # Said by words, each record is read as the write will find it, so the card names the one found («Hotels» when «hot» was
-# said), never only the words; beside the id the write takes its record by, the card neither reads nor shows them.
-A_LIST_SAID = {"name_of": "id", **names("pricing.price_list.get", by="price_list", as_said=True, unless=("id",))}
-A_RULE_SAID = {"name_of": "id", **names("pricing.rule.get", by="rule", as_said=True, unless=("id",))}
-A_PRICE_LIST_SAID = names("pricing.price_list.find", by="price_list", as_said=True, unless=("price_list_id",))
-A_PRODUCT_SAID = names("pricing.catalog.product", by="product", as_said=True, unless=("product_id",))
-A_SERVICE_SAID = names("pricing.catalog.service", by="service", as_said=True, unless=("service_id",))
-A_CATEGORY_SAID = names("pricing.catalog.category", by="category", as_said=True, unless=("category_id",))
-A_GROUP_SAID = names("pricing.catalog.group", by="customer_group", as_said=True, unless=("customer_group_id",))
+# said), never only the words; beside the id the write takes its record by, the card neither reads nor shows them. A
+# form picks the record itself, so it never asks for the words.
+A_LIST_SAID = {"name_of": "id", **names("pricing.price_list.get", by="price_list", as_said=True, unless=("id",)), **NOT_IN_FORM}
+A_RULE_SAID = {"name_of": "id", **names("pricing.rule.get", by="rule", as_said=True, unless=("id",)), **NOT_IN_FORM}
+A_PRICE_LIST_SAID = {**names("pricing.price_list.find", by="price_list", as_said=True, unless=("price_list_id",)), **NOT_IN_FORM}
+A_PRODUCT_SAID = {**names("pricing.catalog.product", by="product", as_said=True, unless=("product_id",)), **NOT_IN_FORM}
+A_SERVICE_SAID = {**names("pricing.catalog.service", by="service", as_said=True, unless=("service_id",)), **NOT_IN_FORM}
+A_CATEGORY_SAID = {**names("pricing.catalog.category", by="category", as_said=True, unless=("category_id",)), **NOT_IN_FORM}
+A_GROUP_SAID = {**names("pricing.catalog.group", by="customer_group", as_said=True, unless=("customer_group_id",)), **NOT_IN_FORM}
 # A price removed by its list and its article is the one price they name together: each is read with the others.
 _OF_A_PRICE = ("price_list_id", "price_list", "product_id", "product", "service_id", "service", "min_quantity")
 
@@ -93,7 +105,10 @@ Code = _text(CODE_MAX_LENGTH)
 Name = _text(NAME_MAX_LENGTH)
 Said = _text(200)
 Search = _text(120, 0)
-Currency = Annotated[str, AfterValidator(_iso_currency), BeforeValidator(_upper)]
+# Its longest, for a form: the code is checked against ISO 4217, with its own message.
+Currency = Annotated[
+    str, AfterValidator(_iso_currency), BeforeValidator(_upper), WithJsonSchema({"type": "string", "maxLength": 3})
+]
 Cents = Annotated[int, Field(ge=0, le=MAX_CENTS, strict=True, json_schema_extra={"money": True})]
 PositiveCents = Annotated[int, Field(gt=0, le=MAX_CENTS, strict=True, json_schema_extra={"money": True})]
 Quantity = Annotated[Decimal, Field(gt=0, max_digits=15, decimal_places=3)]

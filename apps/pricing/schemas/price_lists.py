@@ -26,6 +26,7 @@ from apps.pricing.schemas.fields import (
     D_STATUS,
     D_UNTIL,
     D_VALIDITY,
+    NOT_IN_FORM,
     PRICE_LIST,
     RANGE_BACKWARDS,
     SAY_WHICH_LIST,
@@ -73,7 +74,7 @@ class PriceListListIn(PageIn):
 
 
 class PriceListRefIn(In):
-    id: UUID | None = Field(None, title=PRICE_LIST, description=D_LIST_ID, json_schema_extra=A_LIST)
+    id: UUID | None = Field(None, title=PRICE_LIST, description=D_LIST_ID, json_schema_extra={**A_LIST, **NOT_IN_FORM})
     price_list: Said | None = Field(None, validate_default=True, description=D_LIST, json_schema_extra=A_LIST_SAID)
 
     @field_validator("price_list")

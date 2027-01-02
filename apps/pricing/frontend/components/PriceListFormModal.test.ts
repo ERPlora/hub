@@ -4,17 +4,30 @@
 // Until and «General list» (not with a group). A row's Edit opens «Editing price list — {name}» and sends
 // only what changed (no group = `customer_group_id: null`). Refusals stay in the dialog, under their field.
 import { Combo } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
+import { formsOfTheScreens, withFields } from '../../../../frontend/__tests__/operation-forms';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, POLISH, priceList } from '../__tests__/fixtures';
 import { click, ionChecked, ionValue, mountPricing, settle } from '../__tests__/mount-pricing';
 import PriceListFormModal from './PriceListFormModal.vue';
 
-type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; helperText?: string; disabled?: boolean; checked?: boolean; readonly?: boolean; required?: boolean };
+type Control = HTMLElement & {
+  label?: string;
+  value?: unknown;
+  errorText?: string;
+  helperText?: string;
+  disabled?: boolean;
+  checked?: boolean;
+  readonly?: boolean;
+  required?: boolean;
+  maxlength?: number;
+};
+
+afterEach(() => formsOfTheScreens());
 
 /** The dialog open, with the hub's business answered (`null`: it has not answered yet). */
 async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', owner: Business | null = business()) {
@@ -263,5 +276,31 @@ describe('PriceListFormModal: Android Back with unsaved changes (hub#1031, BASE-
     expect(unsavedChangesIn(overlay)).toBeUndefined();
     await ionValue(s.field('currency'), 'EUR', 'ionInput');
     expect(unsavedChangesIn(overlay)).toBeDefined();
+  });
+});
+
+describe('PriceListFormModal: the rules of the model of the operation it sends', () => {
+  it('limits and requires what the model of a new list says, and starts general as it does', async () => {
+    formsOfTheScreens({
+      'pricing.price_list.create': withFields({
+        code: { max_length: 20 },
+        name: { max_length: 80 },
+        currency: { max_length: 4 },
+        valid_from: { required: true },
+        is_default: { default: true },
+      }),
+    });
+    const s = await setup();
+    expect(['code', 'name', 'currency'].map((name) => s.field(name).maxlength)).toEqual([20, 80, 4]);
+    expect(s.field('is_default').checked).toBe(true);
+    expect(await markedOnPress(s.save())).toEqual(['code', 'name', 'valid_from']);
+  });
+
+  it('an edit limits what the model of the edit says, and an emptied name is marked', async () => {
+    formsOfTheScreens({ 'pricing.price_list.update': withFields({ name: { max_length: 90 } }) });
+    const s = await setup({ priceList: priceList() });
+    expect([s.field('code').maxlength, s.field('name').maxlength]).toEqual([50, 90]);
+    await ionValue(s.field('name'), '', 'ionInput');
+    expect(await markedOnPress(s.save())).toEqual(['name']);
   });
 });

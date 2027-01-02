@@ -3,15 +3,18 @@
 // A row's Edit opens «Editing price — {name}» with its quantity and price and sends only what changed.
 // Refusals stay in the dialog, under their field.
 import { Combo } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itLiftsAReasonAboutBoth, itTellsTheCorrectedFieldApart, type OpenRefused } from '../../../../base/frontend/__tests__/same-words-refusal';
+import { formsOfTheScreens, withFields } from '../../../../frontend/__tests__/operation-forms';
 import { priceItem } from '../__tests__/fixtures';
 import { click, ionValue, MANAGER, mountPricing, SERVICES_OUT_OF_REACH, settle } from '../__tests__/mount-pricing';
 import PriceItemFormModal from './PriceItemFormModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; disabled?: boolean };
+
+afterEach(() => formsOfTheScreens());
 
 async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', session = MANAGER) {
   const m = await mountPricing(PriceItemFormModal, { props: { open: false, priceListId: 'l1', item: null, ...props }, locale, session });
@@ -161,5 +164,23 @@ describe('PriceItemFormModal: Android Back with unsaved changes (hub#1031, BASE-
       change: () => ionValue(s.field('price'), '9,99', 'ionInput'),
       restore: () => ionValue(s.field('price'), price, 'ionInput'),
     });
+  });
+});
+
+describe('PriceItemFormModal: the rules of the model of the add', () => {
+  it('starts from the quantity the model starts a price with, and marks what it requires', async () => {
+    formsOfTheScreens({ 'pricing.price_item.add': withFields({ min_quantity: { default: '2.5', required: true } }) });
+    const s = await setup({}, 'es');
+    expect(s.field('min_quantity').value).toBe('2,5');
+    await ionValue(s.field('min_quantity'), '', 'ionInput');
+    expect(await markedOnPress(s.save())).toEqual(['product_id', 'min_quantity', 'price']);
+  });
+
+  it('an edit changes the same price the add made: it marks what the add requires', async () => {
+    formsOfTheScreens({ 'pricing.price_item.add': withFields({ min_quantity: { required: true } }) });
+    const s = await setup({ item: priceItem() });
+    await ionValue(s.field('min_quantity'), '', 'ionInput');
+    await ionValue(s.field('price'), '', 'ionInput');
+    expect(await markedOnPress(s.save())).toEqual(['min_quantity', 'price']);
   });
 });

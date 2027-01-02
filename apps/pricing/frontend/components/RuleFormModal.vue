@@ -8,8 +8,9 @@
 // server empties the old ones). Refusals stay in the dialog, under their field. The amount, and the catalog prices beside the products and services, are in
 // the business's currency (its country's; a dash until it answers, and then an untouched amount takes its
 // decimals). «Create» and «Save» wait in grey until the business has answered its money (the amount is read in it;
-// hub#921); if that read fails, the dialog says so with «Retry» (hub#938).
-import { Combo, type ComboOption, DateField, DecimalInput, FormModal, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
+// hub#921); if that read fails, the dialog says so with «Retry» (hub#938). What is required, the longest texts, the types
+// and scopes with their words and what a new rule starts with are the model's of the operation it sends.
+import { Combo, type ComboOption, DateField, DecimalInput, FormModal, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole, useOperationForm } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -23,19 +24,11 @@ import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { type Money, quantityFieldText, readDecimal, sentQuantity } from '../lib/format';
 import { searchCategories, searchGroups, searchProducts, searchServices } from '../lib/pickers';
-import { groupName } from '../lib/rules';
+import { groupName, TARGETS, targetOf } from '../lib/rules';
 import type { RuleType } from '../operations/fields';
 import type { RuleIn, RuleOut, RuleScope } from '../operations/rules';
 import RuleTierRow from './RuleTierRow.vue';
 
-const TYPES: readonly RuleType[] = ['percent', 'fixed', 'buy_x_get_y', 'tiered'];
-const SCOPES: readonly RuleScope[] = ['all', 'products', 'services', 'category', 'product', 'service'];
-/** The scopes that name one target, and the field of its id. */
-const TARGETS: Partial<Record<RuleScope, 'category_id' | 'product_id' | 'service_id'>> = {
-  category: 'category_id',
-  product: 'product_id',
-  service: 'service_id',
-};
 const MAX_TIERS = 10;
 
 const props = withDefaults(defineProps<{ rule?: RuleOut | null }>(), { rule: null });
@@ -70,8 +63,15 @@ const client = useLiveClient();
 const money = useBusinessMoney();
 const searchGroup = searchGroups(client);
 const servicesOn = useAppOn('service', 'service.view_service');
+const created = useOperationForm('pricing.rule.create');
+const edited = useOperationForm('pricing.rule.update');
+/** What the server judges each datum by: the model of the operation «Save» sends. */
+const model = computed(() => (props.rule ? edited : created).model.value);
+const rules = computed(() => (props.rule ? edited : created).rules.value);
 /** A rule already made for one service keeps its scope on show when edited without Services. */
-const scopes = computed(() => SCOPES.filter((scope) => scope !== 'service' || servicesOn.value || form.value.scope === 'service'));
+const scopes = computed(() =>
+  rules.value.options('applies_to').filter(({ value }) => value !== 'service' || servicesOn.value || form.value.scope === 'service'),
+);
 const searchTarget = computed(() => {
   if (form.value.scope === 'category') return searchCategories(client);
   if (form.value.scope === 'product') return searchProducts(client, locale.value, money.value);
@@ -96,33 +96,29 @@ const head = computed(
 
 const decimalText = (value: string | null): string => (value === null ? '' : quantityFieldText(value, locale.value));
 
+/** A new rule, as the model starts it: a type without a default starts with the first the model names. */
 function blank(): Form {
+  const start = created.rules.value.blank();
   return {
     code: '',
     name: '',
-    type: 'percent',
+    type: (start.rule_type || (created.rules.value.options('rule_type')[0]?.value ?? '')) as RuleType,
     percent: '',
     amount: '',
     buy: '',
     get: '',
     tiers: [{ min: '', percent: '' }],
-    scope: 'all',
+    scope: String(start.applies_to ?? '') as RuleScope,
     target: null,
     group: null,
     minQuantity: '',
     validFrom: '',
     validUntil: '',
-    priority: '100',
+    priority: String(start.priority ?? ''),
   };
 }
 
 function fromRule(rule: RuleOut): Form {
-  const names: Partial<Record<RuleScope, [string | null, string | null]>> = {
-    category: [rule.category_id, rule.category_name],
-    product: [rule.product_id, rule.product_name],
-    service: [rule.service_id, rule.service_name],
-  };
-  const [targetId, targetName] = names[rule.applies_to] ?? [null, null];
   return {
     code: rule.code,
     name: rule.name,
@@ -135,7 +131,7 @@ function fromRule(rule: RuleOut): Form {
       ? rule.tiers.map((tier) => ({ min: decimalText(tier.min_quantity), percent: decimalText(tier.percent) }))
       : [{ min: '', percent: '' }],
     scope: rule.applies_to,
-    target: targetId ? { id: targetId, label: targetName ?? t('pricing.none') } : null,
+    target: targetOf(rule, t),
     group: rule.customer_group_id ? { id: rule.customer_group_id, label: groupName(rule.customer_group_id, rule.customer_group_name, t) } : null,
     minQuantity: decimalText(rule.min_quantity),
     validFrom: rule.valid_from ?? '',
@@ -146,18 +142,26 @@ function fromRule(rule: RuleOut): Form {
 
 const form = ref<Form>(blank());
 const tried = ref(false);
+/** What the window opened with, to tell whether the person has touched it. */
+let startedWith = '';
 
 watch(
   () => [open.value, props.rule?.id] as const,
   ([isOpen]) => {
     if (!isOpen) return;
     form.value = props.rule ? fromRule(props.rule) : blank();
+    startedWith = JSON.stringify(form.value);
     tried.value = false;
     creation.error.value = null;
     update.error.value = null;
   },
   { immediate: true },
 );
+
+// Opened before the model of a new rule arrived: it starts again with what a new one starts with, while untouched.
+watch(created.model, (now, before) => {
+  if (open.value && now && !before && !props.rule && JSON.stringify(form.value) === startedWith) form.value = blank();
+});
 
 // The business answers (or its currency changes) with the form open: an amount per unit the person has not touched
 // is rewritten from the rule with the currency's decimals («1.50» → «150» in yen); what they typed stays as typed,
@@ -219,10 +223,13 @@ function valuesOf(f: Form): Record<string, string> {
   if (f.type === 'buy_x_get_y') return { buy_quantity: f.buy, get_quantity: f.get };
   return Object.fromEntries(f.tiers.flatMap((tier, i) => [[`tiers.${i}.min_quantity`, tier.min], [`tiers.${i}.percent`, tier.percent]]));
 }
+/** What «Save» marks: what the model requires, and the value of the rule's type and the target of its scope. */
 const missing = computed(() => {
   const f = form.value;
   const target = TARGETS[f.scope];
-  return missingOf({ code: f.code, name: f.name, ...valuesOf(f), ...(target ? { [target]: f.target } : {}) });
+  const chosen = { code: f.code, name: f.name, rule_type: f.type, applies_to: f.scope, customer_group_id: f.group?.id };
+  const bounds = { min_quantity: f.minQuantity, valid_from: f.validFrom, valid_until: f.validUntil, priority: f.priority };
+  return { ...rules.value.missing({ ...chosen, ...bounds }), ...missingOf({ ...valuesOf(f), ...(target ? { [target]: f.target } : {}) }) };
 });
 
 function setScope(scope: RuleScope): void {
@@ -283,7 +290,7 @@ const canDismiss = useUnsavedFormOnOpen(
     const stored = moneyFieldText(props.rule?.amount ?? null, locale.value, money.value);
     return { ...form.value, amount: form.value.amount === stored ? null : form.value.amount };
   },
-  open,
+  () => open.value && !!model.value,
 );
 </script>
 
@@ -311,7 +318,7 @@ const canDismiss = useUnsavedFormOnOpen(
             label-placement="floating"
             fill="outline"
             mode="md"
-            :maxlength="50"
+            :maxlength="rules.maxLength('code')"
             :error-text="fieldErrors.code"
             :class="invalid(fieldErrors.code)"
             @ion-input="form = { ...form, code: text($event.detail.value) }"
@@ -324,7 +331,7 @@ const canDismiss = useUnsavedFormOnOpen(
             label-placement="floating"
             fill="outline"
             mode="md"
-            :maxlength="200"
+            :maxlength="rules.maxLength('name')"
             :error-text="fieldErrors.name"
             :class="invalid(fieldErrors.name)"
             @ion-input="form = { ...form, name: text($event.detail.value) }"
@@ -343,11 +350,11 @@ const canDismiss = useUnsavedFormOnOpen(
           @ion-change="form = { ...form, type: $event.detail.value as RuleType }"
         >
           <ion-select-option
-            v-for="type in TYPES"
-            :key="type"
-            :value="type"
+            v-for="type in rules.options('rule_type')"
+            :key="type.value"
+            :value="type.value"
           >
-            {{ t(`pricing.rules.type.${type}`) }}
+            {{ type.label }}
           </ion-select-option>
         </ion-select>
         <ion-input
@@ -399,7 +406,7 @@ const canDismiss = useUnsavedFormOnOpen(
           />
         </div>
         <fieldset
-          v-else
+          v-else-if="form.type === 'tiered'"
           ref="tiersGroup"
           name="tiers"
           class="pricing-form__tiers"
@@ -448,10 +455,10 @@ const canDismiss = useUnsavedFormOnOpen(
         >
           <ion-select-option
             v-for="scope in scopes"
-            :key="scope"
-            :value="scope"
+            :key="scope.value"
+            :value="scope.value"
           >
-            {{ t(`pricing.rules.scope.${scope}`) }}
+            {{ scope.label }}
           </ion-select-option>
         </ion-select>
         <Combo

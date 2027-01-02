@@ -27,6 +27,7 @@ from apps.pricing.schemas.fields import (
     D_SEARCH,
     D_SERVICE,
     D_SERVICE_ID,
+    NOT_IN_FORM,
     PRICE,
     SAY_WHICH_LIST,
     Cents,
@@ -66,7 +67,7 @@ class PriceItemIn(_ArticleFields):
     service: Said | None = Field(None, description=D_SERVICE, json_schema_extra=A_SERVICE_SAID)
     product: Said | None = Field(None, validate_default=True, description=D_PRODUCT, json_schema_extra=A_PRODUCT_SAID)
     price_list_id: UUID | None = Field(
-        None, description=D_LIST_ID, json_schema_extra={**in_currency_of("pricing.price_list.get"), **A_LIST}
+        None, description=D_LIST_ID, json_schema_extra={**in_currency_of("pricing.price_list.get"), **A_LIST, **NOT_IN_FORM}
     )
     price_list: Said | None = Field(
         None,
@@ -87,7 +88,9 @@ class PriceItemPatchIn(In):
     """Changes only the fields sent."""
 
     id: UUID = Field(
-        title=PRICE, description="The price's id.", json_schema_extra={**in_currency_of("pricing.price_item.get"), **A_PRICE}
+        title=PRICE,
+        description="The price's id.",
+        json_schema_extra={**in_currency_of("pricing.price_item.get"), **A_PRICE, **NOT_IN_FORM},
     )
     price: Cents | None = Field(None, description=D_PRICE)
     min_quantity: Quantity | None = Field(None, description=D_MIN_QUANTITY)

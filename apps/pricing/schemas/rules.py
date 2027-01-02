@@ -38,6 +38,7 @@ from apps.pricing.schemas.fields import (
     D_UNTIL,
     D_VALIDITY,
     DISCOUNT_RULE,
+    NOT_IN_FORM,
     RANGE_BACKWARDS,
     Code,
     Direction,
@@ -94,7 +95,7 @@ class RuleListIn(PageIn):
 
 
 class RuleRefIn(In):
-    id: UUID | None = Field(None, title=DISCOUNT_RULE, description=D_RULE_ID, json_schema_extra=A_RULE)
+    id: UUID | None = Field(None, title=DISCOUNT_RULE, description=D_RULE_ID, json_schema_extra={**A_RULE, **NOT_IN_FORM})
     rule: Said | None = Field(
         None, validate_default=True, title=DISCOUNT_RULE, description=D_RULE, json_schema_extra=A_RULE_SAID
     )

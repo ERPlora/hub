@@ -4,7 +4,7 @@
 // server to describe a form otherwise changes it with `formsOfTheScreens({ <operation>: (form) => … })`, and puts the
 // server's back with `formsOfTheScreens()`.
 import { configureOperationForms } from '../../packages/ui/src/components/OperationForm/config';
-import type { OperationFormModel } from '../../packages/ui/src/components/OperationForm/types';
+import type { OperationFormField, OperationFormModel } from '../../packages/ui/src/components/OperationForm/types';
 
 type Told = Record<string, Record<string, OperationFormModel>>;
 type Changes = Record<string, (form: OperationFormModel) => OperationFormModel>;
@@ -25,3 +25,8 @@ export function formsOfTheScreens(changes: Changes = {}): void {
     },
   });
 }
+
+/** A change for `formsOfTheScreens`: the fields of the form named in `changes` take what each says. */
+export const withFields =
+  (changes: Record<string, Partial<OperationFormField>>) =>
+  (form: OperationFormModel): OperationFormModel => ({ ...form, fields: form.fields.map((field) => ({ ...field, ...changes[field.name] })) });
