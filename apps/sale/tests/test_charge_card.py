@@ -256,3 +256,11 @@ def test_the_charge_refuses_an_amount_sent_where_there_is_nothing_to_pay(paid_wi
     with pytest.raises(Conflict) as refusal:
         run("sale.sale.complete", {**charge, "payments": [{"method": "cash", "amount": 500}]})
     assert refusal.value.code == "sale.payments_do_not_match_total"
+
+
+def test_the_card_of_the_browser_says_the_total_and_the_change_worked_out_by_the_hub(check):
+    sent = {"idempotency_key": KEY, "order_id": str(check.id), "payments": [{"method": "cash", "tendered": 1000}]}
+    answer = run("base.operation.check", {"operation": "sale.sale.complete", "input": sent})
+    said = {field["name"]: field["value"] for field in answer.model_dump(mode="json")["said"]}
+    assert (said["total"], said["tendered_total"], said["change_total"]) == (400, 1000, 600)
+    assert "idempotency_key" not in said
