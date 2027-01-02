@@ -95,8 +95,10 @@ def create_reservation(ctx: OperationContext, data: ReservationIn) -> dict:
     reservation needs the guest's phone unless the restaurant turned that off (require_phone of
     reservation.settings.get), and an email only when it turned that on (require_email); those of the customer card
     count. When neither the request nor the card gives one that is needed, it has to be asked for before booking:
-    without it the booking is refused. A guest booking by themselves (source online or whatsapp) is also held to the
-    party size, the notice and the days ahead of the settings. The status in the answer says where it stands:
+    without it the booking is refused. A guest named without a phone is first looked up in customer, by the name said,
+    before their phone is asked for: the phone on their card counts, and only a name no card has
+    (customer.customer_unavailable) goes in guest_name. A guest booking by themselves (source online or whatsapp) is
+    also held to the party size, the notice and the days ahead of the settings. The status in the answer says where it stands:
     confirmed when the book confirms by itself (auto_confirm), otherwise pending, still to be confirmed by the
     restaurant. reservation.availability.day gives the slots with room; somebody already on the waitlist is booked
     with reservation.waitlist.convert."""

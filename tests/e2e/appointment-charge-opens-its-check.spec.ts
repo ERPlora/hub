@@ -8,8 +8,8 @@ import { type Page, expect, test } from '@playwright/test';
 
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { A } from './stack';
-import { aMonday, cleanSalonAndCards, openForACut } from './appointment-helpers';
-import { spanishMobile } from './customer-helpers';
+import { aMonday, cleanSalonAndCards } from './appointment-helpers';
+import { martaForACut } from './appointment-till-helpers';
 import { pickDay } from './date-time-fields';
 import { stamp } from './sale-helpers';
 import { capturedAtSizes, ownerPage, post, rowAction } from './service-helpers';
@@ -55,15 +55,7 @@ const paintsOf = (page: Page): Promise<Paint[]> => page.evaluate(() => (window a
 test('«Charge» says it is opening the appointment’s check and then shows that check, never another one', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/appointment/agenda');
   try {
-    const { service, member } = await openForACut(context, TAG, DAY);
-    const card = await post<{ id: string; name: string }>(context, '/customer/customers', { name: `${TAG} Marta`, phone: spanishMobile() });
-    const book = (start: string) =>
-      post<{ id: string; number: string }>(context, '/appointment/appointments', {
-        customer_id: card.id,
-        services: [{ service_id: service.id }],
-        staff_id: member.id,
-        start: `${DAY}T${start}`,
-      });
+    const { card, book } = await martaForACut(context, TAG, DAY);
     const booked = await book('10:00');
     // The device was last on another appointment's check: the till would come back to it on its own.
     const other = await post<{ order_id: string }>(context, '/appointment/appointments/charge', { id: (await book('11:00')).id }, 200);

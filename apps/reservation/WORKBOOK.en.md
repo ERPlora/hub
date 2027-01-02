@@ -352,7 +352,7 @@ the tab with "Retry".
 Involved: RESERVATION-F01, RESERVATION-F02, SCHEDULE-F02
 
 ### RESERVATION-F06 Take a reservation by hand (phone or counter)
-<!-- from WORKBOOK.md sha256:b0d802766ce1 -->
+<!-- from WORKBOOK.md sha256:3e39114f8b17 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations ("New reservation")
@@ -373,10 +373,11 @@ Steps:
    name ("Create in Reservations: Lucía Gómez · Date: Oct 15, 2026 · Time: 2:00 PM"). If no card has that number,
    the assistant asks for the name before showing any card, and no card is created. Whoever does not see the
    customers' contact details names nobody by their phone alone.
-6. By voice, without a phone ("book me a table for six tomorrow at nine under the name Carmen Ruiz"): if the
-   business asks for a phone in every reservation (it does out of the box) and neither the request nor the chosen
-   card brings one, the assistant asks for it before showing the card; the same with the email when the business
-   asks for it.
+6. By voice, without a phone ("book me a table for six tomorrow at nine under the name Carmen Ruiz"): the
+   assistant first looks for their card in Customers by that name and, if they have one, the reservation goes on
+   their card with its phone, without asking for it. If the business asks for a phone in every reservation (it does
+   out of the box) and neither the request nor the card brings one (no card has that name, or theirs has no phone),
+   the assistant asks for it before showing the card; the same with the email when the business asks for it.
 7. By voice, for a time that cannot be booked (closed, with no slot, a blocked day, a full slot or the table already
    reserved: the reasons of "If it fails"): the assistant says so before showing the card and proposes another time.
    With the slot full it asks whether to book it anyway.

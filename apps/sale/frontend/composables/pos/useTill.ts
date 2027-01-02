@@ -76,7 +76,7 @@ export interface Till {
   follow(next: OrderOut): void;
   /** The check on screen no longer exists. */
   gone(): void;
-  /** The check on screen once it is read (`null` with none): a till mounted afresh knows its check before its lines. */
+  /** The check on screen as the hub has it now (`null` with none): a till kept behind another page heard nothing of it. */
   read(): Promise<OrderOut | null>;
   /** While the check on screen is known but its lines are still on their way. */
   reading: Readonly<Ref<boolean>>;
