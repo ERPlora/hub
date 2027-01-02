@@ -21,7 +21,7 @@ import { A, B } from './stack';
 import { aMonday } from './appointment-helpers';
 import { removeBusinessLogo, setBusinessLogo } from './business-logo';
 import { pickDay } from './date-time-fields';
-import { cast, keepTheBusiness } from './online-booking-helpers';
+import { cast, fitsAnyToken, keepTheBusiness } from './online-booking-helpers';
 import { noHorizontalScroll, ownerPage, post } from './service-helpers';
 import { untilStill } from './still';
 import { QUESTION } from './unsaved-back-helpers';
@@ -117,7 +117,7 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       const booked = page.locator('[data-testid=ob-preview-booked]');
       await expect(booked).toContainText('Reserva APT-');
       await expect(booked).toContainText('Hemos recibido tu reserva. El negocio la confirmará en breve.');
-      await noHorizontalScroll(page, `the booked page at ${vp.label}`);
+      await fitsAnyToken(page, page.locator('[data-testid=ob-preview-token] a'), `the booked page at ${vp.label}`);
       const number = ((await booked.textContent()) ?? '').match(/APT-\d{8}-\d{4}/)![0];
       const appointment = psql(
         `select status || ' ' || source || ' ' || staff_id || ' ' || created_by from appointment_appointment where number = '${number}'`,

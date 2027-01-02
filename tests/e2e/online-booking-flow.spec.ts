@@ -21,7 +21,7 @@ import { aMonday } from './appointment-helpers';
 import { setBusinessLogo } from './business-logo';
 import { pickDay } from './date-time-fields';
 import { expectTextClearOfLabel } from './field-labels';
-import { type Cast, cast, keepTheBusiness } from './online-booking-helpers';
+import { type Cast, cast, fitsAnyToken, keepTheBusiness } from './online-booking-helpers';
 import { filterBy, noHorizontalScroll, ownerPage, rowAction, settled } from './service-helpers';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { expectInSight, toastWithId } from './toast-helpers';
@@ -188,7 +188,7 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       const number = ((await booked.textContent()) ?? '').match(/APT-\d{8}-\d{4}/)![0];
       const token = ((await view.locator('[data-testid=ob-preview-token] code').textContent()) ?? '').trim();
       expect(token.length).toBeGreaterThanOrEqual(43);
-      await noHorizontalScroll(page, `the booked preview at ${vp.label}`);
+      await fitsAnyToken(page, view.locator('[data-testid=ob-preview-token] code'), `the booked preview at ${vp.label}`);
       await inWindow(page, 'ob-preview-booked', 'ob-preview-token');
       const appointment = JSON.parse(
         psql(`select row_to_json(a) from (select id, status, source, staff_id, customer_id from appointment_appointment where number = '${number}') a`),
