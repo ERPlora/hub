@@ -1,5 +1,5 @@
 // A project row as the server sends it (`ProjectOut`), for the page and component tests.
-import type { ProjectOut } from '../operations';
+import type { ProjectOut } from '../../../../frontend/generated/operation-types/task';
 
 export function project(over: Partial<ProjectOut> = {}): ProjectOut {
   return {

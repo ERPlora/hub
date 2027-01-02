@@ -8,10 +8,10 @@ import { computed, ref, watch } from 'vue';
 
 import { useBaseI18n } from '../../lib/i18n';
 import { useBusinessZone } from '../../lib/zone';
-import type { BlueprintSummary } from '../../operations/blueprints';
+import type { BlueprintSummaryOut } from '../../../../frontend/generated/operation-types/base';
 import '../../data.css';
 
-const props = withDefaults(defineProps<{ summary: BlueprintSummary; pending?: boolean; error?: string }>(), {
+const props = withDefaults(defineProps<{ summary: BlueprintSummaryOut; pending?: boolean; error?: string }>(), {
   pending: false,
   error: '',
 });

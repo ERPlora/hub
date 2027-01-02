@@ -9,7 +9,7 @@ import re
 
 from live.context import OperationContext
 from live.errors import InvalidPayload
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.flow import document
 from apps.flow.schemas.fields import KEY_IN_STEP
@@ -39,7 +39,6 @@ def written_out(name: str, value: str) -> bool:
     permission=MANAGE,
     input=CheckIn,
     output=CheckOut,
-    ai=INTERNAL,
 )
 def check_calls(ctx: OperationContext, data: CheckIn) -> dict:
     """Refuses, by step, a call whose headers hold a key written as it is; no route and no assistant tool."""

@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { type Component, nextTick } from 'vue';
 
 import { afterIonic } from '../../../../base/frontend/__tests__/window-leaves';
-import type { GroupOut } from '../operations';
+import type { GroupOut } from '../../../../frontend/generated/operation-types/modifier';
 import { EMPLOYEE, flush, type MountOptions, mountModifier, page } from '../__tests__/mount-modifier';
 import GroupFormModal from '../components/GroupFormModal.vue';
 import GroupSheet from '../components/GroupSheet.vue';

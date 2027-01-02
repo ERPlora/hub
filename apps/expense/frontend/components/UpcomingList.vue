@@ -6,9 +6,9 @@ import { useRouter } from 'vue-router';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
-import type { BalanceBreakdown } from '../operations/expense';
+import type { BreakdownOut } from '../../../../frontend/generated/operation-types/expense';
 
-defineProps<{ rows: BalanceBreakdown['upcoming']; loading?: boolean; error?: boolean }>();
+defineProps<{ rows: BreakdownOut['upcoming']; loading?: boolean; error?: boolean }>();
 const emit = defineEmits<{ retry: [] }>();
 const { locale } = useBaseI18n();
 const money = useBusinessMoney();

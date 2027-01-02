@@ -12,8 +12,7 @@ import {
   expectWindowSaysMoneyUnreadable,
 } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { ServiceOut } from '../operations/catalog';
-import type { SettingsOut } from '../operations/settings';
+import type { ServiceOut, SettingsOut } from '../../../../frontend/generated/operation-types/service';
 import { business, click, ionValue, JAPANESE, type MountOptions, mountOpen, mountService, page, POLISH, settle } from '../__tests__/mount-service';
 import ServiceFormModal from './ServiceFormModal.vue';
 import ServiceProfessionals from './ServiceProfessionals.vue';
@@ -52,6 +51,8 @@ const CUT: ServiceOut = {
   archived_at: null,
   created_at: '2026-10-01T10:00:00Z',
   updated_at: '2026-10-01T10:00:00Z',
+  image: '',
+  image_url: '',
 };
 const SETTINGS: SettingsOut = {
   default_duration: 60,

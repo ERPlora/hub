@@ -55,19 +55,11 @@ def _row(declaration: Declaration, member) -> dict:
     input=DeclarationIn,
     output=DeclarationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("I got 15 € in cash tips this shift", "declare 8 euros of tips in hand"),
-            "es": ("hoy me han dado 15 € de propina en efectivo", "declara 8 euros de propinas en mano"),
-        },
-        "description": "Declare, in cents, the cash tips the caller received in hand during today's working day of Time "
-        "clock (those that did not go through the POS). One per working day: declaring again replaces it. It never "
-        "enters the drawer and it counts in the day's split. Refused without a working day today, with Time clock off "
-        "or when the caller's user has no record of the team.",
-        "risk": "normal",
-    },
 )
 def add_declaration(ctx: OperationContext, data: DeclarationIn) -> dict:
+    """Declares, in cents, the cash tips the caller received in hand during today's working day, outside the POS. One
+    per working day: declaring again replaces it; it never enters the drawer and counts in the day's split. Refused
+    without a working day today, with Time clock off or when the caller has no record of the team."""
     member = call(ctx, CURRENT_MEMBER, {}).member
     if member is None:
         raise Conflict(str(MEMBER_NOT_LINKED), code="tip.member_not_linked")

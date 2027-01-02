@@ -39,12 +39,10 @@ describe('hub_find', () => {
     });
   });
 
-  it('goes after the tools of the API where the operations come from the catalogue, and is not there where they do not', () => {
-    const named = (catalog: boolean) =>
-      assistantBrowser({ ...assistantPage(() => undefined), catalog }, undefined, {})
-        .tools(client)
-        .map(({ name }: AssistantPageTool) => name);
-    expect(named(true)).toEqual(['hub_describe', 'hub_read', 'hub_write', 'hub_find', 'screen_read', 'screen_fill']);
-    expect(named(false)).not.toContain('hub_find');
+  it('goes after the tools of the API', () => {
+    const named = assistantBrowser(assistantPage(() => undefined))
+      .tools(client)
+      .map(({ name }: AssistantPageTool) => name);
+    expect(named).toEqual(['hub_describe', 'hub_read', 'hub_write', 'hub_find', 'screen_read', 'screen_fill']);
   });
 });

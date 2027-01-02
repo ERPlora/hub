@@ -5,7 +5,7 @@ import pytest
 from django.apps import apps
 from django.utils import translation
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
-from live.operations import AI, INTERNAL, registry
+from live.operations import AI, registry
 
 from base.cards import check_of
 from base.tenancy.tests.business import HUB_DB
@@ -263,22 +263,17 @@ def test_the_system_only_permission_is_declared_by_no_app():
 
 
 def test_every_operation_tells_the_assistant_what_it_does():
-    """Typed (``AI``), or a dict with its card's summary or its check, with what it does and how people ask for it in
-    English and Spanish (test_assistant_asks.py); the screen's health data, the sale's reactions and what names a record
-    on the card are no tool (``INTERNAL``)."""
+    """With what it does, its card's summary and its check; the screen's health data, the sale's reactions and what names a
+    record on the card are no tool."""
     for name, op in customer_operations().items():
         if name in SCREEN_ONLY | SYSTEM_ONLY | CARD_ONLY | FILE_ONLY:
-            assert op.ai is INTERNAL, name
+            assert not op.ai_spec(), name
             continue
-        if name in CARD_SUMMARY:
-            assert isinstance(op.ai, dict) and callable(op.ai["summary"]), name
-        elif name not in CHECKED:
-            assert isinstance(op.ai, AI), name
+        assert callable(op.confirmation.summary) == (name in CARD_SUMMARY), name
         assert check_of(op) == CHECKED.get(name), name
         spec = op.ai_spec()
         assert isinstance(spec, AI), name
         assert len(spec.description) > 20, name
-        assert set(spec.asks) == {"en", "es"}, name
 
 
 def test_commands_declare_their_risk_and_queries_do_not():
@@ -287,12 +282,12 @@ def test_commands_declare_their_risk_and_queries_do_not():
             continue
         if op.kind == "command":
             expected = "high" if name in HIGH_RISK else "normal"
-            assert op.ai_spec().risk == expected, name
+            assert op.confirmation.risk == expected, name
         elif name == "customer.customer.export":
             # The one query the assistant confirms: it hands out the whole directory's personal data.
-            assert op.ai_spec().risk == "high"
+            assert op.confirmation.risk == "high"
         else:
-            assert op.ai_spec().risk == "normal", name
+            assert op.confirmation.risk == "normal", name
 
 
 def test_api_keys_reach_what_the_product_exposed():

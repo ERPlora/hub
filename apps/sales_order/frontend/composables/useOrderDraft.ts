@@ -4,7 +4,8 @@
 import { computed, type MaybeRefOrGetter, type Ref, ref, toValue } from 'vue';
 
 import { type DraftLine, readKilos, totals } from '../lib/totals';
-import { type CustomerRow, isPriced, type LineIn, type OrderOut, type PricedRow, type ProductRow, type WeightIn } from '../operations';
+import type { CustomerRow, LineIn, OrderOut, ProductRow, WeightIn } from '../../../../frontend/generated/operation-types/sales_order';
+import { isPriced, type PricedRow } from '../lib/pricedRow';
 
 /** The discount the Price lists rule for a line's boxes gives it: its percent, as the API writes it, and the rule's name. */
 export interface Offer {

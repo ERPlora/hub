@@ -17,6 +17,7 @@ from django.conf import settings
 from live import assistant as shared
 from live.operations import registry
 
+from base.operation_description import description_of
 from base.tests.po import po_messages
 
 #: A quotation as the descriptions write one: «…», "…" or “…”.
@@ -62,7 +63,7 @@ TOOLS = sorted(name for name, op in registry.items() if shared.is_tool(op))
 
 @pytest.mark.parametrize("name", TOOLS)
 def test_a_tool_description_quotes_no_text_of_the_screens_in_english(name):
-    assert quoted_screen_texts(shared.description(registry[name])) == []
+    assert quoted_screen_texts(description_of(registry[name])) == []
 
 
 #: The clause of a field's description that says what an empty value becomes, up to its end.

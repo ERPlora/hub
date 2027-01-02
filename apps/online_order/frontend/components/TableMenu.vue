@@ -31,7 +31,7 @@ import { useSentOrders } from '../composables/useSentOrders';
 import { type AheadDetails, aheadBlock, aheadWays, NO_DETAILS, turnedOffBy, type Way } from '../lib/ahead';
 import { addLine, basketCount, type BasketLine, basketTotal, PORTION, setQuantity, toSend } from '../lib/basket';
 import { refusedLine } from '../lib/refused-line';
-import type { MenuComboOut, MenuItemOut, PublicMenuOut } from '../operations';
+import type { MenuComboOut, MenuItemOut, PublicMenuOut } from '../../../../frontend/generated/operation-types/online_order';
 import BasketSheet from './BasketSheet.vue';
 import type { PickGroup } from './ChoicePicker.vue';
 import DishSheet, { type Added, type OpenedDish } from './DishSheet.vue';

@@ -11,8 +11,9 @@ from django.utils import timezone
 from django.utils.translation import override
 from live.context import OperationContext, Scope
 from live.meta import module_configs
-from live.operations import AI, get
+from live.operations import get
 
+from base.operation_description import description_of
 from base import home, meter
 from base.models.activation import AppActivation
 from base.models import Membership
@@ -636,17 +637,5 @@ def test_the_bell_of_a_hub_hears_only_its_own_motives(hub_a, hub_b):
 # ── The assistant ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
-def test_who_runs_the_business_can_ask_the_assistant_the_same():
-    op = get("base.plan.usage")
-
-    assert isinstance(op.ai, AI)
-    assert "¿cuánto espacio me queda?" in op.ai.asks["es"]
-    assert "¿cuántas peticiones llevamos este mes?" in op.ai.asks["es"]
-    assert "how much space do I have left?" in op.ai.asks["en"]
-    assert "how many requests have we had this month?" in op.ai.asks["en"]
-
-
 def test_the_assistant_is_no_longer_told_the_connections_are_not_measured():
-    from live.assistant import description
-
-    assert "not measured" not in description(get("base.system.status"))
+    assert "not measured" not in description_of(get("base.system.status"))

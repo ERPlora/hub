@@ -3,7 +3,7 @@ import { FloorPartyChoice, FormModal } from '@erplora/ui/components';
 import { computed, ref } from 'vue';
 
 import { usePartyLines } from '../composables/usePartyLines';
-import type { TableOut } from '../operations/floor';
+import type { TableOut } from '../../../../frontend/generated/operation-types/table';
 
 const props = defineProps<{
   table: TableOut | null;

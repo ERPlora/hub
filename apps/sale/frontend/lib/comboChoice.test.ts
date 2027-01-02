@@ -2,7 +2,7 @@
 // course or a dish's group of options is short and the total it previews.
 import { describe, expect, it } from 'vitest';
 
-import type { SaleComboOut, SaleGroupOut } from '../../../combo/frontend/operations';
+import type { SaleComboOut, SaleGroupOut } from '../../../../frontend/generated/operation-types/combo';
 import { comboChoices, comboShort, comboTotal, dishesCents, dishLabel, dishShort, pickedDishes, withDishOptions } from './comboChoice';
 import { type ChoiceGroup, choose, initialChoice } from './modifierChoice';
 
@@ -22,7 +22,10 @@ const menu = (groups: SaleGroupOut[]): SaleComboOut => ({
   kitchen_name: 'MENU',
   price: 1350,
   supply_kind: 'service',
+  tax_category_key: null,
   sort_order: 0,
+  image: '',
+  image_url: '',
   groups,
 });
 

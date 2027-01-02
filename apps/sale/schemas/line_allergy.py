@@ -13,4 +13,5 @@ class OrderSetLineAllergyIn(OrderLineRefIn):
         title=CUSTOMERS_ALLERGY,
         description="All the allergens the person it is for must not eat, by their codes, of the fourteen that must "
         "be declared: they replace the ones marked; an empty list takes the allergy off.",
+        examples=[["gluten", "milk"]],
     )

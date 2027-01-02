@@ -10,7 +10,7 @@ import { computed, shallowRef } from 'vue';
 
 import { useT } from '../composables/useT';
 import { refusal } from '../lib/refusal';
-import type { RegisterOut } from '../operations/registers';
+import type { RegisterOut } from '../../../../frontend/generated/operation-types/cash_register';
 import RegisterModal from './RegisterModal.vue';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 

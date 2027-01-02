@@ -8,10 +8,10 @@ import { computed } from 'vue';
 
 import { useT } from '../../../../base/frontend/lib/translate';
 import type { Folder } from '../composables/useFolders';
-import type { AccountOut } from '../operations/accounts';
+import type { EmailAccountOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 const props = defineProps<{
-  accounts: readonly AccountOut[] | undefined;
+  accounts: readonly EmailAccountOut[] | undefined;
   loading: boolean;
   /** The chosen account's id; `''` is «All». */
   selected: string;

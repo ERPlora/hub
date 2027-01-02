@@ -6,7 +6,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
 from ninja import Field, Schema
-from pydantic import ValidationInfo, field_validator, model_validator
+from pydantic import ConfigDict, ValidationInfo, field_validator, model_validator
 
 from apps.modifier.models import MAX_OPTIONS
 from apps.modifier.schemas.fields import (
@@ -47,11 +47,18 @@ GroupSort = Literal[
 
 
 class GroupRefIn(_Input):
-    id: UUID | None = Field(None, title=GROUP, description="The group's id.", json_schema_extra=A_GROUP)
+    id: UUID | None = Field(
+        None,
+        title=GROUP,
+        description="The group's id.",
+        json_schema_extra=A_GROUP,
+        examples=["0193a1c3-3c4d-7e5f-8a6b-7c8d9e0f1a2b"],
+    )
     group: Said | None = Field(
         None,
         description="The group's name, when its id is not known (e.g. «Sauces»).",
         json_schema_extra=unless_given(A_GROUP_BY_NAME, "id"),
+        examples=["Sauces"],
     )
 
     @model_validator(mode="after")
@@ -63,12 +70,13 @@ class GroupRefIn(_Input):
 
 class GroupListIn(PageIn):
     search: Search | None = Field(
-        None, description="Part of the name or of the kitchen name."
+        None, description="Part of the name or of the kitchen name.", examples=["sauce"]
     )
     name: Search | None = Field(None, description="Part of the name.")
     required: bool | None = Field(
         None,
         description="Only required groups (true: minimum 1 or more) or only optional ones (false).",
+        examples=[True],
     )
     sort: GroupSort = Field(
         "sort_order",
@@ -77,6 +85,15 @@ class GroupListIn(PageIn):
 
 
 class GroupIn(_Input):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"name": "Doneness", "kitchen_name": "DONENESS", "min_choices": 1, "max_choices": 1},
+                {"name": "Sauces", "max_choices": 2},
+            ],
+        }
+    )
+
     name: Name = Field(
         description="The group's name, unique in the business (e.g. «Sauces»)."
     )
@@ -110,6 +127,15 @@ class GroupIn(_Input):
 
 class GroupPatchIn(GroupRefIn):
     """Only the fields sent are changed; ``null`` leaves one as it is."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"group": "Sauces", "max_choices": 3},
+                {"id": "0193a1c3-3c4d-7e5f-8a6b-7c8d9e0f1a2b", "name": "Burger sauces", "sort_order": 2},
+            ],
+        }
+    )
 
     name: Name | None = Field(None, description="New name.")
     kitchen_name: KitchenName | None = Field(

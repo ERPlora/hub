@@ -7,7 +7,7 @@ from django.conf import settings
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 
 from base import business
 from base.auth import SAAS_PANEL_PATH, saas_url
@@ -22,7 +22,7 @@ from base.schemas.hub_registry import HubGetIn, HubGetOut, HubsBySlugIn, HubsByS
 
 
 # Not an assistant tool: the platform's door (/internal, the SaaS), no person.
-@operation("base.hub.get", kind="query", permission=None, input=HubGetIn, output=HubGetOut, ai=INTERNAL)
+@operation("base.hub.get", kind="query", permission=None, input=HubGetIn, output=HubGetOut)
 def hub_get(ctx: OperationContext, data: HubGetIn) -> dict[str, Any]:
     """The registry's row of ``data.id``, control's active freeze and when the business's move asked for its night
     starts, for the SaaS's signed status poll.
@@ -42,7 +42,7 @@ def hub_get(ctx: OperationContext, data: HubGetIn) -> dict[str, Any]:
 
 
 # Not an assistant tool: the platform's door (/internal, the SaaS), no person.
-@operation("base.hub.by_slugs", kind="query", permission=None, input=HubsBySlugIn, output=HubsBySlugOut, ai=INTERNAL)
+@operation("base.hub.by_slugs", kind="query", permission=None, input=HubsBySlugIn, output=HubsBySlugOut)
 def hubs_by_slugs(ctx: OperationContext, data: HubsBySlugIn) -> dict[str, Any]:
     """The registry's status of each of ``data.slugs`` (``None`` without a row), in their order, for the platform
     only: ``seed_local_hubs --check`` asks it about ``a`` and ``b``."""
@@ -65,37 +65,17 @@ def registry_rows() -> list[Hub]:
     permission=VIEW_HOME,
     input=BusinessIn,
     output=BusinessOut,
-    ai=AI(
-        description=(
-            "Reads this business's name, country, time zone, language and currency, as erplora.com registered it, and "
-            "whether it has a logo (uploaded in Settings › Business). Its name, time zone and language are changed on erplora.com by the owner or an administrator, never here. Its "
-            "country no longer changes once the business is ready, and its currency is always the country's: it "
-            "changes only with the country. Without settings_url and not a demo, it is ERPlora's own business: only "
-            "ERPlora sets all of this, on its server."
-        ),
-        asks={
-            "en": (
-                "what currency is the business in?",
-                "what's our time zone?",
-                "under what name is the business registered?",
-            ),
-            "es": (
-                "¿en qué moneda trabaja el negocio?",
-                "¿qué zona horaria tenemos?",
-                "¿con qué nombre está dado de alta el negocio?",
-            ),
-        },
-    ),
 )
 def business_get(ctx: OperationContext, data: BusinessIn) -> dict:
-    """Settings › Business and what the old ``/api/hub/context`` gave: the business as the
-    SaaS registered it, from the registry of this scope, never another's. The currency is its country's
-    (``base.business``); a demo has no business on erplora.com, hence no address to change it, and the deployment's
-    zone and language until the SaaS says otherwise. ERPlora's own hub is ERPlora itself, the issuer of
-    its invoices: its legal name and country from ``PLATFORM_ISSUER_*`` and its language from
-    ``PLATFORM_HUB_LANGUAGE``, row or not (``create_platform_hub`` makes it), so its currency is the one its invoices
-    and its apps charge in; nothing of it is changed on erplora.com. Every app asks for that currency through
-    ``base.operations.business_currency``."""
+    """The business as erplora.com registered it: its name, country, time zone, language and currency. Each is named in
+    the person's language, with its logo and where its settings are changed.
+
+    Its name, time zone and language are changed on erplora.com, never here. Its country no longer changes once the
+    business is ready, and its currency is always the country's. A demo has no business there, so it has no name and
+    takes the deployment's zone and language. Without settings_url and not a demo, it is ERPlora's own business, which
+    only ERPlora sets."""
+    # ERPlora's own hub is ERPlora itself, the issuer of its invoices: its legal name, country and language come from
+    # the settings, row or not, so its currency is the one its invoices and its apps charge in.
     if is_platform_hub(ctx.scope):
         return _business(
             ctx,
@@ -150,19 +130,9 @@ def _business(  # noqa: PLR0913
     permission=VIEW_HOME,
     input=LocationListIn,
     output=LocationListOut,
-    ai=AI(
-        description=(
-            "Lists the places this business works in (its shops, bars or salons), the default one first, and whether "
-            "each is still in use. A business with one place has only its default one."
-        ),
-        asks={
-            "en": ("which shops do we have?", "list our locations", "which is our main salon?"),
-            "es": ("¿qué locales tenemos?", "¿cuáles son nuestras tiendas?", "¿cuál es el local principal?"),
-        },
-    ),
 )
 def location_list(ctx: OperationContext, data: LocationListIn) -> dict:
-    """The business's locations, for everyone of the hub: the default first, then by name, those no longer in use
+    """The business's locations, for anyone of the business: the default first, then by name, the ones no longer in use
     too."""
     rows = Location.objects.order_by("-is_default", "name", "id")
     return {

@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type Component, defineComponent } from 'vue';
 
 import { askToDelete, confirmDeletion } from '../../../../base/frontend/__tests__/table-delete';
-import type { GroupOut } from '../operations';
+import type { GroupOut } from '../../../../frontend/generated/operation-types/modifier';
 import { EMPLOYEE, errorFrame, flush, type MountOptions, mountModifier, page } from '../__tests__/mount-modifier';
 import GroupFormModal from '../components/GroupFormModal.vue';
 import GroupSheet from '../components/GroupSheet.vue';

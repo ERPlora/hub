@@ -7,6 +7,7 @@ import datetime as dt
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, PermissionDenied
 from live.operations import operation
@@ -76,23 +77,10 @@ def _transition(  # noqa: PLR0913
     input=AppointmentRefIn,
     output=AppointmentOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "confirm Teresa's pending appointment",
-                "accept the appointment Paula is waiting on",
-            ),
-            "es": (
-                "da por buena la cita pendiente de Teresa",
-                "acepta la cita que tiene pendiente Paula",
-            ),
-        },
-        "description": "Confirm a pending appointment (a booking the customer made, waiting for review).",
-        "risk": "normal",
-        "check": "appointment.appointment.find",
-    },
+    confirm=Confirm(check="appointment.appointment.find"),
 )
 def confirm(ctx: OperationContext, data: AppointmentRefIn) -> dict:
+    """Confirms a pending appointment, such as a booking the customer made herself that waits for review."""
     return _transition(
         ctx,
         data,
@@ -112,23 +100,10 @@ def confirm(ctx: OperationContext, data: AppointmentRefIn) -> dict:
     input=AppointmentRefIn,
     output=AppointmentOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "Clara is here, start her appointment",
-                "Sara just walked in for her 10 o'clock",
-            ),
-            "es": (
-                "ya está aquí Clara, empieza su cita",
-                "ha llegado Sara a su cita de las 10:00, ponla en curso",
-            ),
-        },
-        "description": "The customer arrived: start the service of a pending or confirmed appointment.",
-        "risk": "normal",
-        "check": "appointment.appointment.find",
-    },
+    confirm=Confirm(check="appointment.appointment.find"),
 )
 def start(ctx: OperationContext, data: AppointmentRefIn) -> dict:
+    """Starts a pending or confirmed appointment: the customer arrived and the service begins."""
     return _transition(
         ctx,
         data,
@@ -148,24 +123,11 @@ def start(ctx: OperationContext, data: AppointmentRefIn) -> dict:
     input=AppointmentRefIn,
     output=AppointmentOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "Julia's appointment is finished",
-                "mark Pilar's appointment as completed",
-            ),
-            "es": (
-                "ya hemos acabado con la cita de Julia",
-                "da por completada la cita de Pilar",
-                "ya está prestado el tinte de Clara, da su cita por acabada",
-            ),
-        },
-        "description": "Complete an appointment in progress (or confirmed). Charging it also completes it.",
-        "risk": "normal",
-        "check": "appointment.appointment.find",
-    },
+    confirm=Confirm(check="appointment.appointment.find"),
 )
 def complete(ctx: OperationContext, data: AppointmentRefIn) -> dict:
+    """Marks an appointment in progress (or confirmed) as completed: the service is done. It charges nothing;
+    charging an appointment also completes it."""
     return _transition(
         ctx,
         data,
@@ -185,25 +147,11 @@ def complete(ctx: OperationContext, data: AppointmentRefIn) -> dict:
     input=AppointmentRefIn,
     output=AppointmentOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "Inés never showed up for her appointment",
-                "mark Carmen's appointment as a no-show",
-            ),
-            "es": (
-                "Inés no vino a su cita",
-                "apunta que Carmen faltó a la cita de ayer",
-                "Beatriz no se ha presentado a su cita de las 12:00",
-            ),
-        },
-        "description": "Record that the customer did not show up, once the appointment's time has passed (pending or "
-        "confirmed, not charged).",
-        "risk": "high",
-        "check": "appointment.appointment.find",
-    },
+    confirm=Confirm(risk="high", check="appointment.appointment.find"),
 )
 def mark_no_show(ctx: OperationContext, data: AppointmentRefIn) -> dict:
+    """Records that the customer did not show up, once the appointment's time has passed. It must be pending or
+    confirmed, and not charged."""
     appointment = find_appointment(ctx, data.id, data.number)
     _refuse_with_open_check(appointment)
     if (
@@ -250,27 +198,18 @@ def _refuse_outside_the_policy(appointment) -> None:
     input=CancelIn,
     output=AppointmentOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "cancel Beatriz's appointment on Friday",
-                "Sara can't make it, call off her appointment",
-            ),
-            "es": (
-                "anula la cita del viernes de Beatriz",
-                "a Sara le ha surgido algo, cancela su cita del jueves",
-            ),
-        },
-        "description": "Cancel an appointment (pending, confirmed or no-show; not a charged one), with an optional "
-        "reason; its time becomes free. on_behalf_of_customer=true (with the customer) when she cancels herself: it "
-        "must be hers and the business's cancellation policy applies.",
-        "risk": "high",
-        "check": ("appointment.appointment.find", "appointment.customer.asking"),
-        # An automation cancels anybody's (``is_own``), so a yes to it is only of someone who may too (FLOW-F28).
-        "yes_permission": CHANGE_ALL,
-    },
+    # An automation cancels anybody's (``is_own``), so a yes to it is only of someone who may too (FLOW-F28).
+    confirm=Confirm(
+        risk="high",
+        check=("appointment.appointment.find", "appointment.customer.asking"),
+        yes_permission=CHANGE_ALL,
+    ),
 )
 def cancel(ctx: OperationContext, data: CancelIn) -> dict:
+    """Cancels an appointment and frees its time; the record stays, with an optional reason in its history. A
+    pending, confirmed or no-show one can be cancelled, never a charged one. When the customer herself cancels,
+    on_behalf_of_customer goes true with the customer: it must be hers and the business's cancellation policy
+    applies."""
     appointment = find_appointment(ctx, data.id, data.number, lock=True)
     by_customer = _acting_for_customer(ctx, appointment, data)
     if (

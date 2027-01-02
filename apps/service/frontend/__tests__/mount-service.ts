@@ -6,13 +6,13 @@ import type { Component } from 'vue';
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { type BusinessMountOptions, mountInShell, overBase, settle } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { business as baseBusiness } from '../../../../base/frontend/__tests__/business';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
 /** The hub's business (`base.business.get`, the platform's): one in Spain, in euros, unless a test says another
  *  (the money a price, a voucher and a sale are painted and typed in is the business's; service-business-currency). */
-export function business(fields: Partial<Business> = {}): Business {
+export function business(fields: Partial<BusinessOut> = {}): BusinessOut {
   return baseBusiness({ name: 'Salón Ana', settings_url: 'https://erplora.com/hubs/salon-ana/settings', ...fields });
 }
 

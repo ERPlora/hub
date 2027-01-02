@@ -18,8 +18,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useT } from '../composables/useT';
 import type { PrinterDraft } from '../lib/discovery';
 import { refusal } from '../lib/refusal';
-import type { PaperWidth, PrinterKind, Usage } from '../operations/fields';
-import type { PrinterOut } from '../operations/printers';
+import type { PrinterOut } from '../../../../frontend/generated/operation-types/printing';
 import type { PrinterProfile } from './PrinterAdvanced.vue';
 import PrinterAdvanced from './PrinterAdvanced.vue';
 import PrintingNameField from './PrintingNameField.vue';
@@ -30,9 +29,9 @@ const props = withDefaults(defineProps<{ printer: PrinterOut | null; draft?: Pri
 
 const open = defineModel<boolean>('open', { required: true });
 
-const KINDS: readonly PrinterKind[] = ['network', 'usb', 'bluetooth', 'system'];
-const USAGES: readonly Usage[] = ['receipt', 'kitchen', 'bar', 'label'];
-const PAPERS: readonly PaperWidth[] = [80, 58];
+const KINDS: readonly PrinterOut['kind'][] = ['network', 'usb', 'bluetooth', 'system'];
+const USAGES: readonly PrinterOut['usage'][] = ['receipt', 'kitchen', 'bar', 'label'];
+const PAPERS: readonly PrinterOut['paper_width'][] = [80, 58];
 const DEFAULT_PORT = '9100';
 /** What a printer prints with out of the box: every letter comes out as an image. */
 const AS_IMAGE: PrinterProfile = { print_mode: 'graphic', graphic_command: 'raster', encoding: 'cp858', code_table: 19 };
@@ -43,7 +42,7 @@ const profileOf = (p: PrinterOut): PrinterProfile => ({
   encoding: p.encoding,
   code_table: p.code_table,
 });
-const ADDRESS_LABEL: Record<Exclude<PrinterKind, 'system'>, string> = {
+const ADDRESS_LABEL: Record<Exclude<PrinterOut['kind'], 'system'>, string> = {
   network: 'printing.modal.host',
   bluetooth: 'printing.modal.mac',
   usb: 'printing.modal.queue',
@@ -54,11 +53,11 @@ const create = useCommand('printing.printer.create');
 const update = useCommand('printing.printer.update');
 
 const name = shallowRef('');
-const kind = shallowRef<PrinterKind>('network');
+const kind = shallowRef<PrinterOut['kind']>('network');
 const address = shallowRef('');
 const port = shallowRef(DEFAULT_PORT);
-const paper = shallowRef<PaperWidth>(80);
-const usage = shallowRef<Usage>('receipt');
+const paper = shallowRef<PrinterOut['paper_width']>(80);
+const usage = shallowRef<PrinterOut['usage']>('receipt');
 const active = shallowRef(true);
 const autoCut = shallowRef(true);
 const profile = shallowRef<PrinterProfile>(AS_IMAGE);
@@ -75,7 +74,7 @@ watch(
     kind.value = p?.kind ?? 'network';
     address.value = p?.address ?? '';
     port.value = p?.port != null ? String(p.port) : DEFAULT_PORT;
-    paper.value = (p?.paper_width as PaperWidth | undefined) ?? 80;
+    paper.value = p?.paper_width ?? 80;
     usage.value = props.printer?.usage ?? 'receipt';
     active.value = props.printer?.is_active ?? true;
     autoCut.value = props.printer?.auto_cut ?? true;
@@ -182,7 +181,7 @@ const canDismiss = useUnsavedFormOnOpen(
           mode="md"
           interface="popover"
           :value="kind"
-          @ion-change="kind = $event.detail.value as PrinterKind"
+          @ion-change="kind = $event.detail.value as PrinterOut['kind']"
         >
           <ion-select-option
             v-for="option in KINDS"
@@ -206,7 +205,7 @@ const canDismiss = useUnsavedFormOnOpen(
           <ion-input
             data-testid="printing-printer-address"
             name="address"
-            :label="t(ADDRESS_LABEL[kind as Exclude<PrinterKind, 'system'>])"
+            :label="t(ADDRESS_LABEL[kind as Exclude<PrinterOut['kind'], 'system'>])"
             label-placement="stacked"
             fill="outline"
             mode="md"
@@ -238,7 +237,7 @@ const canDismiss = useUnsavedFormOnOpen(
           mode="md"
           interface="popover"
           :value="paper"
-          @ion-change="paper = Number($event.detail.value) as PaperWidth"
+          @ion-change="paper = Number($event.detail.value) as PrinterOut['paper_width']"
         >
           <ion-select-option
             v-for="option in PAPERS"
@@ -280,7 +279,7 @@ const canDismiss = useUnsavedFormOnOpen(
           :disabled="isSystem"
           :error-text="fieldErrors.usage"
           :class="{ 'ion-invalid': !!fieldErrors.usage, 'ion-touched': !!fieldErrors.usage }"
-          @ion-change="usage = $event.detail.value as Usage"
+          @ion-change="usage = $event.detail.value as PrinterOut['usage']"
         >
           <ion-select-option
             v-for="option in USAGES"

@@ -18,10 +18,13 @@ SAY_WHICH_PRODUCT = _("Say which product: its id, or its SKU or name.")
 
 
 class _Product(_Input):
-    product_id: UUID | None = Field(None, description="The product's id.")
+    product_id: UUID | None = Field(
+        None, description="The product's id.", examples=["0193a1c3-1a2b-7c3d-8e4f-5a6b7c8d9e0f"]
+    )
     product: Said | None = Field(
         None,
         description="The product's SKU or name, when its id is not known (e.g. said aloud).",
+        examples=["Classic burger"],
     )
 
     @model_validator(mode="after")
@@ -41,6 +44,7 @@ class ResolveIn(_Product):
         max_length=MAX_PICKS,
         description="The ids of the options chosen, in the order they were chosen; an option repeated is chosen "
         "that many times.",
+        examples=[["0193a1c3-4d5e-7f6a-9b7c-8d9e0f1a2b3c", "0193a1c3-5e6f-7a7b-8c8d-9e0f1a2b3c4d"]],
     )
 
 

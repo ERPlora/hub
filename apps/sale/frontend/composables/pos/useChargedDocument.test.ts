@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
 import { mountSale } from '../../__tests__/mount-sale';
-import type { SaleOut } from '../../operations/sales';
+import type { SaleOut } from '../../../../../frontend/generated/operation-types/sale';
 import { useChargedDocument } from './useChargedDocument';
 
 const SALE = { id: 'sale-1', number: '20261222-0001', appointment_id: 'a1' } as SaleOut;

@@ -11,7 +11,17 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import ConfigDict
 
-from apps.invoice.schemas.fields import A_REFUND, A_SALE, NEXT_NUMBER, SALE, InvoiceRefIn, InvoiceTypeCode, _text
+from apps.invoice.schemas.fields import (
+    A_REFUND,
+    A_SALE,
+    EXAMPLE_REFUND_ID,
+    EXAMPLE_SALE_ID,
+    NEXT_NUMBER,
+    SALE,
+    InvoiceRefIn,
+    InvoiceTypeCode,
+    _text,
+)
 from apps.invoice.schemas.invoices import WithholdingOut
 
 RectificationType = Literal["R1", "R2", "R3", "R4"]
@@ -20,8 +30,10 @@ RectificationType = Literal["R1", "R2", "R3", "R4"]
 class RectificationPreviewIn(InvoiceRefIn):
     """The invoice to rectify, with the reason and the type the rectification will be sent with."""
 
-    reason: _text(500, min_length=1) = Field(title=gettext_noop("Reason"),
-        description="Why it is rectified; printed on the rectifying invoice."
+    reason: _text(500, min_length=1) = Field(
+        title=gettext_noop("Reason"),
+        description="Why it is rectified; printed on the rectifying invoice.",
+        examples=["Wrong price charged for the set lunch menu"]
     )
     rectification_type: RectificationType | None = Field(
         None,
@@ -30,6 +42,7 @@ class RectificationPreviewIn(InvoiceRefIn):
         "debts, R4 other causes. A simplified invoice (ticket) is always rectified as R5.",
         # No field of the models has this name: the assistant's card says each code by the kinds of ``invoice_type``.
         json_schema_extra={"choices_of": "invoice_type"},
+        examples=["R1"],
     )
 
 
@@ -51,6 +64,7 @@ class FromRefundIn(Schema):
         title=gettext_noop("Sale refund"),
         description="Id of the refund document of the Sales app.",
         json_schema_extra=A_REFUND,
+        examples=[EXAMPLE_REFUND_ID],
     )
 
 
@@ -59,7 +73,9 @@ class FromVoidIn(Schema):
 
     model_config = ConfigDict(extra="ignore")
 
-    sale_id: UUID = Field(title=SALE, description="Id of the voided sale.", json_schema_extra=A_SALE)
+    sale_id: UUID = Field(
+        title=SALE, description="Id of the voided sale.", json_schema_extra=A_SALE, examples=[EXAMPLE_SALE_ID]
+    )
 
 
 class RectifiedOut(Schema):
@@ -77,7 +93,9 @@ class RectifiedOut(Schema):
 
 
 class PreviewLineOut(Schema):
-    description: str
+    description: str = Field(
+        description="What the line says: the original's line or, by differences, what of that rate came back."
+    )
     quantity: Decimal = Field(description="Negative: the quantity carries the sign, the price does not.")
     tax_rate: Decimal = Field(description="Its rate, %.")
     base_amount: int = Field(description="Its base, in cents (negative).", json_schema_extra={"money": True})
@@ -109,6 +127,6 @@ class RectificationPreviewOut(WithholdingOut):
     base_amount: int = Field(title=gettext_noop("Tax base"), description="Its base, in cents (negative).", json_schema_extra={"money": True})
     tax_amount: int = Field(title=gettext_noop("Tax"), description="Its tax, in cents (negative).", json_schema_extra={"money": True})
     total_amount: int = Field(description="Its total, in cents (negative).", json_schema_extra={"money": True})
-    currency: str
+    currency: str = Field(description="Its currency, ISO 4217 (EUR).")
     currency_decimals: int = Field(description="The decimals of its currency (2 in EUR): its amounts' minor unit.")
     lines: list[PreviewLineOut] = Field(description="Its lines.")

@@ -34,6 +34,13 @@ A_JOB_SAID = names("printing.job.check", by="reference", name=("label",), as_sai
 #: A printer of a list of them, by its id (a device's printers).
 PrinterId = Annotated[UUID, Field(json_schema_extra=A_PRINTER)]
 
+# The ids the examples of the schemas show: a printer, a job and a device's registration (UUIDv7, as every key), and a
+# device's own id (the one its browser profile keeps).
+PRINTER_ID_EXAMPLE = "0193a5e2-7c4b-7d21-9f3a-5b8c2e1d4a60"
+JOB_ID_EXAMPLE = "0193a5f0-1e2d-7a45-8b6c-3d9e0f1a2b3c"
+DEVICE_ID_EXAMPLE = "0193a4c8-5d6e-7f80-a1b2-c3d4e5f6a7b8"
+OWN_DEVICE_ID_EXAMPLE = "3f1c9a52-6b0e-4c1d-9a77-0d2b5f8e4c11"
+
 
 def _text(max_length: int, min_length: int = 0) -> type[str]:
     return Annotated[str, StringConstraints(strip_whitespace=True, min_length=min_length, max_length=max_length)]
@@ -92,8 +99,8 @@ class EmptyIn(Closed):
 
 
 class PageIn(Closed):
-    limit: int = Field(50, ge=1, le=100, description="Rows per page, 1 to 100.")
-    offset: int = Field(0, ge=0, description="Rows to skip.")
+    limit: int = Field(50, ge=1, le=100, description="Rows per page, 1 to 100.", examples=[20])
+    offset: int = Field(0, ge=0, description="Rows to skip.", examples=[40])
 
 
 class Page(Schema, Generic[T]):

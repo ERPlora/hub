@@ -6,7 +6,7 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import StringConstraints, ValidationInfo, field_validator
+from pydantic import ConfigDict, StringConstraints, ValidationInfo, field_validator
 
 from base.printable_text import PRINTABLE
 from base.schemas.assistant import IN_OWN_WORDS, names, unless_given
@@ -45,6 +45,8 @@ def _clean(options: list[str]) -> list[str]:
 
 
 class CustomFieldListIn(Schema):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"entity": "customer.customer", "is_active": True}]})
+
     entity: str | None = Field(None, max_length=80, description=f"Only the fields of these records. {ENTITY}")
     search: str | None = Field(None, max_length=200, description="Text to look for in the name.")
     field_type: FieldType | None = Field(None, description="Only fields of this type.")
@@ -81,11 +83,22 @@ class CustomFieldShape(Schema):
 
 
 class CustomFieldIn(CustomFieldShape):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"entity": "customer.customer", "name": "Hair type", "field_type": "select",
+                 "options": ["Fine", "Normal", "Thick"]}
+            ]
+        }
+    )
+
     entity: _text(80, 1) = Field(description=ENTITY)
 
 
 class CustomFieldRefIn(Schema):
     """A field by its ``id`` or by its name (``field``); the id wins."""
+
+    model_config = ConfigDict(json_schema_extra={"examples": [{"field": "Hair type"}]})
 
     id: UUID | None = Field(None, title=CUSTOM_FIELD, description="The field's id.", json_schema_extra=A_FIELD)
     field: _text(200) | None = Field(
@@ -105,6 +118,10 @@ class CustomFieldRefIn(Schema):
 
 
 class CustomFieldPatchIn(CustomFieldRefIn):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"field": "Hair type", "options": ["Fine", "Normal", "Thick", "Curly"]}]}
+    )
+
     name: _text(100, 1) | None = Field(None, description="The new name.")
     field_type: FieldType | None = Field(None, description="The new type; not possible once records have values.")
     options: Options | None = Field(None, description="The new choices of a select field.")

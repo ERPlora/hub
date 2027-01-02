@@ -12,7 +12,7 @@ import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { addDish, type Answer, CODE, MENU, type MenuPage, OPTIONS, SENT, setup, setupWithSlots } from '../__tests__/menu-page';
 import { click, ionValue, settle } from '../__tests__/mount-online-order';
 import { words } from '../__tests__/table-page';
-import type { PublicOptionsOut } from '../operations';
+import type { PublicOptionsOut } from '../../../../frontend/generated/operation-types/online_order';
 
 beforeEach(() => sessionStorage.clear());
 

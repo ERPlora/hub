@@ -7,7 +7,7 @@ import json
 from live import assistant as shared
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import Hidden, Operation, operation, registry
+from live.operations import Operation, operation, registry
 
 from base import approvals, cards
 from base.permissions import VIEW_HOME
@@ -21,7 +21,7 @@ from base.schemas.operations import OperationCheckIn, OperationCheckOut
     permission=VIEW_HOME,
     input=OperationCheckIn,
     output=OperationCheckOut,
-    ai=Hidden(reason="system"),
+    not_for_models="system",
 )
 def check_operation(ctx: OperationContext, data: OperationCheckIn) -> dict:
     """Says whether a write would be refused, without running it, and why. It is refused when its data do not fit what it
@@ -39,8 +39,8 @@ def check_operation(ctx: OperationContext, data: OperationCheckIn) -> dict:
 
 def approved_as(op: Operation) -> str | None:
     """The write that does the same as ``op`` with a manager's approval, as its app declares it
-    (``ai={"approved_as": "<app>.<entity>.<a command>"}``)."""
-    return op.ai.get("approved_as") if isinstance(op.ai, dict) else None
+    (``confirm=Confirm(approved_as="<app>.<entity>.<a command>")``)."""
+    return op.confirmation.approved_as
 
 
 def _approved_as(ctx: OperationContext, op: Operation, outcome: str) -> str | None:

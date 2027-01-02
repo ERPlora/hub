@@ -8,7 +8,7 @@ from django.conf import settings
 from django.utils import translation
 from live.live_registry import live_registry
 from live.meta import Category, LiveAppConfig, Nav, SetupCheck, SetupStep, module_configs, permissions_for_role
-from live.operations import INTERNAL, registry
+from live.operations import registry
 
 from apps.tax import events as E
 from base import activation, home
@@ -91,28 +91,9 @@ def test_navigation_is_the_four_tabs_with_iconify_icons():
     ]
 
 
-#: The reads that are no assistant tool: what names a rule on the assistant's card; the model reads the rules by their
-#: list.
-INTERNAL_READS = {"tax.rule.get"}
-
-
-def test_every_operation_is_described_for_the_assistant():
-    # The assistant uses the app by voice and text with the user's own session: it sees every
-    # operation, and a write says how risky it is (high: fiscal, bulk).
-    ops = {name: op for name, op in registry.items() if name.startswith("tax.")}
-    assert len(ops) == 22
-    assert {name for name, op in ops.items() if op.ai is INTERNAL} == INTERNAL_READS
-    for name, op in ops.items():
-        if name in INTERNAL_READS:
-            assert (op.kind, op.expose_api) == ("query", False), name
-            continue
-        assert isinstance(op.ai, dict) and str(op.ai.get("description", "")).strip(), (
-            name
-        )
-        if op.kind == "command":
-            assert op.ai.get("risk") in {"normal", "high"}, name
-        else:
-            assert "risk" not in op.ai, name
+def test_what_names_a_rule_on_a_card_has_no_route():
+    assert len([name for name in registry if name.startswith("tax.")]) == 22
+    assert (registry["tax.rule.get"].kind, registry["tax.rule.get"].expose_api) == ("query", False)
 
 
 # The Home's step «Your taxes», which reads the same query as the notice of the tax screens (TAX-F17). The old module

@@ -1,4 +1,4 @@
-import type { BlockOut, ReportOut, ReportRowOut, SourceInfoOut } from '../operations';
+import type { BlockOut, ReportOut, ReportRowOut, SourceInfoOut } from '../../../../frontend/generated/operation-types/reports';
 
 export const SOURCES: SourceInfoOut[] = [
   { key: 'sales', label: 'Sales', operation: 'sale.sale.list', dated: true, columns: ['number', 'total'] },

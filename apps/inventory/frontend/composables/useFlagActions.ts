@@ -1,11 +1,12 @@
 import type { DataTableAction } from '@erplora/ui/components';
-import { type OutputOf, useCommand } from '@erplora/ui/sdk';
+import { useCommand } from '@erplora/ui/sdk';
 import { toastError } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
 import { useT } from './useT';
+import type { ProductDetailOut, ProductListRow, ProductOut } from '../../../../frontend/generated/operation-types/inventory';
 
-type Product = OutputOf<'inventory.product.list'>['rows'][number];
+type Product = ProductOut & Partial<Pick<ProductListRow, 'field_values'> & Pick<ProductDetailOut, 'custom_fields'>>;
 
 interface Flag {
   id: string;

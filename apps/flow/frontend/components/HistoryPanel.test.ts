@@ -3,9 +3,8 @@
 // why it failed and what to do, and its reference is copied for support. «See more» goes back further.
 import { describe, expect, it, vi } from 'vitest';
 
-import type { CatalogOut } from '../operations/catalog';
-import type { Step } from '../operations/document';
-import type { RunOut } from '../operations/runs';
+import type { CatalogOut, RunOut } from '../../../../frontend/generated/operation-types/flow';
+import type { Step } from '../lib/document';
 import { catalogNames, internalCodesIn, screenText } from '../__tests__/internal-codes';
 import { click, errorFrame, mountFlow, settle, whatsappReceived } from '../__tests__/mount-flow';
 import HistoryPanel from './HistoryPanel.vue';
@@ -40,6 +39,7 @@ const run = (id: string, over: Partial<RunOut> = {}): RunOut => ({
   started_at: '2026-10-15T10:00:00+02:00',
   finished_at: '2026-10-15T10:00:00+02:00',
   started_by: 'system',
+  by_platform: false,
   resumable: false,
   ...over,
 });

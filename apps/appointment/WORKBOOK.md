@@ -1255,7 +1255,7 @@ agenda tuya que enseñar.».
   `A_SERIES`) con el `label` de `appointment.recurring.get` (`series_label`: clienta, repetición, día de la semana
   si es semanal o quincenal, y hora, en el idioma de quien lee), que solo ve quien ve esa serie (`visible`); y el
   bloqueo (`BlockedTimeRefIn.id`, título «Bloqueo», `A_BLOCK`) con `appointment.blocked_time.get`, una lectura
-  interna (`ai=INTERNAL`, ni herramienta ni ruta; su nombre, en el catálogo de Automatizaciones) con el permiso de
+  interna (ni herramienta ni ruta; su nombre, en el catálogo de Automatizaciones) con el permiso de
   la lista (`view_schedule`), por su `label` (`block_label`: título, día, hora salvo de día entero, y profesional
   si es suyo). Tests: `tests/test_assistant_card_records.py`.
 - **Solapes con bloqueo**: reservar, mover y editar bloquean antes la ficha del profesional

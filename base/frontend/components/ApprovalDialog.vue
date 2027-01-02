@@ -12,7 +12,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { createBadgeReader } from '../lib/access';
 import { APPROVED, type ApprovalQuestion } from '../lib/approval';
 import { useBaseI18n } from '../lib/i18n';
-import type { ApprovalInput } from '../operations/approvals';
+import type { ApprovalIn } from '../../../frontend/generated/operation-types/base';
 import PinDoor from './PinDoor.vue';
 import { readFailed } from '../lib/live-read';
 
@@ -50,7 +50,7 @@ async function send(entry: { person: string; pin: string } | { badge: string }):
   if (busy.value) return;
   busy.value = true;
   error.value = '';
-  const input: ApprovalInput = { operation: props.question.operation, fingerprint: props.question.fingerprint, ...entry };
+  const input: ApprovalIn = { operation: props.question.operation, fingerprint: props.question.fingerprint, ...entry };
   try {
     const pass = await approve.run(input);
     toastSuccess(t('base.approval.approvedBy', { name: pass.approver }));

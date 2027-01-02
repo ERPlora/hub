@@ -9,7 +9,7 @@ from uuid import UUID
 
 from live.context import OperationContext
 from live.errors import AppInactive, NotFound
-from live.operations import INTERNAL, UnknownOperation, operation
+from live.operations import UnknownOperation, operation
 
 from apps.whatsapp_inbox import clock
 from apps.whatsapp_inbox.catalog_messages import heading, priced_name
@@ -48,7 +48,6 @@ class _Everything:
     permission="whatsapp_inbox.view",
     input=PublicInfoIn,
     output=PublicInfoOut,
-    ai=INTERNAL,
 )
 def public_info(ctx: OperationContext, data: PublicInfoIn) -> dict:
     site = _published(ctx)

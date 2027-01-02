@@ -13,7 +13,7 @@ import { BYE, EMPLOYEE, flush, type MountOptions, mountAttendance, page, settle 
 import CorrectionModal from '../components/CorrectionModal.vue';
 import HistoryModal from '../components/HistoryModal.vue';
 import PresenceCard from '../components/PresenceCard.vue';
-import type { RecordOut } from '../operations';
+import type { RecordOut } from '../../../../frontend/generated/operation-types/attendance';
 import RecordsPage from './RecordsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';

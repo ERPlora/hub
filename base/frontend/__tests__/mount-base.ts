@@ -9,7 +9,7 @@ import { type Component, type Ref } from 'vue';
 import { createMemoryHistory, createRouter, type RouteLocationRaw, type RouteMeta, type Router, type RouteRecordRaw } from 'vue-router';
 
 import { type ApiCall, type ApiHandler, flush } from '../../../packages/ui/src/sdk/__tests__/live-harness';
-import type { AppHelp } from '../operations-help';
+import type { AppHelpOut } from '../../../frontend/generated/operation-types/base';
 import PlanUpgradeLink from '../components/PlanUpgradeLink.vue';
 import { HUB_ASSISTANT } from '../lib/assistant-hub';
 import { forgetAppDistribution } from '../lib/app-distribution';
@@ -39,7 +39,7 @@ export const ADMIN: SessionMe = {
 
 export const EMPLOYEE: SessionMe = { ...OWNER, user: { id: 'u2', label: 'Leo' }, permissions: ['base.view_home', 'demo.view'] };
 
-export const help: AppHelp = {
+export const help: AppHelpOut = {
   app: 'table',
   name: 'Tables',
   language: 'en',
@@ -49,7 +49,7 @@ export const help: AppHelp = {
     { id: 'floor', title: 'Floor plan', path: '/table/floor-plan', text: 'The live room.' },
     { id: 'settings', title: 'Settings', path: '/table/settings', text: 'Room settings.' },
   ],
-  flows: [{ id: 'seat', title: 'Seat a party', screens: ['floor'], steps: '1. Tap a table.', failure: '', videos: [] }],
+  flows: [{ id: 'seat', title: 'Seat a party', screens: ['floor'], steps: '1. Tap a table.', failure: '', videos: [], tools: [] }],
 };
 
 export { business, POLISH } from './business';

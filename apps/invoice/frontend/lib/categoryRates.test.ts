@@ -3,8 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { GENERIC, genericAt } from '../__tests__/category-rates';
 import { QUOTE } from '../__tests__/quote';
 import { blankLine } from '../components/lines';
-import type { CategoryRatesOut } from '../operations/categoryRates';
-import type { QuoteOut } from '../operations/quotes';
+import type { CategoryRatesOut, QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 import { atCategoryRates, ratesBy, taxDiffers } from './categoryRates';
 
 const typed = blankLine(1, '21');

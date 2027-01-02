@@ -6,7 +6,7 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 
 from apps.customer.models import OrderLink
 from apps.customer.queries.reads import find_customer, page
@@ -33,15 +33,9 @@ def linked_customer_id(order_id: UUID) -> UUID | None:
     permission="customer.view",
     input=OrderIn,
     output=OrderCustomerOut,
-    ai=AI(
-        "Returns the customer linked to an open order, if any, so the till can put her back on a restored check.",
-        asks={
-            "en": ("who's on this order?", "whose tab is this?"),
-            "es": ("¿de quién es este pedido?", "¿qué cliente tiene la cuenta abierta?"),
-        },
-    ),
 )
 def order_customer(ctx: OperationContext, data: OrderIn) -> dict:
+    """The customer linked to an open order of Sales, if any."""
     return {"order_id": data.order_id, "customer_id": linked_customer_id(data.order_id)}
 
 
@@ -52,16 +46,10 @@ def order_customer(ctx: OperationContext, data: OrderIn) -> dict:
     input=OrderListIn,
     output=OrderPage,
     expose_api=True,
-    ai=AI(
-        "Lists the orders linked to a customer, newest first, each as Sales names it: its table or title while open, "
-        "the number of its sale once charged. The amounts live in the sale app.",
-        asks={
-            "en": ("what orders does Pedro have?", "list Ana's orders"),
-            "es": ("¿qué pedidos tiene el cliente Pedro?", "los pedidos de la clienta Ana"),
-        },
-    ),
 )
 def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
+    """Lists the orders linked to a customer, newest first, each as Sales names it: its table or title while open,
+    the number of its sale once charged. It has no amounts: those are in customer.purchase.list."""
     customer = find_customer(ctx, params.customer_id, params.customer)
     links = OrderLink.objects.filter(customer=customer)
     if params.search:
@@ -83,7 +71,7 @@ def _sales_names(ctx: OperationContext, order_ids: list[UUID]) -> dict[UUID, str
     return {row.order_id: row.name for row in named.rows} if named else {}
 
 
-# Not an assistant tool: what names the open order on the card of ``customer.order.link`` (``schemas.A_ORDER``). The
+# What names the open order on the card of ``customer.order.link`` (``schemas.A_ORDER``). The
 # order is Sales's, which Customers does not require: its name comes from Sales's own read, through the platform's one
 # door (BASE-F84), with that read's permission. Sales off or absent → 409 ``customer.sales_unavailable``.
 @operation(
@@ -92,7 +80,6 @@ def _sales_names(ctx: OperationContext, order_ids: list[UUID]) -> dict[UUID, str
     permission="customer.view",
     input=OrderIn,
     output=OrderNamedOut,
-    ai=INTERNAL,
 )
 def get_order(ctx: OperationContext, data: OrderIn) -> dict:
     unavailable = Conflict(str(SALES_UNAVAILABLE), code="customer.sales_unavailable")

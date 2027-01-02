@@ -45,17 +45,18 @@ NEVER_TOOLS = [*PLATFORM, "flow.secret.set"]
 
 def test_what_only_the_platform_runs_is_system_only():
     """A write under ``flow.system`` reacts to the outbox, makes a run's call or runs a scheduled task: in the hands of
-    the assistant it could start automations or make up how a call ended. «System only» keeps it out of every
-    catalogue, the next one too."""
+    the assistant it could start automations or make up how a call ended. Its permission, which no role holds, keeps
+    it out of every catalogue."""
     assert {"flow.run.react", "flow.run.record_call", "flow.schedule.fire_due"} <= set(PLATFORM)  # positive control
-    assert [name for name in PLATFORM if not shared.description(get(name)).startswith("System only")] == []
+    assert SYSTEM not in apps.get_app_config("flow").permissions
+    assert [name for name in PLATFORM if assistant.tools.is_tool(get(name))] == []
 
 
 def test_a_secrets_value_is_never_asked_for_in_a_chat():
     """A secret said in a chat has already reached the model and the history: the person types it in the automation's
     step, on the screen (as ChatGPT's actions, Zapier or Make ask for credentials: in their form, never in the chat)."""
     secret = get("flow.secret.set")
-    assert shared.description(secret).startswith("Not an assistant tool")
+    assert secret.not_for_models == "secret"
     assert not assistant.tools.is_tool(secret)
 
 

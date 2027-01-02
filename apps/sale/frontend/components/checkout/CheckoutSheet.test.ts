@@ -9,9 +9,7 @@ import { ref } from 'vue';
 
 import { business, click, flush, ionValue, MANAGER, type MountOptions, mountSale, resultFrame } from '../../__tests__/mount-sale';
 import { RECOVERY_DELAY_MS } from '../../composables/checkout/useCheckout';
-import type { CompleteIn, PreviewOut } from '../../operations/checkout';
-import type { SaleOut } from '../../operations/sales';
-import type { PaymentMethodOut } from '../../operations/settings';
+import type { CompleteIn, PaymentMethodOut, PreviewOut, SaleOut } from '../../../../../frontend/generated/operation-types/sale';
 import { ionModalStubOf } from '../../../../../packages/ui/src/components/FormModal/__tests__/ionModalStub';
 import { answerUnsavedQuestion } from '../../../../../base/frontend/__tests__/unsaved-form';
 import { unsavedChangesIn } from '../../../../../base/frontend/lib/system-back';

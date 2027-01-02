@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { EMPLOYEE, errorFrame, flush, ionProp, mountBase, subId } from '../__tests__/mount-base';
-import type { AccessSettings } from '../operations/access';
+import type { AccessSettingsOut } from '../../../frontend/generated/operation-types/base';
 import PinPolicyCard from './PinPolicyCard.vue';
 
-const FACTORY: AccessSettings = { pin_policy: 'per_shift', pin_inactivity_minutes: 5, pin_length: 4, can_change: true };
+const FACTORY: AccessSettingsOut = { pin_policy: 'per_shift', pin_inactivity_minutes: 5, pin_length: 4, can_change: true };
 
-async function card(data: AccessSettings | null = FACTORY, options: Parameters<typeof mountBase>[1] = {}, refuse = false) {
+async function card(data: AccessSettingsOut | null = FACTORY, options: Parameters<typeof mountBase>[1] = {}, refuse = false) {
   const mounted = await mountBase(PinPolicyCard, {
     ...options,
     onApi: ({ init }) =>

@@ -138,15 +138,13 @@ def test_the_three_operations_and_who_may_run_them():
     assert (set_op.kind, set_op.permission, set_op.input, set_op.output, set_op.expose_api) == (
         "command", "service.change_service", ServiceImageIn, ServiceOut, True,
     )
-    assert set_op.ai["risk"] == "normal" and "catalog:" in set_op.ai["description"]
+    assert set_op.confirmation.risk == "normal"
     assert (upload_op.kind, upload_op.permission, upload_op.input, upload_op.output) == (
         "command", "service.change_service", ServiceImageUploadIn, ServiceOut,
     )
-    assert upload_op.ai["description"].startswith("Not an assistant tool")
     assert (suggest_op.kind, suggest_op.permission, suggest_op.input, suggest_op.output) == (
         "query", "service.view_service", ServiceImageSuggestIn, ServiceImageSuggestOut,
     )
-    assert "never" in suggest_op.ai["description"]
 
 
 def test_the_image_a_write_sets_is_named_on_the_assistants_card_by_its_title():

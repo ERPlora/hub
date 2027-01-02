@@ -5,12 +5,12 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonItem, IonLabel, IonList, IonListHeader, IonPopover } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
-import type { ViewName } from '../operations/conversations';
+import type { ConversationListIn } from '../../../../frontend/generated/operation-types/email_inbox';
 
-const props = defineProps<{ view: ViewName; busy?: boolean }>();
-const emit = defineEmits<{ move: [change: { view: ViewName; always: boolean }] }>();
+const props = defineProps<{ view: NonNullable<ConversationListIn['view']>; busy?: boolean }>();
+const emit = defineEmits<{ move: [change: { view: NonNullable<ConversationListIn['view']>; always: boolean }] }>();
 
-const target = computed<ViewName>(() => (props.view === 'important' ? 'other' : 'important'));
+const target = computed<NonNullable<ConversationListIn['view']>>(() => (props.view === 'important' ? 'other' : 'important'));
 const label = computed(() => (target.value === 'other' ? 'email_inbox.conversation.moveToOther' : 'email_inbox.conversation.moveToImportant'));
 const opened = ref<Event | null>(null);
 

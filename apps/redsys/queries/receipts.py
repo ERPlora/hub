@@ -8,7 +8,7 @@ from dataclasses import replace
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.redsys.apps import VIEW_PAYMENT
 from apps.redsys.models import Payment
@@ -42,9 +42,15 @@ def with_sale(payment: Payment) -> Payment:
     output=ReceiptOut,
     expose_api=True,
     # The screen's paper, printed by the device: the assistant prints with redsys.payment.print_receipt.
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def receipt(ctx: OperationContext, data: PaymentRefIn) -> dict:
+    """Reads the document of an online payment's sale for the device to print it itself, with the QR of its VeriFactu
+    record.
+
+    It brings the sale, the letterhead and the footer of Sales' settings. It prints and marks nothing:
+    redsys.payment.print_receipt prints it on the receipt printer, or notes that the device printed it. A payment
+    without a sale is refused."""
     payment = with_sale(found(data.id))
     reader, ref = paper_reader(ctx), {"sale_id": str(payment.sale_id)}
     sale = call(reader, "sale.sale.get", ref)

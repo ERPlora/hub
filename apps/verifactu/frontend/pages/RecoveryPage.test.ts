@@ -13,8 +13,7 @@ import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
 import { narrowPage } from '../../../../base/frontend/__tests__/narrow-page';
 import { click, EMPLOYEE, flush, ionValue, MANAGER, type MountOptions, mountVerifactu } from '../__tests__/mount-verifactu';
 import { plain } from '../lib/format';
-import type { ChainStatusOut } from '../operations/chains';
-import type { ConfigOut } from '../operations-config';
+import type { ChainStatusOut, ConfigOut } from '../../../../frontend/generated/operation-types/verifactu';
 import RecoveryPage from './RecoveryPage.vue';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 

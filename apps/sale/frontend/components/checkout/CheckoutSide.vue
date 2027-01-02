@@ -10,7 +10,7 @@ import { computed } from 'vue';
 
 import { useT } from '../../composables/useT';
 import type { Recipient } from '../../lib/checkout/recipient';
-import type { DocumentType } from '../../operations/fields';
+import type { SaleOut } from '../../../../../frontend/generated/operation-types/sale';
 import DocumentChooser from './DocumentChooser.vue';
 import RecipientForm from './RecipientForm.vue';
 
@@ -23,7 +23,7 @@ defineProps<{
   recipientErrors?: { taxId?: string; idType?: string };
 }>();
 
-const document = defineModel<DocumentType>('document', { required: true });
+const document = defineModel<SaleOut['document_type']>('document', { required: true });
 const recipient = defineModel<Recipient>('recipient', { required: true });
 /** Unfolded on a phone. */
 const open = defineModel<boolean>('open', { default: false });
@@ -38,7 +38,7 @@ const summary = computed(() =>
     .join(' · '),
 );
 
-function choose(next: DocumentType): void {
+function choose(next: SaleOut['document_type']): void {
   document.value = next;
   if (next === 'invoice') open.value = true;
 }

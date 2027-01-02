@@ -4,8 +4,7 @@ the customer's name, tax ID and address, so the assistant goes the right way at 
 
 import pytest
 
-from base.operations_catalog import write_catalog
-from base.operations_told import Catalog
+from base import operations_told
 
 FROM_SALE = "invoice.invoice.create_from_sale"
 SUBSTITUTE = "invoice.invoice.substitute"
@@ -19,8 +18,8 @@ FROM_SALE_TOLD = (
 SUBSTITUTE_TOLD = (
     "Give a customer the full invoice of their ticket (by its id or number): a full invoice (F3) that replaces it, "
     "with the ticket's very figures. The ticket is not touched. It needs the customer's name, tax ID and "
-    "address: what is left out comes from their customer card, and one that neither gives refuses it, so ask the "
-    "customer for it before. A ticket has one full invoice: asking again answers it without issuing another."
+    "address: what is left out comes from their customer card, and one that neither gives refuses it, so it "
+    "is asked of the customer. A ticket has one full invoice: asking again answers it without issuing another."
 )
 FULL_NEEDS_IT = " Leave it out for the one on their card; empty = none, which only a ticket (F2) takes: a full invoice (F1, F3) needs it."
 RECIPIENT_TOLD = {
@@ -33,10 +32,10 @@ RECIPIENT_TOLD = {
 
 
 @pytest.fixture(scope="module")
-def told(tmp_path_factory) -> dict:
-    folder = tmp_path_factory.mktemp("catalogue") / "operations"
-    write_catalog(folder)
-    return Catalog(folder).describe("invoice", [FROM_SALE, SUBSTITUTE])["operations"]
+def told() -> dict:
+    catalog = operations_told.current()
+    # One at a time: with their outputs described, the two contracts are longer than one answer tells at once.
+    return {name: catalog.describe("invoice", [name])["operations"][name] for name in (FROM_SALE, SUBSTITUTE)}
 
 
 def plain(text: str) -> str:

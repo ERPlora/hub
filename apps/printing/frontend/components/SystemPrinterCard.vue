@@ -18,7 +18,7 @@ import { useAppDownloads } from '../../../../base/frontend/lib/app-downloads';
 import { HEALTH_PILLS } from '../../../../base/frontend/lib/home-health';
 import '../../../../base/frontend/settings.css';
 import { useT } from '../composables/useT';
-import type { StationState } from '../operations/health';
+import type { DeviceHealthOut } from '../../../../frontend/generated/operation-types/printing';
 import AppDownloadButtons from './AppDownloadButtons.vue';
 
 const t = useT();
@@ -26,7 +26,7 @@ const router = useRouter();
 const client = useLiveClient();
 const { offered } = useAppDownloads();
 
-const health = ref<StationState | 'unknown'>();
+const health = ref<DeviceHealthOut['state'] | 'unknown'>();
 const printerError = ref<string | null>(null);
 client.api.call('printing.device.health', { usage: 'receipt' }).then(
   (answer) => {

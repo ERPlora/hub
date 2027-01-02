@@ -116,7 +116,7 @@ def test_among_several_cards_with_the_phone_the_name_said_picks_hers_whatever_it
 def test_the_card_of_a_booking_names_nobody_by_her_phone_for_who_does_not_see_the_customers_contact():
     make_customer("Lucía Gómez", phone="+34600111222")
     said = {**BY_PHONE, "date": "2026-10-15", "time": "14:00", "party_size": 4}
-    summary = get("reservation.reservation.create").ai["summary"]
+    summary = get("reservation.reservation.create").confirmation.summary
     blind = ctx_for(permissions=employee().permissions - {VIEW_CUSTOMER_CONTACT})
     assert [field["value"] for field in summary(employee(), said, [])] == ["Lucía Gómez"]
     assert summary(blind, said, []) == []

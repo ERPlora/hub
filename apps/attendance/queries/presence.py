@@ -32,24 +32,13 @@ def present_records() -> QuerySet:
     input=PresenceListIn,
     output=PresencePage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "who is clocked in right now?",
-                "who is on a break at the moment?",
-                "tell me who is still working and since when",
-            ),
-            "es": (
-                "¿quién está fichado ahora mismo?",
-                "¿quién está en pausa en este momento?",
-                "¿quién sigue dentro y desde qué hora entró?",
-            ),
-        },
-        "description": "Who is clocked in right now («who is in?»): how many and who, since when and whether "
-        "they are on a break. A day waiting for review does not count."
-    },
 )
 def list_presence(ctx: OperationContext, params: PresenceListIn) -> dict:
+    """Lists who is clocked in right now, by name: since when, whether they are on a break and the device they clocked
+    in from.
+
+    A day left open past the review hours (a forgotten clock-out) does not count, nor does a terminated person. Only
+    for whoever sees the team; for just how many, attendance.presence.count."""
     records = annotated(present_records())
     if params.search:
         records = records.filter(contains_text(params.search, "member_name"))
@@ -75,22 +64,10 @@ def list_presence(ctx: OperationContext, params: PresenceListIn) -> dict:
     input=EmptyIn,
     output=PresenceCountOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "how many are in right now?",
-                "how many people have clocked in and are still here?",
-                "count who is clocked in now",
-            ),
-            "es": (
-                "¿cuántos no han fichado aún la salida?",
-                "¿cuánta gente está dentro en este momento?",
-                "número de fichados ahora mismo",
-            ),
-        },
-        "description": "How many people are clocked in right now («how many are in?»), as the Home's panel of who "
-        "is in counts them. A day waiting for review does not count; for who they are, attendance.presence.list."
-    },
 )
 def count_presence(ctx: OperationContext, params: EmptyIn) -> dict:
+    """Counts how many people are clocked in right now, those on a break included.
+
+    A day left open past the review hours does not count, nor does a terminated person. For who they are,
+    attendance.presence.list."""
     return {"count": present_records().count()}

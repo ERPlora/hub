@@ -26,7 +26,7 @@ import { dishLabel } from '../../lib/comboChoice';
 import { formatMoney, formatPercent, perUnitPrice, quantityWithUnit, useBusinessMoney } from '../../lib/format';
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
-import type { OrderLineOut, OrderOut } from '../../operations/orders';
+import type { OrderLineOut, OrderOut } from '../../../../../frontend/generated/operation-types/sale';
 import '../../../../../base/frontend/lib/print-no-page-margin.css';
 import { useBusinessZone } from '../../../../../base/frontend/lib/zone';
 

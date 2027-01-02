@@ -3,6 +3,7 @@
 import pydantic
 from django.db.models import TextChoices
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.ninja import field_message
 from live.operations import operation
@@ -89,18 +90,11 @@ def _import_row(
     input=ImportIn,
     output=ImportOut,
     # A dict, not AI(...): AI carries no card summary (base.cards.card).
-    ai={
-        "description": "Creates customers in bulk from up to 50 rows of a CSV file: each row is checked on its own, "
-        "the bad ones are skipped with their reason and the rest are created without consent.",
-        "risk": "high",
-        "asks": {
-            "en": ("import my customers from this file", "bring in my clients from this CSV"),
-            "es": ("súbeme los clientes de este fichero", "carga los clientes de este CSV"),
-        },
-        "summary": file_rows.by_name,
-    },
+    confirm=Confirm(risk="high", summary=file_rows.by_name),
 )
 def import_customers(ctx: OperationContext, data: ImportIn) -> dict:
+    """Creates customers in bulk from up to 50 rows of a CSV file. Each row is checked on its own: the bad ones are
+    skipped with their reason and the rest are created, without consent."""
     rows = []
     for index, row in enumerate(data.rows):
         values, errors, warnings = _import_row(row, ctx)

@@ -1,10 +1,10 @@
 // What the platform's `base.business.get` answers, for the tests of base and of every app whose screens paint the
 // business's money: one fixture, so a field the business gains is added once. Free of side effects: an app's test
 // helper imports it without mounting base.
-import type { Business } from '../operations/business';
+import type { BusinessOut } from '../../../frontend/generated/operation-types/base';
 
 /** A business in Spain, in euros; `fields` change it. */
-export function business(fields: Partial<Business> = {}): Business {
+export function business(fields: Partial<BusinessOut> = {}): BusinessOut {
   return {
     name: 'Bar Pepe',
     country: 'ES',
@@ -24,7 +24,7 @@ export function business(fields: Partial<Business> = {}): Business {
 }
 
 /** A business in Poland: it pays in złoty. */
-export const POLISH: Partial<Business> = { country: 'PL', country_name: 'Poland', currency: 'PLN', currency_label: 'PLN · Polish Zloty' };
+export const POLISH: Partial<BusinessOut> = { country: 'PL', country_name: 'Poland', currency: 'PLN', currency_label: 'PLN · Polish Zloty' };
 
 /** A business in Japan: its yen has no decimals, so «1500» read before it answers would be 150000. */
-export const IN_YEN: Partial<Business> = { country: 'JP', country_name: 'Japan', currency: 'JPY', currency_label: 'JPY · Japanese Yen', currency_decimals: 0 };
+export const IN_YEN: Partial<BusinessOut> = { country: 'JP', country_name: 'Japan', currency: 'JPY', currency_label: 'JPY · Japanese Yen', currency_decimals: 0 };

@@ -9,8 +9,8 @@ import baseEn from '../../../../base/frontend/locale/en.json';
 import baseEs from '../../../../base/frontend/locale/es.json';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { CatalogEventOut, CatalogOut } from '../operations/catalog';
-import type { Step } from '../operations/document';
+import type { CatalogEventOut, CatalogOut } from '../../../../frontend/generated/operation-types/flow';
+import type { Step } from '../lib/document';
 
 /** A catalog with one action, Tasks' «Create a task», which leaves its «Number». */
 export const TASK_CATALOG = { events: [], actions: [{ name: 'task.task.create', kind: 'command', app: 'task', app_name: 'Tasks', description: '', fields: [], outputs: ['number'] }] } as unknown as CatalogOut;
@@ -43,6 +43,7 @@ export function whatsappReceived(language: 'en' | 'es' = 'en'): CatalogEventOut 
         { value: 'history', label: words[4] },
       ],
     },
+    data: null,
   };
 }
 
@@ -66,6 +67,7 @@ export function saleCharged(language: 'en' | 'es' = 'en'): CatalogEventOut {
         { value: 'Card', label: words[6] },
       ],
     },
+    data: null,
   };
 }
 

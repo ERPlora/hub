@@ -19,9 +19,7 @@ import { advice } from '../lib/advice';
 import { wording } from '../lib/refusal';
 import { historyLines } from '../lib/history';
 import { formatDate, runStatusPill, waitsForAssistant } from '../lib/phrasing';
-import type { CatalogOut } from '../operations/catalog';
-import type { RunStatus } from '../operations/fields';
-import type { RunOut, RunPageOut } from '../operations/runs';
+import type { CatalogOut, RunOut, RunPageOut } from '../../../../frontend/generated/operation-types/flow';
 import LoadingNote from './LoadingNote.vue';
 
 const props = defineProps<{ flowId: string; catalog: CatalogOut | null }>();
@@ -33,7 +31,7 @@ const retrying = useCommand('flow.run.retry');
 /** What went wrong resuming a run, by its id. */
 const retryProblem = ref<Record<string, string>>({});
 /** What «Resume» says of the run as it is right after, as «Run now» does; one stopped again is said next to it. */
-const RETRIED_NOTICE: Partial<Record<RunStatus, string>> = {
+const RETRIED_NOTICE: Partial<Record<RunOut['status'], string>> = {
   succeeded: 'flow.history.retried',
   stopped: 'flow.history.retriedStopped',
   waiting: 'flow.history.retriedWaiting',
@@ -41,7 +39,7 @@ const RETRIED_NOTICE: Partial<Record<RunStatus, string>> = {
   asking: 'flow.history.retriedAsking',
 };
 /** A run that goes on by itself: a wait, a call to another system, a question, the assistant. */
-const GOING_ON: ReadonlySet<RunStatus> = new Set(['running', 'waiting', 'calling', 'asking']);
+const GOING_ON: ReadonlySet<RunOut['status']> = new Set(['running', 'waiting', 'calling', 'asking']);
 /** The runs resumed here that were still going on: if one stops by an error again, it is said next to it. */
 const following = new Set<string>();
 

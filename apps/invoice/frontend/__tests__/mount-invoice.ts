@@ -8,8 +8,7 @@ import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import { type Answers, memoryRouter, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
-import type { Business } from '../../../../base/frontend/operations/business';
-import type { SetupStatus } from '../../../../base/frontend/operations/home';
+import type { BusinessOut, SetupStatusOut } from '../../../../frontend/generated/operation-types/base';
 import { ComposableHost } from './composable-host';
 import { withHubNotices } from './hub-notices-host';
 import en from '../locale/en.json';
@@ -17,7 +16,7 @@ import es from '../locale/es.json';
 
 /** The business of the hub (`base.business.get`): one in Spain, in euros, unless a test says another
  *  (flow business-currency: what a person types is read in the business's money). */
-export function business(fields: Partial<Business> = {}): Business {
+export function business(fields: Partial<BusinessOut> = {}): BusinessOut {
   return {
     name: 'Peluquería Ana',
     country: 'ES',
@@ -36,8 +35,8 @@ export function business(fields: Partial<Business> = {}): Business {
   };
 }
 
-export const POLISH: Partial<Business> = { country: 'PL', country_name: 'Poland', currency: 'PLN', currency_label: 'PLN · Polish Zloty' };
-export const JAPANESE: Partial<Business> = { country: 'JP', country_name: 'Japan', currency: 'JPY', currency_label: 'JPY · Japanese Yen', currency_decimals: 0 };
+export const POLISH: Partial<BusinessOut> = { country: 'PL', country_name: 'Poland', currency: 'PLN', currency_label: 'PLN · Polish Zloty' };
+export const JAPANESE: Partial<BusinessOut> = { country: 'JP', country_name: 'Japan', currency: 'JPY', currency_label: 'JPY · Japanese Yen', currency_decimals: 0 };
 
 /** Every permission of the invoice app (owner, admin: apps.py `role_permissions`) and what its screens
  *  read from the other apps (Customers' cards for the recipient, Taxes' categories). */
@@ -114,9 +113,10 @@ export type MountedInvoice = Awaited<ReturnType<typeof mountInvoice>>;
 
 /** Invoicing's ⛔ «Your business details» as `base.setup.status` tells it (apps.py `setup`; also to whoever
  *  may not set it up, with `actionable: false`), in the person's language. */
-export function issuerStatus(fields: { configured: boolean; actionable: boolean; locale?: 'en' | 'es' }): SetupStatus {
+export function issuerStatus(fields: { configured: boolean; actionable: boolean; locale?: 'en' | 'es' }): SetupStatusOut {
   const pending = fields.configured ? 0 : 1;
   return {
+    title: '',
     total: 1,
     pending,
     unavailable: 0,

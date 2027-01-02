@@ -7,6 +7,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from apps.customer.schemas.consent import ConsentStateRow
 from apps.customer.schemas.contact import EMAIL, PHONE
@@ -111,7 +112,9 @@ class CustomerFilters(CustomFieldFiltersIn):
 
 
 class CustomerListIn(CustomerFilters, PageIn):
-    pass
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"search": "Lucía"}, {"lifecycle_stage": "vip", "spent_min": 50000}]}
+    )
 
 
 class CustomerStatsIn(Schema):
@@ -119,6 +122,8 @@ class CustomerStatsIn(Schema):
 
 
 class ByPhoneIn(Schema):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"phone": "600 111 222"}]})
+
     phone: str | None = Field(
         None,
         max_length=60,
@@ -154,11 +159,26 @@ class CustomerIn(Schema):
 
 
 class CustomerCreateIn(AttemptIn, CustomerIn):
-    pass
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "name": "Lucía Martín",
+                    "phone": "600 111 222",
+                    "email": "lucia@example.com",
+                    "birthday": "1990-03-14",
+                },
+            ],
+        }
+    )
 
 
 class CustomerPatchIn(CustomerRefIn):
     """Only the fields sent change; ``null`` leaves a field as it is (and clears a date)."""
+
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"customer": "Lucía Martín", "phone": "611 222 333", "city": "Madrid"}]}
+    )
 
     name: Name | None = Field(None, description="The new name.")
     email: Email | None = Field(None, description="The new email; empty clears it.")

@@ -12,7 +12,7 @@ import { QUOTE } from '../__tests__/quote';
 import { series } from '../__tests__/series';
 import { NO_TEMPLATES } from '../__tests__/template';
 import SeriesFormModal from '../components/SeriesFormModal.vue';
-import type { SeriesDetailOut, SeriesOut } from '../operations/series';
+import type { SeriesDetailOut, SeriesOut } from '../../../../frontend/generated/operation-types/invoice';
 import QuoteSheetPage from './QuoteSheetPage.vue';
 import SeriesPage from './SeriesPage.vue';
 import { itOpensItsRecordAtItsAddress } from '../../../../frontend/testing/record-window';

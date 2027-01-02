@@ -24,7 +24,7 @@ from live.context import OperationContext
 from live.errors import InvalidPayload, PermissionDenied
 from live.list_files import BOM, Money, Table
 from live.meta import all_live_app_configs
-from live.operations import INTERNAL, Operation, operation, registry
+from live.operations import Operation, operation, registry
 
 from base import list_downloads, list_reading
 from base import operations as platform
@@ -59,10 +59,14 @@ SEARCHED = _("Search: “%(text)s”")
     permission=None,  # The list's own read asks for its permission.
     input=ListExportIn,
     output=ListExportOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def list_export(ctx: OperationContext, data: ListExportIn) -> dict:
-    """The list ``data`` names, whole, as a file of its format."""
+    """Downloads any list of an app as an Excel, a PDF or a CSV, with the filters, search, order and columns its table
+    has set, read whole as the person may read it.
+
+    An app may write a format of its own (the Excel of invoices for the accountant, say), which then comes from that
+    export. A read that is not a list is refused as one the person may not download."""
     op = list_reading.list_operation(data.operation)
     if op is None:
         # Never which reads exist: what is no list is refused as one the person may not download.

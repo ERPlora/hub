@@ -10,7 +10,7 @@ import { IonNote, IonSelect, IonSelectOption } from '@ionic/vue';
 import { ref, shallowRef } from 'vue';
 
 import { useT } from '../composables/useT';
-import type { CatalogEntryOut, LinkCatalogOut } from '../operations-links';
+import type { CatalogEntryOut, LinkCatalogOut } from '../../../../frontend/generated/operation-types/modifier';
 
 export interface AppliesTo {
   category_ids: string[];

@@ -8,8 +8,7 @@ import { addDish, CODE, MENU, type MenuPage, SENT, setup } from '../__tests__/me
 import { click, ionValue, settle } from '../__tests__/mount-online-order';
 import { words } from '../__tests__/table-page';
 import { QUOTE_DELAY_MS } from '../composables/useOrderQuote';
-import type { PublicMenuOut } from '../operations';
-import type { PublicQuoteOut } from '../operations/quote';
+import type { PublicMenuOut, PublicQuoteOut } from '../../../../frontend/generated/operation-types/online_order';
 
 const CHANGED = 'A price changed while you were ordering: your order shows it now. Check it and send it again.';
 const changed = () => new ApiError(409, 'online_order.shown_changed', CHANGED);

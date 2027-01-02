@@ -1,11 +1,11 @@
 // The rows a document's table shows for its lines, the same on screen and on paper: each item numbered among the items,
 // a section's title and a note across the table, and a section's group closed by its subtotal (the server's) before the
 // next section or at the end.
-import type { LineKind } from '../operations/fields';
+import type { InvoiceLineOut } from '../../../../frontend/generated/operation-types/invoice';
 
 export interface TableLine {
   position: number;
-  kind: LineKind;
+  kind: InvoiceLineOut['kind'];
   description: string;
   subtotal: number | null;
 }

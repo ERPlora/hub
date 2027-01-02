@@ -157,7 +157,7 @@ def test_the_writes_of_the_team():
         )  # fmt: skip
         assert is_tool(op)
     # Closing or reopening a conversation is a person's, never an automation's alone.
-    assert get("chat.conversation.set_status").ai["risk"] == "high"
+    assert get("chat.conversation.set_status").confirmation.risk == "high"
 
 
 def test_reading_a_conversation_reads_it_for_the_whole_team_and_calls_off_the_team_s_email():

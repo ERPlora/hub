@@ -10,7 +10,7 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import type { CategoryRowOut } from '../operations/categories';
+import type { CategoryRowOut } from '../../../../frontend/generated/operation-types/tax';
 import { accessibleName } from '../../../../base/frontend/__tests__/mount-base';
 import { BYE, EMPLOYEE, errorFrame, flush, type MountOptions, mountTax } from '../__tests__/mount-tax';
 import CategoryFormModal from '../components/CategoryFormModal.vue';

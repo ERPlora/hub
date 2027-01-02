@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { CODE, MENU, OPTIONS, setup } from '../__tests__/menu-page';
 import { click, settle } from '../__tests__/mount-online-order';
-import type { MenuItemOut, PublicMenuOut } from '../operations';
+import type { MenuItemOut, PublicMenuOut } from '../../../../frontend/generated/operation-types/online_order';
 
 beforeEach(() => sessionStorage.clear());
 

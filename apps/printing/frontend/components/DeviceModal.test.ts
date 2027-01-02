@@ -6,8 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { refusedWithTheSameWords, SAME_WORDS, SAME_WORDS_ES } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { click, ionToggle, ionValue, mountPrinting } from '../__tests__/mount-printing';
-import type { DeviceOut } from '../operations/devices';
-import type { PrinterOut } from '../operations/printers';
+import type { DeviceOut, PrinterOut } from '../../../../frontend/generated/operation-types/printing';
 import DeviceModal from './DeviceModal.vue';
 
 const prop = (el: Element | null, name: string): unknown => (el as unknown as Record<string, unknown>)[name];

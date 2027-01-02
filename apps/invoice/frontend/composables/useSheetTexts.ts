@@ -4,12 +4,12 @@
 import { shallowRef } from 'vue';
 
 import { blocksPayload, type SheetBlock, sheetBlocksOf } from '../lib/sheetBlocks';
-import type { DocumentBlockIn, DocumentBlockOut } from '../operations/fields';
+import type { BlockIn, BlockOut } from '../../../../frontend/generated/operation-types/invoice';
 
 export interface TextsPayload {
   template_id?: string;
   notes: string;
-  blocks: DocumentBlockIn[];
+  blocks: BlockIn[];
 }
 
 export function useSheetTexts() {
@@ -19,7 +19,7 @@ export function useSheetTexts() {
   const blocks = shallowRef<SheetBlock[]>(sheetBlocksOf([]));
 
   /** What a document says, or the template `chosen` for it. */
-  function write(texts: { notes: string; blocks: readonly DocumentBlockOut[] } | null, chosen = ''): void {
+  function write(texts: { notes: string; blocks: readonly BlockOut[] } | null, chosen = ''): void {
     templateId.value = chosen;
     notes.value = texts?.notes ?? '';
     noteShown.value = notes.value !== '';

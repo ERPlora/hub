@@ -19,13 +19,13 @@ import { useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
-import type { AccountOut } from '../operations/accounts';
+import type { EmailAccountOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 const SETTINGS = '/email_inbox/settings';
 const HOUR = 60 * 60 * 1000;
 
 const props = withDefaults(
-  defineProps<{ status: LiveStatus; error: ApiError | null; accounts: readonly AccountOut[]; now?: Date }>(),
+  defineProps<{ status: LiveStatus; error: ApiError | null; accounts: readonly EmailAccountOut[]; now?: Date }>(),
   { now: undefined },
 );
 

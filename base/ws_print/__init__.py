@@ -86,10 +86,12 @@ must be the hub's own (cross-site WebSocket hijacking): anything else is refused
 it 403).
 
 **The wake** opens no ``LISTEN`` of its own: the socket keeps a stream of the process's live broker (the single
-``LISTEN`` on the control database that ``/api/live`` uses) with one subscription per role to that role's newest
-waiting jobs (``printing.job.list``), re-run after the COMMIT of every change of the queue. The ``wake`` is the old
-hub's «a job was just queued for a role you host»: a result showing a job that the last one did not (queued,
-retried, or sent back to the queue by another device) wakes the device for that role; one that only lost jobs (a
+``LISTEN`` on the control database that ``/api/live`` uses) with one subscription per printer it reaches to that
+printer's newest waiting jobs, whatever their function (a kitchen station may send its bar dishes to the kitchen's
+printer), and one per role to that role's, for the jobs with no printer yet (``printing.job.list``), re-run after the
+COMMIT of every change of the queue. The ``wake`` is the old hub's «a job was just queued for a role you host»: a
+result showing a job that the last one did not (queued, retried, moved to one of its printers, or sent back to the
+queue by another device) wakes the device for the role whose claim takes it; one that only lost jobs (a
 claim, a confirmation, a cancellation) does not, and neither does the job this device sent back itself with
 ``failed``, which waits for a retry, another device or the next wake (a printer out of paper would burn its
 hand-outs). It runs as the device's user (its permissions re-read every time), on its hub's channel only, and never

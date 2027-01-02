@@ -22,12 +22,13 @@ class QuoteNumberingIn(Schema):
     """Only what is sent changes; it numbers the quotes made from now on."""
 
     prefix: Annotated[_text(PREFIX_MAX_LENGTH, min_length=1) | None, AfterValidator(_prefix)] = Field(
-        None, description="What every number starts with, such as PRE or OF."
+        None, description="What every number starts with, such as PRE or OF.", examples=["PRE"]
     )
     format: Annotated[_text(FORMAT_MAX_LENGTH) | None, AfterValidator(_optional_format)] = Field(
         None,
         description="The number's format, as an invoice series': with {year} and {seq} (or {seq:01d}…{seq:09d}), and "
         "{prefix}; empty for {prefix}-{year}-{seq:06d}.",
+        examples=["{prefix}-{year}-{seq:04d}"],
     )
 
 
@@ -44,6 +45,8 @@ class QuoteNumberingPreviewIn(Schema):
 
 class QuoteNumberingOut(Schema):
     year: int = Field(description="The year it numbers: this one.")
-    prefix: str
+    prefix: str = Field(description="Text before the number, such as PRE.", examples=["PRE"])
     format: str = Field(description="Empty: {prefix}-{year}-{seq:06d}.")
-    next_number: str = Field(description="The number the next quote of this year will carry.")
+    next_number: str = Field(
+        description="The number the next quote of this year will carry.", examples=["PRE-2026-000013"]
+    )

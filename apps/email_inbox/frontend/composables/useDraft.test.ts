@@ -8,7 +8,7 @@ import { ref } from 'vue';
 import { flush } from '../__tests__/mount-inbox';
 import { draftOut, LUCIA } from '../__tests__/draft-out';
 import { type Answer, onDraftClock, replyDraft as reply, setupDraft as setup, wait } from '../__tests__/draft-host';
-import type { DraftOut } from '../operations/drafts';
+import type { DraftOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 const SENT = { id: 'd1', conversation_id: 'c1', account_id: 'a1', send_at: '2026-12-03T12:00:10Z', seconds_left: 10, version: 2 };
 

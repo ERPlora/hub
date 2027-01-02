@@ -3,6 +3,7 @@
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -30,27 +31,16 @@ INSUFFICIENT_STOCK = _("There is not enough stock to complete the operation.")
     input=ReceiveIn,
     output=ProductsOut,
     expose_api=True,
-    ai={
-        "description": "Record goods received: raises the stock of one or more products (by id, SKU or name), "
-        "with the unit cost and the delivery note's number.",
-        "risk": "normal",
-        "check": "inventory.product.bulk_check",
-        "asks": {
-            "en": (
-                "I just received 20 coffees, delivery note A-123",
-                "a delivery arrived: add 10 boxes of tea to the stock",
-                "record the goods that came in today",
-            ),
-            "es": (
-                "ha llegado un pedido: recibe 20 cafés con el albarán A-123",
-                "entra mercancía: 10 cajas de té al stock",
-                "registra la entrada de mercancía del proveedor de hoy",
-            ),
-        },
-    },
+    confirm=Confirm(check="inventory.product.bulk_check"),
 )
 def receive_stock(ctx: OperationContext, data: ReceiveIn) -> dict:
-    """All lines or none: a line without a product, with a service or off its unit's step refuses the whole."""
+    """Records goods received: raises the stock of one or more products, named by id, SKU or name, with the unit cost
+    and the delivery note's number.
+
+    All lines or none: a line without a product, with a service or with a quantity off its unit's step refuses the
+    whole. A unit cost sent becomes the product's cost. Repeating the call with the same attempt_key receives nothing
+    again.
+    """
     named = line_products(data.items)
     products = _locked({product_id for _, _, product_id, _ in named})
     if not moved_before(data):
@@ -91,26 +81,14 @@ def _receive(ctx: OperationContext, data: ReceiveIn, named: list, products: dict
     input=CountIn,
     output=ProductOut,
     expose_api=True,
-    ai={
-        "description": "Apply a stock count: the product's balance becomes the ABSOLUTE value counted, with a "
-        "mandatory reason; the ledger records the difference. Not for breakage, waste or own consumption: a write-off.",
-        "risk": "normal",
-        "check": "inventory.product.check",
-        "asks": {
-            "en": (
-                "I counted 12 croissants, fix the stock",
-                "do a stock count: the coffee is really 45",
-                "inventory count of the tea: 8 left",
-            ),
-            "es": (
-                "he contado 12 cruasanes, corrige el stock",
-                "haz un recuento: del café hay 45 de verdad",
-                "recuento del té: quedan 8",
-            ),
-        },
-    },
+    confirm=Confirm(check="inventory.product.check"),
 )
 def count_stock(ctx: OperationContext, data: CountIn) -> dict:
+    """Applies a stock count: the product's balance becomes the quantity counted, not a difference, and the ledger
+    records the difference with the reason.
+
+    Not for breakage, waste or own consumption: that is a write-off. A service has no stock and is refused.
+    """
     product = find_product(data.product_id, data.product, lock=True)
     field = "product_id" if data.product_id is not None else "product"
     if product.product_type == Product.Type.SERVICE:
@@ -132,26 +110,15 @@ def count_stock(ctx: OperationContext, data: CountIn) -> dict:
     input=WriteOffIn,
     output=ProductOut,
     expose_api=True,
-    ai={
-        "description": "Write off stock without a sale (waste, breakage, own consumption) with its reason; a "
-        "service or an article without stock control is refused (there is no stock to lower).",
-        "risk": "normal",
-        "check": "inventory.product.check",
-        "asks": {
-            "en": (
-                "write off 2 coffees, they broke",
-                "discard 3 croissants, they went stale",
-                "take out of stock what we used ourselves",
-            ),
-            "es": (
-                "da de baja 2 cafés que se han roto",
-                "tira 3 cruasanes que se han puesto malos",
-                "quita del stock lo que hemos consumido nosotros",
-            ),
-        },
-    },
+    confirm=Confirm(check="inventory.product.check"),
 )
 def write_off_stock(ctx: OperationContext, data: WriteOffIn) -> dict:
+    """Writes off stock without a sale (waste, breakage, own consumption) with its reason, lowering the product's
+    balance with a write-off movement.
+
+    A service or a product without stock control is refused, and so is more than is left unless the settings allow
+    selling without stock. Repeating the call with the same attempt_key writes off nothing again.
+    """
     product = find_product(data.product_id, data.product, lock=True)
     # Before looking at the balance: the units this attempt already took out may have been the last ones.
     if not moved_before(data):

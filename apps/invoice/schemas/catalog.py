@@ -18,9 +18,12 @@ MAX_ITEMS = 50
 
 class CatalogItemListIn(Schema):
     search: str | None = Field(
-        None, max_length=200, description="Part of the name or the SKU, without minding case or accents."
+        None, max_length=200, description="Part of the name or the SKU, without minding case or accents.",
+        examples=["shampoo"]
     )
-    limit: int = Field(20, ge=1, le=MAX_ITEMS, description=f"How many items to return (1 to {MAX_ITEMS}).")
+    limit: int = Field(
+        20, ge=1, le=MAX_ITEMS, description=f"How many items to return (1 to {MAX_ITEMS}).", examples=[20]
+    )
 
 
 class CatalogItemOut(Schema):

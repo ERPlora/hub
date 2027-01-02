@@ -1,4 +1,4 @@
-import type { ReportPeriod, ReportPeriodIn } from '../operations';
+import type { PeriodIn, ReportPeriodIn } from '../../../../frontend/generated/operation-types/reports';
 import { samePeriod } from '../lib/periods';
 import { useNotebookCommands } from './notebookCommands';
 import { useNotebookReader } from './notebookReader';
@@ -13,7 +13,7 @@ export function useNotebook(id: string) {
 
   /** A request that named another period made it the report's: the notebook shows it and calculates again its other
    * blocks, as many as it answers; `asked`, the block of that request, already counts it. */
-  function followPeriod(period: ReportPeriod, asked: string): number {
+  function followPeriod(period: PeriodIn, asked: string): number {
     const report = state.report.value;
     if (!report || samePeriod(report, period)) return 0;
     state.report.value = { ...report, ...period };

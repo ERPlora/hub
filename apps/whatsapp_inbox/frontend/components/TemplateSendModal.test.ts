@@ -7,7 +7,7 @@ import { FilePicker } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 
 import { click, flush, ionValue, mountInbox, settle } from '../__tests__/mount-inbox';
-import type { TemplateOut } from '../operations/templates';
+import type { TemplateOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import TemplateSendModal from './TemplateSendModal.vue';

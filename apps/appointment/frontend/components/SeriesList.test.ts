@@ -8,7 +8,7 @@ import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { MaterializeOut, RecurringOut } from '../operations/series';
+import type { MaterializeOut, RecurringOut } from '../../../../frontend/generated/operation-types/appointment';
 import { ionChecked, mountAppointment, page, settle } from '../__tests__/mount-appointment';
 import SeriesFormModal from './SeriesFormModal.vue';
 import SeriesList from './SeriesList.vue';
@@ -40,6 +40,8 @@ const series = (id: string, over: Partial<RecurringOut> = {}): RecurringOut => (
 const outcome = (over: Partial<MaterializeOut>): MaterializeOut => ({
   recurring: series('r1'),
   booked: 50,
+  first_booked: null,
+  last_booked: null,
   already_booked: 0,
   skipped: [],
   next_from: null,

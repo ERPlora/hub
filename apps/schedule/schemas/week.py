@@ -9,8 +9,14 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import AfterValidator, BeforeValidator, ConfigDict
 
-from apps.schedule.schemas.fields import D_IS_CLOSED
-from apps.schedule.schemas.intervals import IntervalIn, IntervalOut, _CheckedIntervals, _intervals_field
+from apps.schedule.schemas.fields import D_IS_CLOSED, D_TIMEZONE, EXAMPLE_TIMEZONE, EXAMPLE_WEEKDAY_ID
+from apps.schedule.schemas.intervals import (
+    EXAMPLE_SPLIT_SHIFT,
+    IntervalIn,
+    IntervalOut,
+    _CheckedIntervals,
+    _intervals_field,
+)
 from base import weekdays
 
 _WEEKDAY_NAMES = {
@@ -48,28 +54,29 @@ Weekday = Annotated[weekdays.Weekday, BeforeValidator(_weekday)]
 
 
 class WeekDayOut(Schema):
-    weekday: weekdays.Weekday = Field(description="0 = Monday … 6 = Sunday.")
-    name: str = Field(description="The day's name in the reader's language.")
+    weekday: weekdays.Weekday = Field(description="0 = Monday … 6 = Sunday.", examples=[0])
+    name: str = Field(description="The day's name in the reader's language.", examples=["Monday"])
     id: UUID | None = Field(
-        description="The row of the day; null when the day is not set."
+        description="The id of the weekday's row; null when the day is not set.",
+        examples=[EXAMPLE_WEEKDAY_ID],
     )
     is_set: bool = Field(
-        description="False: nothing configured for that day (not open, not closed)."
+        description="False: nothing configured for that day (not open, not closed).", examples=[True]
     )
-    is_closed: bool
-    intervals: list[IntervalOut]
+    is_closed: bool = Field(description="True: closed all day. False: open in its intervals.", examples=[False])
+    intervals: list[IntervalOut] = Field(
+        description="The opening intervals, sorted by opening time; empty when closed or not set."
+    )
 
 
 class WeekOut(Schema):
     week_starts_on: weekdays.IsoWeekday = Field(
-        description="1 = Monday … 7 = Sunday: the order of ``days``."
+        description="1 = Monday … 7 = Sunday: the order of days.", examples=[1]
     )
     confirmed: bool = Field(
-        description="False while the week is the default one nobody has saved or confirmed."
+        description="False while the week is the default one nobody has saved or confirmed.", examples=[True]
     )
-    timezone: str = Field(
-        description="The business's time zone (IANA), the clock the hours are read with."
-    )
+    timezone: str = Field(description=D_TIMEZONE, examples=[EXAMPLE_TIMEZONE])
     days: list[WeekDayOut] = Field(
         description="The seven days, from the one the week starts on."
     )
@@ -79,9 +86,9 @@ class SetDayIn(_CheckedIntervals, Schema):
     model_config = ConfigDict(extra="forbid")
 
     weekday: Weekday = Field(
-        description="The day of the week: 0 = Monday … 6 = Sunday, or its name (monday, lunes)."
+        description="The day of the week: 0 = Monday … 6 = Sunday, or its name (monday, lunes).", examples=[5]
     )
-    is_closed: bool = Field(False, description=D_IS_CLOSED)
+    is_closed: bool = Field(False, description=D_IS_CLOSED, examples=[False])
     intervals: list[IntervalIn] = _intervals_field()
 
 
@@ -105,4 +112,11 @@ class SetDaysIn(Schema):
         title=T_WEEK,
         description="The days of the usual week to set, each once, with its hours as for one day; the days not sent "
         "keep theirs.",
+        examples=[
+            [
+                {"weekday": 0, "is_closed": True},
+                {"weekday": 1, "is_closed": False, "intervals": EXAMPLE_SPLIT_SHIFT},
+                {"weekday": 5, "is_closed": False, "intervals": [{"open_time": "09:00", "close_time": "14:00"}]},
+            ]
+        ],
     )

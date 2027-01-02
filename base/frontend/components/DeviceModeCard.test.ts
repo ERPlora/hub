@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { EMPLOYEE, errorFrame, flush, installedApp, ionProp, ionValue, leaveInstalledApp, mountBase, subId } from '../__tests__/mount-base';
-import type { DeviceCurrent } from '../operations/devices';
+import type { DeviceCurrentOut } from '../../../frontend/generated/operation-types/base';
 import DeviceModeCard from './DeviceModeCard.vue';
 
-const SHARED: DeviceCurrent = { known: true, mode: 'shared', mode_set_by: '', mode_set_at: null };
+const SHARED: DeviceCurrentOut = { known: true, mode: 'shared', mode_set_by: '', mode_set_at: null };
 
-async function card(data: DeviceCurrent | null = SHARED, options: Parameters<typeof mountBase>[1] = {}, answer?: () => Response) {
+async function card(data: DeviceCurrentOut | null = SHARED, options: Parameters<typeof mountBase>[1] = {}, answer?: () => Response) {
   const mounted = await mountBase(DeviceModeCard, { ...options, onApi: answer ?? (() => Response.json({ ...SHARED, mode: 'personal' })) });
   const call = await mounted.live();
   if (data) await mounted.result(call, 'base.device.current', data);

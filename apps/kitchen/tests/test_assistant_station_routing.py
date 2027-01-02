@@ -19,6 +19,7 @@ from live.assistant import tool_spec
 from live.operations import registry
 
 from apps.kitchen.schemas.stations import StationOut
+from base.operation_description import description_of
 
 LOCALE = Path(__file__).resolve().parents[1] / "frontend" / "locale"
 SWITCHED_ON = "Switched on: it gets only the products and categories routed to it."
@@ -42,18 +43,10 @@ def test_the_stations_screen_says_what_has_no_route_goes_to_no_station_in_englis
 
 
 def test_creating_a_station_tells_the_model_it_gets_nothing_until_something_is_routed_to_it():
-    told = told_of("kitchen.station.create")["description"]
+    told = " ".join(description_of(registry["kitchen.station.create"]).split())
 
     assert "A new station gets nothing until products or categories are routed to it" in told
     assert f"whatever has no route goes to {screen('en', 'display.stationNone').lower()}." in told
-
-
-def test_creating_a_station_tells_the_model_to_offer_the_routing_rather_than_send_to_a_screen():
-    told = told_of("kitchen.station.create")["description"]
-
-    assert "say that nothing goes to it yet and offer to route the products or categories it should get" in told
-    # A screen is named to the model as «App › Screen» (base/services/assistant.py): none is pointed to here.
-    assert "›" not in told
 
 
 @pytest.mark.parametrize("name", ["kitchen.station.create", "kitchen.station.update"])
@@ -67,12 +60,7 @@ def test_the_station_a_write_returns_says_the_same_of_being_switched_on():
 
 def test_saving_what_a_station_receives_tells_the_model_that_what_is_not_listed_stops_going_to_it():
     told = told_of("kitchen.routing.replace")
-    assert "exactly the categories and products listed go to it" in told["description"]
-    assert "what it had and is not listed stops going to it" in told["description"]
+    said = " ".join(description_of(registry["kitchen.routing.replace"]).split())
+    assert "exactly the categories and products listed go to it" in said
+    assert "What it had and is not listed stops going to it" in said
     assert {"category_ids", "product_ids"} <= set(told["parameters"]["required"])
-
-
-def test_saving_what_a_station_receives_is_asked_as_a_whole_list_in_english_and_spanish():
-    asks = registry["kitchen.routing.replace"].ai["asks"]
-    assert len(asks["en"]) >= 2 and len(asks["es"]) >= 2
-    assert all(" only " in ask for ask in asks["en"]) and all(" solo " in ask for ask in asks["es"])

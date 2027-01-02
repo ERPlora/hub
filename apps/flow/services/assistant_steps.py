@@ -126,13 +126,10 @@ def _due_calling_run(data: RunRefIn, now: dt.datetime) -> FlowRun | None:
     permission=SYSTEM,
     input=RunRefIn,
     output=ClaimAssistantOut,
-    ai={
-        "description": "System only: takes a run's «Ask the agent» step to ask it (nobody else holds it), with "
-        "its task filled in, the tools it may use and its conversation so far, for CALL_LEASE_MINUTES.",
-        "risk": "normal",
-    },
 )
 def claim_assistant(ctx: OperationContext, data: RunRefIn) -> dict:
+    """Takes a run's «Ask the agent» step to ask it (nobody else holds it), with its task filled in, the tools it may
+    use and its conversation so far, for CALL_LEASE_MINUTES."""
     now = timezone.now()
     run = _due_calling_run(data, now)
     if run is None:
@@ -265,13 +262,10 @@ def _used(at: _Asking, op: Operation, arguments: str) -> str:
     permission=SYSTEM,
     input=AssistantRoundIn,
     output=AssistantRoundOut,
-    ai={
-        "description": "System only: runs the reads and actions the assistant asked for in a run's step, as the "
-        "automation and only those it was offered; with «Ask me first» a change waits for a person's yes instead.",
-        "risk": "normal",
-    },
 )
 def assistant_round(ctx: OperationContext, data: AssistantRoundIn) -> dict:
+    """Runs the reads and actions the assistant asked for in a run's step, as the automation and only those it was
+    offered; with «Ask me first» a change waits for a person's yes instead."""
     now = timezone.now()
     run, step = _assistant_run(ctx, data.id)
     turn = run.outputs.get(TURN) if run is not None else None
@@ -341,13 +335,10 @@ def _why(scope: Scope, failure: str) -> StepFailed:
     permission=SYSTEM,
     input=RecordAssistantIn,
     output=DueOut,
-    ai={
-        "description": "System only: records what the assistant answered in a run's step, for the steps after it, "
-        "and goes on (or stops the run with why it did not answer); an answer for a run no longer thinking changes nothing.",
-        "risk": "normal",
-    },
 )
 def record_assistant(ctx: OperationContext, data: RecordAssistantIn) -> dict:
+    """Records what the assistant answered in a run's step, for the steps after it, and goes on (or stops the run with
+    why it did not answer); an answer for a run no longer thinking changes nothing."""
     now = timezone.now()
     run, step = _assistant_run(ctx, data.id)
     if run is None:

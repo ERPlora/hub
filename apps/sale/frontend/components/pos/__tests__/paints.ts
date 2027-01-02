@@ -2,7 +2,7 @@
 // tablet. It wraps the tile's render function, so it has to be called before mounting.
 import { onTestFinished } from 'vitest';
 
-import type { ProductOut } from '../../../../../inventory/frontend/operations/products';
+import type { ProductOut } from '../../../../../../frontend/generated/operation-types/inventory';
 import ProductTile from '../ProductTile.vue';
 
 /** A compiled template's render: `(ctx, cache, props, …)`. */

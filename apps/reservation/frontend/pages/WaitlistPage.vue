@@ -26,7 +26,7 @@ import WaitlistFormModal from '../components/WaitlistFormModal.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatDay, formatDayInSentence, formatShortDate, formatTime } from '../lib/clock';
 import { CUSTOMER_CONTACT, phoneColumns } from '../lib/guestContact';
-import type { WaitlistOut } from '../operations/waitlist';
+import type { WaitlistListIn, WaitlistOut } from '../../../../frontend/generated/operation-types/reservation';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
@@ -53,7 +53,7 @@ const query = computed(() => {
     ...(f.is_converted ? { is_converted: f.is_converted === 'true' } : {}),
   };
 });
-const table = useServerTable({ operation: 'reservation.waitlist.list', sort: 'position', filters: () => query.value });
+const table = useServerTable<NonNullable<WaitlistListIn['sort']>>({ operation: 'reservation.waitlist.list', sort: 'position', filters: () => query.value });
 
 function onFilters(next: DataTableFilters): void {
   filters.value = next;

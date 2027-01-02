@@ -3,13 +3,13 @@ Redsys again for it, or settles it as returned once it is made in Redsys's porta
 they are of high risk and no automation runs them, and their card names WHICH refund is decided — its amount, the check
 and the order, read by ``redsys.refund.get`` — not only its payment, which may have more than one."""
 
+import inspect
 from dataclasses import replace
 
 import pytest
 from django.utils import timezone
-from live import assistant as shared
 from live.errors import NotFound, PermissionDenied
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.flow.queries.catalog import needs_a_person
 from apps.redsys.apps import CHANGE_PAYMENT, VIEW_PAYMENT
@@ -25,33 +25,24 @@ PREVIEWS = {
     RETRY: {"operation": GET, "fields": ["amount", "title", "order_number", "response_code"]},
     MARK_DONE: {"operation": GET, "fields": ["amount", "title", "order_number"]},
 }
-#: What already scores for other apps' phrases («márcalo», «with card», «print», «paper jam», «dalo por leído»).
-CROWDED = ("mark", "card", "print", "paper", "dalo")
 
 
 @pytest.mark.parametrize("name", [RETRY, MARK_DONE])
 def test_deciding_a_refund_is_a_tool_of_high_risk_that_no_automation_runs(name):
     op = get(name)
     assert assistant.tools.is_tool(op)
-    assert (op.permission, op.ai["risk"], op.ai["preview"]) == (CHANGE_PAYMENT, "high", PREVIEWS[name])
+    assert (op.permission, op.confirmation.risk, op.confirmation.preview) == (CHANGE_PAYMENT, "high", PREVIEWS[name])
     assert needs_a_person(op)
 
 
 def test_retrying_one_that_got_no_answer_warns_the_money_may_go_back_twice():
-    told = shared.description(get(RETRY))
+    told = inspect.getdoc(get(RETRY).fn)
     assert "twice" in told and "portal" in told
 
 
-def test_settling_one_as_returned_says_none_of_the_words_other_apps_phrases_need():
-    ai = get(MARK_DONE).ai
-    said = " ".join([ai["description"], *ai["asks"]["en"], *ai["asks"]["es"]]).lower()
-    assert [word for word in CROWDED if word in said] == []
-
-
-def test_reading_a_refund_is_the_card_s_and_no_tool():
+def test_reading_a_refund_asks_the_view_of_the_payments_and_has_a_route():
     op = get(GET)
-    assert (op.permission, op.ai, op.expose_api) == (VIEW_PAYMENT, INTERNAL, True)
-    assert not assistant.tools.is_tool(op)
+    assert (op.permission, op.expose_api) == (VIEW_PAYMENT, True)
 
 
 @pytest.fixture

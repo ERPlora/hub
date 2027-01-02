@@ -8,7 +8,7 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import model_validator
+from pydantic import ConfigDict, model_validator
 
 from apps.customer.schemas import contact
 from apps.reservation.schemas.fields import (
@@ -48,9 +48,9 @@ from base.sensitive import CUSTOMER_CONTACT
 GUEST_BOOKS = frozenset({"online", "whatsapp"})
 D_BOOKING_PHONE = (
     "The guest's phone as typed; with no customer chosen, the live card with this number is used, or one is created "
-    "with the guest's name. Alone, it names the guest by that card; with none, ask the guest's name (a guest booking "
-    "herself online or by WhatsApp is booked under her phone). Needed unless the restaurant turned it off, when no "
-    "customer card with a phone is chosen: ask for it."
+    "with the guest's name. Alone, it names the guest by that card; with none, the guest's name is needed too (a guest "
+    "booking herself online or by WhatsApp is booked under her phone). Needed unless the restaurant turned it off, "
+    "when no customer card with a phone is chosen: without it the booking is refused."
 )
 D_ON_BEHALF_OF = (
     "Only for a channel acting for the guest herself (WhatsApp): her customer card. The reservation must be hers; "
@@ -86,8 +86,8 @@ D_TABLE = "The table's number, e.g. «5», when its id is not known."
 D_ZONE = "The table's zone, when the same number is in several zones."
 D_GUEST_SAID = "The guest's name (or phone, for whoever sees it), when the id is not known («Ana», «600 111 222»)."
 D_OVERBOOK = (
-    "True books a slot already full, knowingly: after a reservation.no_capacity refusal of a booking by phone or "
-    "in person, ask and send it again with this. Never for online or WhatsApp bookings."
+    "True books a slot already full, knowingly: a booking by phone or in person refused with reservation.no_capacity "
+    "is sent again with it to book it anyway. Never for online or WhatsApp bookings: a full slot still refuses them."
 )
 
 
@@ -96,19 +96,25 @@ def guest_said(mark: dict):
 
 
 class ReservationListIn(PageIn):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"date_from": "2026-10-23", "date_to": "2026-10-23", "status": "confirmed"}]}
+    )
+
     search: str | None = Field(
         None,
         max_length=100,
         description="Part of the guest's name (or phone or email, for whoever sees them): searches the whole book.",
     )
     date_from: dt.date | None = Field(
-        None, description="First day, YYYY-MM-DD (included)."
+        None, description="First day, YYYY-MM-DD on the business's calendar (included)."
     )
     date_to: dt.date | None = Field(
-        None, description="Last day, YYYY-MM-DD (included)."
+        None, description="Last day, YYYY-MM-DD on the business's calendar (included)."
     )
     status: Status | None = Field(
-        None, description="Only the reservations in this status."
+        None,
+        description="Only the reservations in this status: pending (not confirmed yet), confirmed, seated, completed, cancelled "
+        "or no_show."
     )
     upcoming: bool = Field(
         False,
@@ -135,7 +141,7 @@ class ReservationListIn(PageIn):
     time: str | None = Field(
         None,
         max_length=5,
-        description="Part of the time, e.g. «21» (the column filter).",
+        description="Part of the time as HH:MM on the business's clock, e.g. «21» (the column filter).",
     )
     party_size_from: int | None = Field(
         None, ge=1, description="At least this many guests."
@@ -150,6 +156,8 @@ class ReservationListIn(PageIn):
 
 
 class ReservationRefIn(In):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"guest": "Ana Ruiz", "day": "2026-10-23"}]})
+
     id: UUID | None = Field(
         None,
         title=gettext_noop("Reservation"),
@@ -160,7 +168,8 @@ class ReservationRefIn(In):
     day: dt.date | None = Field(
         None,
         title=gettext_noop("Reservation date"),
-        description="The reservation's day, YYYY-MM-DD, to tell it apart when the guest has several.",
+        description="The reservation's day, YYYY-MM-DD on the business's calendar, to tell it apart when the guest has several; "
+        "empty = from today on.",
     )
 
     @model_validator(mode="after")
@@ -171,6 +180,30 @@ class ReservationRefIn(In):
 
 
 class ReservationIn(AttemptIn, In):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "guest_name": "Ana Ruiz",
+                    "guest_phone": "600 111 222",
+                    "date": "2026-10-23",
+                    "time": "21:00",
+                    "party_size": 4,
+                    "table": "5",
+                    "zone": "Terrace",
+                    "notes": "Birthday, a high chair",
+                },
+                {
+                    "customer_id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c01",
+                    "date": "2026-10-23",
+                    "time": "21:00",
+                    "party_size": 2,
+                    "source": "whatsapp",
+                },
+            ],
+        }
+    )
+
     customer_id: UUID | None = Field(
         None,
         description="The guest's customer card (an id of Customers).",
@@ -217,12 +250,28 @@ class ReservationIn(AttemptIn, In):
 
 
 class ReservationPatchIn(ReservationRefIn):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"guest": "Ana Ruiz", "day": "2026-10-23", "time": "21:30", "party_size": 6},
+                {
+                    "id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c02",
+                    "time": "22:00",
+                    "on_behalf_of": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c01",
+                },
+            ],
+        }
+    )
+
     guest: Said | None = guest_said(A_HER_RESERVATION_SAID)
     guest_name: GuestName | None = Field(None, description="The guest's new name.")
-    guest_phone: Phone | None = Field(None, description="The guest's new phone.")
+    guest_phone: Phone | None = Field(
+        None,
+        description="The guest's new phone; without a country prefix it is read as one of the business's country.",
+    )
     guest_email: Email | None = Field(None, description="The guest's new email.")
-    date: dt.date | None = Field(None, description="The new day, YYYY-MM-DD.")
-    time: dt.time | None = Field(None, description="The new time, HH:MM.")
+    date: dt.date | None = Field(None, description="The new day, YYYY-MM-DD on the business's calendar.")
+    time: dt.time | None = Field(None, description="The new time, HH:MM on the business's clock.")
     party_size: Guests | None = Field(None, description="The new number of guests.")
     duration_minutes: Minutes | None = Field(
         None, description="The new duration, in minutes."
@@ -251,6 +300,15 @@ class ReservationPatchIn(ReservationRefIn):
 
 
 class CancelIn(ReservationRefIn):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"guest": "Ana Ruiz", "day": "2026-10-23", "reason": "Her daughter is ill"},
+                {"id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c02", "on_behalf_of": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c01"},
+            ],
+        }
+    )
+
     guest: Said | None = guest_said(A_HER_RESERVATION_SAID)
     reason: _text(500) = Field("", description="Why it is cancelled (optional).")
     on_behalf_of: UUID | None = Field(
@@ -263,13 +321,13 @@ class CancelIn(ReservationRefIn):
 
 class ReservationOut(Schema):
     id: UUID = Field(description="The reservation's id.")
-    customer_id: UUID | None = Field(description="The guest's customer card.")
+    customer_id: UUID | None = Field(description="The guest's customer card (an id of Customers); empty without one.")
     guest_name: str = Field(
         description="The guest's name; empty once the customer's data was erased."
     )
     guest_phone: str | None = contact.PHONE
     guest_email: str | None = contact.EMAIL
-    date: dt.date = Field(description="The day.")
+    date: dt.date = Field(description="The day, on the business's calendar.")
     time: dt.time = Field(description="The time, on the business's clock.")
     end_time: dt.time = Field(
         description="When the table is free again, on the business's clock."
@@ -282,13 +340,15 @@ class ReservationOut(Schema):
     )
     duration_minutes: int = Field(description="How long the table is kept, in minutes.")
     party_size: int = Field(description="How many guests come.")
-    table_id: UUID | None = Field(description="The table, if it has one.")
+    table_id: UUID | None = Field(description="The table (an id of Tables); empty without one.")
     table_label: str = Field(
         description="The table as it is read: «5 (Terrace)»; empty without one."
     )
     table_capacity: int | None = Field(description="The table's seats.")
     status: Status = Field(
-        description="pending, confirmed, seated, completed, cancelled or no_show."
+        description="Where it stands: pending (taken, still to be confirmed by the restaurant), confirmed, seated (the party is "
+        "at the table), completed (the party left), cancelled or no_show (the party did not come). The last three "
+        "never change again."
     )
     source: Source = Field(description="How it was booked.")
     source_label: str = Field(description="How it was booked, in the caller's language (e.g. Teléfono).")
@@ -297,19 +357,29 @@ class ReservationOut(Schema):
     cancellation_reason: str = Field(
         description="Why it was cancelled («unconfirmed» = released unconfirmed)."
     )
-    confirmed_at: dt.datetime | None = Field(description="When it was confirmed.")
-    seated_at: dt.datetime | None = Field(description="When it was seated.")
-    completed_at: dt.datetime | None = Field(description="When it was completed.")
-    cancelled_at: dt.datetime | None = Field(description="When it was cancelled.")
-    no_show_at: dt.datetime | None = Field(description="When it was marked a no-show.")
+    confirmed_at: dt.datetime | None = Field(
+        description="The instant (with its UTC offset) it was confirmed; empty if never."
+    )
+    seated_at: dt.datetime | None = Field(
+        description="The instant (with its UTC offset) it was seated; empty if never."
+    )
+    completed_at: dt.datetime | None = Field(
+        description="The instant (with its UTC offset) it was completed; empty if never."
+    )
+    cancelled_at: dt.datetime | None = Field(
+        description="The instant (with its UTC offset) it was cancelled; empty if never."
+    )
+    no_show_at: dt.datetime | None = Field(
+        description="The instant (with its UTC offset) it was marked a no-show; empty if never."
+    )
     table_session_id: UUID | None = Field(
         description="The check of Tables its party was seated with."
     )
     waitlist_entry_id: UUID | None = Field(
         description="The waitlist entry it was converted from."
     )
-    created_at: dt.datetime = Field(description="When it was taken.")
-    updated_at: dt.datetime = Field(description="When it last changed.")
+    created_at: dt.datetime = Field(description="The instant (with its UTC offset) it was taken.")
+    updated_at: dt.datetime = Field(description="The instant (with its UTC offset) it last changed.")
 
 
 class ReservationSeatedOut(ReservationOut):

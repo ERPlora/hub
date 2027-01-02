@@ -30,8 +30,16 @@ await import('./main');
 const client = vi.mocked(createLiveClient).mock.results[0].value as LiveClient;
 
 it('knows the apps that are on and the language of the person', async () => {
-  const { index, instructions } = await assistantConfig().browser!.context(client);
-  expect(index.split('\n').map((line) => line.split(':')[0])).toEqual(['base', 'demo']);
+  const answers: Record<string, unknown> = {
+    'base.operation.index': { index: 'demo: item(list)' },
+    'base.app.list': { apps: [{ id: 'demo', name: 'Demo', summary: 'Para probar.', state: 'on' }, { id: 'sale', name: 'Ventas', summary: 'Cobra.', state: 'on' }] },
+  };
+  const call = async (operation: string) => answers[operation];
+  const { index, instructions } = await assistantConfig().browser!.context({ ...client, api: { call } } as unknown as LiveClient);
+  expect(index).toMatch(/^demo: item\(list\)$/m);
+  // The session has Demo on, and not Sales.
+  expect(index).toContain('demo — Demo: Para probar.');
+  expect(index).not.toContain('Ventas');
   expect(instructions).toMatch(/Spanish\.$/);
 });
 

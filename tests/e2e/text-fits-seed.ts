@@ -25,7 +25,7 @@ import { deliverTo, deliveryOrders, openTodayForPickup, pickupOrders, publicCall
 import { OWNER } from './saas-sign-in';
 import { post } from './service-helpers';
 import { clock, untilMidnight, wallTime } from './table-clock';
-import { GUEST, LATER, type RecordScreen } from './text-fits-records';
+import { GUEST, LATER, type RecordScreen, ZONE } from './text-fits-records';
 import { removeDirectories, seedDirectories } from './text-fits-directories';
 import { removeRows, seedRows } from './text-fits-rows';
 import { removeLongSite, seedLongSite } from './text-fits-website';
@@ -64,7 +64,6 @@ const BOOKINGS = [
 ] as const;
 const CATEGORY = 'Entrantes y raciones para compartir';
 const PRODUCT = 'Croquetas caseras de jamón ibérico de bellota';
-const ZONE = 'Terraza cubierta del patio interior';
 /** Today's reservation at the zone's free table is `GUEST`'s; `LATER` has the one at the table with a check open, and `WAITING` waits for one. The book is open today with a slot whose maximum is `BOOK.sentinel`, by which it is known again to take it away. */
 const WAITING = 'Begoña Larrañaga de Urquijo';
 const BOOK = { sentinel: 61, reason: 'Reservas de la terraza cubierta del patio' };

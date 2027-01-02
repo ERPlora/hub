@@ -66,13 +66,10 @@ def _till_charges(ctx: OperationContext, appointment: Appointment):
     permission=SYSTEM,
     input=SaleFromAppointmentIn,
     output=ReactionOut,
-    ai={
-        "description": "Platform reaction to sale.sale.created_from_appointment and sale.order.completed: once nothing is "
-        "left to charge on its check, the appointment is charged with its last sale and completed.",
-        "risk": "normal",
-    },
 )
 def mark_charged(ctx: OperationContext, data: SaleFromAppointmentIn) -> dict:
+    """Platform reaction to sale.sale.created_from_appointment and sale.order.completed: once nothing is left to charge
+    on its check, the appointment is charged with its last sale and completed."""
     by = _done_by(ctx, data.actor)
     named = {data.appointment_id, *data.appointment_ids} - {None}  # nobody, on the check of no appointment
     found = {row.id: row for row in Appointment.objects.select_for_update().filter(pk__in=named).order_by("id")}
@@ -158,13 +155,10 @@ def _complete(ctx: OperationContext, by: OperationContext, appointment: Appointm
     permission=SYSTEM,
     input=SaleVoidedIn,
     output=ReactionOut,
-    ai={
-        "description": "Platform reaction to sale.sale.voided: its appointment is no longer charged when a service of it "
-        "is left without a sale.",
-        "risk": "normal",
-    },
 )
 def unmark_charged(ctx: OperationContext, data: SaleVoidedIn) -> dict:
+    """Platform reaction to sale.sale.voided: its appointment is no longer charged when a service of it is left without
+    a sale."""
     by = _done_by(ctx, data.actor)
     # Any of its sales may be the voided one.
     charged = Appointment.objects.select_for_update().filter(
@@ -198,13 +192,10 @@ def _voided_in(ctx: OperationContext, by: OperationContext, appointment: Appoint
     permission=SYSTEM,
     input=OrderVoidedIn,
     output=ReactionOut,
-    ai={
-        "description": "Platform reaction to sale.order.voided: the appointment whose open check was voided can open a "
-        "new one, or goes on with what was split from it.",
-        "risk": "normal",
-    },
 )
 def release_check(ctx: OperationContext, data: OrderVoidedIn) -> dict:
+    """Platform reaction to sale.order.voided: the appointment whose open check was voided can open a new one, or goes
+    on with what was split from it."""
     return _leave_check(ctx, data.order_id)
 
 
@@ -214,13 +205,10 @@ def release_check(ctx: OperationContext, data: OrderVoidedIn) -> dict:
     permission=SYSTEM,
     input=OrderMergedIn,
     output=ReactionOut,
-    ai={
-        "description": "Platform reaction to sale.order.merged: the appointment whose open check was joined with another "
-        "goes to the one that stays.",
-        "risk": "normal",
-    },
 )
 def follow_check(ctx: OperationContext, data: OrderMergedIn) -> dict:
+    """Platform reaction to sale.order.merged: the appointment whose open check was joined with another goes to the one
+    that stays."""
     return _leave_check(ctx, data.from_order_id)
 
 
@@ -241,14 +229,11 @@ def _leave_check(ctx: OperationContext, order_id: UUID) -> dict:
     permission=SYSTEM,
     input=MergedIn,
     output=ReactionOut,
-    ai={
-        "description": "Platform reaction to customer.customer.merged: the absorbed card's appointments and series move "
-        "to the card that stays (the names they were booked with do not change).",
-        "risk": "normal",
-    },
 )
 def reassign_customer(ctx: OperationContext, data: MergedIn) -> dict:
     # The card that stays before the rows that move to it; one the Hub admin deleted takes nothing.
+    """Platform reaction to customer.customer.merged: the absorbed card's appointments and series move to the card that
+    stays (the names they were booked with do not change)."""
     if not lock_customers([data.id]):
         return {"changed": 0}
     series = Recurring.objects.filter(customer_id=data.absorbed_id)
@@ -272,14 +257,10 @@ def reassign_customer(ctx: OperationContext, data: MergedIn) -> dict:
     permission=SYSTEM,
     input=CustomerEventIn,
     output=ReactionOut,
-    ai={
-        "description": "Platform reaction to customer.customer.erased: the customer's name, contact, notes and "
-        "cancellation reasons are emptied in her appointments, series, their history and the notices they left; her "
-        "series are paused.",
-        "risk": "normal",
-    },
 )
 def erase_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
+    """Platform reaction to customer.customer.erased: the customer's name, contact, notes and cancellation reasons are
+    emptied in her appointments, series, their history and the notices they left; her series are paused."""
     series = Recurring.objects.filter(customer_id=data.id)
     lock_series(series.values_list("id", flat=True))
     rows = Appointment.objects.filter(customer_id=data.id)
@@ -326,13 +307,10 @@ def erase_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
     permission=SYSTEM,
     input=MemberEventIn,
     output=ReactionOut,
-    ai={
-        "description": "Platform reaction to staff.member.terminated: the professional's upcoming pending or confirmed "
-        "appointments become unassigned (to hand to somebody else) and their series are paused.",
-        "risk": "normal",
-    },
 )
 def release_staff(ctx: OperationContext, data: MemberEventIn) -> dict:
+    """Platform reaction to staff.member.terminated: the professional's upcoming pending or confirmed appointments
+    become unassigned (to hand to somebody else) and their series are paused."""
     changed = 0
     own_series = Recurring.objects.filter(staff_id=data.id, deleted_at__isnull=True)
     own_series = own_series.filter(

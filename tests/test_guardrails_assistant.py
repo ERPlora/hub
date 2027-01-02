@@ -1,7 +1,7 @@
 """Guardrail of the assistant's tool descriptions (hub#1140): the card of a write is the person's confirmation.
 
 ``base.assistant.prompt.instructions`` tell the model «To change something, call its tool: the person sees a card and confirms
-it before it runs». A tool whose ``ai=`` description tells it to ask, confirm or wait for a yes in the chat before the
+it before it runs». A tool whose description tells it to ask, confirm or wait for a yes in the chat before the
 call is asked about in the chat and its card never shows: the model answers «are you sure…?» and the change is never
 made from the chat. Seen with the real model in Reservations (hub#1105: «Ask first.» on cancelling, deleting,
 unblocking and taking off the waitlist, offered 4th to 10th), in Tables (hub#1081, ``table.session.delete``) and in the
@@ -20,10 +20,10 @@ The instructions of a turn are read with it in ``tests/test_guardrails_assistant
 
 import re
 
-from live import assistant as shared
 from live.operations import registry
 
-from base import assistant
+from base.operation_description import description_of
+from base.usable_operations import offered_to_a_model
 
 #: Names, never instructions: a label of the screen («Ask me first»), code (`ask_first`) and a dotted name (a tool, a
 #: domain, a number with decimals) are blanked before the sentences are read, so a description may name them.
@@ -72,7 +72,7 @@ def stops_in_the_chat(description: str) -> list[str]:
 
 def tools() -> dict[str, str]:
     """Every assistant tool of the Hub, by name, with its description."""
-    return {name: shared.description(op) for name, op in sorted(registry.items()) if assistant.tools.is_tool(op)}
+    return {name: description_of(op) for name, op in sorted(registry.items()) if offered_to_a_model(op)}
 
 
 def test_the_guard_reads_the_old_texts_and_their_wordings():

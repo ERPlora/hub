@@ -3,6 +3,7 @@
 from django.db import IntegrityError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import atomic, operation
@@ -38,27 +39,15 @@ ALREADY_IN_OTHER = _(
     input=ClockInIn,
     output=RecordOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "clock me in",
-                "clock Pedro in now",
-                "I've just arrived, start my working day",
-            ),
-            "es": (
-                "fíchame la entrada",
-                "Pedro acaba de llegar, fíchalo",
-                "acabo de llegar, empieza mi jornada",
-            ),
-        },
-        "description": "Clocks in («clock me in», «ficha la entrada de Ana»): opens the working day of the "
-        "caller, or of the person named, at the server's time. Refused when the person already has an "
-        "open day or, from a personal device, when it is outside the workplace radius.",
-        "check": "attendance.person.check",
-        "risk": "normal",
-    },
+    confirm=Confirm(check="attendance.person.check"),
 )
 def clock_in(ctx: OperationContext, data: ClockInIn) -> dict:
+    """Clocks in: opens a working day for the caller, or for the person named by id or name, at the server's time.
+
+    Refused when the person already has an open day or an inactive staff record, or, clocking their own day from a
+    personal device where the business requires the location, when the position is missing or outside the workplace
+    radius. Clocking someone else needs the permission to clock others; a forgotten open day is flagged for review and
+    does not block it."""
     member, mine = _target(ctx, data)
     if member.status != Member.Status.ACTIVE:
         raise Conflict(str(MEMBER_NOT_ACTIVE), code="attendance.member_not_active")
@@ -112,27 +101,14 @@ def clock_in(ctx: OperationContext, data: ClockInIn) -> dict:
     input=ClockOutIn,
     output=RecordOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "clock me out",
-                "clock Pedro out now",
-                "I'm leaving, end my working day",
-            ),
-            "es": (
-                "fíchame la salida",
-                "Pedro ya se ha ido, fíchale la salida",
-                "me voy a casa, acaba mi jornada",
-            ),
-        },
-        "description": "Clocks out («clock me out», «ficha la salida de Ana»): closes the open working day "
-        "of the caller, or of the person named, at the server's time, ending the running break. Never "
-        "blocked by the location.",
-        "check": "attendance.person.check",
-        "risk": "normal",
-    },
+    confirm=Confirm(check="attendance.person.check"),
 )
 def clock_out(ctx: OperationContext, data: ClockOutIn) -> dict:
+    """Clocks out: closes the open working day of the caller, or of the person named, at the server's time, ending a
+    running break.
+
+    The position, when shared, is measured against the workplace but never blocks it. Refused when the person is not
+    clocked in, or when their open day is past the review hours: a manager corrects that one."""
     member, mine = _target(ctx, data)
     now = timezone.now()
     record = _day_now(member, now)

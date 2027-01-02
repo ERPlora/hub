@@ -14,7 +14,7 @@ import { computed, ref, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
-import type { ZoneColor, ZoneOut, ZonePatchIn } from '../operations/zones';
+import type { ZoneOut, ZonePatchIn } from '../../../../frontend/generated/operation-types/table';
 import ZoneDeleteDialog from './ZoneDeleteDialog.vue';
 
 const props = withDefaults(
@@ -34,12 +34,12 @@ const open = defineModel<boolean>('open', { default: false });
 const canDismiss = useUnsavedFormOnOpen('table-zone-form', () => form.value, open);
 const emit = defineEmits<{ saved: [zone: ZoneOut] }>();
 
-const COLORS: readonly ZoneColor[] = ['primary', 'secondary', 'tertiary', 'success', 'warning', 'danger', 'medium'];
+const COLORS: readonly ZoneOut['color'][] = ['primary', 'secondary', 'tertiary', 'success', 'warning', 'danger', 'medium'];
 
 interface Form {
   name: string;
   description: string;
-  color: ZoneColor;
+  color: ZoneOut['color'];
   /** `null` while nobody has typed it: the field shows `nextOrder`. */
   order: string | null;
   active: boolean;

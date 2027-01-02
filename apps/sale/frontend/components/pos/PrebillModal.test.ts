@@ -8,7 +8,7 @@ import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { h, ref } from 'vue';
 
-import type { Business } from '../../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../../frontend/generated/operation-types/base';
 import { business, click, errorFrame, JAPANESE, mountSale, settle } from '../../__tests__/mount-sale';
 import { PrintRefused } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
@@ -53,7 +53,7 @@ const notes = (m: { sent: () => { path: string; body: unknown }[] }) =>
 
 const BUSINESS = { sale_id: null, name: 'Casa Pepe S.L.', tax_id: 'B12345674', lines: ['Calle Mayor 1', 'Tel. 600 000 000'] };
 
-async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', letterhead: unknown = BUSINESS, money?: Business | null) {
+async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', letterhead: unknown = BUSINESS, money?: BusinessOut | null) {
   const open = ref(true);
   const m = await mountSale(
     {

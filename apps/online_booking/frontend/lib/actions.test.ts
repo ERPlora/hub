@@ -2,7 +2,7 @@
 // server's), never copied, so the inbox greys out exactly what the agenda would; and who sees which action.
 import { describe, expect, it } from 'vitest';
 
-import type { BookingRow } from '../operations';
+import type { BookingRow } from '../../../../frontend/generated/operation-types/online_booking';
 import { allowed, INBOX_ACTIONS, inboxActions } from './actions';
 
 const row = (over: Partial<BookingRow> = {}) =>

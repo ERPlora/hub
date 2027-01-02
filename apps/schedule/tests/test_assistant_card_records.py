@@ -9,7 +9,7 @@ import dataclasses
 import pytest
 from live.context import OperationContext, Scope
 from live.errors import NotFound, PermissionDenied
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.schedule.tests.conftest import HUB_DB, A, B, ctx_for, make_override, make_special_day
 from base import cards
@@ -147,7 +147,7 @@ def test_a_record_of_another_business_is_left_out(hub_b):
 def test_the_reads_that_name_them_are_no_tool_and_no_door_of_the_api(read):
     """Only the card reads them; the model finds special days and temporary changes in their lists."""
     op = get(read)
-    assert (op.kind, op.permission, op.ai, op.expose_api) == ("query", "schedule.view", INTERNAL, False)
+    assert (op.kind, op.permission, op.expose_api) == ("query", "schedule.view", False)
 
 
 @HUB_DB

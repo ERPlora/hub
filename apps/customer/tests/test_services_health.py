@@ -5,7 +5,7 @@ from datetime import date, timedelta
 import pytest
 from django.utils import timezone
 from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.customer import events
 from apps.customer.models import Activity, Consent, HealthRecord
@@ -38,7 +38,7 @@ def test_health_declarations_keep_the_data_away_from_the_assistant_and_the_api_k
         input,
         HealthOut,
     )
-    assert (op.ai, op.expose_api) == (INTERNAL, False)
+    assert (op.not_for_models, op.expose_api) == ("health", False)
 
 
 def test_health_data_is_refused_until_the_permission_is_recorded():

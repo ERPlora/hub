@@ -5,7 +5,7 @@ import { useConfirm } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { ref, watch } from 'vue';
 
-import type { NoteOut } from '../operations/notes';
+import type { NoteOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
 import { useT } from '../../../../base/frontend/lib/translate';
 

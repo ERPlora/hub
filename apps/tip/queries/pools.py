@@ -65,15 +65,8 @@ def read_pool(day: dt.date) -> dict:
     input=PoolDayIn,
     output=PoolOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("is yesterday's tip split approved?", "how much was each one left on Friday's approved tips?"),
-            "es": ("¿está aprobado el reparto de propinas de ayer?", "¿cuánto quedó a cada uno en el reparto aprobado del viernes?"),
-        },
-        "description": "One business day of the tip split: whether it is approved and, if so, each person's fixed "
-        "share in cents (their tips, the cash they declared, what they gave, what they received and what was "
-        "left to them), who approved it and when.",
-    },
 )
 def get_pool(ctx: OperationContext, params: PoolDayIn) -> dict:
+    """Reads one business day of the tip split: whether it is approved and, if so, each person's fixed share in cents
+    and who approved it. An unapproved day's split is read with tip.policy.preview."""
     return read_pool(params.day)

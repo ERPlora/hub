@@ -136,16 +136,12 @@ def load_package(ctx: OperationContext, package_id: UUID) -> dict:
     input=PackageListIn,
     output=PackagePage,
     expose_api=True,
-    ai={
-        "description": "List the vouchers of the catalog with their lines, discount, closed price, uses and validity. "
-        "status=deleted lists the deleted ones somebody bought.",
-        "asks": {
-            "en": ("list our vouchers", "show me the session packs on offer"),
-            "es": ("enséñame la lista de bonos", "dime qué bonos ofrecemos y cuántas sesiones trae cada uno"),
-        },
-    },
 )
 def list_packages(ctx: OperationContext, params: PackageListIn) -> dict:
+    """Lists the vouchers of the catalog with their lines, discount, closed price, uses and validity, filtered by name
+    or status.
+
+    Without a status it lists the active and the archived ones; status=deleted lists the deleted ones somebody bought."""
     packages = _packages()
     if params.status == "deleted":
         packages = packages.filter(is_deleted=True, grant_count__gt=0)
@@ -170,15 +166,10 @@ def list_packages(ctx: OperationContext, params: PackageListIn) -> dict:
     input=PackageRefIn,
     output=PackageOut,
     expose_api=True,
-    ai={
-        "description": "Get one voucher of the catalog with its lines, named by its id or its name.",
-        "asks": {
-            "en": ("what's in the ten-session laser voucher?", "show me the details of the massage pack"),
-            "es": ("¿qué incluye el bono de diez sesiones de láser?", "dame los detalles del bono de masajes"),
-        },
-    },
 )
 def get_package(ctx: OperationContext, data: PackageRefIn) -> dict:
+    """One voucher of the catalog with its lines, discount, closed price, uses and validity, named by its id or its
+    name, deleted ones included."""
     return _package_row(
         find_package(data.id, data.package, include_deleted=True, rows=_packages()),
         platform.business_currency(ctx.scope),

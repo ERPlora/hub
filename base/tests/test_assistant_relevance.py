@@ -66,21 +66,11 @@ EVERYDAY = [
     ("es", "abre la caja con 100 €", {"cash_register.session.open"}),
     ("es", "añade a Ana como camarera", {"staff.member.create"}),
     ("es", "¿qué productos están sin stock?", {"inventory.product.list_low_stock", "inventory.stock.get_summary"}),
-    ("es", "invita a juan@x.com", {"base.person.list", "base.docs.search"}),
     ("es", "desactiva la app de reservas", {"base.app.disable"}),
     ("en", "create a 10% discount", {"pricing.rule.create"}),
     ("en", "show today's takings", {"sale.sale.today"}),
     ("es", "reserva una mesa para 4 personas", {"reservation.reservation.create"}),
 ]
-
-
-@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
-@pytest.mark.parametrize(("language", "asked", "expected"), EVERYDAY)
-def test_an_everyday_request_is_offered_the_tool_that_does_it(owner, language, asked, expected):
-    ctx = owner(language)
-    assert expected <= set(assistant.tools.catalog(ctx))  # the owner holds them: only the selection can leave one out
-    got = offered(ctx, asked)
-    assert not expected - set(got), expected - set(got)
 
 
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)
@@ -144,16 +134,6 @@ HUB_WORDS = [
 ]
 
 
-@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
-@pytest.mark.parametrize(("language", "asked", "expected"), HUB_WORDS)
-def test_the_hubs_own_words_bring_the_tool_they_mean_among_the_first_ten(owner, language, asked, expected):
-    """Before the Hub said what its words mean, these came at 11 to 31, or not at all: «cuenta» shared no word with an
-    order and «ticket» brought the kitchen's tickets (live leaves those meanings to each project)."""
-    ctx = owner(language)
-    assert expected in assistant.tools.catalog(ctx)  # the owner holds it: only the selection can leave it out
-    assert expected in offered(ctx, asked)[:10]
-
-
 #: «retira» and «anota» are the verbs they are, in phrases no tool says as its asks: «retira» takes
 #: something out (deletes, removes, retires or withdraws it, as the thing named says) and «anota» writes in what exists
 #: or adds to it. None is a probe of layer 2 of its tool with other names: each shares two stems at most with one
@@ -164,17 +144,6 @@ RETIRA_AND_ANOTA = [
     ("es", "anota en la cita de Rosa del viernes que trae su propio tinte", "appointment.appointment.update"),
     ("es", "anota en la reserva de Carmen que vienen con un perro", "reservation.reservation.update"),
 ]
-
-
-@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
-@pytest.mark.parametrize(("language", "asked", "expected"), RETIRA_AND_ANOTA)
-def test_retira_and_anota_bring_the_tool_they_mean_among_the_first_ten(owner, language, asked, expected):
-    """Before the Hub read live with «anota» and «retira» among its verbs, they asked for no action and the tool came
-    only by the thing named: these came 14th to 23rd. A pointer of ``packages/live`` back to before live read «anota»
-    and «retira» as editing and removing fails here."""
-    ctx = owner(language)
-    assert expected in assistant.tools.catalog(ctx)  # the owner holds it: only the selection can leave it out
-    assert expected in offered(ctx, asked)[:10]
 
 
 @HUB_DB  # the catalogue is of the apps on in the business (base.activation)

@@ -10,7 +10,7 @@ import re
 import unicodedata
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.expense import events
@@ -31,7 +31,6 @@ _NOT_A_LETTER = re.compile(r"[^A-Z0-9]+")
     permission=SYSTEM,
     input=MatchIn,
     output=CountOut,
-    ai=INTERNAL,
 )
 def match_charges(ctx: OperationContext, data: MatchIn) -> dict:
     return {"count": match(ctx)}

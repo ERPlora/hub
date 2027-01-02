@@ -115,23 +115,10 @@ def question_row(ctx: OperationContext, question: Question) -> dict[str, Any]:
     permission=ANSWER,
     input=QuestionListIn,
     output=QuestionPageOut,
-    ai={
-        "asks": {
-            "en": (
-                "what questions are the automations waiting for me to answer?",
-                "is any automation waiting for my answer?",
-            ),
-            "es": (
-                "¿qué preguntas de las automatizaciones tengo pendientes?",
-                "¿alguna automatización espera mi respuesta?",
-            ),
-        },
-        "description": "The questions automations asked and are waiting on that this person may "
-        "answer (their role's, or all of them for whoever runs the business), the soonest to expire first, "
-        "up to 100."
-    },
 )
 def list_questions(ctx: OperationContext, data: QuestionListIn) -> dict:
+    """Lists the questions automations asked and are waiting on that the caller may answer, the soonest to expire
+    first, up to 100. A role sees the ones asked of it; whoever runs the business sees them all."""
     pending = pending_for(ctx).order_by("expires_at", "id")[:100]
     return {"rows": [question_row(ctx, question) for question in pending]}
 
@@ -142,23 +129,11 @@ def list_questions(ctx: OperationContext, data: QuestionListIn) -> dict:
     permission=ANSWER,
     input=QuestionRefIn,
     output=QuestionOut,
-    ai={
-        "asks": {
-            "en": (
-                "show me that automation's question",
-                "what exactly is the automation asking me?",
-            ),
-            "es": (
-                "¿qué me pregunta exactamente la automatización?",
-                "enséñame la pregunta que está esperando",
-            ),
-        },
-        "description": "One question an automation asked and is waiting on, by its id, as the list of questions "
-        "waiting for an answer shows it: what it asks, its details, the change of the assistant it waits on, if "
-        "any, and until when. Only the role it was asked of, or whoever runs the business."
-    },
 )
 def get_question(ctx: OperationContext, data: QuestionRefIn) -> dict:
+    """One question an automation asked and is waiting on, by its id: what it asks, its details, the change it waits
+    on, if any, and until when. Only for the role it was asked of or whoever runs the business; a closed one is not
+    found."""
     found = Question.objects.select_related("flow", "run").filter(pk=data.id).first()
     with translation.override(ctx.language):
         if found is None:

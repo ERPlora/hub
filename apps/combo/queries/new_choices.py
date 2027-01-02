@@ -6,7 +6,7 @@ from uuid import UUID
 
 from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.combo.models import ChoiceGroup
 from apps.combo.schemas.choices import OptionBulkIn
@@ -42,7 +42,6 @@ def course_found(group: ChoiceGroup) -> dict:
     permission="combo.manage",
     input=OptionBulkIn,
     output=CourseFoundOut,
-    ai=INTERNAL,
 )
 def check_options(ctx: OperationContext, data: OptionBulkIn) -> dict:
     """The course ``combo.option.bulk_create`` adds its choices to, once every product it offers is there."""

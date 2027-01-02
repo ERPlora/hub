@@ -14,7 +14,7 @@ from django.core import mail
 from django.utils import timezone
 from live.context import system_context
 from live.errors import NotFound
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.chat import events
 from apps.chat.keys import key_for
@@ -65,7 +65,7 @@ def page_says(chat: Conversation) -> bool:
 def test_declaration():
     op = get("chat.public.set_emails")
     assert (op.kind, op.permission, op.input, op.output) == ("command", "chat.public", PublicEmailsIn, PublicEmailsOut)
-    assert op.ai_spec() == INTERNAL
+    assert op.ai_spec() is None
     # It sends nothing to anybody: no reCAPTCHA.
     assert not issubclass(op.input, RecaptchaIn)
     assert get("chat.public.messages").output is PublicMessagesOut

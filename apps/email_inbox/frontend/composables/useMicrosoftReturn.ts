@@ -3,7 +3,7 @@ import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { ref } from 'vue';
 import { type LocationQuery, useRoute, useRouter } from 'vue-router';
 
-import type { MicrosoftConnectIn, MicrosoftConnectOut } from '../operations/accounts';
+import type { MicrosoftConnectIn, MicrosoftConnectOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 const ATTEMPT_KEY = 'email_inbox.microsoft';
 const PREFIX = 'microsoft_';

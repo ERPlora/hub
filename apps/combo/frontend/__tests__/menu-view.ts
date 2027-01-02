@@ -1,6 +1,5 @@
 // A menu as its builder reads it (`combo.combo.get`, COMBO-F05, F16), for the tests of the builder and of its pieces.
-import type { GroupOut, OptionOut } from '../operations';
-import type { ComboViewOut } from '../operations-public';
+import type { ComboViewOut, GroupOut, OptionOut } from '../../../../frontend/generated/operation-types/combo';
 
 /** A choice of a course as the builder reads it: «Hake» on offer, with what a test changes. */
 export const choice = (fields: Partial<OptionOut> = {}): OptionOut => ({
@@ -42,6 +41,8 @@ export const MENU_VIEW: ComboViewOut = {
   is_active: true,
   is_published: false,
   group_count: 3,
+  image: '',
+  image_url: '',
   created_at: '2026-10-15T10:00:00Z',
   updated_at: '2026-10-15T10:00:00Z',
   groups: [course('g1', 'Starters', 0), course('g2', 'Mains', 1), course('g3', 'Drink', 2)],

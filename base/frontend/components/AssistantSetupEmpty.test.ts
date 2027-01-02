@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { errorFrame, mountBase, subId } from '../__tests__/mount-base';
-import type { SetupItem } from '../operations/home';
+import type { SetupItemOut } from '../../../frontend/generated/operation-types/base';
 import AssistantSetupEmpty from './AssistantSetupEmpty.vue';
 
-function step(fields: Partial<SetupItem>): SetupItem {
+function step(fields: Partial<SetupItemOut>): SetupItemOut {
   return {
     key: 'base.business', app: 'base', state: 'pending', level: 'legal', required: true, actionable: true,
     title: 'Los datos de tu negocio', description: '', icon: 'ion:business-outline', route: '/settings', order: 1, ...fields,

@@ -38,7 +38,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import NotFound, OperationError
-from live.operations import INTERNAL, atomic, operation
+from live.operations import atomic, operation
 
 from base.registry import PREPARING_STATUSES, internal_only
 from base.tenancy.connections import NON_LIBPQ_OPTIONS
@@ -125,7 +125,7 @@ def measure(cluster: Cluster | None, names: list[str]) -> dict[str, int]:
 
 # Not an assistant tool: the platform's staff, in the Hub admin.
 @operation(
-    "control.cluster.sizes", kind="query", permission=None, input=ClusterSizesIn, output=ClusterSizesOut, ai=INTERNAL
+    "control.cluster.sizes", kind="query", permission=None, input=ClusterSizesIn, output=ClusterSizesOut
 )
 def cluster_sizes(ctx: OperationContext, data: ClusterSizesIn) -> dict:
     """The size of each own database of the hubs on ``data.cluster`` (none: on the settings' own server)."""
@@ -245,7 +245,7 @@ def freeze_answer(row: Freeze | None) -> dict:
 
 
 # Not an assistant tool: the platform's staff, in the Hub admin.
-@operation("control.freeze.get", kind="query", permission=None, input=FreezeGetIn, output=FreezeOut, ai=INTERNAL)
+@operation("control.freeze.get", kind="query", permission=None, input=FreezeGetIn, output=FreezeOut)
 def freeze_get(ctx: OperationContext, data: FreezeGetIn) -> dict:
     """How the freeze switch stands: frozen or not, why, since when and by whom, and how many hubs the worker is still
     working on (the staff waits for 0 before an upgrade starts)."""

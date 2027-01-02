@@ -12,7 +12,10 @@ from apps.printing.schemas.fields import (
     ATTEMPT,
     DOCUMENT_TYPE_OR_NONE,
     JOB,
+    JOB_ID_EXAMPLE,
     MAX_CLAIM_PRINTERS,
+    OWN_DEVICE_ID_EXAMPLE,
+    PRINTER_ID_EXAMPLE,
     Closed,
     Delivery,
     DeviceError,
@@ -32,9 +35,11 @@ class JobClaimIn(Closed):
         min_length=1,
         max_length=MAX_CLAIM_PRINTERS,
         description="The printers this device reaches (their ids): the ones it was set up with.",
+        examples=[[PRINTER_ID_EXAMPLE]],
     )
     device: DeviceName = Field(
-        description="The device's own id (its deviceId): what proves it is the device set up to print here."
+        description="The device's own id (its deviceId): what proves it is the device set up to print here.",
+        examples=[OWN_DEVICE_ID_EXAMPLE],
     )
 
 
@@ -83,23 +88,39 @@ class JobClaimOut(Schema):
 
 
 class JobCompleteIn(Closed):
-    job_id: UUID = Field(title=JOB, description="The job the device printed.", json_schema_extra=A_JOB)
-    device: DeviceName = Field(description="The own id of the device that printed it: the one that took it.")
-    attempt: int = Field(ge=1, title=ATTEMPT, description="The hand-out it printed (the `attempts` it was given).")
+    job_id: UUID = Field(
+        title=JOB, description="The job the device printed.", examples=[JOB_ID_EXAMPLE], json_schema_extra=A_JOB
+    )
+    device: DeviceName = Field(
+        description="The own id of the device that printed it: the one that took it.", examples=[OWN_DEVICE_ID_EXAMPLE]
+    )
+    attempt: int = Field(
+        ge=1, title=ATTEMPT, description="The hand-out it printed (the `attempts` it was given).", examples=[1]
+    )
 
 
 class JobFailIn(Closed):
-    job_id: UUID = Field(title=JOB, description="The job the device could not print.", json_schema_extra=A_JOB)
-    device: DeviceName = Field(description="The own id of the device that could not print it: the one that has it.")
-    attempt: int = Field(ge=1, title=ATTEMPT, description="The hand-out that failed (the `attempts` it was given).")
+    job_id: UUID = Field(
+        title=JOB, description="The job the device could not print.", examples=[JOB_ID_EXAMPLE], json_schema_extra=A_JOB
+    )
+    device: DeviceName = Field(
+        description="The own id of the device that could not print it: the one that has it.",
+        examples=[OWN_DEVICE_ID_EXAMPLE],
+    )
+    attempt: int = Field(
+        ge=1, title=ATTEMPT, description="The hand-out that failed (the `attempts` it was given).", examples=[2]
+    )
     error: DeviceError = Field(
-        title=gettext_noop("Print error"), description="Why, as the device says it (cut at 500 characters)."
+        title=gettext_noop("Print error"),
+        description="Why, as the device says it (cut at 500 characters).",
+        examples=["out of paper"],
     )
     delivery: Delivery = Field(
         "not_sent",
         title=gettext_noop("What reached the printer"),
         description="not_sent: nothing reached the printer, the job goes back to the queue. unknown: part of it was "
         "written before the printer cut off, nobody knows whether it printed and it is left for a person.",
+        examples=["not_sent"],
     )
 
 

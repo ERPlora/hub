@@ -3,6 +3,7 @@
 from uuid import UUID
 
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.operations import operation
@@ -45,22 +46,9 @@ def _set_active(ctx: OperationContext, series_id: UUID, active: bool) -> dict:
     input=RecurringRefIn,
     output=RecurringOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "pause Teresa's repeating appointment",
-                "stop Carmen's weekly appointment for the summer",
-            ),
-            "es": (
-                "deja en pausa la cita fija de Teresa",
-                "desactiva la cita semanal de Carmen en verano",
-            ),
-        },
-        "description": "Pause a repeating appointment: it stops booking dates; the ones booked are kept.",
-        "risk": "normal",
-    },
 )
 def deactivate_series(ctx: OperationContext, data: RecurringRefIn) -> dict:
+    """Pauses a repeating appointment: it stops booking dates, and the appointments already booked stay."""
     return _set_active(ctx, data.id, False)
 
 
@@ -72,22 +60,10 @@ def deactivate_series(ctx: OperationContext, data: RecurringRefIn) -> dict:
     input=RecurringRefIn,
     output=RecurringOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "resume Teresa's paused repeating appointment",
-                "reactivate Carmen's weekly appointment",
-            ),
-            "es": (
-                "reanuda la cita fija de Teresa",
-                "retoma la cita semanal de Carmen que estaba parada",
-            ),
-        },
-        "description": "Reactivate a paused repeating appointment (it books nothing by itself: materialize does).",
-        "risk": "normal",
-    },
 )
 def activate_series(ctx: OperationContext, data: RecurringRefIn) -> dict:
+    """Turns a paused repeating appointment on again. It books nothing by itself: appointment.recurring.materialize
+    books its dates."""
     return _set_active(ctx, data.id, True)
 
 
@@ -99,22 +75,11 @@ def activate_series(ctx: OperationContext, data: RecurringRefIn) -> dict:
     input=RecurringRefIn,
     output=RecurringDeletedOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "delete Teresa's repeating appointment but keep the ones booked",
-                "remove Carmen's weekly appointment for good",
-            ),
-            "es": (
-                "borra la cita fija de Teresa y deja las que ya tiene",
-                "quita la serie de Carmen sin tocar sus citas",
-            ),
-        },
-        "description": "Delete a repeating appointment; the appointments already booked are kept.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def delete_series(ctx: OperationContext, data: RecurringRefIn) -> dict:
+    """Deletes a repeating appointment; the appointments it already booked stay in the agenda. To stop it for a
+    while, use appointment.recurring.deactivate."""
     series = find_series(ctx, data.id, lock=True)
     if not may_change(ctx, series.staff_id):
         raise PermissionDenied(str(CHANGE_OWN_ONLY))
@@ -132,18 +97,13 @@ def delete_series(ctx: OperationContext, data: RecurringRefIn) -> dict:
     permission=SYSTEM,
     input=RecurringRefIn,
     output=RecurringOut,
-    ai={
-        "description": "Bring a deleted repeating appointment back to Repeating, the same one with the appointments it "
-        "had booked, active and booking nothing by itself (run by the platform when ERPlora's staff recovers the "
-        "business from a separate copy).",
-        "risk": "normal",
-    },
 )
 def restore_series(ctx: OperationContext, data: RecurringRefIn) -> dict:
     """A deleted series back in Repeating (deleting keeps it and its appointments, APPOINTMENT-F15), active, only as
-    Repeating would create it now: for a live card, with its services and its professional bookable. It books nothing:
-    its next dates wait for «Book» (APPOINTMENT-F13), which skips those it has booked. One already in Repeating is
-    answered as it is."""
+    Repeating would create it now: for a live card, with its services and its professional bookable. It books
+    nothing: its next dates wait for «Book» (APPOINTMENT-F13), which skips those it has booked. One already in
+    Repeating is answered as it is. The platform runs it when ERPlora's staff recovers the business from a separate
+    copy."""
     series = Recurring.objects.select_for_update(of=("self",)).filter(pk=data.id).first()
     if series is None:
         raise NotFound(str(RECURRING_NOT_FOUND), code="appointment.recurring_not_found")

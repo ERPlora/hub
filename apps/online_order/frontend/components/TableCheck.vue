@@ -9,7 +9,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import type { TablePay } from '../composables/useTablePay';
-import type { PublicOrderOut } from '../operations';
+import type { PublicOrderOut } from '../../../../frontend/generated/operation-types/online_order';
 import CheckSheet from './CheckSheet.vue';
 import TablePayment from './TablePayment.vue';
 

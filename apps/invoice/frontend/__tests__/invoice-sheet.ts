@@ -7,14 +7,14 @@ import { AppPage, unsavedOn } from '@erplora/ui/shell';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import RecipientFields from '../components/RecipientFields.vue';
 import SheetLinesEditor from '../components/SheetLinesEditor.vue';
 import WithholdingSelect from '../components/WithholdingSelect.vue';
 import type { DraftLine } from '../components/lines';
 import { plain } from '../lib/format';
 import type { Recipient } from '../lib/recipient';
-import type { QuoteOut } from '../operations/quotes';
+import type { QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 import InvoiceSheetPage from '../pages/InvoiceSheetPage.vue';
 import { CustomerSearchStub, DEFAULTS, ISSUE, RECIPIENT, SeriesSelectStub, seriesPicker } from './invoice-create';
 import { business, click, flush, mountInvoice, OWNER } from './mount-invoice';
@@ -22,7 +22,7 @@ import { QUOTE } from './quote';
 
 export interface SheetOptions {
   locale?: 'en' | 'es';
-  company?: Partial<Business> | null;
+  company?: Partial<BusinessOut> | null;
   session?: SessionMe;
 }
 
@@ -77,7 +77,7 @@ export const ACCEPTED: QuoteOut = {
   ...QUOTE,
   status: 'accepted',
   customer_contact: 'Luis Lema',
-  blocks: [{ kind: 'lines' }, { kind: 'text', title: 'Scope', body: 'Two days' }],
+  blocks: [{ kind: 'lines', title: '', body: '' }, { kind: 'text', title: 'Scope', body: 'Two days' }],
 };
 export const QUOTE_CARD = { id: 'c1', name: 'Luis Lema', company_name: 'Reformas Lema SL', tax_id: 'B76543214', address: 'Calle Mar 2', postal_code: '15001', city: 'A Coruña', country: 'ES' };
 export const CONVERT = '/api/invoice/quotes/convert';

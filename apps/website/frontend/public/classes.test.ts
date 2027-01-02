@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import type { ReviewsOut } from '../operations';
+import type { ReviewsOut } from '../../../../frontend/generated/operation-types/website';
 import { catalogNodes } from './catalog';
 import { listNodes, summaryNodes } from './reviews';
 import REVIEWS from './reviews.fixture.json';

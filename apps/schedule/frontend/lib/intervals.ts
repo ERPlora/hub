@@ -3,7 +3,7 @@
 // (its 422 under `intervals`); here only what cannot be sent: a line half filled.
 import { isoTime } from '@erplora/ui/components';
 
-import type { IntervalIn, IntervalOut } from '../operations';
+import type { IntervalIn, IntervalOut } from '../../../../frontend/generated/operation-types/schedule';
 import { formatSpan } from './format';
 
 /** One line of the editor. */

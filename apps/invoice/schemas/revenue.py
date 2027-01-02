@@ -28,7 +28,9 @@ DayTotal = Annotated[
 
 
 class RevenueIn(Schema):
-    period: Period = Field("this_month", description=PERIOD)
+    period: Period = Field(
+        "this_month", description=PERIOD, examples=["this_month", "2026-10", "2026-Q3", "2026-07-01/2026-09-30"]
+    )
 
 
 class PeriodOut(Schema):

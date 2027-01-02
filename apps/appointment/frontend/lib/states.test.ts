@@ -2,12 +2,11 @@
 // decisions): an action that does not apply is greyed out, never hidden; a charged appointment is final.
 import { describe, expect, it } from 'vitest';
 
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow } from '../../../../frontend/generated/operation-types/appointment';
 import { appointmentRow } from '../__tests__/rows';
-import type { AppointmentStatus } from '../operations/fields';
 import { ACTIONS, allows, customerLabel, hasOpenCheck, STATUS_TONE } from './states';
 
-const row = (status: AppointmentStatus, over: Partial<AppointmentRow> = {}): AppointmentRow => appointmentRow({ status, status_label: status, ...over });
+const row = (status: AppointmentRow['status'], over: Partial<AppointmentRow> = {}): AppointmentRow => appointmentRow({ status, status_label: status, ...over });
 const allowed = (item: AppointmentRow) => ACTIONS.filter((action) => allows(action, item));
 
 describe('what an appointment allows', () => {

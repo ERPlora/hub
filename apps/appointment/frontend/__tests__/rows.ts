@@ -1,6 +1,6 @@
 // An appointment as the agenda lists it, for the tests: a confirmed cut of Lucía Pérez with Ana López on Monday
 // 19 October 2026 at 10:00, with whatever a test changes.
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow } from '../../../../frontend/generated/operation-types/appointment';
 
 export function appointmentRow(over: Partial<AppointmentRow> = {}): AppointmentRow {
   return {
@@ -23,6 +23,7 @@ export function appointmentRow(over: Partial<AppointmentRow> = {}): AppointmentR
     sale_id: null,
     order_id: null,
     recurring_id: null,
+    recurring_state: null,
     occurrence_date: null,
     ...over,
   };

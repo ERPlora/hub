@@ -36,22 +36,11 @@ def settings_row(settings: Settings) -> dict:
     input=EmptyIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "is the blind count on in the till?",
-                "what time does the till close by itself?",
-                "show me the till settings",
-            ),
-            "es": (
-                "¿tenemos puesto el arqueo ciego en los ajustes?",
-                "¿a qué hora se cierra sola la caja?",
-                "enséñame los ajustes de caja",
-            ),
-        },
-        "description": "Read how the drawer works: cash register on, opening float required, count required to close, "
-        "negative balance allowed, blind count, and the daily auto-close with its hour (the factory values until saved)."
-    },
 )
 def get_settings(ctx: OperationContext, params: EmptyIn) -> dict:
+    """Reads how the cash register works: on or off, opening float and closing count required, negative balance,
+    blind count and the daily auto-close hour.
+
+    Until the settings are first saved it answers the factory values, with updated_at empty.
+    cash_register.settings.update changes them."""
     return settings_row(current_settings())

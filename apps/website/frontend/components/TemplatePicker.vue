@@ -5,11 +5,11 @@
 // touches the content (the server keeps both apart).
 import { useT } from '../composables/useT';
 
-import type { WebsiteTemplate } from '../operations';
+import type { SiteOut } from '../../../../frontend/generated/operation-types/website';
 
 const props = withDefaults(
   defineProps<{
-    modelValue: WebsiteTemplate;
+    modelValue: SiteOut['template'];
     /** The page's colours, to draw the thumbnails with. */
     primary: string;
     accent: string;
@@ -18,13 +18,13 @@ const props = withDefaults(
   { disabled: false },
 );
 
-const emit = defineEmits<{ 'update:modelValue': [value: WebsiteTemplate] }>();
+const emit = defineEmits<{ 'update:modelValue': [value: SiteOut['template']] }>();
 
 const t = useT();
 
-const TEMPLATES: readonly WebsiteTemplate[] = ['classic', 'modern', 'minimal', 'bold'];
+const TEMPLATES: readonly SiteOut['template'][] = ['classic', 'modern', 'minimal', 'bold'];
 
-function pick(template: WebsiteTemplate): void {
+function pick(template: SiteOut['template']): void {
   if (props.disabled || template === props.modelValue) return;
   emit('update:modelValue', template);
 }

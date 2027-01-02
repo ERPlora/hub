@@ -54,22 +54,10 @@ def _target_option(option: ModifierOption) -> dict:
     input=TargetIn,
     output=TargetOut,
     expose_api=True,
-    ai={
-        "description": "The modifier groups and options of a product (named by its id, SKU or name), its own and "
-        "those of its categories: what the till asks before adding the line.",
-        "asks": {
-            "en": (
-                "what does the till ask when selling a Margherita pizza?",
-                "which add-ons does the steak sandwich carry, its category's included?",
-            ),
-            "es": (
-                "¿qué hay que preguntar al vender una Pizza margarita?",
-                "¿qué extras lleva el Bocadillo de lomo, contando los de su familia?",
-            ),
-        },
-    },
 )
 def for_target(ctx: OperationContext, data: TargetIn) -> dict:
+    """The modifier groups and options the till asks for a product, by its id, SKU or name: its own and those of its
+    categories. The choice is then checked with modifier.selection.resolve."""
     product = find_product(data.product_id, data.product)
     groups = [
         {
@@ -94,23 +82,10 @@ def for_target(ctx: OperationContext, data: TargetIn) -> dict:
     input=ResolveIn,
     output=ResolveOut,
     expose_api=True,
-    ai={
-        "description": "Check and value the options chosen for a product: that each one is offered with it and "
-        "every group's minimum, maximum and repeats hold; returns each one at its catalog price, what to add to "
-        "the line, what goes on a line of its own and the kitchen text.",
-        "asks": {
-            "en": (
-                "how much is a pizza with extra cheese and barbecue sauce?",
-                "what does the kitchen read for a rare steak?",
-            ),
-            "es": (
-                "con salsa barbacoa y doble de queso, ¿cuánto cuesta la pizza?",
-                "¿con qué nota llega a cocina un entrecot poco hecho?",
-            ),
-        },
-    },
 )
 def resolve_selection(ctx: OperationContext, data: ResolveIn) -> dict:
+    """Checks and values the options chosen for a product: each is offered with it and every group's minimum, maximum
+    and repeats hold. It answers each option's price in cents and the kitchen text."""
     product = find_product(data.product_id, data.product)
     offered = selection.offered(groups_for_product(product), data.option_ids)
     picks = [selection.pick(*offered[option_id], product) for option_id in data.option_ids]

@@ -27,7 +27,7 @@ import { useActiveSwitch } from '../composables/useActiveSwitch';
 import { useListErrors } from '../composables/useListErrors';
 import { useStatusFilter, useStatusScreenFilter } from '../composables/useStatusFilter';
 import { useT } from '../composables/useT';
-import type { CategoryListIn, CategoryOut, CategoryRowOut } from '../operations/categories';
+import type { CategoryListIn, CategoryOut, CategoryRowOut } from '../../../../frontend/generated/operation-types/tax';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('tax');

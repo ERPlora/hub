@@ -4,7 +4,7 @@
 // the country and the category are chosen nothing is asked; off, the box says why under itself.
 import { describe, expect, it } from 'vitest';
 
-import type { RuleOut } from '../operations/rules';
+import type { RuleOut } from '../../../../frontend/generated/operation-types/tax';
 import { ruleRow } from '../__tests__/rules';
 import { flush, mountTax } from '../__tests__/mount-tax';
 import ParentRuleSelect from './ParentRuleSelect.vue';

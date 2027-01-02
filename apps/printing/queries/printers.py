@@ -13,7 +13,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.printing.models import Printer, PrintJob
 from apps.printing.queries.words import device_error
@@ -160,25 +160,11 @@ _PRINTER_SORT = {"name": Lower("name"), "usage": "usage", "kind": "kind", "creat
     input=PrinterListIn,
     output=Page[PrinterOut],
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what printers do I have?",
-                "show me the printers of the business",
-                "which printers are inactive?",
-            ),
-            "es": (
-                "¿qué impresoras tengo?",
-                "enséñame las impresoras del negocio",
-                "¿qué impresoras hay de cocina?",
-            ),
-        },
-        "description": "List the business's printers by name, with their connection, address, paper, function "
-        "(receipt, kitchen, bar, label), whether they are active and their state (ready, waiting, failing, inactive). "
-        "Search by name or address; filter by function, connection or active."
-    },
 )
 def list_printers(ctx: OperationContext, params: PrinterListIn) -> dict:
+    """Lists the business's printers by name, with their connection, address, paper, function, whether they are active
+    and their state. Search by name or address; filter by function, connection or active. For one printer with its
+    queue counts, see printing.printer.status."""
     printers = Printer.objects.all()
     if params.search:
         printers = printers.filter(contains_text(params.search, "name", "address"))
@@ -202,22 +188,10 @@ def list_printers(ctx: OperationContext, params: PrinterListIn) -> dict:
     input=PrinterRefIn,
     output=PrinterOut,
     expose_api=True,
-    ai={
-        "description": "Get one printer by its id or its name, with its state.",
-        "asks": {
-            "en": (
-                "tell me about the kitchen printer",
-                "what IP does the Till printer have?",
-            ),
-            "es": (
-                "háblame de la impresora de cocina",
-                "¿qué IP tiene la impresora de la caja?",
-                "¿de qué papel es la impresora Caja 2?",
-            ),
-        },
-    },
 )
 def get_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
+    """One printer, named by its id or its name, with its connection, print profile and state. printing.printer.status
+    adds its queue counts and whether it is the chosen printer of its function."""
     return printer_row(find_printer(params.printer_id, params.printer, rows=_with_queue(Printer.objects.all())))
 
 
@@ -234,7 +208,6 @@ FIND_PERMISSIONS = ("printing.print", "printing.manage_settings")
     permission="printing.print",
     input=PrinterNameIn,
     output=PrinterNameOut,
-    ai=INTERNAL,
 )
 def check_printer(ctx: OperationContext, params: PrinterNameIn) -> dict:
     if params.printer is None:
@@ -249,7 +222,6 @@ def check_printer(ctx: OperationContext, params: PrinterNameIn) -> dict:
     permission=None,  # either of FIND_PERMISSIONS, checked below
     input=PrinterRefIn,
     output=PrinterNameOut,
-    ai=INTERNAL,
 )
 def find_named_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
     require_any(ctx, FIND_PERMISSIONS)
@@ -264,25 +236,11 @@ def find_named_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
     input=PrinterRefIn,
     output=PrinterStatusOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "is the kitchen printer working?",
-                "why is the Till printer not printing?",
-                "when did the bar printer last print?",
-            ),
-            "es": (
-                "¿funciona la impresora de cocina?",
-                "¿por qué no imprime la impresora de la caja?",
-                "¿cuándo imprimió por última vez la de la barra?",
-            ),
-        },
-        "description": "How a printer is doing, by its name or id: its state, how many of its jobs wait and since when, "
-        "how many a device has, how many failed and how many are unknown (nobody knows whether they printed), when it "
-        "last printed, its last error and whether it is the printer of its function. «Is the kitchen printer working?»"
-    },
 )
 def printer_status(ctx: OperationContext, params: PrinterRefIn) -> dict:
+    """How a printer is doing, named by its id or name: its state and its jobs waiting, sent, failed and unknown. It
+    also gives when its oldest waiting job was queued, when it last printed, its last error and whether it is the
+    chosen printer of its function. An unknown job is one nobody knows whether it printed."""
     printer = find_printer(params.printer_id, params.printer, rows=_with_queue(Printer.objects.all()))
     jobs = PrintJob.objects.filter(printer=printer).aggregate(**queue_counts())
     settings = current_settings()

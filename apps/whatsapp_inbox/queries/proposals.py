@@ -10,7 +10,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound, OperationError
-from live.operations import INTERNAL, get, operation
+from live.operations import get, operation
 
 from apps.whatsapp_inbox.models.agent import Proposal
 from apps.whatsapp_inbox.queries.reads import RECEIVE
@@ -102,16 +102,11 @@ def _about(ctx: OperationContext, proposal: Proposal) -> str:
     permission="whatsapp_inbox.view",
     input=ProposalListIn,
     output=ProposalsOut,
-    ai={
-        "asks": {
-            "en": ("which cancellations wait for approval in this WhatsApp conversation?", "is a cancellation waiting for my yes on WhatsApp?"),
-            "es": ("¿qué anulaciones esperan aprobación en esta conversación de WhatsApp?", "¿hay alguna anulación de WhatsApp esperando mi sí?"),
-        },
-        "description": "What the customer of a WhatsApp conversation asked to cancel and waits for the yes of the team: what "
-        "it is, whose and for when, and whether this person may say yes (`whatsapp_inbox.proposal.answer`).",
-    },
 )
 def list_proposals(ctx: OperationContext, data: ProposalListIn) -> dict:
+    """Lists the cancellations the customer of a WhatsApp conversation asked for that are waiting for the team's yes,
+    the oldest first. Each says what it does, whose booking it is and for when, until when it waits and whether the
+    caller may say yes with whatsapp_inbox.proposal.answer."""
     rows = waiting(data.conversation_id, Proposal.Asks.TEAM).order_by("created_at", "id")
     return {"rows": [proposal_out(ctx, row) for row in rows]}
 
@@ -123,7 +118,6 @@ def list_proposals(ctx: OperationContext, data: ProposalListIn) -> dict:
     permission="whatsapp_inbox.view",
     input=ProposalRefIn,
     output=ProposalOut,
-    ai=INTERNAL,
 )
 def get_proposal(ctx: OperationContext, data: ProposalRefIn) -> dict:
     proposal = Proposal.objects.filter(pk=data.id, asks=Proposal.Asks.TEAM).first()
@@ -138,11 +132,8 @@ def get_proposal(ctx: OperationContext, data: ProposalRefIn) -> dict:
     permission=RECEIVE,
     input=DueIn,
     output=PendingOut,
-    ai={
-        "description": "System only, for the scheduler: when the first change that waits for the team stops waiting "
-        "(whatsapp_inbox.proposal.expire_due); none when none waits."
-    },
 )
 def next_expiry(ctx: OperationContext, data: DueIn) -> dict:
+    """When the first change that waits for the team stops waiting; none when none waits."""
     waits = Proposal.objects.filter(asks=Proposal.Asks.TEAM, status=Proposal.Status.OPEN)
     return waits.aggregate(at=Min("expires_at"))

@@ -4,6 +4,7 @@
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext, Scope
 from live.errors import Conflict, InvalidPayload, NotFound
 from live.operations import operation
@@ -72,26 +73,12 @@ def _demote_defaults(year: int, keep: UUID | None = None) -> None:
     permission="invoice.manage_series",
     input=SeriesCreateIn,
     output=SeriesOut,
-    ai={
-        "asks": {
-            "en": (
-                "create a new invoice series for the online shop",
-                "add a numbering series called Eventos for 2027",
-                "add a series for the airport shop",
-            ),
-            "es": (
-                "crea una serie nueva para las facturas de la tienda online",
-                "añade una serie de numeración Eventos para 2027",
-            ),
-        },
-        "description": "Create a numbering series: code, name, type (F1–F3, R1–R5), year, prefix (default: the code), "
-        "optional number format and the number its first document takes. Sales number in TICKET, FACT and RECT; "
-        "another code serves manual invoices. Marking it default demotes the default series of its year.",
-        "risk": "normal",
-        "summary": numbering_cards.new_series,
-    },
+    confirm=Confirm(summary=numbering_cards.new_series),
 )
 def create_series(ctx: OperationContext, data: SeriesCreateIn) -> dict:
+    """Create a numbering series: code, name, type (F1–F3, R1–R5), year, prefix (the code by default), optional number
+    format and the number its first document takes. Sales number in TICKET, FACT and RECT, so another code serves manual
+    invoices; marking it default demotes the default series of its year."""
     refuse_platform_series(ctx.scope, data.code, field="code")
     if InvoiceSeries.objects.filter(code=data.code, year=data.year).exists():
         raise Conflict(
@@ -131,24 +118,11 @@ def create_series(ctx: OperationContext, data: SeriesCreateIn) -> dict:
     permission="invoice.manage_series",
     input=SeriesUpdateIn,
     output=SeriesOut,
-    ai={
-        "asks": {
-            "en": (
-                "rename the Obras series to Works",
-                "deactivate the Obras invoice series",
-            ),
-            "es": (
-                "cambia el nombre de la serie Obras a Trabajos",
-                "desactiva la serie de facturas Obras",
-            ),
-        },
-        "description": "Change a numbering series (by its id): name, active, default and, only while it has numbered "
-        "nothing, its prefix, its format and its next number. Code, type, year and the counter never change.",
-        "risk": "normal",
-        "summary": numbering_cards.changed_series,
-    },
+    confirm=Confirm(summary=numbering_cards.changed_series),
 )
 def update_series(ctx: OperationContext, data: SeriesUpdateIn) -> dict:
+    """Change a numbering series, by its id: name, active, default and, only while it has numbered nothing, its prefix,
+    its format and its next number. Code, type, year and the counter never change."""
     series = InvoiceSeries.objects.select_for_update().filter(pk=data.series_id).first()
     if series is None:
         raise NotFound(str(SERIES_NOT_FOUND), code="invoice.series_not_found")

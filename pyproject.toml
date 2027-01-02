@@ -3,7 +3,7 @@ name = "hub"
 version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
-    "django>=6.1",
+    "django>=6.1.4",
     "daphne>=4.2",
     "erplora-live",
     "psycopg[binary,pool]>=3.3",
@@ -23,7 +23,7 @@ dependencies = [
     "croniter>=6",
     "geopy>=2.5",
     "django-storages[s3]>=1.14.6",
-    "pillow>=12.3.0",
+    "pillow>=13.0.0",
     "argon2-cffi>=25.1",
     "xlsxwriter>=3.2.9",
     "imapclient>=4.3",
@@ -59,6 +59,9 @@ dev = [
     # Reads in the tests the QR on the PDFs the Hub prints.
     "zxing-cpp>=3.2.0",
     "aiosmtpd>=1.4",
+    # Make the rows and the inputs the tests that walk every operation need (tests/test_generic_operations.py).
+    "model-bakery>=1.26.0",
+    "polyfactory>=3.5.1",
 ]
 
 # ruff checks how big and how branchy each function is, and the common mistakes of the rule families E4, E7, E9, F, B
@@ -101,7 +104,6 @@ max-statements = 50
 "apps/appointment/services/series.py" = ["B007"]
 "apps/appointment/tests/test_concurrency.py" = ["E731"]
 "apps/flow/recipes.py" = ["B007"]
-"apps/flow/tests/test_apps.py" = ["F402"]
 "apps/inventory/models.py" = ["DJ001"]
 "apps/invoice/admin.py" = ["DJ007"]
 "apps/invoice/tests/conftest.py" = ["F401"]

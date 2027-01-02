@@ -1,5 +1,6 @@
 """A count of the drawer (CASH_REGISTER-F06): notes and coins added up by the server, or a typed total."""
 
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -24,26 +25,15 @@ from base.queries.ownership import reads_as
     input=CountAddIn,
     output=CountOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "record the opening count of the drawer",
-                "I counted three 20 € notes and eight 50 cent coins",
-            ),
-            "es": (
-                "apunta el arqueo de apertura del cajón",
-                "he contado 3 billetes de 20 y 8 monedas de 50 céntimos",
-            ),
-        },
-        "description": "Record a count of the drawer of the open session (or the one whose number is said): opening (check "
-        'the float) or closing (end of the shift). Give the notes and coins as {bills: {"50": 2}, coins: {"0.50": 3}} '
-        "with face values in major units of the business's currency (the server adds them up), or the total in cents, "
-        "which prevails. It closes nothing by itself.",
-        "risk": "high",
-        "check": "cash_register.session.find",
-    },
+    confirm=Confirm(risk="high", check="cash_register.session.find"),
 )
 def add_count(ctx: OperationContext, data: CountAddIn) -> dict:
+    """Records a count of the drawer in the open session: opening (checking the float) or closing (end of the shift);
+    it closes nothing by itself.
+
+    The notes and coins go by face value in major units of the business's currency and the server adds them up; a
+    total in cents, when sent, prevails. The same attempt_key sent again answers the count already recorded, never a
+    second one."""
     already = recorded_before(Count, data)
     if already is not None:
         return count_row(already)

@@ -4,7 +4,7 @@ this same read before its card, so words several bookings fit, or none, draw no 
 tool and no route: it asks for the permission of the writes it checks, no other."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.appointment.queries.reads import appointment_label, start_labels
 from apps.online_booking.queries.bookings import find_booking
@@ -24,7 +24,6 @@ WRITES = (CONFIRM, CHANGE, DELETE)
     permission=None,  # any of WRITES, checked below: no more than the writes it checks ask for
     input=BookingRefIn,
     output=BookingFoundOut,
-    ai=INTERNAL,
 )
 def find_said_booking(ctx: OperationContext, data: BookingRefIn) -> dict:
     """The booking confirmed, completed, marked a no-show, cancelled or deleted."""

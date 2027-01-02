@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import StringConstraints
+from pydantic import ConfigDict, StringConstraints
 
 from apps.whatsapp_inbox.schemas.fields import _text
 from apps.whatsapp_inbox.schemas.templates import HeaderFormat, TemplateCategory
@@ -75,11 +75,14 @@ class ChannelGetIn(Schema):
 
 class ChannelOut(Schema):
     status: Literal["not_connected", "connected", "reconnect_needed"] = Field(
-        description="The number's state."
+        description="The number's state: connected (it receives and sends), reconnect_needed (WhatsApp asks to connect it "
+        "again: nothing is sent) or not_connected."
     )
-    phone_number: str = Field(description="The business's number.")
+    phone_number: str = Field(description="The business's number, E.164 (+34910000000); empty while not connected.")
     display_name: str = Field(description="The name WhatsApp shows for it.")
-    synced_at: datetime | None = Field(description="When erplora.com last reported.")
+    synced_at: datetime | None = Field(
+        description="The instant (with its UTC offset) erplora.com last reported it; empty if never."
+    )
     manage_url: str = Field(
         description="Where the number is connected and managed: erplora.com."
     )
@@ -111,6 +114,8 @@ class ChannelPrepareOut(Schema):
 
 
 class ChannelConnectIn(Schema):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"code": "AQBx7f2kQm9Lw3"}]})
+
     code: _text(2048, 1) = Field(
         title=gettext_noop("Meta connection code"),
         description="The one-time code Meta's window returned (it lasts 30 seconds); erplora.com asks Meta which "

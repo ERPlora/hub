@@ -4,7 +4,7 @@ its id whatever name comes beside it, else by its name (a card also by its phone
 import pytest
 from django.utils import timezone
 from live.errors import Conflict, NotFound, PermissionDenied
-from live.operations import INTERNAL, get
+from live.operations import get
 from pydantic import ValidationError
 
 from base.permissions import permissions_of_role
@@ -160,4 +160,4 @@ def test_every_other_permission_of_the_business_together_finds_nothing(name):
 @pytest.mark.parametrize("name", ASKS)
 def test_the_reads_a_write_checks_with_are_no_tool_of_the_assistant_nor_have_a_route(name):
     op = get(name)
-    assert op.ai is INTERNAL and not op.expose_api
+    assert not op.ai_spec() and not op.expose_api

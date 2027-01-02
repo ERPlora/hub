@@ -8,7 +8,7 @@ import uuid
 import pytest
 from live.errors import PermissionDenied
 from live.models import OutboxEvent
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.email_inbox import credentials
 from apps.email_inbox.models import Account, Conversation
@@ -59,7 +59,7 @@ def test_keeping_a_grant_is_the_systems_own():
 
     with pytest.raises(PermissionDenied):
         run("email_inbox.account.keep_grant", payload, ctx_for("hub_owner"))
-    assert get("email_inbox.account.keep_grant").ai is INTERNAL
+    assert get("email_inbox.account.keep_grant").ai_spec() is None
     assert set(get("email_inbox.account.keep_grant").output.model_fields) == {"kept"}
 
 

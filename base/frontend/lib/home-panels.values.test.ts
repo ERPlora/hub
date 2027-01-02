@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { EUR, widget } from '../__tests__/home-fixtures';
-import type { WidgetDef } from '../operations/home';
+import type { WidgetOut } from '../../../frontend/generated/operation-types/base';
 import { widgetView } from './home-panels';
 
 // BASE-F06 — a value a row does not have (Cash register's «Recent discrepancies»: a session closed without a count has
@@ -77,7 +77,7 @@ describe('a bar-list with negatives (BASE-F06): the bar measures the size, only 
     map: { label: 'number', value: 'difference' },
     options: { valueFormat: 'currency' },
   });
-  const barsOf = (rows: Record<string, unknown>[], fields: Partial<WidgetDef> = {}) => {
+  const barsOf = (rows: Record<string, unknown>[], fields: Partial<WidgetOut> = {}) => {
     const view = widgetView({ ...discrepancies, ...fields }, { rows }, 'es', { money: EUR, timeZone: undefined });
     if (view.kind !== 'bar-list') throw new Error(`expected a bar-list, got ${view.kind}`);
     return view.bars;
@@ -173,7 +173,7 @@ describe('a bar-list with the colour of its row (BASE-F06): `map.color`, only a 
     map: { label: 'name', value: 'member_count', color: 'color' },
     options: { valueFormat: 'number' },
   });
-  const barsOf = (rows: Record<string, unknown>[], fields: Partial<WidgetDef> = {}) => {
+  const barsOf = (rows: Record<string, unknown>[], fields: Partial<WidgetOut> = {}) => {
     const view = widgetView({ ...byRole, ...fields }, { rows }, 'es', { timeZone: undefined });
     if (view.kind !== 'bar-list') throw new Error(`expected a bar-list, got ${view.kind}`);
     return view.bars;

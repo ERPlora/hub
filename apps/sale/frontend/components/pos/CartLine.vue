@@ -13,7 +13,7 @@ import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
-import type { OrderLineOut } from '../../operations/orders';
+import type { OrderLineOut } from '../../../../../frontend/generated/operation-types/sale';
 import { useTypedQuantity } from '../../composables/pos/useTypedQuantities';
 import { useLocale, useT } from '../../composables/useT';
 import { formatMoney, formatPercent, perUnitPrice, quantityWithUnit, useBusinessMoney } from '../../lib/format';

@@ -7,7 +7,15 @@ from uuid import UUID
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
-from apps.verifactu.schemas.fields import SEARCH, Direction, EnvironmentCode, IssuerIn, OptionalText, PageIn
+from apps.verifactu.schemas.fields import (
+    EXAMPLE_INVOICE_NUMBER,
+    SEARCH,
+    Direction,
+    EnvironmentCode,
+    IssuerIn,
+    OptionalText,
+    PageIn,
+)
 
 
 class AeatRecordOut(Schema):
@@ -15,16 +23,19 @@ class AeatRecordOut(Schema):
     issuer_nif: str = Field(description="Issuer's tax ID.")
     environment: EnvironmentCode = Field(description="testing or production.")
     invoice_number: str = Field(description="Invoice number.")
-    issue_date: dt.date | None = Field(description="Issue date.")
+    issue_date: dt.date | None = Field(description="Issue date (YYYY-MM-DD).")
     fingerprint: str = Field(description="Fingerprint the AEAT holds.")
-    state: str = Field(description="The AEAT's state of it.")
+    state: str = Field(
+        description="The AEAT's state of it: Correcto (registered), AceptadoConErrores (registered with errors) or "
+        "Anulado (cancelled)."
+    )
     csv: str = Field(description="CSV, if the AEAT gave it.")
-    generated_on: dt.datetime | None = Field(description="When it was generated.")
-    queried_at: dt.datetime = Field(description="When the AEAT was asked.")
+    generated_on: dt.datetime | None = Field(description="When it was generated, as the AEAT says: ISO 8601.")
+    queried_at: dt.datetime = Field(description="When the AEAT was asked: ISO 8601, in UTC.")
 
 
 class AeatQueryOut(Schema):
-    count: int = Field(description="Records the AEAT returned.")
+    count: int = Field(description="Records the AEAT returned.", examples=[37])
     rows: list[AeatRecordOut] = Field(description="Those records.")
 
 
@@ -36,19 +47,24 @@ class AeatRecordListIn(PageIn):
     """The last photo of the AEAT, the last generated first unless sorted otherwise."""
 
     search: OptionalText(120) = Field(
-        None, description=SEARCH + " Invoice number, fingerprint or CSV."
+        None, description=SEARCH + " Invoice number, fingerprint or CSV.", examples=[EXAMPLE_INVOICE_NUMBER]
     )
-    state: AeatStateCode | None = Field(None, description="Only this state at the AEAT.")
+    state: AeatStateCode | None = Field(
+        None,
+        description="Only this state at the AEAT: Correcto (registered), AceptadoConErrores (registered with errors) "
+        "or Anulado (cancelled).",
+        examples=["AceptadoConErrores"],
+    )
     issue_date_from: dt.date | None = Field(
-        None, description="Invoices issued on this day or later."
+        None, description="Invoices issued on this day (YYYY-MM-DD) or later.", examples=["2026-12-01"]
     )
     issue_date_to: dt.date | None = Field(
-        None, description="Invoices issued on this day or earlier."
+        None, description="Invoices issued on this day (YYYY-MM-DD) or earlier.", examples=["2026-12-31"]
     )
     sort: Literal["generated_on", "invoice_number", "issue_date", "fingerprint", "state", "csv", "queried_at"] | None = Field(
-        None, description="Column to sort by (the last generated first by default)."
+        None, description="Column to sort by (the last generated first by default).", examples=["issue_date"]
     )
-    dir: Direction = Field("desc", description="asc or desc.")
+    dir: Direction = Field("desc", description="asc or desc.", examples=["desc"])
 
 
 class AeatQueryIn(IssuerIn):
@@ -58,6 +74,7 @@ class AeatQueryIn(IssuerIn):
         le=2999,
         title=gettext_noop("Year"),
         description="Year (this one by default).",
+        examples=[2026],
     )
     month: int | None = Field(
         None,
@@ -65,4 +82,5 @@ class AeatQueryIn(IssuerIn):
         le=12,
         title=gettext_noop("Month"),
         description="Month, 1 to 12 (this one by default).",
+        examples=[12],
     )

@@ -8,7 +8,7 @@ import { columnHeaders, offeredRowActions, openRow, pressRowAction } from '@erpl
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
-import type { DeliveryZoneOut } from '../operations';
+import type { DeliveryZoneOut } from '../../../../frontend/generated/operation-types/online_order';
 import { click, flush, itFollowsTheListLive, type MountOptions, mountListPage, OWNER, page } from '../__tests__/mount-online-order';
 import DeliveryZoneFormModal from './DeliveryZoneFormModal.vue';
 import DeliveryZones from './DeliveryZones.vue';

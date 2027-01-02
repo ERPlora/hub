@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import { mountInventory, ok } from '../__tests__/mount-inventory';
 import { ownFieldColumn } from '../lib/import-own-fields';
 import { useProductImport } from './useProductImport';

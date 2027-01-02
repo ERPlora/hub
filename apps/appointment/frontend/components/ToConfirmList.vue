@@ -6,7 +6,7 @@ import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useT } from '../composables/useT';
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow } from '../../../../frontend/generated/operation-types/appointment';
 import AppointmentList from './AppointmentList.vue';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 

@@ -5,7 +5,7 @@
 // series «from this occurrence on» (APPOINTMENT-F14) says only what happened, to whom
 // and for which services the appointments now go (#256, #294), what kept its time, which new dates could not be booked and from which one they are still to book. Every count goes to the
 // catalogue as `count`, so vue-i18n picks its singular or plural: «1 appointment booked», never «1 appointments».
-import type { MaterializeOut, RecurringUpdatedOut, RecurringUpdateIn, SkippedOut } from '../operations/series';
+import type { MaterializeOut, RecurringUpdatedOut, RecurringUpdateIn, SkippedOut } from '../../../../frontend/generated/operation-types/appointment';
 import { formatDay } from './clock';
 
 type Translate = (key: string, named?: Record<string, unknown>) => string;

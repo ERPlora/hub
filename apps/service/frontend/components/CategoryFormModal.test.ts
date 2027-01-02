@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { CategoryOut } from '../operations/categories';
+import type { CategoryOut } from '../../../../frontend/generated/operation-types/service';
 import { click, ionValue, mountService, page, settle } from '../__tests__/mount-service';
 import CategoryFormModal from './CategoryFormModal.vue';
 

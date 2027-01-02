@@ -3,8 +3,7 @@
 import { Combo, type ComboOption } from '@erplora/ui/components';
 
 import MemberFormModal from '../components/MemberFormModal.vue';
-import type { MemberOut } from '../operations/members';
-import type { RoleOut } from '../operations/roles';
+import type { MemberRowOut, RoleOut } from '../../../../frontend/generated/operation-types/staff';
 import { BUSINESS, business, mountStaff, type MountOptions, page, settle } from './mount-staff';
 
 export type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; errorText?: string; readonly?: boolean; disabled?: boolean };
@@ -12,7 +11,7 @@ export type Control = HTMLElement & { label?: string; value?: unknown; checked?:
 const role = (id: string, name: string, is_active = true): RoleOut => ({ id, name, description: '', color: '', order: 0, is_active, member_count: 0 });
 const ROLES = page([role('r1', 'Stylist'), role('r2', 'Receptionist')]);
 
-export const ROW: MemberOut = {
+export const ROW: MemberRowOut = {
   id: 'm1',
   first_name: 'Ana',
   last_name: 'López',
@@ -27,6 +26,8 @@ export const ROW: MemberOut = {
   is_bookable: true,
   hire_date: '2024-02-01',
   color: '#AA3300',
+  field_values: {},
+  hourly_rate: null,
 };
 export const DETAIL = { ...ROW, specialties: 'Colour', bio: 'Ten years.', created_at: '2026-01-01T10:00:00Z', updated_at: '2026-01-01T10:00:00Z' };
 export const PAY = { id: 'm1', user_id: '4', full_name: 'Ana López', role_id: 'r3', role_name: 'Barber', status: 'active', hourly_rate: 1250, commission_rate: '12.50', notes: 'Mornings.' };
@@ -45,7 +46,7 @@ export const ROUTES = {
 } as Record<string, [number, unknown]>;
 
 export async function setup(
-  member: MemberOut | null = null,
+  member: MemberRowOut | null = null,
   options: MountOptions & { routes?: Record<string, [number, unknown]>; business?: Parameters<typeof business>[0] | null } = {},
 ) {
   const m = await mountStaff(MemberFormModal, { props: { open: false, member }, ...options });

@@ -3,9 +3,10 @@ the image it shows (COMBO-F14)."""
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import InvalidPayload
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.combo import events
@@ -67,24 +68,14 @@ def _combo_event(ctx: OperationContext, name: str, combo: Combo) -> None:
     input=ComboCreateIn,
     output=ComboDetailOut,
     expose_api=True,
-    ai={
-        "description": "Create a menu or combo at a closed price («menu of the day at 13.50 eaten in, VAT "
-        "restaurant.food»). Eaten in needs its tax category; to take away it is split per dish. Then add its "
-        "courses and choices.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "create a vegan menu at 12.50 to eat in",
-                "set up a new takeaway combo at 9",
-            ),
-            "es": (
-                "crea un menú vegano a 12,50 para comer aquí",
-                "da de alta un combo para llevar a 9",
-            ),
-        },
-    },
 )
 def create_combo(ctx: OperationContext, data: ComboCreateIn) -> dict:
+    """Creates a menu or combo at a closed price, on sale by default; its courses and their choices are added
+    afterwards.
+
+    Eaten in (service) it needs the tax category its single line is billed at; to take away (goods) each dish is billed
+    at its own. Sent again with the same attempt_key, it answers the menu the first try made and creates nothing
+    else."""
     if (already := combo_before(data)) is not None:
         return load_detail(already.id, ctx.scope)
     category = _tax_category(data.tax_category_key) if data.tax_category_key else None
@@ -110,26 +101,15 @@ def create_combo(ctx: OperationContext, data: ComboCreateIn) -> dict:
     input=ComboPatchIn,
     output=ComboDetailOut,
     expose_api=True,
-    ai={
-        "description": "Change a menu: name, kitchen name, closed price, how it is sold, tax category or order. Only "
-        "the fields sent change. Changing how it is sold or its tax category changes how it is billed. To put it on "
-        "sale or take it off the till and change nothing else, combo.combo.set_active; to show it online or take it "
-        "off, combo.combo.publish and combo.combo.unpublish.",
-        "risk": "high",
-        "check": "combo.combo.get",
-        "asks": {
-            "en": (
-                "bring the vegan menu down to 11.90",
-                "rename the vegan menu to Green menu",
-            ),
-            "es": (
-                "rebaja el menú vegano a 11,90",
-                "cambia el nombre del menú vegano a Menú verde",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="combo.combo.get"),
 )
 def update_combo(ctx: OperationContext, data: ComboPatchIn) -> dict:
+    """Changes a menu's name, kitchen name, closed price, way of selling, tax category, position, sale or publication;
+    only the fields sent change.
+
+    Changing how it is sold or its tax category changes how it is billed. To only put it on sale or take it off the
+    till, combo.combo.set_active; to only show it on the public page or take it off, combo.combo.publish and
+    combo.combo.unpublish."""
     combo = find_combo(data.id, data.combo, lock=True)
     sent = data.model_fields_set - {"id", "combo"}
     changed: list[str] = []
@@ -169,25 +149,13 @@ def update_combo(ctx: OperationContext, data: ComboPatchIn) -> dict:
     input=ComboRefIn,
     output=DeletedOut,
     expose_api=True,
-    ai={
-        "description": "Withdraw a menu for good, with its courses and choices. Tickets already issued keep "
-        "their copy. To stop selling it for a while, set it off sale instead.",
-        "risk": "high",
-        "check": "combo.combo.get",
-        "asks": {
-            "en": (
-                "delete the summer menu for good",
-                "get rid of the Christmas menu, we won't sell it again",
-            ),
-            "es": (
-                "retira para siempre el menú de verano",
-                "elimina el menú de Navidad, ya no lo vamos a vender",
-            ),
-        },
-    },
+    confirm=Confirm(risk="high", check="combo.combo.get"),
 )
 def delete_combo(ctx: OperationContext, data: ComboRefIn) -> dict:
-    """COMBO-F04: its photo of its own goes with it (COMBO-F14), once this is saved."""
+    """Deletes a menu for good, with its courses and choices; tickets already issued keep their copy of it.
+
+    A photo of its own is deleted with it once this is saved. To stop selling it for a while instead,
+    combo.combo.set_active."""
     combo = find_combo(data.id, data.combo, lock=True)
     # A choice being added to one of its courses commits first: the cascade then sees it.
     list(combo.groups.select_for_update().values_list("pk", flat=True))
@@ -198,7 +166,7 @@ def delete_combo(ctx: OperationContext, data: ComboRefIn) -> dict:
     return {"id": combo_id}
 
 
-# Not an assistant tool and no route: its one door is the recovery from a separate copy (BASE-F114, COMBO-F15), for a
+# No route: its one door is the recovery from a separate copy (BASE-F114, COMBO-F15), for a
 # menu the business no longer has at all (withdrawing one deletes it with its courses and choices).
 @operation(
     "combo.combo.recover",
@@ -207,7 +175,6 @@ def delete_combo(ctx: OperationContext, data: ComboRefIn) -> dict:
     permission=SYSTEM,
     input=ComboRecoverIn,
     output=ComboDetailOut,
-    ai=INTERNAL,
 )
 def recover_combo(ctx: OperationContext, data: ComboRecoverIn) -> dict:
     """A menu of a separate copy made again by ``combo.combo.create``, with the image of the library it showed there
@@ -234,27 +201,15 @@ PHOTOS = "combo/combos/"
     input=ComboImageIn,
     output=ComboDetailOut,
     expose_api=True,
-    ai={
-        "description": "Set the image («foto») a menu shows on the till («ponle foto al menú del día»), named by its id "
-        "or its name: an image of ERPlora's shared library by its reference (catalog:<folder>/<name>, from combo.combo.suggest_image or "
-        "base.catalog_image.search), or empty to show none (its initials).",
-        "risk": "normal",
-        "check": "combo.combo.get",
-        "asks": {
-            "en": (
-                "put a photo on the tasting menu",
-                "use the paella drawing as the summer menu's picture",
-            ),
-            "es": (
-                "ponle foto al menú degustación",
-                "usa el dibujo de la paella como imagen del menú de verano",
-            ),
-        },
-    },
+    confirm=Confirm(check="combo.combo.get"),
 )
 def set_image(ctx: OperationContext, data: ComboImageIn) -> dict:
-    """COMBO-F14: an image of the library or none; anything else (a photo of its own too, which only its upload
-    writes) is refused before anything changes. The photo of its own it let go is deleted once this is saved."""
+    """Sets the image a menu shows on the till: an image of the shared library by its reference
+    (catalog:<folder>/<name>), or empty for none.
+
+    Anything else is refused before anything changes: a photo of its own only comes in with combo.combo.upload_image. A
+    photo of its own the menu had is deleted once this is saved. Library images are proposed by
+    combo.combo.suggest_image."""
     combo = find_combo(data.id, data.combo, lock=True)
     images.check(ctx, data.image)
     _change_image(ctx, combo, data.image)
@@ -268,15 +223,13 @@ def set_image(ctx: OperationContext, data: ComboImageIn) -> dict:
     input=ComboImageUploadIn,
     output=ComboDetailOut,
     expose_api=True,
-    ai={
-        "description": "Not an assistant tool (it takes the photo the person picks in the menu's form): keeps a "
-        "photo of the menu, a JPG, PNG or WebP of 2 MB at most, as its image.",
-        "risk": "normal",
-    },
+    not_for_models="system",
 )
 def upload_image(ctx: OperationContext, data: ComboImageUploadIn) -> dict:
-    """COMBO-F14: the photo becomes a 512 × 512 WebP of its own (``base.images``), within the plan's space, and takes
-    the place of the one the menu had, which is deleted once this is saved."""
+    """Keeps a photo of the menu, a JPG, PNG or WebP of 2 MB at most, as its image.
+
+    It is stored as a 512 × 512 WebP within the plan's storage and replaces the menu's image; a photo of its own it had
+    is deleted once this is saved."""
     webp = images.to_webp(images.decode(data.data_base64, language=ctx.language), language=ctx.language)
     combo = find_combo(data.id, data.combo, lock=True)
     _change_image(ctx, combo, images.keep_photo(ctx, PHOTOS, webp))

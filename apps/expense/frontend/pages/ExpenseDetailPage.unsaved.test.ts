@@ -6,7 +6,7 @@ import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests
 import { expenseDetail, expenseRow } from '../__tests__/fixtures';
 import { flush, ionValue } from '../__tests__/mount-expense';
 import { openReview } from '../__tests__/review-page';
-import type { ExpenseDetail } from '../operations/expense';
+import type { ExpenseOut } from '../../../../frontend/generated/operation-types/expense';
 
 type Review = Awaited<ReturnType<typeof openReview>>;
 
@@ -59,7 +59,7 @@ describe('ExpenseDetailPage: leaving the review of an expense', () => {
   });
 
   /** A correction saved while the number is typed; `edit` opens the form of an expense already confirmed. */
-  async function savingWhileTyping(detail: ExpenseDetail, edit = false) {
+  async function savingWhileTyping(detail: ExpenseOut, edit = false) {
     const s = await openReview(detail);
     if (edit) await press(s, 'edit');
     await correctSupplier(s, 'Endesa');

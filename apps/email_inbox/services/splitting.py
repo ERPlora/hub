@@ -4,6 +4,7 @@ puts it back. Only the Hub changes: the mailbox never does. The conversation of 
 headers (``storing``): what answers the moved email finds it in its new conversation."""
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
 from live.operations import operation
@@ -19,8 +20,6 @@ from .storing import settle
 
 ONLY_EMAIL_CODE = "email_inbox.only_email"
 ONLY_EMAIL = _("This is the only email of its conversation.")
-
-NOT_A_TOOL = {"description": "Not an assistant tool: the menu of an email of the thread moves it.", "risk": "high"}
 
 
 def _other_side(message: Message) -> tuple[str, str]:
@@ -62,12 +61,18 @@ def _move(ctx: OperationContext, message: Message, leaving: Conversation, to: Co
     permission="email_inbox.reply",
     input=MessageRefIn,
     output=MovedOut,
-    ai=NOT_A_TOOL,
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
 )
 def move_to_new(ctx: OperationContext, data: MessageRefIn) -> dict:
-    """The card of its other side is locked first, as the reading of a mailbox locks it before its emails and their
-    conversations: neither waits for the other."""
+    """Moves an email out of its conversation into a new one of the same account, for another matter in the same thread.
+
+    The new conversation is open and unassigned, with the email's sender, subject and customer card. The only email of a
+    conversation is refused, and the mailbox does not change.
+    """
+    # The card of its other side is locked first, as the reading of a mailbox locks it before its emails and their
+    # conversations: neither waits for the other.
     name, address = _other_side(access.message(ctx, data.id))
     card = lock_card_with_email(address)
     message = access.message(ctx, data.id, lock=True)
@@ -92,11 +97,15 @@ def move_to_new(ctx: OperationContext, data: MessageRefIn) -> dict:
     permission="email_inbox.reply",
     input=MoveBackIn,
     output=MovedOut,
-    ai=NOT_A_TOOL,
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
 )
 def move_back(ctx: OperationContext, data: MoveBackIn) -> dict:
-    """«Undo» of moving it: back in the conversation it came from, which must be of its account."""
+    """Undoes moving an email to a new conversation: it goes back to the one it came from, of its same account.
+
+    The conversation it leaves goes out of the inbox once it has no emails left.
+    """
     message = access.message(ctx, data.id, lock=True)
     target = access.conversation(ctx, data.conversation_id)
     if target.account_id != message.account_id:

@@ -10,13 +10,13 @@ import { shallowRef, useId, watch } from 'vue';
 import '../data.css';
 import { useBaseI18n } from '../lib/i18n';
 import { KIND_TONE, releaseDay } from '../lib/release-notes';
-import type { ReleaseNote } from '../operations/system';
+import type { ReleaseNoteOut } from '../../../frontend/generated/operation-types/base';
 
 const { t, locale } = useBaseI18n();
 const client = useLiveClient();
 const headingId = useId();
 
-const notes = shallowRef<ReleaseNote[]>();
+const notes = shallowRef<ReleaseNoteOut[]>();
 const failed = shallowRef(false);
 
 async function load(): Promise<void> {

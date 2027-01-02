@@ -9,7 +9,7 @@ import { type InjectionKey, inject, nextTick, onBeforeUnmount, type Ref, ref, sh
 
 import { changedRange, type ComposerState, type Holder, type Wanted } from '../lib/composerTools';
 import { type DraftForm, formOf } from '../lib/draftForm';
-import type { DraftOut } from '../operations/drafts';
+import type { DraftOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 /** The open composer, as the inbox's page reaches it. */
 export interface ComposerHandle {

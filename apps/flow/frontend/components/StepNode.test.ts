@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { computed } from 'vue';
 
 import { TRIGGER_EVENT } from '../composables/useTriggerEvent';
-import type { CatalogOut } from '../operations/catalog';
-import type { Step } from '../operations/document';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/flow';
+import type { Step } from '../lib/document';
 import { catalogNames, internalCodesIn, screenText } from '../__tests__/internal-codes';
 import { click, ionValue, mountFlow, whatsappReceived } from '../__tests__/mount-flow';
 import ConditionRows from './ConditionRows.vue';
@@ -18,6 +18,7 @@ import MessageStepPanel from './MessageStepPanel.vue';
 import StepNode from './StepNode.vue';
 import StepOptions from './StepOptions.vue';
 import ValueBox from './ValueBox.vue';
+import { fieldOf } from '../__tests__/catalog';
 
 const CATALOG = {
   events: [],
@@ -124,7 +125,7 @@ describe('StepNode', () => {
   it('«Add information» offers a record taken by its id or by its words once, and keeps an inserted id by its id (hub#2729)', async () => {
     const twin = (name: string) => ({ name, type: name.endsWith('_id') ? 'uuid' : 'string', required: false, description: '', choices: [], by_id: name.endsWith('_id') ? null : `${name}_id` });
     const fields = [...CATALOG.actions[0].fields, ...['project_id', 'project', 'parent_id', 'parent'].map(twin)];
-    const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[0], fields }] } as CatalogOut;
+    const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[0], fields }] };
     const step: Step = { id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Hi' } };
     const m = await mountFlow(StepNode, { props: { step, index: 0, steps: [step], catalog, open: true, errors: {}, choices: [], pick: async () => null } });
     const offered = m.find('flow-step-addinfo-s1').findAll('ion-select-option').map((option) => option.text());
@@ -139,8 +140,8 @@ describe('StepNode', () => {
   });
 
   it('a datum whose name means something else in another app goes by the word of its own, in the form and in «Add information» (FLOW-F11)', async () => {
-    const datum = (name: string) => ({ name, type: 'string', required: false, description: '', choices: [] });
-    const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[1], name: 'email_inbox.conversation.list', fields: [datum('order'), datum('search')] }] } as CatalogOut;
+    const datum = (name: string) => fieldOf({ name });
+    const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[1], name: 'email_inbox.conversation.list', fields: [datum('order'), datum('search')] }] };
     const step: Step = { id: 's1', kind: 'query', operation: 'email_inbox.conversation.list', params: {}, result: 'first' };
     const m = await mountFlow(StepNode, { locale: 'es', props: { step, index: 0, steps: [step], catalog, open: true, errors: {}, choices: [], pick: async () => null } });
     const offered = m.find('flow-step-addinfo-s1').findAll('ion-select-option').map((option) => option.text());
@@ -152,10 +153,10 @@ describe('StepNode', () => {
 
   it('a record whose words are not named after its id is one datum, painted by its words when kept by its id (hub#2884)', async () => {
     const fields = [
-      { name: 'id', type: 'uuid', required: false, description: '', choices: [], by_id: null },
-      { name: 'task', type: 'string', required: false, description: '', choices: [], by_id: 'id' },
+      fieldOf({ name: 'id', type: 'uuid' }),
+      fieldOf({ name: 'task', by_id: 'id' }),
     ];
-    const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[0], name: 'task.task.complete', fields }] } as CatalogOut;
+    const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[0], name: 'task.task.complete', fields }] };
     const step: Step = { id: 's1', kind: 'command', operation: 'task.task.complete', params: {} };
     const m = await mountFlow(StepNode, { props: { step, index: 0, steps: [step], catalog, open: true, errors: {}, choices: [], pick: async () => null } });
     expect(m.find('flow-step-addinfo-s1').findAll('ion-select-option').map((option) => option.text())).toEqual(['Task']);

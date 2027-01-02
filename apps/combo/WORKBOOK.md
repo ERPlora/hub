@@ -990,7 +990,7 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   negocio que hace de cada uno de la copia: el mismo mientras lo tiene; si no, el que una recuperación hizo por él (el
   más antiguo); uno hecho a mano no hace de ninguno. `queries.recovery.combos_not_in_business` deja fuera el menú que el negocio
   tiene o que una recuperación rehízo, y uno con su nombre hecho a mano (sin mayúsculas ni espacios; cada uno vale por
-  uno de la copia, el más antiguo primero); los crea `combo.combo.recover` (solo sistema, `INTERNAL`, sin ruta):
+  uno de la copia, el más antiguo primero); los crea `combo.combo.recover` (solo sistema, sin ruta):
   `combo.combo.create` y, con la imagen que deja `base.images.from_copy`, `_change_image`. `queries.recovery.groups_not_in_business`
   pone cada plato en el menú que hace del suyo (el id de la copia si no hay ninguno, y `create` lo rechaza como
   `not_found`) y deja fuera el que el negocio tiene, el que una recuperación rehízo y uno con su nombre en ese menú; los
@@ -1035,28 +1035,19 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   que el TPV ofrece ahora). Quien monta un menú paso a paso, como el asistente tarjeta a tarjeta, sabe por la última
   respuesta si ya se vende y qué platos tiene: si cancela la tarjeta de las elecciones, la respuesta del plato ya dice
   que el plato está en el menú, sin elecciones (`tests/test_offer_after_writes.py`). Ordenar no lo cambia y no lo dice.
-- Asistente: toda operación declara `ai={"description"…}` (`risk` en las acciones; `high` al retirar
+- Asistente: cada operación dice lo que hace en su docstring y su riesgo en `confirm=` (`high` al retirar
   un menú, un plato o una elección, y al cambiar un menú, porque puede cambiar cómo se factura: el riesgo
   es por operación, no por campo; ponerlo a la venta o quitarlo del TPV es su propia acción, `combo.combo.set_active`,
   de riesgo normal, un toque como el interruptor del formulario, `inventory.product.set_sold_out` y
   `staff.schedule.set_active`: reutiliza `combo.combo.update` con ese dato solo, así que sus reglas y su aviso son los
   mismos) y todo campo de entrada lleva `description`. Salvo las lecturas internas
-  (`ai=INTERNAL`, sin API): dos que nombran un registro por su id en la tarjeta del asistente, `combo.option.get`
+  (sin API): dos que nombran un registro por su id en la tarjeta del asistente, `combo.option.get`
   (hub#561; también la de Ventas para el plato de una línea de menú) y `combo.group.get` (hub#669), las de lo dicho de
   `queries/said.py` (abajo) y dos que comprueban antes de su tarjeta lo que nombran varias elecciones nuevas o los
   platos de una foto, `combo.option.bulk_check` (hub#2213) y `combo.combo.renew_check`; el modelo lee los platos y las
   elecciones con su menú.
-- **Asks del asistente** (hub#1091): las 21 herramientas dicen lo que una persona escribe para pedir cada una, en `en`
-  y `es` (`combo` está en `LIVE_ASSISTANT_ASKS_REQUIRED` y `base/tests/test_assistant_asks.py` exige que cada frase
-  traiga su herramienta entre las diez primeras, por rol). Sin ellos, «ordena las opciones de…» ofrecía antes cambiar el
-  menú, la elección o una impresora que reordenar, y el modelo borraba las elecciones y las creaba de nuevo.
-  Sus palabras propias (`assistant_synonyms`, en `apps.py`) leen «opción» y «elección» como la elección de un plato (`combo.option`, también
-  `modifier.option`). `tests/test_assistant_asks.py` mide con las frases reales de la QA de la capa 2
-  (`tests/e2e/qa/probes/*-es-combo-*.json` y las de preparar la venta), nunca con los propios `asks`, y con una frase
-  propia por herramienta que solo la trae con sus asks; el empleado no recibe ninguna escritura. Trampas medidas:
-  «ejecutivo» tiene la raíz de «ejecución» (Automatizaciones), «paso» es la palabra de los pasos de una automatización
-  y «del día», «euros» o «café» en los asks suben las herramientas de Menús en las peticiones de Ventas e Inventario
-  que lo dicen. «ordena» y «orden» ya no nombran los dispositivos: «ordenador» tiene raíz propia en `live`.
+- **Palabras propias del asistente** (`assistant_synonyms`, en `apps.py`): leen «opción» y «elección» como la elección de
+  un plato (`combo.option`, también `modifier.option`).
 - **Tarjeta de confirmación del asistente** (BASE-F97, hub#669): nombra el registro que una escritura señala por su
   id con las marcas `refers` de `schemas/fields.py`, leídas como quien pregunta: el menú por su `name` con
   `combo.combo.get` (`A_MENU`: el `id` de `ComboRefIn` y el `combo_id` de `_ComboOfIn`), el plato por su `name` con
@@ -1114,7 +1105,7 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   acción `set` de un menú se ponía delante. Su respuesta dice cómo queda el menú (a la venta, publicado y si sale en el TPV) y la dirección de la
   página, sin sus platos (`ComboPublishedOut`). La página la da la puerta pública de `base` (`base/public_door.py`): `public_pages = {"menu":
   "combo.public"}` en `apps.py`, y quien la abre tiene `combo.public` y nada más. La puerta sirve siempre el mismo HTML
-  y su lectura, `combo.public.menu` (`queries/public.py`, `ai=INTERNAL`, sin ruta), responde 404 `not_found` sin ningún
+  y su lectura, `combo.public.menu` (`queries/public.py`, sin ruta), responde 404 `not_found` sin ningún
   menú publicado: la página pinta entonces «Esta página no existe». Los menús salen con la misma regla que el catálogo
   del TPV (`queries.till.sale_row` y `offers.blockers`): a la venta, que se pueden completar y solo las elecciones
   ofrecidas. `combo.combo.get` añade `page_url`, la dirección de la página con el host por el que llegó la petición
@@ -1123,7 +1114,7 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   publicar. Pruebas: `tests/test_publishing.py`, `tests/test_queries_page.py`, `tests/test_queries_public.py`,
   `tests/test_schemas_public.py` y, en el navegador,
   `tests/e2e/combo-public-menu.spec.ts`.
-- **Compartir y QR** (F18): `combo.qr.cards` (`queries/qr.py`, `ai=INTERNAL`, sin ruta) es la fuente de la ventana común
+- **Compartir y QR** (F18): `combo.qr.cards` (`queries/qr.py`, sin ruta) es la fuente de la ventana común
   del QR (BASE-F141): la tarjeta de `page_url` en el idioma de quien la pide. `combo.qr.get` dibuja el QR de `page_url`
   con `base.qr` (`qr_file`, el mismo dibujo que el de Página web) y su ruta, `/api/combo/qr`, lo sirve como la imagen que
   es (`base.qr.served`; JSON solo a quien pide solo JSON). Pruebas: `tests/test_queries_qr.py` y `tests/test_api.py`.

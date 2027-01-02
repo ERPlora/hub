@@ -9,7 +9,7 @@ import { computed } from 'vue';
 
 import { useLocale, useT } from '../../composables/useT';
 import { formatMoney, type Money } from '../../lib/format';
-import type { TenderOption } from '../../operations/refunds';
+import type { TenderOption } from '../../../../../frontend/generated/operation-types/sale';
 import PaymentMethodPicker from './PaymentMethodPicker.vue';
 
 const props = withDefaults(

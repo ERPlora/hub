@@ -113,7 +113,7 @@ FLOW_VIEWPORTS.forEach(({ label, width, height }, index) => {
       expect(notice.title).toBe(`New appointment · ${who.customer.name}`);
       const [service, when, professional] = notice.body.split(' · ');
       expect([service, professional]).toEqual([who.service.name, who.member.full_name]);
-      expect(when).toMatch(/ at 10:00$/);
+      expect(when).toMatch(/ at 10:00\u202fAM$/);
       expect(notice.path).toBe(`/appointment/agenda?date=${day}`);
       expect(notice.id).toEqual(expect.any(Number));
       expect(psql(`select source from appointment_appointment where id = '${theirs.id}'`)).toBe('whatsapp');

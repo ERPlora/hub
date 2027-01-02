@@ -3,6 +3,7 @@ A rule's roles and tip-outs are written whole; the database keeps a role in one 
 
 from django.db import IntegrityError
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.operations import atomic, operation
@@ -85,27 +86,12 @@ def _event(ctx: OperationContext, name: str, rule: dict) -> None:
     input=RuleIn,
     output=RuleOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "pool all the tips of waiters and bar, the kitchen with half the points, by hours",
-                "waiters tip out 2 % of their sales to the kitchen",
-            ),
-            "es": (
-                "todas las propinas de camareros y barra al bote, cocina con medio punto, por horas",
-                "de propina, los camareros dan a cocina el 2 % de lo que venden",
-            ),
-        },
-        "description": "Create a rule of the tip split. Its pool: Staff roles (by id or name) with their points; all the "
-        "day's tips and declared cash of their people, with the pool's tips of no person, are shared among those who "
-        "clocked in that day by points times hours (hours) or by points (equal); a role with 0 points puts in and "
-        "receives nothing, and a role is in one pool only. Its tip-outs: what a role hands to another one before the "
-        "pool. It needs a pool or a tip-out.",
-        "risk": "normal",
-        "check": "tip.rule.roles",
-    },
+    confirm=Confirm(check="tip.rule.roles"),
 )
 def create_rule(ctx: OperationContext, data: RuleIn) -> dict:
+    """Creates a tip split rule: a pool of Staff roles with points, shared by clocked hours or equally, and tip-outs
+    between roles. It needs one of the two; a tip-out hands a percentage of sales or tips to another role. A role
+    with 0 points puts in and receives nothing, and a role is in one pool only."""
     rule = Rule(name=data.name, split_by=data.split_by, created_by=actor(ctx), updated_by=actor(ctx))
     _save(rule)
     _write_lines(rule, data.roles, data.tip_outs)
@@ -122,19 +108,11 @@ def create_rule(ctx: OperationContext, data: RuleIn) -> dict:
     input=RulePatchIn,
     output=RuleOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("share the Floor pool rule in equal parts", "put the bar in the tip pool Everyone with 1 point too"),
-            "es": ("reparte la regla Bote de sala a partes iguales", "mete también a barra en el bote Todos con 1 punto"),
-        },
-        "description": "Change a rule of the tip split, by its id or its name: its name, how its pool is shared, or its "
-        "pool's roles or its tip-outs, each list sent whole (it replaces the rule's). Read the rule first to keep what "
-        "does not change.",
-        "risk": "normal",
-        "check": ("tip.rule.get", "tip.rule.roles"),
-    },
+    confirm=Confirm(check=("tip.rule.get", "tip.rule.roles")),
 )
 def update_rule(ctx: OperationContext, data: RulePatchIn) -> dict:
+    """Changes a tip split rule, by its id or its name: its name, how its pool is shared, or its roles or tip-outs, each
+    list sent whole and replacing the old one."""
     rule = find_rule(data, lock=True)
     if data.name is not None:
         rule.name = data.name
@@ -156,18 +134,11 @@ def update_rule(ctx: OperationContext, data: RulePatchIn) -> dict:
     input=RuleRefIn,
     output=RuleOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": ("delete the tip rule Floor pool", "stop giving the kitchen part of the tips"),
-            "es": ("borra la regla de propinas Bote de sala", "deja de dar a cocina parte de las propinas"),
-        },
-        "description": "Delete a rule of the tip split, by its id or its name, with its pool and its tip-outs: from then "
-        "on its roles keep their own tips.",
-        "risk": "high",
-        "check": "tip.rule.get",
-    },
+    confirm=Confirm(risk="high", check="tip.rule.get"),
 )
 def delete_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
+    """Deletes a tip split rule, by its id or its name, with its pool and its tip-outs; from then on its roles keep
+    their own tips."""
     rule = find_rule(data, lock=True)
     row = read_rule(rule.pk)
     rule.delete()

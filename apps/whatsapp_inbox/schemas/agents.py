@@ -3,11 +3,14 @@
 from uuid import UUID
 
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from apps.whatsapp_inbox.schemas.fields import Page, PageIn, _text
 
 
 class AgentListIn(PageIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"search": "Luis"}]})
+
     search: _text(120) | None = Field(
         None, description="Part of the person's name, username or email."
     )

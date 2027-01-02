@@ -8,7 +8,7 @@ while the committed map differs from what this writes. It reads only the code (n
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from base.operations_catalog import ROUTE_MAP, route_map, route_map_text
+from base.api_docs import ROUTE_MAP, route_map, route_map_text
 from config.api import api
 
 

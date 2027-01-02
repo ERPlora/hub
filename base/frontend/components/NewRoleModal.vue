@@ -9,11 +9,11 @@ import { ref, watch } from 'vue';
 import { useBaseI18n } from '../lib/i18n';
 import { roleName } from '../lib/people';
 import { useUnsavedFormOnOpen } from '../lib/unsaved-changes';
-import type { HubRoleRow } from '../operations/people';
+import type { RoleRowOut } from '../../../frontend/generated/operation-types/base';
 
 const open = defineModel<boolean>('open', { default: false });
 const props = defineProps<{
-  roles: HubRoleRow[];
+  roles: RoleRowOut[];
   /** The key of the role it starts from. */
   from: string;
 }>();
@@ -37,7 +37,7 @@ watch(
 );
 
 async function create(): Promise<void> {
-  let role: HubRoleRow;
+  let role: RoleRowOut;
   try {
     role = await run({ name: name.value.trim(), based_on: basedOn.value });
   } catch {

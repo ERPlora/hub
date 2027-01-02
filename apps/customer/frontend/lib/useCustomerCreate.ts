@@ -4,7 +4,7 @@ import { ApiError, useCommand } from '@erplora/ui/sdk';
 
 import { attemptAt } from '../../../../base/frontend/lib/attempt';
 
-import type { CustomerDetailOut, CustomerIn } from '../operations/cards';
+import type { CustomerCreateIn, CustomerDetailOut } from '../../../../frontend/generated/operation-types/customer';
 import { useCustomerI18n } from './useCustomerI18n';
 
 export function useCustomerCreate() {
@@ -18,7 +18,7 @@ export function useCustomerCreate() {
     error.value = null;
   }
 
-  async function create(card: CustomerIn): Promise<CustomerDetailOut> {
+  async function create(card: CustomerCreateIn): Promise<CustomerDetailOut> {
     try {
       const made = await run({ ...card, attempt_key: attempt.key() });
       attempt.done();

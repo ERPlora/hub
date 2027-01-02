@@ -10,8 +10,7 @@ import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import { ADMIN, errorFrame, flush, MANAGER, type MountOptions, mountInbox } from '../__tests__/mount-inbox';
-import type { ChannelOut } from '../operations/channel';
-import type { TemplateOut } from '../operations/templates';
+import type { ChannelOut, TemplateOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import SettingsPage from './SettingsPage.vue';
 import { layOutTables } from '../../../../frontend/testing/table-box';
 

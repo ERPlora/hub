@@ -7,7 +7,7 @@ import pytest
 from django.conf import settings
 from django.core.management import CommandError, call_command
 
-from base.operations_catalog import ROUTE_MAP, route_map, route_map_text
+from base.api_docs import ROUTE_MAP, route_map, route_map_text
 from config.api import api
 
 REGENERATE = "run `uv run python manage.py export_operation_routes` and commit frontend/generated/operations.json"

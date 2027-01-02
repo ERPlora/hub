@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import { business, POLISH, priceList } from '../__tests__/fixtures';
 import { click, ionChecked, ionValue, mountPricing, settle } from '../__tests__/mount-pricing';
 import PriceListFormModal from './PriceListFormModal.vue';
@@ -17,7 +17,7 @@ import PriceListFormModal from './PriceListFormModal.vue';
 type Control = HTMLElement & { label?: string; value?: unknown; errorText?: string; helperText?: string; disabled?: boolean; checked?: boolean; readonly?: boolean; required?: boolean };
 
 /** The dialog open, with the hub's business answered (`null`: it has not answered yet). */
-async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', owner: Business | null = business()) {
+async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', owner: BusinessOut | null = business()) {
   const m = await mountPricing(PriceListFormModal, { props: { open: false, priceList: null, ...props }, locale });
   await m.live();
   if (owner) await m.result('base.business.get', owner);

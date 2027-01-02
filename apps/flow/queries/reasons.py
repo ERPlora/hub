@@ -6,7 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation, registry
+from live.operations import operation, registry
 
 from apps.flow.phrasing import action_label
 from apps.flow.schemas.catalog import OperationNameOut, OperationRefIn
@@ -146,7 +146,6 @@ REASONS = {
     permission=VIEW,
     input=OperationRefIn,
     output=OperationNameOut,
-    ai=INTERNAL,
 )
 def operation_name(ctx: OperationContext, data: OperationRefIn) -> dict:
     """The label of a permission on a grant's card, as the History names that operation; no route and no assistant tool."""

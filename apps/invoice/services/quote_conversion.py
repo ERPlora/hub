@@ -9,6 +9,7 @@ invoice gives it back, as Odoo and Business Central do with the credit note of a
 from decimal import Decimal
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import get, operation
@@ -149,33 +150,14 @@ def give_back(ctx: OperationContext, rectified: Invoice, quotes: list[Quote]) ->
     permission="invoice.add_quote",
     input=QuoteConvertIn,
     output=QuoteOut,
-    ai={
-        "check": ("invoice.quote.find", "invoice.invoice.customer"),
-        "asks": {
-            "en": (
-                "turn quote PRE-2026-000001 into an invoice",
-                "Reformas Lema said yes to quote PRE-2026-000003: bill it",
-                "invoice quote PRE-2026-000004 without its annex",
-            ),
-            "es": (
-                "convierte en factura el presupuesto PRE-2026-000001",
-                "pasa a factura el presupuesto PRE-2026-000003 de Reformas Lema",
-                "factura el presupuesto PRE-2026-000004 sin el anexo",
-            ),
-        },
-        "description": "Issue an invoice of an accepted or partially invoiced quote (by its number) as a manual invoice "
-        "with the quote's customer, contact person, notes and free blocks (blocks says which ones it carries) and what is "
-        "left to invoice of it: each item with the quantity not invoiced yet, its sections and their notes. To invoice "
-        "only part of it, give lines: the rows of the invoice, each item that invoices one of the quote's with its "
-        "quote_position and the quantity invoiced now. The quote is left partially_invoiced while some item lacks "
-        "something, else invoiced. Give only what the invoice needs and the quote lacks, as invoice.invoice.create takes "
-        "it: a full invoice (F1) needs the customer's tax details unless their card has them; the series, issue_date, "
-        "due_date, payment details and withholding_rate are optional.",
-        # It issues an invoice that goes to the tax agency, as issuing one by hand does.
-        "risk": "high",
-    },
+    # It issues an invoice that goes to the tax agency, as issuing one by hand does.
+    confirm=Confirm(risk="high", check=("invoice.quote.find", "invoice.invoice.customer")),
 )
 def convert_quote(ctx: OperationContext, data: QuoteConvertIn) -> dict:
+    """Issue a manual invoice of an accepted or partially invoiced quote, by its id or number, with what is left to
+    invoice of it. It takes the quote's customer, contact person, notes and free blocks. Give lines to invoice only
+    part: the quote stays partially_invoiced while something is left, else invoiced. Send only what the invoice needs
+    and the quote lacks, as invoice.invoice.create takes it."""
     quote = find_quote(data.quote_id, data.number, lock=True)
     if issued_before(data) is not None:
         return quote_detail(ctx, quote)

@@ -4,7 +4,7 @@
 // says so in sight, and booking again sends what it shows now.
 import { describe, expect, it } from 'vitest';
 
-import type { PageOut, PublicServiceOut, PublicSlotsOut } from '../operations';
+import type { PageOut, PublicServiceOut, PublicSlotsOut } from '../../../../frontend/generated/operation-types/online_booking';
 import { fillBooking } from '../__tests__/fill-booking';
 import { business, click, ionValue, mountOnlineBooking, page, settle } from '../__tests__/mount-online-booking';
 import { BOOKED } from '../__tests__/public-booking';

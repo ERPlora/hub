@@ -33,10 +33,10 @@ MAX_RECIPIENTS = 100
 
 class RecipientIn(Schema):
     address: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=254)] = Field(
-        description="An address as typed: it is checked when the email is sent."
+        description="An address as typed: it is checked when the email is sent.", examples=["ana.garcia@gmail.com"]
     )
     name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = Field(
-        "", description="Its name, when it was chosen from the customers."
+        "", description="Its name, when it was chosen from the customers.", examples=["Ana García"]
     )
 
 
@@ -56,53 +56,78 @@ class DraftSaveIn(Schema):
         title=CONVERSATION,
         description="The conversation a reply is written in. Leave it out for a new email of account_id.",
         json_schema_extra=A_CONVERSATION,
+        examples=["01a2cf4a-3acd-742a-bf1a-bc0d7c361c63"],
     )
     account_id: UUID | None = Field(
         None,
         title=gettext_noop("Send from"),
         description="The account a new email is written from.",
         json_schema_extra=AN_ACCOUNT,
+        examples=["01a2cf4a-3acc-746e-a3ea-4f49a79af87d"],
     )
     to: list[RecipientIn] | None = Field(
         default_factory=list,
         max_length=MAX_RECIPIENTS,
         description="Who it goes to; none keeps those it has (whoever does not see the customers' addresses).",
+        examples=[[{"address": "ana.garcia@gmail.com", "name": "Ana García"}]],
     )
     cc: list[RecipientIn] | None = Field(
-        default_factory=list, max_length=MAX_RECIPIENTS, description="Copied, if anyone; none keeps those it has."
+        default_factory=list,
+        max_length=MAX_RECIPIENTS,
+        description="Copied, if anyone; none keeps those it has.",
+        examples=[[{"address": "eventos@labrasa.es", "name": ""}]],
     )
     bcc: list[RecipientIn] | None = Field(
         default_factory=list,
         max_length=MAX_RECIPIENTS,
         description="Copied unseen by the others, if anyone; none keeps those it has.",
+        examples=[[{"address": "gerencia@labrasa.es", "name": ""}]],
     )
     answers_id: UUID | None = Field(
         None,
         description="A reply's email of its conversation it answers; left out at the first save, the other side's last. "
         "Answering another one later, with to left out, goes to whom that one asks.",
+        examples=["01a2cf4a-3acd-742a-bf1a-bc0faaf7ca6e"],
     )
     reply_all: bool | None = Field(
         None,
         description="A reply to all (true): with cc left out (none), it copies everyone else the email it answers went "
         "to, without the account itself; a plain reply again (false), with cc empty. Left out, it stays as it is.",
+        examples=[True],
     )
     forward_of_id: UUID | None = Field(
         None,
         description="The first save of a new email: the email it forwards, quoted below its text, and with all its "
         "files; kept_files keeps those that stay at each save after.",
+        examples=["01a2cf4a-3acd-742a-bf1a-bc0faaf7ca6e"],
     )
     subject: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = Field(
-        "", description="The subject of a new email; a reply keeps its conversation's."
+        "",
+        description="The subject of a new email; a reply keeps its conversation's.",
+        examples=["Christmas dinner for 12"],
     )
-    text: str = Field("", max_length=100_000, description="What it says.")
-    kept_files: list[UUID] = Field(title=gettext_noop("Files kept"),
-        default_factory=list, description="The files it already carries that stay; the others are taken off."
+    text: str = Field(
+        "",
+        max_length=100_000,
+        description="What it says.",
+        examples=["Hello Ana, we have kept a table for 12 on 20 December at 21:00."],
+    )
+    kept_files: list[UUID] = Field(
+        title=gettext_noop("Files kept"),
+        default_factory=list,
+        description="The ids of the files it already carries that stay; the others are taken off.",
+        examples=[["01a2cf4a-3acd-742a-bf1a-bc1560b7bf95"]],
     )
     attachments: Annotated[list[AttachmentIn], weighing_at_most(MAX_ATTACHMENTS)] = Field(
-        default_factory=list, description="Files added now; 25 MB at most with those that stay."
+        default_factory=list,
+        description="Files added now; 25 MB at most with those that stay.",
+        examples=[[{"name": "christmas-menu.pdf", "content_type": "application/pdf", "data": "JVBERi0xLjcK"}]],
     )
-    version: int = Field(json_schema_extra=SYSTEM_DATUM,
-        ge=0, description="The version this save starts from (0 for a new draft): one changed since is not written over."
+    version: int = Field(
+        json_schema_extra=SYSTEM_DATUM,
+        ge=0,
+        description="The version this save starts from (0 for a new draft): one changed since is not written over.",
+        examples=[0],
     )
 
     @model_validator(mode="after")
@@ -163,11 +188,18 @@ class DraftOut(Schema):
 
 
 class DraftRefIn(Schema):
-    id: UUID = Field(title=gettext_noop("Draft"), description="The draft.")
+    id: UUID = Field(
+        title=gettext_noop("Draft"), description="The draft's id.", examples=["01a2cf4a-3acd-742a-bf1a-bc11dfe06e74"]
+    )
 
 
 class DraftSendIn(DraftRefIn):
-    version: int = Field(json_schema_extra=SYSTEM_DATUM, ge=1, description="The version the person sees: one changed since is not sent.")
+    version: int = Field(
+        json_schema_extra=SYSTEM_DATUM,
+        ge=1,
+        description="The version the person sees: one changed since is not sent.",
+        examples=[3],
+    )
 
 
 class DraftEmailIn(SendIn):
@@ -178,15 +210,18 @@ class DraftEmailIn(SendIn):
 
 
 class DraftScheduleIn(DraftSendIn):
-    send_at: AwareDatetime = Field(description="When it leaves: an instant to come, with its time zone.")
+    send_at: AwareDatetime = Field(
+        description="When it leaves: an instant to come, in ISO 8601 with its time zone.",
+        examples=["2026-12-15T09:00:00+01:00"],
+    )
 
 
 class DraftListIn(PageIn):
     search: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] = Field(
-        "", description="Text its addresses, subject or text hold."
+        "", description="Text its addresses, subject or text hold.", examples=["deposit"]
     )
     scheduled: bool = Field(
-        False, description="The person's scheduled emails, the soonest first, instead of their drafts."
+        False, description="The person's scheduled emails, the soonest first, instead of their drafts.", examples=[True]
     )
 
 
@@ -215,7 +250,12 @@ class DraftPage(Page[DraftRowOut]):
 
 
 class ForConversationIn(Schema):
-    conversation_id: UUID = Field(title=CONVERSATION, description="The conversation.", json_schema_extra=A_CONVERSATION)
+    conversation_id: UUID = Field(
+        title=CONVERSATION,
+        description="The conversation's id.",
+        json_schema_extra=A_CONVERSATION,
+        examples=["01a2cf4a-3acd-742a-bf1a-bc0d7c361c63"],
+    )
 
 
 class ForConversationOut(Schema):

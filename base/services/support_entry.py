@@ -11,7 +11,7 @@ them out of what is the business's own: its devices, its visits and activity, it
 from django.db import transaction
 from django.http import HttpRequest
 from live.context import OperationContext, Scope, system_context
-from live.operations import INTERNAL, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 
 from base import events, queries
@@ -58,7 +58,6 @@ def open_support_session(request: HttpRequest, redeemed: RedeemedUser, slug: str
     permission=None,
     input=SupportEnterIn,
     output=SupportEnterOut,
-    ai=INTERNAL,
 )
 def support_access_enter(ctx: OperationContext, data: SupportEnterIn) -> dict:
     """Note that a person of support came in, when the business lets support in: «Support access» lists it at once."""

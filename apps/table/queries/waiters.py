@@ -17,21 +17,10 @@ from apps.table.schemas.waiters import WaiterListIn, WaiterPage
     permission="table.view_session",
     input=WaiterListIn,
     output=WaiterPage,
-    ai={
-        "description": "List the people who have opened checks of the room (the waiter filter), by name.",
-        "asks": {
-            "en": (
-                "which waiters have opened table checks?",
-                "which waiters have been serving tables today?",
-            ),
-            "es": (
-                "¿qué camareros han abierto cuentas de mesa?",
-                "dime los camareros que han llevado mesas",
-            ),
-        },
-    },
 )
 def list_waiters(ctx: OperationContext, params: WaiterListIn) -> dict:
+    """Lists the people who have opened checks of the room, by name: the waiters the list of table checks filters by
+    (its waiter_id)."""
     rows = (
         TableSession.objects.filter(is_deleted=False)
         .exclude(waiter_id="")

@@ -8,7 +8,7 @@ import { computed, type Ref, shallowRef, watch } from 'vue';
 
 import type { LogoDraft } from '../components/TemplateLogoField.vue';
 import { refusal } from '../lib/refusal';
-import type { TemplateOut, TemplateRowOut } from '../operations/templates';
+import type { TemplateOut, TemplateRowOut } from '../../../../frontend/generated/operation-types/invoice';
 import type { SheetTemplates } from './useSheetTemplates';
 import type { TextsPayload } from './useSheetTexts';
 import { useT } from './useT';

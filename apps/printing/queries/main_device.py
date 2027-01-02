@@ -5,7 +5,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.printing import documents
 from apps.printing.models import PrintJob, Settings
@@ -35,7 +35,7 @@ def check_main_device(ctx: OperationContext, document_type: str, paper: str, set
     permission="printing.print",
     input=EmptyIn,
     output=ReceiptsHereOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def can_print_receipts(ctx: OperationContext, data: EmptyIn) -> dict:
     return {"allowed": prints_receipts(this_device_key(ctx), current_settings())}

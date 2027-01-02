@@ -5,7 +5,7 @@ import { toastError } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { flush, mountSale } from '../../__tests__/mount-sale';
-import type { SettingsOut } from '../../operations/settings';
+import type { SettingsOut } from '../../../../../frontend/generated/operation-types/sale';
 import ReceiptShareButton from './ReceiptShareButton.vue';
 
 const PDF = { filename: 'T-2026-0007.pdf', content_type: 'application/pdf', content_base64: btoa('%PDF-1.7 receipt') };

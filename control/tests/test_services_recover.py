@@ -135,13 +135,12 @@ class TestRecover:
         assert not CopyRecovery.objects.exists()
 
     def test_the_recovery_is_an_internal_command_of_control(self):
-        from live.operations import INTERNAL
         from live.operations import get as get_operation
 
         op = get_operation("control.copy.recover")
-        assert (op.kind, op.app_label, op.ai_spec(), op.fn.__module__) == (
+        assert (op.kind, op.app_label, op.permission, op.fn.__module__) == (
             "command",
             "control",
-            INTERNAL,
+            None,
             "control.services.recover",
         )

@@ -14,7 +14,7 @@ import { useAttemptedWrite } from '../../../../../base/frontend/lib/attempted-wr
 import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../../composables/useT';
-import type { QuickNoteOut } from '../../operations/settings';
+import type { QuickNoteOut } from '../../../../../frontend/generated/operation-types/sale';
 import { refusal } from '../../lib/refusal';
 import PositionField from './PositionField.vue';
 

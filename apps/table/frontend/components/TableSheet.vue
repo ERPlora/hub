@@ -28,8 +28,7 @@ import { useLocale, useT } from '../composables/useT';
 import { tableBill } from '../lib/floor-view';
 import { clock, minutesSince, useBusinessMoney } from '../lib/format';
 import type { PickMode } from '../lib/floor';
-import type { ReservationShownOut, TableCheckOut, TableOut } from '../operations/floor';
-import type { SettingsOut } from '../operations/settings';
+import type { ReservationShownOut, SettingsOut, TableCheckOut, TableOut } from '../../../../frontend/generated/operation-types/table';
 import GuestsPrompt from './GuestsPrompt.vue';
 import SplitLines from './SplitLines.vue';
 

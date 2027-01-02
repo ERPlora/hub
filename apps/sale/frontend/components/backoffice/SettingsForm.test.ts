@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 
 import { itKeepsWhatIsTypedWhileSaving } from '../../../../../base/frontend/__tests__/typed-while-saving';
 import { BYE, click, errorFrame, flush, ionValue, mountSale, taxSettings } from '../../__tests__/mount-sale';
-import type { SettingsOut } from '../../operations/settings';
+import type { SettingsOut } from '../../../../../frontend/generated/operation-types/sale';
 import { settings } from '../pos/__tests__/fixtures';
 import SettingsField from './SettingsField.vue';
 import SettingsForm from './SettingsForm.vue';

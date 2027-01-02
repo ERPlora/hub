@@ -5,7 +5,7 @@ import { formatDateTime } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { errorFrame, flush, mountVerifactu } from '../__tests__/mount-verifactu';
-import type { EventOut } from '../operations/events';
+import type { EventOut } from '../../../../frontend/generated/operation-types/verifactu';
 import RecentEventsPanel from './RecentEventsPanel.vue';
 
 const OP = 'verifactu.stats.events_recent';

@@ -5,6 +5,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from apps.whatsapp_inbox.schemas.fields import _text
 
@@ -16,6 +17,12 @@ MAX_SAMPLE_BASE64 = 36_000_000
 
 
 class TemplateSampleUploadIn(Schema):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [{"header_format": "DOCUMENT", "name": "menu.pdf", "content_base64": "JVBERi0xLjcK"}],
+        }
+    )
+
     header_format: FileHeaderFormat = Field(
         description="The header it is for: IMAGE (a JPEG or PNG photo, 5 MB at most), VIDEO (an MP4, 16 MB) or "
         "DOCUMENT (a PDF, 25 MB)."
@@ -27,6 +34,8 @@ class TemplateSampleUploadIn(Schema):
 
 
 class TemplateSampleRefIn(Schema):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"id": "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c01"}]})
+
     id: UUID = Field(description="The file's id, as whatsapp_inbox.template_sample.upload answered it.")
 
 

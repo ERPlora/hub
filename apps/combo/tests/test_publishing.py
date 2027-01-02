@@ -11,19 +11,13 @@ from live.operations import get
 from apps.combo.models import Combo
 from base import cards
 from base.models import Membership
+from base.operation_description import description_of
 from base.tests import test_assistant_asks as asks
 
 from .conftest import HUB_DB, ctx_for, make_combo, run
 
 PUBLISH = "combo.combo.publish"
 UNPUBLISH = "combo.combo.unpublish"
-#: What an owner asks the assistant for, in each language: none of the tools' asks.
-ASKED = [
-    (PUBLISH, "publica el menú del día en la web", "es"),
-    (PUBLISH, "show the kids' menu to people on the web", "en"),
-    (UNPUBLISH, "que el menú del día deje de salir en internet", "es"),
-    (UNPUBLISH, "take the kids' menu off the internet", "en"),
-]
 
 pytestmark = HUB_DB
 
@@ -93,14 +87,6 @@ def test_its_card_is_one_tap_naming_the_menu(write, language, menu):
     assert shared.confirmed(card, "")
 
 
-@pytest.mark.parametrize(("write", "phrase", "language"), ASKED, ids=[f"{w}-{lang}" for w, _, lang in ASKED])
-def test_the_owners_request_offers_its_write_ahead_of_the_menus_change(catalog_of, write, phrase, language):
-    tools = catalog_of(Membership.Role.OWNER, language)
-    place = asks.place_of_no_ask(tools, write, phrase, language)
-    assert place is not None and place <= asks.TOP, place
-    assert "combo.combo.update" not in asks.offered_to(tools, phrase, language)[: place - 1]
-
-
 #: Taking a menu off the web, and unpublishing it by name: no word of these is the tools' asks.
 TAKEN_OFF = [
     ("quita el menú del día de la web", "es"),
@@ -122,5 +108,5 @@ def test_taking_a_menu_off_the_web_offers_unpublishing_it_first(catalog_of, phra
 
 
 def test_the_menus_change_sends_the_model_to_publishing_instead_of_offering_it():
-    description = get("combo.combo.update").ai_spec().description
+    description = description_of(get("combo.combo.update"))
     assert PUBLISH in description and UNPUBLISH in description

@@ -7,7 +7,7 @@ import { computed, type ComputedRef, type Ref, ref, shallowRef } from 'vue';
 
 import { type Translate, useT } from '../../../../base/frontend/lib/translate';
 import { type DraftForm, formOf, noneRefused, type Refused, sameForm, startingForm } from '../lib/draftForm';
-import type { DraftOut } from '../operations/drafts';
+import type { DraftOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import { type DraftFiles, useDraftFiles } from './useDraftFiles';
 import { type KeptDraft, useKeptDraft } from './useKeptDraft';
 

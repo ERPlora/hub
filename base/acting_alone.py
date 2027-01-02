@@ -23,6 +23,5 @@ def reads_of(label: str) -> frozenset[str]:
 def yes_permission(op: Operation) -> str | None:
     """What a person needs to let ``op``'s change be made with nobody in front, granting it to an automation or saying yes
     to it: its own permission or, when that one only reaches what is theirs, the one over everybody's that its app names
-    (``ai.yes_permission``, a key of the ``ai=`` dictionary). The change reaches anybody's, and the yes lends nothing."""
-    declared = op.ai.get("yes_permission") if isinstance(op.ai, dict) else None
-    return declared or op.permission
+    (``Confirm.yes_permission``). The change reaches anybody's, and the yes lends nothing."""
+    return op.confirmation.yes_permission or op.permission

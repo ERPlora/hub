@@ -9,7 +9,7 @@ import { computed, ref, watch } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatDayMonth, formatTime, timeOf } from '../lib/clock';
 import { defaultWindow, groupByWindow, type WindowGroup } from '../lib/free-times';
-import type { SlotsIn } from '../operations/availability';
+import type { SlotsIn } from '../../../../frontend/generated/operation-types/appointment';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{

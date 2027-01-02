@@ -10,7 +10,7 @@ from django.core.validators import validate_email
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import AfterValidator, BeforeValidator, StringConstraints, ValidationInfo, WithJsonSchema, field_validator
+from pydantic import ConfigDict, AfterValidator, BeforeValidator, StringConstraints, ValidationInfo, WithJsonSchema, field_validator
 from pydantic_core import PydanticCustomError
 
 from apps.customer.annual_dates import annual_date
@@ -204,6 +204,8 @@ CUSTOMER_REFERENCE = "The customer's name (or a part of it), phone or email, whe
 class CustomerRefIn(Schema):
     """A card by its ``id`` or by its name (or a part of it), phone or email (``customer``); the id wins."""
 
+    model_config = ConfigDict(json_schema_extra={"examples": [{"customer": "Lucía Martín"}]})
+
     id: UUID | None = Field(None, title=CUSTOMER, description="The customer's id.", json_schema_extra=A_CUSTOMER)
     customer: Reference | None = Field(
         None,
@@ -238,6 +240,8 @@ class CustomerSaidIn(Schema):
 
 
 class GroupRefIn(Schema):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"group": "VIP"}]})
+
     id: UUID | None = Field(None, title=GROUP, description="The group's id.", json_schema_extra=A_GROUP)
     group: Reference | None = Field(
         None,
@@ -251,6 +255,8 @@ class GroupRefIn(Schema):
 
 
 class TagRefIn(Schema):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"tag": "Terrace"}]})
+
     id: UUID | None = Field(None, title=TAG, description="The tag's id.", json_schema_extra=A_TAG)
     tag: Reference | None = Field(
         None,

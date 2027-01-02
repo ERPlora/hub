@@ -3,6 +3,7 @@
 from typing import Annotated
 
 from ninja import Field, Schema
+from pydantic import ConfigDict
 
 from apps.customer.schemas.contact import EMAIL, PHONE
 from apps.customer.schemas.fields import GROUPS, TAGS, CustomerRefIn, GroupId, Page, Reference, TagId
@@ -13,6 +14,10 @@ SaidName = Annotated[Reference, Field(json_schema_extra=IN_OWN_WORDS)]
 
 
 class SetGroupsIn(CustomerRefIn):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"customer": "Lucía Martín", "groups": ["VIP", "Hairdressing"]}]}
+    )
+
     group_ids: list[GroupId] = Field(
         [], max_length=200, title=GROUPS, description="The ids of the groups the customer is in."
     )
@@ -22,6 +27,8 @@ class SetGroupsIn(CustomerRefIn):
 
 
 class SetTagsIn(CustomerRefIn):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"customer": "Lucía Martín", "tags": ["Terrace"]}]})
+
     tag_ids: list[TagId] = Field(
         [], max_length=200, title=TAGS, description="The ids of the tags the customer has."
     )

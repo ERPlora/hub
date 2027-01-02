@@ -65,22 +65,12 @@ def load_project(project_id: UUID, caller: Caller) -> dict:
     input=ProjectListIn,
     output=ProjectPage,
     expose_api=True,
-    ai={
-        "description": "Lists the task projects with their code, colour, whether they are active and how "
-        "many tasks (and open tasks) each one has.",
-        "asks": {
-            "en": (
-                "which task projects do we have?",
-                "list the active projects",
-            ),
-            "es": (
-                "¿qué proyectos tenemos?",
-                "lista los proyectos activos",
-            ),
-        },
-    },
 )
 def list_projects(ctx: OperationContext, params: ProjectListIn) -> dict:
+    """Lists the task projects with their code, colour, owner, whether they are active and how many of their tasks (and
+    open ones) the caller sees.
+
+    Filters by text, code, name, colour, active or owner, and sorts by any column."""
     projects = annotated_projects(Project.objects.all(), Caller(ctx))
     if params.search:
         projects = projects.filter(contains_text(params.search, "code", "name"))
@@ -105,20 +95,9 @@ def list_projects(ctx: OperationContext, params: ProjectListIn) -> dict:
     input=ProjectRefIn,
     output=ProjectOut,
     expose_api=True,
-    ai={
-        "description": "Returns one task project, by id, by its code or by its name.",
-        "asks": {
-            "en": (
-                "show me the Opening project",
-                "what colour is the Refit project and who runs it?",
-            ),
-            "es": (
-                "enséñame el proyecto Apertura del local",
-                "¿de qué color es el proyecto Reformas y quién lo lleva?",
-            ),
-        },
-    },
 )
 def project_detail(ctx: OperationContext, data: ProjectRefIn) -> dict:
+    """Returns one task project, named by its id, its code or its name, with its owner and how many of its tasks (and
+    open ones) the caller sees."""
     rows = annotated_projects(Project.objects.all(), Caller(ctx))
     return project_row(resolve_project(data.id, data.project, rows=rows))

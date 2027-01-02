@@ -120,34 +120,11 @@ def change(base: int, previous: dict | None) -> int | None:
     input=RevenueIn,
     output=RevenueOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "how much have we invoiced this month?",
-                "how much did we bill in December?",
-                "what has come in this quarter before VAT?",
-                "how are we doing against November?",
-                "how much did we invoice in October?",
-                "how much did we invoice last year?",
-            ),
-            "es": (
-                "¿cuánto llevamos de ingresos este mes?",
-                "dime los ingresos de diciembre",
-                "¿cuánto ha entrado este trimestre sin IVA?",
-                "¿cómo vamos frente a noviembre?",
-                "¿cuánto facturamos en octubre?",
-                "¿cuánto facturamos el año pasado?",
-            ),
-        },
-        "description": "The business's income in a period (this month, last month, this quarter, this year, a given "
-        "month, quarter, half-year or year, or any range of dates): what its invoices and tickets add up to before tax, rectifying ones taken "
-        "off, with the tax, the total, the invoices' and the tickets' parts, how many were issued and the average one, "
-        "what is still to be collected of them, the running total day by day and the change against the same stretch "
-        "of the period before (the month, quarter, half-year or year before a given one; as many days just before a "
-        "range). Amounts in cents.",
-    },
 )
 def revenue(ctx: OperationContext, params: RevenueIn) -> dict:
+    """The business's income in a period, before tax: its invoices and tickets, rectifying ones taken off. It also gives
+    the tax, the total, what is still to be collected, how many were issued, the average one, the running total day by
+    day and the change against the stretch before; amounts in cents. invoice.invoice.revenue_breakdown splits it."""
     period = resolve(params.period, business_today())
     own = INVOICES.counted(ctx)
     documents = counted(own, period.start, period.up_to)

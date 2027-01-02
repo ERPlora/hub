@@ -15,7 +15,7 @@ import type { Component } from 'vue';
 import { pick as pickIn, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { ionValue } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { BUSINESS, business, EMPLOYEE, errorFrame, JAPANESE, type MountOptions, mountStaff, POLISH } from '../__tests__/mount-staff';
-import type { CommissionReportOut } from '../operations/commissions';
+import type { CommissionReportOut } from '../../../../frontend/generated/operation-types/staff';
 import CommissionsPage from './CommissionsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';

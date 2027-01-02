@@ -26,7 +26,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { formatDelta, useBusinessMoney } from '../lib/format';
-import type { GroupOut, OptionOut, OptionSort } from '../operations';
+import type { GroupOut, OptionListIn, OptionOut } from '../../../../frontend/generated/operation-types/modifier';
 import OptionFormModal from './OptionFormModal.vue';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
@@ -55,7 +55,7 @@ const group = computed<GroupOut>(() => detail.data.value ?? props.group);
 const optionTable = useServerTable({ sort: 'sort_order' });
 const options = useLiveList(
   'modifier.option.list',
-  () => ({ group_id: props.group.id, sort: optionTable.query.value.sort as OptionSort }),
+  () => ({ group_id: props.group.id, sort: optionTable.query.value.sort as NonNullable<OptionListIn['sort']> }),
   () => optionTable.windows.value,
 );
 const optionTotal = computed(() => options.data.value?.total ?? 0);

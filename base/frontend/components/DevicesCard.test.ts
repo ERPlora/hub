@@ -2,14 +2,14 @@ import { formatDateTime } from '@erplora/ui/components';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { accessibleName, errorFrame, flush, mountBase, subId } from '../__tests__/mount-base';
-import type { DeviceRow } from '../operations/devices';
+import type { DeviceOut } from '../../../frontend/generated/operation-types/base';
 import DevicesCard from './DevicesCard.vue';
 
 const access = vi.hoisted(() => ({ leaveTo: vi.fn() }));
 vi.mock('../lib/access', async (original) => ({ ...(await original<typeof import('../lib/access')>()), ...access }));
 
 const NOW = '2026-10-24T10:00:00Z';
-const BAR: DeviceRow = {
+const BAR: DeviceOut = {
   id: '0192d5c4-0000-7000-8000-000000000001',
   name: 'Bar',
   agent: 'Chrome · Android',
@@ -24,7 +24,7 @@ const BAR: DeviceRow = {
   created_at: '2026-09-01T09:00:00Z',
   unused: false,
 };
-const OLD: DeviceRow = {
+const OLD: DeviceOut = {
   ...BAR,
   id: '0192d5c4-0000-7000-8000-000000000002',
   name: '',
@@ -55,7 +55,7 @@ const offline = (path: string): Answer => (url, body) => {
   return fine(url, body);
 };
 
-async function card(devices: DeviceRow[] | null = [BAR, OLD], options: Parameters<typeof mountBase>[1] = {}, answer = fine) {
+async function card(devices: DeviceOut[] | null = [BAR, OLD], options: Parameters<typeof mountBase>[1] = {}, answer = fine) {
   const mounted = await mountBase(DevicesCard, {
     ...options,
     onApi: ({ url, init }) => answer(url, init.body ? JSON.parse(String(init.body)) : undefined),
@@ -101,7 +101,7 @@ describe('DevicesCard — the list', () => {
   });
 
   it('a device with its session still open that nobody is using says when it was last used, not when someone entered', async () => {
-    const idle: DeviceRow = { ...OLD, session_until: '2026-10-24T22:00:00Z', last_used_at: '2026-10-24T02:30:00Z' };
+    const idle: DeviceOut = { ...OLD, session_until: '2026-10-24T22:00:00Z', last_used_at: '2026-10-24T02:30:00Z' };
     const { row } = await card([idle]);
     const meta = row(0).get('[data-testid="device-meta"]').text();
     expect(meta).toContain(`Last used ${formatDateTime(idle.last_used_at, 'en')}`);

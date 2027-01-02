@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { memoryStorage } from '../__tests__/mount-base';
 import { widget } from '../__tests__/home-fixtures';
-import type { WidgetDef } from '../operations/home';
+import type { WidgetOut } from '../../../frontend/generated/operation-types/base';
 import { appComponent } from './app-components';
 import { boardComponents } from './board-components';
 
@@ -12,7 +12,7 @@ const EXPENSES = widget('expense.month', { default: true, component: 'ExpensePan
 const OPEN_ITEMS = widget('demo.open_items', { default: true });
 
 /** A page that opens on `path` and embeds `widgets` as the shell does (`widget-list`, base/spa.py). */
-function page(path: string, widgets?: WidgetDef[]): Document {
+function page(path: string, widgets?: WidgetOut[]): Document {
   const doc = document.implementation.createHTMLDocument('hub');
   if (widgets) {
     const block = doc.createElement('script');

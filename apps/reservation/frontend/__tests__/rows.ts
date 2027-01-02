@@ -1,10 +1,14 @@
 // Rows of the reservation app's reads, as the server answers them, for the page and component tests.
-import type { DayOut, FreeTableOut, SlotLoadOut } from '../operations/availability';
-import type { BlockedDateOut } from '../operations/blocked_dates';
-import type { ReservationOut } from '../operations/reservations';
-import type { SettingsOut } from '../operations/settings';
-import type { TimeSlotOut } from '../operations/slots';
-import type { WaitlistOut } from '../operations/waitlist';
+import type {
+  BlockedDateOut,
+  DayOut,
+  FreeTableOut,
+  ReservationOut,
+  SettingsOut,
+  SlotLoadOut,
+  TimeSlotOut,
+  WaitlistOut,
+} from '../../../../frontend/generated/operation-types/reservation';
 
 export function reservationRow(overrides: Partial<ReservationOut> = {}): ReservationOut {
   return {

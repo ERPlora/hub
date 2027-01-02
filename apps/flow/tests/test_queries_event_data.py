@@ -7,11 +7,11 @@ import json
 
 from django.utils import timezone
 from live.assistant import running
-from live.assistant.tools import description
 from live.models import OutboxEvent
 from live.operations import get
 
 from apps.flow.phrasing import screen_words
+from base.operation_description import description_of
 from base.tenancy.context import use_hub
 
 from .conftest import HUB_DB, A, B, ctx_for, run
@@ -19,6 +19,7 @@ from .conftest import HUB_DB, A, B, ctx_for, run
 pytestmark = HUB_DB
 
 CLOSED = "cash_register.session.closed"
+LOW_STOCK = "inventory.stock.threshold_crossed"
 
 
 def told(data: dict, language: str = "es") -> dict:
@@ -51,11 +52,38 @@ def test_the_close_of_the_till_reaches_the_model_with_the_data_it_brings_named_a
         }
 
 
-def test_an_event_that_has_not_happened_here_says_so_with_no_data(hub_b):
+def test_an_event_that_has_not_happened_here_brings_what_its_app_sends_named_as_the_screens_do(hub_b):
+    """A new business has lowered no stock yet, so nothing says what a low-stock notice brings: asked for a task naming
+    the product, the model made up ``input.product_name`` and every task read «Pedir». Its data are what Inventory sends,
+    each by its name on the screens; what each one is, only when Inventory declares it (a value of a list)."""
     with use_hub(hub_b):
-        happened(CLOSED, {"difference": 5}, scope=B)
-    [event] = told({"names": [CLOSED]})["events"]
-    assert event["data"] == {}
+        happened(LOW_STOCK, {"name": "Agua"}, scope=B)
+    for language in ("es", "en"):
+        [event] = told({"names": [LOW_STOCK]}, language)["events"]
+        fields = screen_words(language)["fields"]
+        assert event["data"] == {
+            f"input.{name}": {"name": fields[name], "kind": kind}
+            for name, kind in {
+                "product_id": None,
+                "sku": None,
+                "name": None,
+                "previous_quantity": None,
+                "current_quantity": None,
+                "low_stock_threshold": None,
+                "crossing": "choice",
+                "movement_type": "choice",
+                "reference": None,
+            }.items()
+        }
+
+
+def test_an_amount_of_an_event_that_has_not_happened_here_is_said_as_one_and_an_object_by_what_it_holds():
+    data = told({"names": [CLOSED, "tip.tip.adjusted"]})["events"]
+    closed, adjusted = ({path: datum["kind"] for path, datum in event["data"].items()} for event in data)
+    assert closed["input.difference"] == "amount"
+    assert closed["input.number"] is None
+    assert {"input.before.amount", "input.after.amount"} <= set(adjusted)
+    assert not {"input.before", "input.after"} & set(adjusted)
 
 
 def test_the_data_are_the_ones_of_the_last_time_with_those_inside_an_object_and_never_a_value():
@@ -72,19 +100,17 @@ def test_only_the_events_read_by_their_name_look_for_their_data():
         assert {event.data is None for event in run("flow.catalog.read", asked).events} == {True}, asked
 
 
-def test_the_tool_says_what_the_data_are_and_what_to_do_without_them():
-    said = description(get("flow.catalog.read"))
+def test_the_catalog_says_what_the_data_are_and_what_none_means():
+    said = " ".join(description_of(get("flow.catalog.read")).split())
+    assert "each datum with its path, its name on the screens and its kind (an amount is in cents)" in said
     assert (
-        "An event read by name comes with its `data`: what it brought the last time it happened here, by path, each "
-        "with its name on the screens and its `kind`: an amount is in cents, and a step's text writes it as money. "
-        "Use those paths unchanged, with no doubt about them. An event may "
-        "bring at times a datum its last one did not: never say that it does not exist, that is a guess too. Empty "
-        "`data`: it has not happened here yet, or brought nothing. Put each guess in the draft's `notes`."
+        "One that has not happened here yet brings what its app sends, a datum without its kind unless its app declares "
+        "it (an amount, a value of a list)."
     ) in said
 
 
-def test_the_draft_tells_the_model_to_say_a_doubt_with_the_words_of_the_screens():
-    assert "never by its path (`input.difference`)" in description(get("flow.draft.propose"))
+def test_a_draft_says_its_doubts_with_the_words_of_the_screens():
+    assert "by its name on the screens and never by its path" in " ".join(description_of(get("flow.draft.propose")).split())
 
 
 def test_each_datum_says_what_it_is_by_what_its_app_declares_and_else_by_what_it_brought():

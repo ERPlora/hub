@@ -17,7 +17,7 @@ import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useAmountSave } from '../composables/useAmountSave';
 import { type Built, type RecordForm, recordInput } from '../lib/tipInput';
-import type { TipRecordIn } from '../operations';
+import type { TipAddIn } from '../../../../frontend/generated/operation-types/tip';
 
 const open = defineModel<boolean>('open', { required: true });
 
@@ -51,7 +51,7 @@ const error = computed(() => judgement.value ?? command.error.value);
 
 async function save(): Promise<void> {
   // What was left empty does not travel: the server says what is missing in its own words.
-  const built = recordInput(form.value, money.value) as Built<TipRecordIn>;
+  const built = recordInput(form.value, money.value) as Built<TipAddIn>;
   await submit(built, t('tip.form.done'));
 }
 

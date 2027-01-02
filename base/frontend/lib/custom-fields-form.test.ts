@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { defineComponent, h, nextTick, ref } from 'vue';
 
 import { mountBase } from '../__tests__/mount-base';
-import type { CustomFieldValueOut } from '../operations/custom_fields';
+import type { CustomFieldValueOut } from './custom-fields';
 import { type CustomFieldsFormState, useCustomFieldsForm } from './custom-fields-form';
 
 const field = (id: string, field_type: CustomFieldValueOut['field_type'], value = ''): CustomFieldValueOut => ({

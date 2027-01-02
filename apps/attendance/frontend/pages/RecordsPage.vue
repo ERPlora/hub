@@ -35,15 +35,15 @@ import { useClock } from '../composables/useClock';
 import { useServerNow } from '../composables/useServerNow';
 import { useLocale, useT } from '../composables/useT';
 import { formatDay, formatHm, liveSeconds, monthBounds, monthLabel, recentMonths, timeOfDay } from '../lib/time';
-import type { RecordListIn, RecordOut, RecordStatus } from '../operations';
+import type { RecordListIn, RecordOut } from '../../../../frontend/generated/operation-types/attendance';
 import { useAddressValue } from '../../../../base/frontend/lib/address-choice';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('attendance');
 
-const STATUSES: readonly RecordStatus[] = ['open', 'closed', 'needs_review'];
-const TONE: Record<RecordStatus, StatusPillTone> = { open: 'info', closed: 'neutral', needs_review: 'warning' };
+const STATUSES: readonly RecordOut['status'][] = ['open', 'closed', 'needs_review'];
+const TONE: Record<RecordOut['status'], StatusPillTone> = { open: 'info', closed: 'neutral', needs_review: 'warning' };
 /** This month and the 48 before it: the four years the law keeps the record (RD-ley 8/2019). */
 const MONTHS_OFFERED = 49;
 /** People asked at once by the «Person» search: the manager narrows them by typing. */
@@ -88,9 +88,9 @@ const filters = ref<DataTableFilters>({});
 const query = computed<Partial<RecordListIn>>(() => ({
   ...monthBounds(month.value),
   ...(person.value ? { member_id: person.value.id } : {}),
-  ...(filters.value.status ? { status: filters.value.status as RecordStatus } : {}),
+  ...(filters.value.status ? { status: filters.value.status as RecordOut['status'] } : {}),
 }));
-const table = useServerTable({
+const table = useServerTable<NonNullable<RecordListIn['sort']>>({
   operation: 'attendance.record.list',
   sort: '-clock_in_at',
   filters: () => query.value,
@@ -293,7 +293,7 @@ function onCorrected(): void {
       <template #status="{ row }">
         <StatusPill
           size="sm"
-          :tone="TONE[row.status as RecordStatus]"
+          :tone="TONE[row.status as RecordOut['status']]"
           :label="t(`attendance.status.${row.status}`)"
         />
       </template>

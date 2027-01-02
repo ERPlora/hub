@@ -4,10 +4,9 @@ and the assistant's contract of every operation (``ai`` and described input fiel
 import pytest
 from django.apps import apps
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
-from live.operations import INTERNAL, registry
+from live.operations import registry
 
 from apps.pricing import assistant_card, queries, services  # noqa: F401  (importing them registers the operations)
-from base import assistant
 from base.cards import check_of
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
@@ -154,11 +153,11 @@ def test_the_operations_of_the_app():
     assert {name for name, op in operations.items() if op.kind == "command"} == COMMANDS
 
 
-#: The writes whose card says each quantity tier they send as the Rules table paints it (``ai={"items": …}``).
+#: The writes whose card says each quantity tier they send as the Rules table paints it (``confirm=Confirm(items=…)``).
 TIERS_SAID = {"pricing.rule.create", "pricing.rule.update"}
 
 
-#: The writes that check what they take by the words said before their card (``ai={"check": …}``), with the reads that
+#: The writes that check what they take by the words said before their card (``confirm=Confirm(check=…)``), with the reads that
 #: find it as the write will: words several records fit, or none, draw no card and the model asks which one.
 CHECKED = {
     **dict.fromkeys(
@@ -192,28 +191,17 @@ def test_the_writes_that_check_what_they_take_by_words_before_their_card():
     assert {name: check_of(op) for name, op in pricing_operations().items() if check_of(op)} == CHECKED
 
 
-def test_every_operation_tells_the_assistant_what_it_does():
-    for name, op in pricing_operations().items():
-        if name in INTERNAL_READS:
-            assert op.ai is INTERNAL, name
-            continue
-        assert isinstance(op.ai, dict), name
-        assert str(op.ai.get("description", "")).strip(), name
-        expected = {"description", "risk"} if op.kind == "command" else {"description"}
-        if assistant.tools.is_tool(op):  # a tool says what a person types to ask for it (live.E020); a reaction, no
-            expected |= {"asks"}
-        if name in CHECKED:
-            expected |= {"check"}
-        if name in TIERS_SAID:
-            expected |= {"items"}
-            assert op.ai["items"] == {"tiers": assistant_card.tiers}, name
-        assert set(op.ai) == expected, name
-        if op.kind == "command":
-            assert op.ai["risk"] in {"normal", "high"}, name
+def test_the_card_of_a_rule_says_its_quantity_tiers():
+    said = {name: op.confirmation.items for name, op in pricing_operations().items() if op.confirmation.items}
+    assert said == dict.fromkeys(TIERS_SAID, {"tiers": assistant_card.tiers})
+
+
+def test_what_only_the_card_reads_has_no_route():
+    assert not any(registry[name].expose_api for name in INTERNAL_READS)
 
 
 def test_the_high_risk_commands():
-    assert {name for name, op in pricing_operations().items() if (op.ai or {}).get("risk") == "high"} == HIGH_RISK
+    assert {name for name, op in pricing_operations().items() if op.confirmation.risk == "high"} == HIGH_RISK
 
 
 def test_every_input_field_is_described_for_the_assistant():

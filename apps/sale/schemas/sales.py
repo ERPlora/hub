@@ -16,6 +16,10 @@ from apps.sale.schemas.fields import (
     A_MEMBER,
     A_SALE,
     A_SALE_SAID,
+    EXAMPLE_ATTEMPT_KEY,
+    EXAMPLE_SALE_ID,
+    EXAMPLE_SALE_NUMBER,
+    EXAMPLE_STAFF_ID,
     SAY_WHICH_SALE,
     Cents,
     Closed,
@@ -123,7 +127,8 @@ class PaperOut(Schema):
 
 class LetterheadIn(Schema):
     sale_id: UUID | None = Field(
-        None, description="The sale whose paper it heads: its fiscal document's issuer. None: today's, for a bill."
+        None, description="The sale whose paper it heads: its fiscal document's issuer. None: today's, for a bill.",
+        examples=[EXAMPLE_SALE_ID],
     )
 
 
@@ -228,9 +233,10 @@ class ReceiptCodeOut(Schema):
 
 
 class SaleRefIn(Closed):
-    sale_id: UUID | None = Field(None, description="The sale's id.", json_schema_extra=A_SALE)
+    sale_id: UUID | None = Field(None, description="The sale's id.", json_schema_extra=A_SALE, examples=[EXAMPLE_SALE_ID])
     sale: _text(24, 1) | None = Field(
-        None, description="Its number, e.g. 20261014-0007, when the id is not known.", json_schema_extra=A_SALE_SAID
+        None, description="Its number, e.g. 20261014-0007, when the id is not known.", json_schema_extra=A_SALE_SAID,
+        examples=[EXAMPLE_SALE_NUMBER],
     )
 
     @model_validator(mode="after")
@@ -255,7 +261,7 @@ class SalePdfOut(DocumentPdfOut):
 
 class SaleByKeyIn(Closed):
     idempotency_key: AttemptKey = Field(
-        description="The attempt's key the charge was sent with."
+        description="The attempt's key the charge was sent with.", examples=[EXAMPLE_ATTEMPT_KEY]
     )
 
 
@@ -271,30 +277,32 @@ class SaleFiltersIn(PageIn):
         None,
         max_length=200,
         description="Part of the number or of the customer's name.",
+        examples=["García"],
     )
-    status: SaleStatus | None = Field(None, description="Only sales of this status.")
+    status: SaleStatus | None = Field(None, description="Only sales of this status.", examples=["completed"])
     payment_method_name: str | None = Field(
         None,
         max_length=60,
         description="Only sales paid with this method, in full or in part: its name as the list shows it, in any "
         "language and case («Efectivo», «card»).",
+        examples=["card"],
     )
     customer_name: str | None = Field(
-        None, max_length=200, description="Part of the customer's name."
+        None, max_length=200, description="Part of the customer's name.", examples=["Lucía"]
     )
     customer_id: UUID | None = Field(None, description="Only this customer's sales.")
     staff_id: UUID | None = Field(
-        None, description="Only sales served by this member of Staff."
+        None, description="Only sales served by this member of Staff.", examples=[EXAMPLE_STAFF_ID]
     )
-    number: str | None = Field(None, max_length=24, description="Part of the number.")
+    number: str | None = Field(None, max_length=24, description="Part of the number.", examples=["0042"])
     date_from: date | None = Field(
-        None, description="From this business day (inclusive)."
+        None, description="From this business day (inclusive).", examples=["2027-01-01"]
     )
     date_to: date | None = Field(
-        None, description="Up to this business day (inclusive)."
+        None, description="Up to this business day (inclusive).", examples=["2027-01-31"]
     )
-    total_min: Cents | None = Field(None, description="Total at least, in cents.")
-    total_max: Cents | None = Field(None, description="Total at most, in cents.")
+    total_min: Cents | None = Field(None, description="Total at least, in cents.", examples=[2000])
+    total_max: Cents | None = Field(None, description="Total at most, in cents.", examples=[10000])
 
 
 class SaleListIn(SaleFiltersIn):
@@ -316,6 +324,7 @@ class SaleLineListIn(SaleFiltersIn):
         None,
         max_length=200,
         description="Part of what was sold (the name on the receipt), of the sale's number or of the customer's name.",
+        examples=["Espresso"],
     )
     sale_search: str | None = Field(
         None,
@@ -427,4 +436,4 @@ SaleLinePage = Page[SaleLineRow]
 
 
 class VoidIn(SaleRefIn):
-    reason: Reason = Field(description="Why the sale is voided (mandatory).")
+    reason: Reason = Field(description="Why the sale is voided (mandatory).", examples=["Charged to the wrong table"])

@@ -5,13 +5,12 @@
 // is its description alone and travels so, in its place.
 import { centsFromAmount, formatPercent, type Money } from '../lib/format';
 import { readQuantity, sentQuantity } from '../lib/quantity';
-import type { LineKind } from '../operations/fields';
-import type { ConvertLineIn } from '../operations/quotes';
+import type { ConvertLineIn, InvoiceLineOut } from '../../../../frontend/generated/operation-types/invoice';
 
 /** A line on screen; `uid` names its hooks (`invoice-line-<uid>-…`) and survives removing another line. */
 export interface DraftLine {
   uid: number;
-  kind: LineKind;
+  kind: InvoiceLineOut['kind'];
   description: string;
   quantity: string;
   price: string;

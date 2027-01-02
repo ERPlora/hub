@@ -12,7 +12,7 @@ import { openAttachment, type ViewedFile } from '../../../../base/frontend/lib/a
 import { saveFile } from '../../../../base/frontend/lib/download';
 import { formatSize } from '../../../../base/frontend/lib/files';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
-import type { MessageFileOut } from '../operations/messages';
+import type { MessageFileOut } from '../../../../frontend/generated/operation-types/email_inbox';
 
 const props = defineProps<{ conversationId: string; files: readonly MessageFileOut[] }>();
 
