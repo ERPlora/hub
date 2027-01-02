@@ -2,7 +2,7 @@
 // it and never by the model, which can neither make one up nor keep it for a retry: a new one per write, the same one
 // while that very write has not ended well, so the server, which answers a key it already has with what it made, never
 // sends or makes it twice.
-import type { pageReply } from '@erplora/ui/components';
+import type { AssistantField, pageReply } from '@erplora/ui/components';
 
 import { type HubHome, readJsonBlock } from './embedded';
 
@@ -41,6 +41,8 @@ function attemptOver(reply: PageReply): boolean {
 /** The attempts of one assistant, from one write of the model to the next. */
 export function attemptKeys(newKey: () => string = () => globalThis.crypto.randomUUID()) {
   const open = new Map<string, string>();
+  const shown = new Map<string, AssistantField[] | null>();
+  const close = (call: AttemptCall) => void (open.delete(sameCall(call)), shown.delete(sameCall(call)));
   return {
     /** Whether `call` was already sent and has not ended well: its first answer may be lost, with the write made. */
     sent: (call: AttemptCall): boolean => open.has(sameCall(call)),
@@ -53,13 +55,16 @@ export function attemptKeys(newKey: () => string = () => globalThis.crypto.rando
       open.set(id, key);
       return { ...call.input, ...Object.fromEntries(fields.map((field) => [field, key])) };
     },
-    /** `call` was never sent: the next one is another attempt. */
-    unsent(call: AttemptCall): void {
-      open.delete(sameCall(call));
+    /** What the card of `call` says, kept for the card of the same attempt sent again. */
+    saying(call: AttemptCall, said: AssistantField[] | null): void {
+      if (open.has(sameCall(call))) shown.set(sameCall(call), said);
     },
+    said: (call: AttemptCall): AssistantField[] | null => shown.get(sameCall(call)) ?? null,
+    /** `call` was never sent: the next one is another attempt. */
+    unsent: close,
     /** How `call` ended, which says whether its key is spent. */
     ended(call: AttemptCall, reply: PageReply): void {
-      if (attemptOver(reply)) open.delete(sameCall(call));
+      if (attemptOver(reply)) close(call);
     },
   };
 }

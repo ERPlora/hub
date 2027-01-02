@@ -6,7 +6,7 @@ from live.errors import NotFound, PermissionDenied
 from live.meta import all_live_app_configs
 from live.operations import get, registry
 
-from base import approvals
+from base import approvals, cards
 from base.cards import card_reads, check_of
 from base.operation_description import description_of
 from base.operations_told import _purpose
@@ -107,6 +107,7 @@ def test_the_check_of_every_write_that_declares_one_is_asked(monkeypatch):
 
     monkeypatch.setattr(card_reads, "run", run)
     monkeypatch.setattr("live.assistant.invalid_arguments", lambda op, data: None)
+    monkeypatch.setattr(cards, "card", lambda *args, **kwargs: {"fields": []})
     for write in writes:
         asked.clear()
         assert check(write.name, {}) is None
