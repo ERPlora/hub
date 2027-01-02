@@ -1,5 +1,6 @@
 // The apps of the business, in lines of the index of the assistant of the browser: which ones are on or off, from the
-// session; their names and what each one is for, from the Apps screen's read, asked once.
+// session, and the ones on its role does not see; their names and what each one is for, from the Apps screen's read,
+// asked once.
 import type { LiveClient } from '@erplora/ui/sdk';
 import type { SessionMe } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -43,9 +44,16 @@ describe('the lines of the apps that are on', () => {
     expect(call).toHaveBeenCalledExactlyOnceWith('base.app.list', {});
   });
 
+  it('names too the apps on that the role of the person does not see, after the ones it sees', async () => {
+    const employee = me([{ label: 'sale', state: 'on' }]);
+    expect(await appsTold()(client, employee)).toBe(
+      `Apps on, by id — the name the person calls each one: what it is for\nsale — Ventas: Cobra en el TPV.\nagent — Agente: ${AGENT}`,
+    );
+  });
+
   it('go before the line of the apps that are off', async () => {
     expect(await appsTold()(client, SOME_OFF)).toBe(
-      'Apps on, by id — the name the person calls each one: what it is for\nsale — Ventas: Cobra en el TPV.\n\nApps off: Reservas (reservation), Cocina (kitchen)',
+      `Apps on, by id — the name the person calls each one: what it is for\nsale — Ventas: Cobra en el TPV.\nagent — Agente: ${AGENT}\n\nApps off: Reservas (reservation), Cocina (kitchen)`,
     );
   });
 
@@ -57,9 +65,8 @@ describe('the lines of the apps that are on', () => {
 
 describe('the line of the apps that are off', () => {
   it('names each app the session says is off by its name and its id', async () => {
-    expect(await appsTold()(client, me([{ label: 'reservation', state: 'off' }, { label: 'kitchen', state: 'off' }]))).toBe(
-      'Apps off: Reservas (reservation), Cocina (kitchen)',
-    );
+    const told = await appsTold()(client, me([{ label: 'reservation', state: 'off' }, { label: 'kitchen', state: 'off' }]));
+    expect(told.split('\n\n').at(-1)).toBe('Apps off: Reservas (reservation), Cocina (kitchen)');
     expect(call).toHaveBeenCalledExactlyOnceWith('base.app.list', {});
   });
 
@@ -79,7 +86,7 @@ describe('the read of the Apps screen', () => {
   it('is done once, again only in another language', async () => {
     const lines = appsTold();
     await lines(client, SOME_OFF);
-    expect(await lines(client, me([{ label: 'sale', state: 'off' }]))).toBe('Apps off: Ventas (sale)');
+    expect((await lines(client, me([{ label: 'sale', state: 'off' }]))).split('\n\n').at(-1)).toBe('Apps off: Ventas (sale)');
     expect(call).toHaveBeenCalledTimes(1);
     await lines(client, { ...SOME_OFF, language: 'en' });
     expect(call).toHaveBeenCalledTimes(2);

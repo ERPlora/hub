@@ -5,16 +5,17 @@ import type { AssistantCard } from '@erplora/ui/components';
 import type { LiveClient } from '@erplora/ui/sdk';
 
 import { type CardOf, writeCard } from './assistant-card';
-import { cardWords } from './assistant-card-words';
+import { cardWords, type WordsOf } from './assistant-card-words';
 import type { Translate } from './translate';
 
-/** A write to draw the card of: what it sends and the sentence the person reads. */
-export type Drawn = CardOf & { summary: string };
+/** A write to draw the card of: what it sends, the sentence the person reads and the words of its operation when they
+ *  were already asked for. */
+export type Drawn = CardOf & WordsOf & { summary: string };
 
 /** The card of `write`, in the words of its operation and, when it is dangerous, with what it will do, its amounts in the
  *  business's currency unless its read answers another; `refused`, why none can be drawn. */
 export async function drawnCard(client: LiveClient, write: Drawn, t: Translate): Promise<AssistantCard | { refused: unknown }> {
-  const words = await cardWords(client, write.operation, t);
+  const words = await cardWords(client, write, t);
   const card = await writeCard(write, write.summary, words);
   if (card.risk !== 'high') return card;
   try {
