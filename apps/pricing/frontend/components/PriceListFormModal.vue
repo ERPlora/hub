@@ -8,11 +8,12 @@
 // the general switch (its own action) and «Save» sends only what changed (no group =
 // `customer_group_id: null`, an emptied day = `null`). What is required, the longest texts and whether a new list starts
 // general are the model's of the operation it sends (`base.operation.form`).
-import { Combo, type ComboOption, DateField, FormModal, useOperationForm } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, FormModal, type OperationRules } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 
+import { useOperationRules } from '../../../../base/frontend/lib/operation-rules';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
@@ -45,11 +46,6 @@ const businessCurrency = computed(() => money.value?.currency);
 const search = searchGroups(useLiveClient());
 const creation = useCommand('pricing.price_list.create');
 const update = useCommand('pricing.price_list.update');
-const created = useOperationForm('pricing.price_list.create');
-const edited = useOperationForm('pricing.price_list.update');
-/** What the server judges each datum by: the model of the operation «Save» sends. */
-const model = computed(() => (props.priceList ? edited : created).model.value);
-const rules = computed(() => (props.priceList ? edited : created).rules.value);
 const pending = computed(() => creation.pending.value || update.pending.value);
 const error = computed(() => (props.priceList ? update.error.value : creation.error.value));
 const title = computed(() =>
@@ -59,8 +55,8 @@ const title = computed(() =>
 const basisOf = (value: boolean | null): Basis => (value === null ? 'business' : value ? 'included' : 'excluded');
 const taxOf = (basis: Basis): boolean | null => (basis === 'business' ? null : basis === 'included');
 
-function blank(): Form {
-  const isDefault = created.rules.value.blank().is_default === true;
+function newList(start: OperationRules): Form {
+  const isDefault = start.blank().is_default === true;
   return { code: '', name: '', currency: businessCurrency.value ?? '', basis: 'business', group: null, validFrom: '', validUntil: '', isDefault };
 }
 
@@ -77,27 +73,24 @@ function fromList(list: PriceListOut): Form {
   };
 }
 
-const form = ref<Form>(blank());
-/** What the window opened with, to tell whether the person has touched it. */
-let startedWith = '';
+const { rules, form, blank, ready } = useOperationRules({
+  create: 'pricing.price_list.create',
+  edit: 'pricing.price_list.update',
+  open,
+  record: () => props.priceList,
+  blank: newList,
+});
 
 watch(
   () => [open.value, props.priceList?.id] as const,
   ([isOpen]) => {
     if (!isOpen) return;
     form.value = props.priceList ? fromList(props.priceList) : blank();
-    startedWith = JSON.stringify(form.value);
     creation.error.value = null;
     update.error.value = null;
   },
   { immediate: true },
 );
-
-// Opened before the model of a new list arrived: it starts again with what a new one starts with, while untouched.
-watch(created.model, (now, before) => {
-  if (!open.value || !now || before || props.priceList || JSON.stringify(form.value) !== startedWith) return;
-  form.value = blank();
-});
 
 // A new list takes the business's currency when it answers after the dialog opened, unless one was typed.
 watch(businessCurrency, (currency) => {
@@ -142,7 +135,7 @@ function patch(list: PriceListOut): PriceListPatchIn {
   return out;
 }
 
-function newList(): PriceListIn {
+function created(): PriceListIn {
   const f = form.value;
   const currency = f.currency.trim().toUpperCase();
   return {
@@ -168,7 +161,7 @@ const missing = computed(() => {
 async function save(): Promise<void> {
   try {
     if (props.priceList) await update.run(patch(props.priceList));
-    else await creation.run(newList());
+    else await creation.run(created());
   } catch {
     return; // The dialog paints the error; what was typed stays.
   }
@@ -179,7 +172,7 @@ async function save(): Promise<void> {
 const canDismiss = useUnsavedFormOnOpen(
   'pricing-list-form',
   () => ({ ...form.value, currency: !props.priceList && form.value.currency === (businessCurrency.value ?? '') ? null : form.value.currency }),
-  () => open.value && !!model.value,
+  ready,
 );
 </script>
 

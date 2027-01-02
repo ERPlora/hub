@@ -6,11 +6,12 @@
 // stay in the dialog, under their field. What is required and the quantity a new price starts from are the model's of
 // `pricing.price_item.add` (`base.operation.form`), also for an edit, which changes the same two data of the price it made.
 // The price is typed in the list's `currency`; the catalog prices beside the articles, in the business's.
-import { Combo, type ComboOption, DecimalInput, FormModal, missingOf, moneyFieldText, MoneyInput, parseMoney, useOperationForm } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, FormModal, missingOf, moneyFieldText, MoneyInput, type OperationRules, parseMoney } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
+import { useOperationRules } from '../../../../base/frontend/lib/operation-rules';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useAppOn } from '../../../../base/frontend/lib/use-app-on';
 
@@ -44,7 +45,6 @@ const search = computed(() =>
   form.value.kind === 'product' ? searchProducts(client, locale.value, business.value) : searchServices(client, locale.value, business.value),
 );
 const addition = useCommand('pricing.price_item.add');
-const added = useOperationForm('pricing.price_item.add');
 const update = useCommand('pricing.price_item.update');
 const pending = computed(() => addition.pending.value || update.pending.value);
 const error = computed(() => (props.item ? update.error.value : addition.error.value));
@@ -52,14 +52,12 @@ const title = computed(() =>
   props.item ? t('pricing.items.form.titleEdit', { name: props.item.name }) : t('pricing.items.form.titleNew'),
 );
 
-function blank(): Form {
-  const from = added.rules.value.blank().min_quantity;
+function newPrice(start: OperationRules): Form {
+  const from = start.blank().min_quantity;
   return { kind: 'product', article: null, quantity: from ? quantityFieldText(String(from), locale.value) : '', price: '' };
 }
 
-const form = ref<Form>(blank());
-/** What the window opened with, to tell whether the person has touched it. */
-let startedWith = '';
+const { rules, form, blank, ready } = useOperationRules({ create: 'pricing.price_item.add', open, record: () => props.item, blank: newPrice });
 const tried = ref(false);
 /** The price as the server takes it, in minor units of the list's money; `null` while it is none (the field says why). */
 const cents = computed(() => {
@@ -75,7 +73,6 @@ watch(
     form.value = item
       ? { kind: item.kind, article: null, quantity: quantityFieldText(item.min_quantity, locale.value), price: moneyFieldText(item.price, locale.value, money.value) }
       : blank();
-    startedWith = JSON.stringify(form.value);
     tried.value = false;
     addition.error.value = null;
     update.error.value = null;
@@ -83,26 +80,20 @@ watch(
   { immediate: true },
 );
 
-// Opened before the model of a new price arrived: it starts again with what a new one starts with, while untouched.
-watch(added.model, (now, before) => {
-  if (!open.value || !now || before || props.item || JSON.stringify(form.value) !== startedWith) return;
-  form.value = blank();
-});
-
 const quantity = computed(() => sentQuantity(form.value.quantity, locale.value));
 
 /** What «Save» marks: the article of a new price, one of the two the window names by its type, and what the model
  *  requires of its quantity and its price. */
 const missing = computed(() => ({
   ...missingOf({ [`${form.value.kind}_id`]: props.item || form.value.article }),
-  ...added.rules.value.missing({ min_quantity: form.value.quantity, price: form.value.price }),
+  ...rules.value.missing({ min_quantity: form.value.quantity, price: form.value.price }),
 }));
 
 function setKind(kind: Kind): void {
   if (kind !== form.value.kind) form.value = { ...form.value, kind, article: null };
 }
 
-function newPrice(): PriceItemIn {
+function added(): PriceItemIn {
   const f = form.value;
   const article = f.kind === 'product' ? { product_id: f.article!.id } : { service_id: f.article!.id };
   return { price_list_id: props.priceListId, ...article, min_quantity: quantity.value!, price: cents.value! };
@@ -120,14 +111,14 @@ async function save(): Promise<void> {
   if (cents.value === null || quantity.value === null) return; // Its field says why.
   try {
     if (props.item) await update.run(patch(props.item));
-    else await addition.run(newPrice());
+    else await addition.run(added());
   } catch {
     return; // The dialog paints the error; what was typed stays.
   }
   open.value = false;
 }
 
-const canDismiss = useUnsavedFormOnOpen('pricing-item-form', form, () => open.value && !!added.model.value);
+const canDismiss = useUnsavedFormOnOpen('pricing-item-form', form, ready);
 </script>
 
 <template>

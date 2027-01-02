@@ -10,7 +10,7 @@
 // decimals). «Create» and «Save» wait in grey until the business has answered its money (the amount is read in it;
 // hub#921); if that read fails, the dialog says so with «Retry» (hub#938). What is required, the longest texts, the types
 // and scopes with their words and what a new rule starts with are the model's of the operation it sends.
-import { Combo, type ComboOption, DateField, DecimalInput, FormModal, missingOf, moneyFieldText, MoneyInput, parseMoney, serverWhole, useOperationForm } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, DecimalInput, FormModal, missingOf, moneyFieldText, MoneyInput, type OperationRules, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -18,6 +18,7 @@ import { computed, ref, watch } from 'vue';
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
 import { withoutRow, withRow } from '../../../../base/frontend/lib/form-rows';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
+import { useOperationRules } from '../../../../base/frontend/lib/operation-rules';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useAppOn } from '../../../../base/frontend/lib/use-app-on';
 import { useLocale, useT } from '../composables/useT';
@@ -63,11 +64,13 @@ const client = useLiveClient();
 const money = useBusinessMoney();
 const searchGroup = searchGroups(client);
 const servicesOn = useAppOn('service', 'service.view_service');
-const created = useOperationForm('pricing.rule.create');
-const edited = useOperationForm('pricing.rule.update');
-/** What the server judges each datum by: the model of the operation «Save» sends. */
-const model = computed(() => (props.rule ? edited : created).model.value);
-const rules = computed(() => (props.rule ? edited : created).rules.value);
+const { rules, form, blank, ready } = useOperationRules({
+  create: 'pricing.rule.create',
+  edit: 'pricing.rule.update',
+  open,
+  record: () => props.rule,
+  blank: newRule,
+});
 /** A rule already made for one service keeps its scope on show when edited without Services. */
 const scopes = computed(() =>
   rules.value.options('applies_to').filter(({ value }) => value !== 'service' || servicesOn.value || form.value.scope === 'service'),
@@ -97,12 +100,12 @@ const head = computed(
 const decimalText = (value: string | null): string => (value === null ? '' : quantityFieldText(value, locale.value));
 
 /** A new rule, as the model starts it: a type without a default starts with the first the model names. */
-function blank(): Form {
-  const start = created.rules.value.blank();
+function newRule(created: OperationRules): Form {
+  const start = created.blank();
   return {
     code: '',
     name: '',
-    type: (start.rule_type || (created.rules.value.options('rule_type')[0]?.value ?? '')) as RuleType,
+    type: (start.rule_type || (created.options('rule_type')[0]?.value ?? '')) as RuleType,
     percent: '',
     amount: '',
     buy: '',
@@ -140,28 +143,19 @@ function fromRule(rule: RuleOut): Form {
   };
 }
 
-const form = ref<Form>(blank());
 const tried = ref(false);
-/** What the window opened with, to tell whether the person has touched it. */
-let startedWith = '';
 
 watch(
   () => [open.value, props.rule?.id] as const,
   ([isOpen]) => {
     if (!isOpen) return;
     form.value = props.rule ? fromRule(props.rule) : blank();
-    startedWith = JSON.stringify(form.value);
     tried.value = false;
     creation.error.value = null;
     update.error.value = null;
   },
   { immediate: true },
 );
-
-// Opened before the model of a new rule arrived: it starts again with what a new one starts with, while untouched.
-watch(created.model, (now, before) => {
-  if (open.value && now && !before && !props.rule && JSON.stringify(form.value) === startedWith) form.value = blank();
-});
 
 // The business answers (or its currency changes) with the form open: an amount per unit the person has not touched
 // is rewritten from the rule with the currency's decimals («1.50» → «150» in yen); what they typed stays as typed,
@@ -290,7 +284,7 @@ const canDismiss = useUnsavedFormOnOpen(
     const stored = moneyFieldText(props.rule?.amount ?? null, locale.value, money.value);
     return { ...form.value, amount: form.value.amount === stored ? null : form.value.amount };
   },
-  () => open.value && !!model.value,
+  ready,
 );
 </script>
 
