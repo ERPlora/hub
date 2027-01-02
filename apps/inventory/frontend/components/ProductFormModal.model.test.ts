@@ -7,7 +7,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { formsOfTheScreens } from '../../../../frontend/__tests__/operation-forms';
-import { product } from '../__tests__/mount-inventory';
+import { configureOperationForms } from '../../../../packages/ui/src/components/OperationForm/config';
+import told from '../__tests__/forms.json';
+import { flush, product } from '../__tests__/mount-inventory';
 import { setup } from '../__tests__/product-form';
 
 afterEach(() => {
@@ -65,5 +67,40 @@ describe('ProductFormModal: what it asks comes from the model of its operation',
   it('a yes or no is a switch: whether it tracks its stock and whether the website shows it', async () => {
     const s = await setup();
     expect([s.el('inventory-product-track-stock')?.tagName, s.el('inventory-product-show-on-website')?.tagName]).toEqual(['ION-TOGGLE', 'ION-TOGGLE']);
+  });
+});
+
+describe('ProductFormModal: opened before the model of a new product arrives', () => {
+  /** The model of a new product comes only once `arrive` is called, and starts a product in kg. */
+  function late(): () => void {
+    let arrive = (): void => undefined;
+    const arrived = new Promise<void>((resolve) => (arrive = resolve));
+    const forms = told as unknown as Record<string, Record<string, OperationFormModel>>;
+    configureOperationForms({
+      load: async (_client, operation, language) => {
+        const form = structuredClone(forms[language][operation]);
+        if (operation !== 'inventory.product.create') return form;
+        await arrived;
+        return changed((field) => (field.name === 'unit' ? { default: 'kg' } : {}))(form);
+      },
+    });
+    return arrive;
+  }
+
+  it('starts as that model starts a new one once it comes', async () => {
+    const arrive = late();
+    const s = await setup();
+    arrive();
+    await flush();
+    expect(s.el('inventory-product-unit')?.value).toBe('kg');
+  });
+
+  it('keeps what was typed meanwhile', async () => {
+    const arrive = late();
+    const s = await setup();
+    await s.type('inventory-product-name', 'Coffee');
+    arrive();
+    await flush();
+    expect(s.el('inventory-product-name')?.value).toBe('Coffee');
   });
 });
