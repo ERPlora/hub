@@ -22,45 +22,32 @@ import pytest
 from django.utils import translation
 
 from apps.flow import queries
+from apps.flow.payloads import PayloadReader, services_source
 from apps.flow.queries.catalog import event_choices, installed_apps
 from apps.flow.queries.values import words_for
 
 from .conftest import A, HUB_DB
 from .internal_codes import internal_codes_in
-from .test_field_words import _FUNCTIONS, PayloadReader, services_source
 
 pytestmark = HUB_DB
 
 
 class EventReader(PayloadReader):
-    """What each event of a module brings (``brought``), and which of it the service writes as a word of its own
-    (``written``): a helper that records several events is read once per call, with what that call passes."""
+    """What each event of a module brings (``brought``) and which of it the service writes as a word of its own
+    (``written``)."""
 
     def __init__(self, source: str, where: str, events: ModuleType | SimpleNamespace):
-        self.events = events
-        self.followed: dict[str, ast.Call] = {}
-        self.branches: dict[str, bool] = {}
         self.literal: set[str] = set()
-        super().__init__(source, where)
-        self.brought: dict[str, set[str]] = defaultdict(set)
         self.written: dict[str, set[str]] = defaultdict(set)
-        self.unnamed: list[str] = []
-        for node in ast.walk(self.tree):
-            if isinstance(node, ast.Call) and self._called(node) == "record_event":
-                scope = self._scope(node)
-                payload = node.args[2] if len(node.args) > 2 else self._keyword(node, "payload")
-                for event, calls, branches in self._events(node.args[1], scope):
-                    self.followed, self.branches, self.literal = calls, branches, set()
-                    self.brought[event] |= self.read(payload, scope, where, frozenset())
-                    self.written[event] |= self.literal
-        self.followed, self.branches = {}, {}
+        super().__init__(source, where, events)
 
-    def _callers(self, function: str) -> list[ast.Call]:
-        return [self.followed[function]] if function in self.followed else super()._callers(function)
+    def _event_data(self, event, payload, scope, site):
+        self.literal = set()
+        data = super()._event_data(event, payload, scope, site)
+        self.written[event] |= self.literal
+        return data
 
     def read(self, expr, scope, site, seen):
-        if isinstance(expr, ast.IfExp) and (taken := self.branches.get(ast.unparse(expr.test))) is not None:
-            return self.read(expr.body if taken else expr.orelse, scope, site, seen)
         if isinstance(expr, ast.Dict):
             self.literal |= {key.value for key, value in zip(expr.keys, expr.values, strict=True) if isinstance(key, ast.Constant) and self._own_word(value)}
         return super().read(expr, scope, site, seen)
@@ -70,73 +57,6 @@ class EventReader(PayloadReader):
         """Whether the service writes ``value`` itself, as a word (``"manual"``), in one way or the other."""
         options = [value.body, value.orelse] if isinstance(value, ast.IfExp) else [value]
         return any(isinstance(one, ast.Constant) and isinstance(one.value, str) and one.value for one in options)
-
-    def _events(self, expr: ast.expr, scope: ast.AST) -> Iterator[tuple[str, dict[str, ast.Call], dict[str, bool]]]:
-        """Each event ``expr`` names, with the calls that lead to it when a helper takes its name and, when a condition
-        chooses it, which way that condition went: the payload chosen by the same one is the event's."""
-        if isinstance(expr, ast.IfExp):
-            for one, went in ((expr.body, True), (expr.orelse, False)):
-                for event, calls, branches in self._events(one, scope):
-                    yield event, calls, {**branches, ast.unparse(expr.test): went}
-        elif isinstance(expr, ast.Name):
-            yield from self._named(expr.id, scope)
-        elif name := self._event_name(expr):
-            yield name, {}, {}
-        elif rows := self._table(expr):
-            for value in rows:
-                yield from self._events(value, scope)
-        else:
-            self.unnamed.append(ast.unparse(expr))
-
-    def _event_name(self, expr: ast.expr) -> str | None:
-        """The event ``expr`` is: one written as it is, or a constant of the app's events."""
-        name = expr.value if isinstance(expr, ast.Constant) else getattr(self.events, getattr(expr, "attr", ""), None)
-        return name if isinstance(name, str) else None
-
-    def _table(self, expr: ast.expr) -> list[ast.expr]:
-        """The values of the table of the module ``expr`` picks one from (``TOLD[step]``)."""
-        table = self.constants.get(getattr(getattr(expr, "value", None), "id", "")) if isinstance(expr, ast.Subscript) else None
-        return table.values if isinstance(table, ast.Dict) else []
-
-    def _named(self, name: str, scope: ast.AST) -> Iterator[tuple[str, dict[str, ast.Call], dict[str, bool]]]:
-        assigned = [
-            node.value
-            for node in ast.walk(scope)
-            if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == name for target in node.targets)
-        ]
-        assigned += list(self._unpacked(name, scope))
-        positional, named = self._parameters(scope) if isinstance(scope, _FUNCTIONS) else ([], set())
-        if assigned:
-            for value in assigned:
-                yield from self._events(value, scope)
-        elif name in named:
-            yield from self._passed_events(scope, positional, name)
-        elif isinstance(getattr(self.events, name, None), str):
-            yield getattr(self.events, name), {}, {}
-        else:
-            self.unnamed.append(name)
-
-    def _unpacked(self, name: str, scope: ast.AST) -> Iterator[ast.expr]:
-        """What ``name`` may be when it is unpacked from a row of a table of the module (``_, event = MOVES[step]``)."""
-        for node in ast.walk(scope):
-            if not (isinstance(node, ast.Assign) and isinstance(node.value, ast.Subscript) and isinstance(node.value.value, ast.Name)):
-                continue
-            table, [target] = self.constants.get(node.value.value.id), node.targets
-            names = [one.id for one in target.elts if isinstance(one, ast.Name)] if isinstance(target, ast.Tuple) else []
-            if name in names and isinstance(table, ast.Dict):
-                yield from (row.elts[names.index(name)] for row in table.values if isinstance(row, ast.Tuple))
-
-    def _passed_events(self, helper: ast.AST, positional: list[str], name: str) -> Iterator[tuple[str, dict[str, ast.Call], dict[str, bool]]]:
-        """The events the callers of ``helper`` pass as its parameter ``name``. Two modules of an app may each have a
-        helper of that name: a call of the other one names no event, and only a helper nobody calls with one is told."""
-        before, found = list(self.unnamed), False
-        for call in super()._callers(helper.name):
-            passed = self._argument(call, positional, name)
-            for event, calls, branches in self._events(passed, self._scope(call)) if passed is not None else ():
-                found = True
-                yield event, {**calls, helper.name: call}, branches
-        if found:
-            self.unnamed = before
 
 
 @functools.cache

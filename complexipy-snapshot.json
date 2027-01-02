@@ -40,24 +40,6 @@
     ]
   },
   {
-    "path": "apps/flow/tests/test_field_words.py",
-    "file_name": "test_field_words.py",
-    "functions": [
-      {
-        "name": "PayloadReader::_passed",
-        "complexity": 16
-      },
-      {
-        "name": "PayloadReader::read",
-        "complexity": 31
-      },
-      {
-        "name": "PayloadReader::_name",
-        "complexity": 54
-      }
-    ]
-  },
-  {
     "path": "apps/flow/tests/test_step_amounts.py",
     "file_name": "test_step_amounts.py",
     "functions": [

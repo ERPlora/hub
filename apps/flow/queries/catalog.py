@@ -332,8 +332,8 @@ def read_catalog(ctx: OperationContext, data: CatalogIn) -> dict:
     """What an automation can start on and do here: the events of the active apps and the actions and reads it can be
     granted, with the data each one takes. Narrowed by apps or by names; an event read by its name also brings the
     data it brought the last time it happened here, each datum with its path, its name on the screens and its kind
-    (an amount is in cents). With no data, the event has not happened here yet or brought nothing; at times it may
-    bring a datum its last one did not."""
+    (an amount is in cents), and at times it may bring a datum its last one did not. One that has not happened here yet
+    brings what its app sends, a datum without its kind unless its app declares it (an amount, a value of a list)."""
     with translation.override(ctx.language):
         apps = active_apps(ctx.scope)
         # Read once per app: asked event by event, each one would walk every installed app again.
