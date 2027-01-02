@@ -1,6 +1,6 @@
-"""The agent's tools: ``describe`` the operations of the Hub, ``read`` and ``write`` through one. They know no app: what
-there is comes from the catalogue (``base.operations_told``) and what is done goes through ``apps.agent.acting``. What
-cannot be done is told to the model as the result of its call and never breaks its turn."""
+"""The agent's tools: ``describe`` the operations of its task, ``read`` and ``write`` through one. They know no app: what
+there is comes from the task and what is done goes through ``apps.agent.acting``. What cannot be done is told to the
+model as the result of its call and never breaks its turn."""
 
 import json
 from collections.abc import Mapping
@@ -9,7 +9,6 @@ from typing import Any
 
 from live.assistant import error_content
 from live.context import Scope
-from live.errors import OperationError
 from live.operations import registry
 
 from apps.agent import acting, answer
@@ -19,7 +18,6 @@ from base.assistant import arguments
 from base.operations_told import MAX_CHARS
 
 DESCRIBE, READ, WRITE = "describe", "read", "write"
-INDEX, CONTRACTS = "base.operation.index", "base.operation.describe"
 #: The tool that runs an operation, by its kind.
 TOOL_OF = {"query": READ, "command": WRITE}
 
@@ -40,8 +38,8 @@ def _tool(name: str, description: str, properties: dict, required: list[str]) ->
 _THREE = [
     _tool(
         DESCRIBE,
-        "Says what there is: with nothing, the apps and their operations (`!` on the ones that write); with an app and "
-        "some of its operations, what each is for and the data it takes.",
+        "Says what each operation you may use is for and the data it takes: with nothing, all of them; with an app or "
+        "some operations, only those. When they are too many to tell at once, it gives their names to choose from.",
         {
             "app": {"type": "string", "description": "The app's id."},
             "operations": {"type": "array", "items": {"type": "string"}, "description": "The operations to describe."},
@@ -71,14 +69,14 @@ class Asked:
 
 def offered(task: Task) -> list[dict]:
     """The tools ``task`` offers, none when it may use no operation: it only answers."""
-    return [] if task.operations is not None and not task.operations else list(_THREE)
+    return list(_THREE) if task.operations else []
 
 
 def done(scope: Scope, task: Task, call: Call) -> str:
     """What ``call`` gives, as the model hears it."""
     try:
         if call.name == DESCRIBE:
-            return described(scope, task, call)
+            return described(task, call)
         asked = asked_for(task, call)
     except NotDone as refused:
         return refused.content
@@ -89,13 +87,13 @@ def asked_for(task: Task, call: Call) -> Asked:
     """The operation ``call`` wants to run and its data; ``NotDone`` when it is none ``task`` offers with that tool."""
     if call.name == answer.NAME:
         raise NotDone(answer.TOO_EARLY)
-    if call.name not in (READ, WRITE) or not offered(task):
+    if call.name not in (READ, WRITE):
         raise NotDone(NOT_OFFERED)
     sent = _object(call.arguments)
     name, data = sent.get("operation"), _read_again(sent.get("input") or {})
     if not isinstance(name, str) or not isinstance(data, dict):
         raise NotDone(NOT_NAMED)
-    if task.operations is not None and name not in task.operations:
+    if name not in task.operations:
         raise NotDone(error_content("not_available", f"“{name}” is not one of the operations of this task."))
     op = registry.get(name)
     if op is None:
@@ -105,19 +103,13 @@ def asked_for(task: Task, call: Call) -> Asked:
     return Asked(name, arguments.taken(op, json.dumps(data, ensure_ascii=False)))
 
 
-def described(scope: Scope, task: Task, call: Call) -> str:
-    """What a call to ``describe`` tells: of the operations of ``task``, as they were given to it, or of the business's."""
+def described(task: Task, call: Call) -> str:
+    """What a call to ``describe`` tells of the operations of ``task``, as they were given to it."""
     sent = _object(call.arguments)
     app, names = sent.get("app") or "", sent.get("operations") or []
     if not isinstance(app, str) or not isinstance(names, list) or not all(isinstance(name, str) for name in names):
         raise NotDone(NOT_LISTED)
-    if task.operations is not None:
-        return json.dumps(_own(task.operations, app, names), ensure_ascii=False)
-    asked = (CONTRACTS, {"app": app, "operations": names}) if app else (INDEX, {})
-    try:
-        return acting.call(scope, task.app, *asked, language=task.language).model_dump_json()
-    except OperationError as refused:
-        return error_content(refused.code, str(refused), refused.fields)
+    return json.dumps(_own(task.operations, app, names), ensure_ascii=False)
 
 
 def fits(contracts: Mapping[str, dict]) -> bool:

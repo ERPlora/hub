@@ -8,9 +8,9 @@ from apps.agent.task import Conversation, Task
 WORK = Task(app="flow", language="en", instructions="Do it")
 
 
-def test_one_that_names_no_operation_may_use_them_all_and_one_with_an_empty_list_none():
-    assert WORK.operations is None and tools.offered(WORK)
-    assert tools.offered(dataclasses.replace(WORK, operations={})) == []
+def test_one_that_names_no_operation_may_use_none():
+    assert WORK.operations == {}
+    assert tools.offered(WORK) == []
 
 
 def test_it_travels_as_plain_data_and_comes_back_the_same():
