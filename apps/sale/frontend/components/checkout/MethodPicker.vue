@@ -6,7 +6,7 @@
 import { HubIcon } from '@erplora/ui/shell';
 
 import { isCash, methodIcon } from '../../lib/checkout/methods';
-import type { PaymentMethodOut } from '../../operations/settings';
+import type { PaymentMethodOut } from '../../../../../frontend/generated/operation-types/sale';
 
 defineProps<{
   methods: readonly PaymentMethodOut[];

@@ -77,26 +77,12 @@ def _check_addresses(ctx: OperationContext, settings: Settings) -> None:
     input=SettingsPatchIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "email the expense listing to our bookkeeper every quarter",
-                "remind me of the bills to pay 5 days before they fall due",
-                "stop emailing the expense listing to the bookkeeper",
-            ),
-            "es": (
-                "manda a la gestoría el listado de cada trimestre",
-                "avísame de las facturas por pagar 5 días antes de que venzan",
-                "deja de mandar el listado a la gestoría",
-            ),
-        },
-        "description": "Change, field by field, the expense listing emailed each month or quarter to the bookkeeper (on "
-        "or off, to which emails, how often) and the reminder in the bell of the bills to pay (on or off, how many days "
-        "before). The listing goes only to people of the business. What is not sent is kept.",
-        "risk": "normal",
-    },
 )
 def update_settings(ctx: OperationContext, data: SettingsPatchIn) -> dict:
+    """Changes the settings of Expenses, only in the fields sent: the listing emailed each month or quarter to the
+    accountant and the reminder of the bills to pay. Turning the listing on needs at least one email; from ERPlora's
+    address it goes only to people of the business, from the business's own address to anyone. It answers the settings
+    as expense.settings.get gives them."""
     settings, created = _locked_settings()
     sent = data.model_dump(exclude_unset=True, exclude_none=True)
     if "send_to" in sent:

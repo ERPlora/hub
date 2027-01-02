@@ -59,8 +59,7 @@ test('BASE-F144 — it describes, reads and writes with the API: the row is ther
     /\n\nApps on, by id — the name the person calls each one: what it is for\n(?:.+\n)*demo — Demo: Items with lines that show up on every tablet at once: the platform's reference app\.$/m,
   );
   const [described, read, written] = heard(seen);
-  // Without `pnpm build:definitions` the model hears how to build them.
-  expect(described).toMatch(/'demo\.item\.create'|build:definitions/);
+  expect(JSON.parse(described)).toMatchObject({ operations: { 'demo.item.create': { kind: 'command' } } });
   expect(JSON.parse(read)).toMatchObject({ operation: 'demo.item.list', result: { rows: [] } });
   expect(JSON.parse(written)).toMatchObject({ operation: 'demo.item.create', result: { name } });
 

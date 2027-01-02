@@ -11,9 +11,7 @@ from apps.sale.models.sales import FiscalStatus, Sale
 from apps.sale.tests.conftest import HUB_DB, ctx_for
 from apps.sale.tests.test_receipt_emails import SEND, owner
 from apps.sale.tests.test_receipt_pdf import bar, charge
-from base import assistant
 from base.tenancy.context import current_alias
-from base.tests.test_assistant_asks import offered_to
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to
 from base.tests.test_services_assistant import call
 
@@ -106,8 +104,3 @@ def test_a_sale_the_person_does_not_see_draws_no_card(make_user):
     ana = ctx_for("hub_employee", actor=make_user("ana", role="hub_employee"), language="es")
 
     no_card_but_the_model_hears(asked_of(ana, sale=charge().number, to=ANA), "sale.sale_not_found")
-
-
-def test_it_is_offered_in_the_persons_words():
-    tools = assistant.tools.catalog(ctx_for("hub_owner", language="es"))
-    assert SEND in offered_to(tools, "reenvía al correo de Marta el tique de ayer")

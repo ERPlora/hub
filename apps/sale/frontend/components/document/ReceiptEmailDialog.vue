@@ -9,8 +9,7 @@ import MailAddressFields from '../../../../../base/frontend/components/MailAddre
 import { useUnsavedForm } from '../../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../../composables/useT';
 import { refusal } from '../../lib/refusal';
-import type { ReceiptEmailOut } from '../../operations/sales';
-import '../../operations/sales';
+import type { ReceiptEmailOut } from '../../../../../frontend/generated/operation-types/sale';
 
 const props = defineProps<{
   saleId: string;

@@ -6,7 +6,7 @@
 import { toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow } from '../../../../frontend/generated/operation-types/appointment';
 import { mountComposable, settle } from '../__tests__/mount-appointment';
 import type { Move } from '../lib/booking';
 import { type AgendaActions, useAgendaActions } from './useAgendaActions';

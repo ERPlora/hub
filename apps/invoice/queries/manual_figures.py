@@ -9,7 +9,7 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound, OperationError
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.invoice import fiscal
 from apps.invoice.line_kinds import LineKind
@@ -194,14 +194,13 @@ def withholding_allowed(series: InvoiceSeries, data: ManualIssueIn) -> None:
     raise Conflict(message, code=code, fields={"withholding_rate": message})
 
 
-# Not an assistant tool: what the card of invoice.invoice.create says it will issue, before the person's yes.
+# What the card of invoice.invoice.create says it will issue, before the person's yes.
 @operation(
     "invoice.invoice.create_preview",
     kind="query",
     permission="invoice.add_invoice",
     input=InvoiceCreatePreviewIn,
     output=InvoiceCreatePreviewOut,
-    ai=INTERNAL,
 )
 def create_preview(ctx: OperationContext, data: InvoiceCreatePreviewIn) -> dict:
     """The invoice issuing ``data`` would give now, refused as issuing would refuse it; it takes no number nor opens

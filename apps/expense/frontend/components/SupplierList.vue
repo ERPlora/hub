@@ -6,9 +6,11 @@ import { computed, ref, watch } from 'vue';
 
 import { useCustomFieldList } from '../../../../base/frontend/lib/custom-field-list';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import type { Supplier, SupplierSort } from '../operations/expense';
+import type { SupplierDetailOut, SupplierListIn, SupplierListRow } from '../../../../frontend/generated/operation-types/expense';
 import SupplierFormModal from './SupplierFormModal.vue';
 import { readFailure } from '../../../../base/frontend/lib/live-read';
+
+type Supplier = Omit<SupplierListRow, 'field_values'> & Partial<Pick<SupplierListRow, 'field_values'> & Pick<SupplierDetailOut, 'custom_fields'>>;
 
 const { t } = useBaseI18n();
 const session = useSession();
@@ -16,7 +18,7 @@ const canManage = computed(() => session.can('expense.manage'));
 /** The business's own fields: searched with the rest, the list's only filters, and written in the download. */
 const own = useCustomFieldList<Supplier>('expense.supplier');
 const filters = ref<DataTableFilters>({});
-const table = useServerTable<SupplierSort, 'split'>({
+const table = useServerTable<NonNullable<SupplierListIn['sort']>, 'split'>({
   operation: 'expense.supplier.list',
   sort: 'name',
   sortForm: 'split',

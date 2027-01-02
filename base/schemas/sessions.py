@@ -12,42 +12,50 @@ from base.schemas.hub_registry import MemberIn
 
 
 class SessionMeIn(Schema):
-    pass
+    """No input: the session of whoever asks."""
 
 
 class SessionUser(Schema):
-    id: str
-    label: str
+    id: str = Field(
+        description="The person's id in the business's database, which every record of the apps names.",
+        examples=["0190f3a2-7c1e-7b4d-9a52-3e8f1c6d2b10"],
+    )
+    label: str = Field(description="The person's name as this business shows it.", examples=["Lucía Fernández"])
 
 
 class SessionScope(Schema):
-    kind: str
-    key: str
+    kind: str = Field(description="What the session is on: host, a business's hub.", examples=["host"])
+    key: str = Field(description="Which one: the business's address name on erplora.com.", examples=["bar-manolo"])
 
 
 class MenuItem(Schema):
-    path: str
-    label: str
-    icon: str
+    path: str = Field(description="The screen's path in the app.", examples=["/sale/pos"])
+    label: str = Field(description="The entry's name, in the person's language.", examples=["Vender"])
+    icon: str = Field(description="The entry's icon, an Iconify name.", examples=["ion:storefront-outline"])
 
 
 class MenuGroup(Schema):
-    id: str
-    label: str
-    items: list[MenuItem]
+    id: str = Field(description="The app's id.", examples=["sale"])
+    label: str = Field(description="The app's name, in the person's language.", examples=["Ventas / TPV"])
+    items: list[MenuItem] = Field(description="The app's screens this person may open, in menu order.")
 
 
 class AppState(Schema):
-    label: str
+    label: str = Field(description="The app's id.", examples=["inventory"])
     # "off": no right to it (base.entitlement), turned off by the business, or its tables could not be made
     # (base.activation); "activating" while the hub's own database gets its tables.
-    state: Literal["on", "activating", "off"]
+    state: Literal["on", "activating", "off"] = Field(
+        description="on: in use; activating: its tables are being made; off: without its right, turned off or failed.",
+        examples=["on"],
+    )
 
 
 class SessionDemo(Schema):
     """The demo the session is in: when it ends (the shell's banner)."""
 
-    expires_at: dt.datetime
+    expires_at: dt.datetime = Field(
+        description="When the demo ends, ISO 8601 with its UTC offset.", examples=["2027-01-15T18:30:00+00:00"]
+    )
 
 
 class SessionAccessIn(Schema):
@@ -62,44 +70,56 @@ class SessionAccessOut(Schema):
 
 
 class SessionMeOut(Schema):
-    user: SessionUser | None
-    scope: SessionScope
-    permissions: list[str]
-    menu: list[MenuGroup]
-    apps: list[AppState]
-    #: Per app, the paths of the menu entries this person may not open: the router's gate says «No access» on them.
-    locked: dict[str, list[str]]
-    #: The name of the role that rules what this person may do: the business's own, or the one of their invitation in
-    #: their language; ``None`` without a role here.
-    role: str | None
-    #: The permissions this person lacks whose commands a manager may approve with their PIN.
-    approvable: list[str]
-    language: str
-    #: Always there; ``None`` on a business's hub.
-    demo: SessionDemo | None
+    user: SessionUser | None = Field(description="Who asks; null for an anonymous visitor, who is sent to sign in.")
+    scope: SessionScope = Field(description="The business the session is on.")
+    permissions: list[str] = Field(
+        description="The permissions the person holds here, sorted.", examples=[["sale.add_sale", "sale.view_sale"]]
+    )
+    menu: list[MenuGroup] = Field(description="The apps in use whose screens the person may open, with those screens.")
+    apps: list[AppState] = Field(
+        description="Every app the person holds a permission of, and every app not on, with its state."
+    )
+    locked: dict[str, list[str]] = Field(
+        description="Per app, the paths of the menu entries this person may not open.",
+        examples=[{"cash_register": ["/cash_register/settings"]}],
+    )
+    role: str | None = Field(
+        description="The name of the role that rules what this person may do, in their language; null without one.",
+        examples=["Encargado"],
+    )
+    approvable: list[str] = Field(
+        description="The permissions this person lacks whose commands a manager may approve with their PIN.",
+        examples=[["sale.discount_over_limit"]],
+    )
+    language: str = Field(description="The person's language, a code such as es or en.", examples=["es"])
+    demo: SessionDemo | None = Field(description="When the demo ends, on a demo's hub; null on a business's hub.")
 
 
 class GrantorsIn(Schema):
-    pass
+    """No input: whoever asks."""
 
 
 class Grantor(Schema):
-    name: str
+    name: str = Field(description="Their name, never how to reach them.", examples=["Manolo García"])
 
 
 class GrantorsOut(Schema):
     """Who can give this person a screen it may not open: by name only, never how to reach them."""
 
-    grantors: list[Grantor]
+    grantors: list[Grantor] = Field(description="From the top role down; empty when nobody outranks the person.")
 
 
 class HubUserGetIn(Schema):
-    id: UUID = Field(description="The person's id in the business's database.")
+    id: UUID = Field(
+        description="The person's id in the business's database.", examples=["0190f3a2-7c1e-7b4d-9a52-3e8f1c6d2b10"]
+    )
 
 
 class HubUserOut(Schema):
-    id: UUID
-    name: str = Field(description="Their name, else their email, else how the Hub knows them.")
+    id: UUID = Field(description="The person's id in the business's database.")
+    name: str = Field(
+        description="Their name, else their email, else how the Hub knows them.", examples=["Lucía Fernández"]
+    )
 
 
 class HubUserSyncIn(Schema):

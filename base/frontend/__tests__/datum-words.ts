@@ -1,5 +1,5 @@
 // The words of a datum an operation takes (`base.operation.words`), as a test says only what it needs of them.
-import type { DatumWords } from '../operations/catalog';
+import type { DatumWords } from '../../../frontend/generated/operation-types/base';
 
 export function datumWords(label: string, said: Partial<DatumWords> = {}): DatumWords {
   return { label, money: false, number: false, secret: false, options: {}, refers: null, currency: null, fields: {}, hidden: false, input_of: null, ...said };

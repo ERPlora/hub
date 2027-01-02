@@ -32,14 +32,14 @@ from base.services.sessions import ensure_hub_user
 from base.tenancy.context import current_alias, use_hub
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from base.tenancy.tests.concurrency import hub_staff, plan_with_room
-from base.tests.agent_turns import agent_at_work, written_catalog
+from base.tests.agent_turns import agent_at_work
 from base.tests.fake_gateway import gateway
 
 #: The marks, scopes and fixtures of the businesses' own databases, and the assistant's catalogue of a person of
 #: business A, that these tests take from here.
 __all__ = [
     "B", "HOST", "HUB_DB", "HUB_DB_COMMITTED", "agent_at_work", "catalog_of", "gateway", "hub_staff", "in_business_a",
-    "plan_with_room", "written_catalog",
+    "plan_with_room",
 ]
 
 #: The fixed «now» of every test: Thursday 15 October 2026, 10:00 UTC (12:00 in Madrid).

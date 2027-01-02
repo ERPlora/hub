@@ -5,10 +5,15 @@ from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.online_order.models import DeliveryZone
-from apps.online_order.schemas import DeliveryZoneListIn, DeliveryZoneOut, DeliveryZonePage, DeliveryZoneRefIn
+from apps.online_order.schemas.delivery_zones import (
+    DeliveryZoneListIn,
+    DeliveryZoneOut,
+    DeliveryZonePage,
+    DeliveryZoneRefIn,
+)
 
 ZONE_NOT_FOUND = _("This delivery zone does not exist.")
 
@@ -34,16 +39,9 @@ def zone_row(zone: DeliveryZone) -> dict:
     input=DeliveryZoneListIn,
     output=DeliveryZonePage,
     expose_api=True,
-    ai={
-        "description": "Lists the delivery zones, by name: the postal codes each one delivers to, what the dishes must "
-        "add up to and what delivering there costs. A page at a time.",
-        "asks": {
-            "en": ("which postal codes do we deliver to?", "how much is delivery to the Centre zone?"),
-            "es": ("¿a qué códigos postales llevamos a domicilio?", "¿cuánto cuesta el envío a la zona Centro?"),
-        },
-    },
 )
 def list_delivery_zones(ctx: OperationContext, params: DeliveryZoneListIn) -> dict:
+    """Lists the delivery zones by name: the postal codes of each one, its minimum order and its delivery charge."""
     zones = DeliveryZone.objects.order_by(Lower("name"), "id")
     page = zones.prefetch_related("postal_codes")[params.offset : params.offset + params.limit]
     return {
@@ -61,7 +59,6 @@ def list_delivery_zones(ctx: OperationContext, params: DeliveryZoneListIn) -> di
     input=DeliveryZoneRefIn,
     output=DeliveryZoneOut,
     # What names a zone on the assistant's card; the list is what answers a person.
-    ai=INTERNAL,
 )
 def get_delivery_zone(ctx: OperationContext, data: DeliveryZoneRefIn) -> dict:
     zone = DeliveryZone.objects.prefetch_related("postal_codes").filter(pk=data.id).first()

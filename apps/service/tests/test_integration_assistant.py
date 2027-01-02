@@ -23,7 +23,7 @@ from live import assistant as shared
 from live.context import OperationContext, Scope
 from live.errors import AppInactive, Conflict, PermissionDenied
 from live.meta import all_live_app_configs, permissions_for_role
-from live.operations import Hidden, get, registry
+from live.operations import get, registry
 from pydantic import ValidationError
 
 from apps.appointment.tests.conftest import TESTER
@@ -32,7 +32,6 @@ from apps.service.models.catalog import Assignment
 from apps.service.models.grants import Grant
 from apps.service.models.packages import Package
 from apps.service.schemas.fields import MAX_CENTS
-from base import assistant
 import base.cards
 from base.business import business_zone, time_text
 from base.tenancy.context import use_hub
@@ -48,7 +47,14 @@ SCREENS = json.loads((APP / "frontend/locale/es.json").read_text())["service"]
 SCREENS_EN = json.loads((APP / "frontend/locale/en.json").read_text())["service"]
 
 #: The writes of Services the assistant calls, by name.
-TOOLS = sorted(name for name, op in registry.items() if op.app_label == "service" and op.kind == "command" and assistant.tools.is_tool(op))
+TOOLS = sorted(
+    name
+    for name, op in registry.items()
+    if op.app_label == "service"
+    and op.kind == "command"
+    and op.permission in apps.get_app_config("service").permissions
+    and not op.not_for_models
+)
 
 
 def money_fields(name: str) -> list[str]:
@@ -581,7 +587,7 @@ def test_a_sale_or_an_appointment_of_hub_b_is_never_named_on_a_card_of_hub_a(hub
 
 def test_the_read_that_names_them_is_no_tool_and_takes_one_record():
     read = get("service.record.get")
-    assert (read.kind, read.ai, read.expose_api) == ("query", Hidden(reason="system"), False)
+    assert (read.kind, read.not_for_models, read.expose_api) == ("query", "system", False)
     for data in ({}, {"sale_id": str(uuid.uuid7()), "appointment_id": str(uuid.uuid7())}, {"nothing": "x"}):
         with pytest.raises(ValidationError):
             read.input.model_validate(data)

@@ -9,8 +9,7 @@ import { computed, type Ref, shallowRef, watch } from 'vue';
 
 import type { SheetMenuOption } from '../components/SheetMenu.vue';
 import { refusal } from '../lib/refusal';
-import type { PublicLookOut } from '../operations/public';
-import type { TemplateOut, TemplateRowOut } from '../operations/templates';
+import type { PublicLookOut, TemplateOut, TemplateRowOut } from '../../../../frontend/generated/operation-types/invoice';
 import { useT } from './useT';
 
 /** «Standard», no template at all: the choice of a sheet when no template is the one for new documents. */

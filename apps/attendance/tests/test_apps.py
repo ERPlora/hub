@@ -8,12 +8,13 @@ from django.conf import settings
 from django.utils import translation
 from live.live_registry import live_registry
 from live.meta import Category, LiveAppConfig, Nav, Widget, module_configs, permissions_for_role
-from live.operations import INTERNAL, registry
+from live.operations import registry
 
 from apps.attendance import events as E
 from apps.attendance import queries, services  # noqa: F401  (importing them registers the operations)
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
+from base.operation_description import description_of
 from base.tests.shell_icons import shell_icon_registry
 
 # Clocking someone else in or out (ATTENDANCE-F12) is a permission of its own.
@@ -134,7 +135,7 @@ def test_what_tells_the_scheduler_when_it_has_work_is_the_platform_s_only():
         op = registry[name]
         assert op.permission == "attendance.system", name
         assert op.permission not in attendance().permissions, name
-        assert op.ai_spec() is INTERNAL and op.expose_api is False, name
+        assert op.ai_spec() is None and op.expose_api is False, name
 
 
 def test_the_operations_are_the_workbooks():
@@ -145,21 +146,15 @@ def test_the_operations_are_the_workbooks():
 
 def test_every_operation_is_described_for_the_assistant():
     # The assistant uses the app by voice and text with the user's own session: it sees every
-    # operation, a write says how risky it is, and correcting a working day is high risk.
+    # operation, and correcting a working day is high risk.
     ops = {name: op for name, op in registry.items() if name.startswith("attendance.")}
     for name, op in ops.items():
         if name in CARD_ONLY:
-            assert op.ai is INTERNAL and op.expose_api is False, name
+            assert op.ai_spec() is None and op.expose_api is False, name
             continue
-        assert isinstance(op.ai, dict) and str(op.ai.get("description", "")).strip(), (
-            name
-        )
-        assert op.ai.get("check") == ("attendance.person.check" if name in CHECKED else None), name
-        if op.kind == "command":
-            assert op.ai.get("risk") in {"normal", "high"}, name
-        else:
-            assert "risk" not in op.ai or op.ai["risk"] == "high", name
-    assert ops["attendance.record.correct"].ai["risk"] == "high"
+        assert description_of(op), name
+        assert op.confirmation.check == ("attendance.person.check" if name in CHECKED else None), name
+    assert ops["attendance.record.correct"].confirmation.risk == "high"
 
 
 def test_every_input_field_is_described():

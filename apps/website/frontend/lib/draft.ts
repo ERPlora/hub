@@ -1,7 +1,13 @@
 // The editor's draft: what `website.site.save` takes (template, theme, content), cut from what `website.site.get`
 // answers. The form edits a deep copy, with the address padded to its four lines (one field each); what is sent
 // drops the empty ones. The server's 422 (`fields`, keyed by the path of the field) is read back onto the fields.
-import type { ImageRef, SaveIn, SiteOut } from '../operations';
+import type { ImageRef, SiteOut } from '../../../../frontend/generated/operation-types/website';
+
+/** The images of a part of the site as the draft holds them: without the name of their file. */
+type Unnamed<T> = T extends ImageRef ? Omit<ImageRef, 'name'> : T extends object ? { [K in keyof T]: Unnamed<T[K]> } : T;
+
+/** What the form edits: every section whole, as `website.site.get` answers them. */
+export type Draft = Unnamed<Pick<SiteOut, 'template' | 'theme' | 'content'>>;
 
 /** The address takes four lines at most (the server's bound too). */
 export const ADDRESS_LINES = 4;
@@ -12,12 +18,12 @@ export function copyOf<T>(value: T): T {
 }
 
 /** An image as the draft holds it: without the name of its file, which the server writes on every read. */
-function unnamed(image: ImageRef): ImageRef {
+function unnamed(image: Omit<ImageRef, 'name'>): Omit<ImageRef, 'name'> {
   return { id: image.id, url: image.url };
 }
 
-export function toDraft(site: SiteOut): SaveIn {
-  const copy = copyOf({ template: site.template, theme: site.theme, content: site.content });
+export function toDraft(site: SiteOut): Draft {
+  const copy: Draft = copyOf({ template: site.template, theme: site.theme, content: site.content });
   const { topbar, hero, about, gallery } = copy.content;
   topbar.logo = topbar.logo && unnamed(topbar.logo);
   hero.cover = hero.cover && unnamed(hero.cover);
@@ -29,15 +35,15 @@ export function toDraft(site: SiteOut): SaveIn {
 }
 
 /** What goes to the server: the draft without its empty address lines. */
-export function toSaveIn(draft: SaveIn): SaveIn {
+export function toSaveIn(draft: Draft): Draft {
   const copy = copyOf(draft);
   copy.content.location.address_lines = copy.content.location.address_lines.filter((line) => line.trim() !== '');
   return copy;
 }
 
 /** Whether two drafts say the same, as the server keeps them: every text without the spaces around it. */
-export function sameDraft(a: SaveIn, b: SaveIn): boolean {
-  const kept = (draft: SaveIn) => JSON.stringify(toSaveIn(draft), (_key, value: unknown) => (typeof value === 'string' ? value.trim() : value));
+export function sameDraft(a: Draft, b: Draft): boolean {
+  const kept = (draft: Draft) => JSON.stringify(toSaveIn(draft), (_key, value: unknown) => (typeof value === 'string' ? value.trim() : value));
   return kept(a) === kept(b);
 }
 

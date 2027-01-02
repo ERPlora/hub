@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { invoiceLine } from '../__tests__/invoice-line';
 import { mountInvoice } from '../__tests__/mount-invoice';
 import { plain } from '../lib/format';
-import type { InvoiceLineOut } from '../operations/invoices';
+import type { InvoiceLineOut } from '../../../../frontend/generated/operation-types/invoice';
 import PaperLines from './PaperLines.vue';
 
 const EUR = { currency: 'EUR', decimals: 2 };

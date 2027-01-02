@@ -8,7 +8,7 @@ import { useLive } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
 import { computed, watch } from 'vue';
 
-import type { SaleComboOut } from '../../../../combo/frontend/operations';
+import type { SaleComboOut } from '../../../../../frontend/generated/operation-types/combo';
 import { useLocale, useT } from '../../composables/useT';
 import { formatMoney, useBusinessMoney } from '../../lib/format';
 import PosItemTile from './PosItemTile.vue';

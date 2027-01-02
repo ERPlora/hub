@@ -1657,7 +1657,7 @@ Lo que sigue es para quien cambia la app; quien la usa puede parar aquí.
   llegado», «the drinks order just came in», «the order has arrived». El pedido de un cliente se toma, se manda a cocina
   o se sirve, pero no llega: «pon el pedido de bebidas en la mesa 4» no ofrece la recepción. Con un pedido de bebidas que
   llega, el turno ofrece la recepción y, por si al final era de una mesa, añadir la línea a su cuenta: en inglés se ofrece
-  también y en español la encuentra la búsqueda de su tarea. Lo comprueba `tests/test_assistant_asks.py`.
+  también y en español la encuentra la búsqueda de su tarea.
 
 - **Recuperar desde una copia aparte** (BASE-F114): `apps.py` responde a la plataforma (`recoverable_from_copy`,
   `base.recovery.Recoverable`) con tres declaraciones, por este orden, leídas de la copia por SQL sobre los nombres de los
@@ -1710,12 +1710,11 @@ Lo que sigue es para quien cambia la app; quien la usa puede parar aquí.
 - **Anatomía**: `apps.py`, `models.py`, `migrations/`, `schemas/`, `queries/`, `services/`,
   `events.py`, `live.py`, `api.py`, `admin.py`, `locale/` y un `tests/test_<fichero>.py` por fichero.
   Las páginas (`frontend/`): Panel, Productos, Movimientos, Categorías y Ajustes.
-- **31 operaciones** (12 consultas y 19 acciones), todas con `ai` (descripción y, en las acciones,
-  riesgo: `high` para eliminar e importar) y con `expose_api` salvo las tres reacciones a Ventas. Las
+- **31 operaciones** (12 consultas y 19 acciones), las de eliminar, de riesgo alto, y con `expose_api` salvo las tres reacciones a Ventas. Las
   rutas no llevan parámetros: el producto o la categoría viajan en la entrada. Después llegaron las tres de la
-  foto (F30, F31) y `inventory.category.get`, lectura interna (`ai=INTERNAL`, sin API): solo nombra la categoría en
+  foto (F30, F31) y `inventory.category.get`, lectura interna (sin API): solo nombra la categoría en
   la tarjeta del asistente; el modelo encuentra las categorías en su lista. Toda escritura que el asistente ofrece y
-  nombra un producto o una categoría declara su comprobación previa (`ai={"check": …}`, base.E012): `inventory.product.get`
+  nombra un producto o una categoría declara su comprobación previa (`confirm=Confirm(check=…)`, base.E012): `inventory.product.get`
   o `inventory.category.get` si la nombra como su `id`, y si no una de las lecturas internas de `queries/write_checks.py`
   (`inventory.product.check`, `inventory.product.bulk_check` e `inventory.category.check`), que buscan como la
   acción; la recepción y su comprobación comparten `line_products` (`tests/test_write_checks.py`). Poner o quitar un
@@ -1852,7 +1851,7 @@ Lo que sigue es para quien cambia la app; quien la usa puede parar aquí.
     `img/catalog.json`: `title` y `tags` en `en` y `es`) o `file:inventory/products/<uuid>.webp` (la foto
     propia, en `hub_files` bajo `hub-<id>/inventory/products/<uuid>.webp`, `base/storage.py::hub_prefix`).
     Vacío = sin foto. Migración que solo añade la columna con `db_default` (expand, reversible).
-  - Operaciones, todas con `ai=` (los nombres son de tres partes: `NAME_RE` de `live/operations.py` rechaza
+  - Operaciones (los nombres son de tres partes: `NAME_RE` de `live/operations.py` rechaza
     `inventory.product.image.set`): `inventory.product.suggest_image` (consulta, ver productos: candidatas por
     el nombre del artículo, nunca la fija), `inventory.product.set_image` (acción, cambiar productos, un clic:
     pone un `catalog:` que exista en el manifiesto o vacía; un `file:` solo lo escribe la subida, así nadie

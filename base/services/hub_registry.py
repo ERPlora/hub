@@ -18,7 +18,7 @@ from django.utils.translation import gettext
 from live.context import OperationContext, Scope
 from live.errors import Conflict, InvalidPayload, NotFound
 from live.models import OutboxEvent
-from live.operations import INTERNAL, atomic, on_commit, on_commit as after_commit, operation
+from live.operations import atomic, on_commit, on_commit as after_commit, operation
 from live.outbox import notify, record_event
 from live.slugs import validate_hub_slug
 
@@ -83,7 +83,6 @@ def _slug_taken() -> Conflict:
     permission=None,
     input=HubRegistryIn,
     output=HubRegisterOut,
-    ai=INTERNAL,
 )
 def hub_register(ctx: OperationContext, data: HubRegistryIn) -> dict:
     """Register the SaaS's business ``data.id`` (or update its name, slug, country…): ``requested``, with a database of
@@ -180,7 +179,7 @@ def _save_at_its_address(hub: Hub, former: str) -> None:
 
 
 # Not an assistant tool: the platform's door (/internal, the SaaS), no person.
-@operation("base.hub.state_apply", kind="command", permission=None, input=HubStateIn, output=HubStateOut, ai=INTERNAL)
+@operation("base.hub.state_apply", kind="command", permission=None, input=HubStateIn, output=HubStateOut)
 def hub_state_apply(ctx: OperationContext, data: HubStateIn) -> dict:
     """Keep the SaaS's photo of ``data.id`` if it is newer than the one kept; an equal or older one changes nothing.
 
@@ -231,7 +230,7 @@ def hub_state_apply(ctx: OperationContext, data: HubStateIn) -> dict:
 
 
 # Not an assistant tool: the platform's door (/internal, the SaaS), no person.
-@operation("base.hub.cancel", kind="command", permission=None, input=HubCancelIn, output=HubOut, ai=INTERNAL)
+@operation("base.hub.cancel", kind="command", permission=None, input=HubCancelIn, output=HubOut)
 def hub_cancel(ctx: OperationContext, data: HubCancelIn) -> dict:
     """The SaaS deleted the business: its host answers 410 from now on; its members and data stay, for a restore. A
     business with a finished database of its own is due for its copy (``offboarding``, the worker's). One that already
@@ -252,7 +251,7 @@ def hub_cancel(ctx: OperationContext, data: HubCancelIn) -> dict:
 
 
 # Not an assistant tool: the platform's door (/internal, the SaaS), no person.
-@operation("base.hub.restore", kind="command", permission=None, input=HubRestoreIn, output=HubOut, ai=INTERNAL)
+@operation("base.hub.restore", kind="command", permission=None, input=HubRestoreIn, output=HubOut)
 def hub_restore(ctx: OperationContext, data: HubRestoreIn) -> dict:
     """Bring a cancelled hub back (``ready``, or ``requested`` again if its database was never finished, or never
     made: a business that shared a database and left before its cut is made one from nothing, as a sign-up), also while its
@@ -287,7 +286,6 @@ def hub_restore(ctx: OperationContext, data: HubRestoreIn) -> dict:
     permission=None,
     input=HubSeedLocalIn,
     output=HubSeedLocalOut,
-    ai=INTERNAL,
 )
 def hub_seed_local(ctx: OperationContext, data: HubSeedLocalIn) -> dict:
     """Leave the local hubs ``data.slugs`` in the registry, with an id of their own (``seed_local_hubs``), each with a
@@ -419,7 +417,6 @@ def copy_all_went_to() -> str:
     permission=None,
     input=HubCutFinishIn,
     output=HubCutFinishOut,
-    ai=INTERNAL,
 )
 def hub_cut_finish(ctx: OperationContext, data: HubCutFinishIn) -> dict:
     """The business ``data.id``, which shared control's database, works on its own from now on (its cut): ``db_name``, the

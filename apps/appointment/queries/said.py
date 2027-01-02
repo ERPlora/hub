@@ -7,7 +7,7 @@ several records fit, or none, draw no card and the model asks which one. No tool
 by the names its writes give them."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.appointment.schemas.appointments import AppointmentRefIn
 from apps.appointment.schemas.references import ServiceRefIn
@@ -43,7 +43,6 @@ WITH_A_PROFESSIONAL = (*BOOKING, MANAGE_SCHEDULE)
     permission=None,  # any of ON_AN_APPOINTMENT, checked below
     input=AppointmentRefIn,
     output=AppointmentFoundOut,
-    ai=INTERNAL,
 )
 def find_said_appointment(ctx: OperationContext, data: AppointmentRefIn) -> dict:
     """The appointment a write on it takes by its number or its id, named as its card names it."""
@@ -58,7 +57,6 @@ def find_said_appointment(ctx: OperationContext, data: AppointmentRefIn) -> dict
     permission=None,  # any of WITH_A_PROFESSIONAL, checked below
     input=StaffSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_staff(ctx: OperationContext, data: StaffSaidIn) -> dict:
     """The professional who takes a booking, a series or a blocked period; none said, none (a move keeps its own, a
@@ -76,7 +74,6 @@ def find_said_staff(ctx: OperationContext, data: StaffSaidIn) -> dict:
     permission=None,  # any of BOOKING, checked below
     input=ServiceRefIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
     """One service of a booking, as the card names each of them."""
@@ -91,7 +88,6 @@ def find_said_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
     permission=None,  # any of BOOKING, checked below
     input=ServicesSaidIn,
     output=ServicesFoundOut,
-    ai=INTERNAL,
 )
 def find_said_services(ctx: OperationContext, data: ServicesSaidIn) -> dict:
     """The services of a booking, a move or a series, as the write checks them all before its card; none said, none
@@ -107,7 +103,6 @@ def find_said_services(ctx: OperationContext, data: ServicesSaidIn) -> dict:
     permission=ADD_OWN,
     input=CustomerSaidIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_customer(ctx: OperationContext, data: CustomerSaidIn) -> dict:
     """The customer a booking or a repeating appointment is for."""
@@ -120,7 +115,6 @@ def find_said_customer(ctx: OperationContext, data: CustomerSaidIn) -> dict:
     permission=CHANGE_OWN,
     input=CustomerAskingIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_asking_customer(ctx: OperationContext, data: CustomerAskingIn) -> dict:
     """The customer who asks herself to cancel or move her appointment; none when the team does it, whatever is said:

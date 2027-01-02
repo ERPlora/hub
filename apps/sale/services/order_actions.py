@@ -6,9 +6,10 @@ from django.db import IntegrityError
 from django.db.models import F, Max
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import AI, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.customer.queries.orders import linked_customer_id
@@ -64,25 +65,10 @@ APPOINTMENT_CHECK_OPEN = _(
     permission="sale.add_sale",
     input=OrderFireIn,
     output=OrderFireOut,
-    ai=AI(
-        description="Send the pending lines of an open check to the kitchen as a new round (a double send sends nothing "
-        "twice). The label is what the kitchen reads as the check's name (e.g. Table 4).",
-        risk="normal",
-        asks={
-            "en": (
-                "send table 4 to the kitchen",
-                "fire the mains",
-                "send the order through",
-            ),
-            "es": (
-                "manda la comanda de la mesa 4 a cocina",
-                "marcha los segundos",
-                "pasa lo de la terraza a cocina",
-            ),
-        },
-    ),
 )
 def fire(ctx: OperationContext, data: OrderFireIn) -> dict:
+    """Sends the pending lines of an open check to the kitchen as a new round; sending twice sends nothing twice. The
+    label is what the kitchen reads as the check's name."""
     order = _still_open(data.order_id)
     pending = list(
         order.lines.live()
@@ -160,24 +146,10 @@ def fire(ctx: OperationContext, data: OrderFireIn) -> dict:
     permission="sale.add_sale",
     input=OrderSplitIn,
     output=OrderSplitOut,
-    ai=AI(
-        description="Split an open check in two: the lines named move whole (amount, VAT and kitchen round) to a new check; "
-        "with no lines the new check is blank. Resolve the check with sale.order.list(search=...) and the lines to move "
-        "with sale.order.get; never ask the person for order_id or line_ids. Both add up to the original to the cent.",
-        risk="normal",
-        asks={
-            "en": (
-                "split table 4's bill in two",
-                "move the drinks to another check, they pay separately",
-            ),
-            "es": (
-                "divide la cuenta de la mesa 4",
-                "pasa las bebidas a otra cuenta, que pagan aparte",
-            ),
-        },
-    ),
 )
 def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
+    """Splits an open check in two: the lines named move whole (amount, VAT and kitchen round) to a new check, or
+    none for a blank one; both add up to the original."""
     # Her card before the check, the order a charge and a write of Customers take them in.
     lock_customers(filter(None, [linked_customer_id(data.order_id)]))
     order = _open_order(data.order_id)
@@ -224,23 +196,10 @@ def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
     permission="sale.add_sale",
     input=OrderMergeIn,
     output=OrderOut,
-    ai=AI(
-        description="Join two open checks: every unpaid line of the first moves to the second (what was sent to the kitchen "
-        "keeps its round) and the first ends voided. Repeating it changes nothing.",
-        risk="normal",
-        asks={
-            "en": (
-                "merge the checks of tables 3 and 4",
-                "put the bar tab together with table 2's",
-            ),
-            "es": (
-                "junta las cuentas de la 3 y la 4",
-                "une la cuenta de la barra con la de la mesa 2",
-            ),
-        },
-    ),
 )
 def merge(ctx: OperationContext, data: OrderMergeIn) -> dict:
+    """Joins two open checks: every unpaid line of the first moves to the second (what was sent to the kitchen keeps
+    its round) and the first ends voided. Repeating it changes nothing."""
     if data.from_order_id == data.to_order_id:
         raise Conflict(str(ORDER_CHANGED), code="sale.order_changed")
     # Both rows locked in id order, as the Hub admin's «Delete selected» locks them: never in a circle.
@@ -297,27 +256,7 @@ def merge(ctx: OperationContext, data: OrderMergeIn) -> dict:
     permission="sale.add_sale",
     input=OrderRefIn,
     output=OrderVoidedOut,
-    ai={
-        "description": "Void (delete) an open check before it is charged: it is kept as voided, never erased. What was "
-        "already charged from it stays in its sales. An empty check (nothing ordered, nothing charged) can be voided by "
-        "whoever builds checks; one with lines or charges needs the void permission: whoever lacks it voids it with "
-        "sale.order.void_ordered, which a manager approves. Find the check with sale.order.list(search=...).",
-        "risk": "high",
-        "check": "sale.order.check_void",
-        "approved_as": "sale.order.void_ordered",
-        "asks": {
-            "en": (
-                "delete that empty check",
-                "cancel table 5's check, they left without ordering",
-            ),
-            "es": (
-                "anula la cuenta vacía de la barra",
-                "cancela la cuenta de la mesa 5, que se fueron sin pedir",
-            ),
-        },
-        # The till calls it deleting the check («Delete check»), as people do; they also say they cancel it.
-        "does": ("delete", "cancel"),
-    },
+    confirm=Confirm(risk="high", check="sale.order.check_void", approved_as="sale.order.void_ordered"),
 )
 def void_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     """Void (delete) an open check with nothing on it: it is kept as voided, never erased. One with something ordered
@@ -334,21 +273,7 @@ def void_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     permission=VOID_PERMISSION,
     input=OrderRefIn,
     output=OrderVoidedOut,
-    ai=AI(
-        description="The manager's door to the very same void as sale.order.void, for an open check with something "
-        "ordered or charged on it: kept as voided, never erased. An empty check is voided with sale.order.void.",
-        risk="high",
-        asks={
-            "en": (
-                "throw away table 5's check even though it has drinks on it",
-                "void that check with food on it, I'm the manager",
-            ),
-            "es": (
-                "anula la cuenta de la 5 aunque tenga cosas",
-                "cancela la cuenta de la mesa 2 con lo que ya han tomado, lo autorizo yo",
-            ),
-        },
-    ),
+    confirm=Confirm(risk="high"),
 )
 def void_ordered(ctx: OperationContext, data: OrderRefIn) -> dict:
     """Void (delete) an open check with something ordered or charged on it: it is kept as voided, never erased, and
@@ -383,24 +308,9 @@ def _void_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     permission="sale.add_sale",
     input=OrderSetLabelIn,
     output=OrderOut,
-    ai=AI(
-        description="Set the title of an open check (e.g. «Table 4», «Ana — terrace»): how it is recognised among the open "
-        "checks when it is parked. Find a check the person names with sale.order.list(search=...); never ask them for "
-        "order_id.",
-        risk="normal",
-        asks={
-            "en": (
-                "call this check 'Ana, terrace'",
-                "name the tab Table 4",
-            ),
-            "es": (
-                "ponle de nombre «Ana — terraza» a la cuenta",
-                "llama a esta cuenta «Mesa 4»",
-            ),
-        },
-    ),
 )
 def set_label(ctx: OperationContext, data: OrderSetLabelIn) -> dict:
+    """Sets the title of an open check (Table 4, Ana — terrace): how it is recognised among the open checks."""
     order = _still_open(data.order_id)
     order.label = data.label
     order.save(update_fields=["label", "updated_at"])
@@ -416,25 +326,10 @@ def set_label(ctx: OperationContext, data: OrderSetLabelIn) -> dict:
     permission="sale.add_sale",
     input=OrderSetStaffIn,
     output=OrderOut,
-    ai=AI(
-        description="Say who serves an open check (a member of Staff), or empty for whoever holds the session: the lines "
-        "added from then on are theirs, the kitchen ticket names them and the sale is theirs; the lines already on it "
-        "keep whoever they had. Resolve the check with sale.order.list(search=...) and the person with "
-        "staff.member.list(search=...); never ask for order_id or staff_id.",
-        risk="normal",
-        asks={
-            "en": (
-                "Lucia is serving table 6",
-                "put Sergio in charge of the terrace check",
-            ),
-            "es": (
-                "la cuenta de la mesa 6 la atiende Lucía",
-                "que la cuenta de la terraza la lleve Sergio",
-            ),
-        },
-    ),
 )
 def set_staff(ctx: OperationContext, data: OrderSetStaffIn) -> dict:
+    """Sets who serves an open check (a member of Staff), or empty for whoever holds the session. The lines added
+    from then on, its kitchen ticket and its sale are theirs."""
     order = _still_open(data.order_id)
     order.staff_name = member_name(ctx, data.staff_id)
     order.staff_id = data.staff_id
@@ -450,24 +345,9 @@ def set_staff(ctx: OperationContext, data: OrderSetStaffIn) -> dict:
     permission="sale.add_sale",
     input=OrderSetAppointmentIn,
     output=OrderOut,
-    ai=AI(
-        description="Link an open check to the appointment it charges (or unlink it): charging it then tells the diary. "
-        "Find the check with sale.order.list(search=...) and the appointment by customer, service or date with "
-        "appointment.appointment.list; never ask the person for order_id or appointment_id.",
-        risk="normal",
-        asks={
-            "en": (
-                "this ticket is for Ana's 5 o'clock appointment",
-                "link the check to Marta's appointment",
-            ),
-            "es": (
-                "esta cuenta es de la cita de Ana de las 5",
-                "asocia la cuenta a la cita de Marta",
-            ),
-        },
-    ),
 )
 def set_appointment(ctx: OperationContext, data: OrderSetAppointmentIn) -> dict:
+    """Links an open check to the appointment it charges, or unlinks it: charging the check then tells the diary."""
     order = _still_open(data.order_id)
     # What it already charged was of the appointment it had then.
     order.lines.filter(sale__isnull=False, appointment_id=None).update(appointment_id=order.appointment_id)

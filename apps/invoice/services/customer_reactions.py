@@ -5,7 +5,7 @@ emails, and of their quotes', keeps no address."""
 from django.db.models import Q
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.customer.queries.reads import find_customer
@@ -25,7 +25,6 @@ from base.schemas.customer_events import MergedIn
     permission="invoice.reassign_customer",  # Declared by no role: only the system context holds it.
     input=MergedIn,
     output=ReassignedOut,
-    ai=INTERNAL,
 )
 def reassign_customer(ctx: OperationContext, data: MergedIn) -> dict:
     """The quotes and the invoices of a card merged into another point to the card that stays. A quote named as the
@@ -59,13 +58,10 @@ def _move(ctx: OperationContext, quote: Quote, stays, *, was: str) -> None:
     permission=DELIVER,
     input=ForgetCustomerIn,
     output=ForgottenOut,
-    ai={
-        "description": "Platform reaction to customer.customer.erased (GDPR): the emails of the card's invoices and "
-        "quotes lose the address they went to; the rest of their log stays.",
-        "risk": "normal",
-    },
 )
 def forget_customer(ctx: OperationContext, data: ForgetCustomerIn) -> dict:
+    """Platform reaction to customer.customer.erased (GDPR): the emails of the card's invoices and quotes lose the
+    address they went to; the rest of their log stays."""
     theirs = Q(invoice__customer_id=data.id) | Q(quote__customer_id=data.id)
     addressed = InvoiceEmail.objects.filter(theirs).exclude(to_address="")
     return {"forgotten": addressed.update(to_address="")}

@@ -5,7 +5,7 @@ import { useLiveClient } from '@erplora/ui/sdk';
 import { computed, ref } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import type { AgentUsage } from '../operations';
+import type { AgentUsageOut } from '../../../../frontend/generated/operation-types/agent';
 
 const props = defineProps<{
   /** The page itself could not be read: the card says so, and its Retry is the page's too. */
@@ -15,7 +15,7 @@ const emit = defineEmits<{ retry: [] }>();
 
 const client = useLiveClient();
 const { t, locale } = useBaseI18n();
-const usage = ref<AgentUsage | null>(null);
+const usage = ref<AgentUsageOut | null>(null);
 const failed = ref(false);
 
 const figure = computed(() => {

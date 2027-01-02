@@ -6,7 +6,7 @@ names its writes give them. A report prints any session the person sees, found a
 finds it."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.cash_register.models import Register
 from apps.cash_register.queries.registers import find_register, register_to_open
@@ -31,7 +31,6 @@ def _drawer(register: Register | None) -> dict:
     permission=None,  # any of SESSION_WRITES, checked below
     input=SessionRefIn,
     output=SessionFoundOut,
-    ai=INTERNAL,
 )
 def find_said_session(ctx: OperationContext, data: SessionRefIn) -> dict:
     """The session a count, a cash in or out or a close goes to: the one said, else the open one; still open."""
@@ -46,7 +45,6 @@ def find_said_session(ctx: OperationContext, data: SessionRefIn) -> dict:
     permission="cash_register.add_session",
     input=RegisterSaidIn,
     output=DrawerFoundOut,
-    ai=INTERNAL,
 )
 def find_drawer_to_open(ctx: OperationContext, data: RegisterSaidIn) -> dict:
     """The drawer a session opens at; none said, the only active one, or none when there are several."""
@@ -59,7 +57,6 @@ def find_drawer_to_open(ctx: OperationContext, data: RegisterSaidIn) -> dict:
     permission="cash_register.manage_settings",
     input=RegisterSaidIn,
     output=DrawerFoundOut,
-    ai=INTERNAL,
 )
 def find_said_drawer(ctx: OperationContext, data: RegisterSaidIn) -> dict:
     """The drawer a change renames or turns on or off, also one turned off."""

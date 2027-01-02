@@ -9,7 +9,7 @@ import { computed } from 'vue';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import ChatPageCard from '../components/ChatPageCard.vue';
-import type { SettingsOut } from '../operations';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/chat';
 import '../../../../base/frontend/settings.css';
 
 interface Form {

@@ -18,7 +18,7 @@ import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useLocale, useT } from '../../composables/useT';
 import { refusal } from '../../lib/refusal';
 import { taxLabel } from '../../lib/taxLabel';
-import type { DepartmentOut } from '../../operations/settings';
+import type { DepartmentOut } from '../../../../../frontend/generated/operation-types/sale';
 import TaxCategoryPicker from '../TaxCategoryPicker.vue';
 import PositionField from './PositionField.vue';
 

@@ -28,7 +28,7 @@ import { formatDate } from '../../../invoice/frontend/lib/format';
 import { useExpenseUploads } from '../composables/useExpenseUploads';
 import { ALL_DATES, readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';
 import { paymentLabel, paymentOptions } from '../lib/payment';
-import type { ExpenseCategory, ExpenseKind, ExpenseListStatus, ExpenseRow, ExpenseSort } from '../operations/expense';
+import type { ExpenseListIn, ExpenseOut, ExpenseRowOut } from '../../../../frontend/generated/operation-types/expense';
 import ExpenseListFigures from './ExpenseListFigures.vue';
 import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 import ExpenseUpload from './ExpenseUpload.vue';
@@ -38,9 +38,9 @@ const LIST_PATH = '/expense/expenses';
 const FILTER_KEYS = ['status', 'paid', 'kind', 'category', 'supplier_id', 'no_data'];
 const PERIOD_KEYS = ['period', 'date_from', 'date_to'];
 /** What an expense keeps, and what the list reads of the confirmed ones: still to pay, and overdue. */
-const STATUSES: ExpenseListStatus[] = ['reading', 'to_review', 'confirmed', 'unpaid', 'overdue'];
-const KINDS: ExpenseKind[] = ['invoice', 'receipt'];
-const CATEGORIES: ExpenseCategory[] = ['goods', 'supplies', 'rent', 'services', 'repairs', 'insurance', 'marketing', 'transport', 'bank_fees', 'other'];
+const STATUSES: NonNullable<ExpenseListIn['status']>[] = ['reading', 'to_review', 'confirmed', 'unpaid', 'overdue'];
+const KINDS: ExpenseOut['kind'][] = ['invoice', 'receipt'];
+const CATEGORIES: NonNullable<ExpenseListIn['category']>[] = ['goods', 'supplies', 'rent', 'services', 'repairs', 'insurance', 'marketing', 'transport', 'bank_fees', 'other'];
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const route = useRoute();
@@ -49,12 +49,12 @@ const session = useSession();
 const client = useLiveClient();
 const canManage = computed(() => session.can('expense.manage'));
 const pages = useTablePages();
-const sort = ref<ExpenseSort>('created_at');
+const sort = ref<NonNullable<ExpenseListIn['sort']>>('created_at');
 const dir = ref<'asc' | 'desc'>('desc');
 
 /** A new order starts again from the first page. */
 function setSort(next: DataTableSort): void {
-  sort.value = next.sort as ExpenseSort;
+  sort.value = next.sort as NonNullable<ExpenseListIn['sort']>;
   dir.value = next.dir;
   pages.goToPage(0);
 }
@@ -109,7 +109,7 @@ const paidCommand = useCommand('expense.expense.mark_paid');
 // page alone is no reason.
 watch(() => JSON.stringify(listParams.value), () => pages.goToPage(0));
 
-const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
+const columns = computed<DataTableColumn<ExpenseRowOut>[]>(() => [
   {
     key: 'supplier_name', exportKey: 'title', label: t('expense.list.supplier'), format: (_value, row) => row.title,
     identity: { icon: () => 'ion:receipt-outline' }, sortable: true,
@@ -149,7 +149,7 @@ const filterFields = computed<DataTableFilterField[]>(() => [
 /** The days of the period picked above the table. */
 const screenFilters = computed<DataTableFilterField[]>(() => [{ key: 'date', type: 'daterange', label: t('expense.list.date') }]);
 
-const actions = computed<DataTableAction<ExpenseRow>[]>(() => canManage.value ? [{
+const actions = computed<DataTableAction<ExpenseRowOut>[]>(() => canManage.value ? [{
   id: 'paid',
   label: t('expense.list.markPaid'),
   ariaLabel: (row) => `${t('expense.list.markPaid')}: ${row.supplier_name || row.file_name}`,
@@ -164,7 +164,7 @@ async function changeQuery(values: Record<string, string>, replaced = ['search',
 }
 
 /** A figure of the strip pressed: the list shows its status, or every status. */
-function pickStatus(picked: ExpenseListStatus | undefined): void {
+function pickStatus(picked: NonNullable<ExpenseListIn['status']> | undefined): void {
   void changeQuery(picked ? { status: picked } : {}, ['status']);
 }
 
@@ -177,7 +177,7 @@ function selectPeriod(selection: ExpensePeriodSelection | null): void {
 
 const amount = (value: number) => formatMoney(value, locale.value, money.value);
 
-async function markPaid(row: ExpenseRow): Promise<void> {
+async function markPaid(row: ExpenseRowOut): Promise<void> {
   try {
     await paidCommand.run({ id: row.id });
     toastSuccess(t('expense.list.paidDone'));
@@ -186,7 +186,7 @@ async function markPaid(row: ExpenseRow): Promise<void> {
   }
 }
 
-function onAction(event: { actionId: string; row: ExpenseRow }): void {
+function onAction(event: { actionId: string; row: ExpenseRowOut }): void {
   if (event.actionId === 'paid') void markPaid(event.row);
 }
 

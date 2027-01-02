@@ -11,14 +11,13 @@ import { computed, ref } from 'vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatDateTime } from '../lib/format';
-import type { LogAction } from '../operations/fields';
-import type { LogOut, LogSort } from '../operations/history';
+import type { LogListIn, LogOut } from '../../../../frontend/generated/operation-types/kitchen';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('kitchen');
 
-const ACTIONS: readonly LogAction[] = [
+const ACTIONS: readonly LogOut['action'][] = [
   'received',
   'created',
   'started',
@@ -41,10 +40,10 @@ const { data: settings } = useLive('kitchen.settings.get', {});
 const timezone = computed(() => settings.value?.timezone ?? 'Europe/Madrid');
 
 const filters = ref<DataTableFilters>({});
-const table = useServerTable<LogSort>({
+const table = useServerTable<NonNullable<LogListIn['sort']>>({
   operation: 'kitchen.log.list',
   sort: '-created_at',
-  filters: () => (filters.value.action ? { action: filters.value.action as LogAction } : {}),
+  filters: () => (filters.value.action ? { action: filters.value.action as LogOut['action'] } : {}),
 });
 const paging = tablePaging(table);
 

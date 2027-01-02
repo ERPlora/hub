@@ -5,12 +5,12 @@ import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import { mountTip } from '../__tests__/mount-tip';
-import type { TipFiguresOut } from '../operations';
+import type { FiguresOut } from '../../../../frontend/generated/operation-types/tip';
 import TipFigures from './TipFigures.vue';
 
-const FIGURES: TipFiguresOut = { card: 1000, cash: 250, other: 50, total: 1300, count: 3 };
+const FIGURES: FiguresOut = { card: 1000, cash: 250, other: 50, total: 1300, count: 3 };
 
-async function setup(figures: TipFiguresOut | null, locale: 'en' | 'es' = 'en') {
+async function setup(figures: FiguresOut | null, locale: 'en' | 'es' = 'en') {
   const m = await mountTip(TipFigures, { locale, props: { figures, testid: 'tip-day' } });
   await m.live();
   const cards = () => m.wrapper.findAllComponents(StatCard as unknown as Component).map((card) => card.props() as Record<string, unknown>);

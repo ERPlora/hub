@@ -22,12 +22,18 @@ import { useCustomerChoice } from '../composables/useCustomerChoice';
 import { useT } from '../composables/useT';
 import { WEEKDAYS } from '../lib/clock';
 import { chosenTerms, type ServiceFacts } from '../lib/pickers';
-import type { Frequency, MaterializeOut, RecurringCreateIn, RecurringOut, RecurringUpdatedOut, RecurringUpdateIn } from '../operations/series';
+import type {
+  MaterializeOut,
+  RecurringCreateIn,
+  RecurringOut,
+  RecurringUpdatedOut,
+  RecurringUpdateIn,
+} from '../../../../frontend/generated/operation-types/appointment';
 import SeriesScopeHint from './SeriesScopeHint.vue';
 import ServicesField from './ServicesField.vue';
 import StaffField from './StaffField.vue';
 
-const FREQUENCIES: readonly Frequency[] = ['daily', 'weekly', 'biweekly', 'monthly'];
+const FREQUENCIES: readonly RecurringOut['frequency'][] = ['daily', 'weekly', 'biweekly', 'monthly'];
 
 const props = withDefaults(
   defineProps<{
@@ -55,8 +61,8 @@ const facts = new Map<string, ServiceFacts>();
 const { customer, chooseCustomer } = useCustomerChoice(useGroupChange('customerGroup'));
 const services = ref<ComboOption[]>([]);
 const staff = ref<ComboOption | null>(null);
-const frequency = ref<Frequency>('weekly');
-const weekday = ref<number | null>(null);
+const frequency = ref<RecurringOut['frequency']>('weekly');
+const weekday = ref<RecurringOut['day_of_week']>(null);
 const startDate = ref('');
 const from = ref('');
 const time = ref('');
@@ -274,7 +280,7 @@ async function save(): Promise<void> {
             fill="outline"
             mode="md"
             interface="popover"
-            @ion-change="frequency = $event.detail.value as Frequency"
+            @ion-change="frequency = $event.detail.value as RecurringOut['frequency']"
           >
             <ion-select-option
               v-for="option in FREQUENCIES"
@@ -294,7 +300,7 @@ async function save(): Promise<void> {
             fill="outline"
             mode="md"
             interface="popover"
-            @ion-change="weekday = Number($event.detail.value)"
+            @ion-change="weekday = Number($event.detail.value) as RecurringOut['day_of_week']"
           >
             <ion-select-option
               v-for="day in WEEKDAYS"

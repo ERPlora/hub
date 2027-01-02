@@ -2,7 +2,7 @@
 // or, in cash, «Keep the change». It opens on the suggestion the settings mark (none: «No tip»), and another payment
 // method changes the suggestions but keeps an amount chosen; a percentage, or the change of the old method, goes back to
 // how the charge opens with that method.
-import type { SuggestionOut } from '../operations';
+import type { SuggestionOut } from '../../../../frontend/generated/operation-types/tip';
 
 export type Choice = { kind: 'none' } | { kind: 'suggestion'; index: number } | { kind: 'custom' } | { kind: 'change' };
 

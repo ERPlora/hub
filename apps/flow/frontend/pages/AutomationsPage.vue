@@ -25,7 +25,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import QuestionInbox from '../components/QuestionInbox.vue';
 import { useCatalog } from '../composables/useCatalog';
 import { provideBusinessClock } from '../composables/usePhrasing';
-import type { FlowOut } from '../operations/flows';
+import type { FlowOut } from '../../../../frontend/generated/operation-types/flow';
 
 provideBusinessClock();
 const route = useRoute();

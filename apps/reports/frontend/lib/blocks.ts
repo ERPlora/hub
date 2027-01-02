@@ -1,4 +1,4 @@
-import type { BlockOut } from '../operations';
+import type { BlockOut } from '../../../../frontend/generated/operation-types/reports';
 
 function numbered(blocks: readonly BlockOut[]): BlockOut[] {
   return blocks.map((block, index) => ({ ...block, position: index + 1 }));

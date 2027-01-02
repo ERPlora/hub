@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { choice } from '../__tests__/menu-view';
 import { click, mountCombo } from '../__tests__/mount-combo';
-import type { OptionOut } from '../operations';
+import type { OptionOut } from '../../../../frontend/generated/operation-types/combo';
 import ChoiceToggles from './ChoiceToggles.vue';
 
 const [source] = Object.values(

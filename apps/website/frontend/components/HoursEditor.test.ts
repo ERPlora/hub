@@ -6,7 +6,7 @@ import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fiel
 import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
 import { ionChecked, mountWebsite, settle } from '../__tests__/mount-website';
 import { defaultHours } from '../lib/hours';
-import type { DayHours } from '../operations';
+import type { DayHours } from '../../../../frontend/generated/operation-types/website';
 import HoursEditor from './HoursEditor.vue';
 
 async function editor(props: Record<string, unknown> = {}) {

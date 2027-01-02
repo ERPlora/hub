@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { shallowRef } from 'vue';
 
 import { errorFrame, flush, mountComposable } from '../__tests__/mount-verifactu';
-import type { EventOut } from '../operations/events';
+import type { EventOut } from '../../../../frontend/generated/operation-types/verifactu';
 import { MAX_LIMIT, useServerTable } from './useServerTable';
 
 const OP = 'verifactu.event.list';

@@ -6,7 +6,7 @@ import { Combo, InlineFeedback } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 
 import { leaveOf } from '../../../../base/frontend/__tests__/leaving-window';
-import type { AssignmentOut } from '../operations/assignments';
+import type { AssignmentOut } from '../../../../frontend/generated/operation-types/service';
 import { click, ionValue, mountOpen, page, settle } from '../__tests__/mount-service';
 import { service } from '../__tests__/service';
 import ImageField from '../../../../base/frontend/components/ImageField.vue';

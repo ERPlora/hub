@@ -35,7 +35,7 @@ import { useCustomerImport } from '../lib/useCustomerImport';
 import { withDescending } from '../lib/listSort';
 import { useCustomFieldList } from '../../../../base/frontend/lib/custom-field-list';
 import { listLink } from '../../../../base/frontend/lib/list-link';
-import type { CustomerListIn, CustomerRow } from '../operations/cards';
+import type { CustomerListIn, CustomerListRow } from '../../../../frontend/generated/operation-types/customer';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { readFailure } from '../../../../base/frontend/lib/live-read';
 
@@ -53,7 +53,7 @@ const list = useServerTable({ sort: 'name', sortForm: 'split' });
 /** The business's currency (its country's): «Spent» is painted and typed in it (customer-business-currency). */
 const money = useBusinessMoney();
 /** The business's own fields: searched and filtered with the rest, and written in the download. */
-const own = useCustomFieldList<CustomerRow>('customer.customer');
+const own = useCustomFieldList<CustomerListRow>('customer.customer');
 /** The table's filters (its funnel), as typed: «Spent» in the business's money. A filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
 // Only the filters that really apply narrow the list (an amount it cannot read does not); an amount typed before
@@ -69,7 +69,7 @@ const { data: result, status, pending, error, refresh } = useLiveList('customer.
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
 
-const columns = computed<DataTableColumn<CustomerRow>[]>(() => [
+const columns = computed<DataTableColumn<CustomerListRow>[]>(() => [
   { key: 'name', label: t('customer.list.columns.name'), sortable: true },
   ...(canContact.value
     ? [
@@ -125,7 +125,7 @@ const filterFields = computed<DataTableFilterField[]>(() => [
  *  it does not filter. */
 const filterErrors = computed(() => amountFilterErrors(filters.value, SPENT_ENDS, { t, locale: locale.value, money: money.value }));
 
-const actions = computed<DataTableAction<CustomerRow>[]>(() => [
+const actions = computed<DataTableAction<CustomerListRow>[]>(() => [
   { id: 'open', label: t('customer.list.view'), icon: 'ion:chevron-forward-outline', pinned: true },
   ...(canDelete.value
     ? [{ id: 'delete', label: t('customer.common.delete'), icon: 'ion:trash-outline', color: 'danger' }]
@@ -136,9 +136,9 @@ const creating = ref(false);
 const deleting = ref<{ id: string; name: string } | null>(null);
 const importer = useCustomerImport();
 
-const open = (row: CustomerRow) => router.push(`/customer/customers/${row.id}`);
+const open = (row: CustomerListRow) => router.push(`/customer/customers/${row.id}`);
 
-function onAction(event: { actionId: string; row: CustomerRow }): void {
+function onAction(event: { actionId: string; row: CustomerListRow }): void {
   if (event.actionId === 'open') void open(event.row);
   if (event.actionId === 'delete') deleting.value = { id: event.row.id, name: event.row.name };
 }

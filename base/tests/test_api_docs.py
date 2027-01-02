@@ -108,7 +108,7 @@ class TestTheDocument:
         assert set(answer) == {"document", "apps"}
         assert {app["id"] for app in answer["apps"]} == {tag for op in operations for tag in op["tags"]}
         tasks = document["paths"]["/api/task/tasks"]["get"]
-        assert tasks["description"] == operation_registry["task.task.list"].ai["description"]
+        assert tasks["description"] == description_of(operation_registry["task.task.list"])
 
     def test_a_call_says_only_what_its_operation_says_of_itself(self, client, olga):
         paths = self.document(client)["document"]["paths"]

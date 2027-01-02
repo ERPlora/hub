@@ -3,7 +3,7 @@
 // fields for the person to check, or why they stay as they were.
 import { describe, expect, it } from 'vitest';
 
-import type { PrinterSheetOut } from '../operations/printers';
+import type { PrinterSheetOut } from '../../../../frontend/generated/operation-types/printing';
 import { factoryDetails } from './setup';
 import { photoOffered, sheetRead } from './sheet';
 

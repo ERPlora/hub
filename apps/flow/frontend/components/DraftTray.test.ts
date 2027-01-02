@@ -3,7 +3,7 @@
 // draft the section does not show.
 import { describe, expect, it, vi } from 'vitest';
 
-import type { DraftOut } from '../operations/drafts';
+import type { DraftOut } from '../../../../frontend/generated/operation-types/flow';
 import { click, mountFlow, settle } from '../__tests__/mount-flow';
 import DraftTray from './DraftTray.vue';
 
@@ -14,12 +14,13 @@ const OP = 'flow.draft.list';
 const draft = (id: string, name: string): DraftOut => ({
   id,
   name,
-  definition: { steps: [] },
+  definition: { trigger: null, steps: [] },
   notes: [],
   status: 'pending',
   flow_id: null,
   created_at: '2026-10-15T10:00:00+02:00',
   created_by: 'ana',
+  by_platform: false,
 });
 
 async function setup(rows: DraftOut[], answer: [number, unknown] = [200, { ...draft('d1', 'x'), status: 'dismissed' }]) {

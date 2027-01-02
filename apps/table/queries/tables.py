@@ -15,7 +15,6 @@ from .floor import live_sessions, table_rows, tables_now
 from .lookups import find_table, find_zone
 from .paging import _page
 from .said_number import finds_table
-from apps.table.schemas.fields import SHOWN_STATUS_SAID
 from apps.table.schemas.tables import TableListIn, TableRefIn
 from apps.table.schemas.floor import TableOut, TablePage
 from base.ordering import list_order_for
@@ -83,26 +82,12 @@ def seat_refusal(table: Table):
     input=TableListIn,
     output=TablePage,
     expose_api=True,
-    ai={
-        "description": "List the tables of the room in natural order (2 before 10), each with its status right now "
-        "(available, occupied, reserved, blocked), its guests and since when, who serves it, its customer, what it has "
-        "run up, whether it asked for the bill and its next reservation of today or just past midnight. Filter "
-        "by zone, status (inactive: out of the service view) or number." + SHOWN_STATUS_SAID,
-        "asks": {
-            "en": (
-                "which tables are free right now?",
-                "what tables are occupied?",
-                "show me all the tables and how they are",
-            ),
-            "es": (
-                "¿qué mesas están libres ahora?",
-                "¿qué mesas tengo ocupadas?",
-                "enséñame cómo están todas las mesas",
-            ),
-        },
-    },
 )
 def list_tables(ctx: OperationContext, params: TableListIn) -> dict:  # noqa: C901
+    """Lists the tables of the room in natural order (2 before 10), each with its status right now, guests, waiter,
+    customer, amount run up and next reservation. Filters by zone, status, number, name, shape, seats and whether it is
+    active or in service; of its two statuses, shown_status is the one the screens show (inactive: out of the service
+    view with no check open)."""
     now = timezone.now()
     rows = (
         tables_now(now, ctx.scope)
@@ -147,25 +132,11 @@ def list_tables(ctx: OperationContext, params: TableListIn) -> dict:  # noqa: C9
     input=TableRefIn,
     output=TableOut,
     expose_api=True,
-    ai={
-        "description": "Get one table by its id or its number («table 4», with its zone if the number repeats): its "
-        "status right now, its open checks (two after a split), guests, waiter, customer and next reservation."
-        + SHOWN_STATUS_SAID,
-        "asks": {
-            "en": (
-                "how's table 4 doing?",
-                "is table 7 on the terrace free?",
-                "who's serving table 2?",
-            ),
-            "es": (
-                "¿cómo está la mesa 4?",
-                "¿está libre la 7 de la terraza?",
-                "¿quién atiende la mesa 2?",
-            ),
-        },
-    },
 )
 def get_table(ctx: OperationContext, params: TableRefIn) -> dict:
+    """Returns one table by its id or its number (and zone, when the number repeats), with its status right now, open
+    checks, guests, waiter and next reservation. After a split it has two open checks; of its two statuses, shown_status
+    is the one the screens show (inactive: out of the service view with no check open)."""
     now = timezone.now()
     shown = tables_now(now, ctx.scope).select_related("zone")
     return table_rows([find_table(params.id, params.table, params.zone, rows=shown)], now)[0]

@@ -1,9 +1,10 @@
 """The website app declares its module metadata, its menu entry, its permissions and what each role gets."""
 
+import inspect
+
 import pytest
 from django.apps import apps
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
-from live.operations import INTERNAL
 
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
@@ -107,9 +108,6 @@ def test_the_public_operations_need_no_permission_and_the_rest_do():
     assert operations["website.category.get"].permission == "website.manage"
 
 
-#: What only the editor's screen calls, never the assistant: an HTML page (the preview), a file in base64 (an image's
-#: upload, the QR's PNG or SVG) and the anonymous reads of the visitors' page. The assistant reads and changes the site
-#: with the rest, as the person who asks (every operation is a tool unless it cannot be one).
 #: What only the assistant's card reads, to name a record a save keeps: an image by the name of its file, a
 #: category of the catalog by its name. No tool, no route, nothing live.
 CARD_ONLY = {"website.image.get", "website.category.get"}
@@ -119,50 +117,25 @@ EXPORT_ONLY = {"website.image.download"}
 DOOR_ONLY = {"website.public.look"}
 #: What only the common QR piece reads: the cards it shows, prints and downloads as a PDF. No tool, no route.
 QR_PIECE_ONLY = {"website.qr.cards"}
-SCREEN_ONLY = {
-    "website.site.preview",
-    "website.image.upload",
-    "website.qr.get",
-    "website.public.site",
-    "website.public.catalog",
-    "website.public.reviews",
-    *CARD_ONLY,
-    *EXPORT_ONLY,
-    *DOOR_ONLY,
-    *QR_PIECE_ONLY,
-}
 
 
-def test_the_assistant_gets_every_operation_but_the_screen_only_ones():
+def test_what_visitors_read_and_the_files_of_the_screen_are_offered_to_no_model():
+    told = {name: op.not_for_models for name, op in website_operations().items() if op.not_for_models}
+    visitors = {"website.public.site", "website.public.catalog", "website.public.reviews"}
+    files = {"website.site.preview", "website.qr.get", "website.image.upload"}
+    assert told == dict.fromkeys(visitors | files, "system")
+
+
+def test_saving_shows_on_its_card_what_changes_and_no_write_is_of_high_risk():
     operations = website_operations()
-    assert {name for name, op in operations.items() if isinstance(op.ai, dict)} == {
-        "website.site.get",
-        "website.site.save",
-        "website.site.publish",
-        "website.site.unpublish",
-        "website.catalog.categories",
-    }
-    for name, op in operations.items():
-        if name in SCREEN_ONLY:
-            assert op.ai is INTERNAL, name
-            continue
-        assert isinstance(op.ai, dict), name
-        assert len(str(op.ai.get("description", "")).strip()) > 20, name
-        # What a person types to ask for it (``asks``): website is listed in LIVE_ASSISTANT_ASKS_REQUIRED.
-        expected = {"description", "asks", "risk"} if op.kind == "command" else {"description", "asks"}
-        if name == "website.site.save":
-            expected.add("summary")
-        assert set(op.ai) == expected, name
-        if op.kind == "command":
-            assert op.ai["risk"] in {"normal", "high"}, name
+    assert {name for name, op in operations.items() if op.confirmation.summary} == {"website.site.save"}
+    assert {name for name, op in operations.items() if op.confirmation.risk == "high"} == set()
 
 
-def test_saving_tells_the_assistant_to_send_the_whole_draft_it_read():
-    description = website_operations()["website.site.save"].ai["description"]
-    # The save replaces the draft: what the assistant leaves out goes back to empty, so it reads it first.
-    assert "website.site.get" in description and "whole" in description
-    for word in ("template", "palette", "mode", "hours", "hidden"):
-        assert word in description, word
+def test_saving_says_to_read_the_whole_draft_first_and_send_it_back():
+    # The save replaces the draft: what is left out goes back to empty, so it is read first.
+    said = inspect.getdoc(website_operations()["website.site.save"].fn)
+    assert "website.site.get" in said and "whole" in said
 
 
 def test_every_field_of_the_draft_is_described_for_the_assistant():

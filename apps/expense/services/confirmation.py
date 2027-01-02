@@ -9,6 +9,7 @@ from django.db import IntegrityError
 from django.db.models import F
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.operations import atomic, operation
@@ -34,19 +35,13 @@ POSSIBLE_DUPLICATE = _("It may be a duplicate of %(others)s: discard it, or conf
     input=ConfirmIn,
     output=ExpenseOut,
     expose_api=True,
-    ai={
-        "description": "Confirms a received invoice or receipt that was reviewed, by its id: it gets its place in the "
-        "year's register, the card of who issued it is filed and from then on it counts. When it looks like an expense "
-        "already there, it is only confirmed with other_invoice, once the person says it is a different one.",
-        "risk": "normal",
-        "check": "expense.expense.get",
-        "asks": {
-            "en": ("confirm the expense I have reviewed", "that expense is right, register it"),
-            "es": ("confirma el gasto de la luz, ya está revisado", "confirma ese gasto, ya lo he revisado"),
-        },
-    },
+    confirm=Confirm(check="expense.expense.get"),
 )
 def confirm(ctx: OperationContext, data: ConfirmIn) -> dict:
+    """Confirms a reviewed invoice or receipt, by its id: it gets its place in the year's register and from then on counts.
+    The card of who issued it is filed among the suppliers. One that looks like an expense already there is refused
+    unless other_invoice is true, as it is a different one; one still being read or missing a required datum is refused
+    too, and one already confirmed stays as it is."""
     expense = find_expense(data.id, lock=True)
     if expense.status == Expense.Status.CONFIRMED:
         return detail(expense)

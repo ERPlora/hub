@@ -5,12 +5,12 @@
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { onScopeDispose, ref, watch } from 'vue';
 
-import type { AccountServers, DiscoverOut } from '../operations/accounts';
+import type { EmailAccountDiscoverOut, EmailAccountUpdateIn } from '../../../../frontend/generated/operation-types/email_inbox';
 
 const COMPLETE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PAUSE_MS = 600;
 
-function serversOf(found: DiscoverOut): AccountServers | null {
+function serversOf(found: EmailAccountDiscoverOut): Omit<EmailAccountUpdateIn, 'account_id' | 'password'> | null {
   const { imap_host, imap_port, imap_security, imap_username, smtp_host, smtp_port, smtp_security, smtp_username } = found;
   if (!found.found || !imap_host || !imap_port || !imap_security || !smtp_host || !smtp_port || !smtp_security) return null;
   return {
@@ -31,7 +31,7 @@ export function useDiscovery(address: () => string, pauseMs = PAUSE_MS) {
   const microsoft = ref(false);
   const signIn = ref(false);
   const notFound = ref(false);
-  const servers = ref<AccountServers | null>(null);
+  const servers = ref<Omit<EmailAccountUpdateIn, 'account_id' | 'password'> | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
   let asked = '';
 

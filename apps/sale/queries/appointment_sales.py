@@ -7,7 +7,7 @@ from uuid import UUID
 
 from django.db.models import Q
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.models.sales import Sale
@@ -47,7 +47,6 @@ def open_check_of(appointment_id: UUID) -> Order | None:
     permission="sale.add_sale",
     input=AppointmentSalesIn,
     output=AppointmentSalesOut,
-    ai=INTERNAL,
 )
 def sales_of_appointment(ctx: OperationContext, params: AppointmentSalesIn) -> dict:
     lines = OrderLine.objects.of_appointment(params.appointment_id).select_related("order", "sale")

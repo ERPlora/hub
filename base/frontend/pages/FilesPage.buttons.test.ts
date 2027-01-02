@@ -4,12 +4,12 @@ import { describe, expect, it } from 'vitest';
 
 import { iconOnly, iconOnlyNamed } from '../__tests__/icon-only';
 import { mountBase, OWNER } from '../__tests__/mount-base';
-import type { FilesListing } from '../operations/files';
+import type { FileListOut } from '../../../frontend/generated/operation-types/base';
 import FilesPage from './FilesPage.vue';
 
 const ADMIN = { ...OWNER, permissions: [...OWNER.permissions, 'base.view_files', 'base.upload_files', 'base.delete_files'] };
 
-const LISTING: FilesListing = {
+const LISTING: FileListOut = {
   folder: 'Facturas',
   crumbs: [{ path: 'Facturas', name: 'Facturas' }],
   folders: [{ path: 'Facturas', name: 'Facturas', children: [] }],
@@ -21,10 +21,14 @@ const LISTING: FilesListing = {
       modified: '2026-10-24T08:00:00Z',
       content_type: 'application/pdf',
       preview: 'pdf',
+      opens: '',
+      read: null,
     },
   ],
   space: { used_bytes: 2048, limit_bytes: null },
   can: { upload: true, delete: true },
+  app: '',
+  app_folders: [],
 };
 
 async function open(locale: 'en' | 'es' = 'en') {

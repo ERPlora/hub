@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { click, EMPLOYEE } from '../__tests__/mount-inbox';
 import { message, NOW, setupThread as setup } from '../__tests__/thread-view';
-import type { NoteOut } from '../operations/notes';
+import type { NoteOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 
 const UNDELIVERABLE = "The customer's number cannot receive WhatsApp messages: they may not have WhatsApp or may need to update it.";
 

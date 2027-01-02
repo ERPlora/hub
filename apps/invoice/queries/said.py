@@ -7,7 +7,7 @@ route: each read takes its data by the names its writes give them, and asks the 
 from dataclasses import replace
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.customer.queries.said import NOTHING_SAID, said_customer
 from apps.invoice.queries.quotes import find_quote
@@ -35,7 +35,6 @@ ANY_SALE = frozenset({"sale.view_sale", "sale.view_all_sales"})
     permission=None,  # any of INVOICE_WRITES, checked below: no more than the writes it checks ask for
     input=InvoiceRefIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_invoice(ctx: OperationContext, data: InvoiceRefIn) -> dict:
     """The invoice a write takes by its number, among those the caller sees."""
@@ -50,7 +49,6 @@ def find_said_invoice(ctx: OperationContext, data: InvoiceRefIn) -> dict:
     permission="invoice.add_quote",
     input=QuoteRefIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_quote(ctx: OperationContext, data: QuoteRefIn) -> dict:
     """The quote a write takes by its number."""
@@ -64,7 +62,6 @@ def find_said_quote(ctx: OperationContext, data: QuoteRefIn) -> dict:
     permission="invoice.add_invoice",
     input=SaleRefIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_said_sale(ctx: OperationContext, data: SaleRefIn) -> dict:
     """The sale an invoice is issued from."""
@@ -79,7 +76,6 @@ def find_said_sale(ctx: OperationContext, data: SaleRefIn) -> dict:
     permission=None,  # ISSUING, checked below
     input=DocumentCustomerIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_invoice_customer(ctx: OperationContext, data: DocumentCustomerIn) -> dict:
     """The customer an invoice is made out to; without a card, the one the words name, if any."""
@@ -93,7 +89,6 @@ def find_invoice_customer(ctx: OperationContext, data: DocumentCustomerIn) -> di
     permission="invoice.add_quote",
     input=DocumentCustomerIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def find_quote_customer(ctx: OperationContext, data: DocumentCustomerIn) -> dict:
     """The customer a quote is made out to; an empty card unlinks the one it has, whatever words come beside it."""

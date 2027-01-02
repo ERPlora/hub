@@ -3,7 +3,7 @@
 // person reads it, a dash without one.
 import { useBaseI18n } from '../lib/i18n';
 import { customFieldText } from '../lib/custom-fields';
-import type { CustomFieldValueOut } from '../operations/custom_fields';
+import type { CustomFieldValueOut } from '../lib/custom-fields';
 
 withDefaults(defineProps<{ fields: readonly CustomFieldValueOut[]; testid?: string }>(), { testid: 'custom-field-facts' });
 

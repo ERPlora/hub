@@ -8,12 +8,12 @@ vi.mock('@erplora/ui/shell', async (original) => ({
 }));
 
 import { expenseDetail, expenseRow } from '../__tests__/fixtures';
-import type { ExpenseRow } from '../operations/expense';
+import type { ExpenseRowOut } from '../../../../frontend/generated/operation-types/expense';
 import { flush, mountExpense } from '../__tests__/mount-expense';
 import { useExpenseUploads } from './useExpenseUploads';
 
 async function setup(names: string[]) {
-  const source = ref<ExpenseRow[]>([]);
+  const source = ref<ExpenseRowOut[]>([]);
   const opened: string[] = [];
   const reviewed: string[] = [];
   const Host = defineComponent({

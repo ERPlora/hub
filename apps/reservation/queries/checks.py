@@ -2,7 +2,7 @@
 (``judging``, as the write asks it), so nobody says yes to a reservation the Hub then refuses. No tool and no route."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.customer.queries.reads import find_customer
 from apps.reservation.queries.business import current_settings
@@ -22,7 +22,6 @@ from apps.reservation.schemas.waitlist import WaitlistConvertIn
     permission="reservation.add_reservation",
     input=ReservationIn,
     output=BookingGuestOut,
-    ai=INTERNAL,
 )
 def check_booking(ctx: OperationContext, data: ReservationIn) -> dict:
     """Whom a booking is for — the card chosen, or the one with the phone a staff booking gives alone, refused when
@@ -43,7 +42,6 @@ def check_booking(ctx: OperationContext, data: ReservationIn) -> dict:
     permission="reservation.change_reservation",
     input=ReservationPatchIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def check_change(ctx: OperationContext, data: ReservationPatchIn) -> dict:
     """The reservation a change takes, once the book takes the change."""
@@ -58,7 +56,6 @@ def check_change(ctx: OperationContext, data: ReservationPatchIn) -> dict:
     permission="reservation.change_waitlistentry",
     input=WaitlistConvertIn,
     output=FoundOut,
-    ai=INTERNAL,
 )
 def check_convert(ctx: OperationContext, data: WaitlistConvertIn) -> dict:
     """The place on the waiting list that becomes a reservation, once the book takes it."""

@@ -14,7 +14,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 
 import { useT } from '../composables/useT';
 import { blankRows, type IntervalRow, payloadOf, rowsOf } from '../lib/intervals';
-import type { OverrideOut } from '../operations';
+import type { OverrideOut } from '../../../../frontend/generated/operation-types/schedule';
 import IntervalsEditor from './IntervalsEditor.vue';
 
 const props = defineProps<{

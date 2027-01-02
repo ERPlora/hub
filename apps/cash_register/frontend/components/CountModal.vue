@@ -20,19 +20,19 @@ import { useLocale, useT } from '../composables/useT';
 import { countTotal, pieces } from '../lib/count';
 import { formatFace, formatMoney } from '../lib/money';
 import { refusal } from '../lib/refusal';
-import type { CountType } from '../operations/fields';
+import type { CountOut } from '../../../../frontend/generated/operation-types/cash_register';
 
 const props = defineProps<{ session: { id: string; number: string } | null }>();
 
 const open = defineModel<boolean>('open', { required: true });
-const emit = defineEmits<{ counted: [count: { type: CountType; total: number }] }>();
+const emit = defineEmits<{ counted: [count: { type: CountOut['type']; total: number }] }>();
 
 const t = useT();
 const locale = useLocale();
 const currency = useLive('cash_register.currency.get', {});
 const command = useAttemptedWrite('cash_register.count.add', 'cash-count');
 
-const type = shallowRef<CountType>('closing');
+const type = shallowRef<CountOut['type']>('closing');
 const notes = shallowRef('');
 const boxes = ref<Record<string, string>>({});
 const typedTotal = shallowRef('');

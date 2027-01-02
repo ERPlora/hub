@@ -9,7 +9,7 @@ import { IonCheckbox, IonInput, IonSelect, IonSelectOption, IonTextarea } from '
 import { computed, ref } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
-import type { CustomFieldValueOut } from '../operations/custom_fields';
+import type { CustomFieldValueOut } from '../lib/custom-fields';
 
 const values = defineModel<Record<string, string>>({ required: true });
 const props = withDefaults(

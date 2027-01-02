@@ -7,9 +7,9 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { paymentLabel } from '../lib/payment';
-import type { ExpenseDetail } from '../operations/expense';
+import type { ExpenseOut } from '../../../../frontend/generated/operation-types/expense';
 
-const props = defineProps<{ expense: ExpenseDetail }>();
+const props = defineProps<{ expense: ExpenseOut }>();
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const reading = computed(() => props.expense.status === 'reading');

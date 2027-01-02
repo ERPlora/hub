@@ -9,18 +9,15 @@ from apps.agent.gateway import Call
 from apps.agent.task import Task
 from apps.task.models import Task as Todo
 from base.operations_told import MAX_CHARS
-from base.tests.agent_turns import operations_catalog, written_catalog
 
 from .conftest import HUB_DB, A, turn_off, with_replies
-
-__all__ = ["operations_catalog", "written_catalog"]
 
 CREATE = "task.task.create"
 LIST = "task.task.list"
 
 
 @pytest.fixture(autouse=True)
-def working(in_business_a, operations_catalog):
+def working(in_business_a):
     with_replies(1000)
 
 

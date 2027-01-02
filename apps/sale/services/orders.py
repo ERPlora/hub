@@ -8,6 +8,7 @@ from django.db import IntegrityError
 from django.db.models import F, Max, Sum
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import atomic, operation
@@ -205,32 +206,19 @@ def _guard_covered(line: OrderLine) -> None:
     permission="sale.add_sale",
     input=OrderOpenIn,
     output=OrderOut,
-    # A dict, not AI(...): AI has no ``items``, who says each line on the card (base.cards.card_items).
-    ai={
-        "description": "Open a check (an open ticket), empty or with lines: products of the catalog (by id, SKU or name, priced "
-        "by the catalog and frozen), services of Services (by id or name) and, with the open-price permission, "
-        "open-price lines by department. A title helps find it among the open checks. An appointment has one open "
-        "check at a time: opening it again answers that check (already) and adds nothing.",
-        "risk": "normal",
-        "asks": {
-            "en": (
-                "start a check for table 4",
-                "open a tab for Ana with two beers",
-                "open a ticket with a coffee",
-            ),
-            "es": (
-                "ábreme una cuenta para la mesa 4",
-                "abre la cuenta de la terraza con dos cañas",
-                "abre un ticket con un café",
-            ),
-        },
-        "items": assistant_lines.CHECK_LINES,
-        "summary": card_order.unnamed(
+    confirm=Confirm(
+        summary=card_order.unnamed(
             "sale.order.open", BLANK_CHECK, "label", "appointment_id", *assistant_lines.CHECK_LINES
         ),
-    },
+        items=assistant_lines.CHECK_LINES,
+    ),
 )
 def open_order(ctx: OperationContext, data: OrderOpenIn) -> dict:
+    """Opens a check (an open ticket), empty or with lines: catalog products, services, menus and, with the
+    open-price permission, open-price lines.
+
+    Each line's price is frozen on it. An appointment has one open check at a time: opening it again answers that
+    check and adds nothing."""
     # An appointment has one open check at a time: a second «Charge» answers it as it is (``already``).
     if data.appointment_id is not None and (existing := open_check_of(data.appointment_id)):
         return {**order_detail(existing), "already": True}

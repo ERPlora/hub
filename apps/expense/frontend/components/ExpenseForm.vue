@@ -11,7 +11,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { expectedTotal, totalMismatch, withTotal, workedOutAfter, type ExpenseDraft, type TaxLineDraft } from '../lib/expenseDraft';
 import { paymentOptions } from '../lib/payment';
-import type { ExpenseCategory, ExpenseKind } from '../operations/expense';
+import type { ExpenseListIn, ExpenseOut } from '../../../../frontend/generated/operation-types/expense';
 import ExpenseChoiceSegment from './ExpenseChoiceSegment.vue';
 import ExpenseVatLine from './ExpenseVatLine.vue';
 
@@ -22,7 +22,7 @@ const { fieldErrors: errors, changed } = useFormRefusal(useTemplateRef('expenseF
 const vatLinesChanged = useGroupChange('vatGroup');
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
-const categories: ExpenseCategory[] = ['goods', 'supplies', 'rent', 'services', 'repairs', 'insurance', 'marketing', 'transport', 'bank_fees', 'other'];
+const categories: NonNullable<ExpenseListIn['category']>[] = ['goods', 'supplies', 'rent', 'services', 'repairs', 'insurance', 'marketing', 'transport', 'bank_fees', 'other'];
 const mismatch = computed(() => totalMismatch(model.value, money.value));
 const expected = computed(() => formatMoney(expectedTotal(model.value, money.value), locale.value, money.value));
 /** A receipt need not carry a number: it says so under the field, so that the label fits half a row on a tablet. */
@@ -42,13 +42,13 @@ function input(field: keyof ExpenseDraft, event: CustomEvent): void {
 }
 
 /** What confirming asks of one kind of document only: switching to the other kind takes their reasons away. */
-const ASKED_ONLY_OF: Record<ExpenseKind, readonly string[]> = { invoice: ['number', 'vat_breakdown'], receipt: ['total'] };
+const ASKED_ONLY_OF: Record<ExpenseOut['kind'], readonly string[]> = { invoice: ['number', 'vat_breakdown'], receipt: ['total'] };
 const LINE_FIELD = /^vat_breakdown\.(\d+)\./;
 
 function setKind(kind: string): void {
   if (kind === model.value.kind) return;
   for (const field of ASKED_ONLY_OF[model.value.kind]) changed(field);
-  change('kind', kind as ExpenseKind);
+  change('kind', kind as ExpenseOut['kind']);
 }
 
 function setVat(index: number, line: TaxLineDraft): void {
@@ -156,7 +156,7 @@ function removeVat(index: number): void {
         :error-text="errors.category"
         :aria-invalid="errors.category ? 'true' : 'false'"
         :class="{ 'ion-invalid ion-touched': errors.category }"
-        @ion-change="change('category', String($event.detail.value ?? '') as ExpenseCategory)"
+        @ion-change="change('category', String($event.detail.value ?? '') as NonNullable<ExpenseListIn['category']>)"
       >
         <ion-select-option value="">
           {{ $t('expense.categories.none') }}

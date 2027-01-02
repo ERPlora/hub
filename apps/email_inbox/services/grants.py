@@ -7,7 +7,7 @@ from uuid import UUID
 
 from django.utils import timezone
 from live.context import OperationContext, Scope, system_context
-from live.operations import INTERNAL, get, operation
+from live.operations import get, operation
 
 from apps.email_inbox import credentials, graph
 from apps.email_inbox.models import Account
@@ -22,7 +22,6 @@ from base import outbound
     permission=RECEIVE,
     input=KeepGrantIn,
     output=KeepGrantOut,
-    ai=INTERNAL,
 )
 def keep_grant(ctx: OperationContext, data: KeepGrantIn) -> dict:
     kept = Account.objects.filter(

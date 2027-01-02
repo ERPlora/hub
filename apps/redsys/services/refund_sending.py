@@ -73,9 +73,9 @@ def send(scope: Scope, refund_id: UUID) -> None:
     permission=SYSTEM,
     input=RefundRefIn,
     output=ClaimOut,
-    ai={"description": "System only: takes a refund to ask Redsys for it, so that nobody else asks for it."},
 )
 def claim(ctx: OperationContext, data: RefundRefIn) -> dict:
+    """Takes a refund to ask Redsys for it, so that nobody else asks for it."""
     taken = Refund.objects.filter(pk=data.id, status=Refund.Status.PENDING).update(
         status=Refund.Status.SENDING, sent_at=timezone.now()
     )
@@ -99,9 +99,9 @@ def claim(ctx: OperationContext, data: RefundRefIn) -> dict:
     permission=SYSTEM,
     input=RecordIn,
     output=RecordOut,
-    ai={"description": "System only: keeps what Redsys answered to a refund asked of it."},
 )
 def record(ctx: OperationContext, data: RecordIn) -> dict:
+    """Keeps what Redsys answered to a refund asked of it."""
     payment = Payment.objects.select_for_update(of=("self",)).get(refunds__pk=data.id)
     refund = payment.refunds.get(pk=data.id)
     if refund.status != Refund.Status.SENDING:

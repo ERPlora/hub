@@ -1,8 +1,7 @@
 // The card's form, one shape for «Add» (CUSTOMER-F01) and «Edit» (F04): the product's split (name,
 // phone, email, tax id and company in sight; the rest behind «More details»), what «Add» sends in one
 // call and what «Save» sends (only what changed). Every rule on the values is the server's.
-import type { CustomerDetailOut, CustomerIn, CustomerPatchIn } from '../operations/cards';
-import type { CustomerSource, CustomerStage, PreferredChannel } from '../operations/fields';
+import type { CustomerCreateIn, CustomerDetailOut, CustomerPatchIn } from '../../../../frontend/generated/operation-types/customer';
 
 /** Everything the form edits; dates as `YYYY-MM-DD` or `''`; an email or a phone the card came without, `null`. */
 export interface CustomerFields {
@@ -17,9 +16,9 @@ export interface CustomerFields {
   country: string;
   birthday: string;
   anniversary: string;
-  source: CustomerSource;
-  lifecycle_stage: CustomerStage;
-  preferred_channel: PreferredChannel;
+  source: CustomerDetailOut['source'];
+  lifecycle_stage: CustomerDetailOut['lifecycle_stage'];
+  preferred_channel: CustomerDetailOut['preferred_channel'];
   notes: string;
   is_active: boolean;
 }
@@ -43,7 +42,7 @@ export const MORE_FIELDS: readonly CustomerField[] = [
   'notes',
 ];
 
-export const STAGES: readonly CustomerStage[] = [
+export const STAGES: readonly CustomerDetailOut['lifecycle_stage'][] = [
   'lead',
   'prospect',
   'first_purchase',
@@ -55,9 +54,9 @@ export const STAGES: readonly CustomerStage[] = [
 ];
 
 /** The sources a person picks; `import` is written by the import only. */
-export const PICKABLE_SOURCES: readonly CustomerSource[] = ['walk_in', 'phone', 'whatsapp', 'email', 'website', 'social', 'referral', 'other'];
+export const PICKABLE_SOURCES: readonly CustomerDetailOut['source'][] = ['walk_in', 'phone', 'whatsapp', 'email', 'website', 'social', 'referral', 'other'];
 
-export const CHANNELS: readonly PreferredChannel[] = ['none', 'email', 'sms', 'whatsapp', 'phone'];
+export const CHANNELS: readonly CustomerDetailOut['preferred_channel'][] = ['none', 'email', 'sms', 'whatsapp', 'phone'];
 
 const DATE_FIELDS = new Set<CustomerField>(['birthday', 'anniversary']);
 
@@ -83,8 +82,8 @@ export function blankCustomer(): CustomerFields {
 }
 
 /** «Add» sends the whole card in one call; a new card is always active. */
-export function createInput(form: CustomerFields): CustomerIn {
-  const input: CustomerIn & { is_active?: boolean } = {
+export function createInput(form: CustomerFields): CustomerCreateIn {
+  const input: CustomerCreateIn & { is_active?: boolean } = {
     ...form,
     email: form.email ?? '',
     phone: form.phone ?? '',

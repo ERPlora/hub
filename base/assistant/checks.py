@@ -37,8 +37,8 @@ def check_previews(app_configs=None, **kwargs) -> list[checks.CheckMessage]:
             errors.append(
                 checks.Error(
                     f"{op.name} declares a preview that {'; '.join(problems)}.",
-                    hint='Declare ai={"risk": "high", "preview": {"operation": "<app>.<entity>.<a query>", "fields": '
-                    '[<data of its answer>]}} on a dangerous write, with a read whose input the write also takes.',
+                    hint='Declare confirm=Confirm(risk="high", preview={"operation": "<app>.<entity>.<a query>", "fields": '
+                    '[<data of its answer>]}) on a dangerous write, with a read whose input the write also takes.',
                     obj=op.name,
                     id="base.E005",
                 )
@@ -99,7 +99,7 @@ def check_checks(app_configs=None, **kwargs) -> list[checks.CheckMessage]:
             errors.append(
                 checks.Error(
                     f"{op.name} declares a check that {'; '.join(problems)}.",
-                    hint='Declare ai={"check": "<app>.<entity>.<a query>"} (or a tuple of them) with reads of its own app '
+                    hint='Declare confirm=Confirm(check="<app>.<entity>.<a query>") (or a tuple of them) with reads of its own app '
                     "whose input the write also takes.",
                     obj=op.name,
                     id="base.E012",

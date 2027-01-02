@@ -22,13 +22,9 @@ CUSTOMER_UNAVAILABLE = _("That customer's card does not exist in this business."
     permission=SYSTEM,
     input=ReassignIn,
     output=ReassignedOut,
-    ai={
-        "description": "Platform reaction to customer.customer.merged: the absorbed card's vouchers move to the card "
-        "that stays, with their sessions and adjustments.",
-        "risk": "normal",
-    },
 )
 def reassign_grants(ctx: OperationContext, data: ReassignIn) -> dict:
+    """Moves the vouchers of a merged customer card to the card that stays, with their sessions and adjustments."""
     if data.id == data.absorbed_id:
         return {"moved": 0}
     if not Customer.objects.select_for_update().filter(pk=data.id).exists():
@@ -51,13 +47,10 @@ def reassign_grants(ctx: OperationContext, data: ReassignIn) -> dict:
     permission=SYSTEM,
     input=ForgetCustomerIn,
     output=ForgottenOut,
-    ai={
-        "description": "Platform reaction to customer.customer.erased (GDPR): the free texts of the card's vouchers "
-        "(notes, void reasons, adjustment reasons, session notes) are emptied; ids, amounts and sessions stay.",
-        "risk": "normal",
-    },
 )
 def forget_customer(ctx: OperationContext, data: ForgetCustomerIn) -> dict:
+    """Empties the free texts of an erased customer's vouchers (notes, void, adjustment and session reasons); ids,
+    amounts and sessions stay."""
     grants = Grant.objects.filter(customer_id=data.id)
     touched = set(grants.exclude(note="", void_reason="").values_list("id", flat=True))
     touched |= set(GrantAdjustment.objects.filter(grant__customer_id=data.id).exclude(reason="").values_list("grant_id", flat=True))

@@ -24,7 +24,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
 import { searchTaxCategories } from '../lib/pickers';
-import type { ComboIn, ComboOut, ComboPatchIn, SupplyKind } from '../operations';
+import type { ComboCreateIn, ComboOut, ComboPatchIn } from '../../../../frontend/generated/operation-types/combo';
 
 const props = defineProps<{
   /** The menu being edited; `null` = «New menu». */
@@ -36,7 +36,7 @@ interface Form {
   name: string;
   kitchenName: string;
   price: string;
-  supplyKind: SupplyKind;
+  supplyKind: ComboOut['supply_kind'];
   tax: ComboOption | null;
   order: string;
   active: boolean;
@@ -112,7 +112,7 @@ function whole(value: string): number {
   return (serverWhole(value) ?? 0) as number;
 }
 
-function body(price: number): ComboIn {
+function body(price: number): ComboCreateIn {
   const f = form.value;
   return {
     name: f.name.trim(),
@@ -126,7 +126,7 @@ function body(price: number): ComboIn {
 }
 
 /** Only what changed (the old module rewrote every field and put a withdrawn menu back on sale). */
-function patch(current: ComboOut, full: ComboIn): ComboPatchIn {
+function patch(current: ComboOut, full: ComboCreateIn): ComboPatchIn {
   const out: ComboPatchIn = { id: current.id };
   if (full.name !== current.name) out.name = full.name;
   if (full.kitchen_name !== current.kitchen_name) out.kitchen_name = full.kitchen_name;

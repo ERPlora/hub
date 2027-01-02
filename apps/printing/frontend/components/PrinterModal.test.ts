@@ -9,7 +9,7 @@ import { unsavedChangesIn } from '../../../../base/frontend/lib/system-back';
 import { click, ionToggle, ionValue, mountPrinting, settle } from '../__tests__/mount-printing';
 import { printer } from '../__tests__/printers';
 import type { PrinterDraft } from '../lib/discovery';
-import type { PrinterOut } from '../operations/printers';
+import type { PrinterOut } from '../../../../frontend/generated/operation-types/printing';
 import PrinterAdvanced from './PrinterAdvanced.vue';
 import PrinterModal from './PrinterModal.vue';
 

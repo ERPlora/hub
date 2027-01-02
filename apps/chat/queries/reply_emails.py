@@ -14,7 +14,7 @@ from django.template.loader import render_to_string
 from django.utils import formats, timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.chat.keys import key_of
 from apps.chat.models import Message
@@ -83,8 +83,8 @@ def _answer(message: Message) -> dict:
     }
 
 
-# Not an assistant tool: the scheduler asks it.
-@operation("chat.reply_email.next_due", kind="query", permission=RECEIVE, input=NoIn, output=PendingOut, ai=INTERNAL)
+# The scheduler asks it.
+@operation("chat.reply_email.next_due", kind="query", permission=RECEIVE, input=NoIn, output=PendingOut)
 def next_due(ctx: OperationContext, data: NoIn) -> dict:
     """When the first email of an answer is due (``chat.reply_email.run``); none when every one has ended."""
     return Message.objects.aggregate(at=Min("email_due_at"))

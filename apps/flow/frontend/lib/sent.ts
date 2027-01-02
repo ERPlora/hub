@@ -3,7 +3,7 @@
 // list by its own and each part of a datum with parts by the word of its datum; never as code. The rest, as it is.
 import { formatTimeOfDay } from '@erplora/ui/components';
 
-import type { FieldOut } from '../operations/catalog';
+import type { FieldOut } from '../../../../frontend/generated/operation-types/flow';
 import { choiceLabel, yesNoLabel } from './choices';
 import { figureText, joined } from './figures';
 import { isList, itemField, listValues } from './lists';

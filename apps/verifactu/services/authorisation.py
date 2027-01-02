@@ -5,9 +5,10 @@ from uuid import UUID
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
-from live.operations import Hidden, operation
+from live.operations import operation
 
 from apps.verifactu import erplora_route, representation
 from apps.verifactu.models.audit import Event
@@ -135,21 +136,20 @@ def _representation_payload(  # noqa: C901, PLR0912
     permission=CONFIGURE,
     input=RepresentationSubmitIn,
     output=ConfigOut,
-    ai={
-        "description": "Not an assistant tool (it takes signed PDFs and a copy of an identity document, picked on the "
-        "screen and never sent through a chat): send the signed representation authorisation (Anexo I of the AEAT's "
-        "Convenio 17) for ERPlora to file on the business's behalf: the signed model and a copy of the signer's "
-        "identity document, plus a signature sample with a NIE and the proof of representation for a company, each a "
-        "PDF of 5 MB at most. "
-        "A person at ERPlora reviews it; until then it is under review. This Hub keeps none of the documents.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
     # erplora.com hands over the business's new state before it answers: a transaction open meanwhile would refuse it.
     database=False,
+    not_for_models="identity_document",
 )
 def submit_representation(
     ctx: OperationContext, data: RepresentationSubmitIn
 ) -> ConfigOut:
+    """Sends the signed representation authorisation (Anexo I of the AEAT's Convenio 17) for ERPlora to file the
+    business's VeriFactu records on its behalf.
+
+    It takes the signed model and a copy of the signer's identity document, plus a signature sample with a NIE and
+    the proof of representation for a company, each a PDF of 5 MB at most. A person at ERPlora reviews it; until then
+    it is under review. This Hub keeps none of the documents."""
     hub_id, payload = outbound.apart(_to_send, ctx, data)
     try:
         result = representation.submit(
@@ -195,7 +195,8 @@ def _to_send(ctx: OperationContext, data: RepresentationSubmitIn) -> tuple[UUID,
     input=RepresentationRecordIn,
     output=ConfigOut,
     # Only the platform keeps what ERPlora answered, and an automation never says on its own that one was sent.
-    ai=Hidden(reason="system", risk="high"),
+    confirm=Confirm(risk="high"),
+    not_for_models="system",
 )
 def record_representation(ctx: OperationContext, data: RepresentationRecordIn) -> ConfigOut:
     config = _config()

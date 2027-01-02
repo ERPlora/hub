@@ -1,7 +1,7 @@
 // The price and the length the booking page tells are those of the professional chosen: each keeps their own.
 import { describe, expect, it } from 'vitest';
 
-import type { PageOut, PublicServiceOut } from '../operations';
+import type { PageOut, PublicServiceOut } from '../../../../frontend/generated/operation-types/online_booking';
 import { business, ionChecked, ionValue, mountOnlineBooking, page, settle } from '../__tests__/mount-online-booking';
 import PreviewPage from './PreviewPage.vue';
 

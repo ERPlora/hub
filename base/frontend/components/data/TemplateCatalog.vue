@@ -8,17 +8,17 @@ import { computed, ref } from 'vue';
 import ReconnectingNotice from '../ReconnectingNotice.vue';
 import { templateMatches } from '../../lib/data';
 import { useBaseI18n } from '../../lib/i18n';
-import type { Template } from '../../operations/blueprints';
+import type { TemplateOut } from '../../../../frontend/generated/operation-types/base';
 import { readFailed } from '../../lib/live-read';
 
 const props = withDefaults(defineProps<{ busy?: string }>(), { busy: '' });
-const emit = defineEmits<{ use: [template: Template] }>();
+const emit = defineEmits<{ use: [template: TemplateOut] }>();
 
 const { t, locale } = useBaseI18n();
 const { data, status, error: readError, refresh } = useLive('base.blueprint.list', {});
 const search = ref('');
 
-type Row = Template & { country_name: string; brings: string };
+type Row = TemplateOut & { country_name: string; brings: string };
 
 function countryName(code: string): string {
   if (!code) return '';

@@ -10,7 +10,7 @@ import { SEEN as ANSWERED } from '../__tests__/public-booking';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import { PUBLIC_DOOR } from '../lib/door';
-import type { PublicBookingOut } from '../operations';
+import type { PublicBookingOut } from '../../../../frontend/generated/operation-types/online_booking';
 import PersonalBooking from './PersonalBooking.vue';
 
 const TOKEN = 't'.repeat(43);

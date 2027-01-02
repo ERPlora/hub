@@ -10,7 +10,7 @@ from dataclasses import replace
 
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.online_order import queries
 from apps.online_order.queries.table_payment import PUBLIC, open_checks, payer, redsys_on, table_reader
@@ -48,7 +48,6 @@ def _shown(ctx: OperationContext, checks: list, reason: str) -> dict:
     permission=PUBLIC,
     input=TableCheckIn,
     output=TableCheckOut,
-    ai=INTERNAL,
 )
 def public_check(ctx: OperationContext, data: TableCheckIn) -> dict:
     checks = open_checks(queries.table_of(table_reader(ctx), data.code))

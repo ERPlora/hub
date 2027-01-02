@@ -5,6 +5,7 @@ import datetime as dt
 
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.operations import operation
@@ -72,24 +73,12 @@ def _may_say_yes(ctx: OperationContext, run: FlowRun) -> None:
     permission=ANSWER,
     input=AnswerIn,
     output=AnsweredOut,
-    ai={
-        "asks": {
-            "en": (
-                "answer yes to the automation's question",
-                "say no to that question, the customer already paid",
-            ),
-            "es": (
-                "dile que sí a la automatización que espera mi respuesta",
-                "responde que no a la automatización de impagos, el cliente ya ha pagado",
-            ),
-        },
-        "description": "Answer yes or no, with an optional note, to a question an automation asked and is waiting "
-        "on (from `flow.question.list`): a yes carries it on, a no does what its step says. Only the role it was "
-        "asked of, or whoever runs the business. The yes or the no is the one the person said, never your own.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def answer_question(ctx: OperationContext, data: AnswerIn) -> dict:
+    """Answers yes or no, with an optional note, to a question an automation is waiting on: a yes carries its run on, a
+    no does what its step says. Only the role it was asked of or whoever runs the business; an expired or already
+    decided one is refused."""
     now = timezone.now()
     found = Question.objects.filter(pk=data.id).values_list("flow_id", "run_id").first()
     with translation.override(ctx.language):
@@ -140,14 +129,10 @@ def answer_question(ctx: OperationContext, data: AnswerIn) -> dict:
     permission=SYSTEM,
     input=DueIn,
     output=DueOut,
-    ai={
-        "description": "System only, a scheduled task, run in the minute a question's deadline passes "
-        "(flow.question.next_expiry): closes the questions nobody answered in time and does what each step says for "
-        "silence (what a no does, stop, or carry on).",
-        "risk": "normal",
-    },
 )
 def expire_questions(ctx: OperationContext, data: DueIn) -> dict:
+    """A scheduled task, run in the minute a question's deadline passes (flow.question.next_expiry): closes the
+    questions nobody answered in time and does what each step says for silence (what a no does, stop, or carry on)."""
     now = timezone.now()
     # The run first, with SKIP LOCKED: one being answered (its automation and run locked) is left to it.
     due = (

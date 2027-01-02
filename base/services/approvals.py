@@ -5,6 +5,7 @@ import datetime as dt
 
 from django.utils import timezone
 from django.utils.translation import gettext
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, OperationError, PermissionDenied, Unauthorized
 from live.operations import Operation, operation
@@ -67,15 +68,15 @@ def _approver(ctx: OperationContext, data: ApprovalIn):
     permission=VIEW_HOME,
     input=ApprovalIn,
     output=ApprovalPassOut,
-    ai={
-        "description": "Not an assistant tool (it takes a manager's PIN, never typed in a chat): a manager approves "
-        "one action the person at the screen may not do, and the hub hands back a pass of one use.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
+    not_for_models="secret",
 )
 def approval_approve(ctx: OperationContext, data: ApprovalIn) -> dict:
-    """«An approval is needed»: somebody of the business who may do the action approves it with their PIN
-    or badge; a pass of one use for two minutes, bound to who asked, that action and that very request."""
+    """A manager approves a refused action with their PIN or badge, and gets a pass of one use for two minutes, bound to
+    who asked, that action and that very request.
+
+    The refused request answered requires_elevation with its fingerprint; the pass goes back as the X-Elevation-Token
+    header of the same request. Refused for an action that is not approved with a PIN."""
     found = approval_rules.approvable(data.operation)
     if found is None:
         raise Conflict(gettext("This is not approved with a PIN."), code="base.approval_not_offered")
@@ -118,11 +119,7 @@ def approval_approve(ctx: OperationContext, data: ApprovalIn) -> dict:
     permission=VIEW_HOME,
     input=ApprovalSpendIn,
     output=ApprovalSpentOut,
-    ai={
-        "description": "Not an assistant tool, and no route: the approval's door spends a pass on the request it was "
-        "given for (base.approvals).",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def approval_spend(ctx: OperationContext, data: ApprovalSpendIn) -> dict:
     """Spend a pass on the request it was given for: once, in time, by who asked, on that action and that request of

@@ -8,13 +8,15 @@ import { describe, expect, it } from 'vitest';
 
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { MaterializeOut, RecurringUpdatedOut } from '../operations/series';
+import type { MaterializeOut, RecurringUpdatedOut } from '../../../../frontend/generated/operation-types/appointment';
 import { describeOutcome, describeUpdate, outcomeSentence } from './outcome';
 
 const t = (key: string, named: Record<string, unknown> = {}) => `${key}${JSON.stringify(named)}`;
 const outcome = (over: Partial<MaterializeOut>): MaterializeOut => ({
   recurring: {} as MaterializeOut['recurring'],
   booked: 3,
+  first_booked: null,
+  last_booked: null,
   already_booked: 0,
   skipped: [],
   next_from: null,

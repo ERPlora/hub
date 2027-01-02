@@ -17,7 +17,7 @@ from apps.flow.schemas.fields import (
     NO_MONTH_DAY,
     NO_WEEKDAY,
     Condition,
-    In,
+    Document,
     Time,
 )
 
@@ -25,7 +25,7 @@ from apps.flow.schemas.fields import (
 TRIGGER_KIND = {"choices_of": "trigger_kind"}
 
 
-class EventTrigger(In):
+class EventTrigger(Document):
     kind: Literal["event"] = Field(title=gettext_noop("Kind"), json_schema_extra=TRIGGER_KIND, description="Something happens in the business.")
     event: str = Field(title=gettext_noop("What happens"), json_schema_extra=AN_EVENT,
         max_length=EVENT_MAX_LENGTH,
@@ -54,7 +54,7 @@ class EventTrigger(In):
         return value
 
 
-class ScheduleTrigger(In):
+class ScheduleTrigger(Document):
     kind: Literal["schedule"] = Field(title=gettext_noop("Kind"), json_schema_extra=TRIGGER_KIND,
         description="On a schedule, in the business's time zone."
     )
@@ -81,14 +81,14 @@ class ScheduleTrigger(In):
         return self
 
 
-class AtTrigger(In):
+class AtTrigger(Document):
     kind: Literal["at"] = Field(title=gettext_noop("Kind"), json_schema_extra=TRIGGER_KIND, description="Once, at a date and time.")
     at: AwareDatetime = Field(title=gettext_noop("When"),
         description="When, as an ISO date and time with its offset."
     )
 
 
-class ManualTrigger(In):
+class ManualTrigger(Document):
     kind: Literal["manual"] = Field(title=gettext_noop("Kind"), json_schema_extra=TRIGGER_KIND, description="Only when somebody runs it.")
 
 

@@ -8,7 +8,7 @@ import { CODE, MENU, setup } from '../__tests__/menu-page';
 import { click, ionValue, settle } from '../__tests__/mount-online-order';
 import { words } from '../__tests__/table-page';
 import { ApiError } from '@erplora/ui/sdk';
-import type { OptionGroupOut, PublicOptionsOut } from '../operations';
+import type { OptionGroupOut, PublicOptionsOut } from '../../../../frontend/generated/operation-types/online_order';
 
 beforeEach(() => sessionStorage.clear());
 

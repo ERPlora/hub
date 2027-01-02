@@ -19,9 +19,7 @@ import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes
 
 import { useT } from '../composables/useT';
 import { searchMembers } from '../lib/pickers';
-import type { RedeemCheckOut } from '../operations/grant_checks';
-import type { GrantOut } from '../operations/grants';
-import type { PackageOut } from '../operations/packages';
+import type { GrantOut, PackageOut, RedeemCheckOut } from '../../../../frontend/generated/operation-types/service';
 
 const props = defineProps<{ grant: GrantOut | null; pkg: PackageOut }>();
 const open = defineModel<boolean>('open', { default: false });

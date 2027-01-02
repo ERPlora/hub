@@ -4,12 +4,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { EMPLOYEE, errorFrame, flush, subId } from '../__tests__/mount-base';
 import { openSettingsCard, posted, switchOf } from '../__tests__/settings-card';
-import type { SupportAccess } from '../operations/access';
+import type { SupportAccessOut } from '../../../frontend/generated/operation-types/base';
 import SupportAccessCard from './SupportAccessCard.vue';
 
 const OP = 'base.support_access.get';
-const OFF: SupportAccess = { enabled: false, can_change: true, updated_by: '', updated_at: null, visits: [] };
-const ON: SupportAccess = { ...OFF, enabled: true, updated_by: 'Ana', updated_at: '2026-11-24T09:30:00Z' };
+const OFF: SupportAccessOut = { enabled: false, can_change: true, updated_by: '', updated_at: null, visits: [] };
+const ON: SupportAccessOut = { ...OFF, enabled: true, updated_by: 'Ana', updated_at: '2026-11-24T09:30:00Z' };
 
 const open = (options: Parameters<typeof openSettingsCard>[1] = {}) => openSettingsCard(SupportAccessCard, options);
 const toggle = (m: Parameters<typeof switchOf>[0]) => switchOf(m, 'support-access-toggle');

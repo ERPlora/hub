@@ -3,12 +3,14 @@ import { defineComponent, h, provide, ref } from 'vue';
 
 import { business, mountOnlineBooking, POLISH } from '../__tests__/mount-online-booking';
 import { PUBLIC_DOOR, type PublicDoor } from '../lib/door';
-import type { ServicePrice, ServiceTerms } from '../operations';
+import type { PublicServiceOut } from '../../../../frontend/generated/operation-types/online_booking';
 import { useServiceTerms } from './useServiceTerms';
 
-const CUT: ServiceTerms = { price: 6500, pricing_type: 'from', duration_minutes: 30 };
+type Terms = Pick<PublicServiceOut, 'price' | 'pricing_type' | 'duration_minutes'>;
 
-async function written(terms: ServicePrice & Partial<ServiceTerms>, door?: PublicDoor): Promise<string> {
+const CUT: Terms = { price: 6500, pricing_type: 'from', duration_minutes: 30 };
+
+async function written(terms: Omit<Terms, 'duration_minutes'> & Partial<Terms>, door?: PublicDoor): Promise<string> {
   const Terms = defineComponent({
     setup() {
       const words = useServiceTerms();

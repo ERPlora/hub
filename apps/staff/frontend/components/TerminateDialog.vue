@@ -12,11 +12,11 @@ import { ref, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useBusinessToday } from '../../../../base/frontend/lib/zone';
 
-import type { MemberOut, TerminateIn } from '../operations/members';
+import type { MemberDetailOut, MemberRowOut, TerminateIn } from '../../../../frontend/generated/operation-types/staff';
 
 const props = defineProps<{
   /** Who leaves; `null` while no row asked. */
-  member: MemberOut | null;
+  member: MemberRowOut | MemberDetailOut | null;
 }>();
 
 const open = defineModel<boolean>('open', { default: false });

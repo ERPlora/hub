@@ -3,7 +3,7 @@
 // kept apart, so a field that arrives or changes with the form open shows its value and what was typed stays.
 import { computed, type ComputedRef, ref, type WritableComputedRef } from 'vue';
 
-import type { CustomFieldValueIn, CustomFieldValueOut } from '../operations/custom_fields';
+import type { CustomFieldValueIn, CustomFieldValueOut } from './custom-fields';
 import { sentCustomFields, typedCustomFields } from './custom-fields';
 import { useBaseI18n } from './i18n';
 

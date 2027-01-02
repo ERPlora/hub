@@ -27,12 +27,11 @@ import {
   repeatChanged,
   withTitle,
 } from '../lib/blocks';
-import type { BlockedTimeOut, BlockType } from '../operations/blocked_times';
-import type { Frequency } from '../operations/series';
+import type { BlockedTimeOut, RecurringOut } from '../../../../frontend/generated/operation-types/appointment';
 import ScopeDialog from './ScopeDialog.vue';
 import StaffField from './StaffField.vue';
 
-const FREQUENCIES: readonly Frequency[] = ['daily', 'weekly', 'biweekly', 'monthly'];
+const FREQUENCIES: readonly RecurringOut['frequency'][] = ['daily', 'weekly', 'biweekly', 'monthly'];
 
 const props = defineProps<{
   /** The block to change; `null`: a new one from `preset`. */
@@ -172,7 +171,7 @@ function answer(scope: BlockScope): void {
           fill="outline"
           mode="md"
           interface="popover"
-          @ion-change="set('blockType', $event.detail.value as BlockType)"
+          @ion-change="set('blockType', $event.detail.value as BlockedTimeOut['block_type'])"
         >
           <ion-select-option
             v-for="kind in kinds"
@@ -249,7 +248,7 @@ function answer(scope: BlockScope): void {
           fill="outline"
           mode="md"
           interface="popover"
-          @ion-change="set('repeats', $event.detail.value as Frequency | '')"
+          @ion-change="set('repeats', $event.detail.value as RecurringOut['frequency'] | '')"
         >
           <ion-select-option
             v-if="!editing"

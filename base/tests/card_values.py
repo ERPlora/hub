@@ -9,9 +9,9 @@ from live.context import OperationContext
 from live.operations import Operation, get, registry
 from ninja import Schema
 
-from base import assistant
 from base import cards
 from base.tenancy.tests.business import A
+from base.usable_operations import offered_to_a_model
 
 ADMIN = frozenset({"base.view_home", "base.administer_hub"})
 
@@ -31,7 +31,7 @@ class VisitIn(Schema):
 
 
 def writes() -> list[Operation]:
-    return [op for _, op in sorted(registry.items()) if op.kind == "command" and assistant.tools.is_tool(op)]
+    return [op for _, op in sorted(registry.items()) if op.kind == "command" and offered_to_a_model(op)]
 
 
 def reference_errors() -> list:

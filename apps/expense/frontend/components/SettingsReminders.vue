@@ -8,9 +8,9 @@ import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import type { SettingsState } from '../lib/expenseSettings';
-import type { ExpenseSettings } from '../operations/settings';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/expense';
 
-const props = defineProps<{ settings: SettingsState; data: Pick<ExpenseSettings, 'remind_days' | 'due'> }>();
+const props = defineProps<{ settings: SettingsState; data: Pick<SettingsOut, 'remind_days' | 'due'> }>();
 
 const { t } = useBaseI18n();
 const form = computed(() => props.settings.form.value);

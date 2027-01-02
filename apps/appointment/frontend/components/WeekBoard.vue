@@ -11,8 +11,7 @@ import { type Dragged, useHoldDrag } from '../composables/useHoldDrag';
 import { useLocale, useT } from '../composables/useT';
 import { dayOf, formatDayMonth, formatShortDay, formatTime, timeOf } from '../lib/clock';
 import { allows, customerLabel } from '../lib/states';
-import type { LaneOut } from '../operations/agenda';
-import type { AppointmentRow } from '../operations/appointments';
+import type { AppointmentRow, LaneOut } from '../../../../frontend/generated/operation-types/appointment';
 
 const props = defineProps<{
   days: string[];

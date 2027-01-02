@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 import { click, EMPLOYEE, ionChecked, mountTable, resultFrame, settle } from '../__tests__/mount-table';
 import { business, NOW, occupied, SETTINGS, tableRow } from '../__tests__/tables';
-import type { TableOut } from '../operations/floor';
+import type { TableOut } from '../../../../frontend/generated/operation-types/table';
 import CustomerSearch from '../../../customer/frontend/components/CustomerSearch.vue';
 import TableSheet from './TableSheet.vue';
 

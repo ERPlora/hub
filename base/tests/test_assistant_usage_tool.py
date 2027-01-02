@@ -17,7 +17,8 @@ from base.schemas.assistant import AssistantCallIn
 from base.tenancy.tests.business import HUB_DB, HUB_DB_COMMITTED, A, in_business_a
 from base.tests.fake_gateway import gateway, signed
 from base.tests.test_api_assistant import frames, post
-from base.tests.test_assistant_asks import assert_offered_with_room, members
+from base.operation_description import description_of
+from base.tests.test_assistant_asks import members
 
 __all__ = ["gateway", "in_business_a"]
 
@@ -57,18 +58,10 @@ def test_every_role_holds_the_months_messages_and_never_the_search_among_its_too
     assert assistant.relevance.FIND_TOOLS not in tools  # the search runs apart: it never ranks among the tools
 
 
-@pytest.mark.parametrize("language", ["en", "es"])
-@pytest.mark.parametrize("role", [Membership.Role.OWNER, Membership.Role.EMPLOYEE])
-def test_asking_how_many_messages_are_left_offers_the_months_messages(make_user, role, language):
-    tools = assistant.tools.catalog(members(make_user, "usage")(role, language))
-
-    assert_offered_with_room(tools, TOOL, ASKED[language], language)
-
-
 def test_the_plans_usage_sends_the_model_to_the_months_messages():
     """What the plan's usage reads is no figure of the assistant's: its description names the read that has them, for
     the model not to answer that they cannot be seen."""
-    assert TOOL in get("base.plan.usage").ai_spec().description
+    assert TOOL in description_of(get("base.plan.usage"))
 
 
 def test_the_model_reads_the_months_messages_as_usage_and_plan_shows_them(client, make_user, gateway):
@@ -98,7 +91,6 @@ def test_a_turn_that_does_not_ask_for_them_reads_nothing_of_erplora_com(client, 
     frames(post(client, "/assistant/turn", {"messages": [{"role": "user", "content": ASKED["en"]}]}))
 
     assert gateway.sent(USAGE) == []
-    assert READ["name"] in [tool["name"] for tool in gateway.sent("/internal/assistant/chat/stream")[0].body["tools"]]
 
 
 def test_a_turn_that_only_searches_the_documentation_does_not_read_them(make_user, gateway):

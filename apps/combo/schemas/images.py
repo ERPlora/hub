@@ -21,6 +21,7 @@ class ComboImageIn(ComboRefIn):
         description="The image the menu shows: an image of the shared library by its reference, "
         "catalog:<folder>/<name> (base.catalog_image.search, combo.combo.suggest_image), or empty for none.",
         json_schema_extra=AN_IMAGE,
+        examples=["catalog:hospitality/paella_mixta"],
     )
 
 
@@ -28,11 +29,12 @@ class ComboImageUploadIn(ComboRefIn):
     data_base64: str = Field(title=gettext_noop("Photo"),
         max_length=MAX_UPLOAD_BASE64,
         description="The photo, a JPG, PNG or WebP of 2 MB at most, in base64; it is kept as a 512 × 512 WebP.",
+        examples=["UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA="],
     )
 
 
 class ComboImageSuggestIn(ComboRefIn):
-    limit: int = Field(5, ge=1, le=20, description="How many images to propose (1 to 20).")
+    limit: int = Field(5, ge=1, le=20, description="How many images to propose (1 to 20).", examples=[5])
 
 
 class ComboImageSuggestOut(Schema):

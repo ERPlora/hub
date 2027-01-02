@@ -10,7 +10,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useBaseI18n } from '../lib/i18n';
 import { useSavedSwitch } from '../lib/saved-switch';
-import type { DeviceMode } from '../operations/devices';
+import type { DeviceOut } from '../../../frontend/generated/operation-types/base';
 import DeviceAutostart from './DeviceAutostart.vue';
 import '../settings.css';
 import { readFailed } from '../lib/live-read';
@@ -21,7 +21,7 @@ const canChange = computed(() => session.can('base.administer_hub'));
 const { data, status, error } = useLive('base.device.current', {});
 const { run, pending } = useCommand('base.device.mode_set');
 
-const mode = ref<DeviceMode | null>(null);
+const mode = ref<DeviceOut['mode'] | null>(null);
 watch(
   data,
   (value) => {
@@ -30,11 +30,11 @@ watch(
   { immediate: true },
 );
 
-const { change, failed, repaint } = useSavedSwitch<DeviceMode | null>(mode, async (wanted) => {
+const { change, failed, repaint } = useSavedSwitch<DeviceOut['mode'] | null>(mode, async (wanted) => {
   mode.value = (await run({ mode: wanted === 'personal' ? 'personal' : 'shared' })).mode;
 });
 
-const MODES: DeviceMode[] = ['shared', 'personal'];
+const MODES: DeviceOut['mode'][] = ['shared', 'personal'];
 </script>
 
 <template>

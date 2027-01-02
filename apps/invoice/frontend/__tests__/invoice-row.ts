@@ -1,5 +1,5 @@
 // An invoice as the list gives it, for the tests.
-import type { InvoiceRowOut } from '../operations/invoices';
+import type { InvoiceRowOut } from '../../../../frontend/generated/operation-types/invoice';
 
 /** The status the server says the list shows: overdue when it is, else the one it keeps. */
 const shownOf = (over: Partial<InvoiceRowOut>): InvoiceRowOut['shown_status'] => over.shown_status ?? (over.overdue ? 'overdue' : (over.status ?? 'issued'));

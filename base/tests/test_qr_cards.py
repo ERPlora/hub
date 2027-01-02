@@ -11,7 +11,7 @@ import pydantic
 import pytest
 from django.test import Client
 from live.errors import Conflict, OperationError, PermissionDenied
-from live.operations import INTERNAL, get, registry
+from live.operations import get, registry
 
 from base.qr import qr_image
 from base.queries import qr_cards
@@ -162,7 +162,7 @@ def test_on_a_phone_no_number_of_the_sheet_is_a_call():
 
 
 def test_the_page_the_pdf_and_the_print_are_the_screens_own_and_never_assistant_tools():
-    assert {registry[name].ai for name in ("base.qr_card.page", "base.qr_card.pdf", "base.qr_card.print")} == {INTERNAL}
+    assert {registry[name].not_for_models for name in ("base.qr_card.page", "base.qr_card.pdf", "base.qr_card.print")} == {"system"}
 
 
 #: The piece's routes: the page and the PDF are reads, the receipt printer a command.

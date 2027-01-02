@@ -4,11 +4,12 @@ the assistant's contract of every operation (``ai`` and described input fields).
 import pytest
 from django.apps import apps
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
-from live.operations import INTERNAL, registry
+from live.operations import registry
 
 from apps.combo import queries, services  # noqa: F401  (importing them registers the operations)
-from base import assistant, public_door
+from base import public_door
 from base.tenancy.tests.business import HUB_DB
+from base.operation_description import description_of
 from base.tests import help_videos
 
 PERMISSIONS = ["combo.view", "combo.manage", "combo.public"]
@@ -215,32 +216,24 @@ def test_the_operations_of_the_app():
     assert {name for name, op in operations.items() if op.kind == "command"} == COMMANDS
 
 
+#: The upload of the form's own photo and the reaction to Inventory's deletion.
+NOT_TOOLS = {"combo.combo.upload_image", "combo.option.drop_product"}
+
+
 def test_every_operation_tells_the_assistant_what_it_does():
     operations = combo_operations()
-    assert {name for name, op in operations.items() if op.ai is INTERNAL} == INTERNAL_READS | RECOVERY_ONLY
+    assert {name for name, op in operations.items() if not op.ai_spec()} == INTERNAL_READS | RECOVERY_ONLY | NOT_TOOLS
     for name, op in operations.items():
         if name in INTERNAL_READS | RECOVERY_ONLY:
             continue
-        assert isinstance(op.ai, dict), name
-        assert str(op.ai.get("description", "")).strip(), name
-        expected = {"description", "risk"} if op.kind == "command" else {"description"}
-        # What a person types to ask for it (``asks``, hub#1091): combo is listed in LIVE_ASSISTANT_ASKS_REQUIRED. The
-        # upload of the form's own photo and the reaction to Inventory's deletion declare ``ai`` and are no tool.
-        if assistant.tools.is_tool(op):
-            expected.add("asks")
-        if name in CHECKS:
-            expected.add("check")
-            assert op.ai["check"] == CHECKS[name], name
-        if name in SUMMARISED:
-            expected.add("summary")
-        assert set(op.ai) == expected, name
-        if op.kind == "command":
-            assert op.ai["risk"] in {"normal", "high"}, name
+        assert description_of(op), name
+        assert op.confirmation.check == CHECKS.get(name), name
+        assert (op.confirmation.summary is not None) == (name in SUMMARISED), name
 
 
 def test_the_high_risk_commands():
     assert {
-        name for name, op in combo_operations().items() if op.ai is not INTERNAL and op.ai.get("risk") == "high"
+        name for name, op in combo_operations().items() if op.confirmation.risk == "high"
     } == HIGH_RISK
 
 

@@ -13,7 +13,7 @@ import { fillBooking } from '../__tests__/fill-booking';
 import * as answered from '../__tests__/public-booking';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { BookedOut, PageOut, PublicBookingOut, PublicServiceOut, PublicSlotsOut } from '../operations';
+import type { BookedOut, PageOut, PublicBookingOut, PublicServiceOut, PublicSlotsOut } from '../../../../frontend/generated/operation-types/online_booking';
 import PublicBookingPage from './PublicBookingPage.vue';
 
 const VISITOR: SessionMe = { user: null, permissions: [], menu: [], apps: [], language: 'en' };

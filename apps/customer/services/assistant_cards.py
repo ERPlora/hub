@@ -1,4 +1,4 @@
-"""The assistant's card of a consent given (``ai={"summary": …}``): the words it stores, to read out to the customer."""
+"""The assistant's card of a consent given (``confirm=Confirm(summary=…)``): the words it stores, to read out to the customer."""
 
 from django.utils.translation import gettext_lazy
 from live.context import OperationContext

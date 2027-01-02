@@ -1574,7 +1574,7 @@ corrigen borrando los datos de la conversación, nunca editando), con borrado pa
   (`A_MESSAGE`) con `message.get`, por su texto, si no su pie, su archivo o su plantilla; la nota que se
   borra (`A_NOTE`) con `note.get`, y la plantilla que se cambia, se borra o se reintenta (`A_TEMPLATE`) con
   `template.get`, como la lista Ajustes (también una borrada aquí que Meta aún tiene). `note.get` y
-  `template.get` son lecturas internas (`ai=INTERNAL`, sin API): el modelo encuentra notas y plantillas en
+  `template.get` son lecturas internas (sin API): el modelo encuentra notas y plantillas en
   sus listas. Cada `id` lleva su título (Conversación, Mensaje, Nota, Plantilla). Lo que no existe, es de
   una conversación borrada, de otro negocio, o lo que quien pregunta no puede leer se queda fuera, nunca por
   su id (`tests/test_assistant_card_records.py`). Lo que se dice con palabras (BASE-F97, hub#3364) sale como lo
@@ -1618,18 +1618,8 @@ corrigen borrando los datos de la conversación, nunca editando), con borrado pa
   `origin=hub` de esa conversación) y la opción (`reply_id`), los dos siempre presentes. Ningún evento
   lleva el número, el nombre ni el texto: el outbox se guarda días después de un borrado.
 - Zona horaria: las horas de la bandeja, en la del negocio (`useBusinessZone`, hub#779).
-- **Las 32 herramientas del asistente dicen sus `asks`** en `en` y `es` (hub#1108): `whatsapp_inbox` está en
-  `LIVE_ASSISTANT_ASKS_REQUIRED`, y `base/tests/test_assistant_asks.py` exige que cada frase traiga su herramienta entre
-  las diez primeras, rol a rol. `tests/test_assistant_asks.py` mide con las frases reales de la QA de la capa 2
-  (`tests/e2e/qa/probes/owner-es-whatsapp_inbox-2026-11-08.json`), nunca con los propios `asks`: cada una entre las 15
-  que ofrece un turno antes de la búsqueda. Además, cada herramienta tiene una frase propia (`OWN_WORDS`, ni ask ni sonda) que
-  solo entra entre las diez primeras con sus `asks`: neutralizarlos en una sola herramienta hace caer su caso, y los
-  asks que esta app obligó a reescribir (las plantillas de negocio de `base` y la carga de Personal) guardan dos puestos
-  de margen. Su `assistant_synonyms` (en `apps.py`) lleva «plantilla» = template y «mensaje» = message (en inglés ya se leían así):
-  sin ellos, `template.retry` quedaba el 81.º y una petición de plantilla nueva perdía frente a cualquier alta del Hub.
-  Trampas al escribir `asks`: «contesta» comparte raíz con «conteo» (recuento de Caja), «listo» se leía como `list`,
-  «recordatorio» suma a los `record` de VeriFactu y Control horario, y un nombre de persona suma en cada sonda que lo
-  diga (por eso Nuria, Jorge, Elena y Raúl, que no dice ninguna).
+- Asistente: lo que hace cada operación lo dice su docstring, que sale en el OpenAPI. Las palabras propias de la
+  bandeja (`assistant_synonyms`, en `apps.py`) leen «plantilla» como `template` y «mensaje» como `message`.
 
 ### Retención (RGPD)
 

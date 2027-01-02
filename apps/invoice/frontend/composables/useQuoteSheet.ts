@@ -10,7 +10,7 @@ import { computed, watch } from 'vue';
 import { snapshotOf } from '../../../customer/frontend/components/CustomerSearch.vue';
 import { useBusinessZone, useWallNow } from '../../../../base/frontend/lib/zone';
 import { takeSavedQuote } from '../lib/savedQuote';
-import type { QuoteOut } from '../operations/quotes';
+import type { QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 import { useCustomerMatch } from './useCustomerMatch';
 import { type QuoteDraft, useQuoteDraft } from './useQuoteDraft';
 import { useQuoteSheetActions } from './useQuoteSheetActions';

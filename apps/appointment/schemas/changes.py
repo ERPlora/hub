@@ -6,7 +6,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
 from ninja import Field, Schema
-from pydantic import model_validator
+from pydantic import ConfigDict, model_validator
 
 from apps.appointment.schemas.appointments import AppointmentRefIn
 from apps.appointment.schemas.fields import (
@@ -31,6 +31,19 @@ SAY_WHAT_CHANGES = _("Say what changes: the time, the length, the professional o
 
 
 class RescheduleIn(AppointmentRefIn, ForCustomer):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "number": "APT-20261019-0004",
+                    "start": "2026-10-20T10:30",
+                    "staff": "Ana",
+                    "reason": "She finishes work later",
+                },
+            ],
+        }
+    )
+
     start: dt.datetime | None = Field(None, description=D_START)
     duration_minutes: Minutes | None = Field(
         None, description="The new length in minutes; empty keeps it."
@@ -56,6 +69,12 @@ class RescheduleIn(AppointmentRefIn, ForCustomer):
 
 
 class UpdateIn(AppointmentRefIn):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [{"number": "APT-20261019-0004", "internal_notes": "Colour formula: 7.1 with 20 vol."}],
+        }
+    )
+
     notes: Note | None = Field(
         None, description="Notes the customer may see; empty clears them."
     )
@@ -86,12 +105,22 @@ class UpdateIn(AppointmentRefIn):
 
 
 class CancelIn(AppointmentRefIn, ForCustomer):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"number": "APT-20261019-0004", "reason": "She has a cold"}]}
+    )
+
     reason: Reason = Field(
         "", description="Why it is cancelled (optional; kept in its history)."
     )
 
 
 class BulkDeleteIn(In):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [{"ids": ["0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c01", "0199c3a0-5b1e-7c42-9a10-3f6d2b8e4c02"]}],
+        }
+    )
+
     ids: list[Annotated[UUID, Field(json_schema_extra=AN_APPOINTMENT)]] = Field(
         min_length=1,
         max_length=MAX_BULK_DELETE,
@@ -101,10 +130,10 @@ class BulkDeleteIn(In):
 
 
 class ChargeOut(Schema):
-    appointment_id: UUID
+    appointment_id: UUID = Field(description="The appointment's id.")
     order_id: UUID = Field(description="The check opened in the till (Sales).")
     label: str = Field(description="The check's title in the till's open checks.")
 
 
 class BulkDeletedOut(Schema):
-    deleted: list[UUID]
+    deleted: list[UUID] = Field(description="The ids of the appointments deleted.")

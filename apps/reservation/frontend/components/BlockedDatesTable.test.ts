@@ -8,7 +8,7 @@ import { layOutPhone } from '../../../../frontend/testing/table-box';
 import { itActsLikeAnAvailabilityList, tableOf } from '../__tests__/availability-views';
 import { flush, type MountOptions, mountReservation, page } from '../__tests__/mount-reservation';
 import { blockedRow } from '../__tests__/rows';
-import type { BlockedDateOut } from '../operations/blocked_dates';
+import type { BlockedDateOut } from '../../../../frontend/generated/operation-types/reservation';
 import BlockedDateFormModal from './BlockedDateFormModal.vue';
 import BlockedDatesTable from './BlockedDatesTable.vue';
 

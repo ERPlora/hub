@@ -3,17 +3,12 @@ deadline, in the person's language, and the defaults of a counter that declares 
 declares its words, in English and in Spanish."""
 
 import datetime as dt
-from pathlib import Path
 
 import pytest
 from django.utils.translation import override
 from live.meta import BELL_SEVERITIES, BellCounter, module_configs
 
 from base import bell
-from base.schemas.bell import BellCounterOut, BellCountersOut
-from base.tests.typed_operations import ts_fields
-
-OPERATIONS_TS = Path(__file__).resolve().parents[1] / "frontend" / "operations-bell.ts"
 
 
 def counter(**fields):
@@ -164,8 +159,3 @@ def test_every_modules_counter_says_how_grave_it_is_and_its_words_in_english_and
         assert all(words[language]), f"{label}.{declared.key} leaves a word out in {language}"
 
     assert all(english != spanish for english, spanish in zip(*words.values(), strict=True)), words
-
-
-def test_the_typed_bell_of_the_pages_says_what_the_server_sends():
-    assert ts_fields("BellCounter", OPERATIONS_TS) == set(BellCounterOut.model_fields)
-    assert ts_fields("BellCounters", OPERATIONS_TS) == set(BellCountersOut.model_fields)

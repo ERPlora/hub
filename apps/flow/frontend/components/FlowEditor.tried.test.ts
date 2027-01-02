@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { click, mountFlow, settle } from '../__tests__/mount-flow';
 import { SAVED_FLOW } from '../__tests__/saved-flow';
 import { fromFlow } from '../lib/document';
-import type { FlowOut } from '../operations/flows';
+import type { FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import FlowEditor from './FlowEditor.vue';
 
 const NOT_TRIED = 'You have not tried it yet: open Try it to see what it would do.';

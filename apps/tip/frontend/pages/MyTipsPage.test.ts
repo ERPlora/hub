@@ -13,7 +13,7 @@ import { EMPLOYEE, MANAGER, mountTip, onTheTwentyFifth } from '../__tests__/moun
 import DeclareTipsModal from '../components/DeclareTipsModal.vue';
 import TipFigures from '../components/TipFigures.vue';
 import TipFormModal from '../components/TipFormModal.vue';
-import type { MineOut } from '../operations';
+import type { MineOut } from '../../../../frontend/generated/operation-types/tip';
 import MyTipsPage from './MyTipsPage.vue';
 
 const OP = 'tip.report.mine';

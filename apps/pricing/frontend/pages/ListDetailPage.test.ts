@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { browserAt } from '../../../../base/frontend/__tests__/browser-history';
-import type { Business } from '../../../../base/frontend/operations/business';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
 import { business, POLISH, priceItem, priceList } from '../__tests__/fixtures';
 import { click, EMPLOYEE, errorFrame, flush, mountPricing, type MountOptions, page, settle } from '../__tests__/mount-pricing';
 import ListConfirm from '../components/ListConfirm.vue';
@@ -28,7 +28,7 @@ const BULK = priceItem({ id: 'i2', min_quantity: '10.000', price: 1000 });
 const HAIRCUT = priceItem({ id: 'i3', kind: 'service', product_id: null, service_id: 's1', name: 'Haircut', sku: null, unit: null, price_quantity: null, pricing_unit: null, base_price: null, price: 1500 });
 
 /** The page live, with the hub's business answered (`null`: it has not answered yet). */
-async function setup(options: MountOptions = {}, owner: Business | null = business()) {
+async function setup(options: MountOptions = {}, owner: BusinessOut | null = business()) {
   const m = await mountPricing(ListDetailPage, { path: '/pricing/lists/l1', props: { id: 'l1' }, ...options });
   await m.live();
   if (owner) await m.result('base.business.get', owner);

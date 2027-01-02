@@ -27,12 +27,10 @@ SYSTEM = "cash_register.system"
     permission=SYSTEM,
     input=EmptyIn,
     output=PendingOut,
-    ai={
-        "description": "System only, for the scheduler: when the daily auto-close closes the open session "
-        "(cash_register.session.auto_close); none with no session open or the auto-close off."
-    },
 )
 def next_auto_close(ctx: OperationContext, data: EmptyIn) -> dict:
+    """For the scheduler: when the daily auto-close closes the open session (cash_register.session.auto_close); none
+    with no session open or the auto-close off."""
     settings = current_settings()
     if not settings.auto_close_enabled:
         return {"at": None}

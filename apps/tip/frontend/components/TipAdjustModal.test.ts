@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { click, ionValue, page, settle } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { expectUnsavedFormAsksBeforeClosing, expectUntouchedWindowClosesAtOnce } from '../../../../base/frontend/__tests__/unsaved-form';
 import { MANAGER, mountTip } from '../__tests__/mount-tip';
-import type { TipOut } from '../operations';
+import type { TipOut } from '../../../../frontend/generated/operation-types/tip';
 import TipAdjustModal from './TipAdjustModal.vue';
 
 const TIP = { id: 't1', sale_number: '20261125-0007', pool: false, amount: 250, member_id: 'm-bea', member_name: 'Bea Gil' } as TipOut;

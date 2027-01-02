@@ -32,7 +32,7 @@ import { backwardsDays, filterParams, filtersInUse } from '../lib/filters';
 import { formatDate } from '../lib/format';
 import { AEAT_STATES, short } from '../lib/record';
 import { refusal } from '../lib/refusal';
-import type { AeatRecordListIn, AeatRecordOut } from '../operations/aeat_records';
+import type { AeatRecordListIn, AeatRecordOut } from '../../../../frontend/generated/operation-types/verifactu';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { readFailed } from '../../../../base/frontend/lib/live-read';

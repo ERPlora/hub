@@ -1,5 +1,5 @@
 // An email of an invoice or a quote as its list gives it: one that left with its copy kept, and one that did not leave.
-import type { InvoiceEmailOut } from '../operations/emails';
+import type { InvoiceEmailOut } from '../../../../frontend/generated/operation-types/invoice';
 
 export const SENT: InvoiceEmailOut = {
   id: 'e1',

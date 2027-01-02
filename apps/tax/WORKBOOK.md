@@ -817,37 +817,19 @@ el empleado: lee los impuestos en cada venta y en cada factura, y no cambia nada
   existe, también desactivada. El alta
   de alias acepta Origen y la de categoría, `is_system` (solo por la API). `expose_api`: `tax.category.list`/`get`, `tax.rule.list`, `tax.alias.list`/`resolve`, `tax.rule.end` y
   `tax.rule.activate`.
-- **Asistente**: cada operación declara `ai` (descripción; en las escrituras, `risk`: `high` en las de
-  reglas, que deciden lo que se cobra y se declara, y en el lote) y cada campo de `schemas/` su
-  `description` (el JSON Schema de la herramienta). La tarjeta de confirmación nombra cada dato por el
+- **Asistente**: lo que hace cada operación lo dice su docstring, que sale en el OpenAPI, y todo campo de entrada
+  lleva `description`. Son de riesgo alto (`confirm=Confirm(risk="high")`) las escrituras de reglas, que deciden
+  lo que se cobra y se declara, y el lote.
+  La tarjeta de confirmación nombra cada dato por el
   `verbose_name` del modelo; el que ningún modelo nombra (`tax_category_key`) lleva un `title` en inglés con
   `gettext_noop` y su español en el catálogo de Impuestos, la palabra de las pantallas («Categoría»). Lo
   vigila `tests/test_integration_assistant.py`, que recorre todas las escrituras `tax.*` del registro.
-  Cada herramienta dice además sus `asks`, las frases en `en` y `es` con que una persona la pide
-  (`live.E020`: Impuestos está en `LIVE_ASSISTANT_ASKS_REQUIRED`, hub#1094; `tests/test_services_declarations.py` y
-  `tests/test_queries_declarations.py` exigen la clave). Sin ellas, desactivar, reactivar o poner fecha de fin a una
-  regla desde el chat (TAX-F07 y TAX-F08) queda fuera de las herramientas que ofrece un turno y el
-  asistente manda a la pantalla o busca una automatización. `tests/test_assistant_asks.py` mide con las
-  frases reales de la QA de la capa 2 (`tests/e2e/qa/probes/owner-es-tax-2026-11-08.json` y la del
-  empleado), nunca con los propios `asks`: cada una trae su herramienta entre las 15 que ofrece el turno, y lo que el
-  empleado no puede hacer (las escrituras, `tax.manage`) ni se le ofrece. Además, una frase propia por
-  herramienta (`OWN_WORDS`, ni ask ni sonda) que solo llega entre las diez primeras por sus `asks`: cambiar
-  las de cualquier herramienta lo ve un test. live lee «activar» y «desactivar» como las acciones `activate` y
-  `deactivate`, y «regla» como `rule`: aunque «de product.qa»
-  nombre Productos, en esas frases de la QA reactivar y desactivar la regla salen antes que encender o apagar
-  una app (`base.app.enable`/`disable`), y lo vigila
-  `test_the_reported_request_offers_its_tool_before_the_switch_of_an_app`.
-  Sin sinónimos propios
-  (`assistant_synonyms`): «desactiva» ya lo lee el grupo de Personal (hub#1103), y una palabra suelta
-  para «termina» o «activa» arrastraría las tareas terminadas o las reglas «activas» de una lista.
-  Como una regla no se edita (TAX-F04 y TAX-F07), `tax.rule.create` dice además que pone y cambia
-  (`does`: `set` y `update`): «ponle el IVA a la comida para llevar» o «sube el IVA de los libros al 10 %»
-  la ofrecen, y la búsqueda de herramientas la encuentra por «poner el IVA de una categoría»
-  (`tests/test_assistant_rate_rule.py`). Con una palabra propia para «regla» en «el IVA de…» subiría la regla de
-  descuento de Tarifas, que también es una regla.
+  Sin sinónimos propios (`assistant_synonyms`): «desactiva» ya lo lee el grupo de Personal (hub#1103), y una
+  palabra suelta para «termina» o «activa» arrastraría las tareas terminadas o las reglas «activas» de una lista.
+  Una regla no se edita (TAX-F04 y TAX-F07): `tax.rule.create` es lo que pone y cambia un tipo.
 - **Tarjeta de confirmación del asistente** (BASE-F97, hub#678): nombra la regla que una escritura señala por su id
   con la marca `refers` de `schemas/references.py` (`A_RULE`), leída como quien pregunta con `tax.rule.get`, lectura interna
-  (`ai=INTERNAL`, sin API ni consulta viva): solo nombra la regla en la tarjeta; el modelo encuentra las reglas en
+  (sin API ni consulta viva): solo nombra la regla en la tarjeta; el modelo encuentra las reglas en
   su lista. Su `label` dice la categoría (su nombre en el idioma de quien pregunta), la etiqueta de un componente, el
   país por su nombre (y la región por su código, como la columna Región) y el tipo como lo escribe ese idioma
   («Cervezas artesanas · España (ES-CN) · 7 %»). La llevan el `id` de `RuleRefIn` (activar, desactivar y poner fin),

@@ -2,7 +2,7 @@
 import type { ComboOption } from '@erplora/ui/components';
 
 import type { NewLine } from '../components/lines';
-import type { CatalogItemOut, CatalogSource } from '../operations/catalog';
+import type { CatalogItemOut } from '../../../../frontend/generated/operation-types/invoice';
 import { formatMoney, type Money, typedRate } from './format';
 import { typedPrice } from './quote';
 
@@ -10,7 +10,7 @@ import { typedPrice } from './quote';
 export interface OptionWords {
   locale: string;
   money: Money;
-  kinds: Record<CatalogSource, string>;
+  kinds: Record<CatalogItemOut['source'], string>;
   /** Said in the place of the price of one whose tax category has no rule. */
   noRule: string;
 }

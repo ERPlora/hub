@@ -5,7 +5,7 @@ from django.utils import translation
 from django.utils.translation import ngettext_lazy
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from apps.chat.models import Conversation, Message
 from apps.chat.queries.conversations import REPLIES_IN_A_ROW, REPLY, conversation_out, find_conversation
@@ -31,7 +31,6 @@ def refuse_past_the_limit(ctx: OperationContext, conversation: Conversation) -> 
     input=ReplyCheckIn,
     output=ConversationOut,
     expose_api=False,
-    ai=INTERNAL,
 )
 def message_check(ctx: OperationContext, data: ReplyCheckIn) -> dict:
     conversation = find_conversation(ctx, data)

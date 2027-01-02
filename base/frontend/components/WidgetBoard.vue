@@ -24,7 +24,7 @@ import {
 } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
-import type { WidgetDef } from '../operations/home';
+import type { WidgetOut } from '../../../frontend/generated/operation-types/base';
 import { readJsonBlock } from '../lib/embedded';
 import { activeWidgetKeys } from '../lib/home';
 import { keepBoard as choose, loadBoard } from '../lib/home-board';
@@ -41,11 +41,11 @@ const picking = ref(false);
 
 /** The catalogue the shell embedded when the page loaded (`widget-list`, base/spa.py): the panels mount with the board,
  *  so their data goes in the same live stream as the list instead of reopening it. The live answer wins. */
-const embedded = readJsonBlock<{ widgets: WidgetDef[] }>('widget-list')?.widgets ?? null;
-const catalogue = computed<WidgetDef[]>(() => data.value?.widgets ?? embedded ?? []);
+const embedded = readJsonBlock<{ widgets: WidgetOut[] }>('widget-list')?.widgets ?? null;
+const catalogue = computed<WidgetOut[]>(() => data.value?.widgets ?? embedded ?? []);
 const byKey = computed(() => new Map(catalogue.value.map((widget) => [widget.key, widget])));
 const active = computed(() =>
-  activeWidgetKeys(choice.value, catalogue.value).map((key) => byKey.value.get(key) as WidgetDef),
+  activeWidgetKeys(choice.value, catalogue.value).map((key) => byKey.value.get(key) as WidgetOut),
 );
 const lively = computed(() => livelyRow(active.value));
 const lead = computed(() => (lively.value.length ? active.value.slice(0, active.value.indexOf(lively.value[0])) : []));

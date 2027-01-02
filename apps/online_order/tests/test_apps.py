@@ -2,7 +2,7 @@
 
 from django.apps import apps
 from live.meta import Category, Help, LiveAppConfig, module_configs, permissions_for_role
-from live.operations import INTERNAL, registry
+from live.operations import registry
 
 PERMISSIONS = [
     "online_order.view_qr_code",
@@ -98,37 +98,29 @@ def test_the_operations_of_the_app():
         "online_order.customer.erase": ("command", "online_order.system"),
     }
     # Both are assistant tools; regenerating cannot be undone, so its card asks to type the confirmation.
-    assert operations["online_order.qr_code.list"].ai_spec().risk == "normal"
-    assert operations["online_order.qr_code.pdf"].ai_spec().risk == "normal"
-    assert operations["online_order.qr_code.regenerate"].ai_spec().risk == "high"
+    assert operations["online_order.qr_code.list"].confirmation.risk == "normal"
+    assert operations["online_order.qr_code.pdf"].confirmation.risk == "normal"
+    assert operations["online_order.qr_code.regenerate"].confirmation.risk == "high"
     # The read of the table said, as regenerating finds it, only names it on the card and checks it before the card.
-    assert operations["online_order.qr_code.table"].ai is INTERNAL
+    assert operations["online_order.qr_code.table"].ai_spec() is None
     # The table's page reads, its order and the orders it sent are the customer's, not the team's assistant's tools.
-    assert not any(operations[f"online_order.public.{name}"].ai for name in ("menu", "options", "send", "orders", "check", "pay", "payment"))
+    assert not any(operations[f"online_order.public.{name}"].ai_spec() for name in ("menu", "options", "send", "orders", "check", "pay", "payment"))
     # The staff reads and decides on the orders with the assistant too; the count is the bell's, and the read of one
     # order names it on the assistant's card.
-    assert [operations[f"online_order.order.{name}"].ai_spec().risk for name in ("list", "accept", "reject")] == [
+    assert [operations[f"online_order.order.{name}"].confirmation.risk for name in ("list", "accept", "reject")] == [
         "normal"
     ] * 3
-    assert not any(operations[f"online_order.order.{name}"].ai for name in ("count_pending", "get"))
-    assert not any(operations[f"online_order.customer.{name}"].ai for name in ("reassign", "erase"))
+    assert not any(operations[f"online_order.order.{name}"].ai_spec() for name in ("count_pending", "get"))
+    assert not any(operations[f"online_order.customer.{name}"].ai_spec() for name in ("reassign", "erase"))
     # Whoever runs the business reads and changes the settings with the assistant too.
-    assert [operations[f"online_order.settings.{name}"].ai_spec().risk for name in ("get", "update")] == ["normal"] * 2
+    assert [operations[f"online_order.settings.{name}"].confirmation.risk for name in ("get", "update")] == ["normal"] * 2
     # And the delivery zones: a zone deleted is made again as it was.
     assert [
-        operations[f"online_order.delivery_zone.{name}"].ai_spec().risk for name in ("list", "create", "update", "delete")
+        operations[f"online_order.delivery_zone.{name}"].confirmation.risk for name in ("list", "create", "update", "delete")
     ] == ["normal"] * 4
     # Reading one zone by its id names it on the assistant's card; the list is what answers a person.
-    assert not operations["online_order.delivery_zone.get"].ai
+    assert not operations["online_order.delivery_zone.get"].ai_spec()
 
 
 def test_its_table_page_is_served_by_base_s_public_door():
     assert online_order().public_pages == {"order": "online_order.public"}
-
-
-def test_the_assistant_is_told_an_order_ahead_is_rejected_too():
-    assert registry.get("online_order.order.reject").ai["description"] == (
-        "Rejects an online order that waits for the staff, one a table's customer sent from their phone or one ordered "
-        "ahead for pickup or delivery (find it with online_order.order.list): nothing of it goes into a check nor to the "
-        "kitchen. It cannot be undone."
-    )

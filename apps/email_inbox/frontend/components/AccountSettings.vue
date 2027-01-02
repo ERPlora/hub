@@ -20,12 +20,12 @@ import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
 import { useMicrosoftReturn } from '../composables/useMicrosoftReturn';
 import { useMicrosoftSignIn } from '../composables/useMicrosoftSignIn';
-import type { AccountOut, AccountStatus } from '../operations/accounts';
+import type { EmailAccountOut } from '../../../../frontend/generated/operation-types/email_inbox';
 import AccessModal from './AccessModal.vue';
 import ConnectAccountModal from './ConnectAccountModal.vue';
 import FixAccountModal from './FixAccountModal.vue';
 
-const TONES: Record<AccountStatus, 'success' | 'info' | 'danger' | 'warning'> = {
+const TONES: Record<EmailAccountOut['status'], 'success' | 'info' | 'danger' | 'warning'> = {
   connected: 'success',
   importing: 'info',
   password_rejected: 'danger',
@@ -33,9 +33,9 @@ const TONES: Record<AccountStatus, 'success' | 'info' | 'danger' | 'warning'> = 
 };
 type Dialog = 'access' | 'fix' | 'disconnect';
 
-const isMicrosoft = (row: AccountOut) => row.transport === 'graph';
+const isMicrosoft = (row: EmailAccountOut) => row.transport === 'graph';
 /** A Microsoft account whose permission stopped working is signed in again, not given a password. */
-const statusKey = (row: AccountOut) => (isMicrosoft(row) && row.status === 'password_rejected' ? 'signed_out' : row.status);
+const statusKey = (row: EmailAccountOut) => (isMicrosoft(row) && row.status === 'password_rejected' ? 'signed_out' : row.status);
 
 const t = useT();
 const locale = useLocale();
@@ -44,7 +44,7 @@ const { data, pending, error, refresh } = useLive('email_inbox.account.list', { 
 const disconnect = useCommand('email_inbox.account.disconnect');
 
 const connecting = ref(false);
-const chosen = ref<AccountOut | null>(null);
+const chosen = ref<EmailAccountOut | null>(null);
 const dialog = ref<Dialog | null>(null);
 const failure = ref<ApiError | null>(null);
 const signIn = useMicrosoftSignIn();
@@ -71,12 +71,12 @@ watch(
 
 
 /** In the table, a signed-out Microsoft account's chip says it in two words; under the opened row, in full. */
-function chipLabel(row: AccountOut, detail: boolean): string {
+function chipLabel(row: EmailAccountOut, detail: boolean): string {
   const key = statusKey(row);
   return t(`email_inbox.settings.status.${key === 'signed_out' && !detail ? 'signedOutShort' : key}`);
 }
 
-const actions = computed<DataTableAction<AccountOut>[]>(() => [
+const actions = computed<DataTableAction<EmailAccountOut>[]>(() => [
   { id: 'access', label: t('email_inbox.settings.actions.access'), icon: 'ion:people-outline' },
   { id: 'fix', label: t('email_inbox.settings.actions.fix'), icon: 'ion:key-outline', hidden: isMicrosoft },
   {
@@ -89,7 +89,7 @@ const actions = computed<DataTableAction<AccountOut>[]>(() => [
   { id: 'disconnect', label: t('email_inbox.settings.actions.disconnect'), icon: 'ion:trash-outline', color: 'danger', menuOnly: true },
 ]);
 
-const columns = computed<DataTableColumn<AccountOut>[]>(() => [
+const columns = computed<DataTableColumn<EmailAccountOut>[]>(() => [
   { key: 'address', label: t('email_inbox.settings.columns.account'), cell: 'account' },
   { key: 'status', label: t('email_inbox.settings.columns.status'), priority: 2, cell: 'status', format: (_, row) => t(`email_inbox.settings.status.${statusKey(row)}`) },
   { key: 'people', label: t('email_inbox.settings.columns.people'), priority: 3, format: (_, row) => (row.people ?? []).map((person) => person.name).join(', ') },
@@ -101,7 +101,7 @@ const columns = computed<DataTableColumn<AccountOut>[]>(() => [
   },
 ]);
 
-async function signInAgain(row: AccountOut): Promise<void> {
+async function signInAgain(row: EmailAccountOut): Promise<void> {
   signingIn.value = row.id;
   try {
     await signIn.start({ address: row.address, accountId: row.id });
@@ -111,7 +111,7 @@ async function signInAgain(row: AccountOut): Promise<void> {
   }
 }
 
-function onAction(event: { actionId: string; row: AccountOut }): void {
+function onAction(event: { actionId: string; row: EmailAccountOut }): void {
   if (event.actionId === 'signInAgain') {
     void signInAgain(event.row);
     return;
@@ -147,7 +147,7 @@ async function confirmDisconnect(): Promise<void> {
     fill
     addable
     :rows="data?.rows ?? []"
-    :row-key="(row: AccountOut) => row.id"
+    :row-key="(row: EmailAccountOut) => row.id"
     :entity-label="{ one: t('email_inbox.settings.entity.one'), many: t('email_inbox.settings.entity.many') }"
     :loading="pending"
     :error="error ? t('email_inbox.settings.loadError') : undefined"
@@ -171,11 +171,11 @@ async function confirmDisconnect(): Promise<void> {
       <StatusPill
         size="sm"
         data-testid="email-inbox-settings-status"
-        :tone="TONES[row.status as AccountStatus]"
+        :tone="TONES[row.status as EmailAccountOut['status']]"
         :busy="row.status === 'importing'"
-        :label="chipLabel(row as AccountOut, detail)"
-        :title="t(`email_inbox.settings.status.${statusKey(row as AccountOut)}`)"
-        :aria-label="t(`email_inbox.settings.status.${statusKey(row as AccountOut)}`)"
+        :label="chipLabel(row as EmailAccountOut, detail)"
+        :title="t(`email_inbox.settings.status.${statusKey(row as EmailAccountOut)}`)"
+        :aria-label="t(`email_inbox.settings.status.${statusKey(row as EmailAccountOut)}`)"
       />
     </template>
     <template #empty>

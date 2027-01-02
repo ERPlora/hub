@@ -4,7 +4,7 @@ import { CopyLinkButton } from '@erplora/ui/components';
 import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import type { FlowOut } from '../operations/flows';
+import type { FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { click, errorFrame, mountFlow, settle } from '../__tests__/mount-flow';
 import FlowEditor from '../components/FlowEditor.vue';
 import { fromFlow } from '../lib/document';

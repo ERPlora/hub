@@ -101,7 +101,6 @@ max-statements = 50
 "apps/appointment/services/series.py" = ["B007"]
 "apps/appointment/tests/test_concurrency.py" = ["E731"]
 "apps/flow/recipes.py" = ["B007"]
-"apps/flow/tests/test_apps.py" = ["F402"]
 "apps/inventory/models.py" = ["DJ001"]
 "apps/invoice/admin.py" = ["DJ007"]
 "apps/invoice/tests/conftest.py" = ["F401"]

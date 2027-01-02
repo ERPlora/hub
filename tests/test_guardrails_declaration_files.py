@@ -11,8 +11,6 @@ from pathlib import Path, PurePosixPath
 from allow_list_base import REPO
 
 GENERATED_DIRS = frozenset({"node_modules", "dist", "generated"})
-# What `pnpm build:definitions` writes, outside git.
-BUILT_DEFINITIONS = "frontend/definitions/"
 SPA_ROOTS = ("frontend/", "base/frontend/")
 DECLARATION_GLOBS = ("frontend/**/*.d.ts", "base/frontend/**/*.d.ts", "apps/*/frontend/**/*.d.ts")
 
@@ -21,8 +19,6 @@ def is_hand_written_declaration(path: str) -> bool:
     """A ``.d.ts`` of the SPA's own code: not Vite's ``env.d.ts``, not generated, not a submodule's."""
     parts = PurePosixPath(path).parts
     if not path.endswith(".d.ts") or parts[-1] == "env.d.ts" or GENERATED_DIRS.intersection(parts):
-        return False
-    if path.startswith(BUILT_DEFINITIONS):
         return False
     if path.startswith(SPA_ROOTS):
         return True
@@ -49,8 +45,6 @@ def test_finds_a_hand_written_declaration_and_leaves_vite_and_dependencies_alone
         "apps/demo/frontend/env.d.ts": False,
         "apps/demo/frontend/node_modules/pkg/index.d.ts": False,
         "frontend/generated/operations.d.ts": False,
-        "frontend/definitions/demo.d.ts": False,
-        "apps/demo/frontend/definitions/items.d.ts": True,
         "apps/demo/frontend/operations/items.ts": False,
     }
     for path in planted:

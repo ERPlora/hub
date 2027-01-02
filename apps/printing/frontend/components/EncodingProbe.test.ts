@@ -7,19 +7,19 @@ import { describe, expect, it } from 'vitest';
 
 import { click, mountPrinting, settle, words } from '../__tests__/mount-printing';
 import { printer } from '../__tests__/printers';
-import type { EncodingCandidate } from '../operations/jobs';
+import type { EncodingCandidateOut } from '../../../../frontend/generated/operation-types/printing';
 import EncodingProbe from './EncodingProbe.vue';
 
 const TILL = printer('p1');
 
-const LINES: EncodingCandidate[] = [
+const LINES: EncodingCandidateOut[] = [
   { label: 'A', encoding: 'cp858', code_table: 19 },
   { label: 'B', encoding: 'cp1252', code_table: 16 },
   { label: 'C', encoding: 'cp858', code_table: 53 },
   { label: 'D', encoding: 'cp1252', code_table: 71 },
   { label: 'E', encoding: 'utf8', code_table: null },
 ];
-const queued = (lines: EncodingCandidate[] = LINES) => ({ id: 'j1', kind: 'test_page', waits_for_device: false, encoding_probe: lines });
+const queued = (lines: EncodingCandidateOut[] = LINES) => ({ id: 'j1', kind: 'test_page', waits_for_device: false, encoding_probe: lines });
 
 async function setup(locale: 'en' | 'es' = 'en') {
   const m = await mountPrinting(EncodingProbe, { props: { printer: TILL }, locale });

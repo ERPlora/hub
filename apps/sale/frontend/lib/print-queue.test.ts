@@ -6,7 +6,7 @@ import { ApiError } from '@erplora/ui/sdk';
 import { toastSuccess, toastWarning } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { PaperOut } from '../operations/sales';
+import type { PaperOut } from '../../../../frontend/generated/operation-types/sale';
 import { queuedForPrinting } from './print-queue';
 
 const t = (key: string, named?: Record<string, unknown>) => `${key}(${String(named?.printer)})`;

@@ -8,8 +8,8 @@ import { describe, expect, it } from 'vitest';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import type { Business } from '../../../../base/frontend/operations/business';
-import type { GroupOut, OptionOut } from '../operations';
+import type { BusinessOut } from '../../../../frontend/generated/operation-types/base';
+import type { GroupOut, OptionOut } from '../../../../frontend/generated/operation-types/modifier';
 import { expectSaveWaitsForMoney, expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import { business, click, ionChecked, ionValue, JAPANESE, KUWAITI, mountModifier, POLISH, settle } from '../__tests__/mount-modifier';
 import OptionFormModal from './OptionFormModal.vue';
@@ -36,7 +36,7 @@ const SODA: OptionOut = {
 /** The form, opened once the business (`base.business.get`) has answered `owner`: one in Spain, in euros, unless a test
  *  says another. `null`: it has not answered and the stream is not open yet (the test opens it with `live()`); «Save»
  *  waits for it (hub#918). */
-async function setup(option: OptionOut | null = null, locale: 'en' | 'es' = 'en', owner: Business | null = business()) {
+async function setup(option: OptionOut | null = null, locale: 'en' | 'es' = 'en', owner: BusinessOut | null = business()) {
   const m = await mountModifier(OptionFormModal, { props: { open: false, group: DRINKS, option }, locale });
   await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
   if (owner) {

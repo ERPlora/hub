@@ -19,7 +19,7 @@ import { useSheetWaysOut, useUnsavedForm } from '../../../../base/frontend/lib/u
 
 import { useT } from '../composables/useT';
 import { STATUS_TONE } from '../lib/format';
-import type { ProjectPatchIn, TaskOut, TaskSort } from '../operations';
+import type { ProjectPatchIn, TaskListIn, TaskOut } from '../../../../frontend/generated/operation-types/task';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const props = defineProps<{ projectId: string }>();
@@ -33,7 +33,7 @@ const canAdd = computed(() => session.can('task.add'));
 const detail = useLive('task.project.detail', () => ({ id: props.projectId }));
 const { removingHere, removing } = useRemovedHere(() => props.projectId);
 const table = useServerTable({ sort: '-created_at' });
-const tasks = useLiveList('task.task.list', () => ({ project_id: props.projectId, sort: table.query.value.sort as TaskSort }), () => table.windows.value);
+const tasks = useLiveList('task.task.list', () => ({ project_id: props.projectId, sort: table.query.value.sort as NonNullable<TaskListIn['sort']> }), () => table.windows.value);
 const project = computed(() => (detail.data.value?.id === props.projectId ? detail.data.value : undefined));
 /** Deleted from this sheet, the notice that the project is gone is that deletion. */
 const gone = computed(() => detail.error.value?.code === 'not_found' && !removingHere.value);

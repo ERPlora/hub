@@ -184,25 +184,11 @@ RESERVATION_SORTS = {
     input=ReservationListIn,
     output=ReservationPage,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what bookings do we have tonight?",
-                "show me the reservations for the weekend",
-                "any pending bookings for Saturday?",
-            ),
-            "es": (
-                "¿qué reservas tenemos esta noche?",
-                "enséñame las reservas del fin de semana",
-                "¿hay reservas sin confirmar para el sábado?",
-            ),
-        },
-        "description": "Lists reservations: of some days (date_from, date_to) or, with `search` (a guest's name, phone "
-        "or email), of the whole book; filters by status, table, customer, party size and time, or "
-        "only the ones still to come (`upcoming`); in calendar order by default; pages of up to 100."
-    },
 )
 def list_reservations(ctx: OperationContext, params: ReservationListIn) -> dict:
+    """Lists the reservations of some days or, with search (a guest's name, phone or email), of the whole book, in
+    calendar order. It filters by status, table, customer, party size and time, or only the ones still to come
+    (upcoming)."""
     asked = {lookup: getattr(params, field) for field, lookup in RESERVATION_FILTERS.items() if getattr(params, field)}
     rows = reservations().filter(**asked)
     if params.upcoming:
@@ -231,22 +217,10 @@ def list_reservations(ctx: OperationContext, params: ReservationListIn) -> dict:
     input=ReservationRefIn,
     output=ReservationDetailOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "what time is Luis's booking on Saturday?",
-                "show me the details of Marta's reservation",
-            ),
-            "es": (
-                "¿a qué hora es la reserva de Luis del sábado?",
-                "dime los datos de la reserva de Marta",
-                "¿cuántos vienen en la reserva de los Pérez?",
-            ),
-        },
-        "description": "Reads one reservation with all its detail: by id, or by its guest's name or phone and its day "
-        "(«Ana's reservation tomorrow»); without a day, her coming ones."
-    },
 )
 def get_reservation(ctx: OperationContext, params: ReservationRefIn) -> dict:
+    """One reservation with all its detail, by its id or by its guest's name or phone and its day. Without a day, it
+    looks among the guest's reservations from today on; when several fit, it is refused with the list of them, and
+    the day tells them apart."""
     found = find_reservation(ctx, params)
     return {**reservation_out(ctx, found), "label": reservation_label(ctx, found)}

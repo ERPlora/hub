@@ -1,7 +1,7 @@
 // A service of the catalog as `service.service.list` and `service.service.get` give it, for the tests of its screens.
-import type { ServiceOut } from '../operations/catalog';
+import type { ServiceListRow } from '../../../../frontend/generated/operation-types/service';
 
-export const service = (id: string, over: Partial<ServiceOut> = {}): ServiceOut => ({
+export const service = (id: string, over: Partial<ServiceListRow> = {}): ServiceListRow => ({
   id,
   name: 'Haircut',
   description: '',
@@ -33,5 +33,8 @@ export const service = (id: string, over: Partial<ServiceOut> = {}): ServiceOut 
   archived_at: null,
   created_at: '2026-10-01T10:00:00Z',
   updated_at: '2026-10-01T10:00:00Z',
+  image: '',
+  image_url: '',
+  field_values: {},
   ...over,
 });

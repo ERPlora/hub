@@ -3,7 +3,7 @@
 from uuid import UUID
 
 from ninja import Field, Schema
-from pydantic import field_validator
+from pydantic import ConfigDict, field_validator
 
 from apps.customer.schemas.fields import (
     ABSORBED_REF_MISSING,
@@ -26,6 +26,10 @@ DUPLICATE_REFERENCE = "The duplicate's name (or a part of it), phone or email, w
 
 class MergeIn(CustomerRefIn):
     """``id``/``customer`` is the card that stays; ``absorbed_id``/``absorbed`` the duplicate."""
+
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"customer": "Lucía Martín Pérez", "absorbed": "Lucia M."}]}
+    )
 
     id: UUID | None = Field(
         None,

@@ -3,7 +3,7 @@
 import { shallowRef } from 'vue';
 
 import { useWindowMount } from '../../../../../base/frontend/lib/window-mount';
-import type { OrderLineOut } from '../../operations/orders';
+import type { OrderLineOut } from '../../../../../frontend/generated/operation-types/sale';
 
 export type StaffTarget = { mode: 'check' } | { mode: 'line'; line: OrderLineOut };
 export interface StaffChoice {

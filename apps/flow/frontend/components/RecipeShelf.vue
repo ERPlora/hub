@@ -17,8 +17,7 @@ import { usePhrasing } from '../composables/usePhrasing';
 import { useT } from '../composables/useT';
 import { actionLabel, statePill } from '../lib/phrasing';
 import { wording } from '../lib/refusal';
-import type { CatalogOut } from '../operations/catalog';
-import type { RecipeOut } from '../operations/recipe_flows';
+import type { CatalogOut, RecipeOut } from '../../../../frontend/generated/operation-types/flow';
 
 defineProps<{ catalog: CatalogOut | null }>();
 const t = useT();

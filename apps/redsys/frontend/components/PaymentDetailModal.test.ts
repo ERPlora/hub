@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import DocumentModal from '../../../sale/frontend/components/document/DocumentModal.vue';
 import { click, EMPLOYEE, errorFrame, flush, type MountOptions, mountRedsys, words } from '../__tests__/mount-redsys';
 import { DETAIL, REFUND } from '../__tests__/payments';
-import type { PaymentOut } from '../operations/payments';
+import type { PaymentOut } from '../../../../frontend/generated/operation-types/redsys';
 import PaymentDetailModal from './PaymentDetailModal.vue';
 
 const OP = 'redsys.payment.get';

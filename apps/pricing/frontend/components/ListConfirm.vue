@@ -10,7 +10,7 @@ import { watch } from 'vue';
 
 import { sayRowChanged } from '../../../../base/frontend/lib/row-changed';
 import { useT } from '../composables/useT';
-import type { PriceListOut } from '../operations/price_lists';
+import type { PriceListOut } from '../../../../frontend/generated/operation-types/pricing';
 
 export type ListAction = 'default' | 'deactivate' | 'delete';
 

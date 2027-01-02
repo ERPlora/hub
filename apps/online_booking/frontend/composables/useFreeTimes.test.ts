@@ -3,7 +3,7 @@ import { flushPromises } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { effectScope, ref } from 'vue';
 
-import type { PublicSlotsOut } from '../operations';
+import type { PublicSlotsOut } from '../../../../frontend/generated/operation-types/online_booking';
 import { useFreeTimes } from './useFreeTimes';
 
 const at = (...hours: string[]): PublicSlotsOut => ({

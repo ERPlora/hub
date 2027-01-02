@@ -4,7 +4,7 @@
 from django.apps import apps
 from django.db.models import Case, F, IntegerField, QuerySet, Sum, Value, When, Window
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from base.permissions import ADMINISTER_HUB
 from base.queries.custom_fields import fields_of, offered
@@ -23,7 +23,6 @@ def _existing(model) -> QuerySet:
     permission=ADMINISTER_HUB,
     input=CustomFieldValuesIn,
     output=CustomFieldValuesOut,
-    ai=INTERNAL,
 )
 def list_values(ctx: OperationContext, data: CustomFieldValuesIn) -> dict:
     """Record by record, each with its values in the order it shows them; a page may start in the middle of one."""

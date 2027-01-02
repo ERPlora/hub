@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { accessibleName, click, EMPLOYEE, errorFrame, flush, installedApp, ionValue, leaveInstalledApp, mountBase, OWNER, settle, subId, tap } from '../__tests__/mount-base';
 import { expectReconnectingWhileTheTableLoads } from '../__tests__/offline-screen';
-import type { HubRoleRow } from '../operations/people';
+import type { RoleRowOut } from '../../../frontend/generated/operation-types/base';
 import RolesList from './RolesList.vue';
 import { layOutPhone } from '../../../frontend/testing/table-box';
 
@@ -13,11 +13,11 @@ const MANAGES = { ...OWNER, permissions: [...OWNER.permissions, 'base.manage_rol
 const OWN = '0199aaaa-0000-7000-8000-000000000001';
 const MEMBERS_URL = 'http://localhost:8001/businesses/0199a1b2-0000-7000-8000-000000000001/members';
 
-function basic(key: string, label: string, members: number, permissions: number): HubRoleRow {
+function basic(key: string, label: string, members: number, permissions: number): RoleRowOut {
   return { key, label, description: '', origin: 'basic', members, to_review: false, mine: false, permissions };
 }
 
-const ROLES: HubRoleRow[] = [
+const ROLES: RoleRowOut[] = [
   basic('hub_owner', 'Owner', 1, 149),
   basic('hub_admin', 'Admin', 0, 149),
   basic('hub_manager', 'Manager', 2, 120),
@@ -35,7 +35,7 @@ async function open(options: Parameters<typeof mountBase>[1] = {}) {
   return { ...m, call };
 }
 
-const cashier = (fields: Partial<HubRoleRow> = {}): HubRoleRow => ({ ...basic(OWN, 'Cajero', 0, 12), origin: 'own', ...fields });
+const cashier = (fields: Partial<RoleRowOut> = {}): RoleRowOut => ({ ...basic(OWN, 'Cajero', 0, 12), origin: 'own', ...fields });
 
 /** The list as who manages the roles opens it, with a role of the business's own. */
 async function managed(own = cashier()) {

@@ -2,7 +2,7 @@
 and the administrator hold their permission, as they hold every permission."""
 
 import pytest
-from live.operations import INTERNAL, get
+from live.operations import get
 
 from apps.redsys.apps import NOTIFY, PAY
 from base import assistant
@@ -19,7 +19,7 @@ ASKS = {"redsys.payment.notify": NOTIFY}
 @pytest.mark.parametrize("name", PAYMENT_OPERATIONS)
 def test_each_asks_its_own_permission_and_is_neither_a_route_nor_a_tool(name):
     op = get(name)
-    assert (op.permission, op.expose_api, op.ai) == (ASKS.get(name, PAY), False, INTERNAL)
+    assert (op.permission, op.expose_api) == (ASKS.get(name, PAY), False)
     assert not assistant.tools.is_tool(op)
 
 

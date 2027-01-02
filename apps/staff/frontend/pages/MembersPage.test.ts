@@ -12,7 +12,7 @@ import { AppPage, toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { MemberMineOut, MemberOut } from '../operations/members';
+import type { MemberMineOut, MemberRowOut } from '../../../../frontend/generated/operation-types/staff';
 import {
   BUSINESS,
   business,
@@ -371,7 +371,7 @@ describe('MembersPage: the record and its lifecycle', () => {
   it('«Deactivate» is off for someone already inactive', async () => {
     const s = await setup();
     await s.show(page(ROWS));
-    const deactivate = s.prop<Array<{ id: string; disabled?: (row: MemberOut) => boolean }>>('actions').find((a) => a.id === 'deactivate')!;
+    const deactivate = s.prop<Array<{ id: string; disabled?: (row: MemberRowOut) => boolean }>>('actions').find((a) => a.id === 'deactivate')!;
     expect(ROWS.map((row) => deactivate.disabled?.(row))).toEqual([false, true]);
   });
 

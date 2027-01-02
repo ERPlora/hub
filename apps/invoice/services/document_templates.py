@@ -3,6 +3,7 @@ most one is the one new quotes and invoices start from: making one so takes it f
 its documents to the one new documents start from, or to none when it was that one."""
 
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict
 from live.operations import operation
@@ -64,24 +65,10 @@ def _keep(ctx: OperationContext, template: DocumentTemplate, changes: dict) -> d
     permission=KEEP,
     input=TemplateCreateIn,
     output=TemplateOut,
-    ai={
-        "asks": {
-            "en": (
-                "save a template called Renovations in dark red",
-                "add a new layout for our quotes named Renovations",
-            ),
-            "es": (
-                "guarda el modelo Reformas en granate",
-                "quiero otro modelo para los presupuestos de reformas",
-            ),
-        },
-        "description": "Make a new template of quotes and invoices, with its name and, if said, its colour (#rrggbb), "
-        "the free blocks and the footer note new documents start with, and whether new documents start from it "
-        "(only one does).",
-        "risk": "normal",
-    },
 )
 def create_template(ctx: OperationContext, data: TemplateCreateIn) -> dict:
+    """Make a new template of quotes and invoices, with its name. If said, its colour (#rrggbb), the free blocks and
+    footer note new documents start with, and whether new documents start from it (only one does)."""
     return _keep(ctx, DocumentTemplate(created_by=actor(ctx)), _sent(data))
 
 
@@ -92,24 +79,10 @@ def create_template(ctx: OperationContext, data: TemplateCreateIn) -> dict:
     permission=KEEP,
     input=TemplateUpdateIn,
     output=TemplateOut,
-    ai={
-        "asks": {
-            "en": (
-                "make the Renovations template the one new quotes start from",
-                "rename the Renovations layout to Building works",
-            ),
-            "es": (
-                "haz que los presupuestos nuevos salgan del modelo Reformas",
-                "el modelo Reformas que se llame ahora Obras",
-            ),
-        },
-        "description": "Change a template of quotes and invoices (only what is sent): its name, its colour "
-        "(#rrggbb), the free blocks and the footer note new documents start with, and whether new documents start "
-        "from it (only one does).",
-        "risk": "normal",
-    },
 )
 def update_template(ctx: OperationContext, data: TemplateUpdateIn) -> dict:
+    """Change a template of quotes and invoices, only in what is sent. That is its name, colour (#rrggbb), the free
+    blocks and footer note new documents start with, and whether new documents start from it (only one does)."""
     template = find_template(data.template_id, lock=True)
     changes = {field: value for field, value in _sent(data).items() if getattr(template, field) != value}
     if not changes:
@@ -124,23 +97,11 @@ def update_template(ctx: OperationContext, data: TemplateUpdateIn) -> dict:
     permission=KEEP,
     input=TemplateRefIn,
     output=TemplateDeletedOut,
-    ai={
-        "asks": {
-            "en": (
-                "delete the Renovations template",
-                "we no longer use the Renovations layout, remove it",
-            ),
-            "es": (
-                "borra el modelo Reformas",
-                "ya no usamos el modelo Reformas, quítalo",
-            ),
-        },
-        "description": "Delete a template of quotes and invoices for good. The documents already made keep what they "
-        "say and take the logo and colour of the template used for new documents.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def delete_template(ctx: OperationContext, data: TemplateRefIn) -> dict:
+    """Delete a template of quotes and invoices for good. The documents already made keep what they say and take the
+    logo and colour of the template for new documents."""
     template = find_template(data.template_id, lock=True)
     gone = {"id": template.id, "name": template.name}
     if not template.is_default:

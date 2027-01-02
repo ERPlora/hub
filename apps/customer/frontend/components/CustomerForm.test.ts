@@ -14,7 +14,7 @@ import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
 import { flush, mountCustomer } from '../__tests__/mount-customer';
 import { countryOptions } from '../lib/countries';
 import { blankCustomer, type CustomerFields } from '../lib/customerForm';
-import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
+import type { CustomFieldValueOut } from '../../../../base/frontend/lib/custom-fields';
 import AnnualDateField from './AnnualDateField.vue';
 import CustomerForm from './CustomerForm.vue';
 import source from './CustomerForm.vue?raw';

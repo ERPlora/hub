@@ -1,7 +1,7 @@
 // A quote just made, handed from the sheet of a new quote to the quote's own page, which the router opens as another
 // screen, with what is written on the sheet until that page opens.
 import type { Written } from '../composables/useWritten';
-import type { QuoteOut } from '../operations/quotes';
+import type { QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 
 export interface SavedQuote {
   quote: QuoteOut;

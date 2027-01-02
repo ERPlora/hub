@@ -2,11 +2,10 @@
 // plain numbers in the business's money so a spreadsheet can add them up.
 import { formatDateTime, type Money } from '@erplora/ui/components';
 
-import type { ReportBy, ReportOut, ReportRowOut } from '../operations';
-import type { PendingRowOut } from '../operations/pools';
+import type { PendingRowOut, ReportOut, ReportRowOut } from '../../../../frontend/generated/operation-types/tip';
 
 /** The report's views: its own by person and by shift, and what is pending to pay the team, which has no period. */
-export type ReportView = ReportBy | 'due';
+export type ReportView = ReportOut['by'] | 'due';
 export const REPORT_VIEWS: readonly ReportView[] = ['person', 'shift', 'due'];
 
 type Translate = (key: string) => string;
@@ -24,7 +23,7 @@ const AMOUNTS = ['card', 'cash', 'other', 'total'] as const;
 const FORMULA_STARTS = ['=', '+', '-', '@', '\t', '\r'];
 
 /** Whose the line is; nobody's is unassigned by person, and outside every clocked working day by shift. */
-export function lineName(row: ReportRowOut, by: ReportBy, t: Translate): string {
+export function lineName(row: ReportRowOut, by: ReportOut['by'], t: Translate): string {
   if (row.member_name) return row.member_name;
   return by === 'person' ? t('tip.list.unassigned') : t('tip.report.outside');
 }

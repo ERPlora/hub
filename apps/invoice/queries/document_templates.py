@@ -75,23 +75,10 @@ def template_detail(scope: Scope, template: DocumentTemplate) -> dict:
     permission=READ,
     input=TemplateListIn,
     output=TemplateListOut,
-    ai={
-        "asks": {
-            "en": (
-                "which document templates do we have?",
-                "which template do new quotes start from?",
-                "what layouts have we saved for our quotes and invoices?",
-            ),
-            "es": (
-                "¿qué modelos de documento tenemos?",
-                "¿de qué modelo salen los presupuestos nuevos?",
-            ),
-        },
-        "description": "List the business's templates of quotes and invoices, by name: whether new documents start "
-        "from it, its colour and the logo it shows.",
-    },
 )
 def list_templates(ctx: OperationContext, data: TemplateListIn) -> dict:
+    """List the business's templates of quotes and invoices by name: whether new documents start from it, its colour and
+    the logo it shows."""
     business_logo = logo_url(ctx.scope)
     return {"templates": [template_row(ctx.scope, row, business_logo) for row in DocumentTemplate.objects.all()]}
 
@@ -102,21 +89,8 @@ def list_templates(ctx: OperationContext, data: TemplateListIn) -> dict:
     permission=READ,
     input=TemplateRefIn,
     output=TemplateOut,
-    ai={
-        "asks": {
-            "en": (
-                "what texts does the Renovations template bring?",
-                "show me the footer note of the Renovations template",
-                "read me the texts of the Renovations layout",
-            ),
-            "es": (
-                "¿qué textos trae el modelo Reformas?",
-                "enséñame la nota al pie del modelo Reformas",
-            ),
-        },
-        "description": "Get one template by its id: its colour, its logo, the free blocks and the footer note new "
-        "documents start with.",
-    },
 )
 def get_template(ctx: OperationContext, data: TemplateRefIn) -> dict:
+    """Read one template of quotes and invoices by its id: its name, colour, logo, and the free blocks and footer note
+    new documents start with."""
     return template_detail(ctx.scope, find_template(data.template_id))

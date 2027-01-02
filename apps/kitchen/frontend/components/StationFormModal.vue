@@ -15,8 +15,7 @@ import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes
 
 import { useStationRouting } from '../composables/useStationRouting';
 import { useT } from '../composables/useT';
-import type { Destination, PrinterUsage } from '../operations/fields';
-import type { StationOut, StationPatchIn } from '../operations/stations';
+import type { StationOut, StationPatchIn } from '../../../../frontend/generated/operation-types/kitchen';
 import StationRoutingFields from './StationRoutingFields.vue';
 
 const props = defineProps<{
@@ -43,14 +42,14 @@ const PALETTE: ReadonlyArray<[string, string]> = [
   ['#7048E8', 'violet'],
   ['#868E96', 'grey'],
 ];
-const DESTINATIONS: readonly Destination[] = ['both', 'display', 'printer'];
-const USAGES: readonly PrinterUsage[] = ['kitchen', 'bar'];
+const DESTINATIONS: readonly StationOut['destination'][] = ['both', 'display', 'printer'];
+const USAGES: readonly StationOut['printer_usage'][] = ['kitchen', 'bar'];
 
 interface Form {
   name: string;
   color: string;
-  destination: Destination;
-  printer_usage: PrinterUsage;
+  destination: StationOut['destination'];
+  printer_usage: StationOut['printer_usage'];
   printer_name: string;
   is_active: boolean;
 }
@@ -236,7 +235,7 @@ async function save(): Promise<void> {
           fill="outline"
           mode="md"
           interface="popover"
-          @ion-change="set('destination', $event.detail.value as Destination)"
+          @ion-change="set('destination', $event.detail.value as StationOut['destination'])"
         >
           <ion-select-option
             v-for="value in DESTINATIONS"
@@ -254,7 +253,7 @@ async function save(): Promise<void> {
           fill="outline"
           mode="md"
           interface="popover"
-          @ion-change="set('printer_usage', $event.detail.value as PrinterUsage)"
+          @ion-change="set('printer_usage', $event.detail.value as StationOut['printer_usage'])"
         >
           <ion-select-option
             v-for="value in USAGES"

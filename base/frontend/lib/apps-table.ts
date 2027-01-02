@@ -3,7 +3,7 @@
 // pressed into the server's operations.
 import type { DataTableAction, DataTableColumn, DataTableColumnToggle } from '@erplora/ui/components';
 
-import type { AppRow } from '../operations/apps';
+import type { AppOut } from '../../../frontend/generated/operation-types/base';
 import { canOpen, canRetry, canTurnOff, canTurnOn } from './apps';
 
 export interface AppsTableState {
@@ -17,24 +17,24 @@ export interface AppsTableState {
 }
 
 /** On while the business wants the app (on, or being set up); a failed one is off until it is retried. */
-const wanted = (app: AppRow): boolean => app.state === 'on' || app.state === 'creating';
-const waitsForAnother = (state: AppsTableState, app: AppRow): boolean => state.pending !== null && state.pending !== app.id;
+const wanted = (app: AppOut): boolean => app.state === 'on' || app.state === 'creating';
+const waitsForAnother = (state: AppsTableState, app: AppOut): boolean => state.pending !== null && state.pending !== app.id;
 
 /** What an app's state reads. */
-export function appStateLabel(t: AppsTableState['t'], app: AppRow): string {
+export function appStateLabel(t: AppsTableState['t'], app: AppOut): string {
   if (app.state === 'off') return t(app.refusal ? 'base.appsPage.state.unavailable' : 'base.appsPage.state.off');
   return t(`base.appsPage.state.${app.state}`);
 }
 
-export function appStateTone(app: AppRow): 'success' | 'info' | 'warning' | 'danger' | 'neutral' {
+export function appStateTone(app: AppOut): 'success' | 'info' | 'warning' | 'danger' | 'neutral' {
   const tones = { on: 'success', creating: 'info', failed: 'danger', off: 'neutral', blocked: 'warning' } as const;
   return tones[app.state];
 }
 
 /** «Upgrade plan»: a paid app without its right, for whoever may buy it here. */
-export const offersUpgrade = (state: AppsTableState, app: AppRow): boolean => state.mayBuy && app.state === 'blocked';
+export const offersUpgrade = (state: AppsTableState, app: AppOut): boolean => state.mayBuy && app.state === 'blocked';
 /** «Retry»: an app that could not be set up, for whoever runs the business. */
-export const offersRetry = (state: AppsTableState, app: AppRow): boolean => state.mayManage && canRetry(app);
+export const offersRetry = (state: AppsTableState, app: AppOut): boolean => state.mayManage && canRetry(app);
 
 export interface AppWhy {
   text: string;
@@ -43,7 +43,7 @@ export interface AppWhy {
 
 /** Why an app's switch cannot move, or what went wrong, said with its state: a refusal and a failure only for whoever
  *  runs the business, where a paid app is bought for anyone who cannot buy it here. */
-export function appWhy(state: AppsTableState, app: AppRow): AppWhy | null {
+export function appWhy(state: AppsTableState, app: AppOut): AppWhy | null {
   const tone = app.state === 'failed' && !app.refusal ? 'danger' : 'muted';
   if (state.mayManage && app.refusal) return { text: app.refusal, tone };
   if (state.mayManage && app.state === 'failed') return { text: state.t('base.appBlocked.failed.heading', { app: app.name }), tone };
@@ -52,7 +52,7 @@ export function appWhy(state: AppsTableState, app: AppRow): AppWhy | null {
 }
 
 /** The switch, for whoever runs the business. */
-export function appSwitch(state: AppsTableState): DataTableColumnToggle<AppRow> {
+export function appSwitch(state: AppsTableState): DataTableColumnToggle<AppOut> {
   return {
     checked: wanted,
     label: (row) => state.t(wanted(row) ? 'base.appsPage.toggle.labelOn' : 'base.appsPage.toggle.labelOff', { app: row.name }),
@@ -64,7 +64,7 @@ export function appSwitch(state: AppsTableState): DataTableColumnToggle<AppRow> 
 
 /** The switch's own column: only the app's name outlasts it, so on a phone it stays in the row while the state waits
  *  under it. */
-export function appSwitchColumn(state: AppsTableState): DataTableColumn<AppRow> {
+export function appSwitchColumn(state: AppsTableState): DataTableColumn<AppOut> {
   return {
     key: 'switch',
     label: state.t('base.appsPage.columns.turnOn'),
@@ -79,10 +79,10 @@ export function appSwitchColumn(state: AppsTableState): DataTableColumn<AppRow> 
 /** «Open»; «Upgrade plan» and «Retry», whose buttons stand beside the state; and giving up an app still being set up,
  *  or one that could not be, which its switch cannot say. All in «⋮»: a button at the row's end would take the room
  *  the switch keeps on a phone. */
-export function appActions(state: AppsTableState): DataTableAction<AppRow>[] {
+export function appActions(state: AppsTableState): DataTableAction<AppOut>[] {
   const waiting = {
-    loading: (row: AppRow) => state.pending === row.id,
-    disabled: (row: AppRow) => waitsForAnother(state, row),
+    loading: (row: AppOut) => state.pending === row.id,
+    disabled: (row: AppOut) => waitsForAnother(state, row),
   };
   return [
     { id: 'open', label: state.t('base.appsPage.open'), icon: 'ion:open-outline', menuOnly: true, hidden: (row) => !canOpen(row) },

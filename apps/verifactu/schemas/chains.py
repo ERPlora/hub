@@ -8,7 +8,7 @@ from ninja import Field, Schema
 from pydantic import field_validator
 
 from apps.verifactu import chain
-from apps.verifactu.schemas.fields import EnvironmentCode, IssuerIn, _text
+from apps.verifactu.schemas.fields import EXAMPLE_NIF, EnvironmentCode, IssuerIn, _text
 
 
 FINGERPRINT_INVALID = _("The fingerprint must be 64 hexadecimal characters.")
@@ -27,7 +27,7 @@ class ChainOut(Schema):
         description="When the chain was last anchored (recovery, migration)."
     )
     anchor_source: str = Field(description="aeat or manual.")
-    validated_at: dt.datetime | None = Field(description="When it was last validated.")
+    validated_at: dt.datetime | None = Field(description="When it was last validated: ISO 8601, in UTC.")
     valid: bool | None = Field(
         description="The last verdict: intact, broken, or not validated."
     )
@@ -44,11 +44,11 @@ class ChainStatusOut(Schema):
 
 
 class ChainValidationOut(Schema):
-    issuer_nif: str = Field(description="Issuer's tax ID.")
-    environment: EnvironmentCode = Field(description="The chain's environment.")
-    valid: bool = Field(description="Every fingerprint recomputes and chains.")
-    total: int = Field(description="Records checked.")
-    first_invalid_sequence: int | None = Field(description="Where it breaks.")
+    issuer_nif: str = Field(description="Issuer's tax ID.", examples=[EXAMPLE_NIF])
+    environment: EnvironmentCode = Field(description="The chain's environment.", examples=["testing"])
+    valid: bool = Field(description="Every fingerprint recomputes and chains.", examples=[True])
+    total: int = Field(description="Records checked.", examples=[412])
+    first_invalid_sequence: int | None = Field(description="Where it breaks; none when it is intact.", examples=[None])
 
 
 class RecoveryOut(Schema):
@@ -72,10 +72,11 @@ class RecoverFromAeatIn(IssuerIn):
 
 class RecoverManualIn(IssuerIn):
     fingerprint: str = Field(
-        description="The last fingerprint of the previous application, 64 hexadecimal characters."
+        description="The last fingerprint of the previous application, 64 hexadecimal characters.",
+        examples=["3C464DAF61ACB827C65FDA19F352A4E3BDC2C640E9E9FC4CC058073F38F12F60"],
     )
-    invoice_number: _text(60, min_length=1) = Field(description="Its invoice number.")
-    issue_date: dt.date = Field(description="Its invoice's issue date (YYYY-MM-DD).")
+    invoice_number: _text(60, min_length=1) = Field(description="Its invoice number.", examples=["T2026-004517"])
+    issue_date: dt.date = Field(description="Its invoice's issue date (YYYY-MM-DD).", examples=["2026-11-30"])
 
     @field_validator("fingerprint", mode="before")
     @classmethod

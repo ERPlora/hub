@@ -7,17 +7,17 @@
 import { useLive } from '@erplora/ui/sdk';
 import { computed, type ComputedRef } from 'vue';
 
-import type { TerritoryTaxKind } from '../operations/jurisdiction';
+import type { TaxSettingsOut } from '../../../../frontend/generated/operation-types/tax';
 import { useT } from './useT';
 
 /** The key of a family's short name («VAT», «IGIC», «IPSI»), for a tax that is not the territory's (the one
  *  a period's sales were declared with). */
-export function taxNameKey(kind: TerritoryTaxKind): string {
+export function taxNameKey(kind: TaxSettingsOut['tax_kind']): string {
   return `tax.common.taxName.${kind}`;
 }
 
 /** The family of the business's territory; unknown until it is read (or when it cannot be). */
-export function useTaxKind(): ComputedRef<TerritoryTaxKind | undefined> {
+export function useTaxKind(): ComputedRef<TaxSettingsOut['tax_kind'] | undefined> {
   const { data } = useLive('tax.settings.get', {});
   return computed(() => data.value?.tax_kind);
 }

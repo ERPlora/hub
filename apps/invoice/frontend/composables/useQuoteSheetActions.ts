@@ -16,7 +16,7 @@ import { useFileDownload } from '../../../../base/frontend/lib/server-file';
 import { refusal } from '../lib/refusal';
 import { leaveSavedQuote } from '../lib/savedQuote';
 import { refusedOnSheet } from '../lib/sheetProblems';
-import type { QuoteCreateIn, QuoteOut } from '../operations/quotes';
+import type { QuoteCreateIn, QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 import type { QuoteDraft } from './useQuoteDraft';
 import { useSheetStop } from './useSheetStop';
 import { useT } from './useT';

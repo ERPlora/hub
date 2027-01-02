@@ -7,7 +7,7 @@ import binascii
 from django.utils.translation import gettext
 from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from base import events, support_chat
@@ -54,32 +54,15 @@ def _weigh(files: list[SupportFileIn]) -> None:
     permission=VIEW_HOME,
     input=SupportSendIn,
     output=SupportMessageOut,
-    ai=AI(
-        description=(
-            "Writes to ERPlora's support team in the person's chat with it, to talk to a person: a question, help with how "
-            "something is done, a question about a plan, in their own words. Their account, this business, the screen and "
-            "the browser go with it. Support answers in that same chat and by email to their account. Only for a person "
-            "who entered with their erplora.com account, never with a PIN. The files are attached on the Support screen, "
-            "never here."
-        ),
-        asks={
-            "en": (
-                "I want to talk to a person from support",
-                "ask ERPlora's team which plan suits us",
-                "ask support a question about closing the year",
-            ),
-            "es": (
-                "quiero hablar con una persona de soporte",
-                "pregúntale al equipo de ERPlora qué plan me conviene",
-                "chatea con soporte: tengo una duda con el cierre del año",
-            ),
-        },
-    ),
     # It waits on erplora.com: no transaction holds the hub's connection meanwhile.
     database=False,
 )
 def support_send(ctx: OperationContext, data: SupportSendIn) -> SupportMessageOut:
-    """Kept by erplora.com, which limits how many an hour and mails it to the support team."""
+    """Sends ERPlora's support a message of the person, with words, files or both; the account, the business and the
+    screen go with it.
+
+    Kept by erplora.com, which limits how many an hour and mails it to the support team. Support answers in the
+    same conversation and by email. Only for a person who entered with their erplora.com account, never with a PIN."""
     support_chat.account_of(ctx)
     text = data.text.strip()
     if not text and not data.attachments:
@@ -106,11 +89,11 @@ def support_send(ctx: OperationContext, data: SupportSendIn) -> SupportMessageOu
     permission=VIEW_HOME,
     input=SupportReadIn,
     output=SupportUnreadOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def support_read(ctx: OperationContext, data: SupportReadIn) -> dict:
-    """The person has read their conversation: erplora.com is told first, before any read or write of the hub, so nothing
-    is locked while it answers; out of reach, it stays unread on both sides."""
+    """Marks the person's conversation with support as read, on erplora.com first; when it cannot be reached, it stays
+    unread on both sides."""
     support_chat.ask(ctx, support_chat.READ, {})
     row = SupportUnread.objects.select_for_update().filter(person__username=ctx.actor.get_username()).first()
     if row is None:
@@ -130,7 +113,6 @@ def support_read(ctx: OperationContext, data: SupportReadIn) -> dict:
     permission=None,
     input=SupportReceiveIn,
     output=SupportReceiveOut,
-    ai=INTERNAL,
 )
 def support_receive(ctx: OperationContext, data: SupportReceiveIn) -> dict:
     """Support answered a person of this business: one more to read, told once however many times erplora.com says it."""

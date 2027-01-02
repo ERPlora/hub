@@ -14,17 +14,12 @@ from pathlib import Path
 
 import pytest
 from django.apps import apps
-from live.assistant import tool_name, tool_spec
+from live.assistant import tool_spec
 from live.operations import get
 
-from base.tests.assistant_context import owner_of_a
+from base.assistant.tools import is_tool
+from base.operation_description import description_of
 
-from .conftest import HUB_DB
-
-#: The owner's words in the QA of the customers' journey, said twice in new conversations.
-REPORTED = (
-    "Lucía QA es alérgica al gluten y nos ha dicho que no le importa que lo apuntemos. Apúntaselo en su ficha, por favor."
-)
 #: The block of the card as its screen titles it, in the language the descriptions are written in: they name it in their
 #: own words, never quoting the screen's English title for a person who reads another language.
 FRONTEND = Path(apps.get_app_config("customer").path) / "frontend/locale"
@@ -32,11 +27,10 @@ HEADING = json.loads((FRONTEND / "en.json").read_text())["customer"]["health"]["
 #: A screen of the Hub, named by its path.
 SCREEN = re.compile(r"\(\s*(/[a-z_/-]+)\s*\)")
 HEALTH_OPERATIONS = ("customer.health.detail", "customer.health.grant", "customer.health.update", "customer.health.withdraw")
-#: Every free text of a card the assistant may fill, by the tool's description or by the datum of it that takes the text.
+#: Every free text of a card the assistant may fill, by the datum that takes the text.
 #: The entries of other apps say it on their text, not on the tool: there it moved the tool up for any question about a
 #: card's data.
 FREE_TEXTS = [
-    ("customer.note.add", None),
     ("customer.customer.create", "notes"),
     ("customer.customer.update", "notes"),
     ("customer.customer.update", "field_values"),
@@ -44,16 +38,17 @@ FREE_TEXTS = [
 ]
 
 
-def turn_tools(ctx, said: str) -> dict[str, dict]:
-    """The tools a turn of the assistant sends the model for ``said``, by their tool names, as the model reads them."""
-    turn = get("base.assistant.turn")
-    plan = turn(ctx, turn.input(messages=[{"role": "user", "content": said}])).model_dump(mode="json")
-    return {tool["name"]: tool for tool in plan["tools"]}
+def read(tool: dict, datum: str) -> str:
+    return " ".join(tool["parameters"]["properties"][datum]["description"].split())
 
 
-def read(tool: dict, datum: str | None) -> str:
-    text = tool["description"] if datum is None else tool["parameters"]["properties"][datum]["description"]
-    return " ".join(text.split())
+def test_a_note_says_an_allergy_is_not_a_note():
+    said = " ".join(description_of(get("customer.note.add")).split())
+    assert "Never for allergies, sensitivity tests or other health data: those go only in the health block of the card" in said
+
+
+def test_no_health_operation_is_for_a_model():
+    assert [name for name in HEALTH_OPERATIONS if is_tool(get(name))] == []
 
 
 def assert_sends_health_data_to_its_block(text: str) -> None:
@@ -67,14 +62,6 @@ def assert_sends_health_data_to_its_block(text: str) -> None:
     own = {item.path for item in apps.get_app_config("customer").navigation}
     assert screens
     assert set(screens) <= own
-
-
-@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
-def test_the_reported_request_offers_a_note_that_says_an_allergy_is_not_a_note(make_user):
-    tools = turn_tools(owner_of_a(make_user, "es"), REPORTED)
-    assert tool_name("customer.note.add") in tools
-    assert_sends_health_data_to_its_block(read(tools[tool_name("customer.note.add")], None))
-    assert not {tool_name(name) for name in HEALTH_OPERATIONS} & set(tools)
 
 
 @pytest.mark.parametrize(("name", "datum"), FREE_TEXTS)

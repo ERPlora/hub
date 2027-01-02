@@ -2,13 +2,13 @@ import { ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { flush, mountBase } from '../__tests__/mount-base';
-import type { Profile } from '../operations/profile';
+import type { ProfileOut } from '../../../frontend/generated/operation-types/base';
 import PinSetupPage from './PinSetupPage.vue';
 
 const access = vi.hoisted(() => ({ leaveTo: vi.fn() }));
 vi.mock('../lib/access', async (original) => ({ ...(await original<typeof import('../lib/access')>()), ...access }));
 
-const PROFILE: Profile = {
+const PROFILE: ProfileOut = {
   first_name: 'Ana',
   last_name: '',
   contact_email: '',

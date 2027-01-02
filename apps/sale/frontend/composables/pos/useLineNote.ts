@@ -1,7 +1,7 @@
 import type { AllergenCode } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 
-import type { OrderLineOut, OrderOut } from '../../operations/orders';
+import type { OrderLineOut, OrderOut } from '../../../../../frontend/generated/operation-types/sale';
 
 export type NoteWriteResult = { ok: true } | { ok: false; message: string };
 type Attempt = (write: (orderId: string) => Promise<OrderOut>, fallbackKey: string) => Promise<NoteWriteResult>;

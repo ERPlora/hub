@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { business, mountOnlineBooking } from '../__tests__/mount-online-booking';
-import type { BookedServiceOut } from '../operations';
+import type { BookedServiceOut } from '../../../../frontend/generated/operation-types/online_booking';
 import BookedServices from './BookedServices.vue';
 
 async function told(services: BookedServiceOut[], locale: 'en' | 'es' = 'en') {

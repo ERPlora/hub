@@ -10,7 +10,7 @@ import { lostFile, serverAnswers, serverSilent, stubReload } from '../../../../.
 import { appComponent, type ComponentLoader } from '../../../../../base/frontend/lib/app-components';
 import { click, errorFrame, flush, MANAGER, type MountOptions, mountSale } from '../../__tests__/mount-sale';
 import type { Added } from '../../lib/checkout/steps';
-import type { SaleOut } from '../../operations/sales';
+import type { SaleOut } from '../../../../../frontend/generated/operation-types/sale';
 import CheckoutSteps from './CheckoutSteps.vue';
 import { fakeStep, type Recorder } from './__tests__/fake-step';
 

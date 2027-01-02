@@ -4,7 +4,7 @@ of what support answered."""
 import base64
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 
 from base import bell, home, support_chat
 from base.account_session import session_account
@@ -59,12 +59,13 @@ def support_notices(ctx: OperationContext) -> tuple[list[dict], list[str]]:
     permission=VIEW_HOME,
     input=SupportMessagesIn,
     output=SupportMessagesOut,
-    ai=INTERNAL,
+    not_for_models="system",
     # It waits on erplora.com, as every read of the conversation: no transaction holds the hub's connection meanwhile.
     database=False,
 )
 def support_messages(ctx: OperationContext, data: SupportMessagesIn) -> SupportMessagesOut:
-    """The person's conversation with support, the same on erplora.com and in all their businesses."""
+    """The person's conversation with ERPlora's support, the latest messages from the oldest to the newest. The same on
+    erplora.com and in all their businesses; older ones with before."""
     before = {"before": str(data.before) if data.before else None}
     return support_chat.answered(ctx, support_chat.MESSAGES, before, SupportMessagesOut)
 
@@ -76,11 +77,12 @@ def support_messages(ctx: OperationContext, data: SupportMessagesIn) -> SupportM
     permission=VIEW_HOME,
     input=SupportAttachmentIn,
     output=SupportAttachmentFileOut,
-    ai=INTERNAL,
+    not_for_models="system",
     database=False,
 )
 def support_attachment(ctx: OperationContext, data: SupportAttachmentIn) -> dict:
-    """A file of the person's conversation; erplora.com says whether it is of this account."""
+    """One file of the person's conversation with support, in base64 to download; erplora.com checks it belongs to their
+    account."""
     response = support_chat.ask(ctx, support_chat.ATTACHMENT, {"attachment_id": str(data.id)})
     return {
         "name": support_chat.file_name(response),
@@ -96,11 +98,11 @@ def support_attachment(ctx: OperationContext, data: SupportAttachmentIn) -> dict
     permission=VIEW_HOME,
     input=SupportUnreadIn,
     output=SupportUnreadOut,
-    ai=INTERNAL,
+    not_for_models="system",
 )
 def support_unread(ctx: OperationContext, data: SupportUnreadIn) -> dict:
-    """How many answers the person has not read and which was the last: live, so an open conversation reads itself again
-    when support answers."""
+    """How many answers of support the person has not read and which was the last; live, so an open conversation reads
+    itself again when support answers."""
     support_chat.account_of(ctx)
     row = SupportUnread.objects.filter(person__username=ctx.actor.get_username()).first()
     return {

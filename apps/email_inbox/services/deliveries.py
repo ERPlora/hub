@@ -8,7 +8,7 @@ from uuid import UUID
 
 from django.utils import timezone
 from live.context import OperationContext, Scope, system_context
-from live.operations import INTERNAL, get, operation
+from live.operations import get, operation
 from live.outbox import record_event
 
 from apps.email_inbox import composing, events, mailserver, transmit
@@ -116,14 +116,13 @@ def _kept_copy(endpoint: mailserver.Endpoint, password: str, folder: str, outgoi
     return transmit.keep(endpoint, password, composing.raw(outgoing), folder)
 
 
-# Not an assistant tool: the deliveries run it, as the system.
+# The deliveries run it, as the system.
 @operation(
     "email_inbox.message.claim_delivery",
     kind="command",
     permission=RECEIVE,
     input=DeliveryRefIn,
     output=ClaimOut,
-    ai=INTERNAL,
 )
 def claim_delivery(ctx: OperationContext, data: DeliveryRefIn) -> dict:
     now = timezone.now()
@@ -212,14 +211,13 @@ def _kept(ctx: OperationContext, message: Message, data: RecordIn) -> None:
         message.next_attempt_at = timezone.now() + retry_after(message.attempts)
 
 
-# Not an assistant tool: the deliveries run it, as the system.
+# The deliveries run it, as the system.
 @operation(
     "email_inbox.message.record_delivery",
     kind="command",
     permission=RECEIVE,
     input=RecordIn,
     output=RecordOut,
-    ai=INTERNAL,
 )
 def record_delivery(ctx: OperationContext, data: RecordIn) -> dict:
     message = Message.objects.select_for_update(of=("self",)).select_related("account").filter(pk=data.id).first()
@@ -249,14 +247,13 @@ def record_delivery(ctx: OperationContext, data: RecordIn) -> dict:
     return {"status": status, "copy_due": copy_due}
 
 
-# Not an assistant tool: the worker's scheduled task.
+# The worker's scheduled task.
 @operation(
     "email_inbox.delivery.resume",
     kind="command",
     permission=RECEIVE,
     input=ResumeIn,
     output=ResumeOut,
-    ai=INTERNAL,
 )
 def resume_deliveries(ctx: OperationContext, data: ResumeIn) -> dict:
     """Hand over again, as this business, the emails whose next try came and nobody is on."""

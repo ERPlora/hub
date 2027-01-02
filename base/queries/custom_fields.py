@@ -10,7 +10,7 @@ from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import AI, INTERNAL, operation
+from live.operations import operation
 from psycopg import sql
 
 from base.apps_on import active_apps
@@ -50,16 +50,10 @@ def _fields(ctx: OperationContext) -> QuerySet[CustomField]:
     permission=VIEW_HOME,
     input=CustomFieldEntitiesIn,
     output=CustomFieldEntitiesOut,
-    ai=AI(
-        "Lists the records the business may add extra fields of its own to, with the name base.record_field.create "
-        "takes them by.",
-        asks={
-            "en": ("which records take custom fields of our own?", "which cards can have extra fields?"),
-            "es": ("¿qué fichas pueden llevar campos propios?", "¿qué fichas admiten campos propios?"),
-        },
-    ),
 )
 def list_entities(ctx: OperationContext, data: CustomFieldEntitiesIn) -> dict:
+    """Lists the records that take fields of the business's own, by the name base.record_field.create takes, of the apps
+    that are on."""
     with translation.override(ctx.language):
         return {"entities": [{"entity": name, "label": str(entity.label)} for name, entity in offered(ctx).items()]}
 
@@ -70,16 +64,10 @@ def list_entities(ctx: OperationContext, data: CustomFieldEntitiesIn) -> dict:
     permission=VIEW_HOME,
     input=CustomFieldListIn,
     output=CustomFieldPage,
-    ai=AI(
-        "Lists the extra fields the business added to its records, with their type, options and whether they are "
-        "required.",
-        asks={
-            "en": ("what custom fields do we have?", "which extra fields do our cards have?"),
-            "es": ("¿qué campos extra tiene la ficha?", "¿qué datos de más pedimos en las fichas?"),
-        },
-    ),
 )
 def list_fields(ctx: OperationContext, params: CustomFieldListIn) -> dict:
+    """Lists the fields the business added to its records, with their type, options and whether they are required.
+    Filtered by record, name, type, required or active, in pages of up to 100."""
     fields = _fields(ctx)
     if params.search:
         fields = fields.filter(contains_text(params.search, "name"))
@@ -99,16 +87,10 @@ def list_fields(ctx: OperationContext, params: CustomFieldListIn) -> dict:
     permission=VIEW_HOME,
     input=CustomFieldRefIn,
     output=CustomFieldRow,
-    ai=AI(
-        "Reads one extra field of the business's own, by its id or name: its type, its options and whether it is "
-        "required.",
-        asks={
-            "en": ("what options does the size field have?", "is the size field required?"),
-            "es": ("¿qué opciones tiene el campo talla?", "¿es obligatorio el campo talla?"),
-        },
-    ),
 )
 def field_detail(ctx: OperationContext, data: CustomFieldRefIn) -> CustomField:
+    """One field of the business's own, by its id or name: the records it is on, its type, its options, its place and
+    whether it is required or active."""
     return find_field(ctx, data)
 
 
@@ -120,7 +102,6 @@ def field_detail(ctx: OperationContext, data: CustomFieldRefIn) -> CustomField:
     permission=VIEW_HOME,
     input=CustomFieldRefIn,
     output=CustomFieldRow,
-    ai=INTERNAL,
 )
 def find_said_field(ctx: OperationContext, data: CustomFieldRefIn) -> CustomField:
     return find_field(ctx, data)

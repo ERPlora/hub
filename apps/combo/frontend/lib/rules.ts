@@ -1,7 +1,7 @@
 // The sentence that states the rule the till applies to a course (WORKBOOK «Constructor del menú»):
 // «Compulsory · pick 1 · up to 1 · no repeats». The obligation IS the minimum (1 or more): there is no
 // separate switch, so an optional course never turns compulsory by accident (Square's footgun).
-import type { GroupOut } from '../operations';
+import type { GroupOut } from '../../../../frontend/generated/operation-types/combo';
 
 type Translate = (key: string, named?: Record<string, unknown>) => string;
 

@@ -14,7 +14,7 @@ import { useT } from '../../composables/useT';
 import { type ChargeBlock, tenderReason } from '../../lib/checkout/blocks';
 import { keypadAmount, type Leg, needsTendered, type TenderMethod } from '../../lib/checkout/tender';
 import { moneyDecimals, useBusinessMoney } from '../../lib/format';
-import type { PaymentMethodOut } from '../../operations/settings';
+import type { PaymentMethodOut } from '../../../../../frontend/generated/operation-types/sale';
 import MethodPicker from './MethodPicker.vue';
 import PayKeypad from './PayKeypad.vue';
 import TenderList from './TenderList.vue';

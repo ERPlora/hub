@@ -11,6 +11,12 @@ from base.schemas.assistant import names
 AppState = Annotated[Literal["on", "off", "blocked", "creating", "failed"], Field(json_schema_extra={"choices_of": "app_state"})]
 
 
+#: What an app is for, as the apps page of a restaurant in Spanish says it.
+SUMMARY_EXAMPLE = (
+    "Tu libro de reservas de mesa: franjas, cubiertos, la mesa guardada para cada cliente y una lista de espera."
+)
+
+
 # ── Apps ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
@@ -21,56 +27,80 @@ class AppListIn(Schema):
 class AppOut(Schema):
     """A module as the Apps screen paints it, with the business's right to it."""
 
-    id: str
-    name: str
-    icon: str
-    category: str
-    category_label: str
-    summary: str
-    #: Bought on erplora.com (``premium``): no price here, the Store has it.
-    premium: bool
-    #: Where its right comes from: ``free``, ``plan``, ``purchase``, ``required`` (with an app that needs it) or
-    #: ``missing``.
-    right: Literal["free", "plan", "purchase", "required", "missing"]
-    #: ``on``, ``off`` (the business turned it off, or never on), ``blocked`` while the business has no right to it;
-    #: in a hub with its own database, ``creating`` while its tables are made and ``failed`` when making them failed
-    #: (tried again later, or by hand: ``base.app.retry``).
-    state: AppState
-    #: The business turned it on itself (what the plan's limit counts, also while it is being set up); what came along
-    #: with another app is not.
-    chosen: bool
-    #: The first screen of its menu this person may open; ``None``: «Open» is not offered.
-    path: str | None
-    #: What it needs, transitively (it comes along with it), and the apps on that need it (they go off first).
-    requires: list[str]
-    required_by: list[str]
-    #: Why turning it on (off) or off (on) is refused, in the reader's language: an app's own ``can_enable`` or
-    #: ``can_disable``, base's for one the business's country requires on, and the apps it depends on (hub#618,
-    #: hub#694, hub#997); ``None``: nothing refuses it.
-    refusal: str | None
-    #: What else flipping its switch turns on or off, as its question says it before the yes, in the reader's language
-    #: (``base.app_switch``, the assistant's card says the same): «Mesas se desactiva con ella: solo la necesitaba
-    #: Reservas.»; empty when it changes only this app.
-    along_said: str
-    #: The business's country requires it on, as the app declares it (``mandatory``, hub#997): «Mandatory in …», on or
-    #: off; once on there, it never goes off.
-    mandatory: bool
+    id: str = Field(description="The app's id.", examples=["reservation"])
+    name: str = Field(description="The app's name, in the reader's language.", examples=["Reservas"])
+    icon: str = Field(description="The app's icon, an Iconify name.", examples=["ion:calendar-outline"])
+    category: str = Field(
+        description="The group of the apps page: sales, catalog, people, restaurant or organization.",
+        examples=["restaurant"],
+    )
+    category_label: str = Field(description="The group's name, in the reader's language.", examples=["Restaurante"])
+    summary: str = Field(
+        description="What it is for, in one sentence in the reader's language.",
+        examples=[SUMMARY_EXAMPLE],
+    )
+    premium: bool = Field(description="Paid apart on erplora.com, whose store has its price.", examples=[False])
+    right: Literal["free", "plan", "purchase", "required", "missing"] = Field(
+        description="Where the business's right to it comes from: free, its plan, a purchase, required by an app that "
+        "needs it, or missing.",
+        examples=["plan"],
+    )
+    state: AppState = Field(
+        description="on; off (turned off, or never on); blocked while the business has no right to it; creating while "
+        "its tables are made; failed when making them failed (base.app.retry tries again).",
+        examples=["on"],
+    )
+    chosen: bool = Field(
+        description="The business turned it on itself, which the plan's limit counts; not when it came along with "
+        "another app.",
+        examples=[True],
+    )
+    path: str | None = Field(
+        description="The first screen of its menu this person may open; null when it cannot be opened.",
+        examples=["/reservation/reservations"],
+    )
+    requires: list[str] = Field(
+        description="The apps it needs, directly or not, by id: they come along when it is turned on.",
+        examples=[["table", "customer", "schedule"]],
+    )
+    required_by: list[str] = Field(
+        description="The apps on that need it, by id: they go off first.", examples=[["online_booking"]]
+    )
+    refusal: str | None = Field(
+        description="Why flipping its switch is refused now, in the reader's language; null when nothing refuses it."
+    )
+    along_said: str = Field(
+        description="What else flipping its switch turns on or off, as its question says it before the yes, in the "
+        "reader's language; empty when it changes only this app.",
+        examples=["Mesas se desactiva con ella: solo la necesitaba Reservas."],
+    )
+    mandatory: bool = Field(
+        description="The business's country requires it: once on there, it never goes off.", examples=[False]
+    )
 
 
 class AppListOut(Schema):
-    apps: list[AppOut]
-    #: The business's country by its name in the reader's language (a business without one is in Spain): what
-    #: «Mandatory in …» says.
-    country_name: str
-    #: erplora.com's Store of this business's modules, where a paid one is bought (never inside the Hub); empty in
-    #: ERPlora's own business, which buys nothing, as ``plan_url``.
-    store_url: str
-    #: erplora.com's plans of this business, where a higher limit is bought.
-    plan_url: str
-    #: How many apps the plan lets the business choose (``plan.max_apps`` of the SaaS's photo); ``None``: no limit.
-    max_apps: int | None
-    #: How many it chose and are on: what the limit counts (what came along with them does not).
-    enabled: int
+    apps: list[AppOut] = Field(description="Every app of the business, on or not.")
+    country_name: str = Field(
+        description="The business's country by its name in the reader's language; Spain for one without a country.",
+        examples=["España"],
+    )
+    store_url: str = Field(
+        description="erplora.com's store of this business's apps, where a paid one is bought; empty in ERPlora's own "
+        "business.",
+        examples=["https://erplora.com/dashboard/store/modules?business=0190f1c2-3b4a-7d5e-8f60-718293a4b5c6"],
+    )
+    plan_url: str = Field(
+        description="erplora.com's plans of this business, where a higher limit is bought.",
+        examples=["https://erplora.com/dashboard/store/plans?business=0190f1c2-3b4a-7d5e-8f60-718293a4b5c6"],
+    )
+    max_apps: int | None = Field(
+        description="How many apps the plan lets the business choose; null: no limit.", examples=[10]
+    )
+    enabled: int = Field(
+        description="How many it chose and are on: what the limit counts, not what came along with them.",
+        examples=[6],
+    )
 
 
 #: An app as the person names it (BASE-F23, F24; hub#539): ``base.queries.apps.find_app`` resolves it.
@@ -83,7 +113,7 @@ APP_SAID = (
 class AppRefIn(Schema):
     """``base.app.get``: one app of the business, by its name or its id."""
 
-    app: str = Field(max_length=100, description=APP_SAID)
+    app: str = Field(max_length=100, description=APP_SAID, examples=["Reservas", "inventory"])
 
 
 class AppRefOut(Schema):
@@ -91,35 +121,49 @@ class AppRefOut(Schema):
     requires it, as the Apps screen says them (``AppOut.state``: ``creating`` and ``failed`` while a hub's own database
     gets its tables; ``AppOut.mandatory``)."""
 
-    id: str
-    name: str
-    #: What it is for, as the Apps screen says it (``AppOut.summary``).
-    summary: str
-    state: AppState
-    mandatory: bool
+    id: str = Field(description="The app's id.", examples=["reservation"])
+    name: str = Field(description="The app's name, in the reader's language.", examples=["Reservas"])
+    summary: str = Field(
+        description="What it is for, as the apps page says it.",
+        examples=[SUMMARY_EXAMPLE],
+    )
+    state: AppState = Field(
+        description="on, off, blocked (no right to it), creating (being set up) or failed (it could not be set up).",
+        examples=["off"],
+    )
+    mandatory: bool = Field(description="The business's country requires it: once on, it never goes off.")
 
 
 class AppChangeIn(Schema):
     """``base.app.enable`` and ``base.app.disable``: one app of the business, by its name or its id; the assistant's
     card names it as ``base.app.get`` reads it, never by its id."""
 
-    app: str = Field(max_length=100, description=APP_SAID, json_schema_extra=names("base.app.get", by="app"))
+    app: str = Field(
+        max_length=100,
+        description=APP_SAID,
+        examples=["Reservas", "inventory"],
+        json_schema_extra=names("base.app.get", by="app"),
+    )
 
 
 class AppNameOut(Schema):
-    id: str
-    name: str
+    id: str = Field(description="The app's id.", examples=["table"])
+    name: str = Field(description="The app's name, in the reader's language.", examples=["Mesas"])
 
 
 class AppChangeOut(Schema):
     """The app as it is now, and the apps that went on (or off) with it. ``creating``: its tables are being made in the
     hub's own database (202); the Apps screen follows it until it is on (``base.app.list``)."""
 
-    app: str
-    state: Literal["on", "off", "creating"]
-    chosen: bool
-    #: Turned on with it because it needs them, or off with it because nothing else needs them any more; by name.
-    along: list[AppNameOut]
+    app: str = Field(description="The app's id.", examples=["reservation"])
+    state: Literal["on", "off", "creating"] = Field(
+        description="on, off, or creating while its tables are made (answered with 202): on in a moment.",
+        examples=["on"],
+    )
+    chosen: bool = Field(description="The business turned it on itself, which the plan's limit counts.")
+    along: list[AppNameOut] = Field(
+        description="Turned on with it because it needs them, or off with it because nothing else needs them any more."
+    )
     already: bool = Field(
         description="It was on already (turning it on) or off already (turning it off): nothing went on or off."
     )

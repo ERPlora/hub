@@ -17,7 +17,7 @@ import { IonButton, IonNote, IonSpinner, IonToggle } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useT } from '../composables/useT';
-import type { ConfigOut } from '../operations/settings';
+import type { ConfigOut } from '../../../../frontend/generated/operation-types/inventory';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 interface Fields {

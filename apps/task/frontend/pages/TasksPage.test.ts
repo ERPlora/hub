@@ -10,7 +10,7 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import type { TaskOut } from '../operations';
+import type { TaskOut } from '../../../../frontend/generated/operation-types/task';
 import { withFirstEntries } from '../../../../base/frontend/__tests__/app-menu';
 import {
   EMPLOYEE,

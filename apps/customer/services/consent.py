@@ -1,6 +1,7 @@
 """A channel's consent granted or withdrawn, as a new fact with its evidence (CUSTOMER-F14, F15)."""
 
 from django.utils import timezone
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.operations import operation
 from live.outbox import record_event
@@ -79,26 +80,13 @@ def _record_consent(ctx: OperationContext, data, state: str) -> Consent:
     permission="customer.manage",
     input=ConsentGrantIn,
     output=ConsentRow,
-    ai={
-        "description": "Records that a customer GAVE consent (opted in, said yes) for a purpose, marketing by default, "
-        "on a channel (email, SMS, WhatsApp, phone or post), as a new fact with its evidence: the business's own "
-        "consent sentence and its version, the same the customer's card reads out, where and when, the card's own "
-        "address on that channel at that moment, and who wrote it down (from the session). Nobody writes or dictates "
-        "the sentence: its card shows it to read out to the customer before running. Only after the customer said yes.",
-        "risk": "normal",
-        "check": "customer.customer.said",
-        "asks": {
-            "en": ("Ana says yes to WhatsApp offers", "Luis agreed to marketing emails"),
-            "es": (
-                "Ana quiere las ofertas por WhatsApp",
-                "Luis acepta que le mandemos emails",
-                "Marta nos da permiso para los SMS",
-            ),
-        },
-        "summary": assistant_cards.consent_words,
-    },
+    confirm=Confirm(check="customer.customer.said", summary=assistant_cards.consent_words),
 )
 def grant_consent(ctx: OperationContext, data: ConsentGrantIn) -> Consent:
+    """Records that a customer said yes to be contacted for a purpose, marketing by default, on a channel: email,
+    SMS, WhatsApp, phone or post. Only after the customer said it. It is a new fact with its evidence: the
+    business's own consent sentence and its version, where and when, the customer's address on that channel at that
+    moment and who wrote it down. The permission to keep health data is another one: customer.health.grant."""
     return _record_consent(ctx, data, Consent.State.GRANTED)
 
 
@@ -109,16 +97,10 @@ def grant_consent(ctx: OperationContext, data: ConsentGrantIn) -> Consent:
     permission="customer.manage",
     input=ConsentWithdrawIn,
     output=ConsentRow,
-    ai={
-        "description": "Records that a customer WITHDREW consent (opted out, unsubscribed, asked to stop) for a purpose "
-        "and channel (email, SMS, WhatsApp, phone or post), as a new fact in force at once, for the card's own address "
-        "on that channel; the grant it revokes is kept. The reason is optional.",
-        "check": "customer.customer.said",
-        "asks": {
-            "en": ("Luis wants to stop the emails", "unsubscribe Marta from WhatsApp messages"),
-            "es": ("Luis ya no quiere más emails", "Carmen se da de baja de la publicidad"),
-        },
-    },
+    confirm=Confirm(check="customer.customer.said"),
 )
 def withdraw_consent(ctx: OperationContext, data: ConsentWithdrawIn) -> Consent:
+    """Records that a customer no longer wants to be contacted for a purpose on a channel: email, SMS, WhatsApp,
+    phone or post. It is a new fact, in force at once; the consent it revokes is kept in the history. The reason is
+    optional."""
     return _record_consent(ctx, data, Consent.State.WITHDRAWN)

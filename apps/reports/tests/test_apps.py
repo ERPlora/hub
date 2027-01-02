@@ -53,9 +53,8 @@ def test_permissions_and_roles():
     assert permissions_for_role([config], "hub_employee") == set()
 
 
-def test_reports_is_installed_and_its_tools_say_what_a_person_asks():
+def test_reports_is_installed():
     assert "apps.reports" in settings.INSTALLED_APPS
-    assert "reports" in settings.LIVE_ASSISTANT_ASKS_REQUIRED
 
 
 def test_each_block_put_on_the_home_is_a_panel_of_its_own_that_reports_draws_and_opens():

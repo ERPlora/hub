@@ -11,13 +11,10 @@ import { computed } from 'vue';
 import { useNotBrought } from '../composables/useNotBrought';
 import { usePhrasing } from '../composables/usePhrasing';
 import { catalogOptions } from '../lib/catalogOptions';
-import type { DataChoice } from '../lib/document';
+import type { Condition, DataChoice, Step, Trigger } from '../lib/document';
 import { instantOf, localOf } from '../lib/moments';
+import type { CatalogOut, FixedByAppOut, FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { describeTrigger, eventLabel } from '../lib/phrasing';
-import type { CatalogOut } from '../operations/catalog';
-import type { Condition, Step, Trigger } from '../operations/document';
-import type { TriggerKind } from '../operations/fields';
-import type { FixedByAppOut } from '../operations/flows';
 import ConditionRows from './ConditionRows.vue';
 
 const props = defineProps<{
@@ -37,7 +34,7 @@ const props = defineProps<{
 const emit = defineEmits<{ 'update:modelValue': [value: Trigger]; toggle: [] }>();
 const phrasing = usePhrasing();
 
-const KINDS: readonly TriggerKind[] = ['event', 'schedule', 'at', 'manual'];
+const KINDS: readonly FlowOut['trigger']['kind'][] = ['event', 'schedule', 'at', 'manual'];
 const trigger = computed(() => props.modelValue);
 const notBrought = useNotBrought();
 /** Whether its «Only when…» reads what the last such event did not bring: marked in the column, also closed. */
@@ -61,7 +58,7 @@ const chosenEvent = computed<ComboOption | null>(() => {
   return events.value.find((option) => option.id === value.event) ?? { id: value.event, label: eventLabel(value.event, props.catalog, phrasing.value) };
 });
 
-function setKind(kind: TriggerKind): void {
+function setKind(kind: FlowOut['trigger']['kind']): void {
   if (kind === trigger.value.kind) return;
   if (kind === 'event') emit('update:modelValue', { kind, event: '' });
   else if (kind === 'schedule') emit('update:modelValue', { kind, every: 'day', time: '09:00' });
@@ -143,7 +140,7 @@ const generalError = computed(() => props.errors['trigger.at'] ?? props.errors['
           fill="outline"
           mode="md"
           interface="popover"
-          @ion-change="setKind($event.detail.value as TriggerKind)"
+          @ion-change="setKind($event.detail.value as FlowOut['trigger']['kind'])"
         >
           <IonSelectOption
             v-for="kind in KINDS"

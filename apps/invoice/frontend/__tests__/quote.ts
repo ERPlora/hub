@@ -1,5 +1,5 @@
 // A pending quote of the quote screens' tests (INVOICE-F28 to F31): one line of 20 hours at 40.00 with 21 % VAT.
-import type { QuoteOut } from '../operations/quotes';
+import type { QuoteOut } from '../../../../frontend/generated/operation-types/invoice';
 
 export const QUOTE: QuoteOut = {
   id: 'q1',
@@ -24,8 +24,10 @@ export const QUOTE: QuoteOut = {
   ],
   decided_at: null,
   decided_by: '',
+  decided_by_platform: false,
   created_at: '2026-11-20T10:00:00Z',
   created_by: 'Ana',
+  created_by_platform: false,
   invoices: [],
   template: null,
 };

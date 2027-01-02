@@ -5,7 +5,13 @@
 // it: the server refuses it otherwise. Nothing here judges a value: the server does, and says it under its field.
 import { decimalFieldText, serverDecimal } from '@erplora/ui/components';
 
-import type { CompensationOut, MemberDetailOut, MemberIn, MemberOut, MemberPatchIn, MemberStatus } from '../operations/members';
+import type {
+  CompensationOut,
+  MemberCreateIn,
+  MemberDetailOut,
+  MemberPatchIn,
+  MemberRowOut,
+} from '../../../../frontend/generated/operation-types/staff';
 import { centsFromText, type Money, moneyText } from './format';
 
 /** What the form holds while it is typed: every field as its control holds it. */
@@ -19,7 +25,7 @@ export interface MemberForm {
   role_id: string;
   /** `''` = «No Hub access»; else the account's id as the select holds it. */
   user_id: string;
-  status: MemberStatus;
+  status: MemberRowOut['status'];
   is_bookable: boolean;
   /** `YYYY-MM-DD`, or `''`. */
   hire_date: string;
@@ -64,7 +70,7 @@ export function blankMemberForm(): MemberForm {
 }
 
 /** What a row of the directory already says of the record, for the dialog to show at once; the rest arrives with it. */
-export function formFromRow(member: MemberOut): MemberForm {
+export function formFromRow(member: MemberRowOut | MemberDetailOut): MemberForm {
   return {
     ...blankMemberForm(),
     first_name: member.first_name,
@@ -93,8 +99,8 @@ function rate(text: string, money: Money): number {
 }
 
 /** «New»: the record as typed. Born active (no status); role, Hub user and hire date only when set. */
-export function createPayload(form: MemberForm, options: SendOptions): MemberIn {
-  const payload: MemberIn = {
+export function createPayload(form: MemberForm, options: SendOptions): MemberCreateIn {
+  const payload: MemberCreateIn = {
     first_name: form.first_name.trim(),
     last_name: form.last_name.trim(),
     email: form.email.trim(),

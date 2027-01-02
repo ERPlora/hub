@@ -6,8 +6,7 @@
 import { useLive } from '@erplora/ui/sdk';
 import { watch } from 'vue';
 
-import type { PreviewOut } from '../../operations/checkout';
-import type { OrderOut } from '../../operations/orders';
+import type { OrderOut, PreviewOut } from '../../../../../frontend/generated/operation-types/sale';
 import PreviewFollower from './PreviewFollower.vue';
 
 const props = defineProps<{ orderId: string; valued: boolean }>();

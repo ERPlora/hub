@@ -6,6 +6,7 @@ from django.db import IntegrityError
 from django.db.models import Case, DateTimeField, F, Value, When
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
 from live.operations import atomic, operation
@@ -85,27 +86,13 @@ def _correct(
     input=CorrectIn,
     output=RecordOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "correct Javier's clock-out on Monday to 6 pm",
-                "Pedro clocked in at 9 yesterday, fix his day",
-                "fix Marta's wrong clock-in with the reason «forgot to clock»",
-            ),
-            "es": (
-                "corrige la salida de Javier del lunes a las 18:00",
-                "Pedro entró ayer a las 9, arregla su fichaje",
-                "arregla el fichaje mal hecho de Marta con el motivo «se olvidó de fichar»",
-            ),
-        },
-        "description": "Corrects the clock-in and clock-out of a working day with a mandatory reason (the "
-        "day's history keeps the before, the after, the reason and who). Without a clock-out the day is "
-        "open again. Refused when the hours overlap another day of the same person. This rewrites the "
-        "legal working-day record.",
-        "risk": "high",
-    },
+    confirm=Confirm(risk="high"),
 )
 def correct_record(ctx: OperationContext, data: CorrectIn) -> dict:
+    """Corrects the clock-in and clock-out of a working day, with a mandatory reason that stays in the day's history.
+
+    Without a clock-out the day is open again. Refused for a time in the future, hours that overlap another day of the
+    same person, or a reopening that would leave them two open days. It rewrites the legal working-day record."""
     now = timezone.now()
     if data.clock_in_at > now:
         raise InvalidPayload(

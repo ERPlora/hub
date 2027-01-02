@@ -7,7 +7,7 @@ import { shallowRef } from 'vue';
 
 import { ionChecked, ionValue, mountExpense, words } from '../__tests__/mount-expense';
 import type { SettingsForm, SettingsState } from '../lib/expenseSettings';
-import type { ExpenseSettings } from '../operations/settings';
+import type { SettingsOut } from '../../../../frontend/generated/operation-types/expense';
 import SettingsSending from './SettingsSending.vue';
 
 const FORM: SettingsForm = {
@@ -23,7 +23,7 @@ const PEOPLE = [
   { name: 'Asesores', email: 'ana@gestoria.es' },
 ];
 const CITAS = 'citas@bar.example';
-const DATA = { next_send: null, last_send: null, recipients: PEOPLE, senders: [] } as unknown as ExpenseSettings;
+const DATA = { next_send: null, last_send: null, recipients: PEOPLE, senders: [] } as unknown as SettingsOut;
 
 function state(errors: Record<string, string> = {}, form: Partial<SettingsForm> = {}): SettingsState & { changes: [string, unknown][] } {
   const changes: [string, unknown][] = [];
@@ -35,7 +35,7 @@ function state(errors: Record<string, string> = {}, form: Partial<SettingsForm> 
   };
 }
 
-async function open(settings: SettingsState, data: ExpenseSettings = DATA) {
+async function open(settings: SettingsState, data: SettingsOut = DATA) {
   const m = await mountExpense(SettingsSending, { props: { settings, data } });
   return { ...m, field: (name: string) => m.inDoc(`expense-settings-${name}`) as HTMLElement & { errorText?: string } };
 }
@@ -70,7 +70,7 @@ describe('SettingsSending', () => {
       period_to: '2026-12-31',
       emails: [{ to_address: 'luis@gestoria.es', status: 'failed', failure: 'not_a_member' }],
     };
-    const s = await open(state(), { ...DATA, last_send: last } as ExpenseSettings);
+    const s = await open(state(), { ...DATA, last_send: last } as SettingsOut);
     expect(words(s.field('failed'))).toBe('Did not go to luis@gestoria.es: it is no longer anyone’s email of the business');
   });
 
@@ -85,13 +85,13 @@ describe('SettingsSending', () => {
       period_to: '2026-12-31',
       emails: [{ to_address: 'ana@gestoria.es', status: 'queued', failure: '' }],
     };
-    const s = await open(state(), { ...DATA, last_send: last } as ExpenseSettings);
+    const s = await open(state(), { ...DATA, last_send: last } as SettingsOut);
     expect(words(s.field('going'))).toBe('Going out to 1 email…');
   });
 });
 
 describe('SettingsSending from an address of the business’s own', () => {
-  const withCitas = { ...DATA, senders: [CITAS] } as ExpenseSettings;
+  const withCitas = { ...DATA, senders: [CITAS] } as SettingsOut;
   type Field = HTMLElement & { label?: string; value?: unknown; helperText?: string };
 
   it('offers it, and hands the address chosen to the form', async () => {
@@ -127,7 +127,7 @@ describe('SettingsSending from an address of the business’s own', () => {
     ['signed_out', 'the address it leaves from lost its permission at Microsoft'],
   ])('says why an email did not leave from it (%s)', async (failure, reason) => {
     const last = { period_from: '2026-10-01', period_to: '2026-12-31', emails: [{ to_address: 'ana@gestoria.es', status: 'failed', failure }] };
-    const s = await open(state(), { ...withCitas, last_send: last } as ExpenseSettings);
+    const s = await open(state(), { ...withCitas, last_send: last } as SettingsOut);
     expect(words(s.field('failed'))).toBe(`Did not go to ana@gestoria.es: ${reason}`);
   });
 

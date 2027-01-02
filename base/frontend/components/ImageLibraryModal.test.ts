@@ -6,7 +6,7 @@
 // «Upload photo» asks the field for the device's picker and closes too.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { CatalogImage, CatalogImagePage } from '../operations/catalog_images';
+import type { CatalogImageOut, CatalogImagePage } from '../../../frontend/generated/operation-types/base';
 import { flush, mountBase } from '../__tests__/mount-base';
 import ImageLibraryModal from './ImageLibraryModal.vue';
 
@@ -23,11 +23,11 @@ afterEach(() => {
 const PATH = '/api/catalog/images';
 const TID = 'lib';
 
-function image(name: string, title: string, folder = 'hospitality'): CatalogImage {
+function image(name: string, title: string, folder = 'hospitality'): CatalogImageOut {
   return { reference: `catalog:${folder}/${name}`, folder, name, title, url: `/p/catalog/${folder}/${name}.webp` };
 }
 
-function answer(rows: CatalogImage[], total = rows.length, offset = 0): CatalogImagePage {
+function answer(rows: CatalogImageOut[], total = rows.length, offset = 0): CatalogImagePage {
   return { rows, total, limit: 60, offset };
 }
 

@@ -1,13 +1,11 @@
 """The operations each flow of the WORKBOOKs uses, as the «Flujos» column of their services tables says: the one link
-between a task of a manual and what does it, for the QA (``base.qa_assistant``) and the help the assistant reads
-(``base.help.get``).
+between a task of a manual and what does it, for the QA (``base.qa_assistant``) and the tasks of each operation
+(``base.workbook_tasks``).
 """
 
 import re
 from collections.abc import Iterator, Sequence
 from pathlib import Path
-
-from django.conf import settings
 
 from base import qa_coverage
 
@@ -18,17 +16,6 @@ SERVICE_COLUMNS = ("Servicio", "Servicios", "Operación")
 _CELL = re.compile(r"(?<!\\)\|")
 _NAME = re.compile(r"`([^`]+)`")
 _FLOWS = re.compile(r"(?:\b(?!F\d)([A-Z][A-Z0-9_]*)-)?\bF(\d+)(?:[-–]F(\d+))?")
-#: What the repository's WORKBOOKs say, by their root: they only change with a new image, so they are read once per
-#: process; with DEBUG, on every call.
-_READ: dict[Path, dict[str, tuple[str, ...]]] = {}
-
-
-def operations_of(flow_id: str) -> tuple[str, ...]:
-    """The names of the operations the flow ``flow_id`` uses, none when no table names it."""
-    root = Path(settings.BASE_DIR)
-    if root not in _READ or settings.DEBUG:
-        _READ[root] = cited_operations(root)
-    return _READ[root].get(flow_id, ())
 
 
 def cited_operations(root: Path) -> dict[str, tuple[str, ...]]:

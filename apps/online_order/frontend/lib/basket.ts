@@ -2,8 +2,7 @@
 // menu's prices as the page shows them; the order sends only ids, and the server prices it again. A dish sold by a
 // measure (a kilo, a litre) is ordered in its unit, and a quantity comes to its price times how many of the price's
 // quantity it is, rounded once to the cent, as the till prices its line.
-import type { SendLineIn } from '../operations';
-import type { MeasureOut } from '../operations/measures';
+import type { MenuItemOut, SendLineIn } from '../../../../frontend/generated/operation-types/online_order';
 
 /** The most portions of one line, as the server takes them. */
 export const MAX_QUANTITY = 20;
@@ -12,7 +11,7 @@ export const MAX_MEASURE = 9999;
 /** What a portion counts: a dish sold by the unit, or a set menu. */
 export const PORTION_UNIT = 'ud';
 /** How a set menu is measured: in portions, its price for one. */
-export const PORTION: MeasureOut = {
+export const PORTION: Pick<MenuItemOut, 'unit' | 'step' | 'price_quantity' | 'pricing_unit' | 'price_ratio'> = {
   unit: PORTION_UNIT,
   step: '1',
   price_quantity: '1',

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { click, flush, mountInbox, settle } from '../__tests__/mount-inbox';
 import { CLOSE_GRACE_MS } from '../composables/useMetaSignup';
-import type { ChannelOut, ChannelPrepareOut } from '../operations/channel';
+import type { ChannelOut, ChannelPrepareOut } from '../../../../frontend/generated/operation-types/whatsapp_inbox';
 import NumberConnection from './NumberConnection.vue';
 
 const CHANNEL: ChannelOut = {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import type { ExpenseSettings, LastSend } from '../operations/settings';
+import type { LastSendOut, SettingsOut } from '../../../../frontend/generated/operation-types/expense';
 import { dayLabel, emailsOf, periodLabel, toForm, toServer } from './expenseSettings';
 
-const SETTINGS: ExpenseSettings = {
+const SETTINGS: SettingsOut = {
   send_enabled: true,
   send_to: ['ana@gestoria.es', 'luis@gestoria.es'],
   send_from: 'citas@bar.example',
@@ -58,7 +58,7 @@ describe('the day of a sending', () => {
 
 describe('the emails of the last sending', () => {
   it('counts the ones that went and the ones on their way, and keeps the ones that did not go', () => {
-    const last: LastSend = {
+    const last: LastSendOut = {
       period_from: '2026-07-01',
       period_to: '2026-09-30',
       emails: [

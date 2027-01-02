@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { invoiceLine } from '../__tests__/invoice-line';
 import { mountInvoice } from '../__tests__/mount-invoice';
 import { plain } from '../lib/format';
-import type { InvoiceLineOut } from '../operations/invoices';
+import type { InvoiceLineOut } from '../../../../frontend/generated/operation-types/invoice';
 import InvoiceLinesTable from './InvoiceLinesTable.vue';
 
 const line = (over: Partial<InvoiceLineOut> = {}): InvoiceLineOut =>
@@ -57,7 +57,7 @@ describe('InvoiceLinesTable', () => {
   });
 
   it('paints a line sold by weight with its unit and the price per that unit, a rectifying one with its sign', async () => {
-    const prawns = { description: 'Gambas', unit: 'kg', unit_price: '2908.00', tax_rate: '10.00' };
+    const prawns = { description: 'Gambas', unit: 'kg' as const, unit_price: '2908.00', tax_rate: '10.00' };
     const s = await setup(
       [
         line({ ...prawns, quantity: '0.250', base_amount: 727, tax_amount: 73, total_amount: 800 }),

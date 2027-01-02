@@ -7,7 +7,7 @@ from live.operations import get
 
 from apps.sales_order.tests.conftest import HUB_DB, ctx_for, lines, run, take
 from base import assistant
-from base.tests.test_assistant_asks import WITH_ROOM, offered_to, place_in
+from base.tests.test_assistant_asks import offered_to
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to
 from base.tests.test_services_assistant import call
 
@@ -87,12 +87,6 @@ def test_every_read_of_its_screens_is_a_tool_the_model_is_told_of():
     for read in ("list", "customers", "usual", "catalog", "prices"):
         op = get(f"sales_order.order.{read}")
         assert op.ai is None and assistant.tools.is_tool(op) and op.ai_spec().description, read
-
-
-def test_a_page_put_offline_is_no_change_of_the_lines_of_an_order():
-    tools = assistant.tools.catalog(ctx_for("hub_owner", language="es"))
-    offered = offered_to(tools, "pon la página web fuera de línea")
-    assert place_in(offered, "website.site.unpublish") < (place_in(offered, UPDATE) or WITH_ROOM + 1)
 
 
 @pytest.mark.parametrize(

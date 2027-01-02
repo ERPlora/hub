@@ -22,7 +22,7 @@ import { computed, onScopeDispose, watch } from 'vue';
 import { NOW_TICK_MS, useNow } from '../composables/useNow';
 import { useT } from '../composables/useT';
 import { waited } from '../lib/format';
-import type { UsageSummary } from '../operations/jobs';
+import type { UsageSummary } from '../../../../frontend/generated/operation-types/printing';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 /** A job waiting longer than this on a role nobody prints is worth an alert. */

@@ -7,8 +7,7 @@ import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { computed, ref, shallowRef } from 'vue';
 
 import { joinList } from '../lib/format';
-import type { CatalogEntry, CatalogProduct, RoutingCatalogOut } from '../operations/routing';
-import type { StationOut } from '../operations/stations';
+import type { CatalogEntry, CatalogProduct, RoutingCatalogOut, StationOut } from '../../../../frontend/generated/operation-types/kitchen';
 import { type Translate, useLocale, useT } from './useT';
 
 export type RoutingKind = 'categories' | 'products';

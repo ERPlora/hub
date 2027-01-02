@@ -6,7 +6,7 @@ its id and its name; several: Sales' (or the other app's) refusal that names the
 import pytest
 from live.context import OperationContext, system_context
 from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
-from live.operations import INTERNAL, registry
+from live.operations import registry
 
 from apps.sale.tests.conftest import HUB_DB, A, ctx_for, run
 
@@ -42,7 +42,7 @@ def refused(read: str, data: dict) -> str:
 @pytest.mark.parametrize("read", READS)
 def test_each_read_is_no_tool_of_the_assistant_nor_a_route(read):
     op = registry[read]
-    assert (op.kind, op.ai, op.expose_api) == ("query", INTERNAL, False)
+    assert (op.kind, op.expose_api) == ("query", False)
 
 
 @pytest.fixture

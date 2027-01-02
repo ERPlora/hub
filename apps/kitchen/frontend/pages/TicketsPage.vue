@@ -29,19 +29,18 @@ import TicketDetailModal from '../components/TicketDetailModal.vue';
 import TicketFormModal from '../components/TicketFormModal.vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatDateTime, formatMoney, useBusinessMoney } from '../lib/format';
-import type { OrderType, Priority, TicketStatus } from '../operations/fields';
-import type { TicketListIn, TicketRowOut } from '../operations/tickets';
+import type { TicketListIn, TicketRowOut } from '../../../../frontend/generated/operation-types/kitchen';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useWindowMount } from '../../../../base/frontend/lib/window-mount';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 const tabs = useAppTabs('kitchen');
 
-const STATUSES: readonly TicketStatus[] = ['pending', 'preparing', 'ready', 'served', 'cancelled'];
-const TYPES: readonly OrderType[] = ['dine_in', 'takeaway', 'delivery'];
-const PRIORITIES: readonly Priority[] = ['normal', 'rush', 'vip'];
-const COOKING: readonly TicketStatus[] = ['pending', 'preparing'];
-const ON_THE_LINE: readonly TicketStatus[] = ['pending', 'preparing', 'ready'];
+const STATUSES: readonly TicketRowOut['status'][] = ['pending', 'preparing', 'ready', 'served', 'cancelled'];
+const TYPES: readonly TicketRowOut['order_type'][] = ['dine_in', 'takeaway', 'delivery'];
+const PRIORITIES: readonly TicketRowOut['priority'][] = ['normal', 'rush', 'vip'];
+const COOKING: readonly TicketRowOut['status'][] = ['pending', 'preparing'];
+const ON_THE_LINE: readonly TicketRowOut['status'][] = ['pending', 'preparing', 'ready'];
 
 const session = useSession();
 const t = useT();
@@ -60,12 +59,12 @@ const filters = ref<DataTableFilters>({});
 const query = computed<Partial<TicketListIn>>(() => {
   const f = filters.value;
   return {
-    ...(f.status ? { status: f.status as TicketStatus } : {}),
-    ...(f.order_type ? { order_type: f.order_type as OrderType } : {}),
-    ...(f.priority ? { priority: f.priority as Priority } : {}),
+    ...(f.status ? { status: f.status as TicketRowOut['status'] } : {}),
+    ...(f.order_type ? { order_type: f.order_type as TicketRowOut['order_type'] } : {}),
+    ...(f.priority ? { priority: f.priority as TicketRowOut['priority'] } : {}),
   };
 });
-const table = useServerTable({ operation: 'kitchen.ticket.list', sort: '-received_at', filters: () => query.value });
+const table = useServerTable<NonNullable<TicketListIn['sort']>>({ operation: 'kitchen.ticket.list', sort: '-received_at', filters: () => query.value });
 
 function onFilters(now: DataTableFilters): void {
   filters.value = now;

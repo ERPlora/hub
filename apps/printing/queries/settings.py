@@ -40,24 +40,9 @@ def settings_row(settings: Settings) -> dict:
     input=EmptyIn,
     output=SettingsOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "is the receipt printed automatically at checkout?",
-                "which printer prints the kitchen orders?",
-                "how is printing set up?",
-            ),
-            "es": (
-                "¿está activada la impresión automática del ticket?",
-                "¿qué impresora tengo elegida para la cocina?",
-                "¿cómo tengo configurada la impresión?",
-            ),
-        },
-        "description": "Get the printing settings: whether the receipt prints and the drawer opens by itself at checkout, "
-        "whether the receipts, bills and invoices carry the business's logo, whether devices without their own receipt "
-        "printer may print the bill and the receipt, the receipt copies and the printer chosen for each function (receipts, kitchen, bar, labels). The receipt's "
-        "header and footer are not here: they are Sales' settings."
-    },
 )
 def get_settings(ctx: OperationContext, data: EmptyIn) -> dict:
+    """The printing settings of the business: receipt and cash drawer at checkout, logo, receipt copies and the printer
+    chosen for each function. Also whether a device without its own receipt printer may print the bill and the
+    receipt. The receipt's header and footer are not here: they are part of the sales settings."""
     return settings_row(current_settings())

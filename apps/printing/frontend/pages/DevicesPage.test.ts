@@ -13,8 +13,7 @@ import { forgetHubHome } from '../../../../base/frontend/__tests__/hub-home';
 import { embedDownloads } from '../__tests__/app-downloads';
 import { EMPLOYEE, errorFrame, flush, MANAGER, type MountOptions, mountPrinting, words } from '../__tests__/mount-printing';
 import DeviceModal from '../components/DeviceModal.vue';
-import type { DeviceOut } from '../operations/devices';
-import type { PrinterOut } from '../operations/printers';
+import type { DeviceOut, PrinterOut } from '../../../../frontend/generated/operation-types/printing';
 import DevicesPage from './DevicesPage.vue';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 

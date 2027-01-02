@@ -4,7 +4,7 @@
 import { defineComponent, h, watch } from 'vue';
 
 import type { Added, StepPart } from '../../../lib/checkout/steps';
-import type { SaleOut } from '../../../operations/sales';
+import type { SaleOut } from '../../../../../../frontend/generated/operation-types/sale';
 
 export type Recorder = (sale: SaleOut, key: string, parts: readonly StepPart[]) => Promise<void>;
 

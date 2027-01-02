@@ -118,6 +118,18 @@ def _refused(model: str, field: str, message: str, value: Any) -> ValidationErro
     )
 
 
+# The ids the schemas' examples show: one per record, so an example names the same invoice, sale or customer everywhere.
+EXAMPLE_INVOICE_ID = "0199a3c4-5e6f-7a81-9b2c-3d4e5f607182"
+EXAMPLE_SALE_ID = "0199a3b0-1c2d-7e3f-8a4b-5c6d7e8f9012"
+EXAMPLE_CUSTOMER_ID = "0199a2f1-8d3e-7c4b-a5f6-0718293a4b5c"
+EXAMPLE_SERIES_ID = "0199a1e0-7b2c-7d3e-9f40-5162738495a6"
+EXAMPLE_TEMPLATE_ID = "0199a1f5-2a3b-7c4d-8e5f-60718293a4b5"
+EXAMPLE_PRODUCT_ID = "0199a0d2-6e7f-7a8b-9c0d-1e2f3a4b5c6d"
+EXAMPLE_SERVICE_ID = "0199a0d8-3f4a-7b5c-8d6e-7f8091a2b3c4"
+EXAMPLE_QUOTE_ID = "0199a3d1-4b5c-7d6e-8f70-8192a3b4c5d6"
+EXAMPLE_EMAIL_ID = "0199a3e2-5c6d-7e7f-9081-92a3b4c5d6e7"
+EXAMPLE_REFUND_ID = "0199a3f3-6d7e-7f80-a192-a3b4c5d6e7f8"
+
 # Descriptions shared by several schemas.
 CAN_OPEN = "Whether whoever asks may open it; if not, only its number is shown."
 INVOICE_ID = "Id of the invoice (from a list or a lookup)."
@@ -146,25 +158,32 @@ CUSTOMER_ID_TYPE = (
 
 
 class PageIn(Schema):
-    limit: int = Field(50, ge=1, le=100, description="Rows per page, 1 to 100.")
-    offset: int = Field(0, ge=0, description="Rows to skip.")
+    limit: int = Field(50, ge=1, le=100, description="Rows per page, 1 to 100.", examples=[50])
+    offset: int = Field(0, ge=0, description="Rows to skip.", examples=[0])
 
 
 class DocumentAmountsOut(Schema):
     """A document's money, in the minor unit of its currency: an invoice's and a quote's."""
 
-    base_amount: int = Field(json_schema_extra={"money": True})
-    tax_amount: int = Field(json_schema_extra={"money": True})
-    total_amount: int = Field(json_schema_extra={"money": True})
-    currency: str
+    base_amount: int = Field(
+        description="Taxable base without tax, in the minor unit of its currency (cents in EUR).",
+        json_schema_extra={"money": True},
+    )
+    tax_amount: int = Field(
+        description="The tax charged on the base, in the minor unit of its currency.", json_schema_extra={"money": True}
+    )
+    total_amount: int = Field(
+        description="Total with tax, in the minor unit of its currency.", json_schema_extra={"money": True}
+    )
+    currency: str = Field(description="Its currency, ISO 4217 (EUR).")
     currency_decimals: int = Field(description="The decimals of its currency (2 in EUR, 0 in JPY): its amounts' minor unit.")
 
 
 class DocumentLinkOut(Schema):
     """Another document this one is linked with: an invoice's quote, a quote's invoice."""
 
-    id: UUID
-    number: str
+    id: UUID = Field(description="Id of the linked document: an invoice or a quote.")
+    number: str = Field(description="Its number as printed.")
     can_open: bool = Field(description=CAN_OPEN)
 
 
@@ -181,9 +200,11 @@ class Page(Schema, Generic[T]):
 class InvoiceRefIn(Schema):
     """An invoice, by its id or its number."""
 
-    invoice_id: UUID | None = Field(None, description=INVOICE_ID, json_schema_extra=AN_INVOICE)
+    invoice_id: UUID | None = Field(
+        None, description=INVOICE_ID, json_schema_extra=AN_INVOICE, examples=[EXAMPLE_INVOICE_ID]
+    )
     number: Annotated[_text(60) | None, BeforeValidator(_blank_to_none)] = Field(
-        None, description=INVOICE_NUMBER, json_schema_extra=AN_INVOICE_SAID
+        None, description=INVOICE_NUMBER, json_schema_extra=AN_INVOICE_SAID, examples=["FACT-2026-000045"]
     )
 
     @model_validator(mode="after")
@@ -196,11 +217,14 @@ class InvoiceRefIn(Schema):
 class SaleRefIn(Schema):
     """A sale of the Sales app, by its id or its number of the day."""
 
-    sale_id: UUID | None = Field(None, title=SALE, description="Id of the sale.", json_schema_extra=A_SALE)
+    sale_id: UUID | None = Field(
+        None, title=SALE, description="Id of the sale.", json_schema_extra=A_SALE, examples=[EXAMPLE_SALE_ID]
+    )
     sale: Annotated[_text(24) | None, BeforeValidator(_blank_to_none)] = Field(
         None,
         description="Number of the sale as printed on its ticket, such as 20261014-0003. Either this or sale_id.",
         json_schema_extra=A_SALE_SAID,
+        examples=["20261103-0012"],
     )
 
     @model_validator(mode="after")
@@ -219,13 +243,15 @@ class RecipientFieldsIn(Schema):
     must be valid, an EU VAT number too, and a foreign tax ID says its kind of document (422 per field).
     ``None`` is what was not said, which the customer's card fills in; an empty text was said, and stays empty."""
 
-    customer_name: _text(NAME_MAX) | None = Field(None, description=CUSTOMER_NAME)
-    customer_country: str | None = Field(None, description=CUSTOMER_COUNTRY)
+    customer_name: _text(NAME_MAX) | None = Field(None, description=CUSTOMER_NAME, examples=["Carpintería Lema S.L."])
+    customer_country: str | None = Field(None, description=CUSTOMER_COUNTRY, examples=["ES"])
     customer_id_type: Annotated[IdType, BeforeValidator(_none_to_blank)] = Field(
-        "", description=CUSTOMER_ID_TYPE
+        "", description=CUSTOMER_ID_TYPE, examples=["", "02"]
     )
-    customer_tax_id: _text(TAX_ID_MAX) | None = Field(None, description=CUSTOMER_TAX_ID)
-    customer_address: _text(500) | None = Field(None, description=CUSTOMER_ADDRESS)
+    customer_tax_id: _text(TAX_ID_MAX) | None = Field(None, description=CUSTOMER_TAX_ID, examples=["B12345674"])
+    customer_address: _text(500) | None = Field(
+        None, description=CUSTOMER_ADDRESS, examples=["Calle del Pez 14, 28004 Madrid"]
+    )
 
     @field_validator("customer_country", mode="before")
     @classmethod
@@ -254,7 +280,9 @@ class RecipientFieldsIn(Schema):
 class RecipientIn(RecipientFieldsIn):
     """The recipient of a document: a customer card (by id or reference) and what is typed over it."""
 
-    customer_id: UUID | None = Field(None, description=CUSTOMER_ID, json_schema_extra=A_CUSTOMER)
+    customer_id: UUID | None = Field(
+        None, description=CUSTOMER_ID, json_schema_extra=A_CUSTOMER, examples=[EXAMPLE_CUSTOMER_ID]
+    )
     customer: Annotated[_text(200) | None, BeforeValidator(_blank_to_none)] = Field(
-        None, description=CUSTOMER_REF, json_schema_extra=A_CUSTOMER_SAID
+        None, description=CUSTOMER_REF, json_schema_extra=A_CUSTOMER_SAID, examples=["Carpintería Lema"]
     )

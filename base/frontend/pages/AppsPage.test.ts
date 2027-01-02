@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../__tests__/app-row';
 import { appActionLabel, freshEachTest, ids as idsOf, INVOICE, LIST, type Mounted, noteOf, open, PLANS, pressAppAction, REPORTS, STOCK, STORE, TAX } from '../__tests__/apps-page';
 import { ADMIN, EMPLOYEE, errorFrame, flush, OWNER, subId } from '../__tests__/mount-base';
-import type { AppList, AppRow } from '../operations/apps';
+import type { AppListOut, AppOut } from '../../../frontend/generated/operation-types/base';
 import { layOutPhone } from '../../../frontend/testing/table-box';
 
 const ids = (wrapper: Mounted['wrapper']) => idsOf({ wrapper } as Mounted);
@@ -199,7 +199,7 @@ describe('AppsPage', () => {
   // Every app in every plan: with nothing sold apart, «Paid» and «Price» would only say «Free» again
   // and again, so they are not there; the day an app is sold apart they come back on their own.
   describe('with no app sold apart', () => {
-    const FREE_LIST: AppList = { ...LIST, apps: [TAX, INVOICE, REPORTS] };
+    const FREE_LIST: AppListOut = { ...LIST, apps: [TAX, INVOICE, REPORTS] };
     const tabIds = (m: Mounted) =>
       (m.wrapper.getComponent(AppPage).props('tabs') as { id: string }[]).map((tab) => tab.id);
     const headers = (m: Mounted) => columnHeaders(m.wrapper);
@@ -310,7 +310,7 @@ describe('AppsPage', () => {
     // sale came with customer: both are on, and only sale is one of the plan's.
     const SALE = app('sale', { name: 'Sales', requires: ['customer'] });
     const CUSTOMER = app('customer', { name: 'Customers', chosen: false, required_by: ['sale'] });
-    const listOf = (enabled: number, ...apps: AppRow[]): AppList => ({
+    const listOf = (enabled: number, ...apps: AppOut[]): AppListOut => ({
       apps,
       country_name: 'Spain',
       store_url: STORE,

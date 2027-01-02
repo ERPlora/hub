@@ -4,7 +4,7 @@
 // server's own: both are checked against one fixture (`catalog.fixture.json`; tests/test_render.py renders it).
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { CatalogOut } from '../operations';
+import type { CatalogOut } from '../../../../frontend/generated/operation-types/website';
 import { catalogNodes, hydrateCatalog } from './catalog';
 import FIXTURE from './catalog.fixture.json';
 

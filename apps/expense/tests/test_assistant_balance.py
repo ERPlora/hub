@@ -7,7 +7,6 @@ import datetime as dt
 import json
 
 import pytest
-from live import assistant
 from live.operations import get
 from live.sensitive import hidden
 
@@ -15,6 +14,7 @@ from apps.expense.schemas import BalanceOut
 from apps.expense.tests.conftest import HUB_DB, ctx_for, make_expense, ready_to_confirm, run
 from apps.invoice.tests.manual import line, manual
 from base.tests.test_assistant_yes_for_its_card import turn_as
+from base.operation_description import description_of
 from base.tests.test_services_assistant import call
 
 #: Noon of 18 December 2026 in Madrid.
@@ -67,10 +67,9 @@ def test_the_assistant_reads_beside_the_result_that_its_vat_is_settled(
 
 
 def test_the_assistant_hears_what_the_result_is_before_it_asks_for_it():
-    heard = assistant.tool_spec(get(SUMMARY))["description"]
+    heard = " ".join(description_of(get(SUMMARY)).split())
     assert (
-        "the result (what the business is left with: income less expenses, the VAT to pay already taken off and the VAT "
-        "to offset already counted), output and input VAT with the VAT to pay or to offset (an estimate)"
+        "The result is income less expenses with the VAT to pay already taken off, or the VAT to offset already counted."
     ) in heard
 
 

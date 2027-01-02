@@ -13,10 +13,11 @@ from django.db import IntegrityError
 from django.db.models import QuerySet
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
+from live.confirm import Confirm
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload
 from live.ninja import field_message
-from live.operations import INTERNAL, atomic, operation
+from live.operations import atomic, operation
 from pydantic import ValidationError
 
 from apps.customer.queries.contact import masked_address, sees_contact
@@ -59,7 +60,7 @@ from .drafts import (
     told,
 )
 from . import forwarding
-from .sending import NOT_A_TOOL, new_conversation, queue, refuse_stopped, reply_mail, stopped
+from .sending import new_conversation, queue, refuse_stopped, reply_mail, stopped
 from .storing import settle
 
 logger = logging.getLogger(__name__)
@@ -217,9 +218,15 @@ def _locked_or_left(ctx: OperationContext, draft_id, *, own_out_of_reach: bool =
     permission="email_inbox.reply",
     input=DraftSendIn,
     output=DraftSentOut,
-    ai=NOT_A_TOOL,
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def send_draft(ctx: OperationContext, data: DraftSendIn) -> dict:
+    """Sends one of the caller's drafts with ten seconds to take it back: it leaves when they are over.
+
+    It is checked as any email first, and a version changed since is refused. Within those seconds
+    email_inbox.draft.cancel_send takes it back, and email_inbox.draft.send_now sends it at once.
+    """
     draft = reachable_draft(ctx, data.id, lock=True)
     if draft is None:
         raise gone()
@@ -251,9 +258,15 @@ def send_draft(ctx: OperationContext, data: DraftSendIn) -> dict:
     permission="email_inbox.reply",
     input=DraftRefIn,
     output=DraftOut,
-    ai=NOT_A_TOOL,
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def cancel_send(ctx: OperationContext, data: DraftRefIn) -> dict:
+    """Takes back an email on its way or scheduled: it is a draft again, to change it or send it again.
+
+    One that already left is refused. A scheduled reply stays scheduled while another reply of its conversation is
+    being written or on its way.
+    """
     found = _locked_or_left(ctx, data.id)
     if isinstance(found, Message):
         raise Conflict(str(ALREADY_SENT), code=ALREADY_SENT_CODE)
@@ -288,12 +301,15 @@ def _unscheduled(ctx: OperationContext, draft: Draft) -> None:
     permission="email_inbox.reply",
     input=DraftSendIn,
     output=LeftOut,
-    ai=NOT_A_TOOL,
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def send_now(ctx: OperationContext, data: DraftSendIn) -> dict:
-    """Into the sending queue now, the send of ``data.version``, or a scheduled one at once; one on its way that cannot
-    leave is a draft again, and the answer says why, once (a scheduled one stays as it was). A send that is no longer the
-    current one (taken back, sent again, scheduled or moved since) is left as it is, with nothing to say."""
+    """Puts an email on its way, or a scheduled one, into the sending queue now, without waiting for its time.
+
+    If it cannot leave, the answer says why: one on its way is a draft again, a scheduled one stays as it was. A send
+    whose version is no longer the current one (taken back, sent again, scheduled or moved since) is left as it is.
+    """
     found = _locked_or_left(ctx, data.id, own_out_of_reach=True)
     if isinstance(found, Message):
         return _left(found)
@@ -309,14 +325,13 @@ def send_now(ctx: OperationContext, data: DraftSendIn) -> dict:
     return _left(_leave(ctx, found) or Message.objects.get(send_key=key))
 
 
-# Not an assistant tool: the worker's scheduled task.
+# The worker's scheduled task.
 @operation(
     "email_inbox.draft.send_due",
     kind="command",
     permission=RECEIVE,
     input=DueIn,
     output=DueOut,
-    ai=INTERNAL,
 )
 def send_due(ctx: OperationContext, data: DueIn) -> dict:
     """Send, as this business, the drafts on their way and the scheduled ones whose time came and nobody else is
@@ -346,14 +361,13 @@ def _send_one(ctx: OperationContext, draft: Draft) -> int:
     return 1 if _leave(ctx, draft) is not None else 0
 
 
-# Not an assistant tool: the delivery of every email runs it, as the system, once its server took it or did not.
+# The delivery of every email runs it, as the system, once its server took it or did not.
 @operation(
     "email_inbox.draft.record_delivery",
     kind="command",
     permission=RECEIVE,
     input=DeliveryRefIn,
     output=HandedOut,
-    ai=INTERNAL,
 )
 def record_delivery(ctx: OperationContext, data: DeliveryRefIn) -> dict:
     """The scheduled draft the email ``data.id`` was, handed: it goes once the server took the email; if the server did
@@ -405,11 +419,14 @@ def _unsent(ctx: OperationContext, draft: Draft, message: Message) -> None:
     permission="email_inbox.reply",
     input=DraftScheduleIn,
     output=DraftOut,
-    ai=NOT_A_TOOL,
+    not_for_models="system",
+    confirm=Confirm(risk="high"),
 )
 def schedule(ctx: OperationContext, data: DraftScheduleIn) -> dict:
-    """Leave the draft (or a scheduled one, or one not sent) to go at ``data.send_at``, checked as any email first; it
-    no longer counts as its conversation's reply. A time to come only."""
+    """Schedules a draft, a scheduled email or one not sent to leave at a time to come, checked first as any email.
+
+    It no longer counts as its conversation's reply in progress; a version changed since is refused.
+    """
     if data.send_at <= timezone.now():
         raise InvalidPayload(str(IN_THE_PAST), fields={"send_at": str(IN_THE_PAST)})
     found = _locked_or_left(ctx, data.id)

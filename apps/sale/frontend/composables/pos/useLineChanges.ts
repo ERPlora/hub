@@ -2,7 +2,7 @@ import { useCommand } from '@erplora/ui/sdk';
 import { toastError } from '@erplora/ui/shell';
 
 import { withApproval } from '../../lib/approval';
-import type { OrderLineOut } from '../../operations/orders';
+import type { OrderLineOut } from '../../../../../frontend/generated/operation-types/sale';
 import { useT } from '../useT';
 import { type CheckWrites, toast } from './useCheckWrites';
 import { useLineNote } from './useLineNote';

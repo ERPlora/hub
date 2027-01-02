@@ -24,9 +24,9 @@ SHEET = {
     "description": "Proposes rows on the quote or manual invoice the person has open on its sheet.",
     "parameters": {"type": "object", "properties": {"rows": {"type": "array"}}},
 }
-#: What a hair salon's owner asked with a quote open, and the Hub's writes those words bring without a sheet.
+#: What a hair salon's owner asks with a quote open, and the Hub's writes those words bring without a sheet.
 ASKED = [
-    ("añade una partida de tratamiento de keratina de 45 €", "service__service__create"),
+    ("añade un servicio de tratamiento de keratina de 45 €", "service__service__create"),
     ("añade una línea de tratamiento de keratina a 45 €", "sale__order__add_line"),
 ]
 

@@ -7,12 +7,12 @@ import { describe, expect, it } from 'vitest';
 import { phrasingIn } from '../__tests__/phrasing';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import type { CatalogOut } from '../operations/catalog';
-import type { FlowOut } from '../operations/flows';
+import type { CatalogOut, FlowOut } from '../../../../frontend/generated/operation-types/flow';
 import { alreadyFires, buildDocument, cardGrants, existingFor, missingApps, runnable, templateById, TEMPLATES, templatesOf } from './templates';
+import { catalogOf } from '../__tests__/catalog';
 
 
-const EVERYTHING: CatalogOut = {
+const EVERYTHING = catalogOf({
   off_apps: [],
   events: [
     'customer.customer.created',
@@ -32,7 +32,7 @@ const EVERYTHING: CatalogOut = {
     fields: [],
     outputs: [],
   })),
-};
+});
 
 const flow = (over: Partial<FlowOut>): FlowOut =>
   ({
@@ -109,7 +109,7 @@ describe('the gallery', () => {
   });
 
   it('has a word for every app a card may need, so the hidden ones never name an app by its internal name (hub#476)', () => {
-    const needed = missingApps(TEMPLATES, { events: [], actions: [], off_apps: [] });
+    const needed = missingApps(TEMPLATES, catalogOf());
     expect(needed).toEqual(expect.arrayContaining(['task', 'verifactu', 'reservation']));
     // Read from each catalog itself: the Spanish one falls back to the English word, which would hide a missing one.
     for (const [locale, words] of [['en', en.flow.gallery.apps], ['es', es.flow.gallery.apps]] as const) {
@@ -128,7 +128,7 @@ describe('the gallery', () => {
   // hub#3383: the card took for its own the first automation on its event with its actions.
   it('another automation on the same event with the same action is not the card’s', () => {
     const bigSale = templateById('bigSaleTask')!;
-    const everySale = flow({ id: 'every-sale', gallery_card: '', trigger: { kind: 'event', event: 'sale.sale.completed' } });
+    const everySale = flow({ id: 'every-sale', gallery_card: '', trigger: { kind: 'event', event: 'sale.sale.completed', filter: {} } });
     const fromTheCard = flow({
       id: 'from-the-card',
       gallery_card: 'bigSaleTask',

@@ -32,7 +32,7 @@ import ListNotices, { blockingError } from '../../../sale/frontend/components/ba
 import PaymentDetailModal from '../components/PaymentDetailModal.vue';
 import PaymentPrintJob from '../components/PaymentPrintJob.vue';
 import { type Decision, PAYMENT_STATUSES, type Settlement, settles, statusTone } from '../lib/payments';
-import type { PaymentListIn, PaymentRefundOut, PaymentRowOut, PaymentStatus } from '../operations/payments';
+import type { PaymentListIn, PaymentOut, PaymentRefundOut, PaymentRowOut } from '../../../../frontend/generated/operation-types/redsys';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
 
 /** The longest search the list takes (`PaymentListIn.search`). */
@@ -54,7 +54,7 @@ const onlineOrderOff = computed(
 
 const filters = shallowRef<DataTableFilters>({});
 const chosenStatus = computed(() => {
-  const status = filters.value.status as PaymentStatus | undefined;
+  const status = filters.value.status as PaymentOut['status'] | undefined;
   return status && PAYMENT_STATUSES.includes(status) ? status : undefined;
 });
 const table = useServerTable({

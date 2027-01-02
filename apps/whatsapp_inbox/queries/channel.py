@@ -30,22 +30,10 @@ def send_blocked(row: Channel | None) -> str | None:
     input=ChannelGetIn,
     output=ChannelOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "is our WhatsApp number connected?",
-                "which number does our WhatsApp use?",
-            ),
-            "es": (
-                "¿tenemos conectado el número de WhatsApp?",
-                "¿qué número tiene nuestro WhatsApp?",
-            ),
-        },
-        "description": "The business's WhatsApp number as erplora.com reports it: connected or not, the number and "
-        "the name WhatsApp shows for it."
-    },
 )
 def channel_get(ctx: OperationContext, data: ChannelGetIn) -> dict:
+    """The business's WhatsApp number: whether it is connected, not connected or has to be reconnected, the number
+    and the name WhatsApp shows for it."""
     row = channel(ctx.scope) or Channel()
     return {
         "status": row.status,

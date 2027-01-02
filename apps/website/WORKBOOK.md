@@ -793,23 +793,14 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   zona tranquila de cuatro módulos.
 - El admin del Hub (`hubs.erplora.com/admin`) es de solo lectura salvo `is_live` (desconectar una página por
   soporte): no se añade ni se borra nada desde allí, y esa escritura no deja aviso.
-- Asistente: las cinco operaciones que usa (`website.site.get`, `website.site.save`, `website.site.publish`,
-  `website.site.unpublish` y `website.catalog.categories`) declaran `ai={"description"…}`, con `risk` `normal` en las
-  acciones, y sus `asks`: lo que una persona escribe para pedir cada una, en `en` y `es` (hub#1093; `website` está en
-  `LIVE_ASSISTANT_ASKS_REQUIRED` y `base/tests/test_assistant_asks.py` exige que cada frase traiga su herramienta
-  entre las diez primeras, por rol). Sin ellos, guardar y desconectar quedaban fuera de las 40 herramientas que se
-  ofrecen en un turno y el asistente decía que no podía. `tests/test_assistant_asks.py` mide con las frases reales de
-  la QA de la capa 2 (`tests/e2e/qa/probes/owner-es-website-2026-11-08.json`), nunca con los propios `asks`, y que el
-  encargado solo recibe `website.site.get` y el empleado nada. «Borrador» no lleva sinónimo propio (`assistant_synonyms`):
-  su raíz es la del verbo «borrar» y convertiría cada «borra …» en una mención del borrador. Las ocho que no son
-  herramienta, a propósito, declaran `ai=INTERNAL` (`live.E017` exige a toda operación su `ai=`): la vista previa
-  (HTML para el marco del editor), el QR (una imagen en base64), la subida (un fichero en base64 de hasta 5 MB), las
-  tres lecturas públicas de los visitantes, sin sesión, y las dos con las que la tarjeta nombra una imagen o una
-  categoría. Lo comprueba `tests/test_apps.py`, que también exige descripción en cada campo de `SaveIn`.
+- Asistente: lo que hace cada operación lo dice su docstring, que sale en el OpenAPI, y todo campo de `SaveIn`
+  lleva `description` (lo comprueba `tests/test_apps.py`). El encargado solo puede leer la página y el empleado
+  nada. No se ofrecen a un modelo (`not_for_models="system"`) las tres lecturas públicas de los visitantes, sin
+  sesión, la vista previa (HTML para el marco del editor), el QR ni la subida de una imagen.
 - La tarjeta de confirmación del asistente (BASE-F97, hub#679 y hub#693): `base.cards._card_details` traduce el
   detalle con las marcas `refers` de `schemas.py`, leídas como quien pregunta (cada imagen por `website.image.get` y
-  cada categoría por `website.category.get`, las dos `INTERNAL`, sin ruta ni consulta viva) y las listas cerradas de
-  `choices.py` (`WebsiteConfig.choices`). Después, el `summary` que `website.site.save` declara en su `ai=`
+  cada categoría por `website.category.get`, las dos sin ruta ni consulta viva) y las listas cerradas de
+  `choices.py` (`WebsiteConfig.choices`). Después, el `summary` que `website.site.save` declara en su `confirm=`
   (`services._save_summary`) lo sustituye por una sola línea que compara el borrador enviado con el guardado: diseño,
   tema, secciones que se ocultan o se muestran y nombres de las demás secciones cambiadas. `SECTION_LABELS` de
   `choices.py` da esos nombres con las palabras del editor en `en` y `es` (`tests/test_choices.py`). Sin permiso, de

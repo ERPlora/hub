@@ -11,8 +11,8 @@ msgstr ""
 msgid "Agent"
 msgstr "Agente"
 
-msgid "It works for your business when nobody is there: it answers, books and does what you automated."
-msgstr "Trabaja para tu negocio cuando no hay nadie: contesta, reserva y hace lo que automatizaste."
+msgid "It works on its own, apart from the assistant, in the apps you assign it to, such as WhatsApp and Automations."
+msgstr "Trabaja solo, aparte del asistente, en las apps que le asignas, como WhatsApp y Automatizaciones."
 
 msgid "The agent works for your business when nobody is at the till. You choose the apps it works in: in WhatsApp it answers your customers and books their appointments and tables, and in Automations it does the steps that need to think. What it does is recorded in its name. It never charges, refunds, voids sales or invoices nor sends anything to the tax agency."
 msgstr "El agente trabaja para tu negocio cuando no hay nadie en la caja. Tú eliges las apps en las que trabaja: en WhatsApp contesta a tus clientes y reserva sus citas y sus mesas, y en Automatizaciones hace los pasos en los que hay que pensar. Lo que hace queda apuntado a su nombre. Nunca cobra, devuelve, anula ventas ni facturas ni envía nada a Hacienda."

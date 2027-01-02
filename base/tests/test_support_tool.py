@@ -13,10 +13,9 @@ from live.operations import get
 
 from base import assistant
 from base import cards
-from base.models import Membership
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.account_sessions import ACCOUNT_ID, account, ana
-from base.tests.test_assistant_asks import context_of, offered_place, place_of_no_ask
+from base.tests.test_assistant_asks import context_of
 from base.tests.test_support_chat import MESSAGE, SAAS, SEND, send
 
 __all__ = ["account", "ana", "context_of", "in_business_a"]
@@ -71,29 +70,3 @@ def test_each_receipt_is_named_by_its_own_place():
     assert cards.screen(get("base.support.send")) == "support"
     assert cards.screen(get("base.support.messages")) == "support"
     assert cards.screen(get("base.support.report")) == "report"
-
-
-def test_no_phrase_asks_for_both():
-    sends, reports = (shared.asks_of(get(name)) for name in ("base.support.send", "base.support.report"))
-
-    assert {language: set(sends[language]) & set(reports[language]) for language in ("en", "es")} == {"en": set(), "es": set()}
-
-
-@pytest.mark.parametrize(
-    ("language", "wanted", "other", "phrase"),
-    [
-        ("es", "base.support.report", "base.support.send", "repórtale a ERPlora que se cuelga la pantalla de cobrar"),
-        ("en", "base.support.report", "base.support.send", "report to ERPlora that the checkout screen hangs"),
-        ("es", "base.support.send", "base.support.report", "¿puedo hablar con alguien de soporte? Es por mi plan"),
-        ("en", "base.support.send", "base.support.report", "can I talk to someone in support about my subscription?"),
-        ("es", "base.support.send", "base.support.report", "quiero chatear con soporte"),
-        ("en", "base.support.send", "base.support.report", "chat with support"),
-    ],
-)
-def test_a_failure_is_reported_and_a_question_is_talked_over(context_of, language, wanted, other, phrase):
-    tools = assistant.tools.catalog(context_of(Membership.Role.OWNER, language))
-
-    place, behind = place_of_no_ask(tools, wanted, phrase, language), offered_place(tools, other, phrase, language)
-
-    assert place is not None and place <= 10
-    assert behind is None or place < behind

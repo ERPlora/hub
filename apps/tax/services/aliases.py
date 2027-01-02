@@ -23,25 +23,13 @@ ALIAS_EXISTS = _("That alias already exists.")
     permission="tax.manage",
     input=AliasIn,
     output=AliasOut,
-    ai={
-        "asks": {
-            "en": (
-                "teach the importer that «IVA 10» means the reduced food category",
-                "learn that «cerveza» is the beer tax category",
-                "add the tax alias «licores» for spirits",
-            ),
-            "es": (
-                "que el importador entienda «cerveza» como la categoría del alcohol",
-                "añade el alias «IVA reducido» para la categoría de comida",
-                "guarda «menú» como otro nombre de la categoría fiscal de restauración",
-            ),
-        },
-        "description": "Teach an outside text (a CSV cell such as «cerveza» or «IVA 10») to mean a tax category, "
-        "so the next import of inventory recognises it. Kept lowercase with single spaces.",
-        "risk": "normal",
-    },
 )
 def create_alias(ctx: OperationContext, data: AliasIn) -> dict:
+    """Teach the inventory importer that an outside text (a CSV cell such as «cerveza» or «IVA 10») means a tax category.
+
+    The text is kept lowercase with single spaces and must not exist yet; the category is named by its key, its name or
+    an alias.
+    """
     category = _category(data.tax_category_key)
     try:
         with atomic():

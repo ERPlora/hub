@@ -7,4 +7,6 @@ from base.schemas.assistant import A_HANDED_FILE
 
 
 class PageQrOut(QrOut):
-    content_base64: str = Field(description="The image, in base64.", json_schema_extra=A_HANDED_FILE)
+    content_base64: str = Field(
+        description="The image, in base64.", examples=["iVBORw0KGgoAAAANSUhEUgAA"], json_schema_extra=A_HANDED_FILE
+    )

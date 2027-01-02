@@ -6,21 +6,21 @@ import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 
 import { pick } from '../../../../base/frontend/__tests__/date-time-fields';
-import type { CatalogOut } from '../operations/catalog';
-import type { Trigger } from '../operations/document';
-import type { FixedByAppOut } from '../operations/flows';
+import type { CatalogOut, FixedByAppOut } from '../../../../frontend/generated/operation-types/flow';
+import type { Trigger } from '../lib/document';
 import { click, ionValue, mountFlow } from '../__tests__/mount-flow';
 import ConditionRows from './ConditionRows.vue';
 import TriggerCard from './TriggerCard.vue';
+import { catalogOf } from '../__tests__/catalog';
 
-const CATALOG = {
+const CATALOG = catalogOf({
   off_apps: [],
   events: [
     { name: 'sale.sale.completed', app: 'sale', app_name: 'Sales' },
     { name: 'customer.group.deleted', app: 'customer', app_name: 'Customers' },
   ],
   actions: [],
-} as CatalogOut;
+});
 
 async function setup(modelValue: Trigger, open = true, errors: Record<string, string> = {}) {
   const m = await mountFlow(TriggerCard, { props: { modelValue, open, catalog: CATALOG, choices: [], steps: [], errors } });

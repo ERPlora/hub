@@ -14,7 +14,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useAmountSave } from '../composables/useAmountSave';
 import { teamSearch } from '../lib/team';
 import { adjustInput } from '../lib/tipInput';
-import type { TipOut } from '../operations';
+import type { TipOut } from '../../../../frontend/generated/operation-types/tip';
 
 const props = defineProps<{ tip: TipOut | null }>();
 

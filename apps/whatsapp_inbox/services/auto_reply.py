@@ -3,8 +3,9 @@ has it, and resuming it by hand."""
 
 import datetime as dt
 
+from live.confirm import Confirm
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.whatsapp_inbox import clock, events
@@ -35,7 +36,6 @@ SAME_MENU = dt.timedelta(hours=1)
     permission="whatsapp_inbox.reply",
     input=AutoReplyIn,
     output=AutoReplyOut,
-    ai=INTERNAL,
 )
 def send_auto_reply(ctx: OperationContext, data: AutoReplyIn) -> dict:
     # Locked: a person who writes at the same time goes first or sees the reply already sent, never both at once.
@@ -70,7 +70,6 @@ def _written_on_the_phone(conversation: Conversation, message: Message) -> bool:
     permission="whatsapp_inbox.reply",
     input=ConversationRefIn,
     output=FlaggedOut,
-    ai=INTERNAL,
 )
 def flag_unanswered(ctx: OperationContext, data: ConversationRefIn) -> dict:
     """She was told to wait and the change was not approved: she needs attention, unless a person was the last of the
@@ -96,26 +95,11 @@ def flag_unanswered(ctx: OperationContext, data: ConversationRefIn) -> dict:
     input=ConversationRefIn,
     output=ConversationOut,
     expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "let the automatic reply answer Nuria again",
-                "resume the bot in Jorge's WhatsApp",
-                "I'm done with Elena, the automatic reply can carry on",
-            ),
-            "es": (
-                "que la respuesta automática vuelva a contestar a Nuria",
-                "reanuda el bot en el WhatsApp de Jorge",
-                "ya he acabado con Elena, que siga la respuesta automática",
-            ),
-        },
-        "description": "Lets the automatic reply answer again in a WhatsApp conversation where it is paused because a "
-        "person of the team has it: from the customer's next message on.",
-        "risk": "normal",
-        "check": "whatsapp_inbox.conversation.find",
-    },
+    confirm=Confirm(check="whatsapp_inbox.conversation.find"),
 )
 def resume_auto_reply(ctx: OperationContext, data: ConversationRefIn) -> dict:
+    """Lets the automatic reply answer again in a WhatsApp conversation where it is paused because a person of the
+    team wrote in it or has it. It answers from the customer's next message on."""
     conversation = find_conversation(ctx, data.id, data.conversation, lock=True)
     if conversation.auto_reply_paused(clock.now()):
         _save(conversation, *auto_reply.resume(conversation))

@@ -20,8 +20,8 @@ from apps.flow import recipes
 from apps.flow.phrasing import action_label
 from apps.flow.tests.conftest import HUB_DB, ctx_for, run
 from apps.flow.tests.internal_codes import internal_codes_in
-from base import assistant
 from base import cards
+from base.operation_description import description_of
 from base.tenancy.tests.business import A
 
 pytestmark = HUB_DB  # the catalogue is of the apps on in the business (base.activation)
@@ -41,11 +41,13 @@ RECIPE_WRITES = (ENABLE, "flow.recipe.disable", "flow.recipe.restore", REPAIR)
 REPORTED_RECIPE = "whatsapp_inbox/reservation_confirmed"
 #: What the model searched its tools for, in the QA's conversations, before building its own.
 SEARCHED_TO_BUILD = [
-    ("es", "crear automatización que envíe WhatsApp al confirmar una reserva"),
-    ("es", "crear automatización (flow) con disparador y acción"),
-    ("en", "create an automation that sends a WhatsApp when a reservation is confirmed"),
+    (
+        "create an automation that sends a WhatsApp when a reservation is confirmed",
+        "crear automatización que envíe WhatsApp al confirmar una reserva",
+    ),
+    ("create an automation with a trigger and an action", "crear automatización (flow) con disparador y acción"),
 ]
-TOOL_NAME = re.compile(r"`([a-z][a-z0-9_]*\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*)`")
+TOOL_NAME = re.compile(r"\b[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*\b")
 
 
 def owner(language: str):
@@ -56,7 +58,7 @@ def told(name: str) -> str:
     """Everything the model reads of the tool ``name``: its description and each datum's."""
     op = registry[name]
     data = shared.input_schema(op).get("properties", {}).values()
-    return " ".join([shared.description(op), *(str(datum.get("description", "")) for datum in data)])
+    return " ".join([description_of(op), *(str(datum.get("description", "")) for datum in data)])
 
 
 def named_tools(name: str) -> set[str]:
@@ -77,24 +79,10 @@ def test_changing_one_an_app_brings_sends_the_model_to_what_its_app_says(name):
     assert {LIST, REPAIR} <= named_tools(name)
 
 
-@pytest.mark.parametrize("language", ["es", "en"])
-def test_each_tool_the_texts_of_automations_name_is_found_by_its_name(language):
-    tools = assistant.tools.catalog(owner(language))
-    texts_of = [name for name in tools if name.startswith("flow.")]
-    named = {tool for name in texts_of for tool in named_tools(name) if tool in tools}
-    assert {LIST, ENABLE, REPAIR} <= named  # positive control: the texts name them
-    missed = sorted(
-        tool for tool in named if tool not in [op.name for op in assistant.relevance.found(tools, tool, language)]
-    )
-    assert missed == []
-
-
-@pytest.mark.parametrize(("language", "search"), SEARCHED_TO_BUILD)
-def test_a_search_to_build_one_finds_turning_on_a_ready_made_one(language, search):
-    tools = assistant.tools.catalog(owner(language))
-    found = [op.name for op in assistant.relevance.found(tools, search, language)]
-    assert "flow.flow.create" in found  # positive control: the search is one to build an automation
-    assert ENABLE in found
+@pytest.mark.parametrize(("english", "spanish"), SEARCHED_TO_BUILD)
+def test_a_search_to_build_one_leads_to_turning_on_a_ready_made_one(english, spanish):
+    found = run("base.operation.find", {"english": english, "spanish": spanish}, owner("es"))
+    assert [name for name in found.operations if name == ENABLE or ENABLE in named_tools(name)]
 
 
 def card_text(fields: list[dict]) -> str:

@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { inOutlet, itReleasesOnLeave } from '../../../../base/frontend/__tests__/page-view';
 import { itKeepsWhatIsTypedWhileSaving } from '../../../../base/frontend/__tests__/typed-while-saving';
 import { click, errorFrame, flush, ionChecked, ionValue, MANAGER, type MountOptions, mountInvoice } from '../__tests__/mount-invoice';
-import type { IssuerOut } from '../operations/issuer';
+import type { IssuerOut } from '../../../../frontend/generated/operation-types/invoice';
 import IssuerPage from './IssuerPage.vue';
 
 const OP = 'invoice.issuer.get';

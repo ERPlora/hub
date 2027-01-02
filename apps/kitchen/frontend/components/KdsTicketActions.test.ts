@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { expectHeard } from '../../../../base/frontend/__tests__/native-button';
 import { item, ticket } from '../__tests__/kitchen';
 import { click, flush, mountKitchen, PopoverStub, said } from '../__tests__/mount-kitchen';
-import type { TicketOut } from '../operations/tickets';
+import type { TicketOut } from '../../../../frontend/generated/operation-types/kitchen';
 import KdsTicketActions from './KdsTicketActions.vue';
 
 async function setup(t: TicketOut, props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', attachTo?: HTMLElement) {

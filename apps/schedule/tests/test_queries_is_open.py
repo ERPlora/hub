@@ -4,7 +4,6 @@ import datetime as dt
 
 import pytest
 from django.utils import timezone
-from live.operations import get
 
 from .conftest import HUB_DB, make_day, make_override, make_special_day
 from .test_queries import is_open
@@ -53,15 +52,6 @@ def test_at_lunch_the_assistant_reads_every_interval_of_today(empty_week):
         True,
         "open_interval",
         ["13:00–16:30", "20:00–23:30"],
-    )
-
-
-def test_the_assistant_is_told_the_intervals_are_the_whole_day():
-    said = get("schedule.business.is_open").ai["description"]
-    assert said.endswith(
-        "Its intervals are every opening interval of that day, not only the one running now: a day open 13:00–16:30 "
-        "and 20:00–23:30 closes for the day at 23:30. With overnight_open, the interval of the day before that is "
-        "still running."
     )
 
 

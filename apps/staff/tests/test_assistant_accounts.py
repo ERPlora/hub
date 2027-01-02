@@ -11,7 +11,6 @@ from live.operations import get
 from apps.staff.models import Member
 from base import cards
 from base.models import Membership
-from base.tests.test_assistant_asks import assert_offered_or_found, place_of_no_ask
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, the_model_hears, turn_as, yes_to
 from base.tests.test_services_assistant import call
 
@@ -44,17 +43,6 @@ def linking(member: Member, user_id) -> dict:
 @pytest.mark.parametrize("role", [Membership.Role.OWNER, Membership.Role.ADMIN, Membership.Role.MANAGER])
 def test_whoever_links_records_has_the_list_of_the_accounts_in_the_assistant(catalog_of, role):
     assert "staff.account.list" in catalog_of(role, "es")
-
-
-def test_asked_to_hook_ana_s_record_to_her_user_the_turn_offers_the_change_and_its_search_finds_the_accounts(
-    catalog_of,
-):
-    """The QA's words: «enganchar» is to link (Staff's own words), so the change of a record is offered, and the search
-    the model makes for what its account datum names finds the accounts."""
-    tools = catalog_of(Membership.Role.ADMIN, "es")
-    phrase = "La ficha de Ana engánchala a su usuario, que ella ya entra en la tablet con su PIN."
-    assert place_of_no_ask(tools, "staff.member.update", phrase) is not None
-    assert_offered_or_found(tools, "staff.account.list", phrase, task="vincular usuario a ficha de personal")
 
 
 def test_a_record_asks_for_its_account_by_the_id_the_accounts_list_gives():
@@ -136,4 +124,3 @@ def test_the_account_s_check_asks_for_no_more_than_the_write_it_checks(permissio
     person = ctx_for(permissions={"base.view_home", permission}, actor="asker")
     sent = {"id": str(record.id), **data} if write == "staff.member.update" else data
     assert turn_as(person, call(write, sent))["confirm"]["operation"] == write
-

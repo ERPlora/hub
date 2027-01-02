@@ -3,23 +3,23 @@
 import { IonItem, IonLabel, IonSegment, IonSegmentButton, IonToggle } from '@ionic/vue';
 
 import { useBaseI18n } from '../lib/i18n';
-import type { RolePermission, RoleState } from '../operations/people';
+import type { RolePermissionOut } from '../../../frontend/generated/operation-types/base';
 import RolePhrase from './RolePhrase.vue';
 import '../settings.css';
 
-const STATES: readonly RoleState[] = ['on', 'approval', 'off'];
+const STATES: readonly RolePermissionOut['state'][] = ['on', 'approval', 'off'];
 
 defineProps<{
-  line: RolePermission;
+  line: RolePermissionOut;
   /** What the form holds for it. */
-  state: RoleState;
+  state: RolePermissionOut['state'];
 }>();
 
-const emit = defineEmits<{ change: [state: RoleState] }>();
+const emit = defineEmits<{ change: [state: RolePermissionOut['state']] }>();
 
 const { t } = useBaseI18n();
 
-const isState = (value: unknown): value is RoleState => STATES.includes(value as RoleState);
+const isState = (value: unknown): value is RolePermissionOut['state'] => STATES.includes(value as RolePermissionOut['state']);
 
 function pick(value: unknown): void {
   if (isState(value)) emit('change', value);

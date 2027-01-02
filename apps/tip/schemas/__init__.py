@@ -71,7 +71,11 @@ class Suggestion(Schema):
 
 
 class MethodSuggestionsIn(Closed):
-    method_id: UUID = Field(title=gettext_noop("Payment method"), json_schema_extra=A_METHOD)
+    method_id: UUID = Field(
+        title=gettext_noop("Payment method"),
+        json_schema_extra=A_METHOD,
+        description="The id of an active payment method of Sales.",
+    )
     suggestions: list[Suggestion] = Field(
         min_length=SUGGESTIONS, max_length=SUGGESTIONS, description="Its three suggestions, in the order they show."
     )
@@ -86,6 +90,22 @@ class MethodSuggestionsIn(Closed):
 
 class SettingsPatchIn(Closed):
     """Only what is sent changes; ``null`` leaves a setting as it is."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"enabled": True, "preselected": 1, "allow_custom": True},
+                {
+                    "methods": [
+                        {
+                            "method_id": "0193a1c2-7f80-7b92-8c3d-4e5f6a7b8c9d",
+                            "suggestions": [{"percent": 5}, {"percent": 10}, {"amount": 200}],
+                        },
+                    ],
+                },
+            ],
+        }
+    )
 
     enabled: bool | None = Field(None, description="Ask for a tip at the charge.")
     allow_custom: bool | None = Field(None, description="Allow another amount besides the suggestions.")
@@ -107,7 +127,7 @@ class MethodSuggestionsOut(Schema):
 class SettingsOut(Schema):
     enabled: bool = Field(description="A tip is asked for at the charge.")
     allow_custom: bool = Field(description="Another amount is allowed besides the suggestions.")
-    preselected: Chosen = Field(description="Which suggestion comes chosen, 1 to 3; 0: «No tip».")
+    preselected: Chosen = Field(description="Which suggestion comes chosen, 1 to 3; 0: «No tip».", examples=[1])
     methods: list[MethodSuggestionsOut] = Field(description="Every active payment method of Sales, with its suggestions.")
 
 
@@ -116,11 +136,20 @@ class SettingsOut(Schema):
 
 class SuggestionIn(Closed):
     method_id: UUID = Field(
-        title=gettext_noop("Payment method"), description="The payment method chosen.", json_schema_extra=A_METHOD
+        title=gettext_noop("Payment method"),
+        description="The payment method chosen.",
+        json_schema_extra=A_METHOD,
+        examples=["0193a1c2-7f80-7b92-8c3d-4e5f6a7b8c9d"],
     )
-    total: Cents = Field(description="The check's total before discounts, in cents: what a percentage is worked out on.")
+    total: Cents = Field(
+        description="The check's total before discounts, in cents: what a percentage is worked out on.", examples=[4250]
+    )
     staff_id: UUID | None = Field(
-        None, title=T_FOR, description="Who serves the check; empty: whoever holds the session.", json_schema_extra=A_MEMBER
+        None,
+        title=T_FOR,
+        description="Who serves the check; empty: whoever holds the session.",
+        json_schema_extra=A_MEMBER,
+        examples=["0193a1c2-6e7f-7a81-9b2c-3d4e5f6a7b8c"],
     )
 
 
@@ -143,7 +172,27 @@ class SuggestionOut(Schema):
 class TipAddIn(AttemptIn, Closed):
     """A tip of a sale, by its id or its number, with its payment method; or, with ``pool``, cash to the pool."""
 
-    sale_id: UUID | None = Field(None, title=T_SALE, json_schema_extra=A_SALE)
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"sale": "20261114-0007", "method": "card", "amount": 200},
+                {
+                    "sale_id": "0193a1c2-5d4e-7f60-8a1b-2c3d4e5f6a7b",
+                    "method_id": "0193a1c2-7f80-7b92-8c3d-4e5f6a7b8c9d",
+                    "amount": 150,
+                    "member_id": "0193a1c2-6e7f-7a81-9b2c-3d4e5f6a7b8c",
+                },
+                {"pool": True, "amount": 500},
+            ],
+        }
+    )
+
+    sale_id: UUID | None = Field(
+        None,
+        title=T_SALE,
+        json_schema_extra=A_SALE,
+        description="The id of the sale in Sales; empty with pool, or when the sale is named by its number.",
+    )
     sale: SaleNumber | None = Field(
         None, title=T_SALE, description="The sale's number, when its id is not known.", json_schema_extra=A_SALE_SAID
     )
@@ -176,9 +225,19 @@ class TipAddIn(AttemptIn, Closed):
 class TipRefIn(Closed):
     """A tip, by its id or by its sale's number (the one tip of that sale); the id wins."""
 
-    id: UUID | None = Field(None, title=T_TIP, json_schema_extra=A_TIP)
+    id: UUID | None = Field(
+        None,
+        title=T_TIP,
+        json_schema_extra=A_TIP,
+        description="The tip's id; empty when it is named by its sale's number.",
+        examples=["0193a1c2-8091-7ca3-9d4e-5f6a7b8c9d0e"],
+    )
     sale: SaleNumber | None = Field(
-        None, title=T_SALE, description="Its sale's number, when its id is not known.", json_schema_extra=A_TIP_SAID
+        None,
+        title=T_SALE,
+        description="Its sale's number, when its id is not known.",
+        json_schema_extra=A_TIP_SAID,
+        examples=["20261114-0007"],
     )
 
     @model_validator(mode="after")
@@ -189,6 +248,10 @@ class TipRefIn(Closed):
 
 
 class TipPatchIn(TipRefIn):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"sale": "20261114-0007", "amount": 300, "reason": "It was 3 €, not 2 €"}]}
+    )
+
     amount: PositiveCents | None = Field(None, description="The right amount, in cents.")
     member_id: UUID | None = Field(None, title=T_FOR, description="Who it belongs to.", json_schema_extra=A_MEMBER)
     reason: Reason = Field(title=gettext_noop("Reason"), description="Why it changes.")
@@ -203,18 +266,26 @@ class TipPatchIn(TipRefIn):
 
 
 class TipVoidIn(TipRefIn):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [{"id": "0193a1c2-8091-7ca3-9d4e-5f6a7b8c9d0e", "reason": "Recorded on the wrong sale"}],
+        }
+    )
+
     reason: Reason = Field(title=gettext_noop("Reason"), description="Why it is voided.")
 
     _reason = field_validator("reason")(_a_reason)
 
 
 class TipListIn(PageIn):
-    search: str | None = Field(None, max_length=120, description="A piece of the sale's number or of the person's name.")
+    search: str | None = Field(
+        None, max_length=120, description="A piece of the sale's number or of the person's name.", examples=["Lucía"]
+    )
     member_id: UUID | None = Field(None, title=T_FOR, description="Only this person's.", json_schema_extra=A_MEMBER)
-    method_type: MethodType | None = Field(None, description="Only those paid that way.")
-    status: Status | None = Field(None, description="active or voided.")
-    date_from: date | None = Field(None, description="From this business day on.")
-    date_to: date | None = Field(None, description="Up to this business day.")
+    method_type: MethodType | None = Field(None, description="Only those paid that way.", examples=["card"])
+    status: Status | None = Field(None, description="active or voided.", examples=["active"])
+    date_from: date | None = Field(None, description="From this business day on.", examples=["2026-11-09"])
+    date_to: date | None = Field(None, description="Up to this business day.", examples=["2026-11-15"])
     sort: Literal["created_at", "member_name", "amount", "status"] = Field("created_at", description="Column to sort by.")
     dir: Literal["asc", "desc"] = Field("desc", description="Sort direction.")
 
@@ -257,10 +328,14 @@ ReportBy = Literal["person", "shift"]
 
 class ReportIn(Closed):
     by: ReportBy = Field(
-        "person", description="person: a line per person; shift: a line per working day clocked in Time clock."
+        "person",
+        description="person: a line per person; shift: a line per working day clocked in Time clock.",
+        examples=["shift"],
     )
-    date_from: date | None = Field(None, description="From this business day on; empty: date_to.")
-    date_to: date | None = Field(None, description="Up to this business day; empty: today.")
+    date_from: date | None = Field(
+        None, description="From this business day on; empty: date_to.", examples=["2026-11-09"]
+    )
+    date_to: date | None = Field(None, description="Up to this business day; empty: today.", examples=["2026-11-15"])
 
 
 class FiguresOut(Schema):
@@ -295,13 +370,17 @@ class ReportOut(Schema):
 
 class MineOut(Schema):
     member_name: str = Field(description="Whose they are: the caller's record of the team.")
-    today: date = Field(description="Today's business day.")
+    today: date = Field(description="Today's business day.", examples=["2026-11-14"])
     week_from: date = Field(description="The Monday the week starts on.")
     day: FiguresOut = Field(description="Today's.")
     week: FiguresOut = Field(description="From week_from to today.")
     day_voided: FiguresOut = Field(description="Their voided tips among today's: not in day.")
     week_voided: FiguresOut = Field(description="Their voided tips among the week's: not in week.")
-    paid: int = Field(description="What was already paid to them in tips, in cents.", json_schema_extra={"money": True})
+    paid: int = Field(
+        description="What was already paid to them in tips, in cents.",
+        json_schema_extra={"money": True},
+        examples=[4500],
+    )
     pending: int = Field(
         description="What is still to pay them, in cents; negative: they declared more than was left to them.",
         json_schema_extra={"money": True},

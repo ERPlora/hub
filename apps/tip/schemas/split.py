@@ -9,7 +9,7 @@ from uuid import UUID
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import StringConstraints, model_validator
+from pydantic import ConfigDict, StringConstraints, model_validator
 
 from apps.sale.schemas.fields import Cents, Closed
 from apps.staff.schemas.fields import A_ROLE
@@ -56,25 +56,32 @@ def _said(by_id: UUID | None, by_name: str | None) -> None:
 
 
 class DeclarationIn(Closed):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"amount": 1500}]})
+
     amount: Cents = Field(description="The cash tips received in hand during today's working day, in cents.")
 
 
 class DeclarationOut(Schema):
-    id: UUID
+    id: UUID = Field(description="The declaration's id.")
     member_id: UUID = Field(description="Whose they are: the caller's record of the team.")
     member_name: str = Field(description="Their name.")
     shift_id: UUID = Field(description="The working day of Time clock they were received in.")
     day: date = Field(description="That working day's business day.")
     amount: int = Field(description="In cents: the last declared.", json_schema_extra={"money": True})
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime = Field(description="When it was first declared, ISO 8601 with its offset.")
+    updated_at: datetime = Field(description="When it was last declared, ISO 8601 with its offset.")
 
 
 # Rules
 
 
 class PoolRoleIn(Closed):
-    role_id: UUID | None = Field(None, title=T_ROLE, json_schema_extra=A_ROLE)
+    role_id: UUID | None = Field(
+        None,
+        title=T_ROLE,
+        json_schema_extra=A_ROLE,
+        description="The id of the Staff role; empty when it is named by its name.",
+    )
     role: RoleName | None = Field(
         None, title=T_ROLE, description="The role's name, when its id is not known.", json_schema_extra=A_POOL_ROLE_SAID
     )
@@ -87,11 +94,21 @@ class PoolRoleIn(Closed):
 
 
 class TipOutIn(Closed):
-    from_role_id: UUID | None = Field(None, title=T_GIVES, json_schema_extra=A_ROLE)
+    from_role_id: UUID | None = Field(
+        None,
+        title=T_GIVES,
+        json_schema_extra=A_ROLE,
+        description="The id of the Staff role that gives; empty when it is named by its name.",
+    )
     from_role: RoleName | None = Field(
         None, title=T_GIVES, description="Its name, when its id is not known.", json_schema_extra=A_GIVER_SAID
     )
-    to_role_id: UUID | None = Field(None, title=T_RECEIVES, json_schema_extra=A_ROLE)
+    to_role_id: UUID | None = Field(
+        None,
+        title=T_RECEIVES,
+        json_schema_extra=A_ROLE,
+        description="The id of the Staff role that receives; empty when it is named by its name.",
+    )
     to_role: RoleName | None = Field(
         None, title=T_RECEIVES, description="Its name, when its id is not known.", json_schema_extra=A_RECEIVER_SAID
     )
@@ -111,6 +128,19 @@ def _some_points(roles: list[PoolRoleIn] | None) -> None:
 
 
 class RuleIn(Closed):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "name": "Floor pool",
+                    "split_by": "hours",
+                    "roles": [{"role": "Waiter", "points": 2}, {"role": "Runner", "points": 1}],
+                    "tip_outs": [{"from_role": "Waiter", "to_role": "Bar", "percent": 1.5, "base": "sales"}],
+                },
+            ],
+        }
+    )
+
     name: RuleName = Field(description="Its name, unique in the business (e.g. «Floor pool»).")
     split_by: SplitBy = Field("hours", description=D_SPLIT_BY)
     roles: list[PoolRoleIn] = Field(
@@ -133,9 +163,19 @@ class RuleIn(Closed):
 class RuleRefIn(Closed):
     """A rule, by its id or by its name; the id wins."""
 
-    id: UUID | None = Field(None, title=T_RULE, json_schema_extra=A_RULE)
+    id: UUID | None = Field(
+        None,
+        title=T_RULE,
+        json_schema_extra=A_RULE,
+        description="The rule's id; empty when it is named by its name.",
+        examples=["0193a1c2-91a2-7db4-8e5f-6a7b8c9d0e1f"],
+    )
     rule: RuleName | None = Field(
-        None, title=T_RULE, description="Its name, when its id is not known.", json_schema_extra=A_RULE_SAID
+        None,
+        title=T_RULE,
+        description="Its name, when its id is not known.",
+        json_schema_extra=A_RULE_SAID,
+        examples=["Floor pool"],
     )
 
     @model_validator(mode="after")
@@ -147,6 +187,21 @@ class RuleRefIn(Closed):
 
 class RulePatchIn(RuleRefIn):
     """Only what is sent changes; roles or tip-outs sent replace the rule's whole list."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"rule": "Floor pool", "split_by": "equal"},
+                {
+                    "id": "0193a1c2-91a2-7db4-8e5f-6a7b8c9d0e1f",
+                    "roles": [
+                        {"role_id": "0193a1c2-a2b3-7ec5-9f6a-7b8c9d0e1f2a", "points": 2},
+                        {"role_id": "0193a1c2-b3c4-7fd6-8a7b-8c9d0e1f2a3b", "points": 1},
+                    ],
+                },
+            ],
+        }
+    )
 
     name: RuleName | None = Field(None, description="Its new name.")
     split_by: SplitBy | None = Field(None, description=D_SPLIT_BY)
@@ -162,28 +217,30 @@ class RulePatchIn(RuleRefIn):
 
 
 class PoolRoleOut(Schema):
-    role_id: UUID
-    role_name: str
-    points: Decimal
+    role_id: UUID = Field(description="The id of the Staff role.")
+    role_name: str = Field(description="The role's name in Staff.")
+    points: Decimal = Field(description="Its points; 0: its people put their tips in and receive nothing.")
 
 
 class TipOutOut(Schema):
-    from_role_id: UUID
-    from_role_name: str
-    to_role_id: UUID
-    to_role_name: str
-    percent: Decimal
-    base: TipOutBase
+    from_role_id: UUID = Field(description="The id of the Staff role that gives.")
+    from_role_name: str = Field(description="The name of the role that gives.")
+    to_role_id: UUID = Field(description="The id of the Staff role that receives.")
+    to_role_name: str = Field(description="The name of the role that receives.")
+    percent: Decimal = Field(description="The percentage each person of the role that gives hands over.")
+    base: TipOutBase = Field(description="sales: of their day's sales without VAT; tips: of their day's tips.")
 
 
 class RuleOut(Schema):
-    id: UUID
-    name: str
-    split_by: SplitBy
+    id: UUID = Field(description="The rule's id.")
+    name: str = Field(description="Its name, unique in the business.", examples=["Floor pool"])
+    split_by: SplitBy = Field(
+        description="hours: each person's points times their clocked hours that day; equal: their points alone."
+    )
     roles: list[PoolRoleOut] = Field(description="The roles of its pool, by name.")
     tip_outs: list[TipOutOut] = Field(description="Its tip-outs, by the names of their roles.")
-    created_at: datetime
-    updated_at: datetime
+    created_at: datetime = Field(description="When it was created, ISO 8601 with its offset.")
+    updated_at: datetime = Field(description="When it was last changed, ISO 8601 with its offset.")
 
 
 class PolicyOut(Schema):
@@ -194,12 +251,12 @@ class PolicyOut(Schema):
 
 
 class PreviewIn(Closed):
-    day: date | None = Field(None, description="The business day to split; empty: today.")
+    day: date | None = Field(None, description="The business day to split; empty: today.", examples=["2026-11-14"])
 
 
 class PreviewLineOut(Schema):
-    member_id: UUID
-    member_name: str
+    member_id: UUID = Field(description="The person's id in Staff.")
+    member_name: str = Field(description="Their name.")
     role_name: str = Field(description="Their role in Staff; empty: none.")
     worked_seconds: int | None = Field(description="Seconds clocked that day; empty: no working day that day.")
     tips: int = Field(description="Their own tips of the day, in cents.", json_schema_extra={"money": True})
@@ -210,7 +267,7 @@ class PreviewLineOut(Schema):
 
 
 class PreviewOut(Schema):
-    day: date
+    day: date = Field(description="The business day previewed.")
     has_rules: bool = Field(description="false: no rule, each tip is whoever served's.")
     open_shifts: bool = Field(
         description="true: a working day of that day is open or waiting for review in Time clock, so it cannot be "
