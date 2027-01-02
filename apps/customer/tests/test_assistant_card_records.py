@@ -20,7 +20,7 @@ from base import cards
 from base.schemas.assistant import names
 from base.tenancy.context import use_hub
 from base.tests.test_assistant_card_values_references import AN_ID
-from base.tests.test_assistant_yes_for_its_card import unless_marked
+from base.tests.assistant_context import unless_marked
 
 from .conftest import HUB_DB, ctx_for, custom_field
 from .test_integration_assistant import customer_writes

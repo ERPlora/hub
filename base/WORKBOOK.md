@@ -3319,7 +3319,7 @@ Si falla: en una línea sobre el cuadro, y el archivo no se adjunta: «menu.pdf 
 por archivo.», «No se pudo leer el fichero: el fichero pasa de 20 MB.» (la copia de un negocio, como Importar), «Los
 archivos de una pregunta suman 20 MB como mucho.», «menu.rar no se puede adjuntar: imágenes, PDF, Word, Excel, texto
 o CSV.» o «No se ha podido leer menu.pdf.». Un archivo que ya no está en la conversación no se carga, ni se guarda, ni
-se adjunta: «No hay ningún archivo «copia.blueprint.zip» adjunto en esta conversación: vuelve a adjuntarlo.».
+se adjunta: el asistente pide adjuntarlo otra vez.
 Implicados: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Leer la respuesta: texto, listas, tablas y enlaces
@@ -3535,9 +3535,7 @@ Pasos:
      como en su tarjeta: «Hecho: Crear en Servicios», o «No se hizo, cancelado: …», «No se hizo, falló: …» y «No se
      hizo, sin permiso: …». El de un fallo dice el motivo en una frase: si su app la rechaza, la misma que daría su
      pantalla («No se hizo, falló: Imprimir en Ventas / TPV. Ninguna impresora de tiques recibe el papel de esta
-     venta: abre la venta para imprimirlo en este dispositivo.»); si lo que no valía eran los datos que envió el
-     asistente (un fichero adjunto que pesa más de lo que admite la acción), cuáles, con el nombre que les da la
-     tarjeta («El asistente envió datos que no valen: Archivo.»). Lo que el Hub rechaza antes de enseñar la tarjeta
+     venta: abre la venta para imprimirlo en este dispositivo.»). Lo que el Hub rechaza antes de enseñar la tarjeta
      (datos que no valen, un cambio sin nada que cambiar, un registro que no encuentra) no deja recibo, como en los
      asistentes de Shopify o Intercom: a la persona no se le preguntó nada, y el asistente oye el motivo y lo corrige o
      se lo cuenta. Así, «Quita la paella de la carta» deja solo «Hecho: Cambiar en Inventario», aunque antes el

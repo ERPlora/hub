@@ -9,7 +9,7 @@ from live.operations import get, registry
 
 from apps.staff.schemas.fields import A_MEMBER_OF_SAID, A_MEMBER_SAID, A_NEW_ROLE_SAID, A_ROLE_SAID
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import (
+from base.tests.assistant_context import (
     unless_by_id,
     unless_marked,
 )

@@ -20,7 +20,7 @@ from base import cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant import technical_names
 from base.tests.test_assistant_card_values_references import AN_ID
-from base.tests.test_assistant_yes_for_its_card import unless_marked
+from base.tests.assistant_context import unless_marked
 
 A_MISSING_ID = "0192f0b2-3333-7000-8000-000000000003"
 SCREENS = {

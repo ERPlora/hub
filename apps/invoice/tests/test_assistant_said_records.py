@@ -16,7 +16,7 @@ from apps.invoice.tests.conftest import HUB_DB, ctx_for, run
 from apps.invoice.tests.manual import LINE, manual
 from apps.invoice.tests.quoted import WORK, make_quote
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import unless_marked
+from base.tests.assistant_context import unless_marked
 
 pytestmark = HUB_DB
 

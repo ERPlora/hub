@@ -1093,7 +1093,7 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   del plato, el de `_GroupOfIn` junto a `group_id`, y en `OptionRefIn` el `combo_id` junto a `id` o `group_id` y el
   `group_id` junto a `id` (`find_group` y `find_option` no miran el menú ni el plato cuando llega el id del registro).
   Su lista, en `UNLESS_BY_ID`, que recorre todo dato leído por id (`unless_marked` de
-  `base/tests/test_assistant_yes_for_its_card.py`). Las listas
+  `base/tests/assistant_context.py`). Las listas
   cerradas de sus escrituras (cómo se vende el menú) ya llevan su etiqueta en `en` + `es` por los `choices` del
   modelo.
 - **La página de los menús** (F16, F17): `Combo.is_published` (migración `0004_combo_is_published`, falso de partida y

@@ -23,7 +23,7 @@ from apps.combo.tests.conftest import HUB_DB, ctx_for, make_combo, make_group, m
 from apps.combo.tests.test_apps import CHECKED_BY_THE_MENU
 from apps.combo.tests.test_assistant_card_records import fields_of, words
 from base.schemas.assistant import names
-from base.tests.test_assistant_yes_for_its_card import (
+from base.tests.assistant_context import (
     read_as,
     unless_by_id,
     unless_of,

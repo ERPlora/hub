@@ -13,7 +13,7 @@ from apps.online_booking.schemas.bookings import BY_ITS_CUSTOMER, BY_ITS_NUMBER
 from apps.online_booking.tests.conftest import HUB_DB, TUESDAY, at, ctx_for, make_appointment
 from apps.online_booking.tests.test_assistant_card_records import LUCIAS, PABLOS, WEDNESDAY, make_salon
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import (
+from base.tests.assistant_context import (
     unless_marked,
 )
 
