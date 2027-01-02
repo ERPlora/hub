@@ -2,7 +2,7 @@
 the approval as the screen does, or the tool is not theirs: not offered, not found and not run, whatever pass comes with
 its yes."""
 
-import dataclasses
+
 
 import pytest
 from live.context import OperationContext
@@ -10,28 +10,16 @@ from live.operations import get
 
 from base import activation, assistant
 from base.models import Membership
-from base.models.approvals import Approval
-from base.models.access import Credential
 from base.models.roles import BusinessRole
 from base.permissions import access_for
 from base.roles import APPROVAL, OFF, ON
-from base.services.assistant import _assistant_approved
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import A, B, HUB_DB, in_business_a
 from base.tests.fake_gateway import gateway, signed
 from base.tests.roles import a_role, held_by
-from base.tests.test_api_assistant import (
-    _answering_its_card,
-    _create_turn,
-    _instructions_sent,
-    _items,
-    approvable_create,
-    frames,
-    post,
-)
 from base.tests.test_people import with_pin
 
-__all__ = ["approvable_create", "gateway", "in_business_a", "signed"]
+__all__ = ["gateway", "in_business_a", "signed"]
 
 pytestmark = HUB_DB
 
@@ -63,21 +51,6 @@ def change(role: BusinessRole, state: str) -> None:
 
 def asks(user, scope=A) -> OperationContext:
     return OperationContext(scope=scope, actor=user, permissions=access_for(user, scope), language="en")
-
-
-def answered(client, gateway, body: dict, **headers) -> dict:
-    """What the turn did with its one call, as the panel hears it first."""
-    gateway.turn({"type": "text_delta", "text": "No."}, {"type": "response", "output": [], "usage": {}, "continuation": None})
-    return frames(post(client, "/assistant/turn", body, **headers))[0]
-
-
-def approved(client, body: dict) -> str:
-    """The manager approves the very request of ``body``: the pass of one use."""
-    question = post(client, "/assistant/turn", body).json()["error"]["approval"]
-    asked = {"operation": question["operation"], "fingerprint": question["fingerprint"], "pin": "1357"}
-    answer = post(client, "/approvals", {**asked, "person": str(Credential.objects.get(username="saas:4").pk)})
-    assert answer.status_code == 200, answer.content
-    return answer.json()["token"]
 
 
 class TestTheTools:
@@ -141,70 +114,3 @@ class TestTheTools:
             assert ADD_LINE in assistant.tools.catalog(asks(eva, B))
 
 
-class TestWhatTheModelHears:
-    ASK = {"role": "user", "content": "add a line of 2 coffees to the item Mesa 4"}
-
-    @pytest.mark.parametrize(("state", "said"), [(ON, False), (APPROVAL, True), (OFF, False)])
-    def test_of_an_approval_is_only_what_the_role_leaves_to_it(self, client, eva, gateway, state, said):
-        given(eva, state)
-        gateway.turn({"type": "response", "output": [], "usage": {}, "continuation": None})
-
-        frames(post(client, "/assistant/turn", {"messages": [self.ASK]}, HTTP_ACCEPT_LANGUAGE="en"))
-
-        asked = _instructions_sent(gateway).partition("This person needs a manager's approval to run ")[2]
-        assert ("`demo__item__add_line`" in asked.partition(": before you call one")[0]) is said
-        tools = [tool["name"] for tool in gateway.sent("/internal/assistant/chat/stream")[0].body["tools"]]
-        assert ("demo__item__add_line" in tools) is (state != OFF)
-
-
-class TestItsYes:
-    def test_runs_what_the_role_allows_with_no_question(self, client, eva, gateway, approvable_create):
-        given(eva, ON)
-
-        got = answered(client, gateway, _answering_its_card(client, _create_turn()))
-
-        assert (got["name"], got["outcome"]) == ("demo.item.create", "ok")
-        assert _items() == 1
-
-    def test_asks_for_the_approval_the_role_leaves_it_to(self, client, eva, gateway, approvable_create):
-        given(eva, APPROVAL)
-        body = _answering_its_card(client, _create_turn())
-
-        response = post(client, "/assistant/turn", body)
-
-        assert (response.status_code, response.json()["error"]["code"]) == (403, "requires_elevation")
-        assert answered(client, gateway, body, HTTP_X_ELEVATION_TOKEN=approved(client, body))["outcome"] == "ok"
-        assert _items() == 1
-
-    @pytest.mark.parametrize(("state", "asked"), [(ON, False), (APPROVAL, True), (OFF, False), (None, False)])
-    def test_is_put_to_a_manager_only_as_the_role_says(self, rf, eva, approvable_create, state, asked):
-        """The yes of a tool the role says no to never carries a pass, were the model to reach it."""
-        given(eva, state)
-        ctx = dataclasses.replace(asks(eva), request=rf.post("/api/assistant/turn", HTTP_X_ELEVATION_TOKEN="elev_x"))
-
-        run_as = _assistant_approved(ctx, get("demo.item.create"), '{"name": "Mesa 4"}')
-
-        assert hasattr(ctx.request, "approved") is asked
-        assert (run_as is not ctx) is asked
-
-    def test_runs_nothing_the_role_says_no_to_and_asks_nobody(self, client, eva, gateway, approvable_create):
-        given(eva, OFF)
-
-        got = answered(client, gateway, _create_turn())
-
-        assert (got["outcome"], got["code"]) == ("refused", "not_available")
-        assert _items() == 0
-
-    def test_for_a_card_drawn_before_the_no_runs_nothing_with_a_pass_or_without(
-        self, client, eva, gateway, approvable_create
-    ):
-        role = given(eva, APPROVAL)
-        body = _answering_its_card(client, _create_turn())
-        token = approved(client, body)
-
-        change(role, OFF)
-
-        assert answered(client, gateway, body)["outcome"] == "refused"
-        assert answered(client, gateway, body, HTTP_X_ELEVATION_TOKEN=token)["outcome"] == "refused"
-        assert _items() == 0
-        assert Approval.objects.get().used_at is None

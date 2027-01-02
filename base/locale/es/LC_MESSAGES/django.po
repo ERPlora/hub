@@ -1104,10 +1104,6 @@ msgstr "No hay ninguna carpeta «%(folder)s» en Archivos."
 msgid "There is already a file or folder with that name here."
 msgstr "Ya hay un archivo o una carpeta con ese nombre aquí."
 
-#: base/assistant/attachments.py
-msgid "There is no file “{name}” attached to this conversation: attach it again."
-msgstr "No hay ningún archivo «{name}» adjunto en esta conversación: vuelve a adjuntarlo."
-
 #: base/files/space.py
 #, python-format
 msgid "There is no space left for that file: your plan includes %(space)s."
@@ -1831,10 +1827,6 @@ msgstr "Sistema"
 #: base/assistant/gateway.py
 msgid "I could not answer this. Try asking it another way."
 msgstr "No he podido contestar a esto. Prueba a preguntarlo de otra forma."
-
-#: base/services.py
-msgid "Sign in to talk to the assistant."
-msgstr "Entra para hablar con el asistente."
 
 #: base/services.py
 msgid "The report could not be sent: try again in a moment."
@@ -2856,15 +2848,6 @@ msgstr[0] "%(apps)s se desactiva con ella: solo la necesitaba %(app)s."
 msgstr[1] "%(apps)s se desactivan con ella: solo las necesitaba %(app)s."
 msgstr[2] "%(apps)s se desactivan con ella: solo las necesitaba %(app)s."
 
-msgid "The assistant sent data that does not fit."
-msgstr "El asistente envió datos que no valen."
-
-msgid "The assistant sent data that does not fit: {names}."
-msgstr "El asistente envió datos que no valen: {names}."
-
-msgid "The assistant did not say what to change."
-msgstr "El asistente no dijo qué cambiar."
-
 #: models/roles.py
 msgid "description"
 msgstr "descripción"
@@ -3426,10 +3409,6 @@ msgstr "Escribe el color como #RRGGBB (por ejemplo #6366f1)."
 #: base/assistant/browser_mode.py
 msgid "The assistant of the browser is not turned on in this business."
 msgstr "El asistente del navegador no está activado en este negocio."
-
-#: base/assistant/server_chat.py
-msgid "The assistant's chat does not run on the server here: use the assistant that works from the browser."
-msgstr "Aquí el chat del asistente no funciona en el servidor: usa el asistente que trabaja desde el navegador."
 
 msgid "automatic reply paused until"
 msgstr "respuesta automática en pausa hasta"

@@ -1531,8 +1531,7 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   herramienta ni ruta, con su nombre en el catálogo de Automatizaciones. Las quince escrituras que los toman declaran
   `check` con esas mismas lecturas (`CHECKED` de `tests/test_apps.py`): antes de la tarjeta, el turno busca lo dicho
   como lo hará la escritura, unas palabras que encajan con varios o con ninguno vuelven al modelo
-  (`service.service_ambiguous`, `service.category_not_found`, `staff.ambiguous_member`…) y la huella de la tarjeta
-  lleva el id encontrado, así que el «sí» vale solo para él (`tests/test_assistant_said_records.py`). Restaurar toma
+  (`service.service_ambiguous`, `service.category_not_found`, `staff.ambiguous_member`…) (`tests/test_assistant_said_records.py`). Restaurar toma
   `ArchivedServiceRefIn`, los mismos datos que `ServiceRefIn` con la marca que busca entre los archivados. La tarjeta
   del alta de golpe dice, debajo de los servicios, las categorías dichas con palabras como las encontró, igual que
   las dichas por su id. El profesional, de Personal, lo busca `resolve_member` como la escritura, y la clienta, de

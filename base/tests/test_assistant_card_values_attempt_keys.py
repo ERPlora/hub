@@ -13,7 +13,7 @@ from ninja import Field, Schema
 from base import cards
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.card_values import ADMIN, VisitIn, ctx, is_attempt_key, values, writes
-from base.tests.test_services_assistant import call, turn
+from base.tests.assistant_context import before_its_card
 
 __all__ = ["in_business_a"]
 
@@ -83,39 +83,9 @@ def test_an_attempt_key_never_reaches_a_preview_either(monkeypatch):
     write = declaring({"operation": read.name, "fields": ["name", "idempotency_key"]})
     monkeypatch.setitem(registry, read.name, read)
     monkeypatch.setitem(registry, write.name, write)
-    failure, fields = cards.preview(ctx({*ADMIN, "demo.view", "demo.manage"}), write, {"id": "7"})
+    failure, fields = before_its_card(ctx({*ADMIN, "demo.view", "demo.manage"}), write, {"id": "7"})
     assert failure is None
     assert [(field["name"], field["value"]) for field in fields] == [("name", "Item 7")]
-
-
-@HUB_DB
-def test_the_yes_runs_the_write_with_its_attempt_keys_as_sent(monkeypatch):
-    """The card leaves the keys out; the write the yes runs gets every one of them whole, at any depth."""
-    received = []
-    write = keyed(lambda ctx, data: received.append(data.model_dump()) or data)
-    monkeypatch.setitem(registry, write.name, write)
-    drawn = turn(call(write.name, KEYED_ARGUMENTS))
-    assert ATTEMPT not in json.dumps(drawn["confirm"], ensure_ascii=False)
-    plan = turn(*drawn["pending"], decision={"call_id": "c1", "accepted": True})
-    assert plan["executed"][0]["outcome"] == "ok"
-    assert received == [KEYED_ARGUMENTS]
-
-
-@HUB_DB
-def test_a_line_the_assistant_adds_twice_with_its_key_is_one_line():
-    """A real write: Demo's line, its card without its key (its item by its name, hub#670); the yes adds it, and the
-    same line again — a retry with the same key — answers the line already there instead of adding another."""
-    from base.tests.test_services_assistant import run
-
-    item = run("demo.item.create", name="Mesa 4")
-    line = {"id": item["id"], "text": "Café", "qty": "1", "client_line_id": "0192f5a0-0000-7000-8000-000000000001"}
-    drawn = turn(call("demo.item.add_line", line))
-    assert values(drawn["confirm"]) == {"id": "Mesa 4", "text": "Café", "qty": "1"}
-    for _ in range(2):
-        plan = turn(*drawn["pending"], decision={"call_id": "c1", "accepted": True})
-        assert plan["executed"][0]["outcome"] == "ok"
-    lines = run("demo.item.detail", id=item["id"])["lines"]
-    assert [(row["text"], row["client_line_id"]) for row in lines] == [("Café", line["client_line_id"])]
 
 
 # ── The ratchet: attempt keys nobody marks, by app ────────────────────────────────────────────────────────────────────

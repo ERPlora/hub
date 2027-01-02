@@ -61,13 +61,13 @@ class FakeGateway:
         return f"http://{host}:{port}"
 
     def reply(self, path: str, **reply: Any) -> None:
-        """Script the next answer of ``path`` (``/internal/assistant/chat/stream``…), in the order scripted."""
+        """Script the next answer of ``path`` (``/internal/assistant/browser/stream``…), in the order scripted."""
         with self._lock:
             self._replies.setdefault(path, []).append(Reply(**reply))
 
     def turn(self, *frames: Any, **reply: Any) -> None:
-        """Script a streamed turn of ``/internal/assistant/chat/stream``: its frames, then ``[DONE]``."""
-        self.reply("/internal/assistant/chat/stream", frames=[*frames, "[DONE]"], **reply)
+        """Script a streamed turn of ``/internal/assistant/browser/stream``: its frames, then ``[DONE]``."""
+        self.reply("/internal/assistant/browser/stream", frames=[*frames, "[DONE]"], **reply)
 
     def sent(self, path: str) -> list[Seen]:
         with self._lock:

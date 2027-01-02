@@ -5,7 +5,6 @@ its figures as numbers, that adds up to what the list shows for the same search 
 import base64
 import datetime as dt
 import io
-import json
 from decimal import Decimal
 
 import pytest
@@ -408,23 +407,3 @@ def test_the_headers_and_the_file_name_are_in_the_person_s_language(issuer):
 # The assistant
 
 
-def test_the_file_is_handed_to_the_person_and_never_to_the_model(issuer):
-    from live import assistant as shared
-    from live.operations import get
-
-    manual()
-    ctx = ctx_for(language="es")
-    call = {"call_id": "c1", "name": shared.tool_name("invoice.invoice.export"), "arguments": "{}"}
-    function = {"name": call["name"], "arguments": call["arguments"]}
-    asking = {"role": "assistant", "content": "", "tool_calls": [{"id": "c1", "type": "function", "function": function}]}
-    messages = [{"role": "user", "content": "Descárgame las facturas en Excel"}, asking]
-    op = get("base.assistant.turn")
-
-    plan = op(ctx, op.input.model_validate({"messages": messages, "pending": [call]})).model_dump(mode="json")
-
-    [ran] = plan["executed"]
-    assert (ran["file"]["filename"], ran["file"]["content_type"]) == ("facturas.xlsx", XLSX)
-    assert load_workbook(io.BytesIO(base64.b64decode(ran["file"]["content"])))
-    told = json.loads(plan["append"][0]["content"])
-    assert "content_base64" not in told
-    assert ran["file"]["content"] not in json.dumps(plan["messages"])

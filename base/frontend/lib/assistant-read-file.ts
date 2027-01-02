@@ -6,7 +6,7 @@ import type { HandedFile } from '@erplora/ui/components';
 
 import { bytesToBase64 } from './data';
 
-/** What the model hears in place of the file, as the server's assistant tells it (base/assistant/handed_files.py). */
+/** What the model hears in place of the file. */
 export const HANDED =
   'The file is under your answer, for the person to download with its button: say so, by its name. Never write its content in the answer.';
 

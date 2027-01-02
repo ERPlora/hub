@@ -8,14 +8,13 @@ import pytest
 from live import assistant as shared
 from live.operations import get
 
-from apps.flow.queries import catalog as automations
 from apps.redsys.models import Settings
 from base import assistant
 from base import cards
 from base.tenancy.tests.business import HUB_DB, in_business_a
-from base.tests.assistant_context import asked, offered, owner_of_a, turn
+from base.tests.assistant_context import owner_of_a
 
-from .conftest import SECRET, A, settings_saved
+from .conftest import SECRET, settings_saved
 
 __all__ = ["in_business_a"]
 
@@ -38,30 +37,6 @@ def owner(make_user):
 
 def call(name: str, arguments: dict) -> dict:
     return {"call_id": "c1", "name": shared.tool_name(name), "arguments": json.dumps(arguments)}
-
-
-def test_the_owners_tools_read_the_settings_and_the_payments_and_never_change_the_settings(owner):
-    tools = assistant.tools.catalog(owner)
-    assert sorted(name for name, op in tools.items() if op.app_label == "redsys") == TOOLS
-    assert not any(assistant.tools.is_tool(get(name)) for name in CHANGES)
-    for language in ("es", "en"):
-        said = {"es": "guarda la clave secreta de Redsys", "en": "save the Redsys secret key"}[language]
-        assert shared.tool_name(SET_KEY) not in offered(owner, {"role": "user", "content": said})
-
-
-def test_asked_for_by_name_it_does_not_run_and_nothing_repeats_the_key(owner, caplog):
-    caplog.set_level(logging.DEBUG)
-    write = call(SET_KEY, {"key": SECRET})
-    messages = [{"role": "user", "content": "guarda la clave de Redsys"}, asked(write)]
-    for decision in (None, {"call_id": "c1", "accepted": True, "typed": "CONFIRMAR"}):
-        plan = turn(owner, messages, [write], decision)
-        assert plan["confirm"] is None
-        assert [done["outcome"] for done in plan["executed"]] == ["refused"]
-        [answer] = plan["append"]
-        assert json.loads(answer["content"])["error"]["code"] == "not_available"
-        # The model's own call is the conversation the browser already holds: what the Hub adds never repeats it.
-        assert SECRET not in json.dumps([plan["append"], plan["executed"]], ensure_ascii=False)
-    assert Settings.objects.count() == 0 and SECRET not in caplog.text
 
 
 def test_a_key_put_among_the_settings_is_refused_and_not_repeated(owner, caplog):
@@ -94,7 +69,3 @@ def test_the_card_of_a_change_names_each_datum_as_the_screen_does():
     ]
 
 
-def test_an_automation_may_read_and_change_the_settings_but_never_save_the_key():
-    offered = automations.ask_first_catalog(A)
-    assert {"redsys.settings.get", "redsys.settings.update"} <= set(offered)
-    assert SET_KEY not in offered and SET_KEY not in automations.catalog_operations(A)

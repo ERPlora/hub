@@ -112,7 +112,7 @@ SEARCHED_AFTER_THE_QUESTION_BEFORE = {"¿Qué vendí hoy?"}
 def test_each_question_of_the_qa_battery_is_offered_its_tools(owner, index, asked, expected):
     ctx = owner("es")
     assert expected <= set(assistant.tools.catalog(ctx))  # the owner holds them: only the selection can leave one out
-    # A turn ranks by the last two questions of the person (``base.assistant.turn``): the battery asks them in order.
+    # A request ranks by the last two questions of the person: the battery asks them in order.
     assert not expected - set(offered(ctx, asked)), asked
     if index:
         missing = expected - set(offered(ctx, BLOCK_B[index - 1][0], asked))

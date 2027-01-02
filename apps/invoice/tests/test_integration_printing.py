@@ -9,7 +9,6 @@ import dataclasses
 import logging
 
 import pytest
-from django.utils import translation
 from django.utils.html import escape
 from live.errors import AppInactive, Conflict
 from live.operations import registry
@@ -17,7 +16,6 @@ from live.operations import registry
 from apps.invoice.tests.conftest import HUB_DB, ctx_for, run
 from apps.printing.models import PrintDevice, PrintJob
 from apps.printing.tests.conftest import from_the_app, reaches
-from base.tests.test_services_assistant import answered, asked, call
 
 pytestmark = HUB_DB
 
@@ -164,53 +162,4 @@ def test_a_record_that_cannot_be_read_keeps_the_page_from_the_queue(invoice, off
 # hub#2293: with no printer for the page, the receipt under the answer said «Done: Print in Invoicing» and nothing was
 # printed. A page no printer takes is not done: the receipt says why, and only a page a printer took says «Done».
 
-PRINT_ASK = {"role": "user", "content": "imprímeme la factura"}
 
-
-def printed_from_the_assistant(
-    invoice, language: str, without: frozenset[str] = frozenset(), *, request_language: str | None = None
-) -> dict:
-    """The receipt's row of the yes of a person who reads ``language`` and lacks the permissions ``without`` to the
-    card that prints ``invoice``, asked by a request in ``request_language`` (by default, the person's)."""
-    admin = ctx_for(language=language)
-    person = dataclasses.replace(admin, permissions=admin.permissions - without)
-
-    def turn_of(*calls, decision=None):
-        data = {"messages": [PRINT_ASK, asked(*calls)], "pending": list(calls), "decision": decision}
-        with translation.override(request_language or language):
-            return run("base.assistant.turn", data, person).model_dump(mode="json")
-
-    plan = answered(call("invoice.invoice.print", {"invoice_id": str(invoice.id)}), decision=YES, turn_of=turn_of)
-    [row] = plan["executed"]
-    return row
-
-
-@pytest.mark.parametrize(
-    ("language", "said"),
-    [
-        ("es", "Ninguna impresora del sistema recibe esta factura: ábrela para imprimirla o guardarla en PDF."),
-        ("en", "No system printer takes this invoice: open it to print it or save it as PDF."),
-    ],
-)
-def test_from_the_assistant_a_page_no_printer_takes_is_not_done_and_says_why(invoice, till, language, said):
-    row = printed_from_the_assistant(invoice, language)
-    assert (row["outcome"], row["code"], row["reason"]) == ("error", "invoice.no_printer", {language: said})
-    assert not PrintJob.objects.exists()
-
-
-def test_from_the_assistant_why_is_said_in_the_persons_language_whatever_the_requests(invoice, till):
-    row = printed_from_the_assistant(invoice, "es", request_language="en")
-    assert row["reason"] == {"es": "Ninguna impresora del sistema recibe esta factura: ábrela para imprimirla o guardarla en PDF."}
-
-
-def test_from_the_assistant_a_page_the_system_printer_took_is_done(invoice, office):
-    row = printed_from_the_assistant(invoice, "es")
-    assert (row["outcome"], row["code"], row["reason"]) == ("ok", "", {})
-    assert [job.printer.name for job in jobs()] == ["Office"]
-
-
-def test_from_the_assistant_a_record_that_cannot_be_read_says_the_page_never_goes_without_its_qr(invoice, office):
-    row = printed_from_the_assistant(invoice, "es", without=frozenset({"verifactu.view_record"}))
-    assert (row["outcome"], row["code"]) == ("error", "invoice.record_unreadable")
-    assert row["reason"] == {"es": "No se pudo leer su registro de VeriFactu, y una factura nunca se imprime sin su QR."}
-    assert not PrintJob.objects.exists()

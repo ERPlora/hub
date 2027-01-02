@@ -7,7 +7,6 @@ import json
 from dataclasses import replace
 
 import pytest
-from live import assistant as shared
 from live.errors import OperationError, PermissionDenied
 from live.operations import registry
 
@@ -111,22 +110,6 @@ def test_the_assistant_s_pdf_is_the_piece_s_pdf_of_the_same_cards(monkeypatch):
     assert pages == [run("base.qr_card.page", asked).html]
     assert (answer.filename, answer.content_type) == ("Table QR codes.pdf", "application/pdf")
     assert base64.b64decode(answer.content_base64) == b"%PDF-1.7 cards"
-
-
-def test_the_assistant_hands_the_person_the_file_and_the_model_hears_only_its_name():
-    regenerate(make_table("1"))
-    call = {"call_id": "c1", "name": shared.tool_name("online_order.qr_code.pdf"), "arguments": "{}"}
-    function = {"name": call["name"], "arguments": call["arguments"]}
-    asking = {"role": "assistant", "content": "", "tool_calls": [{"id": "c1", "type": "function", "function": function}]}
-    data = {"messages": [{"role": "user", "content": "give me the QR codes of the tables as a PDF"}, asking], "pending": [call]}
-
-    plan = run("base.assistant.turn", data).model_dump(mode="json")
-
-    [ran] = plan["executed"]
-    assert (ran["name"], ran["outcome"]) == ("online_order.qr_code.pdf", "ok")
-    assert (ran["file"]["filename"], ran["file"]["content_type"]) == ("Table QR codes.pdf", "application/pdf")
-    assert base64.b64decode(ran["file"]["content"]).startswith(b"%PDF-")
-    assert ran["file"]["content"] not in json.dumps(plan["append"]) + json.dumps(plan["messages"])
 
 
 def test_the_cards_are_the_piece_s_source_alone_never_an_assistant_tool_nor_a_route():

@@ -25,16 +25,11 @@ from base import cards
 from base.schemas.assistant import names
 from base.tenancy.context import use_hub
 from base.tests.test_assistant_yes_for_its_card import (
-    no_card_but_the_model_hears,
     read_as,
-    said,
-    turn_as,
     unless_by_id,
     unless_marked,
     unless_of,
-    yes_to_its_card,
 )
-from base.tests.test_services_assistant import call
 
 pytestmark = HUB_DB
 
@@ -126,27 +121,9 @@ def as_admin(language: str = "es"):
     return ctx_for("hub_admin", language=language)
 
 
-def group_on(plan: dict) -> list[tuple[str, object]]:
-    return [(field["name"], field["value"]) for field in plan["confirm"]["fields"] if field["name"] == "group"]
-
-
 def fields_of(write: str, arguments: dict, language: str) -> dict:
     card = cards.card(get(write), arguments, language, as_admin(language))
     return {field["name"]: field for field in card["fields"]}
-
-
-def yes_after_salsa_comes(write: str) -> tuple[dict, tuple]:
-    """«salsa» said to ``write`` while only «Salsas picantes» fits; somebody creates «Salsa», with its own «Alioli» on
-    «Hamburguesa», before the yes. → the yes's turn, and every group, option and link as they were just before it."""
-    a_group("Salsas picantes")
-    before = {}
-
-    def meanwhile():
-        a_group("Salsa")
-        before["state"] = state()
-
-    done = yes_to_its_card(as_admin(), write, by_its_name("salsa")[write], meanwhile=meanwhile)
-    return done, before["state"]
 
 
 def state() -> tuple:
@@ -156,27 +133,6 @@ def state() -> tuple:
         sorted(ModifierOption.objects.values_list("group__name", "name", "price_delta")),
         sorted(ModifierLink.objects.values_list("group__name", "product__name", "category__name")),
     )
-
-
-def test_the_yes_to_the_card_of_a_group_said_by_its_name_runs_on_it():
-    """Control: nothing changed between the card and the yes."""
-    shown = ModifierGroup.objects.create(name="Salsas picantes")
-    done = yes_to_its_card(ctx_for("hub_admin"), *BY_ITS_NAME)
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert not ModifierGroup.objects.filter(pk=shown.pk).exists()
-
-
-def test_the_yes_touches_only_the_group_its_card_showed_although_another_fits_the_name_better_meanwhile():
-    """The case of the issue: «borra la salsa» shows «Salsas picantes»; somebody creates «Salsa» before the yes
-    (the same name wins over one that holds it): the yes deletes neither, and the card it shows now says «Salsa»."""
-    ModifierGroup.objects.create(name="Salsas picantes")
-    assert group_on(turn_as(as_admin(), call(*BY_ITS_NAME))) == [("group", "Salsas picantes")]
-
-    done = yes_to_its_card(as_admin(), *BY_ITS_NAME, meanwhile=lambda: ModifierGroup.objects.create(name="Salsa"))
-
-    assert done["executed"] == []
-    assert group_on(done) == [("group", "Salsa")]
-    assert sorted(ModifierGroup.objects.values_list("name", flat=True)) == ["Salsa", "Salsas picantes"]
 
 
 @pytest.mark.parametrize("write", WRITES)
@@ -189,37 +145,6 @@ def test_a_write_on_a_group_said_by_its_name_says_the_group_it_finds(write):
         field = fields_of(write, by_its_name("salsa")[write], language)["group"]
         found = (field["value"], field["label"])
         assert found == ("Salsas picantes", TITLES[language]["group"]), (write, language)
-
-
-@pytest.mark.parametrize("write", WRITES)
-def test_the_yes_runs_nothing_when_another_group_fits_the_name_better_before_it(write):
-    """«salsa» shows «Salsas picantes»; somebody creates «Salsa» before the yes: the yes runs nothing on either, and
-    the card it shows now says «Salsa»."""
-    done, before = yes_after_salsa_comes(write)
-    assert done["executed"] == []
-    assert group_on(done) == [("group", "Salsa")]
-    assert state() == before
-
-
-@pytest.mark.parametrize("write", WRITES)
-def test_a_name_two_groups_fit_draws_no_card_and_the_model_hears_it(write):
-    """«salsas» fits «Salsas picantes» and «Salsas dulces»: no card that would act on either; the model hears
-    ``modifier.group_ambiguous`` and asks the person which one (the data are checked before any card)."""
-    a_group("Salsas picantes")
-    a_group("Salsas dulces")
-
-    plan = turn_as(as_admin(), call(write, by_its_name("salsas")[write]))
-
-    no_card_but_the_model_hears(plan, "modifier.group_ambiguous")
-
-
-@pytest.mark.parametrize("write", WRITES)
-def test_a_name_no_group_has_draws_no_card(write):
-    a_group("Salsas picantes")
-    before = state()
-    plan = turn_as(as_admin(), call(write, by_its_name("postres")[write]))
-    no_card_but_the_model_hears(plan, "not_found")
-    assert state() == before
 
 
 def test_every_write_of_modifiers_that_takes_a_group_by_its_name_is_here():
@@ -282,33 +207,7 @@ def test_an_option_two_groups_have_stays_on_the_card_as_said(write):
     assert fields_of(write, {**arguments, "option": "ali"}, "es")["option"]["value"] == "ali"
 
 
-@pytest.mark.parametrize("write", ["modifier.option.delete", "modifier.option.update"])
-def test_an_option_two_groups_have_draws_no_card_and_the_model_hears_it(write):
-    """The turn checks the option before the card: «ali» with no group fits both «Alioli», and no card is drawn."""
-    a_group("Salsas picantes")
-    a_group("Salsas dulces")
-    arguments = {key: value for key, value in by_its_name("salsa")[write].items() if key != "group"}
-    no_card_but_the_model_hears(turn_as(as_admin(), call(write, {**arguments, "option": "ali"})), "modifier.option_ambiguous")
-
-
 # ── A link to something Inventory deleted, until MODIFIER-F09 lets it go ─────────────────────────────────────────────
-
-
-def test_a_link_to_a_product_deleted_meanwhile_draws_no_card_and_its_id_still_lets_it_go():
-    """Between the deletion of a product and the reaction that drops its links (MODIFIER-F09), the link is in no read
-    (``LIVE_LINK``), so the check of ``modifier.link.detach`` refuses it before any card, by its id or by its group
-    and product: the assistant cannot let go what it cannot see. The operation itself still takes it by its id."""
-    group = a_group("Extras")
-    link = ModifierLink.objects.get(group_id=group.id)
-    run("inventory.product.delete", {"id": str(link.product_id)})
-    assert ModifierLink.objects.filter(pk=link.pk).exists()
-
-    for arguments in ({"id": str(link.id)}, {"group": "extras", "product_id": str(link.product_id)}):
-        no_card_but_the_model_hears(turn_as(as_admin(), call("modifier.link.detach", arguments)), "not_found")
-    assert ModifierLink.objects.filter(pk=link.pk).exists()
-
-    run("modifier.link.detach", {"id": str(link.id)})
-    assert not ModifierLink.objects.filter(pk=link.pk).exists()
 
 
 # ── A record that comes by its id with the name of another group beside it (hub#1250) ────────────────────────────────
@@ -353,21 +252,6 @@ def by_its_id_beside_picantes(write: str) -> dict:
 def test_a_record_that_comes_by_its_id_names_no_other_group_said_beside_it(write):
     card = cards.card(get(write), by_its_id_beside_picantes(write), "es", as_admin())
     assert "Salsas picantes" not in [field["value"] for field in card["fields"]]
-
-
-@pytest.mark.parametrize("write", ["modifier.group.delete", "modifier.link.detach"])
-def test_the_yes_to_a_record_that_comes_by_its_id_runs_on_it_whatever_group_is_said_beside_it(write):
-    """Control of the above: the write acts on «Extras» (or its link), never on «Salsas picantes»."""
-    arguments = by_its_id_beside_picantes(write)
-    picantes = ModifierGroup.objects.get(name="Salsas picantes")
-
-    def of_picantes() -> tuple[int, int]:
-        return ModifierGroup.objects.filter(pk=picantes.pk).count(), ModifierLink.objects.filter(group=picantes).count()
-
-    before = of_picantes()
-    done = yes_to_its_card(as_admin(), write, arguments)
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert of_picantes() == before
 
 
 @pytest.mark.parametrize("write", ["modifier.option.delete", "modifier.option.update"])
@@ -423,15 +307,6 @@ def extras_link_beside(datum: str) -> dict:
 def test_a_link_that_comes_by_its_id_names_no_group_product_or_category_whose_id_comes_beside_it(datum, language):
     shown = fields_of("modifier.link.detach", extras_link_beside(datum), language)
     assert {name: field["value"] for name, field in shown.items()} == {"id": "Extras · Hamburguesa"}
-
-
-@pytest.mark.parametrize("datum", ["category_id", "group_id", "product_id"])
-def test_the_yes_to_a_link_that_comes_by_its_id_lets_only_it_go_whatever_id_comes_beside_it(datum):
-    """Control of the above: the write lets «Extras» go from «Hamburguesa», and keeps every other link."""
-    arguments = extras_link_beside(datum)
-    done = yes_to_its_card(as_admin(), "modifier.link.detach", arguments)
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert state()[2] == [("Salsas picantes", "Hamburguesa", None)]
 
 
 # ── A product or a category said by its name, when a group is applied or let go (hub#1291, hub#3364) ─────────────────
@@ -514,13 +389,6 @@ LINKS = [
     ("Extras", "Hamburguesa", None),
     ("Extras", "Pizza", None),
 ]
-TOUCHED_BY_ITS_ID = {
-    ("modifier.link.detach", "id"): ("Extras", "Hamburguesa", None),
-    ("modifier.link.detach", "product_id"): ("Extras", "Hamburguesa", None),
-    ("modifier.link.detach", "category_id"): ("Extras", None, "Entrantes"),
-    ("modifier.link.attach", "product_id"): ("Salsas", "Hamburguesa", None),
-    ("modifier.link.attach", "category_id"): ("Salsas", None, "Entrantes"),
-}
 
 
 def beside_another_name(write: str, by: str, kind: str) -> dict:
@@ -546,18 +414,6 @@ def test_a_product_or_a_category_named_beside_the_id_its_write_takes_is_not_on_t
     assert {name: field["value"] for name, field in shown.items()} == SAID_BY_ITS_ID[case]
 
 
-@pytest.mark.parametrize("case", sorted(SAID_BY_ITS_ID))
-def test_the_yes_beside_the_name_of_another_product_or_category_touches_only_the_record_of_the_id(case):
-    """Control of the above: the write lets go the link of the id, or applies «Salsas» to the product or the category
-    of the id; nothing of «Pizza» or «Postres» changes."""
-    write, by, _ = case
-    done = yes_to_its_card(as_admin(), write, beside_another_name(*case))
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    touched = TOUCHED_BY_ITS_ID[(write, by)]
-    expected = [row for row in LINKS if row != touched] if write == "modifier.link.detach" else [*LINKS, touched]
-    assert links() == by_name(expected)
-
-
 #: A product or a category said in part, with no id: the card says the one the write finds.
 SAID_IN_PART = {
     ("modifier.link.attach", "product"): ({"group": "salsas", "product": "pizz"}, "Pizza"),
@@ -575,63 +431,6 @@ def test_a_product_or_a_category_said_by_its_name_is_on_the_card_as_the_write_fi
     arguments, found = SAID_IN_PART[case]
     field = fields_of(case[0], arguments, language)[case[1]]
     assert (field["value"], field["label"]) == (found, TITLES[language][case[1]])
-
-
-@pytest.mark.parametrize("case", sorted(SAID_IN_PART))
-def test_a_product_or_a_category_two_fit_draws_no_card_and_the_model_hears_it(case):
-    """«pizz» fits «Pizza» and «Pizza grande»; «postr», «Postres» and «Postres caseros»: no card that would apply the
-    group to, or let it go from, either; the model hears which ones and asks the person."""
-    extras_everywhere()
-    make_product("Pizza grande", "PIG")
-    make_category("Postres caseros")
-    before = links()
-    plan = turn_as(as_admin(), call(case[0], SAID_IN_PART[case][0]))
-    no_card_but_the_model_hears(plan, f"inventory.{case[1]}_ambiguous")
-    assert links() == before
-
-
-@pytest.mark.parametrize("kind", ["product", "category"])
-def test_a_product_or_a_category_nobody_has_draws_no_card_when_a_group_is_applied(kind):
-    extras_everywhere()
-    arguments = {"group": "salsas", kind: "Lasaña"}
-    no_card_but_the_model_hears(turn_as(as_admin(), call("modifier.link.attach", arguments)), "not_found")
-
-
-@pytest.mark.parametrize("kind", ["product", "category"])
-def test_applying_a_group_to_a_product_or_a_category_said_in_part_has_its_card_and_its_yes(kind):
-    """Positive control of the two above: one fits, the card names it, and the yes applies the group to it."""
-    extras_everywhere()
-    arguments, found = SAID_IN_PART[("modifier.link.attach", kind)]
-    done = yes_to_its_card(as_admin(), "modifier.link.attach", arguments)
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert ("Salsas", *(found if kind == name else None for name in ("product", "category"))) in links()
-
-
-#: What somebody creates before the yes that fits better what was said (the same name wins over one that holds it).
-FITS_BETTER = {
-    "product": ("Pizz", lambda: make_product("Pizz", "PZZ")),
-    "category": ("Postr", lambda: make_category("Postr")),
-}
-
-
-@pytest.mark.parametrize("kind", sorted(FITS_BETTER))
-def test_the_yes_to_applying_a_group_touches_only_the_product_or_the_category_its_card_showed(kind):
-    """«pizz» shows «Pizza»; somebody creates «Pizz» before the yes: the yes applies the group to neither, and the card
-    it shows now says «Pizz». The same with «postr», «Postres» and «Postr»."""
-    extras_everywhere()
-    arguments = SAID_IN_PART[("modifier.link.attach", kind)][0]
-    better, create = FITS_BETTER[kind]
-    before = {}
-
-    def meanwhile():
-        create()
-        before["links"] = links()
-
-    done = yes_to_its_card(as_admin(), "modifier.link.attach", arguments, meanwhile=meanwhile)
-    assert done["executed"] == []
-    assert [value for name, value in said(done) if name == kind] == [better]
-    assert links() == before["links"]
-
 
 
 #: Words and the product each one names: by its SKU before a name that holds it, by its same name before one that
@@ -656,16 +455,6 @@ def test_the_read_the_card_names_a_product_by_finds_the_one_the_write_applies_a_
     read = run("inventory.product.get", {"product": said})
     applied = run("modifier.link.attach", {"group": "salsas", "product": said})
     assert (read.name, applied.product_name) == (product, product)
-
-
-@pytest.mark.parametrize(("said", "product"), PRODUCTS_SAID)
-def test_the_card_says_the_product_the_yes_applies_the_group_to(said, product):
-    products_to_find()
-    arguments = {"group": "salsas", "product": said}
-    assert fields_of("modifier.link.attach", arguments, "es")["product"]["value"] == product
-    done = yes_to_its_card(as_admin(), "modifier.link.attach", arguments)
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert ModifierLink.objects.get().product.name == product
 
 
 def test_words_that_fit_a_product_or_a_category_of_another_business_are_said_as_said(hub_a, hub_b):

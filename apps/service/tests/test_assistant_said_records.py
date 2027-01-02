@@ -5,16 +5,12 @@ any card: words several fit, or none, draw no card and the model asks which one;
 card showed (hub#3364, SERVICE-F02 to F08, F12, F13, F14, F21, F31, F34, BASE-F97)."""
 
 import pytest
-from live.meta import all_live_app_configs, permissions_for_role
 from live.operations import get
 
-from apps.service.models.catalog import Category
 from apps.service.tests.conftest import (
     HUB_DB, ctx_for, make_category, make_customer, make_grant, make_member, make_package, make_service,
 )
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
-from base.tests.test_services_assistant import call
 
 pytestmark = HUB_DB
 
@@ -145,79 +141,3 @@ def test_what_is_said_by_words_is_shown_as_what_the_write_finds(salon):
             assert {name: said.get(name) for name in expected} == expected, (write, language)
 
 
-@pytest.mark.parametrize(("write", "arguments", "code"), SEVERAL, ids=[f"{w}-{c}" for w, _, c in SEVERAL])
-def test_words_several_records_fit_draw_no_card_and_the_model_hears_it(salon, write, arguments, code):
-    plan = turn_as(ctx_for(language="es"), call(write, arguments))
-    no_card_but_the_model_hears(plan, code)
-
-
-@pytest.mark.parametrize(("write", "arguments", "code"), NONE, ids=[f"{w}-{c}" for w, _, c in NONE])
-def test_words_no_record_fits_draw_no_card(salon, write, arguments, code):
-    plan = turn_as(ctx_for(language="es"), call(write, arguments))
-    no_card_but_the_model_hears(plan, code)
-
-
-@pytest.mark.parametrize(("write", "arguments"), [
-    ("service.service.create", {"name": "Gel nails", "price": 2000}),
-    ("service.category.create", {"name": "Updo"}),
-    ("service.service.update", {"service": "haircut", "category_id": None}),
-    ("service.service.bulk_create", {"services": [{"name": "Gel nails", "price": 2000}]}),
-])
-def test_with_nothing_said_of_what_may_be_left_out_the_card_is_drawn(salon, write, arguments):
-    """Positive control of the checks of what a write may go without: none said, nothing to find, and the card."""
-    plan = turn_as(ctx_for(language="es"), call(write, arguments))
-    assert plan["confirm"]["operation"] == write
-
-
-def test_a_session_spent_with_no_service_nor_professional_said_draws_its_card(salon):
-    plan = turn_as(ctx_for(language="es"), call("service.grant.redeem", {"id": str(salon["grant"].pk)}))
-    assert plan["confirm"]["operation"] == "service.grant.redeem"
-
-
-def test_a_session_spent_by_a_professional_several_fit_draws_no_card(salon):
-    plan = turn_as(ctx_for(language="es"), call("service.grant.redeem", {"id": str(salon["grant"].pk), "member": "sonia"}))
-    no_card_but_the_model_hears(plan, "staff.ambiguous_member")
-
-
-def test_the_yes_deletes_nothing_when_another_category_fits_the_words_better_before_it():
-    """«Nail» showed «Nails art»; before the yes somebody makes a category called «Nail» (the same name wins over one
-    that holds it): the yes deletes neither, and the card it shows now names the new one."""
-    first = make_category("Nails art")
-    made = []
-    done = yes_to_its_card(
-        ctx_for(language="es"), "service.category.delete", {"category": "Nail"},
-        meanwhile=lambda: made.append(make_category("Nail")),
-    )
-    assert done["executed"] == []
-    assert [(field["name"], field["value"]) for field in done["confirm"]["fields"]] == [("category", "Nail")]
-    assert Category.objects.filter(pk__in=[first.pk, made[0].pk], is_deleted=False).count() == 2
-
-
-def test_the_yes_deletes_the_category_its_card_showed():
-    """Positive control: nothing changed between the card and the yes."""
-    category = make_category("Nails art")
-    done = yes_to_its_card(ctx_for(language="es"), "service.category.delete", {"category": "Nail"})
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert Category.objects.get(pk=category.pk).is_deleted
-
-
-#: Writes whose check asks only the permission the write asks: whoever holds it, and no other of Services nor any of
-#: Customers, gets the card.
-BY_THEIR_OWN_PERMISSION = [
-    ("service.service.restore", {"service": "perm"}, "service.change_service"),
-    ("service.service.bulk_create", {"services": [{"name": "Gel nails", "price": 2000, "category": "nail"}]}, (
-        "service.change_service"
-    )),
-    ("service.package.create", {"name": "Bono cortes", "items": [{"service": "haircut"}]}, "service.add_package"),
-    ("service.grant.create", {"package": "masajes", "customer": "lucía"}, "service.grant_package"),
-]
-
-
-@pytest.mark.parametrize(
-    ("write", "arguments", "permission"), BY_THEIR_OWN_PERMISSION, ids=[w for w, _, _ in BY_THEIR_OWN_PERMISSION]
-)
-def test_whoever_may_run_the_write_without_seeing_the_catalog_gets_its_card(salon, write, arguments, permission):
-    employee = permissions_for_role(all_live_app_configs(), "hub_employee")
-    held = {name for name in employee if not name.startswith(("service.", "customer."))} | {permission}
-    plan = turn_as(ctx_for(language="es", permissions=held), call(write, arguments))
-    assert plan["confirm"]["operation"] == write, plan["executed"]

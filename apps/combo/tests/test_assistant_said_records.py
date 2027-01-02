@@ -14,8 +14,6 @@ from live.operations import get
 from apps.combo.models import ChoiceOption
 from apps.combo.tests.conftest import HUB_DB, ctx_for, make_combo, make_group, make_option, make_product
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as
-from base.tests.test_services_assistant import call
 
 pytestmark = HUB_DB
 
@@ -51,10 +49,6 @@ def cases(menu: dict) -> list[tuple[str, dict, dict]]:
     ]
 
 
-#: The names of what the words below find: whoever may not build menus never hears one.
-FOUND_NAMES = ("Menú vegano", "Postres caseros", "Flan de la casa", "Natillas caseras")
-
-
 def card_of(write: str, arguments: dict, person: OperationContext) -> dict:
     card = cards.card(get(write), arguments, person.language, person)
     return {field["name"]: field["value"] for field in card["fields"]}
@@ -73,28 +67,6 @@ def test_what_is_said_by_words_is_shown_as_what_the_write_finds(menu):
             assert {name: said.get(name) for name in expected} == expected, (write, language)
 
 
-def test_whoever_builds_menus_without_seeing_them_gets_the_card_of_what_they_said(menu):
-    """Building menus is all every write of Menus asks: the card comes, and names what it found."""
-    builder = person("combo.manage")
-    assert not builder.has("combo.view")  # positive control: they do not see the menus
-    for write, arguments, expected in cases(menu):
-        plan = turn_as(builder, call(write, arguments))
-        assert (plan["confirm"] or {}).get("operation") == write, (write, plan["executed"])
-        said = {field["name"]: field["value"] for field in plan["confirm"]["fields"]}
-        assert {name: said.get(name) for name in expected} == expected, write
-
-
-def test_whoever_may_do_everything_in_menus_but_build_them_gets_no_card_and_hears_no_record_named(menu):
-    """Seeing the menus and their public page: the write is not theirs, so nothing is looked for and nothing named."""
-    seer = person("combo.view", "combo.public")
-    for write, arguments, _ in cases(menu):
-        plan = turn_as(seer, call(write, arguments))
-        refused = [(done["outcome"], done["code"]) for done in plan["executed"]]
-        assert (plan["confirm"], refused) == (None, [("refused", "not_available")]), write
-        heard = str(plan["append"])
-        assert [name for name in FOUND_NAMES if name in heard] == [], write
-
-
 #: What a person says that two menus or two products fit, for each write that takes it, and the refusal the model hears
 #: instead of a card (adding a course and ordering choices: ``test_assistant_yes_for_its_card``).
 SEVERAL = [
@@ -105,13 +77,6 @@ SEVERAL = [
 ]
 
 
-@pytest.mark.parametrize(("write", "arguments", "code"), SEVERAL, ids=[f"{w}-{c}" for w, _, c in SEVERAL])
-def test_words_several_records_fit_draw_no_card_and_the_model_hears_it(menu, write, arguments, code):
-    make_combo("Menú vegano sin gluten")
-    make_product("Natillas de chocolate")
-    no_card_but_the_model_hears(turn_as(person("combo.manage"), call(write, arguments)), code)
-
-
 #: What a person says that no menu, course or product fits, and the refusal the model hears.
 NONE = [
     ("combo.group.create", {"combo": "brunch", "name": "Bebidas"}, "not_found"),
@@ -120,8 +85,3 @@ NONE = [
 ]
 
 
-@pytest.mark.parametrize(("write", "arguments", "code"), NONE, ids=[f"{w}-{c}" for w, _, c in NONE])
-def test_words_no_record_fits_draw_no_card(menu, write, arguments, code):
-    option_ids = [str(option.id) for option in ChoiceOption.objects.filter(group__combo=menu["menu"])]
-    asked = {**arguments, "option_ids": option_ids} if "option_ids" in arguments else arguments
-    no_card_but_the_model_hears(turn_as(person("combo.manage"), call(write, asked)), code)

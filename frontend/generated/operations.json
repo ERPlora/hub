@@ -331,10 +331,6 @@
     "method": "post",
     "path": "/api/assistant/report"
   },
-  "base.assistant.turn": {
-    "method": "post",
-    "path": "/api/assistant/turn"
-  },
   "base.assistant.usage": {
     "method": "get",
     "path": "/api/assistant/usage"

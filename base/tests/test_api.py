@@ -89,12 +89,13 @@ def test_an_anonymous_visitor_gets_no_home(client):
 
 def test_the_openapi_publishes_every_base_route(client):
     from base.tests.test_access_routes import ROUTES as WAY_IN
-    from base.tests.test_api_keys import KEY_ROUTES as KEYS
     from base.tests.test_api_docs import API_DOC_ROUTES as API_DOCS
     from base.tests.test_api_health import HEALTH_ROUTES as HEALTH
     from base.tests.test_api_help import HELP_ROUTES as HELP
+    from base.tests.test_api_keys import KEY_ROUTES as KEYS
     from base.tests.test_api_operations import OPERATION_ROUTES as OPERATIONS
     from base.tests.test_api_release_notes import RELEASE_NOTE_ROUTES as RELEASE_NOTES
+    from base.tests.test_api_support import SUPPORT_CHAT_ROUTES as SUPPORT_CHAT
     from base.tests.test_approvals import APPROVAL_ROUTES as APPROVALS
     from base.tests.test_custom_fields import CUSTOM_FIELD_ROUTES as CUSTOM_FIELDS
     from base.tests.test_files_api import ROUTES as FILES
@@ -102,7 +103,6 @@ def test_the_openapi_publishes_every_base_route(client):
     from base.tests.test_location import LOCATION_ROUTES as LOCATIONS
     from base.tests.test_people import PEOPLE_ROUTES as PEOPLE
     from base.tests.test_qr_cards import QR_CARD_ROUTES as QR_CARDS
-    from base.tests.test_api_support import SUPPORT_CHAT_ROUTES as SUPPORT_CHAT
 
     assert {(method, f"/api{path}", op) for method, path, op in published_routes(client, "base.", HOST)} == {
         ("GET", "/api/me", "base.session.me"),
@@ -139,7 +139,6 @@ def test_the_openapi_publishes_every_base_route(client):
         ("POST", "/api/system/failed-events/discard", "base.failed_event.discard"),
         *FILES,
         # Assistant.
-        ("POST", "/api/assistant/turn", "base.assistant.turn"),
         ("GET", "/api/assistant/usage", "base.assistant.usage"),
         ("POST", "/api/assistant/report", "base.assistant.report"),
         ("POST", "/api/assistant/browser/turn", "base.assistant.browser_turn"),

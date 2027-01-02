@@ -10,7 +10,6 @@ from live.operations import get
 
 from apps.customer.models import Activity, Consent
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import yes_to_its_card
 
 from .conftest import HOST, HUB_DB, card, ctx_for, make_user
 
@@ -55,17 +54,6 @@ def given_from_the_screen(employee, customer_id, language: str, **sent):
     return Consent.objects.get(id=answer.json()["id"])
 
 
-def given_by_the_assistant(customer_name: str, language: str) -> Consent:
-    """An employee tells the assistant the customer said yes and runs its card."""
-    done = yes_to_its_card(
-        ctx_for("hub_employee", language=language),
-        "customer.consent.grant",
-        {"customer": customer_name, "channel": "whatsapp"},
-    )
-    assert [row["outcome"] for row in done["executed"]] == ["ok"], done["executed"]
-    return Consent.objects.get()
-
-
 def proof(fact: Consent) -> tuple:
     said = Activity.objects.get(related_id=str(fact.id))
     return fact.notice_text, fact.notice_version, said.text, said.data["notice_version"]
@@ -78,15 +66,6 @@ def test_the_card_screen_shows_the_businesss_sentence_in_the_readers_language(la
 
 
 @pytest.mark.parametrize("language", ["en", "es"])
-def test_the_assistant_records_a_yes_with_the_sentence_and_version_of_the_card_screen(language):
-    lucia = card("Lucía Gómez", phone="+34611222333")
-    fact = given_by_the_assistant("Lucía Gómez", language)
-    words = the_screens_sentence(lucia.id, language)
-    assert (fact.customer_id, fact.channel, fact.state) == (lucia.id, "whatsapp", "granted")
-    assert proof(fact) == (words, VERSION, words, VERSION)
-
-
-@pytest.mark.parametrize("language", ["en", "es"])
 def test_the_assistants_card_shows_the_sentence_to_read_out_before_it_runs(language):
     card("Lucía Gómez", phone="+34611222333")
     arguments = {"customer": "Lucía Gómez", "channel": "whatsapp", "purpose": "marketing", "source": "counter"}
@@ -94,17 +73,6 @@ def test_the_assistants_card_shows_the_sentence_to_read_out_before_it_runs(langu
     lines = [(field["label"], field["value"]) for field in drawn["fields"] if field["kind"] != "empty"]
     # A normal write says its data in one line, first the customer, the channel and the words.
     assert lines[2] == (READ_OUT[language], SENTENCE[language])
-
-
-@pytest.mark.parametrize("language", ["en", "es"])
-def test_the_proof_is_the_same_given_on_the_card_screen_or_through_the_assistant(employee, language):
-    lucia = card("Lucía Gómez", phone="+34611222333")
-    on_screen = proof(given_from_the_screen(employee, lucia.id, language))
-    Consent.objects.all().delete()
-    Activity.objects.all().delete()
-    assert proof(given_by_the_assistant("Lucía Gómez", language)) == on_screen == (
-        SENTENCE[language], VERSION, SENTENCE[language], VERSION
-    )
 
 
 def test_a_caller_cannot_store_other_words_or_another_version(employee):

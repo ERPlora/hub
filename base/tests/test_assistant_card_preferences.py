@@ -4,7 +4,6 @@ the theme, the palette and the size to call it: the card read «English · 100%�
 appearance."""
 
 import json
-from functools import partial
 from pathlib import Path
 
 import pytest
@@ -16,8 +15,6 @@ from base import cards
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.assistant_context import owner_of_a
 from base.tests.card_values import ctx
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to
-from base.tests.test_services_assistant import call
 
 __all__ = ["in_business_a"]
 
@@ -47,36 +44,6 @@ def owner(make_user) -> OperationContext:
     choose = get(SET)
     choose(person, choose.input(**MINE))
     return person
-
-
-@pytest.mark.parametrize(
-    ("arguments", "value"),
-    [
-        ({"language": "en"}, "English"),
-        ({"theme_mode": "light"}, "Claro"),
-        ({"palette": "ocean"}, "Océano"),
-    ],
-)
-def test_the_card_says_the_one_preference_asked_and_the_yes_changes_only_that(owner, arguments, value):
-    plan = turn_as(owner, call(SET, arguments))
-    assert [(field["name"], field["value"]) for field in plan["confirm"]["fields"]] == [(*arguments, value)]
-    assert kept(owner) == MINE
-    [ran] = yes_to(plan, turn_of=partial(turn_as, owner))["executed"]
-    assert (ran["name"], ran["outcome"]) == (SET, "ok")
-    assert kept(owner) == {**MINE, **arguments}
-
-
-def test_what_the_model_leaves_as_null_is_neither_said_nor_changed(owner):
-    plan = turn_as(owner, call(SET, {"language": "en", "theme_mode": None, "palette": None}))
-    assert [field["name"] for field in plan["confirm"]["fields"]] == ["language"]
-    yes_to(plan, turn_of=partial(turn_as, owner))
-    assert kept(owner) == {**MINE, "language": "en"}
-
-
-@pytest.mark.parametrize("arguments", [{}, {"language": None, "theme_mode": None}])
-def test_preferences_that_name_none_show_no_card(owner, arguments):
-    no_card_but_the_model_hears(turn_as(owner, call(SET, arguments)), "invalid_payload")
-    assert kept(owner) == MINE
 
 
 @pytest.mark.parametrize(

@@ -1024,9 +1024,8 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   `base/permissions.py`, comprobado dentro: sin un permiso fijo no sale en el catálogo de Automatizaciones);
   `session.drawer`, abrir, y `register.find`, ajustes, con su nombre en ese catálogo (`tests/test_said.py`). Cada
   escritura declara
-  `check` con esa misma lectura: antes de la tarjeta, el turno busca lo dicho como lo hará la escritura, lo que
-  no encuentra vuelve al modelo y la huella de la tarjeta lleva el id encontrado, también el del turno abierto
-  cuando no se dice la sesión (`tests/test_assistant_said_records.py`). Junto al id por el que la escritura toma su
+  `check` con esa misma lectura: antes de la tarjeta, el asistente busca lo dicho como lo hará la escritura, lo que
+  no encuentra vuelve al modelo (`tests/test_assistant_said_records.py`). Junto al id por el que la escritura toma su
   registro, la tarjeta no lee ni enseña las palabras (`unless`). Los dos buscadores son exactos (el número entero;
   el nombre entero, sin distinguir mayúsculas) y nunca hay dos iguales, así que unas palabras no valen para varios.
 

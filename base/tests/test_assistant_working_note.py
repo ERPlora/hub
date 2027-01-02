@@ -11,14 +11,11 @@ CASH_REGISTER-F09; the rectifying invoice to be, INVOICE-F08).
 import asyncio
 import json
 
-import pytest
 
 from base import assistant
-from base.roles import APPROVAL, ON
-from base.tenancy.tests.business import A, HUB_DB, in_business_a
+from base.tenancy.tests.business import A, in_business_a
 from base.tests.fake_gateway import gateway
-from base.tests.test_api_assistant import frames, post
-from base.tests.test_assistant_approval_states import eva, given
+from base.tests.test_assistant_approval_states import eva
 
 __all__ = ["eva", "gateway", "in_business_a"]
 
@@ -91,19 +88,3 @@ def test_beside_a_write_this_person_runs_only_once_approved_what_it_said_is_kept
     assert done["append"] == [{"role": "assistant", "content": NOTE, "tool_calls": asked(*calls)}]
 
 
-@HUB_DB
-@pytest.mark.parametrize(("state", "noted"), [(ON, True), (APPROVAL, False)], ids=["may-run-it", "needs-approval"])
-def test_whether_the_round_of_a_write_is_a_note_depends_on_whether_this_person_needs_an_approval(
-    client, eva, gateway, state, noted
-):
-    given(eva, state)
-    asking = call("c1", "demo__item__add_line")
-    gateway.turn(
-        {"type": "text_delta", "text": NOTE}, asking, {"type": "response", "output": [asking], "usage": {}, "continuation": "tok"}
-    )
-
-    asked_for = {"role": "user", "content": "add a line of 2 coffees to the item Mesa 4"}
-    done = frames(post(client, "/assistant/turn", {"messages": [asked_for]}, HTTP_ACCEPT_LANGUAGE="en"))[-1]
-
-    assert done.get("note", False) is noted
-    assert done["append"][-1]["content"] == ("" if noted else NOTE)

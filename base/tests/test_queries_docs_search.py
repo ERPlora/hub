@@ -48,9 +48,6 @@ def calls(*pending: dict) -> list[AssistantCallIn]:
     return [AssistantCallIn(call_id=f"c{index}", **call) for index, call in enumerate(pending)]
 
 
-HOW_TO = {"name": "base__docs__search", "arguments": '{"query": "¿Cómo abro la caja?"}'}
-
-
 def search(language="es", **data):
     op = get("base.docs.search")
     return op(ctx(language), op.input.model_validate({"query": "¿Cómo abro la caja?", **data})).model_dump(mode="json")
@@ -162,50 +159,6 @@ class TestTheOperation:
         assert english.value.code == spanish.value.code == "base.assistant_unavailable"
         assert str(english.value.message).startswith("ERPlora's documentation could not be searched now")
         assert str(spanish.value.message) != str(english.value.message)
-
-
-class TestPreparedBeforeTheTurn:
-    """Inside a turn (``base.assistant.turn``, a transaction) the search reads what its route asked before."""
-
-    def test_a_prepared_search_is_not_asked_again(self, gateway):
-        gateway.reply(DOCS, json={"results": [EXCERPT]})
-        pending = calls(HOW_TO)
-
-        with assistant.gateway.prepared(assistant.gateway.Prepared(docs=assistant.gateway.prepare_docs(ctx(), pending))):
-            found = search()
-
-        assert found == {"results": [CITED]}
-        assert len(gateway.sent(DOCS)) == 1
-
-    def test_a_search_that_failed_while_prepared_is_refused_without_asking_again(self, gateway):
-        gateway.reply(DOCS, status=503, json={"error": {"code": "assistant.provider_unavailable", "message": "x"}})
-        pending = calls(HOW_TO)
-
-        with assistant.gateway.prepared(assistant.gateway.Prepared(docs=assistant.gateway.prepare_docs(ctx(), pending))), pytest.raises(OperationError) as caught:
-            search()
-
-        assert caught.value.code == "base.assistant_unavailable"
-        assert len(gateway.sent(DOCS)) == 1
-
-    @pytest.mark.parametrize(
-        "pending",
-        [
-            calls({"name": "demo__item__list", "arguments": "{}"}),
-            calls({"name": "base__docs__search", "arguments": "{not json"}),
-            calls({"name": "base__docs__search", "arguments": "[]"}),
-            calls({"name": "base__docs__search", "arguments": '{"query": ""}'}),
-        ],
-    )
-    def test_only_the_documentation_searches_the_model_asked_for_are_prepared(self, gateway, pending):
-        assert assistant.gateway.prepare_docs(ctx(), pending) == {}
-        assert gateway.requests == []
-
-    @pytest.mark.parametrize(("actor", "permissions"), [(None, {"base.view_home"}), ("ana", set())])
-    def test_nobody_who_may_not_search_makes_erplora_com_search(self, gateway, actor, permissions):
-        pending = calls(HOW_TO)
-
-        assert assistant.gateway.prepare_docs(ctx(actor=actor, permissions=permissions), pending) == {}
-        assert gateway.requests == []
 
 
 @HUB_DB_COMMITTED

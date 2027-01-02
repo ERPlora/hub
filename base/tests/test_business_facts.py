@@ -14,13 +14,11 @@ import json
 from zoneinfo import ZoneInfo
 
 from django.apps import apps
-from django.utils import timezone, translation
+from django.utils import translation
 from live.context import OperationContext, Scope
 from live.meta import all_live_app_configs
 from live.operations import get
 
-from apps.cash_register.models import Settings as DrawerSettings
-from apps.demo.models import Item
 from apps.reservation.models import Settings as BookSettings
 from apps.sale.models.settings import Settings as TillSettings
 from base import assistant, home
@@ -30,7 +28,6 @@ from base.models.profile import Profile
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.test_plan_usage_figures import STARTER, chose_only
-from base.tests.test_services_assistant import ASK, asked, call
 
 #: The fixture these tests take from elsewhere.
 __all__ = ["in_business_a"]
@@ -39,7 +36,6 @@ pytestmark = HUB_DB
 STAFF = frozenset({"base.view_home", "demo.*"})
 RUNS_IT = STAFF | {"base.administer_hub"}
 MADRID = ZoneInfo("Europe/Madrid")
-MEXICO = ZoneInfo("America/Mexico_City")
 #: 15:18 in UTC, a Sunday: 16:18 in Madrid, 09:18 in Mexico City.
 WINTER = dt.datetime(2026, 11, 22, 15, 18, tzinfo=dt.UTC)
 
@@ -51,13 +47,6 @@ def registered(
     hub.country, hub.timezone, hub.vertical, hub.language = country, zone, vertical, language
     hub.state = {"plan": plan} if plan else {}
     hub.save()
-
-
-def turn_of(hub, permissions=RUNS_IT, *, language="en", **data) -> dict:
-    op = get("base.assistant.turn")
-    ctx = OperationContext(scope=Scope("host", hub.slug), actor="ana", permissions=permissions, language=language)
-    with use_hub(hub):
-        return op(ctx, op.input.model_validate({"messages": [ASK], **data})).model_dump(mode="json")
 
 
 def facts(hub, permissions=RUNS_IT, *, language="en", now=WINTER, actor="ana") -> str:
@@ -78,17 +67,6 @@ def names_on(text: str) -> list[str]:
 
 
 # ── What the model is told of the business ───────────────────────────────────────────────────────────────────────
-
-
-def test_every_turn_tells_the_model_the_business_where_it_is_its_clock_sector_apps_and_plan(in_business_a):
-    registered(in_business_a)
-    chose_only(in_business_a, "demo", "customer")
-    text = turn_of(in_business_a)["instructions"]
-    assert "- Country: Spain (ES)." in text
-    assert "- Time zone: Europe/Madrid." in text
-    assert "- Sector: restaurant." in text
-    assert names_on(text) == ["Customers", "Demo"]
-    assert "- Plan: starter." in text
 
 
 def test_the_moment_is_told_on_the_business_clock_with_its_weekday(in_business_a):
@@ -169,30 +147,6 @@ def test_past_midnight_tomorrow_follows_the_day_on_the_clock_though_the_night_is
     assert next_days(in_business_a, past_midnight).startswith(NEXT_DAYS + "tomorrow, Tuesday 2026-11-24; ")
 
 
-def test_the_clock_and_the_next_days_come_after_what_does_not_change(in_business_a):
-    """What changes each minute or each day stays behind the rules, which the provider's cache may reuse."""
-    registered(in_business_a)
-    text = turn_of(in_business_a)["instructions"]
-    assert text.index("Only help with this business") < text.index("Now there: ") < text.index("The next days")
-
-
-def test_the_moment_of_a_turn_is_now_on_the_business_clock(in_business_a):
-    registered(in_business_a, zone="America/Mexico_City")
-    before = timezone.localtime(timezone.now(), MEXICO)
-    text = turn_of(in_business_a)["instructions"]
-    after = timezone.localtime(timezone.now(), MEXICO)
-    told = {f"Now there: {moment:%A %Y-%m-%d %H:%M} (UTC-06:00)." for moment in (before, after)}
-    assert any(line in text for line in told)
-
-
-def test_the_country_and_the_apps_are_named_in_the_language_of_the_chat(in_business_a):
-    registered(in_business_a)
-    chose_only(in_business_a, "customer")
-    text = turn_of(in_business_a, language="es")["instructions"]
-    assert "- Country: España (ES)." in text
-    assert names_on(text) == ["Clientes"]
-
-
 def test_each_app_on_is_told_with_its_id_and_what_it_is_for_so_two_alike_are_told_apart(in_business_a):
     registered(in_business_a)
     chose_only(in_business_a, "reservation", "appointment")
@@ -269,53 +223,7 @@ def test_what_erplora_com_did_not_register_is_not_told(in_business_a):
     assert "- Time zone: Europe/Madrid." in text
 
 
-def test_each_business_hears_its_own_clock(hub_a, hub_b):
-    registered(hub_a, zone="Europe/Madrid")
-    registered(hub_b, country="MX", zone="America/Mexico_City", vertical="hair_salon")
-    a, b = turn_of(hub_a)["instructions"], turn_of(hub_b)["instructions"]
-    assert "Europe/Madrid" in a and "America/Mexico_City" not in a
-    assert "America/Mexico_City" in b and "Europe/Madrid" not in b
-    assert "- Sector: hair_salon." in b and "hair_salon" not in a
-
-
 # ── The hours of its tools, on the business's clock ──────────────────────────────────────────────────────────────
-
-
-def read_items(hub) -> dict:
-    """What the model reads of business ``hub``'s items, one changed at 15:18 UTC."""
-    with use_hub(hub):
-        Item.objects.create(name="Terraza")
-        Item.objects.update(updated_at=WINTER)
-    read = call("demo.item.list", {})
-    [result] = turn_of(hub, messages=[ASK, asked(read)], pending=[read])["append"]
-    return json.loads(result["content"])
-
-
-def test_a_read_reaches_the_model_on_the_business_clock_not_in_utc(in_business_a):
-    registered(in_business_a)
-    [row] = read_items(in_business_a)["rows"]
-    assert row["updated_at"] == "2026-11-22T16:18:00+01:00"
-
-
-def test_each_business_reads_its_hours_on_its_own_clock(hub_a, hub_b):
-    registered(hub_a, zone="Europe/Madrid")
-    registered(hub_b, zone="America/Mexico_City")
-    assert read_items(hub_a)["rows"][0]["updated_at"] == "2026-11-22T16:18:00+01:00"
-    assert read_items(hub_b)["rows"][0]["updated_at"] == "2026-11-22T09:18:00-06:00"
-
-
-def test_what_a_write_gives_back_after_the_yes_is_on_the_business_clock_too(in_business_a):
-    registered(in_business_a, zone="America/Mexico_City")
-    write = call("demo.item.create", {"name": "Mesa 4"})
-    drawn = turn_of(in_business_a, messages=[ASK, asked(write)], pending=[write])
-    yes = turn_of(
-        in_business_a,
-        messages=[ASK, asked(write)],
-        pending=drawn["pending"],
-        decision={"call_id": "c1", "accepted": True},
-    )
-    [result] = yes["append"]
-    assert json.loads(result["content"])["updated_at"].endswith("-06:00")
 
 
 # ── Its language and the person's own ────────────────────────────────────────────────────────────────────────────
@@ -377,18 +285,6 @@ def told_settings(text: str, tool: str) -> dict:
 def saved(hub, model, **values) -> None:
     with use_hub(hub):
         model.objects.create(**values)
-
-
-def test_the_till_and_the_drawer_are_told_as_they_are_set_with_their_apps_on(in_business_a):
-    """Asked how the till and the drawer were set, the model had to read them first: every turn tells them now."""
-    registered(in_business_a)
-    chose_only(in_business_a, "sale", "cash_register")
-    saved(in_business_a, TillSettings, allow_transfer=False, max_discount_percent=20)
-    saved(in_business_a, DrawerSettings, require_blind_count=True, auto_close_time=dt.time(4, 0))
-    text = turn_of(in_business_a, READS_SETTINGS)["instructions"]
-    till, drawer = told_settings(text, TILL), told_settings(text, DRAWER)
-    assert (till.get("allow_transfer"), till.get("max_discount_percent")) == (False, 20)
-    assert (drawer.get("require_blind_count"), drawer.get("auto_close_time")) == (True, "04:00")
 
 
 def test_the_settings_are_named_by_their_app_in_the_language_of_the_chat(in_business_a):

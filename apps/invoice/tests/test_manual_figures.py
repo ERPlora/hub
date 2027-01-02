@@ -16,6 +16,7 @@ from apps.invoice.tests.conftest import B, HUB_DB, ISSUER, ctx_for, run
 from base import assistant
 from base import cards
 from base.tenancy.context import use_hub
+from base.tests.assistant_context import before_its_card
 
 pytestmark = HUB_DB
 
@@ -34,7 +35,7 @@ OVER_THE_TICKET_LIMIT = [{"description": "Curso", "quantity": "1", "unit_price":
 
 
 def preview_of(arguments: dict, language: str = "es", ctx=None) -> list[dict]:
-    failure, preview = cards.preview(ctx or ctx_for(language=language), get(CREATE), arguments)
+    failure, preview = before_its_card(ctx or ctx_for(language=language), get(CREATE), arguments)
     assert failure is None
     return preview
 
@@ -126,56 +127,11 @@ def test_an_invoice_of_another_business_does_not_move_the_number_the_card_says(i
     assert shown(preview_of({"lines": HOUR, **RECIPIENT}))[0] == ("next_number", "text", f"FACT-{today.year}-000001")
 
 
-# ── Against the Hub's real assistant turn ────────────────────────────────────────────────────────────────────────────
+# ── What the card of issuing refuses before it is drawn ──────────────────────────────────────────────────────────────
 
 
 def call(arguments: dict) -> dict:
     return {"call_id": "c1", "name": shared.tool_name(CREATE), "arguments": json.dumps(arguments)}
-
-
-def turn(pending: dict, decision=None) -> dict:
-    asked = {
-        "role": "assistant",
-        "content": "",
-        "tool_calls": [{"id": "c1", "type": "function", "function": {"name": pending["name"], "arguments": pending["arguments"]}}],
-    }
-    messages = [{"role": "user", "content": "hazme la factura del cumpleaños privado del sábado"}, asked]
-    data = {"messages": messages, "pending": [pending], "decision": decision}
-    return run("base.assistant.turn", data, ctx_for("hub_admin", language="es")).model_dump(mode="json")
-
-
-def test_typing_the_word_issues_the_invoice_the_card_said(issuer, today):
-    drawn = turn(call({"lines": BIRTHDAY, **RECIPIENT}))
-    said = {field["name"]: field["value"] for field in drawn["confirm"]["preview"]}
-    assert not Invoice.objects.exists()
-
-    turn(*drawn["pending"], decision={"call_id": "c1", "accepted": True, "typed": "CONFIRMAR"})
-
-    invoice = Invoice.objects.get()
-    assert (invoice.number, invoice.base_amount, invoice.tax_amount, invoice.total_amount) == (
-        said["next_number"],
-        said["base_amount"],
-        said["tax_amount"],
-        said["total_amount"],
-    )
-    assert said["issue_date"] == said_date(invoice.issue_date.isoformat())
-
-
-def test_another_invoice_issued_after_the_card_takes_its_number_and_the_yes_shows_the_next_first(issuer, today):
-    """The card says the next number, not one kept for it: an invoice issued before the yes takes it, and the yes
-    issues nothing — the card comes again with the next number — until it is answered."""
-    drawn = turn(call({"lines": BIRTHDAY, **RECIPIENT}))
-    said = {field["name"]: field["value"] for field in drawn["confirm"]["preview"]}["next_number"]
-    first = run(CREATE, {"lines": HOUR, **RECIPIENT})
-    yes = {"call_id": "c1", "accepted": True, "typed": "CONFIRMAR"}
-
-    again = turn(*drawn["pending"], decision=yes)
-
-    assert again["executed"] == [] and Invoice.objects.count() == 1
-    shown_now = {field["name"]: field["value"] for field in again["confirm"]["preview"]}["next_number"]
-    assert (first.number, shown_now) == (said, f"FACT-{today.year}-000002")
-    turn(*again["pending"], decision=yes)
-    assert Invoice.objects.exclude(pk=first.id).get().number == shown_now
 
 
 #: What issuing refuses, and the card refuses before it: nothing is confirmed blind.
@@ -185,26 +141,6 @@ REFUSED = [
     ({"lines": HOUR, "series_code": "RECT", **RECIPIENT}, "invoice.series_not_issuable"),
     ({"lines": OVER_THE_TICKET_LIMIT, "series_code": "TICKET"}, "invoice.ticket_over_limit"),
 ]
-
-
-@pytest.mark.parametrize(("arguments", "code"), REFUSED)
-def test_what_issuing_would_refuse_shows_no_card_and_the_model_hears_why(issuer, arguments, code):
-    plan = turn(call(arguments))
-
-    assert (plan["confirm"], plan["pending"], plan["executed"]) == (None, [], [])
-    assert json.loads(plan["append"][0]["content"])["error"]["code"] == code
-    assert not Invoice.objects.exists()
-
-
-def test_a_date_before_the_last_invoice_of_its_series_shows_no_card(issuer, at):
-    at(("Europe/Madrid", dt.datetime(2026, 6, 15, 10, tzinfo=dt.UTC)))
-    run(CREATE, {"lines": HOUR, **RECIPIENT})
-
-    plan = turn(call({"lines": HOUR, "issue_date": "2026-06-14", **RECIPIENT}))
-
-    assert (plan["confirm"], plan["pending"]) == (None, [])
-    assert json.loads(plan["append"][0]["content"])["error"]["code"] == "invoice.issue_date_before_last"
-    assert Invoice.objects.count() == 1
 
 
 # ── As the assistant of the browser reads it, before its card ────────────────────────────────────────────────────────

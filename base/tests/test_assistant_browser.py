@@ -55,7 +55,7 @@ def test_where_it_is_off_the_round_is_refused_and_goes_nowhere(client, make_user
     assert gateway.requests == []
 
 
-def test_it_is_no_tool_of_the_assistant_of_the_server():
+def test_it_is_no_tool_of_the_agent_nor_of_the_automations():
     assert not assistant.tools.is_tool(get("base.assistant.browser_turn"))
 
 
@@ -94,10 +94,9 @@ def test_a_round_goes_signed_to_its_own_door_and_streams_the_same_frames(client,
     }
     never, rules = seen.body["instructions"].split("\n\n")
     assert (never.splitlines()[0], rules) == (not_from_chat.HEADER, TURN["instructions"])
-    assert gateway.sent("/internal/assistant/chat/stream") == []
 
 
-def test_what_the_open_page_says_and_the_files_go_as_in_the_servers_turn(client, make_user, gateway):
+def test_what_the_open_page_says_and_the_files_go_with_the_round(client, make_user, gateway):
     photo = {"type": "image_url", "image_url": {"url": "data:image/png;base64,AA=="}, "filename": "carta.png"}
     messages = [{"role": "user", "content": [{"type": "text", "text": "mira"}, photo]}]
     now = {"sheet_read": {"lines": 2}}
@@ -147,7 +146,7 @@ def test_a_round_takes_the_browsers_tools_beside_the_most_a_page_offers():
         turn_in.model_validate({**TURN, "page_tools": page + TOOLS})
 
 
-def test_tools_a_page_offers_alone_go_alone_as_in_the_servers_turn():
+def test_tools_a_page_offers_alone_go_alone():
     # A report's notebook answers what is asked in it with its blocks, never with a read of the Hub.
     notebook = [{"name": name, "description": "The notebook's.", "parameters": {"type": "object"}} for name in ("run_block", "cannot_answer")]
     assert [tool["name"] for tool in turn(page_tools=TOOLS + notebook)["tools"]] == ["run_block", "cannot_answer"]

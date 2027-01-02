@@ -20,7 +20,6 @@ from base.schemas.assistant import (
     FindToolsOut,
 )
 
-
 # ── Assistant ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 
@@ -30,7 +29,7 @@ from base.schemas.assistant import (
     permission=VIEW_HOME,
     input=AssistantUsageIn,
     output=AssistantUsageOut,
-    # It waits on erplora.com: no transaction holds the hub's connection meanwhile (in a turn, its route asked first).
+    # It waits on erplora.com: no transaction holds the hub's connection meanwhile.
     database=False,
 )
 def assistant_usage(ctx: OperationContext, data: AssistantUsageIn) -> dict:
@@ -39,7 +38,7 @@ def assistant_usage(ctx: OperationContext, data: AssistantUsageIn) -> dict:
 
     What cannot be read is an error, never a number made up."""
     try:
-        usage = assistant.gateway.month_usage(ctx.scope)
+        usage = assistant.gateway.usage(ctx.scope)
     except assistant.gateway.GatewayError:
         raise OperationError(
             gettext("The assistant's plan could not be read now."), code="base.assistant_unavailable", status=503
@@ -103,7 +102,7 @@ def find_tools(ctx: OperationContext, data: FindToolsIn) -> dict:
             ),
         },
     ),
-    # It waits on erplora.com: no transaction holds the hub's connection meanwhile (in a turn, its route asked first).
+    # It waits on erplora.com: no transaction holds the hub's connection meanwhile.
     database=False,
 )
 def docs_search(ctx: OperationContext, data: DocsSearchIn) -> DocsSearchOut:
@@ -111,7 +110,9 @@ def docs_search(ctx: OperationContext, data: DocsSearchIn) -> DocsSearchOut:
     ASSISTANT-F28): erplora.com's one index, never one of the Hub's. What it cannot answer is an error the assistant
     relays, never excerpts made up."""
     try:
-        found = DocsSearchOut.model_validate(assistant.gateway.searched_docs(ctx, query=data.query, limit=data.limit))
+        found = DocsSearchOut.model_validate(
+            assistant.gateway.docs_search(ctx.scope, query=data.query, language=ctx.language, limit=data.limit)
+        )
     except (assistant.gateway.GatewayError, ValidationError):
         with translation.override(ctx.language):
             message = gettext("ERPlora's documentation could not be searched now.")

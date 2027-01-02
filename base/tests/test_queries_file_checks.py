@@ -11,10 +11,9 @@ from live import assistant as shared
 from live.operations import get, registry
 
 from base import cards
-from base.models import Hub, Membership
-from base.storage import hub_prefix
-from base.tenancy.tests.business import HUB_DB, A, in_business_a
-from base.tests.assistant_context import asked, said_yes, turn
+from base.models import Membership
+from base.tenancy.tests.business import HUB_DB, in_business_a
+from base.tests.assistant_context import asked
 from base.tests.test_services_data import person
 
 __all__ = ["in_business_a"]
@@ -73,83 +72,6 @@ def conversation(*calls: dict) -> list[dict]:
 def heard(plan: dict) -> list[str]:
     """The code each call that drew no card was answered with, as the model reads it."""
     return [json.loads(message["content"])["error"]["code"] for message in plan["append"]]
-
-
-def test_an_upload_to_a_folder_that_is_not_there_draws_no_card_and_the_model_hears_which_folder(owner):
-    calls = [upload("ZZP Contratos", "c1"), upload("ZZP Contratos", "c2")]
-
-    plan = turn(owner, conversation(*calls), calls)
-
-    assert plan["confirm"] is None
-    assert plan["executed"] == []
-    assert heard(plan) == ["base.file_folder_missing"] * 2
-    assert "«ZZP Contratos»" in json.loads(plan["append"][0]["content"])["error"]["message"]
-
-
-def test_the_folder_made_and_the_upload_to_it_asked_together_take_one_yes_each(owner, store):
-    calls = [call("base.file.create_folder", "c1", parent="", name="ZZP Contratos"), upload("ZZP Contratos", "c2")]
-    messages, pending, ran = conversation(*calls), calls, []
-
-    for operation in ("base.file.create_folder", "base.file.upload"):
-        drawn = turn(owner, messages, pending)
-        assert drawn["confirm"]["operation"] == operation
-        done = said_yes(owner, messages, drawn)
-        ran += [(row["name"], row["outcome"]) for row in done["executed"]]
-        pending = done["pending"]
-
-    assert ran == [("base.file.create_folder", "ok"), ("base.file.upload", "ok")]
-    assert store.exists(f"{hub_prefix(Hub.objects.get(slug=A.key).id)}/files/ZZP Contratos/contrato.pdf")
-
-
-@pytest.mark.parametrize(
-    ("name", "arguments", "code"),
-    [
-        ("base.file.create_folder", {"parent": "Legal", "name": "2026"}, "base.file_folder_missing"),
-        ("base.file.create_folder", {"parent": "", "name": "Facturas"}, "base.file_exists"),
-        ("base.file.rename", {"path": "abril.pdf", "name": "mayo.pdf"}, "base.file_missing"),
-        ("base.file.rename", {"path": "Facturas", "name": "Contratos"}, "base.file_exists"),
-        ("base.file.move", {"path": "abril.pdf", "to": "Facturas"}, "base.file_missing"),
-        ("base.file.move", {"path": "marzo.pdf", "to": "Legal"}, "base.file_folder_missing"),
-        ("base.file.move", {"path": "marzo.pdf", "to": "Facturas"}, "base.file_exists"),
-        ("base.file.move", {"path": "marzo.pdf"}, "base.file_already_there"),
-        ("base.file.delete", {"path": "Facturas/2025"}, "base.file_missing"),
-    ],
-)
-def test_what_files_would_refuse_after_the_yes_draws_no_card(owner, kept, name, arguments, code):
-    asked_for = call(name, **arguments)
-
-    plan = turn(owner, conversation(asked_for), [asked_for])
-
-    assert plan["confirm"] is None
-    assert heard(plan) == [code]
-
-
-@pytest.mark.parametrize(
-    ("name", "arguments"),
-    [
-        ("base.file.upload", {"folder": "", "name": "contrato.pdf", "content_base64": "contrato.pdf"}),
-        ("base.file.upload", {"folder": "Facturas", "name": "marzo.pdf", "content_base64": "contrato.pdf"}),
-        ("base.file.create_folder", {"parent": "Facturas", "name": "2026"}),
-        ("base.file.rename", {"path": "marzo.pdf", "name": "abril.pdf"}),
-        ("base.file.move", {"path": "marzo.pdf", "to": "Contratos"}),
-        ("base.file.delete", {"path": "Facturas"}),
-    ],
-)
-def test_what_files_would_do_draws_its_card_and_changes_nothing_yet(owner, kept, name, arguments):
-    before = files_of(owner)
-    asked_for = call(name, **arguments)
-
-    plan = turn(owner, conversation(asked_for), [asked_for])
-
-    assert plan["confirm"]["operation"] == name
-    assert plan["append"] == []
-    assert files_of(owner) == before
-
-
-def files_of(owner) -> tuple[list, list]:
-    listed = get("base.file.list")
-    top = listed(owner, listed.input())
-    return [folder.path for folder in top.folders], [file.path for file in top.files]
 
 
 def test_every_path_a_write_of_files_takes_is_checked_before_its_card():

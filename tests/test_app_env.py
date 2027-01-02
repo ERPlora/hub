@@ -34,7 +34,6 @@ SETTINGS_NAMES = (
     "VERIFACTU_ERPLORA_ROUTE_ENABLED",
     "RECAPTCHA_ENABLED",
     "ASSISTANT_BROWSER_HUBS",
-    "ASSISTANT_SERVER_CHAT_ENABLED",
 )
 
 
@@ -75,8 +74,6 @@ def test_every_environment_has_only_the_assistant_of_the_browser_in_every_busine
     data = json.loads(SETTINGS_FILE.read_text())
 
     assert data[environment]["hub"]["ASSISTANT_BROWSER_HUBS"] == "*"
-    assert data[environment]["hub"]["ASSISTANT_SERVER_CHAT_ENABLED"] == "false"
-    assert app_env.SETTINGS["ASSISTANT_SERVER_CHAT_ENABLED"].default == "true"
 
 
 def test_a_task_without_its_name_names_the_platform_hub_as_every_environment_does():
@@ -166,7 +163,6 @@ def test_a_value_that_is_not_text_is_refused(value):
         ("ASSISTANT_BROWSER_HUBS", "bar-ana, Salon"),
         ("ASSISTANT_BROWSER_HUBS", ""),
         ("ASSISTANT_BROWSER_HUBS", "*,bar-ana"),
-        ("ASSISTANT_SERVER_CHAT_ENABLED", "True"),
     ],
 )
 def test_a_value_the_hub_does_not_read_that_way_is_refused(name, value):
@@ -192,13 +188,16 @@ def test_the_businesses_with_the_assistant_of_the_browser_are_a_list_only_the_we
     assert ("pre.worker.ASSISTANT_BROWSER_HUBS", "wrong_family") in kinds(app_env.file_problems(data))
 
 
-def test_every_business_is_an_asterisk_and_the_servers_chat_a_switch_only_the_web_service_takes():
+def test_every_business_is_an_asterisk():
     data = settings()
     data["prod"]["hub"]["ASSISTANT_BROWSER_HUBS"] = "*"
-    data["prod"]["hub"]["ASSISTANT_SERVER_CHAT_ENABLED"] = "true"
     assert app_env.file_problems(data) == []
-    data["pre"]["worker"]["ASSISTANT_SERVER_CHAT_ENABLED"] = "false"
-    assert ("pre.worker.ASSISTANT_SERVER_CHAT_ENABLED", "wrong_family") in kinds(app_env.file_problems(data))
+
+
+def test_the_switch_of_the_chat_that_ran_on_the_server_is_no_setting_of_the_hub_any_more():
+    data = settings()
+    data["prod"]["hub"]["ASSISTANT_SERVER_CHAT_ENABLED"] = "false"
+    assert ("prod.hub.ASSISTANT_SERVER_CHAT_ENABLED", "unknown_variable") in kinds(app_env.file_problems(data))
 
 
 def test_recaptcha_is_the_web_service_s_alone_and_off_unless_said():

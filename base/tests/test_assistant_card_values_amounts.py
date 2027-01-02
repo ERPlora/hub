@@ -15,6 +15,7 @@ from base import cards
 from base.models import Hub
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.card_values import ADMIN, VisitIn, ctx, values, writes
+from base.tests.assistant_context import before_its_card
 
 __all__ = ["in_business_a"]
 
@@ -147,25 +148,11 @@ def test_an_amount_inside_a_datum_of_a_preview_is_said_in_the_currency_its_read_
     write = declaring({"operation": read.name, "fields": ["totals"]})
     monkeypatch.setitem(registry, read.name, read)
     monkeypatch.setitem(registry, write.name, write)
-    failure, fields = cards.preview(ctx({*ADMIN, "demo.view", "demo.manage"}, language="en"), write, {"id": "7"})
+    failure, fields = before_its_card(ctx({*ADMIN, "demo.view", "demo.manage"}, language="en"), write, {"id": "7"})
     assert failure is None
     assert [(field["name"], field["kind"], field["value"]) for field in fields] == [
         ("totals", "object", {"due": amount(1200, USD), "note": "R1"})
     ]
-
-
-def test_the_model_is_told_an_amount_by_its_mark_whatever_its_description_says():
-    """The tool the model fills carries the mark of each amount, at any depth, and its instructions say what the mark
-    means: the minor unit of the business's currency. Words like «in cents» are not what tells it."""
-    parameters = shared.tool_spec(priced())["parameters"]
-    defs = parameters["$defs"]
-    assert shared.resolved(parameters["properties"]["price"], defs)["money"] is True
-    assert shared.resolved(parameters["properties"]["hourly_rate"], defs)["money"] is True
-    assert defs["PricedLineIn"]["properties"]["unit_price"]["money"] is True
-    assert "money" not in shared.resolved(parameters["properties"]["quantity"], defs)
-    text = assistant.prompt.instructions(language="es", currency="EUR", decimals=2, business="Bar Pepe", screens={})
-    assert '`"money": true`' in text and "17,00\xa0€ → 1700" in text
-    assert "«in cents»" not in text
 
 
 # ── The currency a write names: its amounts are in it ────────────────────────────────────────────────────────────────
@@ -253,13 +240,6 @@ def test_inside_an_object_the_currency_it_names_is_the_one_of_its_amounts():
         "line": {"text": "Café", "unit_price": amount(150, USD), "currency": "USD"},
         "lines": [{"text": "Café", "unit_price": amount(150, USD), "currency": "USD"}, {"text": "Café", "unit_price": amount(150), "currency": ""}],
     }
-
-
-def test_the_model_is_told_an_amount_is_in_the_currency_its_write_names():
-    """The minor unit of its operation's currency: 1500 is 15.00 dollars in a payment in dollars, ¥1,500 in yen."""
-    assert shared.resolved(shared.tool_spec(priced(PaidIn))["parameters"]["properties"]["currency"], {})["currency"] is True
-    text = assistant.prompt.instructions(language="es", currency="EUR", decimals=2, business="Bar Pepe", screens={})
-    assert '`"currency": true`' in text
 
 
 # ── The currency of the record a write is on: a line of a cart in dollars, a price of a list in yen ──────────────────
@@ -385,19 +365,6 @@ def test_a_record_is_read_only_for_its_amounts_and_one_not_named_leaves_the_busi
     assert ledger_reads == []
     assert entered(ENTRY)["price"] == {"name": "price", "kind": "money", "value": 1500}
     assert ledger_reads == []
-
-
-def test_the_model_is_told_an_amount_on_a_record_is_in_that_records_currency():
-    """A line of a cart in dollars, a price of a list in yen: its tool carries the mark on the datum that names the
-    record, and its instructions say the amount beside it is in the minor unit of that record's currency."""
-    parameters = shared.tool_spec(priced(LedgerEntryIn))["parameters"]
-    assert shared.resolved(parameters["properties"]["ledger_id"], parameters.get("$defs", {}))["currency"] == {
-        "read": "demo.item.ledger",
-        "by": "id",
-        "code": "code",
-    }
-    text = assistant.prompt.instructions(language="es", currency="EUR", decimals=2, business="Bar Pepe", screens={})
-    assert '`"currency": {"read": …}`' in text and '`"currency": true`' in text
 
 
 def currency_errors() -> list:

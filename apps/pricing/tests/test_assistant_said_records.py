@@ -9,10 +9,7 @@ BASE-F97)."""
 import pytest
 from live.operations import get
 
-from apps.pricing.models import DiscountRule
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
-from base.tests.test_services_assistant import call
 
 from .conftest import (
     HUB_DB,
@@ -153,60 +150,3 @@ def test_a_price_removed_from_a_quantity_is_read_with_that_quantity():
     assert (said["price_list"], said["product"]) == ("Wholesale", "Shampoo")
 
 
-@pytest.mark.parametrize(("write", "arguments", "code"), SEVERAL, ids=[f"{w}-{c}" for w, _, c in SEVERAL])
-def test_words_several_records_fit_draw_no_card_and_the_model_hears_it(shop, write, arguments, code):
-    make_list("SUM-A", "Summer prices")
-    make_list("SUM-B", "Summer deals")
-    make_product("Shampoo dry", "SH-2")
-    make_service("Beard cut")
-    make_category("Hair colour")
-    make_group("Old club", is_active=False)
-    make_group("old club", is_active=False)
-    make_rule("SUM-A", name="Summer deal")
-    make_rule("SUM-B", name="Summer night")
-    plan = turn_as(ctx_for(language="es"), call(write, arguments))
-    no_card_but_the_model_hears(plan, code)
-
-
-@pytest.mark.parametrize(("write", "arguments", "code"), NONE, ids=[f"{w}-{c}" for w, _, c in NONE])
-def test_words_no_record_fits_draw_no_card(shop, write, arguments, code):
-    plan = turn_as(ctx_for(language="es"), call(write, arguments))
-    no_card_but_the_model_hears(plan, code)
-
-
-def test_whoever_may_not_see_services_gets_no_card_that_names_a_service(shop):
-    """The price would be refused only after the yes (the write reads the service through Services as the person): no
-    card names a service, and the turn says it was refused for the permission."""
-    prices_only = ctx_for(language="es", permissions={"base.view_home", "pricing.view", "pricing.manage"})
-    plan = turn_as(prices_only, call("pricing.price_item.add", {"price_list": "hot", "service": "cut", "price": 1500}))
-    assert (plan["confirm"], plan["pending"]) == (None, [])
-    assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("refused", "permission_denied")]
-
-
-def test_with_no_service_said_a_price_of_a_product_has_its_card_for_whoever_may_not_see_services(shop):
-    """Positive control of the service's check: none said, nothing to find, and the card is drawn."""
-    prices_only = ctx_for(language="es", permissions={"base.view_home", "pricing.view", "pricing.manage"})
-    plan = turn_as(prices_only, call("pricing.price_item.add", {"price_list": "hot", "product": "sham", "price": 1500}))
-    assert plan["confirm"]["operation"] == "pricing.price_item.add"
-
-
-def test_the_yes_deletes_nothing_when_another_rule_fits_the_words_better_before_it():
-    """«summer» showed «Summer deal»; before the yes somebody makes a rule coded «SUMMER» (the code wins over a name that
-    holds it): the yes deletes neither, and the card it shows now names the new one."""
-    first = make_rule("SUM-A", name="Summer deal")
-    made = []
-    done = yes_to_its_card(
-        ctx_for(language="es"), "pricing.rule.delete", {"rule": "summer"},
-        meanwhile=lambda: made.append(make_rule("SUMMER", name="Sunny")),
-    )
-    assert done["executed"] == []
-    assert [(field["name"], field["value"]) for field in done["confirm"]["fields"]] == [("rule", "Sunny")]
-    assert DiscountRule.objects.filter(pk__in=[first.pk, made[0].pk]).count() == 2
-
-
-def test_the_yes_deletes_the_rule_its_card_showed():
-    """Positive control: nothing changed between the card and the yes."""
-    rule = make_rule("SUM-A", name="Summer deal")
-    done = yes_to_its_card(ctx_for(language="es"), "pricing.rule.delete", {"rule": "summer"})
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert not DiscountRule.objects.filter(pk=rule.pk).exists()

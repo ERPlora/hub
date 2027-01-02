@@ -40,7 +40,6 @@ from live.spa import render_spa, spa_path_pattern
 from base import public_home, queries, saas_store, table_tools
 from base.attempt_fields import attempt_fields
 from base.access import CREDENTIAL_SESSION_KEY
-from base.assistant import server_chat
 from base.ai import browser_mode
 from base.auth import SAAS_PANEL_PATH, saas_url
 from base.models.sessions import SessionOwner
@@ -129,10 +128,8 @@ def shell(request: HttpRequest, *, blocks: dict | None = None) -> HttpResponse:
             "help_apps": queries.app_help.ready_apps(),
             # The pieces the apps put on every list's toolbar; the shell mounts those of the apps on.
             "table_tools": table_tools.declared(),
-            # Whether this business also has the assistant that works from the browser, and whether the chat runs on the
-            # server at all.
+            # Whether this business has the assistant, the one that works from the browser.
             "assistant_browser": browser_mode.is_on(HostScopeResolver().resolve(request)),
-            "assistant_server": server_chat.is_on(),
         }
         if extra_json[HUB_HOME_ID]["assistant_browser"]:
             # The field of each write that is the key of its attempt, which that assistant puts as a screen does.

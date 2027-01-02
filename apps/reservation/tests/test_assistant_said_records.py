@@ -10,10 +10,7 @@ import datetime as dt
 import pytest
 from live.operations import get
 
-from apps.reservation.models import Reservation
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
-from base.tests.test_services_assistant import call
 
 from .conftest import (
     HUB_DB,
@@ -125,20 +122,6 @@ def test_what_is_said_by_words_is_shown_as_what_the_write_finds(book):
             assert {name: said.get(name) for name in wanted} == wanted, (write, language)
 
 
-@pytest.mark.parametrize(("write", "arguments", "code"), SEVERAL, ids=[f"{w}-{c}" for w, _, c in SEVERAL])
-def test_words_several_records_fit_draw_no_card_and_the_model_hears_it(book, write, arguments, code):
-    make_reservation(guest_name="Ana Pérez")
-    make_entry(guest_name="Luis Gómez", guest_phone="+34600222444")
-    plan = turn_as(ctx_for(language="es"), call(write, arguments))
-    no_card_but_the_model_hears(plan, code)
-
-
-@pytest.mark.parametrize(("write", "arguments", "code"), NONE, ids=[f"{w}-{c}" for w, _, c in NONE])
-def test_words_no_record_fits_draw_no_card(book, write, arguments, code):
-    plan = turn_as(ctx_for(language="es"), call(write, arguments))
-    no_card_but_the_model_hears(plan, code)
-
-
 @pytest.mark.parametrize(
     ("write", "guest", "make"),
     [
@@ -154,31 +137,6 @@ def test_the_day_said_tells_apart_two_of_the_same_guest(book, write, guest, make
     for language in ("es", "en"):
         said = shown(write, {"guest": guest.split()[0], "day": "2026-10-16"}, language)
         assert said["guest"] == f"{guest} · {friday[language]}", language
-
-
-def test_with_no_table_said_a_booking_has_its_card(book):
-    """Positive control of the table's check: none said, nothing to find, and the card is drawn."""
-    plan = turn_as(ctx_for(language="es"), call("reservation.reservation.create", BOOKING))
-    assert plan["confirm"]["operation"] == "reservation.reservation.create"
-
-
-@pytest.mark.parametrize(
-    ("write", "arguments", "found"),
-    [
-        ("reservation.reservation.confirm", {"guest": "Ana"}, ("guest", ANA["es"])),
-        ("reservation.reservation.delete", {"guest": "Ana"}, ("guest", ANA["es"])),
-        ("reservation.reservation.update", {"guest": "Ana", "table": "7"}, ("table", "7 (Terrace)")),
-        ("reservation.reservation.create", {**BOOKING, "table": "7"}, ("table", "7 (Terrace)")),
-        ("reservation.waitlist.convert", {"guest": "Luis"}, ("guest", LUIS["es"])),
-    ],
-)
-def test_whoever_may_write_the_book_but_not_see_it_gets_the_card_of_what_the_words_name(book, write, arguments, found):
-    """A role of its own with every permission but the ones to see the book: each check asks only for what its write
-    asks for, so the card is drawn and names what it found."""
-    held = set(ctx_for().permissions) - {"reservation.view_reservation", "reservation.view_waitlistentry"}
-    plan = turn_as(ctx_for(language="es", permissions=held), call(write, arguments))
-    assert plan["confirm"]["operation"] == write
-    assert found in [(field["name"], field["value"]) for field in plan["confirm"]["fields"]]
 
 
 # ── On the guest's own behalf (a WhatsApp conversation), only her reservation ─────────────────────────────────────────
@@ -200,32 +158,6 @@ def test_on_her_behalf_the_card_names_her_reservation_and_never_somebody_elses(t
         assert shown(write, {"guest": "Ana", "on_behalf_of": theirs["luis"]}, language)["guest"] == "Ana"
 
 
-@pytest.mark.parametrize("write", ["reservation.reservation.cancel", "reservation.reservation.update"])
-def test_on_her_behalf_somebody_elses_reservation_draws_no_card(theirs, write):
-    plan = turn_as(ctx_for(language="es"), call(write, {"guest": "Ana", "on_behalf_of": theirs["luis"]}))
-    no_card_but_the_model_hears(plan, "reservation.customer_mismatch")
-
-
 # ── The yes holds only for what the card showed ───────────────────────────────────────────────────────────────────────
 
 
-def test_the_yes_cancels_the_reservation_its_card_showed(book):
-    """Positive control: nothing changed between the card and the yes."""
-    done = yes_to_its_card(ctx_for(language="es"), "reservation.reservation.cancel", {"guest": "Ana"})
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert Reservation.objects.get(pk=book["booking"].pk).status == Reservation.Status.CANCELLED
-
-
-def test_the_yes_cancels_nothing_when_the_reservation_moved_before_it(book):
-    """«Ana» showed her reservation at 21:00; before the yes somebody moves it to 22:00: the yes cancels nothing, and
-    the card it shows now says the new time."""
-    moved = Reservation.objects.filter(pk=book["booking"].pk)
-    done = yes_to_its_card(
-        ctx_for(language="es"), "reservation.reservation.cancel", {"guest": "Ana"},
-        meanwhile=lambda: moved.update(time="22:00"),
-    )
-    assert done["executed"] == []
-    assert [(field["name"], field["value"]) for field in done["confirm"]["fields"]][0] == (
-        "guest", "Ana García · 15 oct 2026 · 22:00"
-    )
-    assert moved.get().status == Reservation.Status.PENDING

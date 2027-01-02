@@ -5299,20 +5299,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   de ninguna no saca tarjeta, vuelve al modelo, que pregunta cuál. `AppChangeIn.app` la marca `REFERS`, así que la
   tarjeta nombra la app por su nombre entero, nunca por su id. Tests: `base/tests/test_app_activation.py`,
   `test_app_activation_tables.py` y `test_api.py`.
-- Las apps no activadas en el asistente (BASE-F24 paso 6, hub#2178; `base/assistant/apps_not_on.py`): el catálogo de
-  un turno sigue siendo solo de las apps activas. `named` nombra una app no activada de `home.shown_modules.shown_modules` cuando las
-  palabras de la petición abierta o las búsquedas del modelo dicen su nombre en el idioma de la persona (`_names`: las
-  raíces de su `verbose_name`, comparadas con las palabras tal como se dicen, sin el vocabulario de `live`, que haría
-  de «precio» una palabra de Tarifas) y tiene una herramienta en los `PLACES` puestos de ese turno contra el catálogo
-  que la persona tendría con todas las apps encendidas (`relevance.relevant`); como mucho `NAMED` = 3, la mejor
-  primero, con lo que lee `base.app.get` (nombre, estado y `summary`), tras lo que se sabe del negocio. Si no se dice
-  ninguna, no se clasifica nada más. A quien tiene el permiso de `base.app.enable` se le ofrece esa herramienta antes de
-  la búsqueda (`with_switch`, solo si alguna está `off`), sin mover ninguna de las ofrecidas. Tras una escritura de
-  `SWITCHES` (encender, apagar o reintentar), el resto del turno lee las apps de sus filas, aún sin COMMIT
-  (`activation.changing`): la ronda siguiente ofrece las herramientas de la app encendida y ya no las de la apagada, y
-  no nombra ninguna app (lo que está activado se acaba de decidir). Medido con el tokenizador o200k_base: las frases de
-  uso diario de una peluquería y un restaurante no nombran ninguna (0 tokens más); las seis de la issue, de 145 a 513
-  más. Tests: `base/tests/test_apps_not_on.py`.
+- Las apps no activadas en el asistente (BASE-F24 paso 6, hub#2178): el índice del asistente del navegador nombra las
+  apagadas por su nombre (`base/frontend/lib/assistant-apps.ts`, con el `name` y el `summary` de `base.app.list`), así
+  que dice que la app está desactivada en vez de intentarlo con otra.
 - «Uso y plan» (BASE-F40, hub#603). `SystemUsage.vue` lee `base.plan.usage` y, aparte,
   `base.assistant.usage`, que espera a erplora.com; `lib/plan-usage.ts` saca de ahí la línea de arriba y las filas, sin
   estado. La fila de la campana (`base.plan_limits` de `base.bell.counters`) la calcula `queries.usage._plan_motives`, sin
@@ -5992,13 +5981,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   desactivada y las automatizaciones que traen las apps, hub#3394). Lo que se cuenta antes de una escritura va en la
   misma respuesta que su llamada. Lo guarda `tests/test_guardrails_assistant.py` sobre todas las herramientas del Hub,
   sin excepciones (hub#1175 arregló las nueve que quedaban en Control horario, Automatizaciones, Personal y
-  Facturación), y `tests/test_guardrails_assistant_turns.py` sobre las instrucciones enteras de los turnos que añaden
-  cada texto: una app desactivada (a quien la puede activar, con otra app que comparte su nombre y a quien no
-  puede), una acción que su rol no le deja, las herramientas de la pantalla abierta, la lista de puesta en marcha y
-  la última ronda. Lo citado («…», `código`, nombres con punto), lo negado, preguntar cuál de varios y ofrecer sin
+  Facturación). Lo citado («…», `código`, nombres con punto), lo negado, preguntar cuál de varios y ofrecer sin
   nombrar herramienta (lo que la persona quizá quiera después) no cuentan.
-- **El asistente que trabaja desde el navegador** (BASE-F144) convive con el del servidor sin compartir nada suyo
-  (ni catálogo, ni relevancia, ni tarjetas, ni instrucciones), para comparar los dos. Está en los negocios de
+- **El asistente que trabaja desde el navegador** (BASE-F144) es el chat del Hub. Está en los negocios de
   `ASSISTANT_BROWSER_HUBS` (`base/ai/browser_mode.py`; `hub-home.assistant_browser`). El servidor solo reenvía
   cada ronda a erplora.com (`base.assistant.browser_turn`), porque el navegador no puede llamarlo. Lo demás es
   `base/frontend/lib/assistant-browser.ts` y sus vecinos: el índice de operaciones de las apps activas, cada app
@@ -6034,14 +6019,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   `content_type` y su contenido en `content_base64`, `content` o `csv`, la forma de toda exportación y de todo PDF del
   Hub) no la oye el modelo con el fichero: `assistant-read-file.ts` lo saca, el modelo oye el resto y que está bajo la
   respuesta, y la librería lo deja allí para descargar (`pageReply` con `handed`), con la marca de Excel si es un CSV
-  escrito, como el asistente del servidor (`base/assistant/handed_files.py`). `ASSISTANT_BROWSER_HUBS=*` lo pone en
-  todos los negocios. Con
-  `ASSISTANT_SERVER_CHAT_ENABLED=false` (`base/assistant/server_chat.py`; `hub-home.assistant_server`) el chat no corre
-  en el servidor: `base.assistant.turn` responde 403 `base.assistant_server_off` y la librería recibe
-  `browser.only`, que deja un solo botón con los destellos y manda toda conversación, también la de `usePageAssistant`,
-  por el reenvío; las herramientas que una app ofrece solas (`assistant_page_tools_alone`) van solas también aquí. Lo
-  que no es el chat (`base/ai/once.py`) no cambia. Va junto con `*`: un negocio fuera de la lista se quedaría sin
-  asistente que conteste. Lo que hay y lo que puede llamar lo aprende solo del catálogo de operaciones: el índice, del
+  escrito. `ASSISTANT_BROWSER_HUBS=*` lo pone en todos los negocios. Es el único modo del chat: la librería recibe
+  `browser.only` (`hubAssistant` de `base/frontend/lib/assistant-hub.ts`), que deja un solo botón con los destellos y
+  manda toda conversación, también la de `usePageAssistant`, por el reenvío; las herramientas que una app ofrece solas
+  (`assistant_page_tools_alone`) van solas también aquí. Un negocio fuera de la lista no tiene asistente: nadie ve su
+  botón. Lo que no es el chat (`base/ai/once.py`) no depende de esto. Lo que hay y lo que puede llamar lo aprende solo del catálogo de operaciones: el índice, del
   que salen también qué operaciones existen y cuáles escriben, y lo que responde `hub_describe`, por
   `base.operation.index` y `base.operation.describe` (`base/operations_told.py`, que quita de los esquemas lo que no es
   JSON Schema, dice con palabras la unidad de cada importe y deja fuera `NOT_FROM_CHAT`). Lo que no está en el índice no
@@ -6056,8 +6038,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   recibe en `choose_from` las demás operaciones de la app, cada una con la primera frase de su descripción (su
   docstring, hasta 160 caracteres), para que el modelo vea la que hace de una vez lo que le costaría varias escrituras:
   sin eso, al cambiar el menú del día con una foto iba elección por elección y no usaba `combo.combo.renew` (hub#5370).
-  Por entorno, `deploy/app-env.json`: en `pre` y en producción,
-  este asistente en todos los negocios y el chat por servidor apagado.
+  Por entorno, `deploy/app-env.json`: en `pre` y en producción, este asistente en todos los negocios.
 - **El asistente del navegador busca qué operación hace lo que le piden** (`hub_find`, `assistant-find.ts`): cuando no
   lo sabe, la busca por palabras con `base.operation.find`
   (`base/operations_search.py`). Busca en lo que dice cada operación (en inglés) y cada tarea hecha de los WORKBOOK (en
@@ -6068,34 +6049,16 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   proceso web en memoria al arrancar, desde el catálogo y los WORKBOOK del mismo código: cada despliegue busca en lo
   suyo, sin proveedor, sin red y sin gastar mensajes. `base/tests/test_operations_search.py` guarda 20 peticiones reales
   con lo que tienen que encontrar.
-- Operaciones del asistente, todas con `base.view_home` y `not_for_models="system"`: `base.assistant.turn`
-  (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
-  modelo puede pedir varias herramientas y es una sola ronda (`rounds` de live): sus lecturas corren seguidas en la
-  misma vuelta y cada escritura espera su tarjeta, de una en una, con un sí o un no que vale solo para la llamada que
-  nombra (`base/tests/test_services_assistant.py`, `…_in_one_answer_…`); la ronda que llega
-  a `MAX_ROUNDS` = 20 (de live) va a la pasarela sin herramientas y con `LAST_ROUND` en las
-  instrucciones, para que el modelo conteste con lo hecho y lo que falta; lo que pide después no corre ni saca tarjeta
-  ni recibo, y vuelve con `base.assistant_out_of_steps` (`OUT_OF_STEPS`) para que conteste, y si aun así pide otra
-  cosa, corta con `assistant.too_many_steps`; la pantalla abierta puede ofrecer herramientas suyas en `page_tools`
-  (hasta 16: `name`, en minúsculas y con palabras unidas por un solo `_`, así que nunca coincide con una del Hub;
-  `description` en inglés y `parameters`, el JSON Schema de sus argumentos), y el modelo las recibe detrás de las
-  lecturas del Hub y de las escrituras que buscó con `base.assistant.find_tools`, nunca en la última ronda, con una
-  frase en las instrucciones que las nombra, dice que no guardan nada y que lo que se pide con la pantalla abierta va a
-  ella aunque se llame como algo del catálogo (un servicio, un producto, una venta): una escritura que traen por sí
-  solas las palabras de la persona no se ofrece a su lado ni se nombra entre lo que su rol no le deja hacer, y solo si
-  se le pide de forma expresa hacerlo en otro sitio la busca y la siguiente ronda se la ofrece (`share` y `beside` de
-  `base/assistant/page_tools.py`); sus llamadas las hace la pantalla y llegan ya contestadas en `messages`, sin
-  tarjeta, recibo ni permiso del Hub (lo que se guarde después lo comprueba su operación), gastan ronda como las demás
-  y una que llegue en `pending` se rechaza como cualquiera que no se ofreció; sin `page_tools`, a erplora.com no
-  va nada de ellas; lo que cambia en la pantalla sin que el modelo lo sepa (en la hoja de Facturación, lo que sigue
-  propuesto y lo que la persona aceptó o deshizo) llega en `page_now`, leído al enviar ella su mensaje, y el modelo lo
-  oye al final de ese mensaje como datos, nunca como instrucciones: igual en todas las rondas del turno, sin guardarse
-  en la conversación ni enseñarse (`with_now` de `base/assistant/page_tools.py`; `base/tests/test_page_tools.py`); la llamada que espera su tarjeta vuelve con `shown`, la
-  huella de lo que enseñó (`assistant.fingerprint`: sus datos y «Lo que va a pasar» como los ve la persona, más el id
-  de cada registro que leyó, por sus datos marcados con `names(…)` —por id o por nombre— y por su `check`), y el
-  panel la devuelve tal cual con el «sí»; con él la tarjeta se vuelve a dibujar y, si la huella no coincide (o no
-  viene), no corre nada y sale la tarjeta nueva (hub#1208; lo comprueba `base/tests/test_assistant_yes_for_its_card.py`).
-  Una escritura que toma su registro por el nombre sin marcarlo ni comprobarlo no queda fijada: su tarjeta tiene que
+- Operaciones del asistente, todas con `base.view_home` y `not_for_models="system"`: `base.assistant.browser_turn`
+  (BASE-F144, arriba), `base.assistant.usage` (query) y `base.assistant.report` (command). El chat no tiene turno en el
+  servidor: se retiró con su interruptor (`ASSISTANT_SERVER_CHAT_ENABLED`) y con lo que solo usaba él (sus
+  instrucciones, el manual de cada app dentro del turno, las apps no activadas y lo que el rol no deja nombrados al
+  modelo, la huella de la tarjeta, la aprobación de un responsable dentro del turno y los ficheros que entregaba una
+  lectura). Rutas en `base/api/assistant.py` (`usage`, `report`) y `base/api/assistant_browser.py`
+  (`/api/assistant/browser/turn`): la ronda responde en streaming (`text/event-stream`, `turn_response`) a **una**
+  petición `fetch` + `ReadableStream` que se cierra al acabar (tramas `text`, `usage`, `error` y `done`), no una
+  segunda SSE permanente (PLAN §14). El navegador nunca habla con la pasarela ni con un proveedor.
+- **Los registros que una escritura toma por palabras.** Una escritura que toma su registro por el nombre sin marcarlo ni comprobarlo no queda fijada: su tarjeta tiene que
   leerlo (patrón de Demo, hub#1206). `base/tests/test_assistant_card_said_records.py` busca, por herramienta y por
   dato, los textos de una escritura que toman un registro por palabras y cuya tarjeta aún dice las palabras: sin la
   marca `names(…, by=<ese texto>)` o, en los datos propios de la escritura, sin un `check` con esa misma lectura.
@@ -6107,21 +6070,16 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   texto que nombra un registro con una palabra que ninguna escritura usó aún y no dice que hace de id no se ve por su
   forma: lo ve la revisión. Lo que queda está en `base/tests/assistant_said_as_said_known.json`: la prueba falla con
   uno nuevo y con uno arreglado que siga en la lista, y `tests/test_guardrails_assistant_said_as_said.py` impide que la
-  lista crezca respecto a main (hub#3355; lo que queda, hub#3364); el «sí» a una escritura que la persona no puede hacer y un
-  responsable puede aprobar responde `requires_elevation` para esa misma petición y, repetida con el pase, la corre
-  con ese permiso más y gasta el pase en su transacción (`_assistant_approved` + `base.approval_spend`; si su rol propio
-  dice «No», la herramienta no está en su catálogo y no corre ni con pase), y arma las
-  instrucciones con las pantallas que puede enlazar (las de la plataforma, cada pestaña que la persona puede abrir con
-  el nombre que le da `base/platform_screens.py`, y las del menú de cada app encendida;
-  `base/tests/test_assistant_screen_links.py`), lo que sabe del negocio (`base/assistant/business_facts.py`: país,
+  lista crezca respecto a main (hub#3355; lo que queda, hub#3364).
+- **Lo que el agente y el paso «Pedírselo al agente» de Automatizaciones saben y leen.** Lo que sabe del negocio lo escribe `base/assistant/business_facts.py` ( país,
   zona y hora de allí con los siete días siguientes por su nombre (`clock`, que llevan también las instrucciones del
   paso «Pedírselo al agente» de Automatizaciones, FLOW-F38), el idioma del negocio y el de «Mi perfil» de la
   persona (`base.profile.get`), sector, apps
   encendidas (`APPS_ON`: una línea por app con su nombre, su identificador y su `summary`), con `base.administer_hub` el plan de la foto con las apps que cuenta, `activation.chosen_on` contra
   `plan.max_apps`, y los ajustes de cada app encendida que los declara en `assistant_settings` de su `LiveAppConfig`
   (Ventas, Caja y Reservas), tal como los contesta esa lectura por `base.assistant.tools.run` y solo si la persona
-  puede correrla; una línea corta por dato) y, con `setup`, la lista de `base.setup.status` releída; lo que
-  el modelo lee de una herramienta sale de `base.assistant.tools.run`, que llama a `run_tool` de `live` con
+  puede correrla; una línea corta por dato). Lo que el modelo lee de una herramienta sale de
+  `base.assistant.tools.run`, que llama a `run_tool` de `live` con
   `ResultWords(zone=business_zone(), money, reference)`, así que sus horas van en la zona del negocio y no en UTC, y cada importe marcado
   como dinero va como lo escriben las pantallas en el idioma de la persona («3,60 €» en español, «€3.60» en inglés:
   lo escribe `base.business.money_text`), en la moneda del objeto que la nombra (`currency`) o en la del negocio,
@@ -6149,20 +6107,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   de la marca, `tax.category.get`), mientras que un registro que se nombra por su id conserva el id, con su nombre bajo
   `screen_names`: lo comprueba `base/tests/test_assistant_record_names.py`
   (todo dato de una respuesta que guarda la clave de un registro que alguna herramienta toma por su `key` lleva la
-  marca o su `<dato>_name` al lado, como `tax_category_name`), `base.assistant.usage` (query), `base.assistant.report`
-  (command). Rutas en `base/api/assistant.py` (`/api/assistant/turn`, `usage`, `report`): el turno responde en streaming (`text/event-stream`, `turn_response`) a
-  **una** petición `fetch` + `ReadableStream` que se cierra al acabar (tramas `text`, `executed`, `confirm`, `usage`,
-  `error` y `done`), no una segunda SSE permanente (PLAN §14). El navegador nunca habla con la pasarela ni con un
-  proveedor.
-- **El manual de cada app en el turno** (BASE-F93, `base/assistant/app_manual.py`): la app que la persona pide, la de la
-  mayoría de las mejores herramientas del turno (`asked_for`; «una reserva» es de Reservas y no de Reservas online), llega
-  al modelo como una lectura de `base.help.get` ya hecha, con para qué sirve y el id y el título de sus tareas, sin sus
-  pasos (`opening`); la de una herramienta que el modelo busca o llama, dentro de su resultado, bajo `app_manual`
-  (`with_results`: un mensaje más tras los resultados haría que erplora.com contara la ronda como otro mensaje del mes).
-  Va en `append`, así que el navegador la guarda y no se repite mientras el modelo la lee: erplora.com vacía los
-  resultados de las peticiones anteriores a las dos últimas, y entonces vuelve a ir (`read_in`). Con un manual a la
-  vista se ofrece también `base.help.get` y las instrucciones dicen cuándo leer una tarea (`READ_THE_TASK`). Ocupa como
-  mucho `MAX_CHARS`; una app sin ayuda, la plataforma y la hoja abierta de otra pantalla no traen ninguno.
+  marca o su `<dato>_name` al lado, como `tax_category_name`).
 - **La ayuda de un módulo** (BASE-F115): `base.help.get` (query, `base.view_home`, en
   `base/queries/app_help.py`; su ruta, `GET /api/help`, en `base/api_help.py`, que monta `config/api.py`) lee la parte
   del cliente del WORKBOOK del módulo con `base/workbook_help.py`. Con `flow`, el id
@@ -6238,10 +6183,7 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   único índice de erplora.com (`assistant.DocChunk`: la ayuda pública, la documentación de cada app, los WORKBOOK del
   panel y los planes) por `POST /internal/assistant/docs/search` (`assistant.docs_search`: `hub`, `query`, `language`
   —`es` para cualquier español, si no `en`— y `limit`, ≤ 12, 8 por defecto). El Hub no guarda índice ni llama a
-  `/internal/assistant/embeddings`. Dentro de un turno la espera no puede quedar en su transacción (PLAN §14.2): la
-  ruta pregunta antes (`assistant.prepare` → `prepare_docs`, solo con sesión y `base.view_home` y solo lo que el
-  esquema acepta) y el turno lee esa respuesta (`prepared_docs`, `searched_docs`); fuera de un turno pregunta en el
-  momento. Lo que la pasarela no contesta (409 sin proveedor, 503, 429, una respuesta que no es el contrato, sin red)
+  `/internal/assistant/embeddings`. Mientras espera a erplora.com no abre transacción (`database=False`). Lo que la pasarela no contesta (409 sin proveedor, 503, 429, una respuesta que no es el contrato, sin red)
   es 503 `base.assistant_unavailable`, «Ahora no se puede buscar en la documentación de ERPlora.», que el modelo
   cuenta: nunca fragmentos inventados. Cada extracto vuelve con su `cite`, la línea con la que la respuesta lo cita,
   escrita por el Hub en el idioma de la persona: «Fuente: <heading>» (`pgettext("assistant answer", "Source")`), o su
@@ -6798,7 +6740,6 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.api_doc.settings` | F90, F91 |
 | `base.api_doc.settings_update` | F91 |
 | `base.support_access.get`, `base.support_access.update` | F126 |
-| `base.assistant.turn` | F93, F97, F101 |
 | `base.assistant.browser_turn` | F144 |
 | `base.assistant.find_tools`, `base.docs.search` | F93 |
 | `base.assistant.report` | F105 |

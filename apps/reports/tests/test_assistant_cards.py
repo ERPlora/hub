@@ -2,7 +2,6 @@
 card says it acts on (a report by its name, a block by what it asked and its report), the files it hands over, and a
 report too long to be told at once, read on block by block."""
 
-import base64
 import json
 
 import pytest
@@ -13,7 +12,6 @@ from live.operations import get
 from apps.reports.models import Block, Report
 from base import assistant
 from base import cards
-from base.assistant import handed_files
 
 from .conftest import CALCULATED_AT, HUB_DB, IMAGE, TABLE, ctx_for, person_ctx, run, saved
 
@@ -171,25 +169,6 @@ def calculated(ana) -> Block:
     return block(
         saved("November"), status="done", outputs=[TABLE], calculated_at=CALCULATED_AT, calculated_by=ana.person
     )
-
-
-def test_the_csv_of_a_block_is_handed_with_the_mark_excel_needs(ana, calculated):
-    handed = handed_files.run(person_ctx(ana), get("reports.block.csv"), json.dumps({"id": str(calculated.pk)}))
-    assert (handed.file["filename"], handed.file["content_type"]) == ("Top products.csv", "text/csv")
-    text = base64.b64decode(handed.file["content"]).decode("utf-8")
-    assert text.startswith(f"{handed_files.BOM}Product,Day,At,Paid,Note\n")
-    assert "Espresso" not in handed.content and "Top products.csv" in handed.content
-
-
-@pytest.mark.parametrize(
-    ("name", "filename", "starts"),
-    [("reports.report.pdf", "November.pdf", b"%PDF"), ("reports.report.excel", "November.xlsx", b"PK")],
-)
-def test_a_report_is_handed_as_its_file(ana, calculated, name, filename, starts):
-    handed = handed_files.run(person_ctx(ana), get(name), json.dumps({"id": str(calculated.report_id)}))
-    assert handed.file["filename"] == filename
-    assert base64.b64decode(handed.file["content"]).startswith(starts)
-    assert handed.file["content"] not in handed.content
 
 
 # A report too long to be told at once

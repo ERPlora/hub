@@ -15,7 +15,6 @@ from apps.tax.models import TaxCategory, TaxRule
 from apps.tax.tests.conftest import HUB_DB, ctx_for
 from base import cards
 from base.tests.card_values import writes
-from base.tests.test_assistant_yes_for_its_card import said, yes_to_its_card
 
 #: The data by which a write takes a category of Taxes: its key, its name or an alias.
 TAX_CATEGORY_DATA = {"tax_category_key", "default_tax_category_key"}
@@ -103,32 +102,6 @@ def test_a_category_with_no_rule_in_force_is_said_by_its_name_alone():
     TaxRule.objects.filter(category__key=KEY).update(is_active=False)
     card = drawn(get("sale.department.create"), {"name": "Varios", "tax_category_key": KEY}, "es")
     assert (f'"{NAMES["es"]}"' in card, "%" in card) == (True, False)
-
-
-@HUB_DB
-def test_the_yes_is_for_the_rate_the_card_said():
-    """The rate changes between the card and the yes: nothing is created, and the new card says the new rate."""
-    person = ctx_for(role="hub_owner", language="es")
-    arguments = {"name": "Varios", "tax_category_key": KEY, "sort_order": 0}
-
-    again = yes_to_its_card(
-        person,
-        "sale.department.create",
-        arguments,
-        lambda: TaxRule.objects.filter(category__key=KEY, parent=None).update(rate_pct="22"),
-    )
-
-    assert (again["executed"], dict(said(again))["tax_category_key"]) == ([], f"{NAMES['es']} · 22\xa0%")
-    assert sections(person) == []
-
-
-@HUB_DB
-def test_the_yes_to_the_same_rate_creates_the_section():
-    person = ctx_for(role="hub_owner", language="es")
-    arguments = {"name": "Varios", "tax_category_key": KEY, "sort_order": 0}
-    done = yes_to_its_card(person, "sale.department.create", arguments)
-    assert [(row["name"], row["outcome"]) for row in done["executed"]] == [("sale.department.create", "ok")]
-    assert sections(person) == ["Varios"]
 
 
 @HUB_DB

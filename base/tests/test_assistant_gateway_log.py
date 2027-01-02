@@ -18,7 +18,7 @@ from base.tests.fake_gateway import gateway  # noqa: F401 - the fixture
 
 A = Scope("host", "a")
 QUESTION = "cuanto vendi hoy en la mesa 4"
-TURN_PATH = "/internal/assistant/chat/stream"
+TURN_PATH = "/internal/assistant/browser/stream"
 
 
 def frames_of(**kwargs):

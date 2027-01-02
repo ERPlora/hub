@@ -10,12 +10,10 @@ from django.conf import settings
 from live.context import OperationContext
 from live.operations import get
 
-from base.models import Hub
 from base.permissions import VIEW_HOME
-from base.services import assistant as assistant_service
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.fake_gateway import gateway
-from base.tests.test_api_assistant import HOST, frames, post
+from base.tests.test_api_assistant import HOST, post
 
 __all__ = ["gateway", "in_business_a"]
 
@@ -43,13 +41,6 @@ def asked_for(language: str, *, said: str = "") -> dict:
     return {"messages": [question, asked], "pending": [{"call_id": "c1", "name": SET, "arguments": arguments}]}
 
 
-def answered(client, body: dict, *, accepted: bool = True):
-    """The person's answer to the card ``body`` draws, given back with what the card showed, as the panel does."""
-    drawn = frames(post(client, "/assistant/turn", body))
-    assert [frame["type"] for frame in drawn] == ["confirm", "done"], drawn
-    return post(client, "/assistant/turn", {**body, "pending": drawn[-1]["pending"], "decision": {"call_id": "c1", "accepted": accepted}})
-
-
 def session_language(client) -> str:
     response = client.get("/api/me", **HOST)
     assert response.status_code == 200, response.content
@@ -61,64 +52,6 @@ def ana(client, make_user):
     user = make_user("ana", host=A.key, role="hub_manager")
     client.force_login(user)
     return user
-
-
-@pytest.mark.parametrize("before, chosen", [("es", "en"), ("en", "es")])
-def test_the_assistant_s_yes_switches_the_language_the_next_request_speaks(client, ana, gateway, before, chosen):
-    client.cookies[COOKIE] = before
-    assert session_language(client) == before
-    gateway.turn({"type": "text_delta", "text": "Hecho."}, {"type": "response", "output": [], "usage": {}, "continuation": None})
-    response = answered(client, asked_for(chosen))
-    ran = frames(response)
-    assert (ran[0]["type"], ran[0]["name"], ran[0]["outcome"]) == ("executed", "base.profile.preferences_set", "ok")
-    assert response.cookies[COOKIE].value == chosen
-    assert session_language(client) == chosen
-
-
-def test_back_to_the_business_s_language_the_assistant_leaves_the_business_s(client, ana, gateway):
-    business = Hub.objects.get(slug=A.key).language or settings.LANGUAGE_CODE
-    other = "en" if business == "es" else "es"
-    client.cookies[COOKIE] = other
-    gateway.turn({"type": "response", "output": [], "usage": {}, "continuation": None})
-    response = answered(client, asked_for("", said="Use the business's language for me again."))
-    frames(response)
-    assert response.cookies[COOKIE].value == business
-    assert session_language(client) == business
-
-
-def test_a_card_the_person_says_no_to_leaves_the_language_as_it_was(client, ana, gateway):
-    client.cookies[COOKIE] = "es"
-    gateway.turn({"type": "response", "output": [], "usage": {}, "continuation": None})
-    response = answered(client, asked_for("en"), accepted=False)
-    ran = frames(response)
-    assert (ran[0]["name"], ran[0]["outcome"]) == ("base.profile.preferences_set", "cancelled")
-    assert COOKIE not in response.cookies
-    assert session_language(client) == "es"
-
-
-def test_a_card_that_waits_for_the_yes_leaves_no_language(client, ana):
-    client.cookies[COOKIE] = "es"
-    response = post(client, "/assistant/turn", asked_for("en"))
-    frames(response)
-    assert COOKIE not in response.cookies
-    assert session_language(client) == "es"
-
-
-def test_a_turn_that_fails_after_the_yes_undoes_the_change_and_leaves_no_language(client, ana, gateway, monkeypatch):
-    client.cookies[COOKIE] = "es"
-    body = asked_for("en")
-    drawn = frames(post(client, "/assistant/turn", body))
-
-    def broken(*args, **kwargs):
-        raise RuntimeError("the turn broke after its tool ran")
-
-    monkeypatch.setattr(assistant_service, "_assistant_instructions", broken)
-    client.raise_request_exception = False
-    response = post(client, "/assistant/turn", {**body, "pending": drawn[-1]["pending"], "decision": {"call_id": "c1", "accepted": True}})
-    assert response.status_code == 500
-    assert COOKIE not in response.cookies
-    assert chosen(ana) == ""
-    assert session_language(client) == "es"
 
 
 def chosen(user) -> str:

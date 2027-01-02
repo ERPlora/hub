@@ -9,11 +9,8 @@ F21, F22, BASE-F97)."""
 import pytest
 from live.operations import get
 
-from apps.appointment.models.blocked_times import BlockedTime
 from apps.schedule.queries.outputs import day_label
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
-from base.tests.test_services_assistant import call
 
 from .conftest import (
     HUB_DB,
@@ -129,108 +126,3 @@ def several(diary: dict) -> list[tuple[str, dict, str]]:
     return cases
 
 
-def none_fits(diary: dict) -> list[tuple[str, dict, str]]:
-    """What a person says of each write's records that none fits, and the refusal the model hears."""
-    gone = {"number": "APT-TEST-9999"}
-    return [
-        *[(write, gone, "appointment.appointment_not_found") for write in BY_ITS_NUMBER],
-        ("appointment.appointment.reschedule", {**gone, "staff": "bea"}, "appointment.appointment_not_found"),
-        ("appointment.appointment.update", {**gone, "notes": "x"}, "appointment.appointment_not_found"),
-        ("appointment.appointment.create", {**BOOKING, "staff": "Diego"}, "not_found"),
-        ("appointment.blocked_time.update", {"id": diary["block"], "staff": "Diego"}, "not_found"),
-        ("appointment.appointment.create", {**BOOKING, "services": [{"service": "Pedicure"}]}, "service.service_not_found"),
-        ("appointment.recurring.update", {"id": diary["series"], "from_date": MONDAY.isoformat(),
-                                          "services": [{"service": "Pedicure"}]}, "service.service_not_found"),
-        ("appointment.appointment.bulk_create", {**WITH_BEA, "customer": "Marta", "starts": [wall(MONDAY, "12:00")]},
-         "customer.customer_unavailable"),
-        ("appointment.appointment.cancel", {**HERSELF, "customer": "Marta"}, "customer.customer_unavailable"),
-    ]
-
-
-def test_words_several_records_fit_draw_no_card_and_the_model_hears_it(diary, person):
-    for write, arguments, code in several(diary):
-        plan = turn_as(person, call(write, arguments))
-        no_card_but_the_model_hears(plan, code)
-
-
-def test_words_no_record_fits_draw_no_card(diary, person):
-    for write, arguments, code in none_fits(diary):
-        plan = turn_as(person, call(write, arguments))
-        no_card_but_the_model_hears(plan, code)
-
-
-def test_with_nobody_and_no_service_said_a_change_draws_its_card(diary, person):
-    """Positive control of the professional's and the services' check: a block of the whole business and a change of
-    the notes name neither, nothing to find, and the card is drawn."""
-    block = {"title": "Inventory", "start": wall(MONDAY, "18:00"), "end": wall(MONDAY, "19:00")}
-    for write, arguments in [("appointment.blocked_time.create", block),
-                             ("appointment.appointment.update", {"number": NUMBER, "notes": "Bring the reference"})]:
-        plan = turn_as(person, call(write, arguments))
-        assert plan["confirm"]["operation"] == write, plan["executed"]
-
-
-def every_check(diary: dict) -> list[tuple[str, dict]]:
-    """Each write this delivery checks before its card, with what a person says of its records."""
-    return [*((write, {"number": NUMBER}) for write in BY_ITS_NUMBER), *with_whom(diary), *SHE_ASKS]
-
-
-def test_whoever_may_write_but_not_see_the_diary_gets_each_card(diary, salon, make_user):
-    """A role of its own with every permission of Appointments but those to see (the whole diary, their own, the free
-    times), linked to Ana: each write still draws its card on Ana's appointment, as the write itself runs for them, and
-    the card names what it found, never the words said: its check, and the reads that name each datum, ask for no more
-    than the write does."""
-    seeing = {"appointment.view_appointment", "appointment.view_own_appointment", "appointment.view_schedule"}
-    user = make_user("ana")
-    salon.ana.user = user.person
-    salon.ana.save(update_fields=["user"])
-    writer = ctx_for(language="es", actor=user, permissions=set(ctx_for().permissions) - seeing)
-    found = {
-        "staff": "Bea Ruiz",
-        "services": [{"service": "Colour"}],
-        "number": the_appointment("es"),
-        "customer": "Lucía Pérez",
-    }
-    for write, arguments in every_check(diary):
-        plan = turn_as(writer, call(write, arguments))
-        assert (plan["confirm"] or {}).get("operation") == write, (write, plan["executed"])
-        shown = {field["name"]: field["value"] for field in plan["confirm"]["fields"]}
-        expected = {name: value for name, value in found.items() if name in arguments}
-        assert {name: shown.get(name) for name in expected} == expected, write
-
-
-def test_the_accountant_is_offered_no_write_of_the_diary_and_hears_no_name(diary, make_user):
-    """No write of Appointments is the accountant's: the turn refuses it before any check runs or any card names
-    anything."""
-    accountant = ctx_for("hub_accountant", language="es", actor=make_user("gestor"))
-    for write, arguments in every_check(diary):
-        plan = turn_as(accountant, call(write, arguments))
-        assert plan["confirm"] is None, write
-        assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("refused", "not_available")], write
-
-
-def test_the_team_cancelling_with_a_customer_said_beside_draws_its_card_without_her(diary, person):
-    """Positive control of the customer's check: the team cancels by the number, and the write takes no customer
-    then, whatever is said beside it («Ana» fits two): nothing to find, and the card names no customer."""
-    plan = turn_as(person, call("appointment.appointment.cancel", {"number": NUMBER, "customer": "Ana"}))
-    assert plan["confirm"]["operation"] == "appointment.appointment.cancel", plan["executed"]
-    assert "customer" not in {field["name"] for field in plan["confirm"]["fields"]}
-
-
-def test_the_yes_blocks_nothing_when_another_professional_fits_the_words_better_before_it(diary, person):
-    """«Ana Ló» showed «Ana López»; before the yes somebody adds Ana Ló to the team (the same name wins over one that
-    holds it): the yes blocks nobody's time, and the card it shows now names the new one."""
-    arguments = {"title": "Lunch", "start": wall(MONDAY, "13:00"), "end": wall(MONDAY, "14:00"), "staff": "Ana Ló"}
-    done = yes_to_its_card(
-        person, "appointment.blocked_time.create", arguments, meanwhile=lambda: make_member("Ana", "Ló")
-    )
-    assert done["executed"] == []
-    assert {field["name"]: field["value"] for field in done["confirm"]["fields"]}["staff"] == "Ana Ló"
-    assert not BlockedTime.objects.filter(title="Lunch").exists()
-
-
-def test_the_yes_blocks_the_time_of_the_professional_its_card_showed(diary, salon, person):
-    """Positive control: nothing changed between the card and the yes."""
-    arguments = {"title": "Lunch", "start": wall(MONDAY, "13:00"), "end": wall(MONDAY, "14:00"), "staff": "Bea"}
-    done = yes_to_its_card(person, "appointment.blocked_time.create", arguments)
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert BlockedTime.objects.get(title="Lunch").staff_id == salon.bea.id

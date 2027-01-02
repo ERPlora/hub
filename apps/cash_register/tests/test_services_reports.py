@@ -25,7 +25,6 @@ from apps.cash_register.tests.conftest import (
 )
 from apps.printing.models import PrintJob
 from apps.printing.tests.conftest import reaches
-from apps.sale.tests.conftest import confirmed_by_the_assistant
 
 pytestmark = HUB_DB
 
@@ -184,26 +183,6 @@ def test_with_printing_off_it_is_not_printed(shift, monkeypatch):
 
 # ── From the assistant (BASE-F97, BASE-F99) ───────────────────────────────────────────────────────────────────────────
 # hub#2328: with no receipt printer, the receipt under the answer said «Done» and nothing was printed.
-
-
-@pytest.mark.parametrize(
-    ("language", "said"),
-    [
-        ("es", "Ninguna impresora de recibos recibe este informe: abre la sesión para imprimirlo en este dispositivo."),
-        ("en", "No receipt printer takes this report: open the session to print it on this device."),
-    ],
-)
-def test_from_the_assistant_a_report_no_printer_takes_is_not_done_and_says_why(shift, till, language, said):
-    run("printing.printer.update", {"printer": str(till.id), "is_active": False})
-    row = confirmed_by_the_assistant("cash_register.session.print", {"session_id": str(shift.id)}, ctx_for(language=language))
-    assert (row["outcome"], row["code"], row["reason"]) == ("error", "cash_register.no_printer", {language: said})
-    assert not PrintJob.objects.exists()
-
-
-def test_from_the_assistant_a_report_the_receipt_printer_took_is_done(shift):
-    row = confirmed_by_the_assistant("cash_register.session.print", {"session_id": str(shift.id)}, ctx_for(language="es"))
-    assert (row["outcome"], row["code"], row["reason"]) == ("ok", "", {})
-    assert PrintJob.objects.filter(source_app="cash_register").count() == 1
 
 
 def test_a_blind_count_keeps_the_open_report_from_whoever_may_not_see_the_expected(shift):

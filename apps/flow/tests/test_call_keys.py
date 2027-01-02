@@ -5,19 +5,17 @@ refuses it before any card: the model hears why and tells the person to save the
 ``{{secret.NAME}}``. On the screen or by the API a person may still type a header by hand, as in Zapier, Make or n8n.
 """
 
-import dataclasses
+
 
 import pytest
 from cryptography.fernet import Fernet
 from live.errors import InvalidPayload
 
 from apps.flow import vault
-from apps.flow.models import Flow, Secret
+from apps.flow.models import Secret
 from apps.invoice.tests.conftest import catalog_of
 from base.models import Membership
 from base.tests.test_assistant_asks import assert_offered_or_found
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, the_model_hears
-from base.tests.test_services_assistant import asked, call
 
 from .conftest import HUB_DB, TASK_STEP, ctx_for, make_flow, run
 
@@ -47,14 +45,6 @@ def _sent(write: str, header: dict) -> dict:
     return {"flow": "revisar ventas grandes", "steps": steps} if write == "flow.flow.update" else {"steps": steps}
 
 
-def _turn(arguments: dict, write: str) -> dict:
-    """The turn after the model asked for ``write`` with ``arguments``, the owner having said ``DICTATED``."""
-    owner = dataclasses.replace(ctx_for("hub_owner"), language="es")
-    asking = call(write, arguments)
-    data = {"messages": [{"role": "user", "content": DICTATED}, asked(asking)], "pending": [asking]}
-    return run("base.assistant.turn", data, owner).model_dump(mode="json")
-
-
 @pytest.fixture
 def big_sales():
     return make_flow("Revisar ventas grandes", enabled=False)
@@ -63,22 +53,6 @@ def big_sales():
 def test_the_owners_words_reach_the_change_of_the_automation(catalog_of):
     tools = catalog_of(Membership.Role.OWNER, "es")
     assert_offered_or_found(tools, "flow.flow.update", DICTATED, "cambiar una automatización")
-
-
-@pytest.mark.parametrize("write", ["flow.flow.update", "flow.flow.create"])
-def test_a_key_dictated_to_the_assistant_draws_no_card_and_the_model_hears_to_save_it_as_a_secret(big_sales, write):
-    plan = _turn(_sent(write, {"Authorization": "QA-PRUEBA-5678"}), write)
-    no_card_but_the_model_hears(plan, KEY_IN_STEP)
-    assert list(the_model_hears(plan)["fields"]) == ["steps.1.headers"]
-    big_sales.refresh_from_db()
-    assert big_sales.steps == [TASK_STEP] and Flow.objects.count() == 1
-
-
-@pytest.mark.parametrize("write", ["flow.flow.update", "flow.flow.create"])
-def test_a_key_named_by_its_secret_draws_the_card(big_sales, write):
-    Secret.objects.create(name="AVISO_KEY", ciphertext=vault.seal("QA-PRUEBA-5678"))
-    plan = _turn(_sent(write, {"Authorization": "Bearer {{secret.AVISO_KEY}}"}), write)
-    assert plan["confirm"]["operation"] == write, plan["append"]
 
 
 def test_a_key_typed_on_the_screen_is_kept_as_typed(big_sales):

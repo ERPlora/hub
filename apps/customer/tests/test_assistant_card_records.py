@@ -20,7 +20,7 @@ from base import cards
 from base.schemas.assistant import names
 from base.tenancy.context import use_hub
 from base.tests.test_assistant_card_values_references import AN_ID
-from base.tests.test_assistant_yes_for_its_card import unless_marked, yes_to_its_card
+from base.tests.test_assistant_yes_for_its_card import unless_marked
 
 from .conftest import HUB_DB, ctx_for, custom_field
 from .test_integration_assistant import customer_writes
@@ -155,17 +155,6 @@ def test_a_name_beside_the_id_of_the_other_card_is_still_read():
     assert shown("customer.customer.merge", by_id_and_name) == {"id": "Ana López", "absorbed": "Carla Gil"}
 
 
-@HUB_DB
-def test_the_yes_to_a_merge_by_ids_merges_those_two_cards_whatever_names_come_beside_them():
-    """Control of the above: the merge keeps the card of ``id`` and absorbs the one of ``absorbed_id``; the cards the
-    names beside them fit are not touched."""
-    arguments, stays = by_their_ids_beside_other_names()
-    done = yes_to_its_card(ctx_for(language="es"), "customer.customer.merge", arguments)
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    merged = dict(Customer.objects.values_list("name", "merged_into_id"))
-    assert merged == {"Ana López": None, "Ana Lopez": stays.id, "Bea Ruiz": None, "Carla Gil": None}
-
-
 # ── A card, a group, a tag or a field said in words beside its own record's id (hub#1280) ─────────────────────────────
 # Every other write of Customers takes its card, group, tag or custom field by its id when it comes (``find_customer``,
 # ``find_group``, ``find_tag``, ``find_field``) and never looks at the words said beside it: the card neither reads nor
@@ -274,65 +263,6 @@ def touched(write: str, kind: str) -> object:
     if kind == "customer":
         return sorted(Customer.objects.live().values_list("name", flat=True))
     return sorted(MODELS[kind].objects.values_list("name", flat=True))
-
-
-@HUB_DB
-@pytest.mark.parametrize(
-    ("write", "datum", "after"),
-    [
-        ("customer.customer.delete", "customer", ["Bea Ruiz"]),
-        ("customer.note.add", "customer", ["Ana López"]),
-        ("customer.group.delete", "group", ["VIP"]),
-        ("customer.tag.delete", "tag", ["Allergic"]),
-    ],
-)
-def test_the_yes_touches_only_the_record_of_the_id_whatever_words_come_beside_it(write, datum, after):
-    """Control of the above: the write acts on the record of the id; the one the words beside it fit is not touched."""
-    (id_datum,) = UNLESS_SAID[write, datum]
-    own, other = two(datum)
-    arguments = {id_datum: str(own.id), datum: other.name, **EXTRA.get(write, {})}
-    done = yes_to_its_card(ctx_for(language="es"), write, arguments)
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert touched(write, datum) == after
-
-
-@HUB_DB
-def test_the_yes_to_a_card_said_by_its_email_deletes_it():
-    """Control: nothing changed between the card and the yes."""
-    ana, _ = two("customer")
-    done = yes_to_its_card(ctx_for(language="es"), "customer.customer.delete", {"customer": ana.email})
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert touched("customer.customer.delete", "customer") == ["Bea Ruiz"]
-
-
-@HUB_DB
-def test_the_yes_deletes_nobody_when_the_email_its_card_was_said_by_is_another_card_s_meanwhile():
-    """The card said «Cliente: Ana López» for ana@example.com; before the yes, that email moves to Bea Ruiz: the yes
-    deletes neither, and the card is drawn again."""
-    ana, bea = two("customer")
-
-    def meanwhile():
-        Customer.objects.filter(pk=ana.pk).update(email="")
-        Customer.objects.filter(pk=bea.pk).update(email=ana.email)
-
-    done = yes_to_its_card(ctx_for(language="es"), "customer.customer.delete", {"customer": ana.email}, meanwhile)
-    assert done["executed"] == []
-    assert touched("customer.customer.delete", "customer") == ["Ana López", "Bea Ruiz"]
-
-
-@HUB_DB
-def test_the_yes_deletes_no_group_when_another_fits_its_name_better_meanwhile():
-    """A group no longer active said by its name; before the yes, somebody creates an active one with that name, which
-    the write would take instead: the yes deletes neither."""
-    CustomerGroup.objects.create(name="VIP", is_active=False)
-    done = yes_to_its_card(
-        ctx_for(language="es"),
-        "customer.group.delete",
-        {"group": "VIP"},
-        lambda: CustomerGroup.objects.create(name="VIP"),
-    )
-    assert done["executed"] == []
-    assert CustomerGroup.objects.filter(name="VIP").count() == 2
 
 
 # ── Groups, tags and custom fields ────────────────────────────────────────────────────────────────────────────────────

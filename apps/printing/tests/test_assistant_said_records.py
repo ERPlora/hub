@@ -9,10 +9,9 @@ from live.context import OperationContext
 from live.operations import get
 
 from apps.printing.models import PrintJob
-from apps.printing.tests.conftest import HUB_DB, RECEIPT, A, age, ctx_for, enqueue, printer, run
+from apps.printing.tests.conftest import HUB_DB, RECEIPT, A, age, ctx_for, enqueue, printer
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
-from base.tests.test_services_assistant import call
+from base.tests.assistant_context import before_its_card
 
 pytestmark = HUB_DB
 
@@ -102,37 +101,11 @@ def test_beside_its_id_the_words_are_neither_read_nor_shown(shop):
         assert ({name: said.get(name) for name in expected}, words in said) == (expected, False), write
 
 
-def test_beside_its_id_the_yes_holds_whatever_the_words_fit_meanwhile(shop):
-    """The words are not read beside the id, so they bind the yes to nothing: a newer job of that number, or the printer
-    they named renamed, before the yes, still lets it act on the record of the id."""
-    cases = [
-        (
-            "printing.job.retry",
-            {"job_id": str(shop["failed"].id), "reference": "T-000123"},
-            lambda: enqueue(source_ref="T-000123"),
-        ),
-        (
-            "printing.printer.test",
-            {"printer_id": str(shop["till"].id), "printer": "zza-cocina"},
-            lambda: run("printing.printer.update", {"printer": "ZZA-Cocina", "name": "ZZA-Cocina 2"}),
-        ),
-    ]
-    for write, arguments, meanwhile in cases:
-        done = yes_to_its_card(ctx_for(language="es"), write, arguments, meanwhile=meanwhile)
-        assert [row["outcome"] for row in done["executed"]] == ["ok"], write
-
-
-@pytest.mark.parametrize(("write", "arguments", "code"), NONE, ids=[w for w, _, _ in NONE])
-def test_words_no_job_fits_draw_no_card_and_the_model_hears_it(shop, write, arguments, code):
-    plan = turn_as(ctx_for(language="es"), call(write, arguments))
-    no_card_but_the_model_hears(plan, code)
-
-
 def test_whoever_may_retry_and_cancel_jobs_is_not_refused_their_card(shop):
     """The check asks no more than the write: a role that only manages the queue sees the card of a retry."""
     jobs_only = OperationContext(scope=A, actor="supervisor", permissions=frozenset({"printing.manage_jobs"}), language="es")
     for write in ("printing.job.retry", "printing.job.cancel"):
-        assert cards.preview(jobs_only, get(write), {"reference": "T-000123"}) == (None, None), write
+        assert before_its_card(jobs_only, get(write), {"reference": "T-000123"}) == (None, None), write
 
 
 def test_whoever_may_do_each_write_without_seeing_printing_gets_its_card_with_what_it_found(shop):
@@ -140,7 +113,7 @@ def test_whoever_may_do_each_write_without_seeing_printing_gets_its_card_with_wh
     unseeing = frozenset(ctx_for().permissions) - {"printing.view_settings"}
     person = OperationContext(scope=A, actor="supervisor", permissions=unseeing, language="es")
     for write, arguments, expected in found_cases(shop, "es"):
-        assert cards.preview(person, get(write), arguments) == (None, None), write
+        assert before_its_card(person, get(write), arguments) == (None, None), write
         said = shown(write, arguments, "es", person)
         assert {name: said.get(name) for name in expected} == expected, write
 
@@ -152,21 +125,3 @@ def test_the_card_names_no_job_to_whoever_may_not_retry_or_cancel_it(shop):
     }
 
 
-def test_the_yes_retries_nothing_when_a_newer_job_of_that_number_comes_before_it(shop):
-    """The card showed the failed receipt T-000123; before the yes the till prints it again (a newer job of that number,
-    the one a retry would take now): the yes retries neither, and the card is shown again."""
-    queued = []
-    done = yes_to_its_card(
-        ctx_for(language="es"), "printing.job.retry", {"reference": "T-000123"},
-        meanwhile=lambda: queued.append(enqueue(source_ref="T-000123").job),
-    )
-    assert (done["executed"], done["confirm"]["operation"]) == ([], "printing.job.retry")
-    assert PrintJob.objects.get(pk=shop["failed"].id).status == PrintJob.Status.FAILED
-    assert PrintJob.objects.get(pk=queued[0].id).retried_at is None
-
-
-def test_the_yes_retries_the_job_its_card_showed(shop):
-    """Positive control: nothing changed between the card and the yes."""
-    done = yes_to_its_card(ctx_for(language="es"), "printing.job.retry", {"reference": "T-000123"})
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert PrintJob.objects.get(pk=shop["failed"].id).status == PrintJob.Status.PENDING

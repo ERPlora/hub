@@ -684,10 +684,10 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 
 ### El asistente
 
-- **La petición es un turno del asistente de la pestaña.** El cuaderno ofrece sus herramientas de página
-  (`page_tools` de `base.assistant.turn`) mientras corre una petición hecha en él: `reports.tool.list` las da. Informes
-  las declara solas (`assistant_page_tools_alone` de su `AppConfig`), así que ese turno no ofrece ninguna herramienta
-  del Hub y el modelo no puede contestar con otra, como la de las estadísticas de ventas; lo que se pide en el panel
+- **La petición es una ronda del asistente de la pestaña.** El cuaderno ofrece sus herramientas de página
+  (`page_tools` de `base.assistant.browser_turn`) mientras corre una petición hecha en él: `reports.tool.list` las da.
+  Informes las declara solas (`assistant_page_tools_alone` de su `AppConfig`), así que esa ronda no ofrece ninguna otra
+  herramienta y el modelo no puede contestar con otra, como la de las estadísticas de ventas; lo que se pide en el panel
   del asistente, también con el cuaderno abierto, sigue con las de siempre. `run_block` (sus
   parámetros dicen las columnas y los filtros de cada fuente que la persona puede usar) la contesta la pantalla con
   `reports.block.run`, que escribe el código en el servidor, guarda el bloque y devuelve en `told` lo que oye el

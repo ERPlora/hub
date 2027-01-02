@@ -655,9 +655,8 @@ horario» de «Termina de configurar tu negocio» (SCHEDULE-F03).
   `A_OVERRIDE_SAID` de `schemas/fields.py`), con las consultas internas `schedule.special_day.find` y
   `schedule.override.find` (`queries/said.py`): la misma `resolve_special_day` y `resolve_override` que corregir y
   borrar, el id primero cuando llega. Corregir y borrar declaran `check` con ellas (`CHECKED` de `tests/test_apps.py`):
-  antes de la tarjeta, el turno busca lo dicho, unas palabras que encajan con varios o con ninguno vuelven al modelo
-  (`schedule.ambiguous_reference`, `not_found`) y la huella de la tarjeta lleva el id encontrado, así que el «sí» vale
-  solo para él (`tests/test_assistant_said_records.py`). Junto al `id`, la tarjeta no lee ni enseña las palabras
+  antes de la tarjeta, el asistente busca lo dicho, unas palabras que encajan con varios o con ninguno vuelven al modelo
+  (`schedule.ambiguous_reference`, `not_found`) (`tests/test_assistant_said_records.py`). Junto al `id`, la tarjeta no lee ni enseña las palabras
   (`unless`). Las dos consultas piden lo que piden esas escrituras, cambiar el horario o borrar, cualquiera de los dos,
   y lo comprueban dentro (`permission=None`, en `OPEN_OPERATIONS` de `tests/test_guardrails_permissions.py`): quien
   corrige o borra sin ver el horario recibe su tarjeta, y sin permiso fijo no salen en el catálogo de Automatizaciones

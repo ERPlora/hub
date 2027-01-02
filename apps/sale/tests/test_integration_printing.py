@@ -19,7 +19,7 @@ from live.operations import get, registry
 from apps.printing.models import PrintJob
 from apps.sale.models.orders import Order
 from apps.sale.models.sales import Sale
-from apps.sale.tests.conftest import HUB_DB, confirmed_by_the_assistant, ctx_for, run
+from apps.sale.tests.conftest import HUB_DB, ctx_for, run
 from base import assistant
 from base.business import paper_date
 from base.models.profile import Profile
@@ -194,7 +194,6 @@ def test_a_reprint_is_a_copy_with_its_own_key_each_time(bar, till):
     assert all(job.reference == out.invoice_number for job in jobs())
 
 
-
 def test_a_reprint_says_when_the_sale_was_charged_not_the_hour_it_prints(bar, till, monkeypatch, in_business_a):
     """A coffee charged at 15:41 and reprinted at 16:20 said «16:20», the device's hour, on the paper
     and not the sale's, the one on its invoice and its QR. The paper brings it, on the business's clock."""
@@ -253,54 +252,6 @@ NO_PRINTER_FOR_THE_SALE = {
     "es": "Ninguna impresora de tiques recibe el papel de esta venta: abre la venta para imprimirlo en este dispositivo.",
     "en": "No receipt printer takes this sale's paper: open the sale to print it on this device.",
 }
-
-
-@pytest.mark.parametrize("language", ["es", "en"])
-def test_from_the_assistant_a_reprint_no_printer_takes_is_not_done_and_says_why(bar, language):
-    sale = {"sale_id": str(charge().id)}
-    row = confirmed_by_the_assistant("sale.sale.print", sale, ctx_for(language=language))
-    said = NO_PRINTER_FOR_THE_SALE[language]
-    assert (row["outcome"], row["code"], row["reason"]) == ("error", "sale.no_printer", {language: said})
-    assert not PrintJob.objects.exists()
-
-
-def test_from_the_assistant_a_reprint_of_a_pending_document_says_it_is_pending(product, till):
-    product("Coffee", "COF", 150, "restaurant.drink")
-    row = confirmed_by_the_assistant("sale.sale.print", {"sale_id": str(charge().id)}, ctx_for(language="es"))
-    assert (row["outcome"], row["code"]) == ("error", "sale.document_pending")
-    assert row["reason"] == {"es": "Su documento fiscal sigue pendiente: abre la venta para emitirlo."}
-
-
-def test_from_the_assistant_a_reprint_whose_record_cannot_be_read_says_it_never_prints_without_its_qr(bar, till):
-    out = charge()
-    PrintJob.objects.all().delete()
-    seller = ctx_for(language="es")
-    blind = dataclasses.replace(seller, permissions=seller.permissions - {"verifactu.view_record"})
-    row = confirmed_by_the_assistant("sale.sale.print", {"sale_id": str(out.id)}, blind)
-    assert (row["outcome"], row["code"]) == ("error", "sale.record_unreadable")
-    assert row["reason"] == {"es": "No se pudo leer su registro de VeriFactu, y su papel nunca se imprime sin su QR."}
-    assert not PrintJob.objects.exists()
-
-
-def test_from_the_assistant_a_bill_no_printer_takes_is_not_done_and_says_why(bar):
-    row = confirmed_by_the_assistant("sale.order.print_bill", {"order_id": str(open_check().id)}, ctx_for(language="es"))
-    assert (row["outcome"], row["code"]) == ("error", "sale.no_printer")
-    assert row["reason"] == {
-        "es": "Ninguna impresora de tiques recibe esta cuenta: ábrela en Ventas para imprimirla en este dispositivo."
-    }
-
-
-def test_from_the_assistant_a_reprint_and_a_bill_a_printer_took_are_done(bar, till):
-    out, order = charge(), open_check()
-    seller = ctx_for(language="es")
-    assert [
-        (row["outcome"], row["code"], row["reason"])
-        for row in (
-            confirmed_by_the_assistant("sale.sale.print", {"sale_id": str(out.id)}, seller),
-            confirmed_by_the_assistant("sale.order.print_bill", {"order_id": str(order.id)}, seller),
-        )
-    ] == [("ok", "", {}), ("ok", "", {})]
-    assert [job.document_type for job in jobs()][1:] == ["receipt", "prebill"]
 
 
 # hub#2563: with a receipt printer and no device to print its queue, the assistant said «I reprinted the ticket» and

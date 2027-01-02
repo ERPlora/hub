@@ -441,18 +441,6 @@ export interface AssistantCallIn {
   shown: string;
 }
 
-/** A tool the model asked for, as the gateway gave it: its id, its name (``demo__item__create``) and its arguments as the model wrote them (JSON text); ``shown``, set by the Hub on the one whose card waits, the fingerprint of what that card showed, which the panel gives back with the calls that wait, so that the yes is for that card alone. */
-export interface AssistantCallInGiven {
-  /** The call's id, as the gateway gave it. */
-  call_id: string;
-  /** The tool's name. */
-  name: string;
-  /** Its arguments, JSON text. */
-  arguments?: string;
-  /** The fingerprint of what the card of this call showed the person; empty while no card was drawn for it. */
-  shown?: string;
-}
-
 export interface AssistantCardOut {
   /** The write, by its operation's name. */
   operation: string;
@@ -478,18 +466,6 @@ export interface AssistantCardOut {
   preview: AssistantFieldOut[] | null;
   /** A write of settings (an app's, or the person's own): it touches no record, so the card names every datum, the first too. */
   settings: boolean;
-}
-
-/** The person's answer to the card of the first pending write: ``accepted``, what it typed when the card asks to type (a word, or how many) and ``stop`` («Cancel all»: this write and the rest of the turn). */
-export interface AssistantDecisionIn {
-  /** The call whose card was answered. */
-  call_id: string;
-  /** true: yes to the card; false: no to this write. */
-  accepted: boolean;
-  /** What the person typed when the card asks to type. */
-  typed?: string;
-  /** true: cancel this write and the rest of the turn. */
-  stop?: boolean;
 }
 
 export interface AssistantExecutedOut {
@@ -587,48 +563,6 @@ export interface AssistantReportOut {
   sent: boolean;
   /** That answer was reported already: nothing new was sent. */
   duplicate: boolean;
-}
-
-/** A turn of the assistant: the whole conversation (the person's browser keeps it), the tools the model asked for that still wait (``pending``) with their ``continuation``, the person's answer to the first one's card, whether the person is setting up the business (``setup``: the checklist goes to the model, read again), the tools the open page offers (``page_tools``) and what it says of itself (``page_now``). */
-export interface AssistantTurnIn {
-  /** The whole conversation, oldest first, in the chat format of role and content. */
-  messages: Record<string, unknown>[];
-  /** The previous turn's continuation. */
-  continuation?: string | null;
-  /** The tools asked for that still wait, as the last turn gave them. */
-  pending?: AssistantCallInGiven[];
-  /** The person's answer to the first one's card. */
-  decision?: AssistantDecisionIn | null;
-  /** The person is setting up the business: the checklist goes along. */
-  setup?: boolean;
-  /** The tools the page open in the browser offers: the model is offered them too, and the page does their calls, so they come back answered in the conversation and never in the calls that wait. */
-  page_tools?: AssistantPageToolIn[];
-  /** What the open page said of itself when the person sent the message, by the name of the tool that says it: the model hears it beside that message, as data, and the conversation never keeps it. */
-  page_now?: Record<string, unknown>;
-}
-
-/** The turn made ready (the route streams it, ``text/event-stream``): the tools' results to keep (``append``), what ran (``executed``), the card of the write that waits (``confirm``) with what still waits (``pending``), and what goes to the gateway (``messages``, ``tools``, ``instructions``, ``continuation``; no tool on the last round of the request); ``stop``, why it goes no further (``assistant.too_many_steps``). */
-export interface AssistantTurnOut {
-  /** The conversation for the gateway. */
-  messages: Record<string, unknown>[];
-  /** The tools' results to keep in the conversation. */
-  append: Record<string, unknown>[];
-  /** What ran in this turn, for its receipts. */
-  executed: AssistantExecutedOut[];
-  /** The card of the write that waits for a yes. */
-  confirm: AssistantCardOut | null;
-  /** The tools asked for that still wait, to send back. */
-  pending: AssistantCallIn[];
-  /** The tools offered to the model; none on the last round. */
-  tools: Record<string, unknown>[];
-  /** The model's instructions for this round. */
-  instructions: string;
-  /** To send back with the next turn. */
-  continuation: string | null;
-  /** Why it goes no further; empty while it may. */
-  stop: string;
-  /** The writes offered that this person runs only with a manager's approval, by operation name: the model says so before their card, and what it wrote beside them is kept with that card. */
-  approvable: string[];
 }
 
 export interface AssistantUsageOut {
@@ -2680,8 +2614,6 @@ declare module '@erplora/ui/sdk' {
     'base.assistant.browser_turn': { input: BrowserTurnIn; output: BrowserTurnOut };
     /** Sends erplora.com's team an assistant's answer the person reports, with the question that led to it and their comment. The reason is incorrect, harmful, not following instructions or other. */
     'base.assistant.report': { input: AssistantReportIn; output: AssistantReportOut };
-    /** One turn of the server's assistant: it runs the reads the model asked for and shows the card of a write that needs a yes. Then it makes the next round ready for the model. A write runs only with the person's yes, and only on what its card showed; a tool the person was not offered never runs. The round goes out with the tools of what was asked, then the ones the open page offers, and the instructions with the person's role and the writes a manager must approve. The last round allowed offers no tool, so the model answers with what was done and what is left; a model that still asks for one stops the turn. */
-    'base.assistant.turn': { input: AssistantTurnIn; output: AssistantTurnOut };
     /** This month's assistant messages of the business as erplora.com counts them: how many were used, of how many, and when they come back. What cannot be read is an error, never a number made up. */
     'base.assistant.usage': { input: Record<string, never>; output: AssistantUsageOut };
     /** The Home's bell: the counters above zero this person may see, gravest first, each with what it means and the screen that deals with it. The apps' own counters, support's answers to the person, for who manages roles those to review, and for who runs the business the events that could not be delivered, the reasons to upgrade its plan and an unpaid invoice of the plan. */

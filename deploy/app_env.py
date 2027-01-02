@@ -52,7 +52,6 @@ SETTINGS = {
     # Only the web service serves the public pages whose sends it checks.
     "RECAPTCHA_ENABLED": Setting(BOOLEAN, ("hub",), "false"),
     "ASSISTANT_BROWSER_HUBS": Setting(SLUGS_OR_ALL, ("hub",), ""),
-    "ASSISTANT_SERVER_CHAT_ENABLED": Setting(BOOLEAN, ("hub",), "true"),
 }
 
 SECRET_NAME = re.compile(r"SECRET|PASSWORD|PASSWD|TOKEN|CREDENTIAL|PRIVATE|DSN|(?:^|_)KEY(?:$|_)", re.IGNORECASE)

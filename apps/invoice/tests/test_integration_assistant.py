@@ -3,7 +3,6 @@ it, never by the title pydantic makes up from the field («Duplicate», «Lines�
 (``base.cards.card``); the names are invoice's: the titles of its schemas and the ``verbose_name`` of its models,
 with their Spanish in its catalog."""
 
-import datetime as dt
 import json
 import uuid
 from pathlib import Path
@@ -15,7 +14,6 @@ from live import assistant as shared
 from live.context import OperationContext, Scope, system_context
 from live.operations import get, registry
 
-from apps.invoice import queries, schemas
 from apps.invoice.models import Invoice, InvoiceSeries, InvoiceType
 from apps.invoice.tests.conftest import HUB_DB, ISSUER, ctx_for, run
 from base import assistant
@@ -23,7 +21,7 @@ import base.cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant import technical_names
 from base.tests.test_assistant_card_values_references import AN_ID
-from base.tests.test_services_assistant import answered, waiting
+from base.tests.assistant_context import before_its_card
 
 LOCALE = Path(apps.get_app_config("invoice").path) / "frontend/locale"
 SCREENS = json.loads((LOCALE / "es.json").read_text())["invoice"]
@@ -110,10 +108,8 @@ def test_the_card_names_a_series_next_number_as_its_form_does():
 
 
 # ── Rectifying by asking the assistant (INVOICE-F08) ──────────────────────────────────────────────────────────────
-# Against the Hub's real assistant turn (``base.assistant.turn``): «rectifica la factura … porque el precio estaba mal»
-# offers the preview and the rectification; the preview (``invoice.invoice.rectification_preview``) is a read, so it
-# runs by itself and goes back to the model with the rectifying invoice that would be born (no number taken); the
-# rectification is a dangerous write: it waits on its card and issues only after the person types the word.
+# The preview (``invoice.invoice.rectification_preview``) is a read that tells the rectifying invoice that would be born
+# (no number taken); the rectification is a dangerous write whose card says what it will do.
 
 REASON = "el precio estaba mal"
 
@@ -139,12 +135,6 @@ def asked(*calls):
     }
 
 
-def turn(*calls, role="hub_admin", decision=None):
-    """A turn of the assistant of a person with ``role``, in Spanish, answering the model's ``calls``."""
-    data = {"messages": [ask(), *([asked(*calls)] if calls else [])], "pending": list(calls), "decision": decision}
-    return run("base.assistant.turn", data, ctx_for(role, language="es")).model_dump(mode="json")
-
-
 def an_invoice():
     line = {"description": "Corte", "quantity": "1", "unit_price": 10000, "tax_rate": "21"}
     return run(
@@ -155,12 +145,6 @@ def an_invoice():
 
 def rectifications():
     return Invoice.objects.filter(invoice_type__startswith="R")
-
-
-@HUB_DB
-def test_rectifying_an_invoice_offers_the_preview_and_the_rectification(issuer):
-    names = [tool["name"] for tool in turn()["tools"]]
-    assert {"invoice__invoice__rectification_preview", "invoice__invoice__rectify"} <= set(names)
 
 
 def test_the_rectification_tells_the_assistant_to_read_its_preview_first_and_to_name_that_invoice():
@@ -178,112 +162,6 @@ def on_screen(invoice_type: str) -> str:
         return str(InvoiceType(invoice_type).label)
 
 
-@HUB_DB
-def test_the_preview_runs_by_itself_and_tells_the_model_the_invoice_that_would_be_born(issuer, today):
-    original = an_invoice()
-    plan = turn(call("invoice.invoice.rectification_preview", {"number": original.number, "reason": REASON}))
-    assert plan["confirm"] is None
-    assert [(row["name"], row["kind"], row["outcome"]) for row in plan["executed"]] == [
-        ("invoice.invoice.rectification_preview", "query", "ok")
-    ]
-    told = json.loads(plan["append"][0]["content"])
-    assert (told["original"]["number"], told["invoice_type"], told["reason"], told["next_number"]) == (
-        original.number,
-        on_screen("R1"),
-        REASON,
-        f"RECT-{today.year}-000001",
-    )
-    assert (told["base_amount"], told["tax_amount"], told["total_amount"]) == ("-100,00\xa0€", "-21,00\xa0€", "-121,00\xa0€")
-    assert Invoice.objects.get(pk=original.id).status == "issued"
-    assert not rectifications().exists()
-    assert not InvoiceSeries.objects.filter(code="RECT").exists()
-
-
-@HUB_DB
-def test_what_cannot_be_rectified_the_preview_says_why_in_the_persons_language_and_no_card_comes(issuer):
-    original = an_invoice()
-    rect = run("invoice.invoice.rectify", {"number": original.number, "reason": "x"}).invoice
-    # The person's request is in Spanish: what the model is told, and says, is why in Spanish.
-    with translation.override("es"):
-        plan = turn(call("invoice.invoice.rectification_preview", {"number": rect.number, "reason": REASON}))
-        why = str(queries.rectifying.CANNOT_RECTIFY_RECTIFICATION)
-    assert plan["confirm"] is None
-    assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [
-        ("error", "invoice.cannot_rectify_rectification")
-    ]
-    assert json.loads(plan["append"][0]["content"])["error"]["message"] == why != str(queries.rectifying.CANNOT_RECTIFY_RECTIFICATION)
-    assert rectifications().count() == 1
-
-
-@HUB_DB
-def test_the_rectification_waits_on_its_dangerous_card_naming_the_invoice_and_the_reason(issuer):
-    original = an_invoice()
-    rectify = call("invoice.invoice.rectify", {"number": original.number, "reason": REASON})
-    plan = turn(rectify)
-    card = plan["confirm"]
-    assert (card["operation"], card["risk"], card["confirm_word"], card["blocked"]) == (
-        "invoice.invoice.rectify",
-        "high",
-        "CONFIRMAR",
-        False,
-    )
-    assert [(field["name"], field["value"]) for field in card["fields"]] == [
-        ("number", original.number),
-        ("reason", REASON),
-    ]
-    assert waiting(plan) == [rectify]
-    assert not rectifications().exists()
-
-
-@HUB_DB
-def test_typing_the_word_issues_the_rectification_the_preview_said(issuer, today):
-    original = an_invoice()
-    seen = run("invoice.invoice.rectification_preview", {"number": original.number, "reason": REASON})
-    rectify = call("invoice.invoice.rectify", {"number": seen.original.number, "reason": REASON})
-    plan = answered(rectify, decision={"call_id": "c1", "accepted": True, "typed": " confirmar "}, turn_of=turn)
-    assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("ok", "")]
-    rect = rectifications().get()
-    assert (rect.rectifies_id, rect.number, rect.invoice_type, rect.total_amount, rect.issue_date, rect.created_by) == (
-        original.id,
-        seen.next_number,
-        seen.invoice_type,
-        seen.total_amount,
-        today,
-        "tester",
-    )
-    assert Invoice.objects.get(pk=original.id).status == "cancelled"
-
-
-@HUB_DB
-@pytest.mark.parametrize(
-    "decision",
-    [
-        {"call_id": "c1", "accepted": False},
-        {"call_id": "c1", "accepted": True, "typed": "sí"},
-        {"call_id": "c1", "accepted": False, "stop": True},
-    ],
-    ids=["cancel", "wrong-word", "cancel-all"],
-)
-def test_without_the_word_nothing_is_issued_and_the_original_stays_issued(issuer, decision):
-    original = an_invoice()
-    plan = turn(call("invoice.invoice.rectify", {"number": original.number, "reason": REASON}), decision=decision)
-    assert [row["outcome"] for row in plan["executed"]] == ["cancelled"]
-    assert Invoice.objects.get(pk=original.id).status == "issued"
-    assert not rectifications().exists()
-    assert not InvoiceSeries.objects.filter(code="RECT").exists()
-
-
-@HUB_DB
-def test_a_rectification_dated_another_day_is_refused_even_with_the_word_typed(issuer, today):
-    original = an_invoice()
-    yesterday = str(today - dt.timedelta(days=1))
-    rectify = call("invoice.invoice.rectify", {"number": original.number, "reason": REASON, "issue_date": yesterday})
-    plan = answered(rectify, decision={"call_id": "c1", "accepted": True, "typed": "CONFIRMAR"}, turn_of=turn)
-    assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("error", "invoice.rectify_date_not_allowed")]
-    assert Invoice.objects.get(pk=original.id).status == "issued"
-    assert not rectifications().exists()
-
-
 # ── What rectifying will do, on its card (BASE-F98's hook) ─────────────────────────────────────────────────────────
 # The card of the rectification lists not only what it sends (the number and the reason) but the rectifying invoice it
 # issues: through base's hook it shows, before the word is typed, what invoice.invoice.rectification_preview answers
@@ -299,7 +177,7 @@ def name_of(code: str, language: str) -> str:
 
 
 def preview_of(number: str, language: str) -> list[dict]:
-    failure, preview = base.cards.preview(
+    failure, preview = before_its_card(
         ctx_for(language=language), get("invoice.invoice.rectify"), {"number": number, "reason": REASON}
     )
     assert failure is None
@@ -331,77 +209,6 @@ def test_the_rectification_card_shows_the_rectifying_invoice_with_its_amounts_in
     assert [field["label"] for field in preview] == card_labels(SCREENS)
     assert [field["label"] for field in preview_of(original.number, "en")] == card_labels(SCREENS_EN)
     assert shared.preview_of(get("invoice.invoice.rectify"))["fields"] == PREVIEWED
-
-
-@HUB_DB
-def test_the_card_the_person_sees_carries_that_preview_and_takes_no_number(issuer, today):
-    original = an_invoice()
-    plan = turn(call("invoice.invoice.rectify", {"number": original.number, "reason": REASON}))
-    card = plan["confirm"]
-    assert (card["operation"], card["confirm_word"]) == ("invoice.invoice.rectify", "CONFIRMAR")
-    assert [(field["name"], field["value"]) for field in card["preview"]] == [
-        ("invoice_type", name_of("R1", "es")),
-        ("next_number", f"RECT-{today.year}-000001"),
-        ("base_amount", -10000),
-        ("tax_amount", -2100),
-        ("total_amount", -12100),
-    ]
-    # Numbering is never optimistic: reading it takes no number, nor even creates this year's RECT series.
-    assert not InvoiceSeries.objects.filter(code="RECT").exists()
-    assert not rectifications().exists()
-
-
-@HUB_DB
-def test_typing_the_word_issues_exactly_the_number_the_card_said(issuer, today):
-    original = an_invoice()
-    rectify = call("invoice.invoice.rectify", {"number": original.number, "reason": REASON})
-    drawn = turn(rectify)
-    said = {field["name"]: field["value"] for field in drawn["confirm"]["preview"]}
-    turn(*drawn["pending"], decision={"call_id": "c1", "accepted": True, "typed": "CONFIRMAR"})
-    rect = rectifications().get()
-    assert (rect.number, name_of(rect.invoice_type, "es"), rect.base_amount, rect.tax_amount, rect.total_amount) == (
-        said["next_number"],
-        said["invoice_type"],
-        said["base_amount"],
-        said["tax_amount"],
-        said["total_amount"],
-    )
-
-
-@HUB_DB
-def test_another_rectification_issued_after_the_card_takes_its_number_and_the_yes_shows_the_next_first(issuer, today):
-    """The card says the next number, not one kept for it (INVOICE-F08, «Si falla»): another rectification issued
-    before the yes takes it, and the yes issues nothing — the card comes again with the next number — until it is
-    answered: a yes is for what its card showed."""
-    original, other = an_invoice(), an_invoice()
-    rectify = call("invoice.invoice.rectify", {"number": original.number, "reason": REASON})
-    drawn = turn(rectify)
-    said = {field["name"]: field["value"] for field in drawn["confirm"]["preview"]}["next_number"]
-    first = run("invoice.invoice.rectify", {"number": other.number, "reason": "otro"}).invoice
-    yes = {"call_id": "c1", "accepted": True, "typed": "CONFIRMAR"}
-
-    again = turn(*drawn["pending"], decision=yes)
-
-    assert again["executed"] == [] and not rectifications().filter(rectifies_id=original.id).exists()
-    shown = {field["name"]: field["value"] for field in again["confirm"]["preview"]}["next_number"]
-    assert (first.number, shown) == (said, f"RECT-{today.year}-000002")
-    turn(*again["pending"], decision=yes)
-    assert rectifications().get(rectifies_id=original.id).number == shown
-
-
-@HUB_DB
-def test_asked_straight_to_rectify_what_cannot_be_the_card_does_not_come_and_says_why(issuer):
-    """Without reading the preview first, a rectifying invoice asked to be rectified: the card's preview cannot be read,
-    so no card (nothing is confirmed blind) and the model hears why, in the person's language."""
-    original = an_invoice()
-    rect = run("invoice.invoice.rectify", {"number": original.number, "reason": "x"}).invoice
-    with translation.override("es"):
-        plan = turn(call("invoice.invoice.rectify", {"number": rect.number, "reason": REASON}))
-        why = str(queries.rectifying.CANNOT_RECTIFY_RECTIFICATION)
-    assert (plan["confirm"], plan["pending"], plan["executed"]) == (None, [], [])
-    error = json.loads(plan["append"][0]["content"])["error"]
-    assert (error["code"], error["message"]) == ("invoice.cannot_rectify_rectification", why)
-    assert rectifications().count() == 1
 
 
 # ── The kind of a rectification, by its name ───────────────────────────────────────────────────────────────────────
@@ -437,7 +244,7 @@ def test_the_kinds_the_card_names_are_those_its_write_takes():
 
 
 def previewed_kind(number: str, language: str, **more) -> dict:
-    failure, preview = base.cards.preview(
+    failure, preview = before_its_card(
         ctx_for(language=language), get("invoice.invoice.rectify"), {"number": number, "reason": REASON, **more}
     )
     assert failure is None
@@ -460,20 +267,6 @@ def test_a_ticket_is_previewed_by_the_name_of_its_own_kind(issuer, language):
     ticket = run("invoice.invoice.create", {"series_code": "TICKET", "lines": [line]})
     kind = previewed_kind(ticket.number, language, rectification_type="R4")
     assert kind["value"] == name_of("R5", language)
-
-
-@HUB_DB
-def test_the_model_reads_the_type_by_its_name_and_the_write_keeps_the_code(issuer):
-    """The read tells the model the type as the screens name it, and the record is issued with its code."""
-    original = an_invoice()
-    arguments = {"number": original.number, "reason": REASON, "rectification_type": "R4"}
-    told = json.loads(turn(call("invoice.invoice.rectification_preview", arguments))["append"][0]["content"])
-    assert told["invoice_type"] == on_screen("R4") != "R4"
-    plan = answered(
-        call("invoice.invoice.rectify", arguments), decision={"call_id": "c1", "accepted": True, "typed": "CONFIRMAR"}, turn_of=turn
-    )
-    assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("ok", "")]
-    assert rectifications().get().invoice_type == "R4"
 
 
 # ── The record a write names by its id, by its name ───────────────────────────────────────────────────────────────────
@@ -779,18 +572,3 @@ def test_whoever_may_run_a_write_reads_the_record_its_card_names():
 # ── A series asked for with a code of another shape (INVOICE-F12) ───────────────────────────────────────────────────
 
 
-@HUB_DB
-def test_a_series_with_a_code_of_another_shape_gets_no_card_and_the_model_hears_what_a_code_takes():
-    """The code is checked before the card, as the screen checks it: no card for data the operation refuses, and the
-    model hears, in the person's language, what a code takes (letters, digits, hyphens and underscores), never
-    pydantic's pattern."""
-    wrong = {"code": "E2E-?", "name": "Online", "invoice_type": "F1", "year": 2026}
-    with translation.override("es"):
-        plan = turn(call("invoice.series.create", wrong))
-        why = str(schemas.series.SERIES_CODE_INVALID)
-    assert (plan["confirm"], plan["executed"]) == (None, [])
-    error = json.loads(plan["append"][0]["content"])["error"]
-    assert (error["code"], set(error["fields"])) == ("invalid_payload", {"code"})
-    assert error["fields"]["code"].endswith(why)
-    assert why.startswith("Usa solo letras sin tilde")
-    assert not InvoiceSeries.objects.filter(code="E2E-?").exists()

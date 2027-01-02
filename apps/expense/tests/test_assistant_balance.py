@@ -4,7 +4,6 @@ else, the assistant took one off the other."""
 
 import dataclasses
 import datetime as dt
-import json
 
 import pytest
 from live.operations import get
@@ -13,9 +12,7 @@ from live.sensitive import hidden
 from apps.expense.schemas import BalanceOut
 from apps.expense.tests.conftest import HUB_DB, ctx_for, make_expense, ready_to_confirm, run
 from apps.invoice.tests.manual import line, manual
-from base.tests.test_assistant_yes_for_its_card import turn_as
 from base.operation_description import description_of
-from base.tests.test_services_assistant import call
 
 #: Noon of 18 December 2026 in Madrid.
 DEC_18 = ("Europe/Madrid", dt.datetime(2026, 12, 18, 11, 0, tzinfo=dt.UTC))
@@ -44,26 +41,6 @@ def books(charged: list[int], spent: list[dict]) -> None:
     for position, expense in enumerate(spent):
         make = ready_to_confirm if expense["kind"] == "invoice" else make_expense
         make(status="confirmed", issue_date=DEC_5, **{"number": f"F-{position}", **expense})
-
-
-@HUB_DB
-@pytest.mark.parametrize("language", ["es", "en"])
-@pytest.mark.parametrize(
-    ("charged", "code"),
-    [pytest.param(100000, "vat_due_taken_off", id="to-pay"), pytest.param(1000, "vat_to_offset_counted", id="to-offset")],
-)
-def test_the_assistant_reads_beside_the_result_that_its_vat_is_settled(
-    at, issuer, nothing_leaves, language, charged, code
-):
-    at(DEC_18)
-    books([charged], [invoice(10000, "21.00", 2100)])
-    person = ctx_for(language=language)
-    heard = json.loads(turn_as(person, call(SUMMARY, {"period": "this_month"}))["append"][0]["content"])
-    assert heard["result_is"] == NAMES[language][code]
-    assert "result_is" not in heard.get("screen_names", {})
-    keys = list(heard)
-    assert keys[keys.index("result") + 1] == "result_is"
-    assert {"vat_due", "vat_to_offset"} <= set(keys)
 
 
 def test_the_assistant_hears_what_the_result_is_before_it_asks_for_it():

@@ -20,8 +20,7 @@ from base import cards
 from base.tenancy.context import use_hub
 from base.tests.test_assistant import technical_names
 from base.tests.test_assistant_card_values_references import AN_ID
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, unless_marked, yes_to_its_card
-from base.tests.test_services_assistant import asked, call
+from base.tests.test_assistant_yes_for_its_card import unless_marked
 
 A_MISSING_ID = "0192f0b2-3333-7000-8000-000000000003"
 SCREENS = {
@@ -219,17 +218,6 @@ BY_ITS_NAME = [
 DELETE_BY_ITS_NAME = "elimina Ejemplo QA junto con todas sus líneas; entiendo que no se puede deshacer"
 
 
-def owner_in(language: str = "es") -> OperationContext:
-    return dataclasses.replace(ctx_for("hub_owner"), language=language)
-
-
-def turn_of(ctx: OperationContext, said: str, write: dict, decision: dict | None = None) -> dict:
-    """``base.assistant.turn`` after the model asked for ``write`` on the person's request ``said``."""
-    op = get("base.assistant.turn")
-    data = {"messages": [{"role": "user", "content": said}, asked(write)], "pending": [write], "decision": decision}
-    return op(ctx, op.input.model_validate(data)).model_dump(mode="json")
-
-
 @HUB_DB
 @pytest.mark.parametrize(("write", "rest"), BY_ITS_NAME)
 def test_a_write_on_an_item_said_by_its_name_says_the_item_it_finds(write, rest):
@@ -247,76 +235,6 @@ def test_an_employee_who_sees_the_items_is_told_which_one_by_its_name():
     Item.objects.create(name="Mesa 4")
     assert shown("demo.item.add_line", {"called": "Mesa 4"}, ctx=ctx_for("hub_employee")) == {"called": "Mesa 4"}
     assert shown("demo.item.add_line", {"called": "Mesa 4"}, ctx=without("demo.view", "demo.manage")) == {}
-
-
-@HUB_DB
-def test_the_item_of_the_issue_said_by_its_own_name_alone_gets_its_card_and_goes_with_the_yes():
-    """«elimina Ejemplo QA junto con todas sus líneas»: the model sends the name it heard, never asks for the UUID; the
-    card says «Elemento: Ejemplo QA» and nothing is deleted until the person types the word."""
-    item = Item.objects.create(name="Ejemplo QA")
-    write = call("demo.item.delete", {"called": "Ejemplo QA"})
-
-    plan = turn_of(owner_in(), DELETE_BY_ITS_NAME, write)
-
-    card = plan["confirm"]
-    assert (card["operation"], card["risk"]) == ("demo.item.delete", "high")
-    assert [(field["name"], field["label"], field["value"]) for field in card["fields"]] == [
-        ("called", SCREENS["es"]["detail"]["title"], "Ejemplo QA")
-    ]
-    [waiting] = plan["pending"]
-    assert ({key: waiting[key] for key in write}, plan["executed"]) == (write, [])
-    assert Item.objects.filter(pk=item.pk).exists()
-
-    yes = {"call_id": "c1", "accepted": True, "typed": card["confirm_word"]}
-    done = turn_of(owner_in(), DELETE_BY_ITS_NAME, waiting, decision=yes)
-
-    assert done["executed"][0]["outcome"] == "ok"
-    assert not Item.objects.filter(pk=item.pk).exists()
-
-
-@HUB_DB
-def test_the_yes_deletes_only_the_item_its_card_showed_although_another_fits_the_name_better_meanwhile():
-    """hub#1208: «elimina mesa» shows «Mesa 4»; somebody creates «Mesa» before the yes. The yes, with the call as the
-    turn gave it back (the panel's way), deletes nothing: the card now says «Mesa», and only its yes deletes it."""
-    shown = Item.objects.create(name="Mesa 4")
-    plan = turn_of(owner_in(), "elimina mesa", call("demo.item.delete", {"called": "mesa"}))
-    assert [(field["name"], field["value"]) for field in plan["confirm"]["fields"]] == [("called", "Mesa 4")]
-    other = Item.objects.create(name="Mesa")
-    [waiting] = plan["pending"]
-    yes = {"call_id": "c1", "accepted": True, "typed": plan["confirm"]["confirm_word"]}
-
-    again = turn_of(owner_in(), "elimina mesa", waiting, decision=yes)
-
-    assert again["executed"] == []
-    assert [(field["name"], field["value"]) for field in again["confirm"]["fields"]] == [("called", "Mesa")]
-    assert Item.objects.filter(pk=shown.pk).exists() and Item.objects.filter(pk=other.pk).exists()
-    [waiting] = again["pending"]
-    done = turn_of(owner_in(), "elimina mesa", waiting, decision=yes)
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert list(Item.objects.values_list("pk", flat=True)) == [shown.pk]
-
-
-@HUB_DB
-@pytest.mark.parametrize(("write", "rest"), BY_ITS_NAME)
-def test_a_name_two_items_share_draws_no_card_and_the_model_hears_it(write, rest):
-    """Two items called the same: no card that would act on either; the model hears ``demo.item_ambiguous`` and asks
-    the person which one (the data are checked before any card is drawn)."""
-    Item.objects.create(name="Ejemplo QA")
-    Item.objects.create(name="Ejemplo QA", note="the other one")
-    asked_for = call(write, {"called": "Ejemplo QA", **rest})
-
-    plan = turn_of(owner_in(), DELETE_BY_ITS_NAME, asked_for)
-
-    no_card_but_the_model_hears(plan, "demo.item_ambiguous")
-    assert Item.objects.count() == 2
-
-
-@HUB_DB
-def test_a_name_no_item_has_draws_no_card():
-    Item.objects.create(name="Barra")
-    plan = turn_of(owner_in(), DELETE_BY_ITS_NAME, call("demo.item.delete", {"called": "Ejemplo QA"}))
-    no_card_but_the_model_hears(plan, "not_found")
-    assert Item.objects.count() == 1
 
 
 # ── An item that comes by its id with the name of another one beside it (hub#1272) ────────────────────────────────────
@@ -342,19 +260,3 @@ def test_an_item_that_comes_by_its_id_names_no_other_one_said_beside_it(write, r
         assert (said["id"], "called" in said, "Terraza" in said.values()) == ("Mesa 4", False, False), (write, language)
 
 
-def everything_of(item: Item) -> tuple:
-    """``item`` and its lines, as the writes of Demo change them."""
-    row = Item.objects.filter(pk=item.pk).values_list("name", "status", "note", "updated_at").first()
-    return row, sorted(item.lines.values_list("text", "qty"))
-
-
-@HUB_DB
-@pytest.mark.parametrize(("write", "rest"), BY_ITS_NAME)
-def test_the_yes_to_an_item_that_comes_by_its_id_runs_on_it_whatever_name_is_said_beside_it(write, rest):
-    """Control of the above: the write acts on the item of the id, never on the one the name beside it fits."""
-    item = Item.objects.create(name="Mesa 4")
-    other = Item.objects.create(name="Terraza")
-    before = everything_of(other), everything_of(item)
-    done = yes_to_its_card(owner_in(), write, {"id": str(item.id), "called": "terraza", **rest})
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert (everything_of(other), everything_of(item) != before[1]) == (before[0], True)

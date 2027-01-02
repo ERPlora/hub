@@ -1,5 +1,5 @@
 // The Hub's configuration of the shared assistant (`@erplora/ui/components`, `configureAssistant`, done in main.ts):
-// a turn goes to `base.assistant.turn`'s route; the allowance and a report go through base's operations;
+// the chat is the assistant that works from the browser; the allowance and a report go through base's operations;
 // whoever sees the Home uses it and whoever administers the business upgrades the plan, on erplora.com's page the
 // Home's block gives; the verbs of the writes and the platform's screens are base's catalogue (the server's guardrail
 // keeps them complete: base/tests/test_assistant.py); a write a manager must approve goes through the managers'
@@ -49,8 +49,7 @@ const said = (catalogue: unknown) => (key: string) =>
   String(key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], catalogue));
 
 describe('HUB_ASSISTANT: where things go', () => {
-  it("a turn goes to base.assistant.turn's route, and a manager's pass with it only while the turn is repeated", async () => {
-    expect(HUB_ASSISTANT.turnUrl).toBe('/api/assistant/turn');
+  it("a manager's pass goes with a request only while it is repeated", async () => {
     const QUESTION = { operation: 'demo.item.create', label: 'Create an item', fingerprint: 'f'.repeat(64) };
     const passes: (string | undefined)[] = [];
     await withApproval(
@@ -88,10 +87,6 @@ describe('HUB_ASSISTANT: where things go', () => {
 });
 
 describe('HUB_ASSISTANT: at boot', () => {
-  it("a business's hub boots the panel with the Hub's configuration as it is", () => {
-    expect(hubAssistant(spaDocument('es'), assistantPage())).toBe(HUB_ASSISTANT);
-  });
-
   /** The configuration of a page whose Home's block says `home`. */
   function bootedWith(home: Record<string, unknown>) {
     const doc = spaDocument('es');
@@ -99,34 +94,32 @@ describe('HUB_ASSISTANT: at boot', () => {
     return hubAssistant(doc, assistantPage());
   }
 
-  it('the assistant of the browser is there only where the Hub says it is on; off, nothing changes', () => {
-    expect(bootedWith({ assistant_browser: false })).toBe(HUB_ASSISTANT);
-    expect(HUB_ASSISTANT.browser).toBeUndefined();
+  it("where the Hub says the business has it, the assistant is the one that works from the browser, the only one", () => {
     const on = bootedWith({ assistant_browser: true });
-    expect(on).toEqual({ ...HUB_ASSISTANT, browser: expect.objectContaining({ turnUrl: '/api/assistant/browser/turn' }), report: expect.any(Function) });
+    expect(on).toEqual({
+      ...HUB_ASSISTANT,
+      browser: expect.objectContaining({ turnUrl: '/api/assistant/browser/turn', only: true }),
+      report: expect.any(Function),
+    });
     const own = bootedWith({ assistant_browser: true, platform: true });
-    expect([own.browser !== undefined, own.spentNoteKey]).toEqual([true, 'base.system.usage.platform']);
+    expect([own.browser?.only, own.spentNoteKey]).toEqual([true, 'base.system.usage.platform']);
   });
 
-  it('where the chat does not run on the server, the assistant of the browser is the only one; where it does, beside it', () => {
-    expect(bootedWith({ assistant_browser: true, assistant_server: false }).browser).toEqual(expect.objectContaining({ turnUrl: '/api/assistant/browser/turn', only: true }));
-    expect(bootedWith({ assistant_browser: true, assistant_server: true }).browser?.only).toBe(false);
-    expect(bootedWith({ assistant_browser: true }).browser?.only).toBe(false);
+  it('where it is not on, the business has no assistant: nobody sees its button', () => {
+    const everyone = session(['base.view_home', 'base.administer_hub']);
+    for (const off of [bootedWith({ assistant_browser: false }), hubAssistant(spaDocument('es'), assistantPage())]) {
+      expect(off.browser).toBeUndefined();
+      expect(off.canUse?.(everyone)).toBe(false);
+    }
   });
 
-  it('with both assistants, a report says which one gave the answer', async () => {
+  it('a report says the answer came from the assistant of the browser', async () => {
     const { report } = bootedWith({ assistant_browser: true });
-    const assistant = createAssistant({ storage: memoryStorage(), openStorage: memoryStorage(), post: async () => undefined });
-    installAssistant(assistant);
     const call = vi.fn(async () => ({ sent: true, duplicate: false }));
     const client = { api: { call } } as unknown as LiveClient;
     const bad = { message_id: 'b1', reason: 'other' as const, answer: 'Hola' };
-    for (const mode of ['server', 'browser'] as const) {
-      assistant.state.thread.mode = mode;
-      await report!(client, bad);
-      expect(call).toHaveBeenLastCalledWith('base.assistant.report', { ...bad, mode });
-    }
-    installAssistant(undefined);
+    await report!(client, bad);
+    expect(call).toHaveBeenLastCalledWith('base.assistant.report', { ...bad, mode: 'browser' });
   });
 });
 

@@ -7,24 +7,18 @@ INVOICE-F06, INVOICE-F08, INVOICE-F18, INVOICE-F19, INVOICE-F26, INVOICE-F28, IN
 INVOICE-F35, INVOICE-F37, BASE-F97)."""
 
 import pytest
-from live.context import system_context
 from live.meta import all_live_app_configs
 from live.operations import get, registry
 
-from apps.invoice.models_quote import Quote
 from apps.invoice.schemas.fields import A_CUSTOMER_SAID, A_SALE_SAID, AN_INVOICE_SAID
 from apps.invoice.schemas.quotes import A_QUOTE_CUSTOMER_SAID, A_QUOTE_SAID
-from apps.invoice.tests.conftest import HUB_DB, A, ctx_for, ctx_with, run
+from apps.invoice.tests.conftest import HUB_DB, ctx_for, run
 from apps.invoice.tests.manual import LINE, manual
 from apps.invoice.tests.quoted import WORK, make_quote
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, unless_marked, yes_to_its_card
-from base.tests.test_services_assistant import call
+from base.tests.test_assistant_yes_for_its_card import unless_marked
 
 pytestmark = HUB_DB
-
-#: The permissions to see invoices and quotes, which none of the writes below asks.
-SEEING = {"invoice.view_invoice", "invoice.view_all_invoices", "invoice.view_quote"}
 
 
 @pytest.fixture
@@ -59,21 +53,6 @@ def found_cases(office: dict) -> list[tuple[str, dict, dict]]:
         ("invoice.quote.mark_sent", {"number": said_quote}, {"number": quote}),
         ("invoice.quote.convert", {"number": said_quote, "customer": "Luis"}, {"number": quote, "customer": "Luis Gómez"}),
         ("invoice.quote_email.send", {"number": said_quote}, {"number": quote}),
-    ]
-
-
-def several_cases(office: dict) -> list[tuple[str, dict, str]]:
-    """«Ana» is «Ana García» or «Ana Pérez»; the start of a number two invoices or quotes share is neither: a number is
-    taken whole. The refusal the model hears instead of a card."""
-    shared = office["invoices"][0][:-1]
-    return [
-        ("invoice.invoice.create", {"lines": [LINE], "customer": "Ana"}, "customer.customer_ambiguous"),
-        ("invoice.invoice.substitute", {"number": office["ticket"], "customer": "Ana"}, "customer.customer_ambiguous"),
-        ("invoice.quote.create", {"lines": [WORK], "customer": "Ana"}, "customer.customer_ambiguous"),
-        ("invoice.quote.update", {"number": office["quote"], "customer": "Ana"}, "customer.customer_ambiguous"),
-        ("invoice.quote.convert", {"number": office["quote"], "customer": "Ana"}, "customer.customer_ambiguous"),
-        ("invoice.invoice.mark_paid", {"number": shared}, "invoice.not_found"),
-        ("invoice.quote.accept", {"number": office["quote"][:-1]}, "invoice.quote_not_found"),
     ]
 
 
@@ -139,73 +118,6 @@ def test_what_is_said_by_words_is_shown_as_what_the_write_finds(office):
         for language in ("es", "en"):
             said = card_of(write, arguments, language)
             assert {name: said.get(name) for name in expected} == expected, (write, language)
-
-
-@pytest.mark.parametrize("case", range(7))
-def test_words_several_records_fit_draw_no_card_and_the_model_hears_it(office, case):
-    write, arguments, code = several_cases(office)[case]
-    no_card_but_the_model_hears(turn_as(ctx_for(language="es"), call(write, arguments)), code)
-
-
-@pytest.mark.parametrize(("write", "arguments", "code"), NONE, ids=[w for w, _, _ in NONE])
-def test_words_no_record_fits_draw_no_card(office, write, arguments, code):
-    no_card_but_the_model_hears(turn_as(ctx_for(language="es"), call(write, arguments)), code)
-
-
-def test_whoever_may_issue_and_quote_without_seeing_invoices_or_quotes_passes_each_check(office):
-    """A role of the business's own with every permission of Invoicing but those to see: each write's check asks what
-    the write asks, so it lets them through and the card is drawn. Printing is seeing, and the accountant's turn below
-    draws it. An email's card also shows the address it goes to, read from the emails already sent with the permission
-    to send: the same one whoever sees everything is shown."""
-    person = ctx_with("base.view_home", *(invoicing_permissions() - SEEING), language="es")
-    for write, arguments, expected in found_cases(office):
-        if write == "invoice.invoice.print":
-            continue
-        assert cards.checked(person, get(write), arguments) is None, write
-        plan = turn_as(person, call(write, arguments))
-        assert (plan["confirm"] or {}).get("operation") == write, (write, plan["executed"])
-        shown = {field["name"]: field["value"] for field in plan["confirm"]["fields"]}
-        assert {name: shown.get(name) for name in expected} == expected, write
-        everything = turn_as(ctx_for(language="es"), call(write, arguments))
-        assert plan["confirm"]["preview"] == everything["confirm"]["preview"], write
-
-
-def test_whoever_may_only_quote_gets_no_card_to_convert_a_quote_and_hears_no_customer(office):
-    """Converting a quote issues its invoice, which asks for the permission to issue: whoever may only make quotes is
-    refused before the card, and the customer the words name is not told to them."""
-    person = ctx_with("base.view_home", "invoice.add_quote", language="es")
-    plan = turn_as(person, call("invoice.quote.convert", {"number": office["quote"], "customer": "Luis"}))
-    refused = [(done["outcome"], done["code"]) for done in plan["executed"]]
-    assert (plan["confirm"], refused) == (None, [("refused", "permission_denied")])
-    assert "Gómez" not in str(plan)
-
-
-def test_the_accountant_prints_an_invoice_said_by_its_number_and_hears_no_customer_of_a_document(office):
-    """The accountancy firm prints everyone's invoices and issues nothing: asked to make one out to Luis, it hears no
-    customer's name and gets no card."""
-    accountant = ctx_for("hub_accountant", language="es")
-    printed = turn_as(accountant, call("invoice.invoice.print", {"number": office["invoices"][0]}))
-    assert printed["confirm"]["operation"] == "invoice.invoice.print"
-    for write, arguments in (
-        ("invoice.invoice.create", {"lines": [LINE], "customer": "Luis"}),
-        ("invoice.quote.update", {"number": office["quote"], "customer": "Luis"}),
-    ):
-        plan = turn_as(accountant, call(write, arguments))
-        assert (plan["confirm"], plan["pending"]) == (None, []), write
-        assert "Gómez" not in str(plan), write
-
-
-def test_the_yes_changes_nothing_when_another_customer_fits_the_words_better_before_it(office):
-    """«Luis» showed «Luis Gómez»; before the yes somebody makes a card called «Luis» (the same name wins over one that
-    holds it): the yes changes nothing, and the card it shows now names the new one."""
-    done = yes_to_its_card(
-        ctx_for(language="es"),
-        "invoice.quote.update",
-        {"number": office["quote"], "customer": "Luis"},
-        meanwhile=lambda: run("customer.customer.create", {"name": "Luis"}, system_context(A)),
-    )
-    assert done["executed"] == []
-    assert Quote.objects.get(number=office["quote"]).customer_id is None
 
 
 def test_words_said_beside_their_own_records_id_are_left_unread_beside_it():

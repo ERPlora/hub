@@ -1202,7 +1202,7 @@ que no tiene ningún papel: solo el sistema (`*`).
   `kitchen.station.get` o, al marcar y recuperar platos, `kitchen.ticket.get` y después `kitchen.station.scope`
   (`CHECKED` de `tests/test_apps.py`): antes de la tarjeta, el turno busca la comanda o la estación como lo hará la
   escritura, un nombre que encaja con varias o con ninguna vuelve al modelo (`kitchen.ticket_ambiguous`,
-  `kitchen.station_not_found`…) y la huella de la tarjeta lleva el id encontrado, así que el «sí» vale solo para ella
+  `kitchen.station_not_found`…)
   (hub#3355, `tests/test_assistant_said_records.py`). El producto y la categoría de `routing.set` y `routing.clear` y
   el producto de cada plato de `ticket.create` dichos por su nombre se leen igual, con `kitchen.routing.product`,
   `kitchen.routing.category` y `kitchen.item.product` (`A_ROUTE_PRODUCT_SAID`, `A_ROUTE_CATEGORY_SAID`,

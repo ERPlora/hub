@@ -1334,9 +1334,8 @@ a sentar y quitar la mesa cuando cambian el título de la cuenta.
   `table.session.customer`, que busca al cliente con `said_customer` de Clientes, la misma pieza que usa Ventas al
   cobrar), sin herramienta ni ruta, con su nombre en el catálogo de Automatizaciones. Las dieciséis
   escrituras que los toman declaran `check` con esas mismas lecturas (`CHECKED` de `tests/test_apps.py`): antes de la
-  tarjeta, el turno busca lo dicho como lo hará la escritura, unas palabras que encajan con varios o con ninguno
-  vuelven al modelo (`table.table_ambiguous`, `table.zone_not_found`, `customer.customer_ambiguous`…) y la huella de
-  la tarjeta lleva el id encontrado, así que el «sí» vale solo para él (`tests/test_assistant_said_records.py`). Junto
+  tarjeta, el asistente busca lo dicho como lo hará la escritura, unas palabras que encajan con varios o con ninguno
+  vuelven al modelo (`table.table_ambiguous`, `table.zone_not_found`, `customer.customer_ambiguous`…) (`tests/test_assistant_said_records.py`). Junto
   al id por el que la escritura toma su registro, la tarjeta no lee ni enseña las palabras (`unless`), tampoco la zona
   dicha: el nombre de la mesa por su id ya la lleva («7 (Terraza)»).
 - **En persona** (`ai.in_person`): sentar, quitar la mesa, volver a sentar, dividir y enlazar una

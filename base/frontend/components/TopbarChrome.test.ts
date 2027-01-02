@@ -83,18 +83,8 @@ describe('base’s piece of the topbar on a narrow page (767 px or less)', () =>
     expect(m.wrapper.findAllComponents({ name: 'IonPopover' })).toHaveLength(0);
   });
 
-  it('has the button of the assistant of the browser beside it where the business has that one too', async () => {
+  it('where the business has the assistant, the bar has one: the one of the browser, with the sparkles', async () => {
     embedHubHome({ assistant_browser: true });
-    configureAssistant(hubAssistant(document, assistantPage()));
-    const m = await mountBase(TopbarChrome);
-    const buttons = m.wrapper.findAll('ion-button');
-    expect(buttons.map((button) => button.attributes('data-testid'))).toEqual(['assistant-button', 'assistant-button-browser']);
-    expect(buttons.map((button) => button.text())).toEqual(['', '']);
-    expect(buttons.map((button) => button.attributes('title'))).toEqual(['Assistant', 'Assistant (API)']);
-  });
-
-  it('where the chat does not run on the server, the bar has one assistant: the one of the browser, with the sparkles', async () => {
-    embedHubHome({ assistant_browser: true, assistant_server: false });
     configureAssistant(hubAssistant(document, assistantPage()));
     // The tab's own assistant, made from that configuration as the app makes it.
     installAssistant(undefined);
