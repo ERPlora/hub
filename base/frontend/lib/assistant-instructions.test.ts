@@ -99,9 +99,18 @@ describe('the instructions of the assistant of the browser', () => {
     expect(text).toMatch(/^Leave out of `input` the key .*`client_message_id`.*: this page puts it.*\.$/m);
   });
 
-  it('say that an app that is off is said, with where it is turned on, and not done through another app', () => {
+  it('say that an app that is off is said, with the link to where it is turned on, and not done through another app', () => {
+    expect(instructions('es', 'Europe/Madrid').split('\n\n')).toContain(
+      'The line `Apps off` of the index names, by name and id, the apps this business has that are off. If what the person asks is done in one of them, tell them that app is off and that it is turned on in [Apps › Add apps](/apps#all), and do not do it with another app.',
+    );
+  });
+
+  it('have a screen linked by its name, and never give an address as code, which the model would copy', () => {
     const text = instructions('es', 'Europe/Madrid');
-    expect(text).toMatch(/^The line `Apps off` .*is off.*Apps › Add apps \(`\/apps#all`\).*do not do it with another app\.$/m);
+    expect(text.split('\n\n')).toContain(
+      "When you name a screen the person should go to, link its name, in their language, to its path, as in [Sales](/sale/sales): the chat puts a «Go to …» button under your answer. A path goes only inside a link, never in the text nor as code.",
+    );
+    expect(text).not.toMatch(/`\/[a-z]/);
   });
 
   it.each([

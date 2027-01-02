@@ -3853,7 +3853,8 @@ Pasos:
      app activa y para qué sirve, también de las que su rol no le deja ver, así que entiende de qué app le habla la
      persona: «el agente» es la app Agente, no el propio asistente, y a un empleado le dice que su rol no le deja
      asignarlo y quién puede. Si lo que pide es de una app que el negocio tiene apagada, se lo dice y le indica que se
-     enciende en Apps › «Añadir apps», sin hacerlo con otra app. La hora a la que pasó algo la dice en la hora del
+     enciende en Apps › «Añadir apps», sin hacerlo con otra app. Una pantalla la nombra como la ve la persona, con su
+     «Ir a …» debajo, y nunca escribe su dirección interna. La hora a la que pasó algo la dice en la hora del
      negocio, como las pantallas; un importe, en su moneda («25,00 €»); una fecha o una serie que se repite, con su día
      de la semana, y cada opción de una lista, por el nombre que le da su pantalla («Contacto», «En el local»,
      «Esperando»), nunca por su código. Antes de proponer un

@@ -3968,7 +3968,7 @@ If it fails: a failure with nothing written leaves no empty bubble: only the sen
 Involved: BASE-F93, BASE-F102, BASE-F104
 
 ### BASE-F144 Open the assistant that works from the browser
-<!-- from WORKBOOK.md sha256:2ab03acd278f -->
+<!-- from WORKBOOK.md sha256:6337f9558b99 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3985,7 +3985,8 @@ Steps:
      name of each app that is on and what it is for, also of the ones their role does not let them see, so it
      understands which app the person means: "the agent" is the Agent app, not the assistant itself, and it tells an
      employee that their role does not let them assign it and who can. If what they ask belongs to an app the business has turned off, it tells
-     them so and that it is turned on in Apps › "Add apps", without doing it with another app. It tells when something
+     them so and that it is turned on in Apps › "Add apps", without doing it with another app. It names a screen as the
+     person sees it, with its "Go to …" below, and never writes its internal address. It tells when something
      happened in the time of the business, as the
      screens do; an amount, in its currency ("€25.00"); a date or a series that repeats, with its day of the week, and
      each option of a list, by the name its screen gives it ("1st purchase", "Walk-in", "Waiting"), never by its code.
