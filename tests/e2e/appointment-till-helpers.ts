@@ -43,6 +43,21 @@ async function bookTwoServices(context: BrowserContext, tag: string, day: string
   return { id: booked.id, cut: service.id, colour: colour.id, other: leo.full_name };
 }
 
+/** `<tag> Marta`, and how to book her a cut with Ana on `day` at `start` (`10:00`): where the specs that charge one of her
+ *  appointments at the till begin. */
+export async function martaForACut(context: BrowserContext, tag: string, day: string) {
+  const { service, member } = await openForACut(context, tag, day);
+  const card = await post<{ id: string; name: string }>(context, '/customer/customers', { name: `${tag} Marta`, phone: spanishMobile() });
+  const book = (start: string) =>
+    post<{ id: string; number: string }>(context, '/appointment/appointments', {
+      customer_id: card.id,
+      services: [{ service_id: service.id }],
+      staff_id: member.id,
+      start: `${day}T${start}`,
+    });
+  return { card, book };
+}
+
 /** The agenda on `day`. */
 export async function agendaOn(page: Page, day: string): Promise<void> {
   await page.goto(`${A}/appointment/agenda`);
