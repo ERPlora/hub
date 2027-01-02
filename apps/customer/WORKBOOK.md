@@ -310,8 +310,8 @@ Actor: todos los que gestionan fichas (propietario, administrador, responsable, 
 Pantalla: Ficha de cliente
 Pasos:
 1. En la ficha pulsa **Editar**: los datos pasan a ser el formulario del alta, más los «Campos
-   personalizados» del negocio (cada uno con su forma: texto, número, fecha, sí/no, lista o texto
-   largo; los obligatorios llevan un asterisco) y la casilla «Activo».
+   personalizados» del negocio (cada uno con su forma: texto, número, fecha, un interruptor para sí/no, lista o texto
+   largo; los obligatorios llevan un asterisco) y el interruptor «Activo».
 2. Cambia lo que haga falta. Vaciar un campo también es un cambio. Quien no ve el contacto de los clientes no
    tiene «Email» ni «Teléfono» en el formulario: no cambia lo que no ve, y guardar los deja como estaban. Un número
    se escribe con coma o con punto («12,5», «12.5») y también con sus miles («1.250,75»).
@@ -333,8 +333,8 @@ campo que ya no existe o un teléfono que no es de su país rechazan TODO el gua
 el motivo sale junto a su campo, hasta que se corrige ese campo, y la ficha conserva lo que tenía guardado. Un valor
 que la ficha ya tenía y que no se ha tocado se conserva aunque su campo haya cambiado después (una opción quitada de una
 selección): se sigue viendo en el formulario, la lista lo ofrece junto a las opciones de ahora, y no impide guardar lo
-demás. La casilla «Activo»
-desmarcada solo cambia la cifra «Activos»: la ficha sigue saliendo en búsquedas, en el TPV y en
+demás. El interruptor «Activo»
+apagado solo cambia la cifra «Activos»: la ficha sigue saliendo en búsquedas, en el TPV y en
 WhatsApp.
 Implicados: WHATSAPP_INBOX-F04
 
@@ -840,10 +840,10 @@ Actor: propietario, administrador, responsable (eliminar: propietario y administ
 Grupos: por su dirección, «Sin acceso» (BASE-F118)
 Pantalla: Grupos
 Pasos:
-1. En **Grupos** pulsa **Añadir** («Nuevo grupo»): «Nombre» (obligatorio), «Descripción» y «Orden», que es el lugar
+1. En **Grupos** pulsa **Añadir** («Nuevo grupo»): «Nombre» (obligatorio), «Descripción» (un texto de varias líneas) y «Orden», que es el lugar
    del grupo en la ficha de cada cliente, el más bajo primero. **Guardar** → «Grupo creado». Un grupo
    no lleva color: el que ya tenía guardado uno lo conserva.
-2. Para cambiarlo, toca la fila («Editar · Socios»), que añade la casilla «Activo». **Guardar** →
+2. Para cambiarlo, toca la fila («Editar · Socios»), que añade el interruptor «Activo». **Guardar** →
    «Grupo actualizado». Un grupo desactivado deja de ofrecerse en las fichas (las que lo tienen lo
    conservan) y sigue en la lista con el filtro de inactivos, desde donde se vuelve a activar. Esa ventana tiene su
    propia dirección: con **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás la cierra.
@@ -914,7 +914,7 @@ Pasos:
 1. Abre **Clientes**: arriba, encima de la tabla, salen cuatro cifras: «Clientes», «Activos», «VIP» e
    «Ingresos». «Ingresos» es una cifra de todo el negocio: solo sale a quien ve los totales del negocio (el
    propietario, el administrador y el responsable). El empleado ve las otras tres.
-2. «Clientes» cuenta las fichas que siguen en la lista; «Activos», las que tienen marcada la casilla
+2. «Clientes» cuenta las fichas que siguen en la lista; «Activos», las que tienen encendido el interruptor
    «Activo»; «VIP», las de la etapa «VIP», e «Ingresos» suma lo que han gastado todas ellas, en la moneda
    del negocio, agrupada desde cuatro cifras («1.234,56 €»; en inglés, «€1,234.56»).
 3. Las cifras cambian solas, sin recargar, cuando alguien da de alta, edita, elimina, une o borra los

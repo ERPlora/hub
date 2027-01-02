@@ -1,18 +1,16 @@
 <script setup lang="ts">
-// «New tag» and «Edit · {name}» (CUSTOMER-F28), the product's panel of the Tags table as the shared
-// FormModal: Name and Color; editing adds «Active». Saved: «Tag created» / «Tag updated». A name taken
-// by another active tag is said under «Name»; anything else on top of the form.
-import { FormModal, missingOf } from '@erplora/ui/components';
+// «New tag» and «Edit · {name}» (CUSTOMER-F28), the product's panel of the Tags table as the shared FormModal, with the
+// fields each operation's model describes: Name and Color; editing adds «Active». Saved: «Tag created» / «Tag updated».
+// A name taken by another active tag is said under «Name»; anything else on top of the form.
+import { FormModal, OperationFields } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
-import { IonCheckbox, IonInput } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
-
-import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { computed } from 'vue';
 
 import { withApproval } from '../../../../base/frontend/lib/approval';
+import { useOperationFormDialog } from '../../../../base/frontend/lib/operation-form-dialog';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
-import type { TagRow } from '../operations/tags';
+import type { TagIn, TagPatchIn, TagRow } from '../operations/tags';
 import ColorSelect from './ColorSelect.vue';
 
 const open = defineModel<boolean>('open', { default: false });
@@ -25,41 +23,37 @@ const update = useCommand('customer.tag.update');
 const pending = computed(() => create.pending.value || update.pending.value);
 const error = computed(() => create.error.value ?? update.error.value);
 
-const name = ref('');
-const color = ref('primary');
-const active = ref(true);
-
-watch(
+const { form, values, canDismiss } = useOperationFormDialog({
+  create: 'customer.tag.create',
+  edit: 'customer.tag.update',
   open,
-  (isOpen) => {
-    if (!isOpen) return;
+  inside: 'customer-tag-form',
+  record: () => props.tag?.id,
+  start: (rules) => {
+    const tag = props.tag;
+    return tag ? { name: tag.name, color: tag.color || 'primary', is_active: tag.is_active } : rules.blank();
+  },
+  onOpen: () => {
     create.error.value = null;
     update.error.value = null;
-    name.value = props.tag?.name ?? '';
-    color.value = props.tag?.color || 'primary';
-    active.value = props.tag?.is_active ?? true;
   },
-  { immediate: true },
-);
+});
 
 const title = computed(() => (props.tag ? t('customer.tags.editTitle', { name: props.tag.name }) : t('customer.tags.new')));
-const invalid = (reason: string | undefined) => ({ 'ion-invalid': !!reason, 'ion-touched': !!reason });
 
 async function save(): Promise<void> {
-  const fields = { name: name.value.trim(), color: color.value };
+  const fields = form.rules.value.sent(values.value);
   try {
     // A manager's PIN lets an employee create or change it (BASE-F84, `apps.py` `approvals`).
     const editing = props.tag;
-    if (editing) await withApproval(() => update.run({ id: editing.id, ...fields, is_active: active.value }));
-    else await withApproval(() => create.run(fields));
+    if (editing) await withApproval(() => update.run({ ...(fields as Partial<TagPatchIn>), id: editing.id }));
+    else await withApproval(() => create.run(fields as unknown as TagIn));
   } catch {
     return; // the form paints the refusal.
   }
   open.value = false;
   toastSuccess(t(props.tag ? 'customer.tags.updated' : 'customer.tags.created'));
 }
-
-const canDismiss = useUnsavedFormOnOpen('customer-tag-form', () => ({ name: name.value, color: color.value, active: active.value }), open);
 </script>
 
 <template>
@@ -72,50 +66,36 @@ const canDismiss = useUnsavedFormOnOpen('customer-tag-form', () => ({ name: name
     :title="title"
     :pending="pending"
     :error="error"
-    :missing="missingOf({ name })"
+    :missing="form.rules.value.missing(values)"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
-      <div class="customer-config-form">
-        <ion-input
-          v-model="name"
-          data-testid="customer-tag-form-name"
-          :label="$t('customer.tags.name')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          :maxlength="60"
-          name="name"
-          :error-text="fieldErrors.name"
-          :class="invalid(fieldErrors.name)"
-        />
-        <ColorSelect
-          v-model="color"
-          testid="customer-tag-form-color"
-          :label="$t('customer.tags.color')"
-          :stored="tag?.color ?? ''"
-          name="color"
-          :error-text="fieldErrors.color"
-        />
-        <ion-checkbox
-          v-if="tag"
-          data-testid="customer-tag-form-active"
-          label-placement="end"
-          justify="start"
-          :checked="active"
-          @ion-change="active = $event.detail.checked"
-        >
-          {{ $t('customer.tags.active') }}
-        </ion-checkbox>
-      </div>
+      <OperationFields
+        v-model="values"
+        :form="form"
+        testid="customer-tag-form"
+        class="customer-config-form"
+        :field-errors="fieldErrors"
+      >
+        <!-- The theme's colours by their names, with a colour stored before that is none of them. -->
+        <template #field-color="{ field, error: refused }">
+          <ColorSelect
+            :model-value="String(values.color ?? field.default ?? '')"
+            testid="customer-tag-form-color"
+            :label="$t('customer.tags.color')"
+            :stored="tag?.color ?? ''"
+            :name="field.name"
+            :error-text="refused"
+            @update:model-value="values = { ...values, color: $event }"
+          />
+        </template>
+      </OperationFields>
     </template>
   </FormModal>
 </template>
 
 <style scoped>
 .customer-config-form {
-  display: flex;
-  flex-direction: column;
   gap: 0.75rem;
 }
 </style>

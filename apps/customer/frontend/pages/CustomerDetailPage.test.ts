@@ -226,7 +226,7 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
     expect(form.props('mode')).toBe('edit');
     expect(form.props('modelValue')).toMatchObject({ name: 'Ana García', phone: '+34600111222', birthday: '1990-02-03', anniversary: '' });
     expect(form.props('customFields')).toEqual(DETAIL.custom_fields);
-    expect(form.props('fieldValues')).toEqual({ f1: 'Nuts', f2: 'true', f3: '' });
+    expect(form.props('fieldValues')).toEqual({ 'field_values.f1': 'Nuts', 'field_values.f2': true, 'field_values.f3': '' });
     expect(s.wrapper.findComponent(CustomerFacts).exists()).toBe(false);
     expect(s.testid('customer-detail-edit').exists()).toBe(false);
   });
@@ -237,7 +237,7 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
     await s.click('customer-detail-edit');
     const form = s.wrapper.findComponent(CustomerForm);
     form.vm.$emit('update:modelValue', { ...form.props('modelValue'), city: 'Sevilla' });
-    form.vm.$emit('update:fieldValues', { f1: '', f2: 'false', f3: 'A' });
+    form.vm.$emit('update:fieldValues', { 'field_values.f1': '', 'field_values.f2': false, 'field_values.f3': 'A' });
     await flush();
     s.net.onApi(() => json({ ...DETAIL, city: 'Sevilla' }));
     await s.wrapper.get('[data-testid="customer-edit-form"]').trigger('submit');
@@ -290,7 +290,7 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
     const surface = { field_id: 'f4', name: 'Superficie', field_type: 'number', options: [], is_required: false, sort_order: 3, value: '1.250' } as const;
     await s.show({ ...DETAIL, custom_fields: [...DETAIL.custom_fields, surface] });
     await s.click('customer-detail-edit');
-    const host = document.querySelector('ion-input[data-testid="customer-form-field-f4"]') as HTMLElement & { value?: string };
+    const host = document.querySelector('ion-input[data-testid="customer-form-field_values.f4"]') as HTMLElement & { value?: string };
     expect(host.value).toBe('1,25');
     s.net.onApi(() => json(DETAIL));
     const save = async (typed: string) => {
@@ -312,7 +312,7 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
     const surface = { field_id: 'f4', name: 'Superficie', field_type: 'number', options: [], is_required: false, sort_order: 3, value: '' } as const;
     await s.show({ ...DETAIL, custom_fields: [surface] });
     await s.click('customer-detail-edit');
-    const host = document.querySelector('ion-input[data-testid="customer-form-field-f4"]') as HTMLElement & { value?: string };
+    const host = document.querySelector('ion-input[data-testid="customer-form-field_values.f4"]') as HTMLElement & { value?: string };
     host.value = '1,250';
     host.dispatchEvent(new CustomEvent('ionInput', { detail: { value: '1,250' } }));
     await flush();
@@ -340,7 +340,7 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
     const visits = { field_id: 'f4', name: 'Visits', field_type: 'number', options: [], is_required: false, sort_order: 3, value: '' } as const;
     await s.show({ ...DETAIL, custom_fields: [...DETAIL.custom_fields, visits] });
     await s.click('customer-detail-edit');
-    const host = document.querySelector('ion-input[data-testid="customer-form-field-f4"]') as HTMLElement & { errorText?: string; value?: string };
+    const host = document.querySelector('ion-input[data-testid="customer-form-field_values.f4"]') as HTMLElement & { errorText?: string; value?: string };
     host.value = 'tres';
     host.dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'tres' } }));
     await flush();

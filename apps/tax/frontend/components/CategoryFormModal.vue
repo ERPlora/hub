@@ -26,7 +26,7 @@ const {
   values: form,
   canDismiss,
 } = useOperationFormDialog({
-  operation: 'tax.category.create',
+  create: 'tax.category.create',
   open,
   inside: 'tax-category-form',
   record: () => props.category?.id,

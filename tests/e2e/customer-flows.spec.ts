@@ -164,7 +164,7 @@ test('CUSTOMER-F04 in Spanish: «tres» in a number field is told under it, and 
     await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
     await shown(page).locator('[data-testid=customer-detail-edit]').click();
     const form = shown(page).locator('[data-testid=customer-edit-form]');
-    const number = form.locator(`ion-input[data-testid=customer-form-field-${visits}]`);
+    const number = form.locator(`ion-input[data-testid="customer-form-field_values.${visits}"]`);
     await number.locator('input').fill('');
     await number.locator('input').pressSequentially('tres');
     expect(await number.locator('input').evaluate((e: HTMLInputElement) => [e.type, e.inputMode, e.value])).toEqual(['text', 'decimal', 'tres']);

@@ -320,8 +320,8 @@ Actor: everyone who manages cards (owner, administrator, manager, employee)
 Screen: Customer card
 Steps:
 1. On the card tap **Edit**: the details become the add form, plus the business's "Custom fields" (each
-   with its shape: text, number, date, yes/no, select or long text; the required ones carry an asterisk) and the
-   "Active" checkbox.
+   with its shape: text, number, date, a switch for yes/no, select or long text; the required ones carry an asterisk)
+   and the "Active" switch.
 2. Change what is needed. Emptying a field is also a change. Whoever does not see the customers' contact
    details has no "Email" or "Phone" in the form: they do not change what they do not see, and saving leaves
    them as they were. A number is typed with a comma or a point ("12.5", "12,5") and also with its thousands
@@ -344,7 +344,7 @@ exists or a phone that is not of its country reject the WHOLE save: the reason s
 until that field is corrected, and the card keeps what it had saved. A value the card already had and that was not
 touched is kept even if its field changed afterwards (an option taken out of a select): it still shows in the form,
 the list offers it beside today's options, and it does not stop the rest from being saved. The "Active"
-checkbox unticked only changes the "Active" figure:
+switch turned off only changes the "Active" figure:
 the card still shows in searches, at the till and on WhatsApp.
 Involved: WHATSAPP_INBOX-F04
 
@@ -880,10 +880,10 @@ Actor: owner, administrator, manager (deleting: owner and administrator); an emp
 Groups: by its address, "No access" (BASE-F118)
 Screen: Groups
 Steps:
-1. In **Groups** tap **Add** ("New group"): "Name" (required), "Description" and "Order", which is the group's
+1. In **Groups** tap **Add** ("New group"): "Name" (required), "Description" (a text of several lines) and "Order", which is the group's
    place on each customer's card, the lowest first. **Save** → "Group created". A group has no
    color: one that already had one saved keeps it.
-2. To change it, tap the row ("Edit · Members"), which adds the "Active" checkbox. **Save** → "Group
+2. To change it, tap the row ("Edit · Members"), which adds the "Active" switch. **Save** → "Group
    updated". A deactivated group stops being offered on the cards (those that have it keep it) and stays
    in the list with the inactive filter, from where it is activated again. That window has its own address: with
    **Copy link** it goes to someone else, who opens it as it is, and Back closes it.
@@ -956,7 +956,7 @@ Steps:
 1. Open **Customers**: at the top, above the table, four figures show: "Customers", "Active", "VIP" and
    "Revenue". "Revenue" is a figure of the whole business: it only shows to whoever sees the business totals
    (the owner, the administrator and the manager). The employee sees the other three.
-2. "Customers" counts the cards still in the list; "Active", those with the "Active" checkbox ticked;
+2. "Customers" counts the cards still in the list; "Active", those with the "Active" switch on;
    "VIP", those of the "VIP" stage, and "Revenue" adds up what all of them have spent, in the business's
    currency, grouped from four digits ("1.234,56 €"; in English, "€1,234.56").
 3. The figures change by themselves, without reloading, when someone adds, edits, deletes, merges or

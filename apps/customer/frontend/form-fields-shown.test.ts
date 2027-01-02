@@ -4,6 +4,7 @@
 // list (`sort: '<field>'`) or by reading the field (`.<field>`).
 import { describe, expect, it } from 'vitest';
 
+import forms from './__tests__/forms.json';
 import { ESSENTIAL_FIELDS, MORE_FIELDS } from './lib/customerForm';
 
 const sources = import.meta.glob(['./**/*.vue', '!./**/__tests__/**'], {
@@ -24,10 +25,18 @@ const SHOWN_BY: Record<string, string[]> = {
 /** The windows on the shared FormModal; the one that wraps the card's form asks what that form asks. */
 const windows = Object.keys(sources).filter((file) => /<FormModal\b/.test(sources[file]) && !/<CustomerForm\b/.test(sources[file]));
 
-/** The fields a form asks for: the card's, by the lists that build it; a window's, by the `name` FormModal hears. */
+/** The fields of each operation's form, as the server describes them. */
+const MODELS = (forms as Record<string, Record<string, { fields: { name: string }[] }>>).en;
+
+/** The fields a form asks for: the card's, by the lists that build it; a window's, by the forms of the operations it
+ *  paints (`create` and `edit`), and by the `name` FormModal hears of a control of its own. */
 function askedBy(form: string): string[] {
   if (form === CARD_FORM) return [...ESSENTIAL_FIELDS, ...MORE_FIELDS];
-  return [...sources[form].matchAll(/\bname="([a-z_]+)"/g)].map((match) => match[1]);
+  const source = sources[form];
+  const operations = [...source.matchAll(/\b(?:create|edit): '([a-z_.]+)'/g)].map((match) => match[1]);
+  const modelled = operations.flatMap((operation) => MODELS[operation]?.fields.map(({ name }) => name) ?? []);
+  const own = [...source.matchAll(/\bname="([a-z_]+)"/g)].map((match) => match[1]);
+  return [...new Set([...modelled, ...own])];
 }
 
 const readsField = (source: string, field: string): boolean =>

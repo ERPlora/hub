@@ -6,7 +6,17 @@
 // «Orders»: one table each, filling the page. Everything is live: what someone else changes shows without reloading; a
 // card deleted, merged or erased meanwhile says «This customer is no longer available.». The card is at its own address,
 // which «Copy link» in the bar copies.
-import { bringMarkIntoView, CopyLinkButton, InlineFeedback, missingOf, useFormRefusal, useMissingFields, useViewQuery, ViewTabs } from '@erplora/ui/components';
+import {
+  bringMarkIntoView,
+  CopyLinkButton,
+  InlineFeedback,
+  type OperationFieldValue,
+  useFormRefusal,
+  useMissingFields,
+  useOperationForm,
+  useViewQuery,
+  ViewTabs,
+} from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -25,10 +35,11 @@ import MembershipEditor from '../components/MembershipEditor.vue';
 import MergePanel from '../components/MergePanel.vue';
 import PurchaseHistory from '../components/PurchaseHistory.vue';
 import { refusalOutsideFields } from '../lib/apiErrors';
-import { type CustomerFields, ESSENTIAL_FIELDS, fieldsFromDetail, MORE_FIELDS, patchInput } from '../lib/customerForm';
+import { type CustomerFields, ESSENTIAL_FIELDS, fieldsFromDetail, MORE_FIELDS, patchInput, unseenFields } from '../lib/customerForm';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
-import { customFieldErrorKeys, sentCustomFields, typedCustomFields } from '../../../../base/frontend/lib/custom-fields';
+import { customFieldErrorKeys } from '../../../../base/frontend/lib/custom-fields';
+import { customFieldValues, sentCustomFieldValues } from '../../../../base/frontend/lib/custom-fields-model';
 import { onLeftUnsaved } from '../../../../base/frontend/lib/left-unsaved';
 import { useRemovedPage } from '../../../../base/frontend/lib/removed-here';
 import { readFailed } from '../../../../base/frontend/lib/live-read';
@@ -75,9 +86,13 @@ const failed = computed(() => unavailable.value || inactive.value || (readFailed
 
 // ── Edit (F04): the form starts from the card as saved and never follows later results ─────────
 const editing = ref(false);
+/** The model of the edit, read as the page mounts so «Edit» opens with it. */
+const cardModel = useOperationForm('customer.customer.update');
 const original = ref<CustomerFields>();
 const form = ref<CustomerFields>();
-const fieldValues = ref<Record<string, string>>({});
+const fieldValues = ref<Record<string, OperationFieldValue | undefined>>({});
+/** The contact the card came without: it stays as it is. */
+const unseen = ref<string[]>([]);
 /** The form and the custom fields as the edit opened. */
 const opened = ref('');
 const edited = () => JSON.stringify([form.value, fieldValues.value]);
@@ -97,8 +112,8 @@ onLeftUnsaved(
   },
   (path) => path.startsWith(`${LIST}/`),
 );
-const toSave = useMissingFields(() => missingOf({ name: form.value?.name }), update.error, () => t('base.missing.fillIn'));
-const SHOWN = [...ESSENTIAL_FIELDS, ...MORE_FIELDS];
+const toSave = useMissingFields(() => cardModel.rules.value.missing(form.value ?? {}), update.error, () => t('base.missing.fillIn'));
+const SHOWN = [...ESSENTIAL_FIELDS, ...MORE_FIELDS, 'is_active'];
 /** A field's reason goes as soon as that field changes; the others keep theirs, and the form's notice goes with any change. */
 const { fieldErrors: refused, showsError, sayItAllAgain } = useFormRefusal(editForm, toSave.refusal);
 const errors = computed(() => toSave.stillMissing(refused.value));
@@ -112,7 +127,8 @@ function startEdit(): void {
   panel.value = null;
   original.value = fieldsFromDetail(customer.value);
   form.value = { ...original.value };
-  fieldValues.value = typedCustomFields(customer.value.custom_fields, locale.value);
+  unseen.value = unseenFields(customer.value);
+  fieldValues.value = customFieldValues(customer.value.custom_fields, locale.value);
   update.error.value = null;
   toSave.forget();
   opened.value = edited();
@@ -129,7 +145,7 @@ async function save(): Promise<void> {
       id: props.id,
       ...patchInput(original.value, form.value),
       // Every custom field travels, the emptied ones too: clearing one is a change (F04).
-      field_values: sentCustomFields(customer.value.custom_fields, fieldValues.value, locale.value),
+      field_values: sentCustomFieldValues(customer.value.custom_fields, fieldValues.value, locale.value),
     });
   } catch {
     return; // `error` holds it: the form paints it.
@@ -278,8 +294,10 @@ async function save(): Promise<void> {
             ref="cardForm"
             v-model="form"
             v-model:field-values="fieldValues"
+            :form="cardModel"
             mode="edit"
             :errors="errors"
+            :unseen="unseen"
             :custom-fields="customer.custom_fields"
           />
           <div class="customer-detail__form-actions">

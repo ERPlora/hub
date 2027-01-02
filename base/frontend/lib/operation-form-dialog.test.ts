@@ -34,6 +34,7 @@ const MODEL: OperationFormModel = {
   operation: 'test.thing.create',
   fields: [field('name', { required: true }), field('active', { kind: 'switch', default: true })],
 };
+const EDIT: OperationFormModel = { operation: 'test.thing.update', fields: [field('name', { min_length: 1 }), field('active', { kind: 'switch' })] };
 
 afterEach(() => {
   formsOfTheScreens();
@@ -48,8 +49,9 @@ interface Opened {
   overlay: HTMLElement;
 }
 
-async function setup(model: Promise<OperationFormModel> = Promise.resolve(MODEL)): Promise<Opened> {
-  configureOperationForms({ load: () => model });
+async function setup(model: Promise<OperationFormModel> = Promise.resolve(MODEL), edit?: string): Promise<Opened> {
+  const load = vi.fn((_client: unknown, operation: string) => (operation === EDIT.operation ? Promise.resolve(EDIT) : model));
+  configureOperationForms({ load });
   const overlay = document.body.appendChild(document.createElement('div'));
   overlay.appendChild(document.createElement('div')).setAttribute('data-testid', 'thing-form');
   const open = ref(false);
@@ -59,7 +61,8 @@ async function setup(model: Promise<OperationFormModel> = Promise.resolve(MODEL)
   const Window = defineComponent({
     setup() {
       dialog = useOperationFormDialog({
-        operation: 'test.thing.create',
+        create: 'test.thing.create',
+        edit,
         open,
         inside: 'thing-form',
         start: (rules) => (record.value ? { name: record.value.name, active: false } : rules.blank()),
@@ -107,6 +110,19 @@ describe('useOperationFormDialog', () => {
     record.value = { name: 'Regulars' };
     await flush();
     expect(dialog.values.value).toEqual({ name: 'Regulars', active: false });
+  });
+
+  it('paints the form of the edit for a record that exists, both read as the page mounts', async () => {
+    const { dialog, open, record } = await setup(Promise.resolve(MODEL), EDIT.operation);
+    expect(dialog.form.model.value?.operation).toBe('test.thing.create');
+    record.value = { name: 'Regulars' };
+    open.value = true;
+    await flush();
+    expect(dialog.form.model.value?.operation).toBe('test.thing.update');
+    expect([dialog.form.rules.value.required('name'), dialog.form.rules.value.minLength('name')]).toEqual([false, 1]);
+    record.value = null;
+    await flush();
+    expect(dialog.values.value).toEqual({ name: '', active: true });
   });
 
   it('holds Back only once something changed since it opened', async () => {

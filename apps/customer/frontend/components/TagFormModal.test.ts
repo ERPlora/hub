@@ -25,7 +25,7 @@ describe('TagFormModal', () => {
   it('«New tag» asks name and color, then creates it', async () => {
     const s = await setup();
     expect(document.querySelector('[data-testid="customer-tag-form"]')?.getAttribute('aria-label')).toBe('New tag');
-    expect(s.el('customer-tag-form-active')).toBeNull();
+    expect(s.el('customer-tag-form-is_active')).toBeNull();
     s.net.onApi(() => json(LOYAL, 201));
     await s.type('customer-tag-form-name', 'Loyal');
     await s.save();
@@ -41,6 +41,12 @@ describe('TagFormModal', () => {
     await s.save();
     expect(sent(s.net.api[0])).toMatchObject({ path: '/api/customer/tags/update', body: { id: 't1', name: 'Loyal', color: 'success', is_active: true } });
     expect(toastSuccess).toHaveBeenCalledWith('Tag updated');
+  });
+
+  it('«Active» is a switch, said of a tag as Spanish says it of one: «Activa»', async () => {
+    const s = await setup(LOYAL, 'es');
+    const active = s.el('customer-tag-form-is_active');
+    expect([active.tagName, active.textContent?.trim(), (active as HTMLElement & { checked?: boolean }).checked]).toEqual(['ION-TOGGLE', 'Activa', true]);
   });
 
   it('a name already taken is said under «Name»; another name takes it away (hub#3322)', async () => {

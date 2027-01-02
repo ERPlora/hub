@@ -1,30 +1,32 @@
-// The card's form, one shape for «Add» (CUSTOMER-F01) and «Edit» (F04): the product's split (name,
-// phone, email, tax id and company in sight; the rest behind «More details»), what «Add» sends in one
-// call and what «Save» sends (only what changed). Every rule on the values is the server's.
-import type { CustomerDetailOut, CustomerIn, CustomerPatchIn } from '../operations/cards';
-import type { CustomerSource, CustomerStage, PreferredChannel } from '../operations/fields';
+// The card's form, one shape for «Add» (CUSTOMER-F01) and «Edit» (F04): the product's split of its fields (name,
+// phone, email, tax id and company in sight; the rest behind «More details»), the card as «Edit» opens it and what «Save»
+// sends (only what changed). What each field is, how it is typed and every rule on it is its operation's model's.
+import type { OperationFieldValue } from '@erplora/ui/components';
 
-/** Everything the form edits; dates as `YYYY-MM-DD` or `''`; an email or a phone the card came without, `null`. */
-export interface CustomerFields {
-  name: string;
-  email: string | null;
-  phone: string | null;
-  tax_id: string;
-  company_name: string;
-  address: string;
-  city: string;
-  postal_code: string;
-  country: string;
-  birthday: string;
-  anniversary: string;
-  source: CustomerSource;
-  lifecycle_stage: CustomerStage;
-  preferred_channel: PreferredChannel;
-  notes: string;
-  is_active: boolean;
-}
+import type { CustomerDetailOut, CustomerPatchIn } from '../operations/cards';
+import type { CustomerSource, CustomerStage } from '../operations/fields';
 
-export type CustomerField = keyof CustomerFields;
+/** The data of the card its form edits. */
+export type CustomerField =
+  | 'name'
+  | 'email'
+  | 'phone'
+  | 'tax_id'
+  | 'company_name'
+  | 'address'
+  | 'city'
+  | 'postal_code'
+  | 'country'
+  | 'birthday'
+  | 'anniversary'
+  | 'source'
+  | 'lifecycle_stage'
+  | 'preferred_channel'
+  | 'notes'
+  | 'is_active';
+
+/** What the form holds of the card, by datum: texts as typed, dates as `YYYY-MM-DD`, `--MM-DD` or `''`. */
+export type CustomerFields = Record<string, OperationFieldValue | undefined>;
 
 /** In sight in «Add»: identity and the tax id (the market's split). */
 export const ESSENTIAL_FIELDS: readonly CustomerField[] = ['name', 'phone', 'email', 'tax_id', 'company_name'];
@@ -57,50 +59,16 @@ export const STAGES: readonly CustomerStage[] = [
 /** The sources a person picks; `import` is written by the import only. */
 export const PICKABLE_SOURCES: readonly CustomerSource[] = ['walk_in', 'phone', 'whatsapp', 'email', 'website', 'social', 'referral', 'other'];
 
-export const CHANNELS: readonly PreferredChannel[] = ['none', 'email', 'sms', 'whatsapp', 'phone'];
-
-const DATE_FIELDS = new Set<CustomerField>(['birthday', 'anniversary']);
-
-export function blankCustomer(): CustomerFields {
-  return {
-    name: '',
-    email: '',
-    phone: '',
-    tax_id: '',
-    company_name: '',
-    address: '',
-    city: '',
-    postal_code: '',
-    country: '',
-    birthday: '',
-    anniversary: '',
-    source: 'walk_in',
-    lifecycle_stage: 'lead',
-    preferred_channel: 'none',
-    notes: '',
-    is_active: true,
-  };
-}
-
-/** «Add» sends the whole card in one call; a new card is always active. */
-export function createInput(form: CustomerFields): CustomerIn {
-  const input: CustomerIn & { is_active?: boolean } = {
-    ...form,
-    email: form.email ?? '',
-    phone: form.phone ?? '',
-    birthday: form.birthday || null,
-    anniversary: form.anniversary || null,
-  };
-  delete input.is_active;
-  return input;
-}
+const DATE_FIELDS = new Set<string>(['birthday', 'anniversary']);
+/** The contact a card comes without (`null`) to whoever does not see the customers' contact details. */
+const CONTACT: readonly CustomerField[] = ['email', 'phone'];
 
 /** The form of a saved card. */
 export function fieldsFromDetail(detail: CustomerDetailOut): CustomerFields {
   return {
     name: detail.name,
-    email: detail.email,
-    phone: detail.phone,
+    email: detail.email ?? '',
+    phone: detail.phone ?? '',
     tax_id: detail.tax_id,
     company_name: detail.company_name,
     address: detail.address,
@@ -117,10 +85,13 @@ export function fieldsFromDetail(detail: CustomerDetailOut): CustomerFields {
   };
 }
 
+/** The contact the card came without: not in its form, so it stays as it is. */
+export const unseenFields = (detail: CustomerDetailOut): CustomerField[] => CONTACT.filter((field) => detail[field as 'email' | 'phone'] === null);
+
 /** What «Save» sends: the fields that changed (an emptied date as `null`, which clears it). */
 export function patchInput(original: CustomerFields, form: CustomerFields): Partial<CustomerPatchIn> {
   const out: Record<string, unknown> = {};
-  for (const key of Object.keys(form) as CustomerField[]) {
+  for (const key of Object.keys(form)) {
     if (form[key] === original[key]) continue;
     out[key] = DATE_FIELDS.has(key) ? form[key] || null : form[key];
   }

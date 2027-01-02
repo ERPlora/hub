@@ -71,7 +71,7 @@ for (const size of FLEET_SIZES) {
       await page.goto(`${A}/customer/customers/${card.id}`);
       await shown(page).locator('[data-testid=customer-detail-edit]').click();
       const form = shown(page).locator('[data-testid=customer-edit-form]');
-      const field = form.locator(`ion-input[data-testid=customer-form-field-${created.data.id}]`);
+      const field = form.locator(`ion-input[data-testid="customer-form-field_values.${created.data.id}"]`);
       const save = form.locator('[data-testid=customer-edit-save]');
       await asksWhichOne(page, field, save, `customer-two-ways-${label}`);
       expect(await stored()).toBe('');

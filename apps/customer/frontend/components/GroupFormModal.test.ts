@@ -46,9 +46,10 @@ describe('GroupFormModal', () => {
   it('«New group»: name, description and order; no colour and no «Active»; «Save» marks a missing name', async () => {
     const s = await setup();
     expect(document.querySelector('[data-testid="customer-group-form"]')?.getAttribute('aria-label')).toBe('New group');
-    for (const id of ['name', 'description', 'order']) expect(s.el(`customer-group-form-${id}`), id).not.toBeNull();
-    expect(s.el('customer-group-form-active')).toBeNull();
+    for (const id of ['name', 'description', 'sort_order']) expect(s.el(`customer-group-form-${id}`), id).not.toBeNull();
+    expect(s.el('customer-group-form-is_active')).toBeNull();
     expect(s.el('customer-group-form-color')).toBeNull();
+    expect(s.el('customer-group-form-description').tagName, 'a long text, in several lines').toBe('ION-TEXTAREA');
     expect(await markedOnPress(s.el('customer-group-form-submit'))).toEqual(['name']);
   });
 
@@ -56,7 +57,7 @@ describe('GroupFormModal', () => {
     const s = await setup();
     s.net.onApi(() => json(VIP, 201));
     await s.type('customer-group-form-name', 'VIP');
-    await s.type('customer-group-form-order', '1,5');
+    await s.type('customer-group-form-sort_order', '1,5');
     await s.save();
     expect(sent(s.net.api[0])).toMatchObject({ body: { sort_order: '1,5' } });
   });
@@ -65,7 +66,7 @@ describe('GroupFormModal', () => {
     const s = await setup();
     s.net.onApi(() => json(VIP, 201));
     await s.type('customer-group-form-name', ' VIP ');
-    await s.type('customer-group-form-order', '2');
+    await s.type('customer-group-form-sort_order', '2');
     await s.save();
     expect(sent(s.net.api[0])).toMatchObject({
       path: '/api/customer/groups',
@@ -80,9 +81,9 @@ describe('GroupFormModal', () => {
     const s = await setup(VIP);
     expect(document.querySelector('[data-testid="customer-group-form"]')?.getAttribute('aria-label')).toBe('Edit · VIP');
     expect([s.el('customer-group-form-name').value, s.el('customer-group-form-description').value]).toEqual(['VIP', 'Best']);
-    expect(s.el('customer-group-form-active').checked).toBe(true);
+    expect([s.el('customer-group-form-is_active').tagName, s.el('customer-group-form-is_active').checked]).toEqual(['ION-TOGGLE', true]);
     s.net.onApi(() => json({ ...VIP, is_active: false }));
-    s.el('customer-group-form-active').dispatchEvent(new CustomEvent('ionChange', { detail: { checked: false } }));
+    s.el('customer-group-form-is_active').dispatchEvent(new CustomEvent('ionChange', { detail: { checked: false } }));
     await flush();
     await s.save();
     expect(sent(s.net.api[0])).toMatchObject({ path: '/api/customer/groups/update', body: { id: 'g1', is_active: false } });
@@ -168,7 +169,7 @@ describe('GroupFormModal: a corrected field loses its refusal (hub#3322)', () =>
   const FIELD_OF: Record<string, string> = {
     name: 'customer-group-form-name',
     description: 'customer-group-form-description',
-    sort_order: 'customer-group-form-order',
+    sort_order: 'customer-group-form-sort_order',
   };
   itTellsTheCorrectedFieldApart(Object.keys(FIELD_OF), async (locale, answer) => {
     const s = await setup(null, locale);

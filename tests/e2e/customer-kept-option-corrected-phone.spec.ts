@@ -58,7 +58,7 @@ test('CUSTOMER-F04: a card keeps the option taken out of its select, shows it an
   await expect(shown(page).locator('[data-testid=customer-facts]')).toBeVisible();
   await shown(page).locator('[data-testid=customer-detail-edit]').click();
   const form = shown(page).locator('[data-testid=customer-edit-form]');
-  const select = form.locator(`ion-select[data-testid=customer-form-field-${size.data.id}]`);
+  const select = form.locator(`ion-select[data-testid="customer-form-field_values.${size.data.id}"]`);
   await expect(select.locator('[part=text]')).toHaveText('M');
   for (const vp of FLOW_VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });

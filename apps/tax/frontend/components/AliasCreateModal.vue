@@ -26,7 +26,7 @@ const {
   values: form,
   canDismiss,
 } = useOperationFormDialog({
-  operation: 'tax.alias.create',
+  create: 'tax.alias.create',
   open,
   inside: 'tax-alias-form',
   start: (rules) => rules.blank(),
