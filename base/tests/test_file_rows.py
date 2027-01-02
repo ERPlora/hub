@@ -116,7 +116,7 @@ BATCHES = {
 }
 
 #: The lists whose rows give a name that their own app's card says otherwise: each special day by its date and its name,
-#: and each file attached to an answer of the Chat by its file name (``apps/chat/tests/test_assistant_tools.py``).
+#: and each file attached to an answer of the Chat by its file name.
 SAID_BY_THEIR_APP = {"schedule.special_day.bulk_create:special_days", "chat.message.send:attachments"}
 
 

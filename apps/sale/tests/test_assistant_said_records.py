@@ -5,17 +5,13 @@ with that same read before any card: words several fit, or none, draw no card an
 holds only for what the card showed (hub#3364, SALE-F01, SALE-F04, SALE-F09, SALE-F12, SALE-F20, SALE-F29, SALE-F30, SALE-F31,
 SALE-F35, SALE-F36, SALE-F38, BASE-F97)."""
 
-import dataclasses
 
 import pytest
 from live.context import system_context
 from live.operations import get
 
-from apps.sale.models.departments import Department
 from apps.sale.tests.conftest import HUB_DB, A, ctx_for, run
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
-from base.tests.test_services_assistant import call
 
 pytestmark = HUB_DB
 
@@ -159,32 +155,6 @@ def test_a_line_whose_words_fit_several_records_says_the_words(shop):
     assert said["open_lines"] == ["ba · €3.50"]
 
 
-@pytest.mark.parametrize(("write", "arguments", "code"), SEVERAL, ids=[f"{w}-{c}" for w, _, c in SEVERAL])
-def test_words_several_records_fit_draw_no_card_and_the_model_hears_it(shop, write, arguments, code):
-    plan = turn_as(ctx_for(language="es"), call(write, asked(write, arguments, shop["order"])))
-    no_card_but_the_model_hears(plan, code)
-
-
-@pytest.mark.parametrize(("write", "arguments", "code"), NONE, ids=[f"{w}-{c}" for w, _, c in NONE])
-def test_words_no_record_fits_draw_no_card(shop, write, arguments, code):
-    plan = turn_as(ctx_for(language="es"), call(write, asked(write, arguments, shop["order"])))
-    no_card_but_the_model_hears(plan, code)
-
-
-def test_a_charge_that_waits_for_an_approval_names_no_customer_to_whoever_may_not_charge(shop):
-    """A charge over the discount limit draws its card for whoever lacks its permission, since a manager approves it:
-    the accountant, who may neither charge nor see Customers, hears no customer's name from it, one fitting or several;
-    without a customer the card is drawn as before."""
-    accountant = ctx_for("hub_accountant", language="es")
-    write = "sale.sale.complete_over_limit"
-    for said in ("Luis", "Ana"):
-        plan = turn_as(accountant, call(write, {**A_CHARGE, "customer": said}))
-        assert (plan["confirm"], plan["pending"]) == (None, [])
-        assert [(done["outcome"], done["code"]) for done in plan["executed"]] == [("refused", "permission_denied")]
-        assert "Gómez" not in str(plan) and "García" not in str(plan)
-    assert turn_as(accountant, call(write, A_CHARGE))["confirm"]["operation"] == write
-
-
 def test_the_dish_of_a_menu_is_said_as_found_inside_the_menu_of_its_line(shop):
     """«LEN» is «Lentils» of the menu each line names, the one the charge will price; the course it is picked in goes as
     the person said it. A dish none of the menu's fits stays as said, never one of another menu."""
@@ -205,54 +175,3 @@ def test_the_dish_of_a_menu_is_said_as_found_inside_the_menu_of_its_line(shop):
     assert added["choices"] == ["Lemon tart · dessert"]
 
 
-def with_of_sales(*permissions: str):
-    """A person whose role gives, of Sales, only ``permissions``, and sees the menus of Menus: everything else of the
-    Hub an administrator has."""
-    everything = ctx_for(language="es")
-    kept = {held for held in everything.permissions if not held.startswith("sale.")}
-    return dataclasses.replace(everything, permissions=frozenset({*kept, *permissions}))
-
-
-def test_whoever_may_sell_a_menu_without_seeing_the_sales_gets_its_card_with_its_menu_and_dishes(shop):
-    """Adding a menu to a check asks to build a check, and charging one to take the payment: not to see the sales."""
-    menu = {"combo": "of the day", "choices": [{"product": "LEN"}]}
-    cases = [
-        ("sale.order.add_combo_line", {"order_id": shop["order"], **menu}, "choices", ["Lentils"]),
-        ("sale.order.open", {"combo_lines": [menu]}, "combo_lines", ["Menu of the day · Lentils"]),
-    ]
-    for write, arguments, datum, expected in cases:
-        seller = with_of_sales(get(write).permission)
-        assert not seller.has("sale.view_sale")  # positive control: they do not see the sales
-        plan = turn_as(seller, call(write, arguments))
-        assert (plan["confirm"] or {}).get("operation") == write, (write, plan["executed"])
-        assert {field["name"]: field["value"] for field in plan["confirm"]["fields"]}[datum] == expected, write
-
-
-def test_whoever_may_do_everything_in_sales_but_build_a_check_gets_no_card_of_a_menu_and_hears_no_dish_named(shop):
-    seller = with_of_sales(*(permission for permission in ctx_for().permissions
-                             if permission.startswith("sale.") and permission != "sale.add_sale"))
-    menu = {"combo": "of the day", "choices": [{"product": "LEN"}]}
-    plan = turn_as(seller, call("sale.order.add_combo_line", {"order_id": shop["order"], **menu}))
-    refused = [(done["outcome"], done["code"]) for done in plan["executed"]]
-    assert (plan["confirm"], refused) == (None, [("refused", "not_available")])
-    assert "Lentils" not in str(plan["append"]) and "Menu of the day" not in str(plan["append"])
-
-
-def test_an_open_price_line_at_a_tax_category_draws_its_card(shop):
-    """Positive control of the section's check: none said (the line goes at a tax category), nothing to find."""
-    arguments = {"order_id": shop["order"], "tax_category_key": GENERIC, "unit_price": 350}
-    plan = turn_as(ctx_for(language="es"), call("sale.order.add_open_line", arguments))
-    assert plan["confirm"]["operation"] == "sale.order.add_open_line"
-
-
-def test_the_yes_deletes_nothing_when_another_section_fits_the_words_better_before_it(shop):
-    """«Bak» showed «Bakery»; before the yes somebody makes a section called «Bak» (the same name wins over one that
-    holds it): the yes deletes neither, and the card it shows now names the new one."""
-    done = yes_to_its_card(
-        ctx_for(language="es"),
-        "sale.department.delete",
-        {"department": "Bak"},
-        meanwhile=lambda: run("sale.department.create", {"name": "Bak", "tax_category_key": GENERIC}),
-    )
-    assert done["executed"] == []
-    assert Department.objects.filter(name__in=("Bakery", "Bak"), is_deleted=False).count() == 2

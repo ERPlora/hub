@@ -7,23 +7,19 @@ category checks it before its card, as the writes of Menus do: one the business 
 draws no card, and the model hears which one to look it up or ask (INVENTORY-F02, BASE-F97).
 """
 
-import json
 
 import pytest
 from django.apps import apps
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.operations import get, registry
 
-from apps.inventory.models import Category, Product, ProductCategory, StockMovement
+from apps.inventory.models import Category, Product, ProductCategory
 from apps.inventory.tests.conftest import HUB_DB, ctx_for, ctx_with
 from base import assistant
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, the_model_hears, turn_as
-from base.tests.test_services_assistant import call
 
 pytestmark = HUB_DB
 
-NOT_IN_THE_CATALOGUE = "This product does not exist in this hub."
 NO_SUCH_CATEGORY = "This category no longer exists."
 
 #: Each write the assistant offers that names a product the business does not have («croquetas»; its own are the
@@ -56,64 +52,6 @@ def catalogue():
     starters = Category.objects.create(name="Starters", slug="starters")
     ProductCategory.objects.create(product=croquettes, category=starters)
     return croquettes, starters
-
-
-def as_owner(*calls) -> dict:
-    return turn_as(ctx_for("hub_admin"), *calls)
-
-
-def test_changing_a_product_the_business_does_not_have_draws_no_card(catalogue):
-    """The call the turn of hub#2295 made, looking the dish up by asking to change it."""
-    plan = as_owner(call("inventory.product.update", {"product": "croquetas"}))
-    no_card_but_the_model_hears(plan, "not_found")
-    assert the_model_hears(plan)["message"] == NOT_IN_THE_CATALOGUE
-
-
-@pytest.mark.parametrize("write", ON_A_MISSING_PRODUCT)
-def test_no_write_draws_a_card_for_a_product_the_business_does_not_have(catalogue, write):
-    plan = as_owner(call(write, ON_A_MISSING_PRODUCT[write]))
-    no_card_but_the_model_hears(plan, "not_found")
-    assert the_model_hears(plan)["message"] == NOT_IN_THE_CATALOGUE
-
-
-@pytest.mark.parametrize("write", ON_A_MISSING_CATEGORY)
-def test_no_write_draws_a_card_for_a_category_the_business_does_not_have(catalogue, write):
-    plan = as_owner(call(write, ON_A_MISSING_CATEGORY[write]))
-    no_card_but_the_model_hears(plan, "not_found")
-    assert the_model_hears(plan)["message"] == NO_SUCH_CATEGORY
-
-
-def test_a_reception_with_one_product_the_business_does_not_have_draws_no_card(catalogue):
-    """All the lines or none, as the reception itself: the model hears which line names no product."""
-    lines = [{"product": "croquettes", "qty": 10}, {"product": "croquetas", "qty": 5}]
-    plan = as_owner(call("inventory.stock.receive", {"items": lines}))
-    no_card_but_the_model_hears(plan, "invalid_field")
-    assert the_model_hears(plan)["fields"] == {"items.1.product": NOT_IN_THE_CATALOGUE}
-    assert not StockMovement.objects.exists()
-
-
-def test_a_name_several_products_fit_draws_no_card_and_names_them(catalogue):
-    Product.objects.create(name="Ham croquettes", sku="CRO-02", price=900)
-    plan = as_owner(call("inventory.product.update", {"product": "croquettes", "price": 450}))
-    no_card_but_the_model_hears(plan, "inventory.product_ambiguous")
-    assert all(name in the_model_hears(plan)["message"] for name in ("Home-made croquettes", "Ham croquettes"))
-
-
-@pytest.mark.parametrize(
-    ("write", "arguments"),
-    [
-        ("inventory.product.update", {"product": "croquettes", "price": 450}),
-        ("inventory.stock.count", {"product": "croquettes", "stock": 3, "reason": "weekly count"}),
-        ("inventory.stock.receive", {"items": [{"product": "croquettes", "qty": 10}]}),
-        ("inventory.product_category.remove", {"product": "croquettes", "category": "Starters"}),
-        ("inventory.category.update", {"category": "Starters", "name": "First courses"}),
-    ],
-)
-def test_what_the_business_has_said_in_the_persons_words_draws_its_card(catalogue, write, arguments):
-    """Control: «croquettes», as the person said it, is the business's «Home-made croquettes»."""
-    plan = as_owner(call(write, arguments))
-    assert plan["confirm"]["operation"] == write
-    assert plan["executed"] == []
 
 
 def _names_a_record_as_said(op) -> bool:
@@ -172,39 +110,11 @@ def test_words_no_category_fits_are_not_found(catalogue):
     assert str(refused.value) == NO_SUCH_CATEGORY
 
 
-def test_whoever_may_put_products_in_categories_hears_the_category_without_seeing_the_category_screen(catalogue):
-    """Putting a product in a category asks to change products; a role with that and the products but not the
-    categories' screen still gets the card, naming the category the write will use."""
-    putter = ctx_with("base.view_home", "inventory.view_product", "inventory.change_product")
-    assert category_check({"category": "start"}, putter).name == "Starters"
-    plan = turn_as(putter, call("inventory.product_category.remove", {"product": "croquettes", "category": "start"}))
-    shown = {field["name"]: field["value"] for field in plan["confirm"]["fields"]}
-    assert (shown["product"], shown["category"]) == ("Home-made croquettes", "Starters")
-
-
-def test_whoever_may_only_see_products_hears_no_category_named_by_a_write_they_may_not_make(catalogue):
-    """An employee sees products and categories but may not change them: the write is not theirs, so nothing is checked
-    nor named for them."""
-    plan = turn_as(ctx_for("hub_employee"), call("inventory.product_category.add", {"product": "croquettes", "category": "start"}))
-    assert (plan["confirm"], plan["pending"]) == (None, [])
-    assert the_model_hears(plan)["code"] == "not_available"
-    assert "Starters" not in json.dumps(plan)
-
-
 # ── Each check asks for what its writes ask for, never for seeing the products ─────────────────────────────────────────
 
 #: Every permission of Inventory but seeing its products: a role of the business that moves stock and changes products
 #: without the products' screen. ``base.view_home`` opens the assistant.
 INVENTORY = frozenset(apps.get_app_config("inventory").permissions)
-ALL_BUT_SEEING_PRODUCTS = ("base.view_home", *sorted(INVENTORY - {"inventory.view_product"}))
-#: Each write that checks what it names before its card, with the data that name «Home-made croquettes» and «Starters».
-CHECKED_WRITES = {
-    "inventory.stock.count": {"product": "croquettes", "stock": 3, "reason": "weekly count"},
-    "inventory.stock.write_off": {"product": "croquettes", "qty": 1, "reason": "dropped on the floor"},
-    "inventory.stock.receive": {"items": [{"product": "croquettes", "qty": 10}]},
-    "inventory.product_category.add": {"product": "croquettes", "category": "start"},
-    "inventory.product_category.remove": {"product": "croquettes", "category": "start"},
-}
 #: Each check, what it reads and the permissions of the writes it serves: any of them lets in, nothing else does.
 CHECK_PERMISSIONS = {
     "inventory.product.check": ({"product": "croquettes"}, {"inventory.adjust_stock", "inventory.change_product"}),
@@ -216,17 +126,6 @@ CHECK_PERMISSIONS = {
 def read_as(name: str, data: dict, ctx):
     read = get(name)
     return read(ctx, read.input.model_validate(data))
-
-
-@pytest.mark.parametrize("write", CHECKED_WRITES)
-def test_whoever_may_make_the_write_without_seeing_products_gets_its_card_naming_what_it_found(catalogue, write):
-    """The write asks to move stock or to change products, not to see them: neither does its check, nor the read inside
-    it, and the card names what the words found."""
-    plan = turn_as(ctx_with(*ALL_BUT_SEEING_PRODUCTS), call(write, CHECKED_WRITES[write]))
-    assert plan["confirm"] is not None, plan["executed"]
-    shown = json.dumps(plan["confirm"]["fields"], ensure_ascii=False)
-    assert "Home-made croquettes" in shown
-    assert ("Starters" in shown) == ("category" in CHECKED_WRITES[write])
 
 
 @pytest.mark.parametrize("read", CHECK_PERMISSIONS)

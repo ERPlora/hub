@@ -1322,7 +1322,7 @@ asistente.
   `find_tag` que la escritura (`customer.customer.find`, por su id, también una ficha ya eliminada,
   como eliminarla o borrar sus datos otra vez; el grupo, la etiqueta o el campo activo antes que uno que ya no lo
   está). Cada escritura comprueba esos datos con la misma lectura antes de su tarjeta (`check`): si las palabras no encajan con uno solo, no sale tarjeta y el asistente oye el aviso de la
-  lectura y pregunta cuál; lo encontrado va en la huella del «sí» (BASE-F97). Cada una de esas lecturas pide lo que
+  lectura y pregunta cuál. Cada una de esas lecturas pide lo que
   piden las escrituras que comprueba, ni más ni otro distinto: se declara sin permiso (`permission=None`) y dentro llama
   a `base.permissions.require_any` con los de sus escrituras (`CARD_WRITES`, `HUNG_FROM_A_CARD`, `MERGE`,
   `GROUP_OR_TAG_WRITES` y `FIELD_WRITES` de `queries/records.py`; cada una, en `OPEN_OPERATIONS` de
@@ -1331,8 +1331,8 @@ asistente.
   aprobación recibe la tarjeta con el registro nombrado, y quien no ve los clientes (la gestoría) oye que no tiene
   permiso, sin ningún nombre. Sin permiso fijo, estas lecturas no salen en Automatizaciones. Las palabras junto a un
   `id` (`customer` de `CustomerRefIn` y de `MergeIn`, `group`, `tag` y `field`) llevan además `name_of: "id"`,
-  porque su marca no lee con la misma lectura que `id` y Automatizaciones los ofrece como un solo dato. Con `as_said`, si no hay persona detrás, la tarjeta dice las palabras tal como llegan. Lo vigilan
-  `tests/test_assistant_said_records.py` y la prueba de la clase, `base/tests/test_assistant_card_said_records.py`.
+  porque su marca no lee con la misma lectura que `id` y Automatizaciones los ofrece como un solo dato. Con `as_said`, si no hay persona detrás, la tarjeta dice las palabras tal como llegan. Lo vigila
+  la prueba de la clase, `base/tests/test_assistant_card_said_records.py`.
   Junto al id de su propio registro (`id` o `customer_id`, el que la escritura usa sin mirar el nombre), la
   tarjeta no las lee ni las enseña (`unless_given`, hub#1280; `UNLESS_SAID` de `tests/test_assistant_card_records.py`,
   con el control del «sí» que toca solo el registro del id). Las listas `groups` y `tags` de `set_groups` y

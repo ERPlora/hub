@@ -12,8 +12,7 @@ from live.operations import get
 
 from base import assistant
 from base.tenancy.tests.business import HUB_DB, in_business_a
-from base.tests.assistant_context import EMPLOYEE, MANAGER, ctx, owner_of_a, ranked_in
-from base.tests.test_services_assistant import asked, call
+from base.tests.assistant_context import EMPLOYEE, MANAGER, ctx, owner_of_a
 
 __all__ = ["in_business_a"]
 
@@ -31,27 +30,12 @@ def names(tools: list[dict]) -> list[str]:
     return [tool["name"] for tool in tools]
 
 
-def search_call(query: str) -> dict:
-    return call(SEARCH, {"query": query}, "s1")
-
-
 def answer(call: dict, content: str = "{}") -> dict:
     return {"role": "tool", "tool_call_id": call["call_id"], "content": content}
 
 
 def user(text: str) -> dict:
     return {"role": "user", "content": text}
-
-
-def turn(context, *messages: dict, pending: tuple[dict, ...] = ()) -> dict:
-    op = get("base.assistant.turn")
-    return op(context, op.input(messages=list(messages), pending=list(pending))).model_dump(mode="json")
-
-
-@pytest.mark.parametrize("permissions", [EMPLOYEE, MANAGER, {"*"}])
-def test_every_turn_offers_the_search_to_everybody(permissions):
-    plan = turn(ctx(permissions), user("zzz"))
-    assert names(plan["tools"])[-1] == shared.tool_name(SEARCH)
 
 
 def test_the_search_is_the_assistants_own_and_takes_no_place_from_the_persons_tools(make_user):
@@ -64,19 +48,6 @@ def test_the_search_is_the_assistants_own_and_takes_no_place_from_the_persons_to
         ranked = [op.name for op in shared.relevant(tools, [said], "es", **ranking)]
         offered = [op.name for op in assistant.relevance.relevant(tools, [said], "es")]
         assert offered == [*ranked[: assistant.relevance.PLACES], SEARCH]
-
-
-def test_a_turn_offers_fifteen_tools_and_the_search_of_the_rest(make_user):
-    """«¿cuántos productos tengo?» names many more tools than a turn offers (every read of the products and the stock).
-    On the QA's phrases, fifteen places keep every tool a request needs; each place more only sends the model a tool
-    nobody asked for, and each one less leaves out tools the requests need."""
-    context = owner_of_a(make_user, "es")
-    tools = assistant.tools.catalog(context)
-    said = "¿cuántos productos tengo?"
-    ranked = [op.name for op in shared.relevant(tools, [said], "es", **assistant.relevance.ranking(tools))]
-    assert len(ranked) > 15  # positive control: the words name more tools than fit
-    assert [op.name for op in assistant.relevance.relevant(tools, [said], "es")] == [*ranked[:15], SEARCH]
-    assert len(ranked_in(turn(context, user(said)))) == 16
 
 
 def test_after_a_search_the_turn_offers_what_it_found_first_and_every_tool_the_words_offered(make_user):
@@ -233,22 +204,3 @@ LEFT_OUT = [
 ]
 
 
-def test_a_search_of_a_request_already_done_no_longer_takes_a_place_in_the_turn(make_user):
-    """A write the model asked for closes the request: what it searched for before is not what is asked now."""
-    context = owner_of_a(make_user, "es")
-    search = search_call("ver los productos de una categoría")
-    write = call("inventory.product.update", {"name": "Agua", "price": "1.60"}, "w1")
-    later = [answer(write), {"role": "assistant", "content": "Hecho."}, user("Gracias."), user("¿Qué vendí hoy?")]
-    done = [user("Sube un 5 % las bebidas"), asked(search), answer(search), asked(write)]
-    assert names(turn(context, *done, *later)["tools"]) == names(turn(context, *later)["tools"])
-
-
-def test_the_latest_search_is_offered_first_when_the_model_searched_several_times(make_user):
-    """A model that found nothing fitting searches again in other words: what it found last is never left out."""
-    context = owner_of_a(make_user, "en")
-    tasks = ["list the customers", "open the cash register", "list the reservations", "list the tables"]
-    earlier = [call(SEARCH, {"query": task}, f"s{at}") for at, task in enumerate(tasks)]
-    latest = call(SEARCH, {"query": "create a product"}, "s9")
-    messages = [user("The tonic water is new"), *(m for c in earlier for m in (asked(c), answer(c))), asked(latest)]
-    plan = turn(context, *messages, pending=(latest,))
-    assert shared.tool_name("inventory.product.create") in names(plan["tools"])

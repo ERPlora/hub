@@ -7,11 +7,9 @@ TABLE-F04, TABLE-F06, TABLE-F10, TABLE-F15, TABLE-F16, BASE-F97)."""
 import pytest
 from live.operations import get
 
-from apps.table.models import TableSession, Zone
+from apps.table.models import TableSession
 from apps.table.tests.conftest import HUB_DB, ctx_for, make_customer, make_session, make_table, make_zone
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
-from base.tests.test_services_assistant import call
 
 pytestmark = HUB_DB
 
@@ -115,55 +113,3 @@ def test_what_is_said_by_words_is_shown_as_what_the_write_finds(room):
             assert {name: said.get(name) for name in expected} == expected, (write, language)
 
 
-@pytest.mark.parametrize(("write", "arguments", "code"), SEVERAL, ids=[f"{w}-{c}" for w, _, c in SEVERAL])
-def test_words_several_records_fit_draw_no_card_and_the_model_hears_it(room, write, arguments, code):
-    make_customer("Ana García")
-    make_customer("Ana Pérez")
-    plan = turn_as(ctx_for(language="es"), call(write, arguments))
-    no_card_but_the_model_hears(plan, code)
-
-
-@pytest.mark.parametrize(("write", "arguments", "code"), NONE, ids=[f"{w}-{c}" for w, _, c in NONE])
-def test_words_no_record_fits_draw_no_card(room, write, arguments, code):
-    plan = turn_as(ctx_for(language="es"), call(write, arguments))
-    no_card_but_the_model_hears(plan, code)
-
-
-def test_with_no_customer_said_a_party_is_seated_with_its_card():
-    """Positive control of the customer's check: none said, nothing to find, and the card is drawn."""
-    make_table("2", zone=make_zone("Dining room"))
-    plan = turn_as(ctx_for(language="es"), call("table.session.open", {"table": "2"}))
-    assert plan["confirm"]["operation"] == "table.session.open"
-
-
-def test_a_customer_said_draws_no_card_for_whoever_may_not_put_one_on_a_check():
-    """The yes would seat the party without the customer (seating leaves one Customers refuses out): no card names a
-    customer, and the turn says it was refused for the permission."""
-    make_table("2", zone=make_zone("Dining room"))
-    make_customer("Luis Gómez")
-    held = {held for held in ctx_for(role="hub_employee").permissions if not held.startswith("customer.")}
-    plan = turn_as(ctx_for(language="es", permissions=held), call("table.session.open", {"table": "2", "customer": "Luis"}))
-    assert (plan["confirm"], plan["pending"]) == (None, [])
-    assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("refused", "permission_denied")]
-
-
-def test_the_yes_deletes_nothing_when_another_zone_fits_the_words_better_before_it():
-    """«Garden» showed «Garden room»; before the yes somebody makes a zone called «Garden» (the same name wins over one
-    that holds it): the yes deletes neither, and the card it shows now names the new one."""
-    first = make_zone("Garden room")
-    made = []
-    done = yes_to_its_card(
-        ctx_for(language="es"), "table.zone.delete", {"zone": "Garden"},
-        meanwhile=lambda: made.append(make_zone("Garden")),
-    )
-    assert done["executed"] == []
-    assert [(field["name"], field["value"]) for field in done["confirm"]["fields"]] == [("zone", "Garden")]
-    assert Zone.objects.filter(pk__in=[first.pk, made[0].pk], is_deleted=False).count() == 2
-
-
-def test_the_yes_deletes_the_zone_its_card_showed():
-    """Positive control: nothing changed between the card and the yes."""
-    zone = make_zone("Garden room")
-    done = yes_to_its_card(ctx_for(language="es"), "table.zone.delete", {"zone": "Garden"})
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert Zone.objects.get(pk=zone.pk).is_deleted

@@ -172,16 +172,17 @@ describe('main.ts', () => {
     });
   });
 
-  it("configures the shared assistant as the Hub's before the shell mounts (HUB_ASSISTANT)", async () => {
+  it("configures the shared assistant as the Hub's before the shell mounts (HUB_ASSISTANT), with no button where the business has no assistant", async () => {
     const shell = fakeShell();
     configureAssistant(undefined);
-    let configured: unknown;
+    let configured: ReturnType<typeof assistantConfig> | undefined;
     vi.mocked(createShell).mockImplementationOnce(async () => {
       configured = assistantConfig();
       return shell as never;
     });
     await main.boot({});
-    expect(configured).toBe(HUB_ASSISTANT);
+    expect({ ...configured, canUse: undefined }).toEqual({ ...HUB_ASSISTANT, canUse: undefined });
+    expect(configured?.canUse?.({ can: () => true } as never)).toBe(false);
   });
 
   it('builds the live client from spa-config with the generated op → route map and provides it to the app', async () => {

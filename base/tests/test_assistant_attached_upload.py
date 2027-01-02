@@ -14,7 +14,7 @@ from base.models import Hub, Membership
 from base.schemas.assistant import AN_ATTACHED_FILE
 from base.storage import hub_prefix
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
-from base.tests.assistant_context import asked, said_yes, turn
+from base.tests.assistant_context import asked
 from base.tests.test_services_data import person
 
 __all__ = ["in_business_a"]
@@ -67,48 +67,6 @@ def conversation(*calls) -> list[dict]:
         {"role": "user", "content": f"guárdalos en la carpeta «{FOLDER}»"},
         asked(*calls),
     ]
-
-
-def test_the_files_attached_earlier_are_kept_in_the_folder_with_each_card_and_the_persons_yes(owner, store):
-    calls = [keep("albaran.pdf", "c1"), keep("factura.jpg", "c2")]
-    messages = conversation(*calls)
-    pending = calls
-    ran = []
-    for name in ("albaran.pdf", "factura.jpg"):
-        drawn = turn(owner, messages, pending)
-        card = drawn["confirm"]
-        assert card["operation"] == "base.file.upload"
-        # The card names the file the person attached, never its bytes.
-        assert [field["value"] for field in card["fields"] if field["name"] == "content_base64"] == [name]
-        done = said_yes(owner, messages, drawn)
-        ran += [(row["name"], row["outcome"]) for row in done["executed"]]
-        pending = done["pending"]
-
-    assert ran == [("base.file.upload", "ok"), ("base.file.upload", "ok")]
-    assert (kept(store, "albaran.pdf"), kept(store, "factura.jpg")) == (DELIVERY, INVOICE)
-
-
-def test_the_model_hears_the_name_of_each_file_it_reads_and_still_reads_it(owner):
-    sent = turn(owner, conversation()[:3], [])["messages"][0]["content"]
-
-    said = [part["text"] for part in sent if part["type"] == "text"]
-    assert any("«albaran.pdf»" in text for text in said)
-    assert any("«factura.jpg»" in text for text in said)
-    # erplora.com still gets each file whole, to read it; a photo as it takes one, without the name beside it.
-    assert [part["type"] for part in sent if part["type"] != "text"] == ["input_file", "image_url"]
-    assert [sorted(part) for part in sent if part["type"] == "image_url"] == [["image_url", "type"]]
-
-
-def test_a_file_no_longer_attached_is_not_kept_and_the_model_hears_why(owner, store):
-    # After the page reloads, the panel keeps an attachment by its name alone.
-    reloaded = {"role": "user", "content": [{"type": "text", "text": "[Attached: albaran.pdf]"}]}
-    call = keep("albaran.pdf", "c1")
-
-    plan = turn(owner, [reloaded, asked(call)], [call])
-
-    assert plan["confirm"] is None
-    assert json.loads(plan["append"][0]["content"])["error"]["code"] == "base.assistant_attachment_missing"
-    assert not store.exists(f"{hub_prefix(Hub.objects.get(slug=A.key).id)}/files/{FOLDER}/albaran.pdf")
 
 
 def test_the_upload_takes_an_attached_file_by_its_name():

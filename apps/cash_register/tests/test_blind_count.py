@@ -17,7 +17,6 @@ from live.operations import registry
 from apps.cash_register import events
 from apps.cash_register.models import Count
 from apps.cash_register.tests.conftest import HUB_DB, charge, ctx_for, open_session, run, void
-from apps.cash_register.tests.test_integration_assistant import call, turn
 from apps.cash_register.tests.test_queries_ownership import get, post
 from base.api_keys import KeyCaller
 
@@ -139,22 +138,6 @@ def test_over_http_the_cashier_gets_only_their_own_counts_until_the_session_clos
     assert listed() == (1, [HERS])
     assert post(ana, "/cash_register/sessions/close", {"closing_balance": HERS}).status_code == 200
     assert listed() == (2, [HERS, EXPECTED])
-
-
-def test_the_assistant_is_told_neither_a_colleagues_count_nor_that_there_is_none(coffee, people):
-    session = open_session(FLOAT)
-    run("cash_register.count.add", {"denominations": COUNTED}, as_(people["marta"], "hub_manager"))
-    asks = call("cash_register.count.list", {"session": session.number})
-
-    def told(role: str) -> dict:
-        return json.loads(turn(asks, role=role)["append"][0]["content"])
-
-    assert "only_theirs" not in told("hub_employee")
-    blind()
-    answer = told("hub_employee")
-    assert (answer["total"], answer["rows"]) == (0, [])
-    assert "only_theirs" in answer
-    assert "110,50" in json.dumps(told("hub_manager"), ensure_ascii=False)
 
 
 def test_the_setting_and_the_close_re_run_the_lists_the_blind_count_cuts():

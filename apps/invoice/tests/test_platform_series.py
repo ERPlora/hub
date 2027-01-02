@@ -11,7 +11,6 @@ from types import SimpleNamespace
 
 import pytest
 from django.utils import translation
-from live import assistant as shared
 from live.context import Scope
 from live.errors import Conflict
 
@@ -26,7 +25,6 @@ from apps.sale.models.sales import Sale
 from apps.verifactu.models.records import Record
 from base.tenancy.context import use_hub
 from base.tenancy.tests.concurrency import at_once, meanwhile
-from base.tests.test_services_assistant import answered
 
 __all__ = ["committed_platform_hub", "platform_hub"]
 
@@ -421,36 +419,6 @@ def test_an_api_key_issues_and_changes_nothing_there(served, client, make_user):
         assert post(client, ROUTES[operation], data, **key).status_code in (401, 403), operation
     listed = client.get("/api/invoice/series/peek_next", {"code": "ERP", "year": 2026}, HTTP_HOST=f"{A.key}.localhost", **key)
     assert (listed.status_code, listed.json()["error"]["code"]) == (409, CLOSED)
-    assert rows() == before
-
-
-@HUB_DB
-def test_the_assistant_is_told_why_and_nothing_changes(born):
-    def turn(*calls, decision=None):
-        said = {"role": "user", "content": "hazlo en la serie ERP"}
-        asked = {
-            "role": "assistant",
-            "content": "",
-            "tool_calls": [
-                {"id": c["call_id"], "type": "function", "function": {"name": c["name"], "arguments": c["arguments"]}} for c in calls
-            ],
-        }
-        data = {"messages": [said, *([asked] if calls else [])], "pending": list(calls), "decision": decision}
-        return run("base.assistant.turn", data, ctx_for(language="es")).model_dump(mode="json")
-
-    before = rows()
-    for operation, data in attempts():
-        call = {"call_id": "c1", "name": shared.tool_name(operation), "arguments": json.dumps(data)}
-        with translation.override("es"):
-            if operation == "invoice.invoice.create":
-                # Its card first reads the invoice it would issue: refused there, no card comes to say yes to.
-                plan = turn(call)
-                assert (plan["confirm"], plan["pending"], plan["executed"]) == (None, [], []), plan
-                assert json.loads(plan["append"][0]["content"])["error"]["code"] == CLOSED, plan
-            else:
-                plan = answered(call, decision={"call_id": "c1", "accepted": True, "typed": "CONFIRMAR"}, turn_of=turn)
-                assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("error", CLOSED)], (operation, plan)
-        assert "erplora.com" in plan["append"][0]["content"]
     assert rows() == before
 
 

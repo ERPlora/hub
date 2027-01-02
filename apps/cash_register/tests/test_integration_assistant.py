@@ -1,11 +1,7 @@
 """Closing the drawer by asking the assistant (CASH_REGISTER-F09: the cash count, with its summary before and its
-confirmation), against the Hub's real assistant turn (``base.assistant.turn``): «cierra la caja con 250 € contados»
-offers the summary and the close; the summary (``cash_register.session.closing_summary``) is a read, so it runs by
-itself and goes back to the model, with the expected cash only for whoever may see it; the close is a dangerous write:
-it waits on its card, names the session and the count, and closes only after the person types the word. Cancelling
-leaves the session open."""
+confirmation): the summary (``cash_register.session.closing_summary``) is a read, with the expected cash only for whoever
+may see it; the close is a dangerous write whose card names the session, the count and what it will do."""
 
-import datetime as dt
 import json
 import re
 import uuid
@@ -17,7 +13,6 @@ from live import assistant as shared
 from live.context import OperationContext
 from live.operations import get, registry
 
-from apps.cash_register.models import Session
 from apps.cash_register.tests.conftest import HUB_DB, A, B, charge, ctx_for, open_session, run
 from base import assistant
 import base.cards
@@ -25,7 +20,7 @@ from base.tenancy.context import use_hub
 from base.tests.test_assistant import technical_names
 from base.tests.test_assistant_card_values_references import AN_ID
 from base.operation_description import description_of
-from base.tests.test_services_assistant import answered, waiting
+from base.tests.assistant_context import before_its_card
 
 pytestmark = HUB_DB
 
@@ -52,36 +47,12 @@ def asked(*calls):
     }
 
 
-def turn(*calls, role="hub_admin", decision=None, messages=None):
-    """A turn of the assistant of a person with ``role``, in Spanish, answering the model's ``calls``."""
-    data = {"messages": messages or [ASK, *([asked(*calls)] if calls else [])], "pending": list(calls), "decision": decision}
-    return run("base.assistant.turn", data, ctx_for(role, language="es")).model_dump(mode="json")
-
-
 def test_the_close_tells_the_assistant_to_read_its_summary_first_and_to_name_the_session():
     assert "cash_register.session.closing_summary" in description_of(get("cash_register.session.close"))
     assert shared.risk(get("cash_register.session.close")) == "high"
     # The summary is a read the assistant may run by itself: never a card, never a change.
     summary = get("cash_register.session.closing_summary")
     assert (summary.kind, assistant.tools.is_tool(summary)) == ("query", True)
-
-
-def test_the_summary_runs_by_itself_and_tells_the_model_the_session_the_count_the_expected_and_the_difference(coffee):
-    session = open_session(10000)
-    charge()
-    plan = turn(call("cash_register.session.closing_summary", {"closing_balance": 25000}))
-    assert plan["confirm"] is None
-    assert [(row["name"], row["kind"], row["outcome"]) for row in plan["executed"]] == [
-        ("cash_register.session.closing_summary", "query", "ok")
-    ]
-    told = json.loads(plan["append"][0]["content"])
-    assert (told["number"], told["closing_balance"], told["expected_balance"], told["difference"]) == (
-        session.number,
-        "250,00\xa0€",
-        "101,50\xa0€",
-        "148,50\xa0€",
-    )
-    assert Session.objects.get(pk=session.id).status == Session.Status.OPEN
 
 
 #: What a blind count keeps from a cashier here: a 100.00 € float and a 1.50 € coffee expect 101.50 €, and 250.00 €
@@ -121,114 +92,6 @@ def test_a_blind_figure_on_the_card_or_told_to_the_model_is_found_and_the_finger
     assert blind_figures_in_the_turn(named) == []
     assert blind_figures_in_the_turn(on_the_card) == ["14850"]
     assert blind_figures_in_the_turn({**named, "instructions": "Expected now: 101,50\xa0€"}) == ["101,50"]
-
-
-def test_a_blind_count_keeps_the_expected_from_the_model_when_a_cashier_asks(coffee):
-    # The blind count cannot be opened by asking the assistant.
-    run("cash_register.settings.update", {"require_blind_count": True})
-    open_session(10000)
-    charge()
-    plan = turn(call("cash_register.session.closing_summary", {"closing_balance": 25000}), role="hub_employee")
-    content = plan["append"][0]["content"]
-    told = json.loads(content)
-    assert (told["expected_balance"], told["difference"], told["expected_hidden"]) == (None, None, True)
-    assert blind_figures_in(content) == []
-
-
-@pytest.mark.parametrize(
-    "drawn",
-    [
-        lambda session: {"id": uuid.UUID(hex=session.id.hex[:-5] + "10150")},  # the run that failed, hub#796
-        lambda session: {"id": uuid.UUID(hex=session.id.hex[:-5] + "14850")},
-        lambda session: {"opened_at": session.opened_at.replace(microsecond=310150) - dt.timedelta(seconds=1)},
-        lambda session: {"opened_at": session.opened_at.replace(microsecond=314850) - dt.timedelta(seconds=1)},
-    ],
-    ids=["id_spells_the_expected", "id_spells_the_difference", "moment_spells_the_expected", "moment_spells_the_difference"],
-)
-def test_a_blind_count_is_not_taken_as_told_by_an_id_or_a_moment_that_happen_to_spell_its_figures(coffee, drawn):
-    run("cash_register.settings.update", {"require_blind_count": True})
-    session = open_session(10000)
-    Session.objects.filter(pk=session.id).update(**drawn(session))  # nothing hangs from a session just opened
-    charge()
-    plan = turn(call("cash_register.session.closing_summary", {"closing_balance": 25000}), role="hub_employee")
-    content = plan["append"][0]["content"]
-    assert any(figure in content for figure in BLIND_FIGURES)  # the draw is really there: this test proves something
-    assert blind_figures_in(content) == []
-
-
-def test_with_the_count_required_the_summary_without_a_count_says_so_and_no_card_comes():
-    open_session(10000)
-    plan = turn(call("cash_register.session.closing_summary", {}))
-    assert plan["confirm"] is None
-    assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [
-        ("error", "cash_register.closing_balance_required")
-    ]
-
-
-def test_the_close_waits_on_its_dangerous_card_naming_the_session_and_the_count():
-    session = open_session(10000)
-    close = call("cash_register.session.close", {"session": session.number, "closing_balance": 25000})
-    plan = turn(close)
-    card = plan["confirm"]
-    assert (card["operation"], card["risk"], card["confirm_word"], card["blocked"]) == (
-        "cash_register.session.close",
-        "high",
-        "CONFIRMAR",
-        False,
-    )
-    # In the person's language, Spanish here.
-    assert [(field["name"], field["label"], field["kind"], field["value"]) for field in card["fields"]] == [
-        ("session", "Sesión", "text", session.number),
-        ("closing_balance", "Efectivo contado", "money", 25000),
-    ]
-    assert waiting(plan) == [close]
-    assert Session.objects.get(pk=session.id).status == Session.Status.OPEN
-
-
-def test_typing_the_word_closes_the_session_as_the_person_with_the_three_figures():
-    session = open_session(10000)
-    close = call("cash_register.session.close", {"session": session.number, "closing_balance": 25000})
-    plan = answered(close, decision={"call_id": "c1", "accepted": True, "typed": " confirmar "}, turn_of=turn)
-    assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("ok", "")]
-    closed = Session.objects.get(pk=session.id)
-    assert (closed.status, closed.closing_balance, closed.expected_balance, closed.difference, closed.closed_by) == (
-        Session.Status.CLOSED,
-        25000,
-        10000,
-        15000,
-        "tester",
-    )
-
-
-@pytest.mark.parametrize(
-    "decision",
-    [
-        {"call_id": "c1", "accepted": False},
-        {"call_id": "c1", "accepted": True, "typed": "sí"},
-        {"call_id": "c1", "accepted": False, "stop": True},
-    ],
-    ids=["cancel", "wrong-word", "cancel-all"],
-)
-def test_without_the_word_the_session_stays_open(decision):
-    session = open_session(10000)
-    close = call("cash_register.session.close", {"session": session.number, "closing_balance": 25000})
-    plan = turn(close, decision=decision)
-    assert [row["outcome"] for row in plan["executed"]] == ["cancelled"]
-    assert Session.objects.get(pk=session.id).status == Session.Status.OPEN
-
-
-def test_a_session_closed_meanwhile_on_another_device_is_not_closed_twice_nor_another_one_closed():
-    session = open_session(10000)
-    close = call("cash_register.session.close", {"session": session.number, "closing_balance": 25000})
-    drawn = turn(close)
-    # Between the card and the yes, another device closes it and opens the next shift.
-    run("cash_register.session.close", {"closing_balance": 9000})
-    later = open_session(5000)
-    plan = turn(*drawn["pending"], decision={"call_id": "c1", "accepted": True, "typed": "CONFIRMAR"})
-    assert plan["confirm"] is None
-    assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("error", "cash_register.session_not_open")]
-    assert Session.objects.get(pk=session.id).closing_balance == 9000
-    assert Session.objects.get(pk=later.id).status == Session.Status.OPEN
 
 
 # ── How the card names the data (base's half is hub#258) ──
@@ -285,7 +148,7 @@ SCREENS_EN = json.loads(
 
 
 def close_preview(arguments, *, role="hub_admin", language="es", ctx=None):
-    return base.cards.preview(ctx or ctx_for(role, language=language), get("cash_register.session.close"), arguments)
+    return before_its_card(ctx or ctx_for(role, language=language), get("cash_register.session.close"), arguments)
 
 
 def card_labels(screens: dict) -> list[str]:
@@ -328,91 +191,9 @@ def test_the_close_card_shows_the_session_its_drawer_the_expected_and_the_differ
     assert shared.preview_of(get("cash_register.session.close"))["fields"] == PREVIEWED
 
 
-def what_closing_the_bar_gives(session) -> list[tuple]:
-    """The preview of closing «Barra» with 250.00 € counted, after a 100.00 € float and a 1.50 € coffee: its session,
-    its drawer, 101.50 € expected and 148.50 € over."""
-    return [("number", session.number), ("register_name", "Barra"), ("expected_balance", 10150), ("difference", 14850)]
-
-
 def previewed(card: dict) -> list[tuple]:
     """The data of ``card``'s preview, by name and value."""
     return [(field["name"], field["value"]) for field in card["preview"]]
-
-
-def test_the_card_the_person_sees_carries_that_preview_and_closes_nothing(coffee):
-    session = at_the_bar(10000)
-    charge()
-    plan = turn(call("cash_register.session.close", {"session": session.number, "closing_balance": 25000}))
-    card = plan["confirm"]
-    assert (card["operation"], card["confirm_word"]) == ("cash_register.session.close", "CONFIRMAR")
-    assert previewed(card) == what_closing_the_bar_gives(session)
-    # The difference reaches the person's card marked signed, the rest not (the turn's schema once dropped the
-    # mark).
-    assert [field["name"] for field in card["preview"] if field["signed"]] == ["difference"]
-    assert Session.objects.get(pk=session.id).status == Session.Status.OPEN
-
-
-def test_the_employees_answer_that_tells_the_summary_and_calls_the_close_brings_its_card(coffee):
-    """hub#1138 (CASH_REGISTER-F09, steps 5 and 6): the route the close's description asks of the model, as the
-    employee of the QA asked it. The summary runs by itself; the answer that tells it to the person and, in the same
-    answer, calls the close comes back with the close's card, its summary on it: the person confirms there, never by
-    answering a question in the chat."""
-    asked_by = {"role": "user", "content": "cierra la caja con 250 € contados y enséñame antes el resumen"}
-    session = at_the_bar(10000)
-    charge()
-    arguments = {"session": session.number, "closing_balance": 25000}
-    summary = call("cash_register.session.closing_summary", arguments, "c1")
-    read = turn(summary, role="hub_employee", messages=[asked_by, asked(summary)])
-    assert (read["confirm"], [(row["outcome"], row["code"]) for row in read["executed"]]) == (None, [("ok", "")])
-    close = call("cash_register.session.close", arguments, "c2")
-    said = {**asked(close), "content": f"Resumen del cierre de {session.number}: esperado 101,50 €, sobran 148,50 €."}
-    plan = turn(close, role="hub_employee", messages=[asked_by, asked(summary), *read["append"], said])
-    card = plan["confirm"]
-    assert (card["operation"], card["confirm_word"], card["blocked"]) == ("cash_register.session.close", "CONFIRMAR", False)
-    assert previewed(card) == what_closing_the_bar_gives(session)
-    assert waiting(plan) == [close]
-    assert Session.objects.get(pk=session.id).status == Session.Status.OPEN
-
-
-def test_with_a_blind_count_the_cashiers_card_shows_neither_the_expected_nor_the_difference(coffee):
-    # The card never opens the blind count either.
-    run("cash_register.settings.update", {"require_blind_count": True})
-    session = at_the_bar(10000)
-    charge()
-    failure, preview = close_preview({"session": session.number, "closing_balance": 25000}, role="hub_employee")
-    assert failure is None
-    assert [(field["name"], field["value"]) for field in preview] == [
-        ("number", session.number),
-        ("register_name", "Barra"),
-    ]
-    plan = turn(call("cash_register.session.close", {"closing_balance": 25000}), role="hub_employee")
-    assert [field["name"] for field in plan["confirm"]["preview"]] == ["number", "register_name"]
-    assert blind_figures_in_the_turn(plan) == []
-    # Whoever may see the expected still gets it on the card.
-    assert [field["name"] for field in close_preview({"closing_balance": 25000}, role="hub_manager")[1]] == PREVIEWED
-
-
-@pytest.mark.parametrize("figure", ["10150", "14850"], ids=["spells_the_expected", "spells_the_difference"])
-def test_a_blind_count_is_not_taken_as_shown_by_a_card_fingerprint_that_happens_to_spell_its_figures(
-    coffee, monkeypatch, figure
-):
-    monkeypatch.setattr(base.cards, "fingerprint", lambda drawn, found: figure.rjust(64, "0"))
-    run("cash_register.settings.update", {"require_blind_count": True})
-    at_the_bar(10000)
-    charge()
-    plan = turn(call("cash_register.session.close", {"closing_balance": 25000}), role="hub_employee")
-    assert plan["pending"][0]["shown"].endswith(figure)  # the draw is really there: this test proves something
-    assert blind_figures_in_the_turn(plan) == []
-
-
-def test_with_the_count_required_a_close_without_a_count_gets_no_card_and_hears_why():
-    open_session(10000)
-    failure, preview = close_preview({})
-    assert (failure.outcome, failure.code, preview) == ("error", "cash_register.closing_balance_required", None)
-    plan = turn(call("cash_register.session.close", {}))
-    assert (plan["confirm"], plan["pending"], plan["executed"]) == (None, [], [])
-    assert json.loads(plan["append"][0]["content"])["error"]["code"] == "cash_register.closing_balance_required"
-    assert Session.objects.get().status == Session.Status.OPEN
 
 
 def test_a_session_without_a_drawer_shows_no_drawer(coffee):

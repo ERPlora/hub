@@ -1,7 +1,9 @@
 // The Hub's configuration of the shared assistant (`@erplora/ui/components`; the SaaS mounts the same chat with its
 // own): `configureAssistant(hubAssistant(doc, page))` when the SPA boots (main.ts), and `HUB_ASSISTANT` in the test helpers
 // that mount its pieces (`mountBase`).
-// - A turn goes to `base.assistant.turn`'s route; the allowance and a report through base's operations.
+// - The chat is the assistant that works from the browser (`hubAssistant`), its only mode: the shared chat's server mode
+//   (`turnUrl` and what only it reads) is never chosen, so nothing goes to that route, which the Hub no longer has. The
+//   allowance and a report go through base's operations.
 // - Whoever sees the Home uses it; whoever administers the business upgrades the plan, on erplora.com's
 //   page the Home's block gives, already signed in: its click goes with the pass (`useSaasPass`).
 // - A write a manager must approve goes through the managers' approvals: the dialog «An approval is
@@ -14,7 +16,7 @@
 //   action's verb does not say it, `base.assistant.card.operations.<app>.<entity>.<action>`; one per action of every
 //   write the assistant may run, guardrail: base/tests/test_assistant.py), the platform's screens
 //   (`base.assistant.screens.<key>`) and the setup's shortcuts of the empty conversation.
-import { type AssistantApproval, type AssistantConfig, useAssistant } from '@erplora/ui/components';
+import { type AssistantApproval, type AssistantConfig } from '@erplora/ui/components';
 
 import type { SetupStatusOut } from '../../../frontend/generated/operation-types/base';
 import en from '../locale/en.json';
@@ -99,7 +101,7 @@ export function hubApproval(ask?: AskApproval): AssistantApproval {
   };
 }
 
-/** The file a read handed, as a screen saves it: every type comes in base64, a text too (base/assistant/handed_files.py). */
+/** The file a read handed, as a screen saves it: every type comes in base64, a text too. */
 async function handedBytes(file: Blob): Promise<Blob> {
   return base64ToBlob(await file.text(), file.type);
 }
@@ -125,24 +127,24 @@ export const HUB_ASSISTANT: AssistantConfig = {
   screenKey: platformScreenKey,
 };
 
-/** The assistant of the browser, beside the server's or as the `only` one; a report says which one gave the answer. */
-function withBrowser(config: AssistantConfig, page: AssistantPage, only: boolean): AssistantConfig {
+/** The assistant of the browser, the chat's only one; a report says it gave the answer. */
+function withBrowser(config: AssistantConfig, page: AssistantPage): AssistantConfig {
   return {
     ...config,
-    browser: { ...assistantBrowser(page), only },
-    report: (client, report) => client.api.call('base.assistant.report', { ...report, mode: useAssistant().state.thread.mode }),
+    browser: { ...assistantBrowser(page), only: true },
+    report: (client, report) => client.api.call('base.assistant.report', { ...report, mode: 'browser' }),
   };
 }
 
 /** The Hub's configuration for the page `doc`, with its session and its router (`page`): `HUB_ASSISTANT`; in ERPlora's own
  *  business (`hub-home.platform`), which has no plan, nobody may upgrade one and a spent month says it has no plan, to the
- *  owner too; and where it is on (`hub-home.assistant_browser`), with the assistant of the browser, the only one where the
- *  chat does not run on the server (`hub-home.assistant_server`). */
+ *  owner too. The chat is the assistant of the browser where the business has it (`hub-home.assistant_browser`); where it
+ *  does not, nobody sees the assistant's button. */
 export function hubAssistant(doc: Document, page: AssistantPage): AssistantConfig {
   const home = readJsonBlock<HubHome>('hub-home', doc);
   const config: AssistantConfig =
     home?.platform === true
       ? { ...HUB_ASSISTANT, canUpgrade: () => false, spentNoteKey: 'base.system.usage.platform' }
       : HUB_ASSISTANT;
-  return home?.assistant_browser === true ? withBrowser(config, page, home.assistant_server === false) : config;
+  return home?.assistant_browser === true ? withBrowser(config, page) : { ...config, canUse: () => false };
 }

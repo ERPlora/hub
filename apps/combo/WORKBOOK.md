@@ -1066,9 +1066,8 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   su nombre, el `combo` de `ComboRefIn` lleva la misma marca leída por ese nombre (`A_MENU_BY_NAME`), y las cuatro
   herramientas cuya entrada es `ComboRefIn` (`combo.combo.update`, `combo.combo.delete`, `combo.combo.set_image` y
   `combo.group.reorder`; `combo.combo.upload_image` no es herramienta) declaran `check: combo.combo.get`
-  (`base.cards.checked`): antes de dibujar la tarjeta, el turno busca el menú como lo hará la escritura, un nombre
-  que encaja con varios o con ninguno vuelve al modelo, y la huella de la tarjeta lleva el id del menú encontrado, así
-  que el «sí» vale solo para él (hub#1208, hub#1217; `tests/test_assistant_yes_for_its_card.py`). Las demás escrituras
+  (`base.cards.checked`): antes de dibujar la tarjeta, el asistente busca el menú como lo hará la escritura, un nombre
+  que encaja con varios o con ninguno vuelve al modelo (hub#1208, hub#1217; `tests/test_assistant_yes_for_its_card.py`). Las demás escrituras
   leen y comprueban lo que se dice de ellas con las lecturas de `queries/said.py` (hub#3364), cada una con los nombres
   de los datos de sus escrituras y el permiso de gestionar, el de todas ellas, nunca el de ver (`test_apps.py`,
   `CHECKING`): `combo.combo.find` (el menú al que va un plato nuevo o los platos de una foto, `_ComboOfIn`),
@@ -1094,7 +1093,7 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   del plato, el de `_GroupOfIn` junto a `group_id`, y en `OptionRefIn` el `combo_id` junto a `id` o `group_id` y el
   `group_id` junto a `id` (`find_group` y `find_option` no miran el menú ni el plato cuando llega el id del registro).
   Su lista, en `UNLESS_BY_ID`, que recorre todo dato leído por id (`unless_marked` de
-  `base/tests/test_assistant_yes_for_its_card.py`). Las listas
+  `base/tests/assistant_context.py`). Las listas
   cerradas de sus escrituras (cómo se vende el menú) ya llevan su etiqueta en `en` + `es` por los `choices` del
   modelo.
 - **La página de los menús** (F16, F17): `Combo.is_published` (migración `0004_combo_is_published`, falso de partida y
@@ -1124,8 +1123,7 @@ vende, y si Menús no está activo el TPV no ofrece menús.
 - En el navegador: `tests/e2e/combo-menus.spec.ts` (oculto, con Inventario e Impuestos de verdad), que
   borra lo suyo (`E2E Combo …`, `E2E-CMB-…`) antes y después, y `tests/e2e/combo-till.spec.ts` (el TPV de
   Ventas, Cocina e Inventario de verdad y un paso del relay: COMBO-F07–F11), que borra `e2e Combo …` y
-  `E2E-CMT-…`; y `tests/e2e/combo-assistant-card.spec.ts` (la tarjeta del asistente en español e inglés, en tres
-  tamaños), que borra lo suyo (`E2E …`) antes y después.
+  `E2E-CMT-…`.
 
 ## Cómo son las páginas (para quien lo mantiene)
 

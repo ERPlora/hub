@@ -100,7 +100,7 @@ def test_no_operation_of_the_platform_is_a_tool_whatever_its_ai_says(owner):
 
 @HUB_DB
 def test_a_superusers_assistant_is_offered_no_operation_of_the_platform(owner, superuser):
-    """The tools a superuser's turn gets (``base.assistant.turn``: ``catalog`` of the person's own permissions): on a
+    """The tools a superuser gets (``catalog`` of the person's own permissions): on a
     business's host those of a person without a role, since ERPlora's staff holds nothing there without a Membership
     (``base.permissions``); and «*» itself offers every write of the business's apps, none that only the platform
     runs."""

@@ -9,8 +9,6 @@ from live.operations import get
 
 from apps.reservation.apps import ReservationConfig
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as
-from base.tests.test_services_assistant import call
 
 from .conftest import HUB_DB, TOMORROW, ctx_for, make_customer, run
 
@@ -82,11 +80,3 @@ def test_the_card_names_the_customer_found_by_the_words(ana, write):
         assert {field["name"]: field["value"] for field in card["fields"]}["customer"] == "Ana García", language
 
 
-@pytest.mark.parametrize("write", WRITES)
-@pytest.mark.parametrize(
-    ("said", "code"), [("Ana", "customer.customer_ambiguous"), ("Marta", "customer.customer_unavailable")]
-)
-def test_words_several_cards_or_none_fit_draw_no_card(ana, write, said, code):
-    make_customer("Ana Pérez")
-    plan = turn_as(ctx_for(language="es"), call(write, {**WRITES[write], "customer": said}))
-    no_card_but_the_model_hears(plan, code)

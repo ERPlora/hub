@@ -75,6 +75,10 @@ def test_the_servers_run_as_the_e2e_readme_says_and_are_waited_for(red):
     assert red.first("curl") < red.first("e2e hub")
 
 
+def test_the_hubs_assistant_is_on_in_every_business_as_in_production(red):
+    assert red.calls_re(r"^runserver hub .* ASSISTANT_BROWSER_HUBS=\* ") == 1
+
+
 def test_mail_servers_ready_after_the_servers_answer_never_make_the_night_ask_the_servers_again(world):
     gate = world.root / "mail-ready"
     night = world.start(FAKE_E2E_EXIT="0", FAKE_RESULTS=str(world.root / "green.json"), FAKE_MAIL_READY_WHEN=str(gate),

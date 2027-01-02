@@ -32,7 +32,6 @@ from base.models import Membership
 from base.services.sessions import ensure_hub_user
 from base.tenancy.tests.business import HOST, HUB_DB, A, B, factory_data, factory_data_b, in_business_a
 from base.tenancy.tests.concurrency import hub_staff, plan_with_room
-from base.tests.test_services_assistant import answered, asked, call
 
 
 def ctx_for(
@@ -74,23 +73,6 @@ def charged_by_the_assistant(order):
     return outcome
 
 
-def answered_yes_to_the_assistant(name: str, arguments: dict, ctx: OperationContext) -> dict:
-    """The turn after ``ctx``'s person said yes to what the assistant asked for: the call ``name`` with ``arguments``."""
-
-    def turn_of(*calls, decision=None):
-        data = {"messages": [{"role": "user", "content": "imprímelo"}, asked(*calls)], "pending": list(calls)}
-        return run("base.assistant.turn", {**data, "decision": decision}, ctx).model_dump(mode="json")
-
-    return answered(call(name, arguments), decision={"call_id": "c1", "accepted": True}, turn_of=turn_of)
-
-
-def confirmed_by_the_assistant(name: str, arguments: dict, ctx: OperationContext) -> dict:
-    """The receipt's row of the write ``name`` the assistant asked for with ``arguments``, once ``ctx``'s person said
-    yes to its card: its outcome, its code and why it was not done, in the person's language."""
-    [row] = answered_yes_to_the_assistant(name, arguments, ctx)["executed"]
-    return row
-
-
 #: Bogotá at 23:30 of 2 November 2026, already the 3rd in Madrid, the deployment's clock (hub#771).
 ELSEWHERE = "America/Bogota"
 NIGHT_THERE = dt.datetime(2026, 11, 3, 4, 30, tzinfo=dt.UTC)
@@ -117,15 +99,6 @@ def without_cash_register(monkeypatch):
 
 #: The step the reference app declares at the charge in ``a_step_at_the_charge``, as ``sale.checkout.steps`` gives it.
 DECLARED_STEP = {"key": "demo.tip", "app": "demo", "component": "TipStep"}
-
-
-@pytest.fixture(autouse=True)
-def only_the_reference_app_adds_a_step(monkeypatch):
-    """Sales' tests stand for an app that adds a step to the charge with the reference app (``a_step_at_the_charge``):
-    the steps the real apps declare (Tips, on in the test businesses) are taken away, so Sales is tested on its own."""
-    for config in all_live_app_configs():
-        if config.label != "demo" and config.checkout:
-            monkeypatch.setattr(config, "checkout", [])
 
 
 @pytest.fixture

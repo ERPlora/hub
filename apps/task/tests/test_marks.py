@@ -7,7 +7,7 @@ from live.operations import get
 
 from apps.task.tests.test_integration_assistant import task_writes
 from base.cards import check_of
-from base.tests.test_assistant_yes_for_its_card import unless_of
+from base.tests.assistant_context import unless_of
 
 #: The writes that take their own task, or their own project, by its name beside its ``id``.
 ON_A_TASK = ("task.task.assign", "task.task.complete", "task.task.delete", "task.task.set_status", "task.task.update")

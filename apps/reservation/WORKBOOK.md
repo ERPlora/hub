@@ -1021,7 +1021,7 @@ la que solo se le autorizó reservar.
   y las demás declaran el suyo, con su nombre en el catálogo de Automatizaciones. Las doce escrituras declaran
   `check` con esas lecturas (`CHECKED` de `tests/test_apps.py`): unas palabras que encajan con varias o con ninguna
   vuelven al modelo (`reservation.reservation_ambiguous`, `reservation.entry_not_found`, `table.table_ambiguous`,
-  `customer.customer_ambiguous`…) sin tarjeta, y la huella de la tarjeta lleva el id encontrado
+  `customer.customer_ambiguous`…) sin tarjeta
   (`tests/test_assistant_said_records.py`, `tests/test_said_customer.py`). Junto al id por el que la escritura toma su
   registro, la tarjeta no lee ni enseña las palabras (`unless`).
 - **Administrador de Django con CRUD completo** (PLAN §17): ajustes, franjas, bloqueos,

@@ -312,9 +312,7 @@ papel en ningún negocio.
   su nombre, `called` lleva la misma marca leída por ese nombre (`AN_ITEM_BY_NAME`), así que la tarjeta dice el
   elemento que la escritura va a encontrar, no solo lo dicho; junto al `id`, que `find_item` usa sin mirar el nombre,
   lo deja sin leer (`unless_given(AN_ITEM_BY_NAME, "id")`, hub#1272; `UNLESS` de
-  `tests/test_assistant_card_records.py`). Con eso y su `check`, la huella de la tarjeta lleva el id
-  del elemento encontrado y el «sí» vale solo para él (hub#1208, `base/tests/test_assistant_yes_for_its_card.py` y
-  `test_the_yes_deletes_only_the_item_its_card_showed_although_another_fits_the_name_better_meanwhile`). Ese `id`
+  `tests/test_assistant_card_records.py`). Ese `id`
   lleva el título de su pantalla (`T_ITEM`: «Elemento», «Item»), nunca «Registro». Sin persona detrás, sin `demo.view`,
   con un id de otro negocio o de algo que ya no está, el elemento queda fuera, nunca su id
   (`tests/test_assistant_card_records.py`); el trinquete `UNNAMED_REFERENCES` de

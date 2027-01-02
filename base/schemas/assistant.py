@@ -68,13 +68,13 @@ def input_of(operation_datum: str) -> dict:
     return {"input_of": operation_datum}
 
 
-#: The mark of a datum that takes a whole file in base64 (base/ai/attachments.py): from the chat, the model gives
-#: the name of a file the person attached, and the turn gives the operation that file.
+#: The mark of a datum that takes a whole file in base64: from the chat, the model gives the name of a file the person
+#: attached (base/ai/attachments.py).
 AN_ATTACHED_FILE: dict = {"attached_file": True}
 
 #: The mark of the datum of a read's output that holds a whole file for the person (a CSV export as it is, or a file of
-#: another type in base64), beside its ``filename`` and ``content_type`` (base/assistant/handed_files.py): in the chat,
-#: the panel offers it to download and the model hears its name.
+#: another type in base64), beside its ``filename`` and ``content_type`` (base/frontend/lib/assistant-read-file.ts): in the
+#: chat, the panel offers it to download and the model hears its name.
 A_HANDED_FILE: dict = {"handed_file": True}
 
 #: The mark of the datum of a read's output that is a whole HTML page (base/assistant/read_pages.py): the model hears it
@@ -173,29 +173,6 @@ class AssistantCallIn(Schema):
     )
 
 
-class AssistantDecisionIn(Schema):
-    """The person's answer to the card of the first pending write: ``accepted``, what it typed when the card asks to
-    type (a word, or how many) and ``stop`` («Cancel all»: this write and the rest of the turn)."""
-
-    call_id: str = Field(
-        json_schema_extra=SYSTEM_DATUM,
-        min_length=1,
-        max_length=200,
-        description="The call whose card was answered.",
-        examples=["call_8f2k"],
-    )
-    accepted: bool = Field(description="true: yes to the card; false: no to this write.", examples=[True])
-    typed: str = Field(
-        json_schema_extra=SYSTEM_DATUM,
-        default="",
-        max_length=200,
-        description="What the person typed when the card asks to type.",
-    )
-    stop: bool = Field(
-        False, json_schema_extra=SYSTEM_DATUM, description="true: cancel this write and the rest of the turn."
-    )
-
-
 class AssistantPageToolIn(Schema):
     """A tool the page open in the browser offers the assistant, which does its calls itself: a name no tool of the Hub
     may have (theirs join their words with two ``_``), what it is for, in English, and the JSON Schema of its
@@ -209,47 +186,6 @@ class AssistantPageToolIn(Schema):
         json_schema_extra=SYSTEM_DATUM,
         description="The JSON Schema of its arguments.",
         examples=[{"type": "object", "properties": {}}],
-    )
-
-
-class AssistantTurnIn(Schema):
-    """A turn of the assistant: the whole conversation (the person's browser keeps it), the tools the model asked for
-    that still wait (``pending``) with their ``continuation``, the person's answer to the first one's card, whether
-    the person is setting up the business (``setup``: the checklist goes to the model, read again), the tools the
-    open page offers (``page_tools``) and what it says of itself (``page_now``)."""
-
-    messages: list[dict[str, Any]] = Field(
-        min_length=1,
-        max_length=1000,
-        description="The whole conversation, oldest first, in the chat format of role and content.",
-        examples=[[{"role": "user", "content": "¿Cuántas cañas vendimos ayer?"}]],
-    )
-    continuation: str | None = Field(
-        json_schema_extra=SYSTEM_DATUM, default=None, max_length=4096, description="The previous turn's continuation."
-    )
-    pending: list[AssistantCallIn] = Field(
-        default_factory=list,
-        max_length=64,
-        description="The tools asked for that still wait, as the last turn gave them.",
-    )
-    decision: AssistantDecisionIn | None = Field(
-        None, json_schema_extra=SYSTEM_DATUM, description="The person's answer to the first one's card."
-    )
-    setup: bool = Field(
-        False,
-        json_schema_extra=SYSTEM_DATUM,
-        description="The person is setting up the business: the checklist goes along.",
-    )
-    page_tools: list[AssistantPageToolIn] = Field(json_schema_extra=SYSTEM_DATUM,
-        default_factory=list,
-        max_length=16,
-        description="The tools the page open in the browser offers: the model is offered them too, and the page does "
-        "their calls, so they come back answered in the conversation and never in the calls that wait.",
-    )
-    page_now: dict[str, Any] = Field(json_schema_extra=SYSTEM_DATUM,
-        default_factory=dict,
-        description="What the open page said of itself when the person sent the message, by the name of the tool that "
-        "says it: the model hears it beside that message, as data, and the conversation never keeps it.",
     )
 
 

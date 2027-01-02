@@ -1,5 +1,5 @@
 // The files a read hands the person in the chat (`HUB_ASSISTANT.saveFile`): saved as a screen's button saves them. Every
-// file comes in base64 (base/assistant/handed_files.py), a text too, and is saved as the bytes it holds.
+// file comes in base64, a text too, and is saved as the bytes it holds.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { browserDownloads, outOfTheApp } from '../__tests__/app-download';

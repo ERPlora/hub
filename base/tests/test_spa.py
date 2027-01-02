@@ -192,13 +192,12 @@ def test_the_shell_embeds_this_hub_s_name_and_where_its_plan_is_changed_on_the_s
         "help_apps": app_help.ready_apps(),
         # The pieces the apps put on every list's toolbar, which the shell mounts for the apps on (base/table_tools.py).
         "table_tools": table_tools.declared(),
-        # Whether it also has the assistant of the browser, and whether the chat runs on the server (the tests below).
+        # Whether it has the assistant, the one that works from the browser (the test below).
         "assistant_browser": False,
-        "assistant_server": True,
     }
 
 
-def test_the_shell_says_whether_this_business_also_has_the_assistant_of_the_browser(client, settings, make_user, hub_b):
+def test_the_shell_says_whether_this_business_has_the_assistant_of_the_browser(client, settings, make_user, hub_b):
     settings.ASSISTANT_BROWSER_HUBS = [A.key]
     client.force_login(make_user("ana", host=A.key, role="hub_employee"))
     _, home = json_block(client.get("/demo/items", HTTP_HOST=HOST), "hub-home")
@@ -216,13 +215,6 @@ def test_the_assistant_of_the_browser_knows_the_field_of_each_write_that_is_the_
     _, home = json_block(client.get("/demo/items", HTTP_HOST=HOST), "hub-home")
     assert home["attempt_keys"] == attempt_fields()
     assert home["attempt_keys"]["chat.message.send"] == ["client_key"]
-
-
-def test_the_shell_says_whether_the_chat_of_the_assistant_runs_on_the_server(client, settings, make_user):
-    client.force_login(make_user("ana", host=A.key, role="hub_employee"))
-    settings.ASSISTANT_SERVER_CHAT_ENABLED = False
-    _, home = json_block(client.get("/demo/items", HTTP_HOST=HOST), "hub-home")
-    assert home["assistant_server"] is False
 
 
 def test_the_shell_names_the_apps_whose_help_is_ready_so_only_they_show_the_help_button(client, make_user, monkeypatch):

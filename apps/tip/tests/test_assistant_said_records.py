@@ -4,22 +4,12 @@ The card reads each of them as the write will find it, and the write checks it w
 words several fit, or none, draw no card and the model asks which one; and the yes holds only for what the card showed
 (hub#3364, TIP-F03, TIP-F04, TIP-F06, TIP-F08, TIP-F09, BASE-F97)."""
 
-import dataclasses
 
 import pytest
 from live.operations import get, registry
 
-from apps.tip.models import Tip
-from apps.tip.queries.days import business_today
 from apps.tip.schemas.split import PoolRoleIn, TipOutIn
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import (
-    no_card_but_the_model_hears,
-    the_model_hears,
-    turn_as,
-    yes_to_its_card,
-)
-from base.tests.test_services_assistant import call
 
 from .conftest import CARD, HUB_DB, add_tip, charge, ctx_for, run, void
 
@@ -68,8 +58,8 @@ def found_cases(floor: dict) -> list[tuple[str, dict, dict, object]]:
     ]
 
 
-def card_of(write: str, arguments: dict, language: str, found: list | None = None) -> dict:
-    card = cards.card(get(write), arguments, language, ctx_for(language=language), found=found)
+def card_of(write: str, arguments: dict, language: str) -> dict:
+    card = cards.card(get(write), arguments, language, ctx_for(language=language))
     return {field["name"]: field["value"] for field in card["fields"]}
 
 
@@ -77,11 +67,10 @@ def test_what_is_said_by_words_is_shown_as_what_the_write_finds(floor):
     """«floor POOL» is «Floor pool», a sale's number is that sale, the tip of a sale is its active tip: read, in Spanish
     and in English, never only the words."""
     run("sale.payment_method.create", {"name": "Visa", "type": "card"})
-    for write, arguments, expected, record in found_cases(floor):
+    for write, arguments, expected, _record in found_cases(floor):
         for language in ("es", "en"):
-            read = []
-            said = card_of(write, arguments, language, read)
-            assert ({name: said.get(name) for name in expected}, str(record) in read) == (expected, True), (write, language)
+            said = card_of(write, arguments, language)
+            assert {name: said.get(name) for name in expected} == expected, (write, language)
 
 
 @pytest.mark.parametrize(("language", "method"), [("es", "Tarjeta"), ("en", "Card")])
@@ -122,84 +111,11 @@ def said_of(floor: dict, arguments: dict) -> dict:
     return {name: value.format(**numbers) if isinstance(value, str) else value for name, value in arguments.items()}
 
 
-@pytest.mark.parametrize(("write", "arguments", "code"), SEVERAL, ids=[f"{w}-{c}" for w, _, c in SEVERAL])
-def test_words_several_records_fit_draw_no_card_and_the_model_hears_it(floor, write, arguments, code):
-    plan = turn_as(ctx_for(language="es"), call(write, said_of(floor, arguments)))
-    no_card_but_the_model_hears(plan, code)
-
-
-@pytest.mark.parametrize(("write", "arguments", "code"), NONE, ids=[f"{w}-{c}" for w, _, c in NONE])
-def test_words_no_record_fits_draw_no_card(floor, write, arguments, code):
-    plan = turn_as(ctx_for(language="es"), call(write, said_of(floor, arguments)))
-    no_card_but_the_model_hears(plan, code)
-
-
 #: A tip each change of a tip finds but will refuse after the yes: voided already, or of a day already distributed.
 CHANGES = [
     ("tip.tip.update", {"sale": "{tip_voided}", "amount": 300, "reason": "Again"}),
     ("tip.tip.void", {"sale": "{tip_voided}", "reason": "Again"}),
 ]
-
-
-@pytest.mark.parametrize(("write", "arguments"), CHANGES, ids=[w for w, _ in CHANGES])
-def test_a_voided_tip_draws_no_card_and_the_model_hears_it_no_longer_changes(floor, write, arguments):
-    """Whoever may change it, with every permission, is told before any card, not refused after the yes."""
-    plan = turn_as(ctx_for(language="es"), call(write, said_of(floor, arguments)))
-    no_card_but_the_model_hears(plan, "tip.tip_voided")
-
-
-@pytest.mark.parametrize(("write", "arguments"), CHANGES, ids=[w for w, _ in CHANGES])
-def test_a_tip_of_a_distributed_day_draws_no_card_and_the_model_hears_it(floor, write, arguments):
-    run("tip.pool.settle", {"day": business_today().isoformat()})
-    plan = turn_as(ctx_for(language="es"), call(write, said_of(floor, {**arguments, "sale": "{sale}"})))
-    no_card_but_the_model_hears(plan, "tip.day_settled")
-
-
-def test_a_tip_to_the_pool_says_no_sale_nor_payment_method_and_draws_its_card(floor):
-    """Positive control of the checks of a new tip: none said (cash to the pool), nothing to find."""
-    plan = turn_as(ctx_for(language="es"), call("tip.tip.add", {"pool": True, "amount": 500}))
-    assert plan["confirm"]["operation"] == "tip.tip.add"
-
-
-def test_an_employee_s_tip_to_the_pool_draws_no_card_and_the_model_hears_it_is_not_theirs(floor):
-    plan = turn_as(ctx_for("hub_employee", language="es"), call("tip.tip.add", {"pool": True, "amount": 500}))
-    refused = [(row["outcome"], row["code"]) for row in plan["executed"]]
-    assert (plan["confirm"], plan["pending"], refused) == (None, [], [("refused", "permission_denied")])
-    assert the_model_hears(plan)["code"] == "permission_denied"
-
-
-def test_whoever_may_not_record_a_tip_hears_nothing_its_words_find(floor):
-    """The accountant, with no permission of Tips, is refused the write before any read: it neither hears that the sale
-    said is voided nor the payment method's name."""
-    arguments = {"sale": floor["voided"], "method": "card", "amount": 150}
-    plan = turn_as(ctx_for("hub_accountant", language="es"), call("tip.tip.add", arguments))
-    assert (plan["confirm"], plan["pending"], the_model_hears(plan)["code"]) == (None, [], "not_available")
-    assert "Tarjeta" not in str(plan)
-
-
-#: Each write with what a person says of its records and the one permission of Tips the write asks for.
-ITS_OWN_PERMISSION = [
-    ("tip.tip.add", {"sale": "{sale}", "method": "card", "amount": 150}, "tip.add_tip"),
-    ("tip.tip.update", {"sale": "{sale}", "amount": 300, "reason": "It was 3 €"}, "tip.manage"),
-    ("tip.tip.void", {"sale": "{sale}", "reason": "Wrong sale"}, "tip.manage"),
-    ("tip.rule.update", {"rule": "floor pool", "split_by": "equal"}, "tip.manage"),
-    ("tip.rule.delete", {"rule": "floor pool"}, "tip.manage"),
-    ("tip.rule.create", {"name": "Bar pool", "roles": [{"role": "waiter"}]}, "tip.manage"),
-    (
-        "tip.rule.update",
-        {"rule": "floor pool", "tip_outs": [{"from_role": "waiter", "to_role": "kitchen", "percent": "2"}]},
-        "tip.manage",
-    ),
-]
-
-
-@pytest.mark.parametrize(("write", "arguments", "permission"), ITS_OWN_PERMISSION, ids=[w for w, _, _ in ITS_OWN_PERMISSION])
-def test_whoever_has_only_the_permission_of_the_write_gets_its_card_with_what_it_finds(floor, write, arguments, permission):
-    """A role of the business's own with the write's permission and no other of Tips (not even viewing tips) is asked
-    as anyone else: what checks its words asks for no more than the write does."""
-    person = dataclasses.replace(ctx_for(language="es"), permissions=frozenset({"base.view_home", permission}))
-    plan = turn_as(person, call(write, said_of(floor, arguments)))
-    assert (plan["confirm"] or {}).get("operation") == write, plan["executed"]
 
 
 def test_the_words_beside_the_id_a_write_takes_its_record_by_are_neither_read_nor_shown():
@@ -254,15 +170,3 @@ def test_the_roles_of_the_lines_of_a_rule_are_said_as_the_rule_finds_them(floor,
     assert not any(word in pool + tip_outs for word in ("waiter", "WAITER", "kitchen")), (pool, tip_outs)
 
 
-def test_the_yes_adjusts_nothing_when_a_second_tip_lands_on_the_sale_before_it(floor):
-    """The card of adjusting «the tip of sale 0007» showed its one tip; before the yes somebody records another tip on
-    that sale: the yes adjusts neither, and its receipt says the sale now has several."""
-    sale = floor["sale"]
-    done = yes_to_its_card(
-        ctx_for(language="es"),
-        "tip.tip.update",
-        {"sale": sale.number, "amount": 300, "reason": "It was 3 €"},
-        meanwhile=lambda: add_tip(100, sale_id=str(sale.id)),
-    )
-    assert [(ran["outcome"], ran["code"]) for ran in done["executed"]] == [("error", "tip.tip_ambiguous")]
-    assert sorted(Tip.objects.filter(sale_id=sale.id).values_list("amount", flat=True)) == [100, 200]

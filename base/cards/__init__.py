@@ -3,17 +3,13 @@ yes. Its card (``card``) says each datum in the Hub's words (``_Words``) — a m
 as the screens' ``formatDateTime``), at the business's hour; a record by its name, as the read its schema marks answers
 it to them (``REFERS``), or not at all: never by its id; an amount in the currency the write names (``CURRENCY``) or
 the business's —; ``risk="high"`` asks to type a word in the person's language (``CONFIRM_WORD``) or, over records
-named by ``ids``, how many. Its preview (``preview``) says the amounts of its read in the currency it answers. The yes
-is for that card (``fingerprint``: what it showed and the ids of the records it read, by its marked data and its
-check): drawn again with the yes, a card that changed runs nothing and is shown anew. A platform action is named by the
-screen where the person would do it (``screen``, ``app_name``). An operation may replace the detailed fields with its
+named by ``ids``, how many. What a dangerous write will do (``will_do``) says the amounts of its read in the currency
+it answers. A platform action is named by the screen where the person would do it (``screen``, ``app_name``). An operation may replace the detailed fields with its
 own summary (``confirm=Confirm(summary=…)``), computed as the person and in their language.
 """
 
 import dataclasses
 import datetime as dt
-import hashlib
-import json
 from dataclasses import dataclass
 from typing import Any
 
@@ -98,7 +94,6 @@ class _Words:
     record's name and its currency as them; ``None`` for an automation's card, which reads no record); ``currency``, the one its amounts are in when it is not the business's (the one a write names, the one of
     the record it names, or a preview's read answers, with the decimals it answers: ``answered``); ``priced`` false
     when the write names one that is none, or a record whose currency cannot be read: its amounts go as sent;
-    ``found``, the ids of the records it read to name them, one list for all its data (hub#1208: what a yes is for);
     ``data``, the object whose data these words say, which a record said by its name inside another is read with
     (``within``, hub#1245)."""
 
@@ -108,7 +103,6 @@ class _Words:
     currency: str | None = None
     priced: bool = True
     answered: dict | None = None
-    found: list = dataclasses.field(default_factory=list)
     data: dict = dataclasses.field(default_factory=dict)
 
     @classmethod
@@ -195,7 +189,6 @@ def _reference(value: Any, prop: dict, words: _Words) -> Any:
     if failure is not None:
         return as_said
     said = answer.model_dump(mode="json")
-    words.found.append(said.get("id"))
     names = [said.get(field) for field in _names(declared)]
     return next((name for name in names if isinstance(name, str) and name.strip()), as_said)
 
@@ -220,26 +213,18 @@ def _names(declared: dict) -> list:
     return [name] if isinstance(name, str) else name if isinstance(name, list) else []
 
 
-def _card_details(
-    op: Operation, arguments: dict, language: str, ctx: OperationContext | None = None, found: list | None = None
-) -> dict:
-    return shared.card(op, arguments, language, _Words(op, language, ctx, found=[] if found is None else found))
-
-
-def card(
-    op: Operation, arguments: dict, language: str, ctx: OperationContext | None = None, *, found: list | None = None
-) -> dict:
+def card(op: Operation, arguments: dict, language: str, ctx: OperationContext | None = None) -> dict:
     """What the person sees before ``op`` runs with ``arguments`` (``live.assistant.card``), in the Hub's words: a
     moment at the business's hour, a record by its name read as ``ctx``'s person, an amount in the currency the write
     names (``CURRENCY``) or the business's; its app by its name, a platform action by its screen (``app_name``).
     With ``ctx``, a list of objects whose write names who says its items is said in those words (``card_items``); and
     with a ``summary`` in what it confirms, its fields are exactly what that callable returns; it receives
     ``(ctx, arguments, fields) -> list[dict]``, with the detailed fields already in ``language``, and runs in it too.
-    ``found`` gathers the ids of the records it read to name them (``fingerprint``). Each datum is said as the write
+    Each datum is said as the write
     takes it, and as its screen says it (``card_marks``); a record held in another, with what holds it (``card_holders``);
     a write of settings says so (``card_settings``)."""
     taken = card_marks.as_taken(op, arguments)
-    shown = _card_details(op, taken, language, ctx, found)
+    shown = shared.card(op, taken, language, _Words(op, language, ctx))
     shown["settings"] = card_settings.changes_settings(op)
     shown["fields"] = card_marks.marked(op, shown["fields"], card_marks.with_units(op, taken, ctx), language)
     if ctx is None:
@@ -359,20 +344,6 @@ def _answer_money(answer: dict) -> dict | None:
     return {"currency": currency, "decimals": decimals}
 
 
-def preview(
-    ctx: OperationContext, op: Operation, arguments: dict, *, found: list | None = None
-) -> tuple[ToolOutcome | None, list[dict] | None]:
-    """What comes before the card of the write ``op`` with ``arguments``, run as ``ctx``'s person: first its check
-    (``checked``, which adds the id of what it found to ``found``), whose refusal is the write's outcome; then what the
-    dangerous write will do (``live.assistant.preview``: the read it names), in the Hub's words: its amounts
-    in the currency the read answers (``_answer_money``), else the business's; ``signed`` when its schema declares it
-    so. ``base.E005`` and ``base.E012`` check the declarations at start."""
-    refused = checked(ctx, op, arguments, found=found)
-    if refused is not None:
-        return refused, None
-    return will_do(ctx, op, arguments)
-
-
 def will_do(ctx: OperationContext, op: Operation, arguments: dict) -> tuple[ToolOutcome | None, list[dict] | None]:
     """What the dangerous write ``op`` will do with ``arguments`` (``live.assistant.preview``), read as ``ctx``'s
     person with the write's permission, in the Hub's words; ``(None, None)`` when its app declares no preview. The
@@ -389,32 +360,17 @@ def check_of(op: Operation) -> Any:
 
 
 def checked(
-    ctx: OperationContext, op: Operation, arguments: dict, *, found: list | None = None
+    ctx: OperationContext, op: Operation, arguments: dict
 ) -> ToolOutcome | None:
     """Why the first of the reads the write ``op`` names as its check (``check_of``) that refuses ``arguments`` does
     — each run as ``ctx``'s person, with the data of the write its input takes —, or ``None`` when all of them take
     them or the write names none (hub#538: a role the business does not have reached the card, and the write refused
-    it only after the person's yes). Nothing of their answers is shown: a normal write's card stays a single line; the
-    id of what each found goes to ``found`` (``fingerprint``: a record the write takes by its name is the one the check
-    found)."""
+    it only after the person's yes). Nothing of their answers is shown: a normal write's card stays a single line."""
     declared = check_of(op)
     for name in (declared,) if isinstance(declared, str) else declared or ():
         read = registry[name]
         data = {key: value for key, value in arguments.items() if key in read.input.model_fields}
-        failure, answer = card_reads.run(ctx, op, read, data)
+        failure, _ = card_reads.run(ctx, op, read, data)
         if failure is not None:
             return failure
-        if found is not None:
-            found.append(answer.model_dump(mode="json").get("id"))
     return None
-
-
-def fingerprint(drawn: dict, found: list) -> str:
-    """The fingerprint of what a write's card showed the person (``drawn``: its data and what it will do, in their
-    words) and of the records it read to show them (``found``: their ids, by the data it names and its check) — what
-    their yes is for (hub#1208): with the yes the card is drawn again, and a different fingerprint runs nothing.
-    Only what the person saw and which records: never a read's whole answer (a signed link to a photo changes on each
-    read, and the yes would never come)."""
-    said = json.dumps({"card": drawn, "found": found}, sort_keys=True, ensure_ascii=False, default=str)
-    return hashlib.sha256(said.encode()).hexdigest()
-

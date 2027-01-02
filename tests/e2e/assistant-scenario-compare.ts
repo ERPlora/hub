@@ -83,8 +83,7 @@ function wireOf(scored: ScenarioRow[]): Pick<ScenarioSummary, 'meanRounds' | 'de
   return { meanRounds: mean(rounds), describes: sum(scored.map((row) => row.describes ?? 0)), apiErrors };
 }
 
-/** A model and, for a run that says it, the mode of the assistant it measured. */
-const labelOf = (report: BenchReport): string => (report.meta.mode ? `${report.meta.model.label} · ${report.meta.mode}` : report.meta.model.label);
+const labelOf = (report: BenchReport): string => report.meta.model.label;
 
 function grouped(reports: BenchReport[]): Map<string, BenchReport[]> {
   const groups = new Map<string, BenchReport[]>();

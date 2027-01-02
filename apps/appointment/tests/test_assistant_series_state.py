@@ -3,7 +3,6 @@ deleting one keeps its appointments, and they kept naming it by its id alone, so
 repeating appointment that no longer existed (hub#5156)."""
 
 import datetime as dt
-import json
 
 import pytest
 from django.db import connections
@@ -13,9 +12,6 @@ from django.utils import timezone
 from apps.appointment.models.appointments import Appointment
 from apps.appointment.queries.business import today
 from base.tenancy.context import current_alias
-from base.tests.assistant_context import told_in
-from base.tests.test_assistant_yes_for_its_card import turn_as, yes_to_its_card
-from base.tests.test_services_assistant import call
 
 from .conftest import HUB_DB, MONDAY, at, ctx_for, make_appointment, make_series, run
 
@@ -23,7 +19,6 @@ pytestmark = HUB_DB
 
 NUMBER = "APT-TEST-0001"
 LIST = ("appointment.appointment.list", {"date_from": MONDAY.isoformat()})
-FOR_CUSTOMER = ("appointment.appointment.list_for_customer", {"customer": "Lucía"})
 GET = ("appointment.appointment.get", {"number": NUMBER})
 
 
@@ -36,12 +31,6 @@ def booked_by(salon, series, day: dt.date = MONDAY, **fields) -> Appointment:
     return make_appointment(
         salon.lucia, salon.ana, [salon.cut], at(day, "10:00"), recurring=series, occurrence_date=day, **fields
     )
-
-
-def heard(person, read: tuple[str, dict]) -> dict:
-    """The appointment as the model reads it in the answer of ``read``."""
-    answer = json.loads(turn_as(person, call(*read))["append"][0]["content"])
-    return answer["rows"][0] if "rows" in answer else answer
 
 
 def finished() -> dict:
@@ -59,47 +48,6 @@ STATES = {
 
 #: Each state as the person reads it in Spanish: the model reads the name, never the code.
 NAMES = {"active": "Activa", "paused": "En pausa", "finished": "Terminada", "deleted": "Borrada"}
-
-
-@pytest.mark.parametrize("read", [LIST, FOR_CUSTOMER, GET], ids=lambda read: read[0].rpartition(".")[2])
-@pytest.mark.parametrize("state", STATES)
-def test_an_appointment_says_how_its_repeating_appointment_stands(salon, person, state, read):
-    series = make_series(salon, **STATES[state]())
-    booked_by(salon, series, number=NUMBER)
-    row = heard(person, read)
-    assert (row["recurring_id"], row["recurring_state"]) == (str(series.id), NAMES[state])
-
-
-@pytest.mark.parametrize("state", NAMES)
-def test_the_model_reads_the_state_in_the_persons_language_and_never_its_code(salon, person, state):
-    booked_by(salon, make_series(salon, **STATES[state]()), number=NUMBER)
-    told = heard(person, GET)
-    assert told["recurring_state"] == NAMES[state]
-    assert "recurring_state" not in told.get("screen_names", {})
-
-
-@pytest.mark.parametrize("read", [LIST, FOR_CUSTOMER, GET], ids=lambda read: read[0].rpartition(".")[2])
-def test_an_appointment_of_no_repeating_one_says_none(salon, person, read):
-    make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "10:00"), number=NUMBER)
-    row = heard(person, read)
-    assert (row["recurring_id"], row["recurring_state"]) == (None, None)
-
-
-def test_once_the_assistant_deletes_it_its_appointments_say_so_before_they_are_deleted(salon, person):
-    series = make_series(salon)
-    booked = booked_by(salon, series, number=NUMBER)
-    assert heard(person, FOR_CUSTOMER)["recurring_state"] == NAMES["active"]
-    yes_to_its_card(person, "appointment.recurring.delete", {"id": str(series.id)})
-    assert heard(person, FOR_CUSTOMER)["recurring_state"] == NAMES["deleted"]
-    deleted = yes_to_its_card(person, "appointment.appointment.bulk_delete", {"ids": [str(booked.id)]})
-    assert told_in(deleted["append"][0]) == {"deleted": [str(booked.id)]}
-
-
-@pytest.mark.parametrize("state", STATES)
-def test_cancelling_one_says_it_too(salon, person, state):
-    booked_by(salon, make_series(salon, **STATES[state]()), number=NUMBER)
-    plan = yes_to_its_card(person, "appointment.appointment.cancel", {"number": NUMBER})
-    assert json.loads(plan["append"][0]["content"])["recurring_state"] == NAMES[state]
 
 
 @pytest.mark.parametrize("name", ["appointment.appointment.list", "appointment.appointment.list_for_customer"])

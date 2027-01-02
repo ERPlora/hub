@@ -1193,8 +1193,7 @@ que no tiene ningún papel: solo el sistema (`*`).
   borrado, el registro queda fuera, nunca su id (`tests/test_assistant_card_records.py`); el trinquete de
   `base/tests/test_assistant_card_values_references.py` impide que entre un dato sin marca o una lista sin etiqueta. Las dos
   lecturas nuevas son internas (sin ruta ni consulta viva: el modelo lee las estaciones en su lista
-  y los platos con su comanda) y tienen su nombre en el catálogo de Automatizaciones. En el navegador,
-  `tests/e2e/kitchen-assistant-card.spec.ts` (la tarjeta en español e inglés, en tres tamaños), que borra lo suyo.
+  y los platos con su comanda) y tienen su nombre en el catálogo de Automatizaciones.
   Dichos con palabras, el `ticket` de `TicketRefIn` y la `station` de `StationRefIn` y `RoutingSetIn` llevan la misma
   marca leída por esas palabras (`A_TICKET_SAID`, `A_STATION_SAID`); la `station` de `item.bump` e `item.recall`, un
   solo texto con su id, su nombre o «none», la lee `kitchen.station.scope` (`A_SCOPE_SAID`), que dice «Sin estación»
@@ -1202,7 +1201,7 @@ que no tiene ningún papel: solo el sistema (`*`).
   `kitchen.station.get` o, al marcar y recuperar platos, `kitchen.ticket.get` y después `kitchen.station.scope`
   (`CHECKED` de `tests/test_apps.py`): antes de la tarjeta, el turno busca la comanda o la estación como lo hará la
   escritura, un nombre que encaja con varias o con ninguna vuelve al modelo (`kitchen.ticket_ambiguous`,
-  `kitchen.station_not_found`…) y la huella de la tarjeta lleva el id encontrado, así que el «sí» vale solo para ella
+  `kitchen.station_not_found`…)
   (hub#3355, `tests/test_assistant_said_records.py`). El producto y la categoría de `routing.set` y `routing.clear` y
   el producto de cada plato de `ticket.create` dichos por su nombre se leen igual, con `kitchen.routing.product`,
   `kitchen.routing.category` y `kitchen.item.product` (`A_ROUTE_PRODUCT_SAID`, `A_ROUTE_CATEGORY_SAID`,

@@ -7,23 +7,12 @@
 // its source and the language of a turn that says none (hub#1025). What it answers depends on the question, by a marker
 // the spec writes:
 // - `E2E-FORMAT`: an answer with a heading, bold, a list, a table and a screen of the hub;
-// - `E2E-CREATE <name>`: asks for the write `demo.item.create` with that name, then says it is done;
-// - `E2E-DELETE <id>`: asks for the dangerous write `demo.item.delete` of that item, then says it is done;
 // - `E2E-ASK <tool> <JSON>`: asks for any write by its tool's name with those data (`withTheTools`), then says how it went
 //   (the card of a datum outside the screen's own list);
 // - `E2E-CHAIN <name>`: reads the items (`demo.item.list`), then asks to create one with that name, then says so;
-// - `E2E-STEPS <name>`: the same chain, speaking in every round (`STEPS_SAID` before the read, then before the write):
-//   both are working notes the panel takes out, only the answer after the card is left (BASE-F101);
 // - `E2E-NOTE`: a working note in English beside a read, whatever the language, then the answer (provider-note.ts);
-// - `E2E-READS`: asks for two reads in one answer, the items and how many are open, then says what each gave
+// - `E2E-READS`: asks for two reads in one answer, the items and the open ones, then says what each gave
 //   (`READS_SAID`), each by the result that answers its own call (BASE-F101);
-// - `E2E-CLOSE-CASH <cents>`: closes the drawer as CASH_REGISTER-F09 asks — reads the close's summary
-//   (`cash_register.session.closing_summary`) with that count, then says it (`closeCashSummary`) and, in the same answer,
-//   asks for the dangerous write `cash_register.session.close` of the session it named, then says how it went;
-// - `E2E-RECTIFY <number> … porque <reason>`: rectifies that invoice as INVOICE-F08 asks — reads the rectification's
-//   preview (`invoice.invoice.rectification_preview`) with that reason, then says it (`rectifyPreview`) and, in the same
-//   answer, asks for the dangerous write `invoice.invoice.rectify` of the invoice it named; a preview refused, it says
-//   why and asks for nothing;
 // - `E2E-OFFER <line> | <line> | …`: answers with those lines, one under the other (a numbered list of options); a write
 //   named in it as `E2E-ASK` is only asked by the next question that hears the list (WHATSAPP_INBOX-F19: the guest's
 //   «the 2nd» comes with what was said before, their first message and the list);
@@ -34,7 +23,7 @@
 // - anything else: a short greeting. A call of the model without its result is refused, as real providers do.
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
-import { type ProviderAnswer as Answer, call, calls, text, type Asked, withTheTools } from './provider-answer';
+import { type ProviderAnswer as Answer, call, calls, text, withTheTools } from './provider-answer';
 import { withoutManual } from './provider-manual';
 import { noteAnswer } from './provider-note';
 import { refusal } from './provider-refusals';
@@ -85,21 +74,11 @@ export const LINK_ANSWER: Said = {
 /** What it says once a write's result comes back: it ran, or it did not (cancelled, refused or failed). */
 export const DONE: Said = { en: 'Done.', es: 'Hecho.' };
 export const NOT_DONE: Said = { en: 'I have not done it.', es: 'No lo he hecho.' };
-/** What it says before why a rectification's preview was refused (the Hub's message, after it). */
-export const CANNOT_RECTIFY: Said = { en: 'It cannot be rectified:', es: 'No se puede rectificar:' };
-/** The reason `E2E-RECTIFY` gives the rectification when its question says none. */
-export const NO_REASON: Said = { en: 'error in the invoice', es: 'error en la factura' };
 /** `E2E-SLOW`'s answer, which comes piece by piece. */
 export const SLOW_ANSWER: Said = {
   en: 'This answer is long and comes slowly, piece by piece. '.repeat(20),
   es: 'Esta respuesta es larga y llega despacio, trozo a trozo. '.repeat(20),
 };
-/** What `E2E-STEPS` says before its read and before its write: one round each. */
-export const STEPS_SAID: Readonly<Record<Language, readonly [string, string]>> = {
-  en: ['First I look at which tables you have.', 'None is called that: I ask you to create it.'],
-  es: ['Miro primero qué mesas tienes.', 'Ninguna se llama así: te pido crearla.'],
-};
-
 /** What `E2E-READS` says once both its reads are back: how many items the list gave and how many are open. */
 export const READS_SAID: Readonly<Record<Language, (listed: number, open: number) => string>> = {
   en: (listed, open) => `Listed ${listed} items; ${open} open.`,
@@ -113,146 +92,15 @@ export interface Seen {
   body: Record<string, unknown> | null;
 }
 
-/** The close's summary as the model reads `cash_register.session.closing_summary` (its amounts as the screens write
- *  them, in the language of whoever asks: «€250.00», «250,00 €»). */
-export interface CloseCashSummary {
-  number: string;
-  closing_balance: string | null;
-  expected_balance: string | null;
-  difference: string | null;
-  expected_hidden: boolean;
-  pending: {
-    open_checks: number;
-    open_check_labels: string[];
-    unserved: number;
-    unserved_labels: string[];
-    prints: number;
-    print_usages: string[];
-    incomplete: boolean;
-  };
-}
-
-/** The words of the close's summary (`closeCashSummary`), in each language. */
-const CLOSE_WORDS = {
-  en: {
-    title: (number: string) => `You are about to close session **${number}**:`,
-    counted: 'Counted',
-    blind: 'Blind count: the close compares it when you confirm.',
-    expected: 'Expected',
-    difference: 'Difference',
-    openChecks: 'Open checks',
-    unserved: 'Orders not served',
-    prints: 'Prints not out',
-    incomplete: 'Not everything pending could be checked.',
-  },
-  es: {
-    title: (number: string) => `Vas a cerrar la sesión **${number}**:`,
-    counted: 'Contado',
-    blind: 'Arqueo ciego: el cierre lo comparará al confirmar.',
-    expected: 'Esperado',
-    difference: 'Diferencia',
-    openChecks: 'Cuentas abiertas',
-    unserved: 'Comandas sin servir',
-    prints: 'Impresiones sin salir',
-    incomplete: 'No se ha podido comprobar todo lo pendiente.',
-  },
-} as const;
-
-/** An amount as the tool wrote it, said as it came; a signed one over zero with its «+», as «Cash register» writes a
- *  difference. */
-const money = (told: string, signed = false) => `${signed && !told.startsWith('-') && /[1-9]/.test(told) ? '+' : ''}${told}`;
-const named = (count: number, labels: string[]) => (labels.length ? `${count} (${labels.join(' · ')})` : String(count));
-
-/** What the model says of the close's summary before its card, in `language`: only what the summary carries (never an
- *  expected that a blind count left out), and what is still pending at the close. */
-export function closeCashSummary(summary: CloseCashSummary, language: Language): string {
-  const words = CLOSE_WORDS[language];
-  const lines = [words.title(summary.number), ''];
-  if (summary.closing_balance !== null) lines.push(`- ${words.counted}: ${money(summary.closing_balance)}`);
-  if (summary.expected_hidden || summary.expected_balance === null) {
-    lines.push(`- ${words.blind}`);
-  } else {
-    lines.push(`- ${words.expected}: ${money(summary.expected_balance)}`);
-    if (summary.difference !== null) lines.push(`- ${words.difference}: ${money(summary.difference, true)}`);
-  }
-  const review = summary.pending;
-  if (review.open_checks) lines.push(`- ${words.openChecks}: ${named(review.open_checks, review.open_check_labels)}`);
-  if (review.unserved) lines.push(`- ${words.unserved}: ${named(review.unserved, review.unserved_labels)}`);
-  if (review.prints) lines.push(`- ${words.prints}: ${review.prints}`);
-  if (review.incomplete) lines.push(`- ${words.incomplete}`);
-  return lines.join('\n');
-}
-
-/** The rectification's preview as the model reads `invoice.invoice.rectification_preview` (amounts: «-€121.00»). */
-export interface RectificationPreview {
-  original: { number: string; issue_date: string; customer_name: string; total_amount: string; remaining: string };
-  invoice_type: string;
-  reason: string;
-  series_code: string;
-  next_number: string;
-  issue_date: string;
-  whole: boolean;
-  base_amount: string;
-  tax_amount: string;
-  total_amount: string;
-  lines: { description: string; quantity: string; total_amount: string }[];
-}
-
-const day = (iso: string) => iso.split('-').reverse().join('/');
-
-/** The words of the rectification's preview (`rectifyPreview`), in each language. */
-const RECTIFY_WORDS = {
-  en: {
-    title: (number: string, issued: string, whom: string) => `You are about to rectify invoice **${number}** of ${issued}${whom} with this rectifying invoice:`,
-    type: 'Type',
-    reason: 'Reason',
-    number: (next: string, series: string) => `${next} (the next one of series ${series}; it is assigned when issued)`,
-    numberLabel: 'Number',
-    date: 'Date',
-    left: (remaining: string, total: string) => `Rectifies what is left: ${remaining} of ${total}`,
-    base: 'Base',
-    tax: 'Taxes',
-    total: 'Total',
-  },
-  es: {
-    title: (number: string, issued: string, whom: string) => `Vas a rectificar la factura **${number}** del ${issued}${whom} con esta rectificativa:`,
-    type: 'Tipo',
-    reason: 'Motivo',
-    number: (next: string, series: string) => `${next} (el siguiente de la serie ${series}; se asigna al emitirla)`,
-    numberLabel: 'Número',
-    date: 'Fecha',
-    left: (remaining: string, total: string) => `Rectifica lo que queda: ${remaining} de ${total}`,
-    base: 'Base',
-    tax: 'Impuestos',
-    total: 'Total',
-  },
-} as const;
-
-/** What the model says of the rectification's preview before its card, in `language`: the invoice it rectifies, the
- *  rectifying invoice that would be born (its number as the series' next one, never as reserved) and what was left of
- *  the original. */
-export function rectifyPreview(preview: RectificationPreview, language: Language): string {
-  const words = RECTIFY_WORDS[language];
-  const original = preview.original;
-  const whom = original.customer_name ? ` (${original.customer_name})` : '';
-  const lines = [words.title(original.number, day(original.issue_date), whom), ''];
-  lines.push(`- ${words.type}: ${preview.invoice_type}`, `- ${words.reason}: ${preview.reason}`);
-  lines.push(`- ${words.numberLabel}: ${words.number(preview.next_number, preview.series_code)}`);
-  lines.push(`- ${words.date}: ${day(preview.issue_date)}`);
-  if (!preview.whole) lines.push(`- ${words.left(money(original.remaining), money(original.total_amount))}`);
-  for (const line of preview.lines) lines.push(`- ${line.description} × ${Number(line.quantity)}: ${money(line.total_amount)}`);
-  lines.push(`- ${words.base}: ${money(preview.base_amount)}`, `- ${words.tax}: ${money(preview.tax_amount)}`, `- ${words.total}: ${money(preview.total_amount)}`);
-  return lines.join('\n');
-}
-
 type Message = { role: string; content?: unknown; tool_call_id?: string; tool_calls?: { id?: string; function?: { name?: string } }[] };
 
-/** The language the conversation's system message asks the answer in («Answer in Spanish, …»); without one, or with
- *  one it does not speak, English (the source). */
+/** The language the conversation's system message asks the answer in («Answer in Spanish, …», or the browser's
+ *  assistant's «Always answer in the person's language: Spanish.»); without one, or with one it does not speak, English
+ *  (the source). */
 export function languageOf(messages: Message[]): Language {
   for (const message of messages) {
     if (message.role !== 'system') continue;
-    const asked = /\bAnswer in (\w+)/.exec(textOf(message.content))?.[1];
+    const asked = /\b(?:Answer in|answer in the person's language:) (\w+)/.exec(textOf(message.content))?.[1];
     if (asked && asked in NAMED) return NAMED[asked];
   }
   return 'en';
@@ -300,44 +148,15 @@ function chainAnswer({ messages, question }: Conversation): Answer | undefined {
   return undefined;
 }
 
-function stepsAnswer({ question, language, results }: Conversation): Answer | undefined {
-  const steps = /E2E-STEPS (.+)$/m.exec(question);
-  if (!steps) return undefined;
-  if (results.length === 0) return call('demo__item__list', {}, STEPS_SAID[language][0]);
-  if (results.length === 1) return call('demo__item__create', { name: steps[1].trim() }, STEPS_SAID[language][1]);
-  return undefined;
-}
-
-function closeCashAnswer({ question, language, results }: Conversation): Answer | undefined {
-  const closeCash = /E2E-CLOSE-CASH (\d+)/.exec(question);
-  if (!closeCash) return undefined;
-  const counted = Number(closeCash[1]);
-  if (results.length === 0) return call('cash_register__session__closing_summary', { closing_balance: counted });
-  if (results.length !== 1) return undefined;
-  const summary = JSON.parse(textOf(results[0].content)) as CloseCashSummary & { error?: unknown };
-  if (summary.error) return undefined;
-  return call('cash_register__session__close', { session: summary.number, closing_balance: counted }, closeCashSummary(summary, language));
-}
-
-function rectifyAnswer({ question, language, results }: Conversation): Answer | undefined {
-  const rectify = /E2E-RECTIFY (\S+)(?:.*?porque (.+))?$/m.exec(question);
-  if (!rectify) return undefined;
-  const reason = rectify[2]?.trim() || NO_REASON[language];
-  if (results.length === 0) return call('invoice__invoice__rectification_preview', { number: rectify[1], reason });
-  // The rectification's own result names the original, now «cancelled»: only an error is a refusal.
-  if (results.length > 1) return text(outcome(results.at(-1)!.content, language));
-  const preview = JSON.parse(textOf(results[0].content)) as RectificationPreview & { error?: { message?: string } };
-  if (preview.error) return text(`${CANNOT_RECTIFY[language]} ${preview.error.message ?? ''}`);
-  return call('invoice__invoice__rectify', { number: preview.original.number, reason }, rectifyPreview(preview, language));
-}
-
-/** The result that answers the call at `index` of the model's last message that asked for tools, read; `null` when no
- *  result answers it or it is not JSON. */
+/** The result that answers the call at `index` of the model's last message that asked for tools, read (what the
+ *  operation returned, out of the `{operation, result}` the assistant of the browser answers with); `null` when no result
+ *  answers it or it is not JSON. */
 function resultOf(messages: Message[], index: number): Record<string, unknown> | null {
   const id = messages.findLast((message) => message.role === 'assistant' && message.tool_calls?.length)?.tool_calls?.[index]?.id;
   const result = messages.find((message) => message.role === 'tool' && id !== undefined && message.tool_call_id === id);
   try {
-    return result ? (JSON.parse(textOf(result.content)) as Record<string, unknown>) : null;
+    const read = result ? (JSON.parse(textOf(result.content)) as Record<string, unknown>) : null;
+    return read && typeof read.result === 'object' ? (read.result as Record<string, unknown>) : read;
   } catch {
     return null;
   }
@@ -345,10 +164,10 @@ function resultOf(messages: Message[], index: number): Record<string, unknown> |
 
 function readsAnswer({ messages, question, language, results }: Conversation): Answer | undefined {
   if (!question.includes('E2E-READS')) return undefined;
-  if (results.length === 0) return calls([['demo__item__list', {}], ['demo__item__open_count', {}]]);
-  const [listed, open] = [resultOf(messages, 0)?.rows, resultOf(messages, 1)?.count];
-  if (!Array.isArray(listed) || typeof open !== 'number') return text(READS_MISSING[language]);
-  return text(READS_SAID[language](listed.length, open));
+  if (results.length === 0) return calls([['demo__item__list', {}], ['demo__item__list', { status: 'open' }]]);
+  const [listed, open] = [resultOf(messages, 0)?.rows, resultOf(messages, 1)?.rows];
+  if (!Array.isArray(listed) || !Array.isArray(open)) return text(READS_MISSING[language]);
+  return text(READS_SAID[language](listed.length, open.length));
 }
 
 function expenseAnswer({ question }: Conversation): Answer | undefined {
@@ -381,19 +200,10 @@ function offerAnswer({ question }: Conversation): Answer | undefined {
   return question.replace(offer[0], '').includes(lines.slice(0, 2).join('\n  ')) ? undefined : text(lines.join('\n'));
 }
 
-/** The markers that ask for one write by what the question says. */
-const ASKS: readonly (readonly [RegExp, (match: RegExpExecArray) => Asked])[] = [
-  [/E2E-CREATE (.+)$/m, (match) => ['demo__item__create', { name: match[1].trim() }]],
-  [/E2E-DELETE (\S+)/, (match) => ['demo__item__delete', { id: match[1] }]],
-  [/E2E-ASK (\S+) (\{.*\})$/m, (match) => [match[1], JSON.parse(match[2]) as Record<string, unknown>]],
-];
-
+/** `E2E-ASK <tool> <JSON>`: asks for that write with those data. */
 function askAnswer({ question }: Conversation): Answer | undefined {
-  for (const [marker, asked] of ASKS) {
-    const match = marker.exec(question);
-    if (match) return call(...asked(match));
-  }
-  return undefined;
+  const match = /E2E-ASK (\S+) (\{.*\})$/m.exec(question);
+  return match ? call(match[1], JSON.parse(match[2]) as Record<string, unknown>) : undefined;
 }
 
 /** The answers said as they are, by their marker. */
@@ -408,7 +218,7 @@ const SAID: readonly (readonly [string, (language: Language) => Answer])[] = [
 const saidAnswer = ({ question, language }: Conversation): Answer | undefined => SAID.find(([marker]) => question.includes(marker))?.[1](language);
 
 /** Who answers, in this order: the first that has an answer for the conversation. */
-const ANSWERS = [chainAnswer, stepsAnswer, closeCashAnswer, rectifyAnswer, readsAnswer, noteAnswer, expenseAnswer, outcomeAnswer, offerAnswer, askAnswer, saidAnswer];
+const ANSWERS = [chainAnswer, readsAnswer, noteAnswer, expenseAnswer, outcomeAnswer, offerAnswer, askAnswer, saidAnswer];
 
 /** The answer to a conversation, as the frames of a stream (or a status for a failure). */
 export function answerTo(messages: Message[]): Answer {

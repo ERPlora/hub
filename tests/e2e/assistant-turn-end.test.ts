@@ -2,7 +2,7 @@
 // How a run follows a turn of the panel to its end when the assistant shows several cards, one behind another.
 import { describe, expect, it } from 'vitest';
 
-import { cardsSoFar, followTurn, type TurnScreen } from './assistant-turn-end';
+import { followTurn, type TurnScreen } from './assistant-turn-end';
 
 /** A panel whose turn shows `cards` cards; `gap` polls pass with no card between one and the next. */
 function panelOf(cards: number, gap: number, lateToHide = 0) {
@@ -55,17 +55,5 @@ describe('followTurn', () => {
   it('says a turn did not end when its card never goes', async () => {
     const { screen } = panelOf(1, 0, Number.POSITIVE_INFINITY);
     expect(await followTurn(screen, 5_000)).toEqual({ cards: 1, ended: false });
-  });
-});
-
-describe('cardsSoFar', () => {
-  it("counts the cards the server announced over the wire", () => {
-    expect(cardsSoFar({ browser: false, announced: 2, decided: 1 })).toBe(2);
-    expect(cardsSoFar({ browser: false, announced: 1, decided: 1 })).toBe(1);
-  });
-
-  it("takes a card on view of the browser's assistant, which the page draws with nothing on the wire, as a new one", () => {
-    expect(cardsSoFar({ browser: true, announced: 0, decided: 0 })).toBe(1);
-    expect(cardsSoFar({ browser: true, announced: 0, decided: 2 })).toBe(3);
   });
 });

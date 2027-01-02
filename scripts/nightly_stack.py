@@ -218,7 +218,9 @@ class Night:
         self.hub_env = {"E2E_HUB_PORT": str(port), "VITE_DEV_PORT": str(port + 5),
                         "SAAS_URL": f"http://localhost:{self.saas_port}", "DB_NAME": self.hub_db,
                         "E2E_SAAS_DB": self.saas_db, "E2E_SAAS_DIR": self.saas_wt, "E2E_MAIL_DIR": mail,
-                        "CATALOG_DIR": f"{settings.erplora_root}/blueprints/img"}
+                        "CATALOG_DIR": f"{settings.erplora_root}/blueprints/img",
+                        # The Hub's only chat, the browser's assistant, in every business, as production has it.
+                        "ASSISTANT_BROWSER_HUBS": "*"}
         self.saas_env = {"DB_NAME": self.saas_db, "VITE_DEV_PORT": str(port + 6),
                          "HUB_INTERNAL_URL": f"http://localhost:{port}", "EMAIL_FILE_PATH": mail,
                          "E2E_RELAX_LOGIN_RATE_LIMIT": "True", "DEMO_SPAWN_RATELIMIT": "100/h",

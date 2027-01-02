@@ -3415,7 +3415,7 @@ does not undo an action that had already been done.
 Involved: BASE-F24, BASE-F102, BASE-F104, BASE-F106
 
 ### BASE-F94 Attach a file
-<!-- from WORKBOOK.md sha256:78fc9c809e98 -->
+<!-- from WORKBOOK.md sha256:f7a1789df91a -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3442,8 +3442,7 @@ attached, as it is.
 If it fails: in one line over the box, and the file is not attached: "menu.pdf is too large: 8 MB at most per file.",
 "The file could not be read: the file is larger than 20 MB." (the copy of a business, as in Import), "The files of
 one question add up to 20 MB at most.", "menu.rar cannot be attached: images, PDF, Word, Excel, text or CSV." or
-"menu.pdf could not be read.". A file no longer in the conversation is neither loaded, kept nor attached: "There is no file
-«copia.blueprint.zip» attached to this conversation: attach it again.".
+"menu.pdf could not be read.". A file no longer in the conversation is neither loaded, kept nor attached: the assistant asks for it to be attached again.
 Involved: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Read the answer: text, lists, tables and links
@@ -3490,7 +3489,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:e7cd48590e57 -->
+<!-- from WORKBOOK.md sha256:c4f23b593dd3 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3657,9 +3656,7 @@ Steps:
      as on its card: "Done: Create in Services", or "Not done, cancelled: …", "Not done, it failed: …" and "Not done,
      not allowed: …". The one of a failure says the reason in one sentence: if its app refuses it, the same one its
      screen would give ("Not done, it failed: Print in Sales / POS. No receipt printer takes this sale's paper: open the
-     sale to print it on this device."); if what did not fit was the data the assistant sent (an attached file
-     heavier than the action takes), which, with the name the card gives them ("The assistant sent data that does not
-     fit: File."). What the Hub refuses before showing the card (data that do not fit, a change with nothing to
+     sale to print it on this device."). What the Hub refuses before showing the card (data that do not fit, a change with nothing to
      change, a record it cannot find) leaves no receipt, as in the assistants of Shopify or Intercom: the person was
      asked nothing, and the assistant hears the reason and corrects it or tells them. So "Take the paella off the menu"
      leaves only "Done: Change in Inventory", even if the assistant first tried another action with data that did not

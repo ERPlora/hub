@@ -2734,9 +2734,8 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   hacer presupuestos; las demás, emitir. Convertir un presupuesto emite
   su factura con `invoice.invoice.create`, así que su cliente se busca como el de una factura: con la ficha vacía, la
   emite al cliente que nombran las palabras; al cambiar un presupuesto, la ficha vacía lo desenlaza y no mira
-  palabras. Las escrituras declaran `check` con esas lecturas: antes de la tarjeta el turno busca lo dicho como lo
-  hará la escritura, lo que encaja con varios o con ninguno vuelve al modelo y la huella de la tarjeta lleva el id
-  encontrado (`tests/test_assistant_said_records.py`). Junto al id por el que la escritura toma su registro, la
+  palabras. Las escrituras declaran `check` con esas lecturas: antes de la tarjeta el asistente busca lo dicho como lo
+  hará la escritura, lo que encaja con varios o con ninguno vuelve al modelo (`tests/test_assistant_said_records.py`). Junto al id por el que la escritura toma su registro, la
   tarjeta no lee ni enseña las palabras (`unless`).
 
 ### Lo que la ventana de ayuda no enseña

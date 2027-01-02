@@ -1,8 +1,9 @@
-// One owner message of a scenario in the browser's mode of the assistant (assistant-mode.ts), read as the score reads
-// the server's (assistant-scenario-score.ts): the model's calls come in each round's `done`, and what each one answered
-// in the conversation the page sends with the next round (`/api/assistant/browser/turn`). A read or a write of the API
-// (`hub_read`, `hub_write`) is named by its operation, with its input as the arguments, so the checks of a scenario read
-// both modes alike; the other tools keep their names. Pure, so Vitest proves it (assistant-browser-turn.test.ts).
+// One owner message of a scenario and everything the assistant did after it, as the score reads it
+// (assistant-scenario-score.ts): the model's calls come in each round's `done`, and what each one answered in the
+// conversation the page sends with the next round (`/api/assistant/browser/turn`). A read or a write of the API
+// (`hub_read`, `hub_write`) is named by its operation, with its input as the arguments; the other tools keep their
+// names. And a card as the owner reads it on the screen, for the simulated owner (assistant-owner.ts). Pure, so Vitest
+// proves it (assistant-browser-turn.test.ts).
 import { type Executed, observe, parseFrames } from './assistant-battery.ts';
 import type { BenchCall } from './assistant-bench.ts';
 import type { ScenarioTurn, SeenCard } from './assistant-scenario-score.ts';
@@ -118,4 +119,24 @@ export function browserTurn(owner: string, bodies: string[], sent: string[]): Sc
     executed: reads.flatMap((read) => (read.executed ? [read.executed] : [])),
     errors: seen.errors,
   };
+}
+
+function shown(field: SeenCard['fields'][number], language: string): string | null {
+  const { value } = field;
+  if (field.kind === 'money' && typeof value === 'number') {
+    const euros = (value / 100).toFixed(2);
+    return `${language === 'es' ? euros.replace('.', ',') : euros} €`;
+  }
+  if (Array.isArray(value)) return value.every((item) => typeof item !== 'object') ? value.join(', ') : null;
+  if (value === null || value === undefined || value === '' || typeof value === 'object') return null;
+  return String(value);
+}
+
+/** The card as the owner reads it: what it does, its app and its plain values (an amount in euros). */
+export function cardLine(card: SeenCard, language: string): string {
+  const values = card.fields
+    .map((field) => [field.label, shown(field, language)] as const)
+    .filter((pair): pair is readonly [string, string] => pair[1] !== null)
+    .map(([label, value]) => `${label}: ${value}`);
+  return values.length ? `${card.title} — ${values.join('; ')}` : card.title;
 }

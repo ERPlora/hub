@@ -4,35 +4,26 @@ relays a turn as the Hub's own frames (``text``, ``usage``, ``error``, ``done``)
 (``assistant.quota_exceeded``, ``assistant.unavailable``…), and what never reached it is ``assistant.unreachable``.
 """
 
-import contextlib
 import dataclasses
 import json
 import logging
 import time
-from collections.abc import AsyncIterator, Callable, Iterable
-from contextvars import ContextVar
+from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx
-from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.http import StreamingHttpResponse
 from django.utils.translation import gettext
 from live.assistant import named, risk, tool_name
-from live.context import OperationContext, Scope, get_builder
-from live.operations import get
+from live.context import Scope
 
 from base import signing
 from base.auth import saas_internal_url
 from base.operations import HostScopeResolver
 
-from .relevance import DOCS_SEARCH
 
-#: This month's messages of the assistant, the read «Usage and plan» makes; a tool too.
-USAGE = "base.assistant.usage"
-
-TURN_PATH = "/internal/assistant/chat/stream"
-#: The turn of the assistant that works from the browser: it also takes the ``index`` of the operations.
+#: The turn of the assistant, which works from the browser: it also takes the ``index`` of the operations.
 BROWSER_TURN_PATH = "/internal/assistant/browser/stream"
 USAGE_PATH = "/internal/assistant/usage"
 REPORT_PATH = "/internal/assistant/report"
@@ -138,107 +129,6 @@ def docs_search(scope: Scope, *, query: str, language: str, limit: int) -> dict:
     """The excerpts of ERPlora's documentation nearest to ``query``, from erplora.com's one index (saas ASSISTANT-F28),
     in the documentation of ``language``: ``{results: [{source, path, heading, text, score, lang}]}``."""
     return _post(DOCS_PATH, {"hub": scope.key, "query": query, "language": docs_language(language), "limit": limit})
-
-
-# ── What the turn's tools wait on erplora.com for, before the turn's transaction ─────────────────────────────────
-
-@dataclasses.dataclass(frozen=True)
-class Prepared:
-    """What the tools of this request's turn wait on erplora.com for, asked before its transaction (``prepare``): the
-    documentation searches by their question and limit, and this month's messages (``None`` when not asked for), each
-    erplora.com's answer or its refusal."""
-
-    docs: dict[tuple[str, int], dict | GatewayError] = dataclasses.field(default_factory=dict)
-    usage: dict | GatewayError | None = None
-
-
-_prepared: ContextVar[Prepared | None] = ContextVar("base_assistant_prepared", default=None)
-
-
-def prepare_docs(ctx: OperationContext, pending: Iterable[Any]) -> dict[tuple[str, int], dict | GatewayError]:
-    """The documentation searches among ``pending`` (the tools the model asked for), asked now for ``ctx``'s person:
-    by their question and limit, erplora.com's answer or its refusal. None for whom may not run the search, and none
-    whose arguments the search would refuse anyway."""
-    op = get(DOCS_SEARCH)
-    if ctx.actor is None or not ctx.has(op.permission):
-        return {}
-    name = tool_name(DOCS_SEARCH)
-    prepared: dict[tuple[str, int], dict | GatewayError] = {}
-    for call in pending:
-        if call.name != name:
-            continue
-        try:
-            data = op.input.model_validate_json(call.arguments or "{}")
-        except ValueError:  # pydantic's ValidationError, the JSON's too: the turn refuses it as invalid_payload
-            continue
-        key = (data.query, data.limit)
-        if key in prepared:
-            continue
-        try:
-            prepared[key] = docs_search(ctx.scope, query=data.query, language=ctx.language, limit=data.limit)
-        except GatewayError as refused:
-            prepared[key] = refused
-    return prepared
-
-
-def prepare_usage(ctx: OperationContext, pending: Iterable[Any]) -> dict | GatewayError | None:
-    """This month's messages when ``pending`` asks for them, asked now: erplora.com's answer or its refusal. ``None``
-    when not asked for, or for whom may not read them."""
-    if ctx.actor is None or not ctx.has(get(USAGE).permission):
-        return None
-    if not any(call.name == tool_name(USAGE) for call in pending):
-        return None
-    try:
-        return usage(ctx.scope)
-    except GatewayError as refused:
-        return refused
-
-
-@contextlib.contextmanager
-def prepared(answers: Prepared):
-    """While inside, ``searched_docs`` and ``month_usage`` read ``answers`` instead of asking erplora.com."""
-    token = _prepared.set(answers)
-    try:
-        yield
-    finally:
-        _prepared.reset(token)
-
-
-async def prepare(request: Any, data: Any) -> Prepared:
-    """What the turn's tools wait on erplora.com for, asked before ``base.assistant.turn`` opens its transaction (up to
-    ``TIMEOUT_SECONDS`` inside it would hold the hub's connection): the documentation searches and this month's
-    messages the model asked for, for the route to hand them to the turn (``prepared``)."""
-    if not {call.name for call in data.pending} & {tool_name(DOCS_SEARCH), tool_name(USAGE)}:
-        return Prepared()
-    ctx = await sync_to_async(get_builder().from_request)(request)
-    return await sync_to_async(_prepare_now)(ctx, data.pending)
-
-
-def _prepare_now(ctx: OperationContext, pending: list[Any]) -> Prepared:
-    return Prepared(docs=prepare_docs(ctx, pending), usage=prepare_usage(ctx, pending))
-
-
-def searched_docs(ctx: OperationContext, *, query: str, limit: int) -> dict:
-    """The documentation search of ``base.docs.search``: what this request's turn asked before its transaction
-    (``prepare``) or, outside a turn, erplora.com's answer now. ``GatewayError`` when it could not answer."""
-    return _answered(
-        (_prepared.get() or Prepared()).docs.get((query, limit)),
-        lambda: docs_search(ctx.scope, query=query, language=ctx.language, limit=limit),
-    )
-
-
-def month_usage(scope: Scope) -> dict:
-    """This month's messages of ``base.assistant.usage``: what this request's turn asked before its transaction
-    (``prepare``) or, outside a turn, erplora.com's answer now. ``GatewayError`` when it could not answer."""
-    return _answered((_prepared.get() or Prepared()).usage, lambda: usage(scope))
-
-
-def _answered(prepared: dict | GatewayError | None, ask: Callable[[], dict]) -> dict:
-    if prepared is None:
-        return ask()
-    if isinstance(prepared, GatewayError):
-        raise prepared
-    return prepared
 
 
 def sse(frame: dict) -> bytes:
@@ -379,11 +269,9 @@ async def _refused(response: httpx.Response, path: str, hub: str) -> dict:
     return _refusal(response.status_code, error, response.headers.get("Retry-After"))
 
 
-async def stream_turn(
-    scope: Scope, *, path: str = TURN_PATH, continuation: str | None, **asked: Any
-) -> AsyncIterator[dict]:
-    """A turn through the gateway's door ``path``, with what it takes (``asked``: ``messages``, ``instructions``,
-    ``tools`` and, from the browser, the ``index``), as the Hub's frames: ``text`` piece by piece, ``usage``, an
+async def stream_turn(scope: Scope, *, continuation: str | None, **asked: Any) -> AsyncIterator[dict]:
+    """A turn through the gateway's door, with what it takes (``asked``: ``messages``, ``instructions``, ``tools`` and
+    the ``index``), as the Hub's frames: ``text`` piece by piece, ``usage``, an
     ``error``, and ``done`` with what the browser keeps (``append``), the tools the model asked for (``pending``), their ``continuation``,
     whether the turn brought pages of the web (``web``: the gateway's ``{type: web}``, also before a failure; the
     browser sends it back with a report of the answer) and the web addresses erplora.com's own tools consulted
@@ -392,6 +280,7 @@ async def stream_turn(
     payload = {"hub": scope.key, **asked}
     if continuation:
         payload["continuation"] = continuation
+    path = BROWSER_TURN_PATH
     url, body, headers = _signed(path, payload)
     said = _Round(scope.key, path)
     try:
@@ -423,13 +312,12 @@ def _in_words(frame: dict, no_answer: str) -> list[dict]:
     return [{"type": "text", "text": no_answer}, {**frame, "append": [_assistant_message(no_answer, [])]}]
 
 
-#: What of a turn made ready goes to the gateway; only the browser's has an ``index``.
+#: What of a turn made ready goes to the gateway.
 TO_THE_GATEWAY = ("messages", "index", "instructions", "tools", "continuation")
 
 
-async def turn_frames(scope: Scope, plan: dict, *, no_answer: str, path: str = TURN_PATH) -> AsyncIterator[bytes]:
-    """The answer of ``base.assistant.turn``, or of ``base.assistant.browser_turn`` with its door ``path`` (``plan``,
-    the operation's output), as the panel reads it: what ran
+async def turn_frames(scope: Scope, plan: dict, *, no_answer: str) -> AsyncIterator[bytes]:
+    """The answer of ``base.assistant.browser_turn`` (``plan``, the operation's output), as the panel reads it: what ran
     (``executed``), then the card of a write that waits (``confirm``), why it stops (``assistant.too_many_steps``) or
     the gateway's turn; the closing ``done`` always carries the tools' results to keep before the model's message, and
     says ``web: false`` when the round never reached the gateway (no pages: without the word, the browser would not know
@@ -449,7 +337,7 @@ async def turn_frames(scope: Scope, plan: dict, *, no_answer: str, path: str = T
         return
     closed = False
     asked = {key: plan[key] for key in TO_THE_GATEWAY if key in plan}
-    async for frame in stream_turn(scope, path=path, **asked):
+    async for frame in stream_turn(scope, **asked):
         for said in _in_words(frame, no_answer):
             if said["type"] == "done":
                 closed = True
@@ -460,12 +348,12 @@ async def turn_frames(scope: Scope, plan: dict, *, no_answer: str, path: str = T
         yield sse({"type": "done", "append": plan["append"], "pending": [], "continuation": None, "web": False})
 
 
-def turn_response(request: Any, plan: dict, *, path: str = TURN_PATH) -> StreamingHttpResponse:
+def turn_response(request: Any, plan: dict) -> StreamingHttpResponse:
     """The streamed answer of a turn: never cached nor held by a proxy, read by the panel piece by piece."""
     scope = HostScopeResolver().resolve(request)
     # Said now: the stream is read once the request, and its language, are gone.
     no_answer = gettext("I could not answer this. Try asking it another way.")
-    frames = turn_frames(scope, plan, no_answer=no_answer, path=path)
+    frames = turn_frames(scope, plan, no_answer=no_answer)
     response = StreamingHttpResponse(frames, content_type="text/event-stream; charset=utf-8")
     response["Cache-Control"] = "no-cache"
     response["X-Accel-Buffering"] = "no"

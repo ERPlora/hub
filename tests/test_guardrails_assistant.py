@@ -1,7 +1,7 @@
 """Guardrail of the assistant's tool descriptions (hub#1140): the card of a write is the person's confirmation.
 
-``base.assistant.prompt.instructions`` tell the model «To change something, call its tool: the person sees a card and confirms
-it before it runs». A tool whose description tells it to ask, confirm or wait for a yes in the chat before the
+The assistant's instructions tell the model that the person sees a card of each change and confirms it before it
+runs. A tool whose description tells it to ask, confirm or wait for a yes in the chat before the
 call is asked about in the chat and its card never shows: the model answers «are you sure…?» and the change is never
 made from the chat. Seen with the real model in Reservations (hub#1105: «Ask first.» on cancelling, deleting,
 unblocking and taking off the waitlist, offered 4th to 10th), in Tables (hub#1081, ``table.session.delete``) and in the
@@ -14,8 +14,6 @@ instruction («get their OK beforehand») passes until it is added here; :data:`
 
 No tool is left out: the last nine that still said it (Time tracking, Automations, Staff and Invoicing, kept aside while
 pull requests edited their files) were fixed by hub#1175, and a new one fails here.
-
-The instructions of a turn are read with it in ``tests/test_guardrails_assistant_turns.py``, which needs a database.
 """
 
 import re

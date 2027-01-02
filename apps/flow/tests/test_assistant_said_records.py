@@ -11,8 +11,6 @@ from live.operations import get
 
 from apps.flow.models import Flow
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
-from base.tests.test_services_assistant import call
 
 from .conftest import HUB_DB, ctx_for, make_flow, run
 
@@ -77,61 +75,6 @@ def test_with_its_id_beside_the_words_the_card_names_the_automation_once():
     assert shown("flow.flow.delete", {"id": str(flow.pk), "flow": "birthday"}, "es") == {"id": "Birthday greeting"}
 
 
-@pytest.mark.parametrize(("write", "data"), FLOW_WRITES, ids=[write for write, _ in FLOW_WRITES])
-def test_words_several_automations_fit_draw_no_card_and_the_model_hears_it(automations, write, data):
-    plan = turn_as(ctx_for(language="es"), call(write, {"flow": "welcome", **data}))
-    no_card_but_the_model_hears(plan, "flow.ambiguous_flow")
-
-
-@pytest.mark.parametrize(("write", "data"), FLOW_WRITES, ids=[write for write, _ in FLOW_WRITES])
-def test_words_no_automation_fits_draw_no_card(automations, write, data):
-    plan = turn_as(ctx_for(language="es"), call(write, {"flow": "payroll", **data}))
-    no_card_but_the_model_hears(plan, "not_found")
-
-
-@pytest.mark.parametrize(
-    ("write", "code"),
-    [
-        ("flow.recipe.enable", "flow.recipe_not_found"),
-        ("flow.recipe.restore", "flow.recipe_not_found"),
-        ("flow.recipe.repair", "flow.recipe_not_found"),
-        # Turning off looks only for what was built here, as the write does.
-        ("flow.recipe.disable", "flow.recipe_not_on"),
-    ],
-)
-def test_a_ready_made_automation_no_app_brings_draws_no_card(write, code):
-    plan = turn_as(ctx_for(language="es"), call(write, {"recipe": "appointment/nothing_like_it"}))
-    no_card_but_the_model_hears(plan, code)
-
-
-@pytest.mark.parametrize("write", BUILT_WRITES)
-def test_a_ready_made_automation_not_turned_on_here_draws_no_card(write):
-    """Nothing was built from it: there is no automation to turn off, restore or repair."""
-    plan = turn_as(ctx_for(language="es"), call(write, {"recipe": REF}))
-    no_card_but_the_model_hears(plan, "flow.recipe_not_on")
-
-
-def test_the_yes_deletes_nothing_when_another_automation_fits_the_words_better_before_it():
-    """«Birthday» showed «Birthday greeting»; before the yes somebody makes one called «Birthday» (the same name wins
-    over one that holds it): the yes deletes neither, and the card it shows now names the new one."""
-    first = make_flow("Birthday greeting")
-    made = []
-    done = yes_to_its_card(
-        ctx_for(language="es"), "flow.flow.delete", {"flow": "Birthday"}, meanwhile=lambda: made.append(make_flow("Birthday"))
-    )
-    assert done["executed"] == []
-    assert [(field["name"], field["value"]) for field in done["confirm"]["fields"]] == [("flow", "Birthday")]
-    assert Flow.objects.filter(pk__in=[first.pk, made[0].pk], deleted_at__isnull=True).count() == 2
-
-
-def test_the_yes_deletes_the_automation_its_card_showed():
-    """Positive control: nothing changed between the card and the yes."""
-    flow = make_flow("Birthday greeting")
-    done = yes_to_its_card(ctx_for(language="es"), "flow.flow.delete", {"flow": "Birthday"})
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert Flow.objects.get(pk=flow.pk).deleted_at is not None
-
-
 # ── The automation built from a ready-made one (flow.recipe.automation) ───────────────────────────────────────────────
 
 
@@ -157,22 +100,3 @@ def test_with_no_automation_built_from_it_none_is_found(built, deleted):
     assert none.value.code == "flow.recipe_not_on"
 
 
-def test_one_whose_ready_made_one_no_app_brings_any_more_is_still_turned_off():
-    """Turning it off looks only for what was built here, as before: its app stopped bringing it, and it is named and
-    paused all the same."""
-    gone = make_flow("Old reminder", recipe="appointment/no_longer_brought")
-    said = {"recipe": "appointment/no_longer_brought"}
-    assert shown("flow.recipe.disable", said, "es") == {"recipe": "Old reminder"}
-    done = yes_to_its_card(ctx_for(language="es"), "flow.recipe.disable", said)
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert Flow.objects.get(pk=gone.pk).enabled is False
-
-
-def test_whoever_may_not_manage_automations_hears_no_automation_named_by_their_words():
-    """The accountant may not change automations: the tool is not at hand for them, so the refusal comes before any read
-    of what was said, and nothing names the automation the words fit."""
-    make_flow("Birthday greeting")
-    plan = turn_as(ctx_for("hub_accountant", language="es"), call("flow.flow.delete", {"flow": "birthday"}))
-    assert (plan["confirm"], plan["pending"]) == (None, [])
-    assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("refused", "not_available")]
-    assert "Birthday greeting" not in str(plan)

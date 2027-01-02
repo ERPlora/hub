@@ -48,23 +48,48 @@ export function handedOver(answer: ProviderAnswer, tools: unknown): ProviderAnsw
   return { ...call('answer', { text: words }), delayMs: answer.delayMs };
 }
 
-/** The operation a script asks for by its tool's name (`task__task__create`), asked with the tool of the agent that runs it:
- *  `read` or `write`, as the contract its instructions tell of it says. */
-export function throughTheAgent(answer: ProviderAnswer, messages: { content?: unknown }[], tools: unknown): ProviderAnswer {
-  if (!offers(tools, 'write')) return answer;
+type Message = { role?: string; content?: unknown };
+
+/** `answer` with each operation its script asks for by its tool's name (`task__task__create`) asked instead with the tool
+ *  `toolOf` names for it, the operation and its input as its arguments (and `summary`, the operation, for `hub_write`). */
+function reasked(answer: ProviderAnswer, toolOf: (operation: string) => string): ProviderAnswer {
   const pieces = choicesOf(answer).flatMap((choice) => choice.delta.tool_calls ?? []);
   const names = pieces.filter((piece) => piece.function.name);
   if (!names.some((piece) => piece.function.name!.includes('__'))) return answer;
-  const told = String(messages[0]?.content ?? '');
   const asked = names.map(({ index, function: { name } }): Asked => {
     const operation = name!.replaceAll('__', '.');
     const input = JSON.parse(pieces.filter((piece) => piece.index === index).map((piece) => piece.function.arguments).join('')) as Record<string, unknown>;
-    return [told.includes(`${operation}: {"kind":"query"`) ? 'read' : 'write', { operation, input }];
+    const tool = toolOf(operation);
+    return [tool, tool === 'hub_write' ? { operation, input, summary: operation } : { operation, input }];
   });
   const words = choicesOf(answer).map((choice) => choice.delta.content ?? '').join('');
   return { ...calls(asked, words), delayMs: answer.delayMs };
 }
 
-/** `answer` as the turn that offers `tools` gives it: the agent's, with its own. */
-export const withTheTools = (answer: ProviderAnswer, messages: { content?: unknown }[], tools: unknown): ProviderAnswer =>
-  throughTheAgent(handedOver(answer, tools), messages, tools);
+/** The operation a script asks for by its tool's name, asked with the tool of the agent that runs it: `read` or `write`,
+ *  as the contract its instructions tell of it says. */
+export function throughTheAgent(answer: ProviderAnswer, messages: Message[], tools: unknown): ProviderAnswer {
+  if (!offers(tools, 'write')) return answer;
+  const told = String(messages[0]?.content ?? '');
+  return reasked(answer, (operation) => (told.includes(`${operation}: {"kind":"query"`) ? 'read' : 'write'));
+}
+
+/** Whether the index of the operations in `told` (`demo: item(create!, list)`, a write marked with `!`) marks `operation`
+ *  as a write. */
+function markedWrite(told: string, operation: string): boolean {
+  const [app, entity, action] = operation.split('.');
+  const line = told.split('\n').find((one) => one.startsWith(`${app}: `)) ?? '';
+  return new RegExp(`\\b${entity}\\([^)]*\\b${action}!`).test(line);
+}
+
+/** The operation a script asks for by its tool's name, asked with the tools of the assistant of the browser: `hub_write`
+ *  for a write its index marks, `hub_read` for the rest. */
+export function throughThePage(answer: ProviderAnswer, messages: Message[], tools: unknown): ProviderAnswer {
+  if (!offers(tools, 'hub_write')) return answer;
+  const told = messages.filter((message) => message.role === 'system').map((message) => String(message.content ?? '')).join('\n');
+  return reasked(answer, (operation) => (markedWrite(told, operation) ? 'hub_write' : 'hub_read'));
+}
+
+/** `answer` as the turn that offers `tools` gives it: the agent's or the browser's assistant's, with their own. */
+export const withTheTools = (answer: ProviderAnswer, messages: Message[], tools: unknown): ProviderAnswer =>
+  throughThePage(throughTheAgent(handedOver(answer, tools), messages, tools), messages, tools);

@@ -2486,8 +2486,8 @@ es una línea.
   tarjeta de añadir un menú dice sus platos con su resumen (`dishes_of_the_menu`). El menú y los platos de una línea
   piden lo que pide cualquiera de las escrituras de líneas (montar la cuenta, cobrar o descuento sin tope;
   `require_any`), nunca ver las ventas. Las escrituras que toman uno como dato propio declaran `check` con esa misma lectura: antes de la
-  tarjeta, el turno busca lo dicho como lo hará la escritura, unas palabras que encajan con varios o con ninguno
-  vuelven al modelo y la huella de la tarjeta lleva el id encontrado (`tests/test_assistant_said_records.py`). Las
+  tarjeta, el asistente busca lo dicho como lo hará la escritura, unas palabras que encajan con varios o con ninguno
+  vuelven al modelo (`tests/test_assistant_said_records.py`). Las
   líneas de una cuenta nueva, de un cobro o de un menú las dice `assistant_lines.py` con la lectura de la marca de
   cada dato. Junto al id por el que la escritura toma su registro, la tarjeta no lee ni enseña las palabras
   (`unless`).

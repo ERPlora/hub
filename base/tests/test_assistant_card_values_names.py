@@ -108,8 +108,8 @@ def serving(mark: dict = A_DISH) -> Operation:
 SERVER = {*ADMIN, "demo.view", "demo.manage"}
 
 
-def served(arguments: dict, permissions=SERVER, *, person: bool = True, found: list | None = None, mark=A_DISH) -> dict:
-    card = cards.card(serving(mark), arguments, "es", ctx=ctx(permissions) if person else None, found=found)
+def served(arguments: dict, permissions=SERVER, *, person: bool = True, mark=A_DISH) -> dict:
+    card = cards.card(serving(mark), arguments, "es", ctx=ctx(permissions) if person else None)
     return values(card)
 
 
@@ -154,9 +154,7 @@ def test_inside_an_object_a_datum_takes_nothing_from_the_object_around_it(dish_r
     ids=["several fit", "none does", "without its menu"],
 )
 def test_words_that_cannot_be_read_are_said_as_said(dish_reads, arguments):
-    found: list = []
-    assert served(arguments, found=found)["dish"] == arguments["dish"]
-    assert found == []
+    assert served(arguments)["dish"] == arguments["dish"]
 
 
 @HUB_DB
@@ -187,17 +185,8 @@ def test_an_id_or_blanks_written_where_the_words_go_are_never_said_as_said(dish_
 
 
 @HUB_DB
-def test_the_record_found_by_its_name_goes_in_what_the_yes_is_for(dish_reads):
-    found: list = []
-    served({"menu": "Vegano", "dish": "postres"}, found=found)
-    assert found == ["D-1"]
-
-
-@HUB_DB
-def test_a_record_found_that_has_no_name_is_said_as_said_and_goes_in_what_the_yes_is_for(dish_reads):
-    found: list = []
-    assert served({"menu": "Degustación", "dish": "sorpresa"}, found=found)["dish"] == "sorpresa"
-    assert found == ["D-5"]
+def test_a_record_found_that_has_no_name_is_said_as_said(dish_reads):
+    assert served({"menu": "Degustación", "dish": "sorpresa"})["dish"] == "sorpresa"
 
 
 @HUB_DB
@@ -224,10 +213,9 @@ def test_unless_given_is_a_mark_left_unread_beside_those_data_and_leaves_the_mar
 @HUB_DB
 def test_a_name_beside_the_record_the_write_takes_instead_is_neither_read_nor_shown(dish_reads):
     """The write takes the dish by its id and never looks at the name beside it: the card says no other dish."""
-    found: list = []
-    shown = served({"menu": "Vegano", "dish_id": "D-2", "dish": "postres"}, found=found, mark=UNLESS_ITS_ID)
+    shown = served({"menu": "Vegano", "dish_id": "D-2", "dish": "postres"}, mark=UNLESS_ITS_ID)
     assert "dish" not in shown
-    assert (dish_reads, found) == ([], [])
+    assert dish_reads == []
 
 
 @HUB_DB

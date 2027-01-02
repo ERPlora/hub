@@ -20,7 +20,7 @@ test('BASE-F144 BASE-F100 — an employee asks for a write their role does not l
     await saveSessionForTheSweep(context);
     const seen = await scripted(page, [[['hub_write', { operation: 'demo.item.create', input: { name }, summary: 'A new item' }]]]);
     await page.goto(`${A}/`);
-    await page.getByTestId('assistant-button-browser').click();
+    await page.getByTestId('assistant-button').click();
     await expect(panel(page)).toBeVisible();
 
     await ask(page, `Add ${name}`);

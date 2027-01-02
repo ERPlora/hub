@@ -12,7 +12,6 @@ from live.operations import registry
 from apps.reports import assistant, periods
 from apps.reports.models import Report
 from apps.reports.schemas import PeriodIn
-from base.assistant import page_tools
 from base.operation_description import description_of
 from base.schemas.assistant import AssistantPageToolIn
 
@@ -136,12 +135,6 @@ def test_a_comparison_names_every_kind_of_data_it_compares_and_a_change_adds_the
         "`sources`, adding the data the change asks for (the expenses, to compare it with them): the block keeps its "
         "title, its data and all the change does not touch."
     ) in description
-
-
-def test_a_request_the_notebook_offers_its_tools_for_is_answered_with_them_alone():
-    """The Hub's own tools stay out of that turn: a question its sales figures could answer in words is a block too."""
-    offered = [AssistantPageToolIn.model_validate(tool) for tool in tools().values()]
-    assert page_tools.alone(offered) and page_tools.alone(offered[-1:])
 
 
 def test_run_block_takes_the_words_and_the_sources_never_a_code_nor_a_title_for_the_model():

@@ -11,10 +11,10 @@ from live.operations import get
 from apps.kitchen.models.stations import Station
 from apps.printing.models import PrintJob
 from base import activation
-from base import cards
 from base.tenancy.context import use_hub
 
 from .conftest import HUB_DB, B, add_line, ctx_for, make_station, open_check, route_product, run
+from base.tests.assistant_context import before_its_card
 
 pytestmark = HUB_DB
 
@@ -124,8 +124,8 @@ def test_the_assistants_card_of_a_printer_the_business_lacks_is_refused_before_t
     grill = make_station("Grill")
     arguments = {"name": "Parrilla"} if write == "kitchen.station.create" else {"station_id": str(grill.id)}
 
-    failure, _ = cards.preview(ctx_for(), get(write), {**arguments, "printer_name": "Kitchen"})
-    taken, _ = cards.preview(ctx_for(), get(write), {**arguments, "printer_name": "Cocina 2"})
+    failure, _ = before_its_card(ctx_for(), get(write), {**arguments, "printer_name": "Kitchen"})
+    taken, _ = before_its_card(ctx_for(), get(write), {**arguments, "printer_name": "Cocina 2"})
 
     assert (failure.outcome, failure.code) == ("error", UNKNOWN)
     assert taken is None

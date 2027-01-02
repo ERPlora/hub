@@ -23,15 +23,11 @@ from apps.combo.tests.conftest import HUB_DB, ctx_for, make_combo, make_group, m
 from apps.combo.tests.test_apps import CHECKED_BY_THE_MENU
 from apps.combo.tests.test_assistant_card_records import fields_of, words
 from base.schemas.assistant import names
-from base.tests.test_assistant_yes_for_its_card import (
-    no_card_but_the_model_hears,
+from base.tests.assistant_context import (
     read_as,
-    turn_as,
     unless_by_id,
     unless_of,
-    yes_to_its_card,
 )
-from base.tests.test_services_assistant import call
 
 pytestmark = HUB_DB
 
@@ -86,21 +82,6 @@ def said_on(plan: dict) -> list[tuple[str, object]]:
     return [(field["name"], field["value"]) for field in plan["confirm"]["fields"] if field["name"] == "combo"]
 
 
-def test_the_yes_to_the_card_of_a_menu_said_by_its_name_runs_on_it():
-    """Control: nothing changed between the card and the yes."""
-    shown = make_combo("Menú vegano")
-    done = yes_to_its_card(ctx_for("hub_admin"), *DELETE_BY_ITS_NAME)
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert not Combo.objects.filter(pk=shown.pk).exists()
-
-
-def test_the_yes_touches_only_the_menu_its_card_showed_although_another_fits_the_name_better_meanwhile():
-    make_combo("Menú vegano")
-    done = yes_to_its_card(ctx_for("hub_admin"), *DELETE_BY_ITS_NAME, meanwhile=lambda: make_combo("Menú"))
-    assert done["executed"] == []
-    assert Combo.objects.count() == 2
-
-
 @pytest.mark.parametrize("write", WRITES)
 def test_a_write_on_a_menu_said_by_its_name_says_the_menu_it_finds(write):
     """The card reads the menu by what was said, as the write will find it: the menu's own name, even when only part of
@@ -112,51 +93,12 @@ def test_a_write_on_a_menu_said_by_its_name_says_the_menu_it_finds(write):
         assert (field["value"], field["label"]) == ("Menú vegano", words(language)["menu"]), (write, language)
 
 
-@pytest.mark.parametrize("write", WRITES)
-def test_the_yes_runs_nothing_when_another_menu_fits_the_name_better_before_it(write):
-    """«menú» shows «Menú vegano»; somebody creates «Menú» before the yes (the same name wins over one that holds it):
-    the yes runs nothing on either, and the card it shows now says «Menú»."""
-    combo = vegan_menu()
-    before = Combo.objects.values().get(pk=combo.pk)
-    order = list(combo.groups.order_by("sort_order").values_list("id", flat=True))
-
-    done = yes_to_its_card(as_admin(), write, by_its_name("menú", combo)[write], meanwhile=lambda: make_combo("Menú"))
-
-    assert done["executed"] == []
-    assert said_on(done) == [("combo", "Menú")]
-    assert Combo.objects.values().get(pk=combo.pk) == before
-    assert list(combo.groups.order_by("sort_order").values_list("id", flat=True)) == order
-    assert Combo.objects.count() == 2
-
-
-@pytest.mark.parametrize("write", WRITES)
-def test_a_name_two_menus_fit_draws_no_card_and_the_model_hears_it(write):
-    """«vegano» fits «Menú vegano» and «Menú vegano sin gluten»: no card that would act on either; the model hears
-    ``combo.combo_ambiguous`` and asks the person which one (the data are checked before any card)."""
-    combo = vegan_menu()
-    make_combo("Menú vegano sin gluten")
-
-    plan = turn_as(as_admin(), call(write, by_its_name("vegano", combo)[write]))
-
-    no_card_but_the_model_hears(plan, "combo.combo_ambiguous")
-
-
-@pytest.mark.parametrize("write", WRITES)
-def test_a_name_no_menu_has_draws_no_card(write):
-    combo = vegan_menu()
-    plan = turn_as(as_admin(), call(write, by_its_name("infantil", combo)[write]))
-    no_card_but_the_model_hears(plan, "not_found")
-    assert Combo.objects.count() == 1
-
-
 def test_every_assistant_write_of_menus_that_takes_a_menu_by_its_name_is_here():
     """No write whose record is the menu, said by its name, escapes these cases: each tool of Menus whose input names
     the menu itself by its id (``id``, marked as a menu) or by its name (``combo``): not a course's or a choice's, whose
     ``combo`` is the menu they belong to."""
     taking = {op.name for op in assistant_writes() if "combo" in op.input.model_fields and id_mark(op) == A_MENU}
     assert taking == set(WRITES)
-
-
 
 
 # ── A course or a choice said by its name, and the menu it belongs to (hub#1231) ──────────────────────────────────────
@@ -178,9 +120,7 @@ COURSE_OR_CHOICE_WRITES = sorted(BY_NAME)
 #: one that holds it), another that holds it as well, and a name none has.
 SAID = {"group": "postres", "product": "flan"}
 FOUND = {"group": "Postres caseros", "product": "Flan de la casa"}
-BETTER = {"group": "Postres", "product": "Flan"}
 ALSO = {"group": "Postres de temporada", "product": "Flan de huevo"}
-NONE_HAS = {"group": "helados", "product": "tarta"}
 
 
 def vegan_desserts(name: str = "Menú vegano") -> Combo:
@@ -209,72 +149,6 @@ def everything() -> list[dict]:
     return [*ChoiceGroup.objects.order_by("id").values(), *ChoiceOption.objects.order_by("id").values()]
 
 
-def unchanged_after(change):
-    """``change`` (what happens between the card and the yes), which keeps how everything was right after it."""
-    seen = {}
-
-    def meanwhile():
-        change()
-        seen["after"] = everything()
-
-    return meanwhile, seen
-
-
-def test_the_yes_touches_only_the_course_its_card_showed_although_another_fits_the_name_better_meanwhile():
-    combo = make_combo("Menú vegano")
-    make_group(combo, "Postres caseros")
-    done = yes_to_its_card(
-        as_admin(), "combo.group.delete", {"combo": "Menú vegano", "group": "postres"},
-        meanwhile=lambda: make_group(combo, "Postres"),
-    )
-    assert done["executed"] == []
-    assert sorted(combo.groups.values_list("name", flat=True)) == ["Postres", "Postres caseros"]
-
-
-def test_the_yes_touches_only_the_course_of_the_menu_its_card_showed_although_another_menu_fits_the_name_better_meanwhile():
-    make_group(make_combo("Menú vegano"), "Postres")
-    done = yes_to_its_card(
-        as_admin(), "combo.group.delete", {"combo": "menú", "group": "postres"},
-        meanwhile=lambda: make_group(make_combo("Menú"), "Postres"),
-    )
-    assert done["executed"] == []
-    assert Combo.objects.filter(groups__name="Postres").count() == 2
-
-
-@pytest.mark.parametrize("write", COURSE_OR_CHOICE_WRITES)
-def test_the_yes_to_the_card_of_a_course_or_a_choice_said_by_its_name_runs_on_it(write):
-    """Control: nothing changed between the card and the yes."""
-    vegan_desserts()
-    before = everything()
-    done = yes_to_its_card(as_admin(), write, course_or_choice(write, "vegano"))
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert everything() != before
-
-
-@pytest.mark.parametrize("write", COURSE_OR_CHOICE_WRITES)
-def test_the_yes_runs_nothing_when_another_course_or_choice_fits_the_name_better_before_it(write):
-    """«postres» finds «Postres caseros» («flan», «Flan de la casa»); somebody adds «Postres» («Flan») to the same menu
-    before the yes: it runs nothing on either."""
-    combo = vegan_desserts()
-    datum, _ = BY_NAME[write]
-    meanwhile, seen = unchanged_after(lambda: another(datum, combo, BETTER[datum]))
-    done = yes_to_its_card(as_admin(), write, course_or_choice(write, "Menú vegano"), meanwhile=meanwhile)
-    assert done["executed"] == []
-    assert everything() == seen["after"]
-
-
-@pytest.mark.parametrize("write", COURSE_OR_CHOICE_WRITES)
-def test_the_yes_runs_nothing_on_a_course_or_a_choice_when_another_menu_fits_the_name_better_before_it(write):
-    """«menú» finds «Menú vegano»; somebody creates «Menú», with the same course and choice, before the yes: it runs
-    nothing on either menu, and the card it shows now says «Menú»."""
-    vegan_desserts()
-    meanwhile, seen = unchanged_after(lambda: vegan_desserts("Menú"))
-    done = yes_to_its_card(as_admin(), write, course_or_choice(write, "menú"), meanwhile=meanwhile)
-    assert done["executed"] == []
-    assert said_on(done) == [("combo", "Menú")]
-    assert everything() == seen["after"]
-
-
 @pytest.mark.parametrize("write", COURSE_OR_CHOICE_WRITES)
 def test_a_write_on_a_course_or_a_choice_says_the_menu_it_belongs_to_as_it_finds_it(write):
     """The card reads the menu said by its name as the write will find it: «Menú: Menú vegano» when «vegano» was
@@ -284,39 +158,6 @@ def test_a_write_on_a_course_or_a_choice_says_the_menu_it_belongs_to_as_it_finds
     for language in ("es", "en"):
         field = fields_of(write, course_or_choice(write, "vegano"), language, as_admin(language))["combo"]
         assert (field["value"], field["label"]) == ("Menú vegano", words(language)["menu"]), (write, language)
-
-
-@pytest.mark.parametrize("write", COURSE_OR_CHOICE_WRITES)
-def test_a_name_two_courses_or_choices_fit_draws_no_card_and_the_model_hears_it(write):
-    """«postres» fits «Postres caseros» and «Postres de temporada» («flan», two flans): no card that would act on
-    either; the model hears which ones and asks the person (the data are checked before any card)."""
-    combo = vegan_desserts()
-    datum, _ = BY_NAME[write]
-    another(datum, combo, ALSO[datum])
-    code = f"combo.{'group' if datum == 'group' else 'option'}_ambiguous"
-
-    plan = turn_as(as_admin(), call(write, course_or_choice(write, "Menú vegano")))
-
-    no_card_but_the_model_hears(plan, code)
-
-
-@pytest.mark.parametrize("write", COURSE_OR_CHOICE_WRITES)
-def test_a_name_no_course_or_choice_has_draws_no_card(write):
-    vegan_desserts()
-    datum, _ = BY_NAME[write]
-    plan = turn_as(as_admin(), call(write, course_or_choice(write, "Menú vegano", NONE_HAS[datum])))
-    no_card_but_the_model_hears(plan, "not_found")
-
-
-@pytest.mark.parametrize("write", COURSE_OR_CHOICE_WRITES)
-def test_a_menu_two_fit_draws_no_card_rather_than_one_without_the_menu(write):
-    """«vegano» fits «Menú vegano» and «Menú vegano sin gluten», each with the course and the choice: no card at all,
-    never one that leaves the menu out (a read by the name that fails leaves it out, rv-1232); the model hears
-    ``combo.combo_ambiguous`` and asks which one."""
-    vegan_desserts()
-    vegan_desserts("Menú vegano sin gluten")
-    plan = turn_as(as_admin(), call(write, course_or_choice(write, "vegano")))
-    no_card_but_the_model_hears(plan, "combo.combo_ambiguous")
 
 
 def test_every_assistant_write_of_menus_that_takes_a_course_or_a_choice_by_its_name_is_here():
@@ -420,34 +261,6 @@ def natillas():
     return Product.objects.filter(name="Natillas").first() or make_product("Natillas")
 
 
-@pytest.mark.parametrize("write", sorted(COURSE_OR_ORDER))
-def test_adding_a_course_or_ordering_choices_in_a_menu_two_fit_draws_no_card_and_the_model_hears_it(write):
-    combo = vegan_desserts()
-    vegan_desserts("Menú vegano sin gluten")
-    no_card_but_the_model_hears(turn_as(as_admin(), call(write, COURSE_OR_ORDER[write](combo))), "combo.combo_ambiguous")
-
-
-@pytest.mark.parametrize("write", ORDERING)
-def test_ordering_the_choices_of_a_course_two_fit_draws_no_card_and_the_model_hears_it(write):
-    combo = vegan_desserts()
-    another("group", combo, ALSO["group"])
-    no_card_but_the_model_hears(turn_as(as_admin(), call(write, COURSE_OR_ORDER[write](combo))), "combo.group_ambiguous")
-
-
-@pytest.mark.parametrize("write", sorted(ADDING))
-def test_adding_choices_to_a_menu_two_fit_draws_no_card_and_the_model_hears_it(write):
-    combo = vegan_desserts()
-    vegan_desserts("Menú vegano sin gluten")
-    no_card_but_the_model_hears(turn_as(as_admin(), call(write, ADDING[write](combo))), "combo.combo_ambiguous")
-
-
-@pytest.mark.parametrize("write", sorted(ADDING))
-def test_adding_choices_to_a_course_two_fit_draws_no_card_and_the_model_hears_it(write):
-    combo = vegan_desserts()
-    another("group", combo, ALSO["group"])
-    no_card_but_the_model_hears(turn_as(as_admin(), call(write, ADDING[write](combo))), "combo.group_ambiguous")
-
-
 @pytest.mark.parametrize("write", sorted(ADDING_OR_ORDERING))
 def test_a_write_that_adds_or_orders_says_the_menu_and_the_course_it_finds(write):
     combo = vegan_desserts()
@@ -462,19 +275,6 @@ def test_the_card_says_the_course_or_the_choice_it_finds(write):
     vegan_desserts()
     datum, _ = BY_NAME[write]
     assert fields_of(write, course_or_choice(write, "Menú vegano"), "es", as_admin())[datum]["value"] == FOUND[datum]
-
-
-@pytest.mark.parametrize("write", sorted(ADDING_OR_ORDERING))
-def test_the_yes_to_adding_or_ordering_touches_only_the_menu_its_card_showed_although_another_fits_the_name_better(
-    write,
-):
-    """«vegano» shows «Menú vegano»; somebody creates «Vegano», with the same course, before the yes: it adds or
-    orders nothing in either."""
-    combo = vegan_desserts()
-    meanwhile, seen = unchanged_after(lambda: vegan_desserts("Vegano"))
-    done = yes_to_its_card(as_admin(), write, ADDING_OR_ORDERING[write](combo), meanwhile=meanwhile)
-    assert done["executed"] == []
-    assert everything() == seen["after"]
 
 
 @pytest.mark.parametrize(
@@ -575,19 +375,6 @@ def test_a_choice_that_comes_by_its_course_s_id_is_named_by_its_product_in_that_
     assert (shown["product"]["value"], "combo" in shown) == (FOUND["product"], False)
 
 
-@pytest.mark.parametrize("write", ["combo.combo.delete", "combo.group.update", "combo.option.update"])
-def test_the_yes_to_a_record_that_comes_by_its_id_runs_on_it_whatever_name_is_said_beside_it(write):
-    """Control: the write acts on the record of the id, never on what the name beside it fits."""
-    arguments = beside_an_id()[write]
-    other = Combo.objects.get(name="Menú infantil")
-    before = (Combo.objects.values().get(pk=other.pk), list(ChoiceGroup.objects.filter(combo=other).values()),
-              list(ChoiceOption.objects.filter(group__combo=other).values()))
-    done = yes_to_its_card(as_admin(), write, arguments)
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert (Combo.objects.values().get(pk=other.pk), list(ChoiceGroup.objects.filter(combo=other).values()),
-            list(ChoiceOption.objects.filter(group__combo=other).values())) == before
-
-
 # ── A record that comes by its id with the id of another menu or course beside it (hub#1278) ─────────────────────────
 # The write takes the course or the choice by its id, and a choice by its product inside the course of the id, and never
 # looks at the id of a menu or a course beside it, which holds no record of the write: the card neither reads nor shows
@@ -672,20 +459,3 @@ def test_a_record_that_comes_by_its_id_names_no_menu_or_course_whose_id_comes_be
     assert {name: field["value"] for name, field in shown.items()} == SHOWN_BESIDE_ANOTHER_S_ID[case]
 
 
-@pytest.mark.parametrize("case", sorted(SHOWN_BESIDE_ANOTHER_S_ID))
-def test_the_yes_to_a_record_that_comes_by_its_id_touches_it_and_nothing_of_the_menu_whose_id_comes_beside_it(case):
-    """Control of the above: the write acts on the record of the id (or the choice of the course of the id), never on
-    «Menú infantil», its course or its choice."""
-    arguments = beside_another_s_id()[case]
-    other = Combo.objects.get(name="Menú infantil")
-
-    def of_the_other() -> tuple:
-        return (Combo.objects.values().get(pk=other.pk), list(ChoiceGroup.objects.filter(combo=other).values()),
-                list(ChoiceOption.objects.filter(group__combo=other).values()))
-
-    before, theirs = everything(), of_the_other()
-    done = yes_to_its_card(as_admin(), write_of(case), arguments)
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert of_the_other() == theirs
-    if write_of(case) != "combo.option.reorder":
-        assert everything() != before

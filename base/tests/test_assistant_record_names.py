@@ -12,15 +12,12 @@ import json
 
 import pytest
 from live import assistant as shared
-from live.assistant import tool_name
 from live.operations import Operation, get
 
-from apps.inventory.models import Product
 from apps.tax.models import TaxCategory
 from apps.tax.tests.conftest import ctx_for
 from base import assistant
 from base.tenancy.tests.business import HUB_DB, in_business_a
-from base.tests.assistant_context import asked, said_yes, turn
 from base.tests.test_assistant_card_values_amounts import tools
 
 __all__ = ["in_business_a"]
@@ -148,14 +145,3 @@ def test_the_tax_categories_the_model_offers_to_choose_from_come_by_their_name_a
     assert KEY not in json.dumps(answer, ensure_ascii=False)
 
 
-@HUB_DB
-@pytest.mark.parametrize("said", [NAMES["es"], KEY])
-def test_a_product_the_model_asks_for_with_the_category_by_its_name_or_its_key_is_created_with_its_key(said):
-    person = ctx_for(role="hub_owner", language="es")
-    call = {"call_id": "c1", "name": tool_name("inventory.product.create")}
-    call["arguments"] = json.dumps({"name": "Croquetas", "price": 850, "tax_category_key": said}, ensure_ascii=False)
-    messages = [{"role": "user", "content": "Crea Croquetas a 8,50 con IVA de comida"}, asked(call)]
-    drawn = turn(person, messages, [call])
-    assert drawn["confirm"] is not None, drawn
-    said_yes(person, messages, drawn)
-    assert Product.objects.get(name="Croquetas").tax_category.key == KEY

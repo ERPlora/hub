@@ -602,8 +602,7 @@ del equipo con su sesión abierta.
   `online_booking.booking.find` (`queries/said.py`, sin herramienta ni ruta), que busca con `find_booking`, la misma
   función de las cinco escrituras, y nombra la reserva con la etiqueta de la agenda (`appointment_label` de Citas). Las
   cinco escrituras la declaran como `check`: unas palabras que valen para varias reservas o para ninguna vuelven al
-  modelo (`online_booking.booking_ambiguous`, `online_booking.booking_not_found`) sin tarjeta, y la huella de la tarjeta
-  lleva el id encontrado. La lectura pide uno de los permisos de las escrituras que comprueba (confirmar, cambiar o
+  modelo (`online_booking.booking_ambiguous`, `online_booking.booking_not_found`) sin tarjeta. La lectura pide uno de los permisos de las escrituras que comprueba (confirmar, cambiar o
   borrar reservas) y no el de ver la bandeja, comprobado dentro (`OPEN_OPERATIONS` de
   `tests/test_guardrails_permissions.py`); quien solo ve su agenda en Citas no encuentra la de otro profesional. Junto
   al id no se leen ni se enseñan las palabras, ni la clienta junto al número, porque la escritura toma la reserva por

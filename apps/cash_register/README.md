@@ -60,12 +60,11 @@ TEST_DB_NAME=test_hub_<tema> uv run pytest -q apps/cash_register apps/sale/tests
 pnpm test apps/cash_register
 pnpm e2e tests/e2e/cash-register-flows.spec.ts tests/e2e/cash-register-settings.spec.ts \
   tests/e2e/cash-register-shift.spec.ts tests/e2e/sale-cash-gate.spec.ts
-pnpm e2e tests/e2e/cash-register-assistant.spec.ts   # con el SaaS y el proveedor del asistente (tests/e2e/README.md, «El asistente»)
 ```
 
 - `tests/test_integration_sale.py` y `test_services_reports.py` (informes X y Z) van contra Ventas e Impresión reales,
   sin dobles; `tests/test_concurrency.py`, con sesiones reales en hilos; `test_integration_assistant.py`,
-  el cierre por el asistente contra su turno real (`base.assistant.turn`).
+  la tarjeta y el resumen del cierre por el asistente, contra las lecturas y escrituras reales.
 - `cash-register-flows.spec.ts` recorre los 17 flujos con pantalla en 390, 834 y 1440; lo que prepara y limpia, en
   `tests/e2e/cash-register-flows-helpers.ts`.
 

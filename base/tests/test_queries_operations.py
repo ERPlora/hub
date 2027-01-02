@@ -13,10 +13,10 @@ from pydantic import ValidationError
 
 from apps.online_order.models import DeliveryZone
 from base import access, activation, operations_told
-from base import cards
 from base.models.access import TrustedDevice
 from base.queries.app_help import ready_apps
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
+from base.tests.assistant_context import before_its_card
 
 __all__ = ["in_business_a"]
 
@@ -171,12 +171,12 @@ def a_device() -> str:
     return str(TrustedDevice.objects.create(token_digest=access.token_digest("till"), last_entry_at=timezone.now()).pk)
 
 
-def test_what_a_dangerous_write_will_do_is_read_for_the_person_as_the_server_s_card_reads_it():
+def test_what_a_dangerous_write_will_do_is_read_for_the_person_as_its_card_reads_it():
     device = a_device()
     previewed = ask("base.operation.preview", "base.view_home", ADMIN, language="es", **removing(device))["preview"]
 
     ctx = OperationContext(scope=A, actor="ana", permissions=frozenset({"base.view_home", ADMIN}), language="es")
-    assert previewed == cards.preview(ctx, get("base.device.remove"), {"id": device})[1]
+    assert previewed == before_its_card(ctx, get("base.device.remove"), {"id": device})[1]
     # Another device than the one in hand: what removing it does to the person's session is empty, and left out.
     assert [field["name"] for field in previewed] == ["last_used_at"]
 

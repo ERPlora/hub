@@ -7,17 +7,12 @@ STAFF-F06, STAFF-F13, STAFF-F17, BASE-F97)."""
 import pytest
 from live.operations import get, registry
 
-from apps.staff.models import Member
 from apps.staff.schemas.fields import A_MEMBER_OF_SAID, A_MEMBER_SAID, A_NEW_ROLE_SAID, A_ROLE_SAID
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import (
-    no_card_but_the_model_hears,
-    turn_as,
+from base.tests.assistant_context import (
     unless_by_id,
     unless_marked,
-    yes_to_its_card,
 )
-from base.tests.test_services_assistant import call
 
 from .conftest import HUB_DB, ctx_for, make_member, make_role
 
@@ -79,78 +74,6 @@ def card_of(write: str, arguments: dict, language: str) -> dict:
 def test_what_is_said_by_words_is_shown_as_what_the_write_finds(write, arguments, expected, language):
     said = card_of(write, arguments, language)
     assert {name: said.get(name) for name in expected} == expected
-
-
-@pytest.mark.usefixtures("team")
-@pytest.mark.parametrize(("write", "arguments"), SEVERAL, ids=[write for write, _ in SEVERAL])
-def test_words_several_people_fit_draw_no_card_and_the_model_hears_who_they_are(write, arguments):
-    plan = turn_as(ctx_for(language="es"), call(write, arguments))
-    no_card_but_the_model_hears(plan, "staff.ambiguous_member")
-    assert "Ana López" in str(plan) and "Ana Ruiz" in str(plan)
-
-
-@pytest.mark.usefixtures("team")
-@pytest.mark.parametrize(("write", "arguments", "code"), NONE, ids=[f"{w}-{c}" for w, _, c in NONE])
-def test_words_nobody_fits_draw_no_card(write, arguments, code):
-    no_card_but_the_model_hears(turn_as(ctx_for(language="es"), call(write, arguments)), code)
-
-
-def test_a_change_of_role_said_by_its_name_beside_an_id_shows_the_role_the_change_gives(team):
-    """A change of a record takes the role said by its name over the one sent by its id: its card shows that one, once."""
-    member = make_member("Bea", "Soto")
-    arguments = {"id": str(member.id), "role_id": str(team["Manager"].id), "role": "stylist"}
-    said = card_of("staff.member.update", arguments, "en")
-    assert (said.get("role"), "role_id" in said) == ("Stylist", False)
-    plan = turn_as(ctx_for(language="en"), call("staff.member.update", arguments))
-    assert plan["confirm"]["operation"] == "staff.member.update"
-
-
-def test_a_role_sent_by_its_id_shows_that_role_and_nothing_said_draws_the_card_as_before(team):
-    """Positive controls: a new member with no role and a change by ids alone draw their cards, which name the role by
-    its id."""
-    member = make_member("Bea", "Soto")
-    by_id = {"id": str(member.id), "role_id": str(team["Manager"].id)}
-    assert card_of("staff.member.update", by_id, "en").get("role_id") == "Manager"
-    for write, arguments in (("staff.member.update", by_id), ("staff.member.create", NEWCOMER)):
-        assert turn_as(ctx_for(language="en"), call(write, arguments))["confirm"]["operation"] == write
-
-
-def test_the_yes_deactivates_nobody_when_another_person_fits_the_words_better_before_it(team):
-    """«Luis G» showed «Luis Gómez»; before the yes somebody adds «Luis G» (a whole name wins over one that holds it):
-    the yes deactivates neither, and the card it shows now names the new one."""
-    done = yes_to_its_card(
-        ctx_for(language="es"),
-        "staff.member.deactivate",
-        {"member": "Luis G"},
-        meanwhile=lambda: make_member("Luis", "G"),
-    )
-    assert done["executed"] == []
-    assert set(Member.objects.filter(first_name="Luis").values_list("status", flat=True)) == {Member.Status.ACTIVE}
-
-
-#: Each write, the permission it asks for, and what a person says of its person and role.
-OWN_PERMISSION = [
-    ("staff.change_member", "staff.member.update", {"member": "luis", "role": "stylist"}),
-    ("staff.delete_member", "staff.member.deactivate", {"member": "luis"}),
-    ("staff.delete_member", "staff.member.terminate", {"member": "luis"}),
-    ("staff.manage_settings", "staff.schedule.create", {"member": "luis", "days": WEEK}),
-    ("staff.manage_time_off", "staff.time_off.create", {"member": "luis", **A_DAY_OFF}),
-]
-
-
-@pytest.mark.usefixtures("team")
-@pytest.mark.parametrize(("permission", "write", "arguments"), OWN_PERMISSION, ids=[w for _, w, _ in OWN_PERMISSION])
-def test_a_role_that_may_run_the_write_without_seeing_the_team_gets_the_card_naming_whom_it_found(
-    permission, write, arguments
-):
-    """A role of the business's own may run the write without seeing the team: the checks ask for what the write asks,
-    so its card still comes, naming the person (and the role) it found."""
-    person = ctx_for(permissions={"base.view_home", permission}, actor="asker", language="en")
-    plan = turn_as(person, call(write, arguments))
-    assert plan["confirm"]["operation"] == write
-    shown = {field["name"]: field["value"] for field in plan["confirm"]["fields"]}
-    assert shown["member"] == "Luis Gómez"
-    assert shown.get("role", "Stylist") == "Stylist"
 
 
 # ── What was said beside the id a write takes its record by instead (hub#1250) ─────────────────────────────────────────

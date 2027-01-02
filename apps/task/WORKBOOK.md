@@ -590,9 +590,8 @@ cliente o a un compañero).
   registro queda fuera, nunca su id (`tests/test_assistant_card_records.py`); el trinquete `UNNAMED_REFERENCES` de
   `base/tests/test_assistant_card_values_references.py` impide que entre un dato sin marca. Dicho con palabras, cada
   dato lleva la marca de la lectura que lo busca como lo buscará su escritura, y la escritura declara esa misma
-  lectura en su `check` (`base.cards.checked`): antes de dibujar la tarjeta, el turno lo busca, un nombre que
-  encaja con varios o con ninguno vuelve al modelo, y la huella de la tarjeta lleva el id de lo encontrado, así que el
-  «sí» vale solo para ello (hub#1208, hub#1219, hub#3364). El `task` de `TaskRefIn` y el `project` de `ProjectRefIn`
+  lectura en su `check` (`base.cards.checked`): antes de dibujar la tarjeta, el asistente lo busca, un nombre que
+  encaja con varios o con ninguno vuelve al modelo (hub#1208, hub#1219, hub#3364). El `task` de `TaskRefIn` y el `project` de `ProjectRefIn`
   se buscan con `task.task.detail` y `task.project.detail`; lo demás, con las ocho lecturas internas de
   `queries/said.py`, sin herramienta ni ruta, que toman sus datos con los nombres que les da su escritura (`base.E012`
   solo deja comprobar con lecturas de la propia app): `task.comment.task` (la tarea de un comentario),

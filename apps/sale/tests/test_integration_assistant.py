@@ -16,7 +16,6 @@ from apps.sale.tests.conftest import HUB_DB, A, ctx_for, run
 from base import assistant
 from base import cards
 from base.tests.test_assistant import technical_names
-from base.tests.test_services_assistant import asked, call
 
 FRONTEND = Path(apps.get_app_config("sale").path) / "frontend/locale"
 SCREENS = json.loads((FRONTEND / "es.json").read_text())["sale"]
@@ -154,12 +153,3 @@ def test_every_write_of_sale_names_the_tickets_fixed_discount_alike_apart_from_i
             )
 
 
-@HUB_DB
-def test_the_card_of_the_receipts_footer_reaches_the_person_as_a_card_of_settings():
-    """Asked to put «¡Gracias por su visita!» on the receipt's footer, the card said «Cambiar en Ventas / TPV: ¡Gracias
-    por su visita!»: the turn hands the person's screen a card of settings, which names its first datum too."""
-    footer = call("sale.settings.update", {"receipt_footer": "¡Gracias por su visita!"})
-    data = {"messages": [{"role": "user", "content": "pon en el pie del tique ¡Gracias por su visita!"}, asked(footer)]}
-    card = run("base.assistant.turn", {**data, "pending": [footer]}, ctx_for(language="es")).model_dump(mode="json")["confirm"]
-    assert (card["operation"], card["settings"]) == ("sale.settings.update", True)
-    assert [(field["label"], field["value"]) for field in card["fields"]] == [("Pie del recibo", "¡Gracias por su visita!")]

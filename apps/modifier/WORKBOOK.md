@@ -732,8 +732,8 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   `find_category`; un producto o una categoría que no se dicen no buscan nada, porque se aplica a uno de los dos. Piden
   ver Suplementos: ninguna escritura de la app espera una aprobación, así que su tarjeta solo la ve quien puede
   cambiarlos, y quien ve Suplementos ya ve a qué se aplica cada grupo (`modifier.link.list`). Antes de dibujar la
-  tarjeta, el turno busca cada registro como lo hará la escritura, un nombre que encaja con varios o con ninguno vuelve
-  al modelo, y la huella de la tarjeta lleva el id de lo encontrado, así que el «sí» vale solo para ello (hub#1208,
+  tarjeta, el asistente busca cada registro como lo hará la escritura, un nombre que encaja con varios o con ninguno vuelve
+  al modelo (hub#1208,
   hub#1218; `tests/test_assistant_yes_for_its_card.py`, con el trinquete de las escrituras que comprueban y las que
   leen el grupo o la opción por su nombre). La marca lleva `as_said` (`base.schemas.assistant.names`, hub#1245): lo que
   la tarjeta no puede leer (sin persona, otro negocio) sale como se dijo. El `option` dicho por su nombre se lee con su

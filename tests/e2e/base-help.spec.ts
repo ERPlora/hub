@@ -108,7 +108,7 @@ test.beforeAll(async ({ browser }) => {
     if (url.hostname.includes('youtube') || url.hostname.includes('ytimg') || url.hostname.includes('google')) {
       googleRequests.push(request.url());
     }
-    if (url.pathname === '/api/assistant/turn') assistantTurns.push(request.url());
+    if (url.pathname === '/api/assistant/browser/turn') assistantTurns.push(request.url());
   });
   page.on('console', (message) => {
     if (message.type() === 'error' && message.location().url.startsWith(A)) consoleErrors.push(message.text());

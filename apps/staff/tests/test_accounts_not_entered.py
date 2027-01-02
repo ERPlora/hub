@@ -20,9 +20,7 @@ from base.registry import REGISTRY_SCOPE
 from base.services import hub_registry
 from base.services.sessions import ensure_hub_user
 from base.tenancy.tests import hubs
-from base.tests.test_assistant_yes_for_its_card import turn_as
 from base.tests.test_hub_users import photo
-from base.tests.test_services_assistant import call
 
 from .conftest import HUB_DB, A, B, ctx_for, make_member
 
@@ -93,10 +91,3 @@ def test_another_business_s_invited_people_are_not_accounts_of_this_one(invited,
     assert listed() == ["Eva", "Leo", "Olga"]
 
 
-def test_the_assistant_s_card_names_the_account_of_whoever_has_not_entered_yet(invited):
-    record = make_member("Eva", "Martín")
-    asker = ctx_for(actor="asker", language="es")
-
-    plan = turn_as(asker, call("staff.member.update", {"id": str(record.id), "user_id": str(person(EVA).pk)}))
-
-    assert {field["name"]: field["value"] for field in plan["confirm"]["fields"]} == {"id": "Eva Martín", "user_id": "Eva"}

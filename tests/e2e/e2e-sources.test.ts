@@ -29,17 +29,17 @@ describe('helpersAndSpecs, the e2e code the Vitest checks read', () => {
     const root = folderWith([
       'helpers.ts',
       'login.spec.ts',
-      'qa/assistant-battery.spec.ts',
+      'qa/assistant-scenarios.spec.ts',
       'helpers.test.ts',
       'README.md',
       '.artifacts/test-results/trace.ts',
       'node_modules/pkg/index.ts',
     ]);
-    expect(helpersAndSpecs(root)).toEqual(['helpers.ts', 'login.spec.ts', 'qa/assistant-battery.spec.ts']);
+    expect(helpersAndSpecs(root)).toEqual(['helpers.ts', 'login.spec.ts', 'qa/assistant-scenarios.spec.ts']);
   });
 
   it('walks the e2e folder by default', () => {
     expect(E2E_DIR.endsWith(join('tests', 'e2e'))).toBe(true);
-    expect(helpersAndSpecs()).toEqual(expect.arrayContaining(['login.ts', 'whatsapp-helpers.ts', 'qa/assistant-battery.spec.ts']));
+    expect(helpersAndSpecs()).toEqual(expect.arrayContaining(['login.ts', 'whatsapp-helpers.ts', 'qa/assistant-scenarios.spec.ts']));
   });
 });

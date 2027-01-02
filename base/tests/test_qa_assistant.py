@@ -111,7 +111,7 @@ WRITE = operation("sample.item.create")
 OTHER_WRITE = operation("sample.item.upload", tool=False)
 READ = operation("sample.item.list", kind="query")
 OTHER_READ = operation("sample.item.get", kind="query", tool=False)
-PANEL = operation("base.assistant.turn", tool=False)
+PANEL = operation("base.assistant.browser_turn", tool=False)
 OPERATIONS = {
     op.name: op
     for op in (

@@ -5,9 +5,8 @@
 // employee (employee@example.com, who only views Demo) asks the assistant to add a line; on the «yes» of its card the
 // dialog says «Se aprueba: Añadir una línea: 2,5 × <text>» in Spanish (the cashier's language) at a phone, a tablet
 // and a desk; the owner approves it with their PIN on the employee's device, the line is added once, and Employees ›
-// Approvals says the figure in the language of who reads it. The e2e's AI provider (assistant-provider.ts) asks for
-// the write as written (`E2E-ASK`); the SaaS must be seeded with it (README of this folder, «El asistente»). The
-// owner's PIN exists only while this file runs, after the employee has entered (a PIN in hub `a` turns every browser's
+// Approvals says the figure in the language of who reads it. The model is a script in the page's requests
+// (assistant-browser-script.ts): it asks for the write as written. The owner's PIN exists only while this file runs, after the employee has entered (a PIN in hub `a` turns every browser's
 // way in into the PIN pad), and everything this file creates goes with it (`afterAll`).
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
@@ -20,11 +19,9 @@ import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { untilStill } from './still';
 import { approvalDialog, forgetThePin, forgetThePinAndTheApprovalsSince, ownerChoosesPin } from './approval-helpers';
-import { type Provider } from './assistant-provider';
+import { scripted } from './assistant-browser-script';
 import { box, card, openPanelAtTheDesk } from './assistant-panel';
-import { emptyMonth } from './assistant-real';
 import { createItem } from './demo-items';
-import { seededProvider } from './provider-helpers';
 import { toastSaying } from './toast-helpers';
 
 const KEY = 'FIX-HUB-BASE-APPROVAL-LABEL-WITHOUT-DISCOUNT-FIGURE';
@@ -36,15 +33,12 @@ const SAID_EN = `Add a line: 2.5 × ${LINE_TEXT}`;
 
 test.describe.configure({ mode: 'serial' });
 
-let provider: Provider;
 let owner: { context: BrowserContext; page: Page };
 let employee: { context: BrowserContext; page: Page };
 let started = '';
 let itemId = '';
 
 test.beforeAll(async ({ browser }) => {
-  provider = await seededProvider();
-  emptyMonth();
   started = psql('SELECT now()::text');
   const context = await browser.newContext({ baseURL: A });
   owner = { context, page: await context.newPage() };
@@ -64,18 +58,18 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(async () => {
   forgetThePinAndTheApprovalsSince(started, 'demo.item.add_line');
   if (itemId) await api(owner.context, A, 'POST', '/demo/items/delete', { id: itemId });
-  emptyMonth();
   await employee?.context.close();
   await owner?.context.close();
-  await provider?.close();
 });
 
 const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 test('BASE-F84: the dialog says the figures of the very line it approves, and a manager approves it with their PIN', async () => {
   const { page } = employee;
+  const input = { id: itemId, text: LINE_TEXT, qty: '2.5' };
+  await scripted(page, [[['hub_write', { operation: 'demo.item.add_line', input, summary: `Add ${LINE_TEXT}` }]]]);
   await openPanelAtTheDesk(page);
-  await box(page).fill(`E2E-ASK demo__item__add_line {"id":"${itemId}","text":"${LINE_TEXT}","qty":"2.5"}`);
+  await box(page).fill(`Añade ${LINE_TEXT}`);
   await box(page).press('Enter');
   await expect(card(page)).toBeVisible({ timeout: 30_000 });
   await card(page).locator('[data-testid="assistant-confirm-submit"]').click();

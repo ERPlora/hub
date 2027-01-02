@@ -6,13 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 from django.test import Client
-from live import assistant as shared
-from live.operations import get
 
-from apps.invoice.tests.conftest import A, HUB_DB, ctx_for, run
+from apps.invoice.tests.conftest import A, HUB_DB, run
 from apps.invoice.tests.manual import manual
-from apps.invoice.tests.printed import content, qr_urls, text
-from base.schemas.assistant import A_HANDED_FILE
+from apps.invoice.tests.printed import content, qr_urls
 
 pytestmark = HUB_DB
 
@@ -72,19 +69,3 @@ def test_an_invoice_that_does_not_exist_says_so(issuer, owner):
     assert (answer.status_code, answer.json()["error"]["code"]) == (404, "invoice.not_found")
 
 
-def test_the_assistant_hands_the_person_the_file_and_the_model_hears_only_its_name(issuer):
-    invoice = manual()
-    call = {"call_id": "c1", "name": shared.tool_name(PDF), "arguments": json.dumps({"number": invoice.number})}
-    function = {"name": call["name"], "arguments": call["arguments"]}
-    asking = {"role": "assistant", "content": "", "tool_calls": [{"id": "c1", "type": "function", "function": function}]}
-    data = {"messages": [{"role": "user", "content": f"dame el PDF de la {invoice.number}"}, asking], "pending": [call]}
-
-    plan = run("base.assistant.turn", data, ctx_for(language="es")).model_dump(mode="json")
-
-    [ran] = plan["executed"]
-    assert (ran["name"], ran["outcome"]) == (PDF, "ok")
-    assert (ran["file"]["filename"], ran["file"]["content_type"]) == (f"{invoice.number}.pdf", "application/pdf")
-    handed = SimpleNamespace(content_base64=ran["file"]["content"])
-    assert invoice.number in text(handed) and "FACTURA" in text(handed)
-    assert ran["file"]["content"] not in json.dumps(plan["append"]) + json.dumps(plan["messages"])
-    assert get(PDF).output.model_fields["content_base64"].json_schema_extra == A_HANDED_FILE

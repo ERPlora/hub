@@ -153,8 +153,8 @@ const ERPLORA_PROCESSES: Record<string, number> = {
 };
 
 describe("the e2e starts erplora.com's Python through inErplora", () => {
-  it('there are helpers and specs to look at, the shared helper and the assistant battery among them', () => {
-    expect(helpersAndSpecs()).toEqual(expect.arrayContaining(['whatsapp-helpers.ts', 'qa/assistant-battery.spec.ts']));
+  it('there are helpers and specs to look at, the shared helper and a spec of a subfolder among them', () => {
+    expect(helpersAndSpecs()).toEqual(expect.arrayContaining(['whatsapp-helpers.ts', 'qa/assistant-scenarios.spec.ts']));
   });
 
   it('no spec or helper starts a process in erplora.com’s checkout of its own', () => {

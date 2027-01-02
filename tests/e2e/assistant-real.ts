@@ -1,5 +1,5 @@
-// The browser and stack side of the assistant's QA with the REAL model, shared by qa/assistant-battery.spec.ts (the
-// battery of the QA plan) and qa/assistant-probes.spec.ts (layer 2: the probes): the commands of the stack's Hub and
+// The browser and stack side of the assistant's QA with the REAL model, shared by qa/assistant-probes.spec.ts (the
+// probes) and qa/assistant-scenarios.spec.ts (the scenarios): the commands of the stack's Hub and
 // SaaS (keys never in their output), the once-per-run seed of the real providers and the documentation index, and a
 // whole conversation in the panel (assistant-panel.ts) as a real model leads it: ask, decide the card, read the answer.
 // What can be proved without a browser lives in assistant-battery.ts and assistant-probes*.ts, with their Vitest tests.
@@ -8,11 +8,10 @@ import { execFileSync } from 'node:child_process';
 import { expect, type Locator, type Page, type Response } from '@playwright/test';
 
 import { HUB_DIR, REPO_DIR } from './paths';
-import { cleanupCommand, type Meta, observe, redact, type Seeded } from './assistant-battery';
-import { turnMode } from './assistant-mode';
+import { cleanupCommand, type Meta, redact, type Seeded } from './assistant-battery';
 import { answers, box, card, panel, send } from './assistant-panel';
 import { seedCommand, seedSecrets } from './assistant-seed';
-import { cardsSoFar, followTurn } from './assistant-turn-end';
+import { followTurn } from './assistant-turn-end';
 import { STACK } from './stack';
 
 /** The checkout of the stack's SaaS (`E2E_SAAS_DIR`). */
@@ -24,6 +23,8 @@ export const SECRETS = seedSecrets(process.env);
 export const TURN_MS = 240_000;
 /** More rounds than this after one message is a model calling tools in a loop: the turn is stopped and fails. */
 export const MAX_ROUNDS = 20;
+/** The route each round of the assistant's turn goes through. */
+const TURN_PATH = '/api/assistant/browser/turn';
 
 /** A command of the stack's Hub or SaaS; its output without any key. */
 export function run(file: string, args: string[], cwd: string, env: NodeJS.ProcessEnv): string {
@@ -89,20 +90,19 @@ async function cutLoop(page: Page, label: string): Promise<never> {
   throw new Error(`${label}: more than ${MAX_ROUNDS} rounds after one message, stopped as a loop`);
 }
 
-/** The word a card asks to type, as a person reads it on the card: the browser's assistant makes its cards in the
- *  page, so no answer it streams carries the word. */
-async function wordOf(open: Locator, bodies: string[]): Promise<string> {
-  const shown = await open.locator('.ep-confirm-dialog__prompt strong').textContent();
-  return shown?.trim() || (observe(bodies).cards.at(-1)?.confirmWord ?? '');
+/** The word a card asks to type, as a person reads it on the card: the page makes its cards, so no answer it streams
+ *  carries the word. */
+async function wordOf(open: Locator): Promise<string> {
+  return (await open.locator('.ep-confirm-dialog__prompt strong').textContent())?.trim() ?? '';
 }
 
 /** Confirms the card on view (typing its word when it asks one) or cancels it, and waits until that card has gone. */
-async function decideCard(page: Page, shown: Locator, decide: 'confirm' | 'cancel', bodies: string[]): Promise<'confirmed' | 'cancelled'> {
+async function decideCard(page: Page, shown: Locator, decide: 'confirm' | 'cancel'): Promise<'confirmed' | 'cancelled'> {
   const button = decide === 'confirm' ? 'submit' : 'cancel';
   const id = await shown.getAttribute('id');
   const open = id ? page.locator(`[id="${id}"]`) : shown;
   const typing = open.locator('[data-testid="assistant-confirm-input"] input');
-  if (button === 'submit' && (await typing.isVisible())) await typing.fill(await wordOf(open, bodies));
+  if (button === 'submit' && (await typing.isVisible())) await typing.fill(await wordOf(open));
   await open.locator(`[data-testid="assistant-confirm-${button}"]`).click();
   await expect(open).toBeHidden();
   return button === 'submit' ? 'confirmed' : 'cancelled';
@@ -110,9 +110,9 @@ async function decideCard(page: Page, shown: Locator, decide: 'confirm' | 'cance
 
 /**
  * Asks `question` and follows the turn to its end: a card is confirmed (typing its word when it asks one) or cancelled
- * as `decide` says; returns every streamed answer of the turn, in either mode of the assistant (also kept in `bodies`,
- * so a turn that never ends still shows what it streamed), what was decided and when the last answer had come. In the
- * browser's mode the page sends what its tools answered with the next round: each round's request goes to `sent`.
+ * as `decide` says; returns every streamed answer of the turn (also kept in `bodies`, so a turn that never ends still
+ * shows what it streamed), what was decided and when the last answer had come. The page sends what its tools answered
+ * with the next round: each round's request goes to `sent`.
  * `label` names the question in a timeout; a turn of more than `MAX_ROUNDS` rounds is stopped and fails.
  */
 export async function converse(
@@ -126,14 +126,11 @@ export async function converse(
   const reading: Promise<void>[] = [];
   let endedAt = Date.now();
   let rounds = 0;
-  let browser = false;
   let answered = 0;
   const heard = (response: Response) => {
-    const mode = turnMode(response.url());
-    if (!mode) return;
+    if (new URL(response.url()).pathname !== TURN_PATH) return;
     rounds += 1;
-    browser ||= mode === 'browser';
-    if (mode === 'browser') sent.push(response.request().postData() ?? '');
+    sent.push(response.request().postData() ?? '');
     reading.push(
       response.text().then(
         (text) => {
@@ -148,7 +145,8 @@ export async function converse(
   let decided: 'confirmed' | 'cancelled' | 'none' = 'none';
   const cardsHeard = async () => {
     await Promise.all(reading);
-    return cardsSoFar({ browser, announced: observe(bodies).cards.length, decided: answered });
+    // The page draws the card with nothing on the wire: one on view is a new card, the one decided has gone by then.
+    return answered + 1;
   };
   try {
     const before = await answers(page).count();
@@ -164,7 +162,7 @@ export async function converse(
       },
       cardsHeard,
       answer: async () => {
-        decided = await decideCard(page, shown, decide, bodies);
+        decided = await decideCard(page, shown, decide);
         answered += 1;
       },
       idle: () => send(page).isVisible(),

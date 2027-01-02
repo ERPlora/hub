@@ -20,7 +20,7 @@ from live.operations import UnknownOperation, current_operation
 from live.operations import get as get_operation
 
 from apps.demo.models import Item
-from base.approvals import Approved, approval_of, consequence_context
+from base.approvals import Approved
 from base.models.approvals import Approval
 from base.operations import answer_if_on, call
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
@@ -142,61 +142,6 @@ def running(name: str | None):
         yield
     finally:
         current_operation.reset(token)
-
-
-class TestWhatGoesWithIt:
-    def test_a_command_of_another_app_the_approved_command_runs_gets_its_permission(self):
-        ctx = context(approved=mark(), permissions=frozenset({"demo.view"}))
-        with running(APPROVABLE):
-            returned = consequence_context(ctx, get_operation(OTHER_COMMAND))
-        assert returned.has(OTHER_PERMISSION)
-        assert returned.permissions == frozenset({"demo.view", OTHER_PERMISSION})
-        assert returned.request is ctx.request and returned.actor == ctx.actor and returned.scope == ctx.scope
-
-    def test_a_read_never(self):
-        ctx = context(approved=mark())
-        with running(APPROVABLE):
-            assert consequence_context(ctx, get_operation(OTHER_READ)) is ctx
-
-    def test_who_already_may_keeps_their_context(self):
-        ctx = context(approved=mark(), permissions=frozenset({OTHER_PERMISSION}))
-        with running(APPROVABLE):
-            assert consequence_context(ctx, get_operation(OTHER_COMMAND)) is ctx
-
-    def test_without_an_approval_the_callers_own(self):
-        ctx = context()
-        with running(APPROVABLE):
-            assert consequence_context(ctx, get_operation(OTHER_COMMAND)) is ctx
-
-    def test_a_mark_that_is_no_managers_approval_opens_nothing(self):
-        ctx = context(approved={"operation": APPROVABLE, "permission": OTHER_PERMISSION})
-        with running(APPROVABLE):
-            assert consequence_context(ctx, get_operation(OTHER_COMMAND)) is ctx
-
-    def test_only_while_the_approved_command_runs(self):
-        """The assistant marks its turn's request and runs other tools in it: only the approved one carries."""
-        ctx = context(approved=mark())
-        with running("base.assistant.turn"):
-            assert consequence_context(ctx, get_operation(OTHER_COMMAND)) is ctx
-        with running(None):
-            assert consequence_context(ctx, get_operation(OTHER_COMMAND)) is ctx
-
-    def test_never_a_command_of_the_approved_commands_own_app(self):
-        ctx = context(approved=mark())
-        with running(APPROVABLE):
-            assert consequence_context(ctx, get_operation(OWN_COMMAND)) is ctx
-
-    def test_a_command_without_a_permission_has_nothing_to_add(self):
-        ctx = context(approved=mark())
-        no_permission = SimpleNamespace(kind="command", permission=None, app_label="demo", name="demo.item.open")
-        with running(APPROVABLE):
-            assert consequence_context(ctx, no_permission) is ctx
-
-    def test_approval_of_reads_the_requests_mark(self):
-        approved = mark()
-        assert approval_of(context(approved=approved)) is approved
-        assert approval_of(context()) is None
-        assert approval_of(context(approved=True)) is None
 
 
 # ── The one way an app calls another's operation ─────────────────────────────────────────────────────────────────────

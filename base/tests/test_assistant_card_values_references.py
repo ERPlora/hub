@@ -32,6 +32,7 @@ from base.tenancy.context import use_hub
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
 from base.tests.card_values import ADMIN, VisitIn, ctx, is_attempt_key, reference_errors, values, writes
 from base.tests.test_record_details import api_key, device as a_device, failed_event, load, signed_in
+from base.tests.assistant_context import before_its_card
 
 __all__ = ["in_business_a"]
 
@@ -801,6 +802,6 @@ def test_a_preview_says_a_moment_as_the_person_reads_it_too(monkeypatch):
     write = declaring({"operation": read.name, "fields": ["name", "since"]})
     monkeypatch.setitem(registry, read.name, read)
     monkeypatch.setitem(registry, write.name, write)
-    failure, fields = cards.preview(ctx({*ADMIN, "demo.view", "demo.manage"}), write, {"id": "7"})
+    failure, fields = before_its_card(ctx({*ADMIN, "demo.view", "demo.manage"}), write, {"id": "7"})
     assert failure is None
     assert [(field["name"], field["value"]) for field in fields] == [("name", "Item 7"), ("since", "2 nov 2026, 10:00")]

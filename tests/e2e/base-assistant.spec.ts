@@ -148,15 +148,11 @@ test('«Ask the assistant» on the setup card opens it on the setup; a shortcut 
   await expect(panel(page)).toHaveAttribute('data-open', 'true');
   await expect(panel(page)).toContainText("Review your business's setup. Choose an option or write your question.");
   await shots(page, 'BASE-G121');
-  const turn = page.waitForRequest((request) => request.url().endsWith('/api/assistant/turn'));
+  const turn = page.waitForRequest((request) => request.url().endsWith('/api/assistant/browser/turn'));
   await panel(page).locator('[data-testid="assistant-shortcut"]').first().click();
-  const sent = (await turn).postDataJSON() as { setup: boolean; messages: { role: string; content: string }[] };
-  expect(sent.setup).toBe(true);
+  const sent = (await turn).postDataJSON() as { messages: { role: string; content: string }[] };
   expect(sent.messages.at(-1)).toEqual({ role: 'user', content: 'What is left to set up?' });
   await expect(lastAnswer(page)).toContainText(GREETING.en);
-  // The setup's instructions went to the model with the checklist read again by the Hub.
-  const instructions = JSON.stringify(provider().seen.filter((s) => s.path === '/v1/chat/completions').at(-1)?.body);
-  expect(instructions).toContain('checklist');
 });
 
 test('a question and its answer: written as it comes, with its format; «Stop» keeps what came; «Go to Settings» opens it and closes the panel', async ({ page }) => {
@@ -346,10 +342,10 @@ test('without connection the foot says so; a cut or a service down says so in th
 
   // The connection cut half-way: the Hub could not be reached.
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.route('**/api/assistant/turn', (route) => route.abort('internetdisconnected'));
+  await page.route('**/api/assistant/browser/turn', (route) => route.abort('internetdisconnected'));
   await ask(page, 'Hola');
   await expect(panel(page).locator('[data-testid="assistant-failure"]').last()).toContainText('The assistant could not be reached.');
-  await page.unroute('**/api/assistant/turn');
+  await page.unroute('**/api/assistant/browser/turn');
   await panel(page).locator('[data-testid="assistant-retry"]').last().click();
   await expect(lastAnswer(page)).toHaveText(GREETING.en);
 });
@@ -417,7 +413,8 @@ test.describe('a copy of a business attached in the panel', () => {
     // Sent alone, and asked for in the next message: the panel still has the file it attached.
     await ask(page, '');
     await expect(panel(page).locator('[data-testid="assistant-bubble-user"]').last()).toContainText(name);
-    await askForACard(page, `E2E-ASK base__blueprint__import {"file_base64":"${name}"}`);
+    // The model says which attached file goes in the write; the page puts it there.
+    await askForACard(page, `E2E-ASK base__blueprint__import ${JSON.stringify({ file_base64: { $attachment: name } })}`);
     await expect(card(page)).toContainText(name);
     await shots(page, 'BASE-F94-copy-card', () => confirmationReady(page), () => confirmationSettled(page));
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -448,7 +445,7 @@ test.describe('files attached in the panel, kept in Files', () => {
     // Sent alone, and asked for in later messages: the panel sends the whole conversation, the files with it.
     await ask(page, '');
     for (const name of Object.keys(kept)) {
-      await askForACard(page, `E2E-ASK base__file__upload ${JSON.stringify({ folder, name, content_base64: name })}`);
+      await askForACard(page, `E2E-ASK base__file__upload ${JSON.stringify({ folder, name, content_base64: { $attachment: name } })}`);
       await expect(card(page)).toContainText(name);
       await decide(page, 'submit');
       await expect(lastAnswer(page)).toContainText(DONE.en);

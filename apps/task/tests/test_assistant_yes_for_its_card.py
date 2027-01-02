@@ -20,12 +20,6 @@ from apps.task.models import Comment, Project, Task
 from apps.task.tests.conftest import HUB_DB, ctx_for, make_member, make_project, make_task
 from apps.task.tests.test_integration_assistant import SCREENS, SCREENS_EN, task_writes
 from base import cards
-from base.tests.test_assistant_yes_for_its_card import (
-    no_card_but_the_model_hears,
-    turn_as,
-    yes_to_its_card,
-)
-from base.tests.test_services_assistant import call
 
 pytestmark = HUB_DB
 
@@ -102,10 +96,6 @@ def one(language: str, write: str) -> str:
     return word[:1].upper() + word[1:]
 
 
-def on_card(plan: dict, datum: str) -> list[tuple[str, object]]:
-    return [(field["name"], field["value"]) for field in plan["confirm"]["fields"] if field["name"] == datum]
-
-
 def fields_of(write: str, arguments: dict, language: str = "es") -> dict:
     card = cards.card(get(write), arguments, language, as_admin(language))
     return {field["name"]: field for field in card["fields"]}
@@ -122,42 +112,6 @@ def state() -> tuple:
     )
 
 
-def yes_after_another_comes(write: str, arguments: dict) -> tuple[dict, tuple]:
-    """``write`` asked for with ``arguments`` while only one task or project fits its name; somebody creates one whose
-    name is exactly what was said before the yes. → the yes's turn, and everything as it was just before it."""
-    datum, _, make = two(write)
-    make("Apertura del local" if datum == "project" else "Llamar al proveedor")
-    before = {}
-
-    def meanwhile():
-        make(said(write).capitalize())
-        before["state"] = state()
-
-    done = yes_to_its_card(as_admin(), write, arguments, meanwhile=meanwhile)
-    return done, before["state"]
-
-
-def test_the_yes_to_the_card_of_a_task_said_by_its_name_runs_on_it():
-    """Control: nothing changed between the card and the yes."""
-    shown = make_task("Llamar al proveedor")
-    done = yes_to_its_card(ctx_for("hub_admin"), *BY_ITS_NAME)
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert not Task.objects.filter(pk=shown.pk).exists()
-
-
-def test_the_yes_touches_only_the_task_its_card_showed_although_another_fits_the_name_better_meanwhile():
-    """The case of the issue: «borra la tarea llamar» shows «Llamar al proveedor»; somebody creates «Llamar» before
-    the yes (the same title wins over one that holds it): the yes deletes neither, and the card now says «Llamar»."""
-    make_task("Llamar al proveedor")
-    assert on_card(turn_as(as_admin(), call(*BY_ITS_NAME)), "task") == [("task", "Llamar al proveedor")]
-
-    done = yes_to_its_card(as_admin(), *BY_ITS_NAME, meanwhile=lambda: make_task("Llamar"))
-
-    assert done["executed"] == []
-    assert on_card(done, "task") == [("task", "Llamar")]
-    assert sorted(Task.objects.values_list("title", flat=True)) == ["Llamar", "Llamar al proveedor"]
-
-
 @pytest.mark.parametrize("write", sorted(CHECKS))
 def test_a_write_on_a_record_said_by_its_name_says_the_one_it_finds(write):
     """The card reads the task or the project by what was said, as the write will find it: its own title or name, even
@@ -169,41 +123,6 @@ def test_a_write_on_a_record_said_by_its_name_says_the_one_it_finds(write):
     for language in ("es", "en"):
         field = fields_of(write, by_its_name(said(write))[write], language)[datum]
         assert (field["value"], field["label"]) == (found, one(language, write)), (write, language)
-
-
-@pytest.mark.parametrize("write", sorted(CHECKS))
-def test_the_yes_runs_nothing_when_another_record_fits_the_name_better_before_it(write):
-    """«llamar» shows «Llamar al proveedor»; somebody creates «Llamar» before the yes (or «Apertura» for «apertura»):
-    the yes runs nothing on either, and the card it shows now says the new one."""
-    datum = two(write)[0]
-    done, before = yes_after_another_comes(write, by_its_name(said(write))[write])
-    assert done["executed"] == []
-    assert on_card(done, datum) == [(datum, said(write).capitalize())]
-    assert state() == before
-
-
-@pytest.mark.parametrize("write", sorted(CHECKS))
-def test_a_name_two_records_fit_draws_no_card_and_the_model_hears_it(write):
-    """«llamar» fits «Llamar al proveedor» and «Llamar al gestor»: no card that would act on either; the model hears
-    the ambiguity and asks the person which one (the data are checked before any card)."""
-    datum, found, make = two(write)
-    make(found)
-    make("Llamar al gestor" if datum == "task" else "Apertura de la terraza")
-    code = "task.ambiguous_project" if datum == "project" else "task.ambiguous_task"
-
-    plan = turn_as(as_admin(), call(write, by_its_name(said(write))[write]))
-
-    no_card_but_the_model_hears(plan, code)
-
-
-@pytest.mark.parametrize("write", sorted(CHECKS))
-def test_a_name_none_has_draws_no_card(write):
-    datum, found, make = two(write)
-    make(found)
-    before = state()
-    plan = turn_as(as_admin(), call(write, by_its_name("postres")[write]))
-    no_card_but_the_model_hears(plan, "not_found")
-    assert state() == before
 
 
 def test_every_write_of_tasks_that_takes_a_task_or_a_project_by_its_name_is_here():
@@ -237,32 +156,7 @@ def beside(write: str, datum: str, said_as: str) -> dict:
     return {"id": str(Task.objects.get(title="Llamar al proveedor").id), "project": said_as}
 
 
-BESIDE_CASES = sorted((write, datum) for write, data in BESIDE.items() for datum in data)
-
-
 # ── A task or a project a write takes by its name beside the record it acts on ──────────────────────────────────────
-
-
-@pytest.mark.parametrize(("write", "datum"), BESIDE_CASES)
-def test_the_yes_to_a_task_or_a_project_said_beside_touches_only_what_its_card_showed(write, datum):
-    """«llamar» (or «apertura») shows the one that fits; somebody creates «Llamar» (or «Apertura») before the yes:
-    nothing is commented, created or moved."""
-    make_task("Llamar al proveedor")
-    make_project("p-open", "Apertura del local")
-    before = {}
-
-    def meanwhile():
-        if datum == "project":
-            make_project("p-apertura", "Apertura")
-        else:
-            make_task("Llamar")
-        before["state"] = state()
-
-    word = "apertura" if datum == "project" else "llamar"
-    done = yes_to_its_card(as_admin(), write, beside(write, datum, word), meanwhile=meanwhile)
-
-    assert done["executed"] == []
-    assert state() == before["state"]
 
 
 # ── A record that comes by its id with the name of another one beside it (hub#1250) ──────────────────────────────────
@@ -300,17 +194,3 @@ def test_a_record_that_comes_by_its_id_names_no_other_one_said_beside_it(write):
     assert OTHER[two(write)[0]][0] not in [field["value"] for field in card["fields"]]
 
 
-@pytest.mark.parametrize("write", sorted(CHECKS))
-def test_the_yes_to_a_record_that_comes_by_its_id_runs_on_it_whatever_name_is_said_beside_it(write):
-    """Control of the above: the write acts on the record of the id, never on the one the name beside it fits."""
-    arguments = by_its_id_beside_another_name(write)
-    other = OTHER[two(write)[0]][0]
-
-    def of_the_other() -> list:
-        tasks, _, projects = state()
-        return [row for row in tasks + projects if row[0] == other]
-
-    before = of_the_other()
-    done = yes_to_its_card(as_admin(), write, arguments)
-    assert [row["outcome"] for row in done["executed"]] == ["ok"]
-    assert of_the_other() == before

@@ -191,15 +191,6 @@ def test_a_check_that_is_not_there_is_not_valued(check):
     assert shown["payments"]["value"] == [{"method": "Efectivo"}]
 
 
-def test_the_yes_is_for_that_total(check, espresso):
-    """A line added to the check after the card was drawn changes what it charges: drawn again with the yes, the
-    card is another one, and the yes runs nothing (``fingerprint``)."""
-    arguments = {"order_id": str(check.id), "payments": [{"method": "cash"}]}
-    before = cards.fingerprint(drawn(arguments), [])
-    run("sale.order.add_line", {"order_id": str(check.id), "product_id": str(espresso.id)})
-    assert cards.fingerprint(drawn(arguments), []) != before
-
-
 @pytest.fixture
 def paid_with_a_voucher(haircut, lucia):
     """Lucía's haircut, its line paid with a session of her voucher: the check comes to 0,00 € (SALE-F27)."""

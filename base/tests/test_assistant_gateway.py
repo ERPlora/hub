@@ -94,7 +94,7 @@ def test_the_answer_arrives_piece_by_piece_and_closes_with_what_to_keep(gateway)
     assert "".join(frame["text"] for frame in frames if frame["type"] == "text") == "Hola, Ana"
     assert frames[-1]["append"] == [{"role": "assistant", "content": "Hola, Ana"}]
     assert frames[-1]["pending"] == []
-    sent = gateway.sent("/internal/assistant/chat/stream")[0]
+    sent = gateway.sent("/internal/assistant/browser/stream")[0]
     assert sent.body["hub"] == A.key and sent.body["messages"] == TURN["messages"]
     assert signed(sent)
 
@@ -114,7 +114,7 @@ def test_the_tools_the_model_asks_for_wait_with_their_continuation(gateway):
 
 def test_an_allowance_spent_is_not_a_breakdown(gateway):
     gateway.reply(
-        "/internal/assistant/chat/stream",
+        "/internal/assistant/browser/stream",
         status=429,
         json={"error": {"code": "assistant.quota_exceeded", "message": "x", "upgrade_required": True, "used": 30,
                         "limit": 30, "resets_at": "2026-11-01T00:00:00Z", "demo": False}},
@@ -135,7 +135,7 @@ def test_an_allowance_spent_is_not_a_breakdown(gateway):
 )
 def test_a_refusal_of_the_gateway_is_one_of_ours(gateway, status, code, expected):
     """Each refusal is said as it is, never as a generic «Could not reach the assistant»."""
-    gateway.reply("/internal/assistant/chat/stream", status=status, json={"error": {"code": code, "message": "x"}}, headers={"Retry-After": "40"})
+    gateway.reply("/internal/assistant/browser/stream", status=status, json={"error": {"code": code, "message": "x"}}, headers={"Retry-After": "40"})
     error = frames_of(**TURN)[-1]
     assert (error["type"], error["code"]) == ("error", expected)
 
@@ -151,7 +151,7 @@ def test_a_refusal_of_the_gateway_is_one_of_ours(gateway, status, code, expected
 )
 def test_a_business_the_gateway_does_not_serve_is_said_so_and_is_not_retried(gateway, status, code, expected):
     """erplora.com does not know this business, or it does not work now: asking again in a few minutes changes nothing."""
-    gateway.reply("/internal/assistant/chat/stream", status=status, json={"error": {"code": code, "message": "x"}})
+    gateway.reply("/internal/assistant/browser/stream", status=status, json={"error": {"code": code, "message": "x"}})
     assert frames_of(**TURN)[-1] == expected
 
 

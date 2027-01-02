@@ -15,11 +15,9 @@ from live.operations import AI, Operation
 from ninja import Field, Schema
 from pydantic import field_validator
 
-from apps.task.models import Task
 from base import assistant
 from base.models import Membership
-from base.tenancy.tests.business import HUB_DB, in_business_a
-from base.tests.assistant_context import asked, shown, turn
+from base.tenancy.tests.business import in_business_a
 from base.tests.test_services_data import person
 
 __all__ = ["in_business_a"]
@@ -104,31 +102,3 @@ def call(name: str, **arguments) -> dict:
     return {"call_id": "c1", "name": shared.tool_name(name), "arguments": json.dumps(arguments)}
 
 
-@HUB_DB
-def test_the_catalog_of_automations_read_with_its_names_written_as_text_reads_those_names(owner):
-    asking = call("flow.catalog.read", names='["task.task.create"]')
-
-    plan = turn(owner, [{"role": "user", "content": "¿Qué puede hacer una automatización con tareas?"}, asked(asking)], [asking])
-
-    [told] = plan["append"]
-    catalog = json.loads(told["content"])
-    assert "error" not in catalog
-    assert [action["name"] for action in catalog["actions"]] == ["task.task.create"]
-
-
-@HUB_DB
-def test_a_change_with_a_list_written_as_text_shows_that_list_on_its_card_and_saves_it(owner):
-    task = Task.objects.create(title="Llamar a Ana")
-    asking = call("task.task.update", id=str(task.id), tags='["urgente"]')
-    messages = [{"role": "user", "content": "Ponle la etiqueta urgente a la tarea de llamar a Ana"}, asked(asking)]
-
-    plan = turn(owner, messages, [asking])
-    assert plan["confirm"] is not None, plan["append"]
-    assert ("tags", "list", ["urgente"]) in shown(plan["confirm"]["fields"])
-    [waiting] = plan["pending"]
-    plan = turn(owner, messages, [waiting], decision={"call_id": "c1", "accepted": True})
-
-    [ran] = plan["executed"]
-    assert ran["outcome"] == "ok", plan["append"]
-    task.refresh_from_db()
-    assert task.tags == ["urgente"]
