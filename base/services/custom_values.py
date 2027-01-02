@@ -19,7 +19,7 @@ from live.context import OperationContext
 from live.errors import InvalidPayload
 from live.permissions import refusal
 
-from base.custom_fields import asks_required, entity_of, permission_of
+from base.custom_fields import BOOLEANS, asks_required, entity_of, permission_of
 from base.models.custom_fields import CustomField
 from base.queries.custom_fields import FIELD_UNAVAILABLE, FIELD_UNAVAILABLE_CODE, fields_of
 from base.schemas.custom_fields import CustomFieldValueIn
@@ -30,8 +30,6 @@ INVALID_DATE = _("Enter a valid date.")
 INVALID_BOOLEAN = _("Choose yes or no.")
 INVALID_OPTION = _("Choose one of the options.")
 #: What a yes or no takes and how it is kept.
-BOOLEANS = {"true": "true", "1": "true", "false": "false", "0": "false"}
-
 Type = CustomField.FieldType
 
 

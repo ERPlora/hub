@@ -20,6 +20,9 @@ ENTITY = "The records it is a field of, as base.record_field.entities names them
 
 A_FIELD = names("base.record_field.detail")
 A_FIELD_SAID = names("base.record_field.find", by="field", as_said=True)
+#: The records a field is of, and its value, said on a write's card as their screens say them.
+AN_ENTITY = names("base.record_field.entity", by="entity", name=("label",))
+A_VALUE = names("base.record_field.value", by="value", name=("label",), within=("field_id",), as_said=True)
 
 FieldType = Annotated[
     Literal["text", "number", "date", "boolean", "select", "textarea"],
@@ -53,7 +56,7 @@ class CustomFieldListIn(Schema):
     is_required: bool | None = Field(None, description="Only required (true) or optional (false) fields.")
     is_active: bool | None = Field(None, description="Only active (true) or inactive (false) fields.")
     sort: Literal["name", "field_type", "is_required", "sort_order", "is_active"] = Field(
-        "name", description="The column to order by; the id breaks ties."
+        "name", description="The column to order by; ties go by their place on the record and then by name."
     )
     descending: bool = Field(False, description="Order from the highest to the lowest (Z to A).")
     limit: int = Field(50, ge=1, le=100, description="How many rows to return, at most 100.")
@@ -92,7 +95,7 @@ class CustomFieldIn(CustomFieldShape):
         }
     )
 
-    entity: _text(80, 1) = Field(description=ENTITY)
+    entity: _text(80, 1) = Field(description=ENTITY, json_schema_extra=AN_ENTITY)
 
 
 class CustomFieldRefIn(Schema):
@@ -171,6 +174,24 @@ class CustomFieldEntitiesOut(Schema):
     entities: list[CustomFieldEntityOut] = Field(description="The records that take custom fields.")
 
 
+class CustomFieldEntityIn(Schema):
+    entity: str = Field(max_length=80, description="The records, as a field names them: customer.customer.")
+
+
+class CustomFieldEntityNameOut(Schema):
+    entity: str = Field(description="The records, as a field names them.")
+    label: str | None = Field(description="What their screen calls them; none for records the person cannot see.")
+
+
+class CustomFieldValueSaidIn(Schema):
+    field_id: UUID = Field(description="The field's id.")
+    value: str = Field(max_length=10000, description="The value as a write takes it: true/false, a number, a date…")
+
+
+class CustomFieldValueSaidOut(Schema):
+    label: str | None = Field(description="The value as the record shows it; none when it shows it as written.")
+
+
 # ── The values, on the record ──
 
 
@@ -179,7 +200,7 @@ class CustomFieldValueIn(Schema):
     value: _text(10000) = Field(
         description="The value as text: a number, a date YYYY-MM-DD, true/false, one of a select's options, "
         "or empty to clear it.",
-        json_schema_extra=IN_OWN_WORDS,
+        json_schema_extra={**IN_OWN_WORDS, **A_VALUE},
     )
 
 

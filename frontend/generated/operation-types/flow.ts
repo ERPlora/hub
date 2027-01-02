@@ -1022,7 +1022,7 @@ export interface ScheduleTrigger {
   /** At what time, HH:MM (24 h). */
   time: string;
   /** For `week`: the day, 0 = Monday … 6 = Sunday. */
-  weekday?: number | null;
+  weekday?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | null;
   /** For `month`: the day of the month (a month without it is skipped). */
   day?: number | null;
 }
@@ -1035,7 +1035,7 @@ export interface ScheduleTriggerGiven {
   /** At what time, HH:MM (24 h). */
   time: string;
   /** For `week`: the day, 0 = Monday … 6 = Sunday. */
-  weekday?: number | null;
+  weekday?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | null;
   /** For `month`: the day of the month (a month without it is skipped). */
   day?: number | null;
 }

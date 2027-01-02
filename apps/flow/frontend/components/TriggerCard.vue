@@ -78,7 +78,14 @@ function setFilter(filter: Condition): void {
   emit('update:modelValue', { ...value, filter });
 }
 
-function setSchedule(change: { every?: 'day' | 'week' | 'month'; weekday?: number; day?: number; time?: string }): void {
+type Schedule = Extract<Trigger, { kind: 'schedule' }>;
+
+const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
+
+/** The day the select chose, Monday 0 … Sunday 6. */
+const weekdayOf = (value: unknown): Schedule['weekday'] => WEEKDAYS.find((day) => String(day) === String(value));
+
+function setSchedule(change: Partial<Pick<Schedule, 'every' | 'weekday' | 'day' | 'time'>>): void {
   const value = trigger.value;
   if (value.kind !== 'schedule') return;
   const every = change.every ?? value.every;
@@ -210,7 +217,7 @@ const generalError = computed(() => props.errors['trigger.at'] ?? props.errors['
             fill="outline"
             mode="md"
             interface="popover"
-            @ion-change="setSchedule({ weekday: Number($event.detail.value) })"
+            @ion-change="setSchedule({ weekday: weekdayOf($event.detail.value) })"
           >
             <IonSelectOption
               v-for="n in 7"

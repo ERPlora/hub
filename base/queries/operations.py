@@ -73,8 +73,8 @@ def operation_describe(ctx: OperationContext, data: OperationDescribeIn) -> dict
 )
 def operation_words_get(ctx: OperationContext, data: OperationWordsIn) -> dict:
     """How the screens name each datum an operation takes, in the person's language. Also whether the operation is
-    dangerous, which numbers of its answer are amounts or days of the week, and the business's currency its amounts
-    are said in.
+    dangerous, which numbers of its answer are amounts or days of the week, the name of each code of a closed list of
+    its answer, and the business's currency its amounts are said in.
 
     For drawing the confirmation card of a write before the person says yes."""
     currency = business_currency(ctx.scope)
@@ -83,6 +83,7 @@ def operation_words_get(ctx: OperationContext, data: OperationWordsIn) -> dict:
             "risk": operation_words.risk_of(data.operation),
             "fields": operation_words.words_of(data.operation),
             "answer": operation_words.answered_marks(data.operation),
+            "names": operation_words.answered_names(data.operation),
             "money": {"currency": currency, "decimals": currency_decimals(currency)},
         }
 

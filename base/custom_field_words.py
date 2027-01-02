@@ -4,16 +4,16 @@ the language's decimal mark, a field left empty by a dash —, never the code th
 
 from babel.numbers import get_decimal_symbol
 from django.utils import translation
-from django.utils.translation import pgettext
 from live import assistant as shared
 from live.assistant import NAMED
 from live.context import OperationContext
 from live.operations import get
 
 from base.cards import moment
+from base.custom_fields import yes_or_no
 from base.business import babel_locale
 from base.models.custom_fields import CustomField
-from base.services.custom_values import BOOLEANS, problem_of
+from base.services.custom_values import problem_of
 
 #: The read that names a custom field on the card, which also says its type.
 FIELD = "base.record_field.detail"
@@ -37,9 +37,8 @@ def _value(ctx: OperationContext, field_id: str, value: str) -> str:
 def in_words(field: CustomField, value: str) -> str:
     """``value`` of ``field`` in the person's language: a yes or no in words and a number with its decimal mark; anything
     else as it is kept, a day included."""
-    if field.field_type == "boolean" and value.lower() in BOOLEANS:
-        yes = BOOLEANS[value.lower()] == "true"
-        return pgettext("custom field value", "Yes") if yes else pgettext("custom field value", "No")
+    if field.field_type == "boolean" and (said := yes_or_no(value)) is not None:
+        return said
     if field.field_type == "number" and problem_of(field, value) is None:
         return value.replace(".", get_decimal_symbol(babel_locale(translation.get_language() or "en")))
     return value

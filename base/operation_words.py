@@ -1,6 +1,6 @@
 """How the screens say each datum an operation takes: its name in the person's language, the names of its options, and
 whether it is an amount, a secret, a record another read names or a datum the card leaves out; and which data of its
-answer are amounts or days.
+answer are amounts or days, and the name of each code of a closed list it answers.
 
 All of it comes from what the operation's schema and the models of its app already declare. The assistant of the
 browser writes with it the data of the card a person confirms, and tells its model what an operation answered.
@@ -12,7 +12,8 @@ from live import assistant as shared
 from live.errors import NotFound
 from live.operations import Operation, registry
 
-from base.weekdays import numbering
+from base.assistant.screen_words import closed_codes
+from base.weekdays import numbering, weekday_name
 
 #: How deep an object inside another is told: a schema may hold itself.
 MAX_DEPTH = 4
@@ -46,6 +47,26 @@ def risk_of(name: str) -> str:
 def answered_marks(name: str) -> dict[str, str]:
     """``answer_marks`` of what the operation ``name`` answers."""
     return answer_marks(shared.output_schema(named(name)))
+
+
+def answered_names(name: str) -> dict[str, dict[str, str]]:
+    """``answer_names`` of the operation ``name``."""
+    return answer_names(named(name))
+
+
+def answer_names(op: Operation) -> dict[str, dict[str, str]]:
+    """The name its screens give each code of a closed list ``op`` answers, in the active language, by the path of its
+    datum through its lists (``rows.status``) and at an object whose keys are open (``scopes{}``); a name that only
+    changes the case of its code, and a day of the week, which ``answer_marks`` says, never."""
+    found: dict[str, dict[str, str]] = {}
+    for at, prop in shared.schema_data(shared.output_schema(op)):
+        codes = () if numbering(prop) else closed_codes(op, at.name, at.mark, prop) or ()
+        said = {str(code): shared.screen_name(op, at.name, at.mark, code) for code in codes}
+        kept = {code: label for code, label in said.items() if label and label.casefold() != code.casefold()}
+        if kept:
+            path = at.path.replace("[]", "")
+            found[path] = {**found.get(path, {}), **kept}
+    return found
 
 
 def answer_marks(schema: dict) -> dict[str, str]:
@@ -153,9 +174,13 @@ def _first(shapes: list[dict], mark: str) -> object:
 
 
 def _options(op: Operation, name: str, shape: dict) -> Iterator[tuple[str, str]]:
-    """The values of a closed list that have a name, each with it: one alone (``const``) too."""
+    """The values of a closed list that have a name, each with it: one alone (``const``) too. A day of the week no field
+    of its app names goes by the day's name."""
     app_label, field = shared.choices_of(op.app_label, name, shape)
+    first = {"weekday": 0, "iso_weekday": 1}.get(numbering(shape) or "")
     for value in [*shape.get("enum", []), *([shape["const"]] if "const" in shape else [])]:
         label = shared.choice_label(app_label, op.name.split(".")[1], field, value)
+        if label is None and first is not None:
+            label = weekday_name(value - first)
         if label is not None:
             yield str(value), str(label)

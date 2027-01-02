@@ -209,8 +209,8 @@ test('BASE-F144 — an automation is said in the words of its editor, and the ke
   await login(page, A, '/');
   await turnOnMissing(context, A, ['flow', 'task', 'inventory'], turnedOn);
   try {
-    const trigger = { kind: 'event', event: 'inventory.stock.threshold_crossed' };
-    const steps = [{ id: 'restock', kind: 'command', operation: 'task.task.create', params: { title: 'Restock', priority: 'high' } }];
+    const trigger = { kind: 'event', event: 'inventory.stock.threshold_crossed', filter: { 'input.crossing': { eq: 'below' } } };
+    const steps = [{ id: 'restock', kind: 'command', operation: 'task.task.create', params: { title: 'Restock {{input.name}}', priority: 'high' } }];
     const input = { name: 'Low stock', trigger, steps };
     await scripted(page, [[['hub_write', { operation: 'flow.flow.create', input, summary: 'Create the low stock automation' }]]]);
     await openBrowserAssistant(page);
@@ -219,8 +219,7 @@ test('BASE-F144 — an automation is said in the words of its editor, and the ke
     for (const said of ['Name: Low stock', 'Starts with: When an item crosses its minimum stock', 'Steps: Create a task']) {
       await expect(card(page)).toContainText(said);
     }
-    await expect(card(page)).not.toContainText('restock');
-    await expect(card(page)).not.toContainText('threshold_crossed');
+    for (const code of ['restock', 'threshold_crossed', 'input.', 'Eq:', '{{']) await expect(card(page)).not.toContainText(code);
     await shotsKept(page, 'BASE-F144-AUTOMATION', () => expect(card(page)).toBeVisible());
     await page.setViewportSize({ width: 1440, height: 900 });
     await decide(page, 'cancel');
