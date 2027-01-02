@@ -1,5 +1,6 @@
 """What the catalogue the assistant of the browser reads says of taking a reservation (RESERVATION-F06): that the book
-asks for a phone by default, so the assistant asks for it before the card instead of after a refusal."""
+asks for a phone by default, so the assistant asks for it before the card instead of after a refusal, and that a guest
+named without a phone is looked for first among the customers, whose card brings the phone."""
 
 import pytest
 
@@ -13,6 +14,14 @@ CONTACT_TOLD = (
     "without it the booking is refused."
 )
 PHONE_NEEDED = ("Needed unless the restaurant turned it off", "without it the booking is refused")
+LOOKED_FOR_FIRST = (
+    "A guest the request names without a phone is looked for first as customer, by the name said, before the phone is "
+    "asked for: her card's counts, and only a name no card fits (customer.customer_unavailable) goes as guest_name."
+)
+CUSTOMER_TOLD = (
+    "The guest's customer card by name, phone or email, when its id is not known: a guest named without a phone goes "
+    "here first, so her card's phone counts."
+)
 
 
 @pytest.fixture(scope="module")
@@ -28,3 +37,11 @@ def test_taking_a_reservation_says_the_phone_the_book_needs_by_default_is_asked_
 def test_the_guest_phone_says_it_is_needed_unless_the_restaurant_turned_it_off(told):
     phone = told["input"]["properties"]["guest_phone"]["description"]
     assert all(said in phone for said in PHONE_NEEDED)
+
+
+def test_a_guest_named_without_a_phone_is_looked_for_as_a_customer_before_the_phone_is_asked_for(told):
+    assert LOOKED_FOR_FIRST in " ".join(told["description"].split())
+
+
+def test_the_customer_said_is_where_a_guest_named_without_a_phone_goes_first(told):
+    assert told["input"]["properties"]["customer"]["description"] == CUSTOMER_TOLD
