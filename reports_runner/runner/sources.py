@@ -1,5 +1,6 @@
 """The block's ``data``: each source the Hub sent, read from its CSV file into a pandas DataFrame."""
 
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -24,8 +25,20 @@ def read(path: Path) -> pd.DataFrame:
         return pd.DataFrame()
     frame = pd.read_csv(path)
     for name in frame.columns:
-        frame[name] = as_moments(frame[name])
+        frame[name] = as_containers(as_moments(frame[name]))
     return frame
+
+
+def as_containers(column: pd.Series) -> pd.Series:
+    """CSV has no lists: the Hub writes a cell of several values (a product's categories) or of named fields as JSON. A
+    column whose every value is a JSON list or object becomes lists or dicts, so a block explodes or reads them."""
+    values = column.dropna()
+    if values.empty or not pd.api.types.is_string_dtype(values) or not values.str.match(r"[\[{]").all():
+        return column
+    try:
+        return column.map(json.loads, na_action="ignore")
+    except ValueError:
+        return column
 
 
 def as_moments(column: pd.Series) -> pd.Series:

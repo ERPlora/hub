@@ -142,9 +142,10 @@ def _kind(prop: dict) -> str:
         return named[prop["format"]]
     if (prop.get("items") or {}).get("format") == "uuid":
         return "list of ids"
-    return {"boolean": "true or false", "integer": "number", "number": "number", "array": "list"}.get(
-        prop.get("type"), "text"
-    )
+    # A record inside the row (a reference to its schema) arrives as a dict, as its fields by name do.
+    kind = "object" if "$ref" in prop else prop.get("type")
+    kinds = {"boolean": "true or false", "integer": "number", "number": "number", "array": "list", "object": "dict"}
+    return kinds.get(kind, "text")
 
 
 def _notebook(report) -> str:

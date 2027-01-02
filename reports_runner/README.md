@@ -66,7 +66,9 @@ hasta 10 000 bytes; si hay más, acaba en `[output truncated]`.
 - `data`: un `pandas.DataFrame` por fuente, con su nombre (`data["sales"]`). Una columna cuyos valores son todos fechas
   o fechas con hora en ISO 8601 (`2026-11-01`, `2026-11-01T10:15:00`) llega como fechas, para agrupar por día u hora;
   con desfases UTC distintos entre filas se queda en texto, así que conviene mandar la hora local del negocio sin
-  desfase. Una fuente vacía es un `DataFrame` vacío.
+  desfase. Una columna cuyos valores son todos una lista o un objeto en JSON (`["Bebidas", "Postres"]`,
+  `{"alergia": "gluten"}`) llega como listas o diccionarios de Python, para contar o agrupar por cada valor
+  (`explode`); una celda vacía sigue vacía (`NaN`). Una fuente vacía es un `DataFrame` vacío.
 - `params`: el diccionario del evento.
 - `fmt`, que escribe en los textos una fecha o un número como los escribe el idioma del negocio (`params`), con la
   moneda del negocio: `fmt.date(fecha)` («1 de diciembre de 2026»; una fecha, una fecha con hora o su texto ISO),
