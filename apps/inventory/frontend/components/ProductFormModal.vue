@@ -1,12 +1,14 @@
 <script setup lang="ts">
 // The product form (WORKBOOK «Productos», INVENTORY-F01/F02/F05/F08/F20/F26), the old table's side
 // panel as a dialog (FormModal; UI-REQUESTS.md asks for DataTable's side panel). New: Name, SKU (left empty, numbered),
-// Price, «Cost (<currency>)», «Initial stock», «Low stock threshold» (empty = 10), EAN-13, Description, «Allergens», «Type»,
-// «Track stock for this item» (physical only; follows the hub until touched), «Unit of measure» (with, for a
-// unit of weight, «Approximate weight per box (kg)»),
+// Price, «Cost (<currency>)», «Initial stock», «Low stock threshold» (empty = the business's), EAN-13, Description,
+// «Allergens», «Type», «Track stock for this item» (physical only; follows the hub until touched), «Unit of measure»
+// (with, for a unit of weight, «Approximate weight per box (kg)»),
 // «Tax category» (required, none chosen in advance), «Categories» (when there are any; both search
-// the server, TaxCategorySelect and ProductCategoriesField), «Show on website» (INVENTORY-F36) and the business's own fields, saved in one go. «Save»
-// marks a name or a tax category still missing. It waits in grey until the business
+// the server, TaxCategorySelect and ProductCategoriesField), «Show on website» (INVENTORY-F36) and the business's own
+// fields (with the controls of every form painted from its model), saved in one go. The longest text of each field, what
+// «Save» marks as missing, the types of product and what a new one starts with are the model's of the operation it sends
+// (`base.operation.form`); «Save» also marks the tax category Taxes deactivated. It waits in grey until the business
 // has answered its money (the price and the cost are read in it; hub#918), and says so with «Retry» if that read fails
 // (hub#938). Editing: the SKU is locked, there is no initial stock nor type, and only what changed is sent
 // (the stock is never edited here: it is received or counted). Amounts and quantities are read as
@@ -20,25 +22,35 @@
 // `useUnsavedChanges` of base, its question as the FormModal's `canDismiss`); as it opened, they close it at once.
 // A new product whose answer is lost on its way says that it could not be confirmed, and «Save» again is the same attempt,
 // which the server answers with the product it had created.
-import { AllergenSelect, FormModal, missingOf, MoneyInput, parseMoney } from '@erplora/ui/components';
+import {
+  AllergenSelect,
+  FormModal,
+  missingOf,
+  MoneyInput,
+  OperationFields,
+  operationFormOf,
+  parseMoney,
+  useOperationForm,
+} from '@erplora/ui/components';
 import { type OutputOf, useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
-import { IonCheckbox, IonInput, IonNote, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
+import { IonInput, IonNote, IonSelect, IonSelectOption, IonTextarea, IonToggle } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import BusinessMoneyError from '../../../../base/frontend/components/BusinessMoneyError.vue';
-import CustomFieldsForm from '../../../../base/frontend/components/CustomFieldsForm.vue';
 import ImageField from '../../../../base/frontend/components/ImageField.vue';
 import ImageNotSaved from '../../../../base/frontend/components/ImageNotSaved.vue';
 import { useAttemptedWrite } from '../../../../base/frontend/lib/attempted-write';
-import { useCustomFieldsForm } from '../../../../base/frontend/lib/custom-fields-form';
+import { useCustomFieldValues } from '../../../../base/frontend/lib/custom-field-values';
+import { customFieldsModel } from '../../../../base/frontend/lib/custom-fields-model';
+import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { draftOf, type ImageDraft, imageStep, useImageSave } from '../../../../base/frontend/lib/item-image';
 import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
 import type { CustomFieldValueOut } from '../../../../base/frontend/operations/custom_fields';
 import { useT } from '../composables/useT';
 import type { Unit } from '../composables/useUnits';
 import { type Money, useBusinessMoney } from '../lib/format';
-import { type Fields, fieldsOf, type Figures, patchOf } from '../lib/product-fields';
+import { createdOf, type Fields, fieldsOf, type Figures, namedOf, newProduct, patchOf } from '../lib/product-fields';
 import { readQuantity } from '../lib/quantity';
 import ProductCategoriesField from './ProductCategoriesField.vue';
 import ProductUnitFields from './ProductUnitFields.vue';
@@ -46,9 +58,6 @@ import QuantityInput from './QuantityInput.vue';
 import TaxCategorySelect from './TaxCategorySelect.vue';
 
 type Product = OutputOf<'inventory.product.list'>['rows'][number];
-
-/** The threshold a product gets when the field is left empty (WORKBOOK INVENTORY-F01). */
-const DEFAULT_THRESHOLD = '10';
 
 const props = withDefaults(
   defineProps<{
@@ -81,12 +90,18 @@ const canChangePhoto = computed(() => session.can('inventory.change_product'));
 
 /** The business's own fields: those of the product it saved, once it did. */
 const customFields = computed(() => current.value?.custom_fields ?? props.customFields);
-const own = useCustomFieldsForm(() => customFields.value);
-const ownFields = useTemplateRef<InstanceType<typeof CustomFieldsForm>>('ownFields');
-
 const editing = computed(() => current.value !== null);
+const own = useCustomFieldValues(() => customFields.value, () => locale.value);
+const ownForm = operationFormOf(() => customFieldsModel(editing.value ? 'inventory.product.update' : 'inventory.product.create', customFields.value));
+const ownFields = useTemplateRef<InstanceType<typeof OperationFields>>('ownFields');
+const base = useBaseI18n();
 
-const typed = (product: Product | null): Fields => fieldsOf(product, locale.value, business.value);
+const created = useOperationForm('inventory.product.create');
+const edited = useOperationForm('inventory.product.update');
+/** What the server judges each datum by: the model of the operation «Save» sends. */
+const rules = computed(() => (editing.value ? edited : created).rules.value);
+
+const typed = (product: Product | null): Fields => (product ? fieldsOf(product, locale.value, business.value) : newProduct(created.rules.value));
 const original = ref<Fields>(typed(props.product));
 const form = ref<Fields>(typed(props.product));
 const tried = ref(false);
@@ -145,6 +160,20 @@ const unsaved = computed(() => {
 });
 const canDismiss = useUnsavedChanges(useTemplateRef<HTMLElement>('fields'), unsaved);
 
+// Opened before the model of a new product arrived: it starts again with what a new one starts with, while untouched.
+watch(created.model, (model, before) => {
+  if (!open.value || !model || before || current.value || unsaved.value) return;
+  original.value = typed(null);
+  form.value = typed(null);
+});
+
+/** What «Save» marks: what the model of the operation it sends requires in what it sends (an empty price goes as 0),
+ *  and the tax category Taxes deactivated, which a «Not configured» product keeps until another is picked. */
+const missing = computed(() => ({
+  ...rules.value.missing(namedOf(form.value)),
+  ...missingOf({ tax_category_key: !taxMissing.value }),
+}));
+
 function set<K extends keyof Fields>(key: K, value: Fields[K]): void {
   form.value = { ...form.value, [key]: value };
 }
@@ -159,7 +188,7 @@ function read(money: Money): Figures | null {
   const threshold = readQuantity(form.value.threshold, locale.value);
   const box = readQuantity(form.value.boxWeight, locale.value, { positive: true });
   if (!price.ok || !cost.ok || !initial.ok || !threshold.ok || !box.ok) return null;
-  return { price: price.cents ?? 0, cost: cost.cents ?? 0, initial: initial.value ?? '0', threshold: threshold.value ?? DEFAULT_THRESHOLD, box: box.value ?? null };
+  return { price: price.cents ?? 0, cost: cost.cents ?? 0, initial: initial.value, threshold: threshold.value, box: box.value ?? null };
 }
 
 async function save(): Promise<void> {
@@ -177,25 +206,7 @@ async function save(): Promise<void> {
     if (record) {
       saved = await update.run({ ...patchOf(record, { was: original.value, now }, values), ...own.sent() });
     } else {
-      saved = await create.run({
-        name: now.name.trim(),
-        sku: now.sku.trim(),
-        price: values.price,
-        cost: values.cost,
-        tax_category_key: now.tax,
-        initial_stock: values.initial,
-        low_stock_threshold: values.threshold,
-        ean13: now.ean13.trim() || null,
-        description: now.description,
-        product_type: now.type,
-        unit: now.unit,
-        box_weight: values.box,
-        track_stock: now.type === 'service' ? null : now.track,
-        category_ids: now.categories,
-        allergens: now.allergens,
-        show_on_website: now.website,
-        ...own.sent(),
-      });
+      saved = await create.run({ ...createdOf(now, values), ...own.sent() });
     }
   } catch {
     return; // the dialog paints the error and stays open.
@@ -221,7 +232,7 @@ async function save(): Promise<void> {
     :cancel-label="editing ? $t('inventory.form.cancelEdit') : $t('inventory.common.cancel')"
     :pending="pending"
     :error="error"
-    :missing="missingOf({ name: form.name, tax_category_key: !taxMissing })"
+    :missing="missing"
     :submit-disabled="!business"
     :can-dismiss="canDismiss"
     @submit="save"
@@ -248,7 +259,7 @@ async function save(): Promise<void> {
           label-placement="floating"
           fill="outline"
           mode="md"
-          :maxlength="200"
+          :maxlength="rules.maxLength('name')"
           name="name"
           :error-text="fieldErrors.name"
           :class="invalid(fieldErrors.name)"
@@ -261,7 +272,7 @@ async function save(): Promise<void> {
           label-placement="floating"
           fill="outline"
           mode="md"
-          :maxlength="64"
+          :maxlength="rules.maxLength('sku')"
           :disabled="editing"
           :helper-text="editing ? $t('inventory.form.skuIdentity') : $t('inventory.form.skuAuto')"
           name="sku"
@@ -316,7 +327,7 @@ async function save(): Promise<void> {
           fill="outline"
           mode="md"
           inputmode="numeric"
-          :maxlength="13"
+          :maxlength="rules.maxLength('ean13')"
           name="ean13"
           :error-text="fieldErrors.ean13"
           :class="invalid(fieldErrors.ean13)"
@@ -330,7 +341,7 @@ async function save(): Promise<void> {
           fill="outline"
           mode="md"
           :auto-grow="true"
-          :maxlength="2000"
+          :maxlength="rules.maxLength('description')"
           name="description"
           :error-text="fieldErrors.description"
           :class="invalid(fieldErrors.description)"
@@ -355,20 +366,21 @@ async function save(): Promise<void> {
           fill="outline"
           mode="md"
           interface="popover"
-          @update:model-value="set('type', $event === 'service' ? 'service' : 'physical')"
+          @update:model-value="set('type', $event)"
         >
-          <ion-select-option value="physical">
-            {{ $t('inventory.form.physical') }}
-          </ion-select-option>
-          <ion-select-option value="service">
-            {{ $t('inventory.form.service') }}
+          <ion-select-option
+            v-for="option in created.rules.value.options('product_type')"
+            :key="option.value"
+            :value="option.value"
+          >
+            {{ option.label }}
           </ion-select-option>
         </ion-select>
         <div
           v-if="form.type !== 'service'"
           class="product-form__check"
         >
-          <ion-checkbox
+          <ion-toggle
             data-testid="inventory-product-track-stock"
             label-placement="end"
             justify="start"
@@ -376,7 +388,7 @@ async function save(): Promise<void> {
             @update:model-value="set('track', !!$event)"
           >
             <span>{{ $t('inventory.form.trackStock') }}</span>
-          </ion-checkbox>
+          </ion-toggle>
           <ion-note
             v-if="form.track !== true"
             data-testid="inventory-product-track-note"
@@ -407,7 +419,7 @@ async function save(): Promise<void> {
           @update:model-value="set('categories', $event)"
         />
         <div class="product-form__check">
-          <ion-checkbox
+          <ion-toggle
             data-testid="inventory-product-show-on-website"
             label-placement="end"
             justify="start"
@@ -415,7 +427,7 @@ async function save(): Promise<void> {
             @update:model-value="set('website', !!$event)"
           >
             <span>{{ $t('inventory.form.showOnWebsite') }}</span>
-          </ion-checkbox>
+          </ion-toggle>
           <ion-note
             v-if="!form.website"
             data-testid="inventory-product-show-on-website-note"
@@ -430,13 +442,22 @@ async function save(): Promise<void> {
           :name="form.name.trim()"
           :disabled="pending"
         />
-        <CustomFieldsForm
-          ref="ownFields"
-          v-model="own.values.value"
-          :fields="customFields"
-          :errors="fieldErrors"
-          testid="inventory-product"
-        />
+        <section
+          v-if="customFields.length"
+          data-testid="inventory-product-custom-fields"
+        >
+          <h3 class="product-form__own">
+            {{ base.t('base.customFields.title') }}
+          </h3>
+          <OperationFields
+            ref="ownFields"
+            v-model="own.values.value"
+            layout="grid"
+            :form="ownForm"
+            testid="inventory-product"
+            :field-errors="fieldErrors"
+          />
+        </section>
       </div>
     </template>
   </FormModal>
@@ -455,5 +476,10 @@ async function save(): Promise<void> {
 
 .product-form__check ion-note {
   font-size: 0.8rem;
+}
+
+.product-form__own {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1rem;
 }
 </style>

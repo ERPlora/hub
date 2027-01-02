@@ -117,8 +117,6 @@
       "allergens": "Alérgenos",
       "allergensHint": "Marca los que lleva, también dentro de una salsa, un rebozado o una guarnición.",
       "type": "Tipo",
-      "physical": "Físico",
-      "service": "Servicio",
       "trackStock": "Controlar stock de este artículo",
       "trackInherit": "Sigue el ajuste del hub",
       "trackOff": "Solo catálogo: las ventas no mueven su stock",
@@ -175,8 +173,6 @@
       "pick": "Elegir",
       "create": "Crear",
       "skip": "Omitir",
-      "newKey": "Clave",
-      "newName": "Nombre",
       "taxConfirm": "Confirmar e importar",
       "taxSaveFailed": "Impuestos no pudo guardar «{text}»: {reason}",
       "progress": "Importando {done}/{total}…",
@@ -231,9 +227,6 @@
       "form": {
         "newTitle": "Nueva categoría",
         "editTitle": "Editando categoría — {name}",
-        "name": "Nombre",
-        "slug": "Slug (opcional)",
-        "tax": "Tipo de IVA / Impuesto",
         "cancelEdit": "Cancelar edición",
         "unknown": "No hemos podido confirmar si la categoría se creó. Si vuelves a guardar no se duplicará."
       },

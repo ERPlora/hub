@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // «CSV tax categories» (WORKBOOK INVENTORY-F09, step 2), the old modal: one block per fiscal text of
 // the file that Taxes did not recognise («Rows with no tax category» for the rows that bring none),
-// each with «Pick» (a category of Taxes), «Create» (Key and Name) or «Skip», and «Confirm & import».
+// each with «Pick» (a category of Taxes), «Create» (Key and Name, named, limited and exemplified as the model of Taxes'
+// new category says; the name starts with the text and, left empty, is the key) or «Skip», and «Confirm & import».
 // What is decided for a text is learned in Taxes by the importer; «Cancel» imports nothing.
-import { FormModal, missingOf } from '@erplora/ui/components';
+import { FormModal, missingOf, useOperationForm } from '@erplora/ui/components';
 import { IonInput, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -23,6 +24,9 @@ const props = withDefaults(
 const open = defineModel<boolean>('open', { default: false });
 const canDismiss = useUnsavedFormOnOpen('inventory-import-tax', () => props.unresolved, open);
 const emit = defineEmits<{ setChoice: [text: string, patch: Partial<TaxChoice>]; confirm: []; cancel: [] }>();
+const { rules } = useOperationForm('tax.category.create');
+const newKey = computed(() => rules.value.field('key'));
+const newName = computed(() => rules.value.field('name'));
 
 /** «Pick» without a category or «Create» without a key, each on its own text. */
 const missing = computed(() =>
@@ -30,7 +34,7 @@ const missing = computed(() =>
     Object.fromEntries(
       props.unresolved.flatMap(({ choice }, index) => [
         [`key.${index}`, choice.mode !== 'pick' || choice.key],
-        [`new_key.${index}`, choice.mode !== 'create' || choice.newKey],
+        [`new_key.${index}`, choice.mode !== 'create' || !rules.value.required('key') || choice.newKey],
       ]),
     ),
   ),
@@ -103,17 +107,19 @@ function setMode(item: UnresolvedText, event: CustomEvent<{ value?: unknown }>):
             :error-text="fieldErrors[`new_key.${index}`]"
             :class="{ 'ion-invalid': !!fieldErrors[`new_key.${index}`], 'ion-touched': !!fieldErrors[`new_key.${index}`] }"
             :model-value="item.choice.newKey"
-            :label="$t('inventory.import.newKey')"
+            :label="newKey?.label"
             label-placement="floating"
             fill="outline"
             mode="md"
-            placeholder="restaurant.food"
+            :placeholder="newKey?.placeholder || undefined"
+            :maxlength="newKey?.max_length ?? undefined"
             @update:model-value="emit('setChoice', item.text, { newKey: text($event) })"
           />
           <ion-input
             data-testid="inventory-import-tax-new-name"
             :model-value="item.choice.newName"
-            :label="$t('inventory.import.newName')"
+            :label="newName?.label"
+            :maxlength="newName?.max_length ?? undefined"
             label-placement="floating"
             fill="outline"
             mode="md"

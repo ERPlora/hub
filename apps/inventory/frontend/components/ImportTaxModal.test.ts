@@ -1,18 +1,21 @@
 // «CSV tax categories» (WORKBOOK INVENTORY-F09, step 2): one block per fiscal text Taxes did not
 // recognise (or «Rows with no tax category»), each with «Pick» (a tax category of Taxes), «Create»
 // (Key and Name) or «Skip», and «Confirm & import»; «Cancel» imports nothing.
+import type { OperationFormModel } from '@erplora/ui/components';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
+import { formsOfTheScreens } from '../../../../frontend/__tests__/operation-forms';
 import { flush, mountInventory, TAX_CATEGORIES } from '../__tests__/mount-inventory';
 import type { UnresolvedText } from '../composables/useProductImport';
 import ImportTaxModal from './ImportTaxModal.vue';
 
 afterEach(() => {
+  formsOfTheScreens();
   document.body.innerHTML = '';
 });
 
-type Control = HTMLElement & { value?: unknown; label?: string };
+type Control = HTMLElement & { value?: unknown; label?: string; placeholder?: string; maxlength?: number };
 
 const choice = (mode: 'pick' | 'create' | 'skip', text: string) => ({ mode, key: '', newKey: '', newName: text });
 
@@ -119,5 +122,45 @@ describe('ImportTaxModal: Android Back with unsaved changes (hub#1046, BASE-F05)
         await flush();
       },
     });
+  });
+});
+
+// «Create» makes a tax category of Taxes: its key and name are asked as the model of that operation says.
+describe('ImportTaxModal: a new tax category is asked as Taxes\' model of one says', () => {
+  const changed = (form: OperationFormModel): OperationFormModel => ({
+    ...form,
+    fields: form.fields.map((field) => ({
+      ...field,
+      label: `${field.label}!`,
+      max_length: (field.max_length ?? 0) + 1,
+      placeholder: field.name === 'key' ? 'shop.books' : field.placeholder,
+      required: false,
+    })),
+  });
+
+  const said = async () => {
+    const s = await setup([{ text: 'Vino', choice: choice('create', 'Vino') }]);
+    return ['inventory-import-tax-new-key', 'inventory-import-tax-new-name'].map((id) => [s.el(id)?.label, s.el(id)?.placeholder, s.el(id)?.maxlength]);
+  };
+
+  it('names, limits and exemplifies the key and limits the name as Taxes says', async () => {
+    expect(await said()).toEqual([
+      ['Key', 'restaurant.food', 80],
+      ['Name', undefined, 255],
+    ]);
+  });
+
+  it('follows that model when it says otherwise', async () => {
+    formsOfTheScreens({ 'tax.category.create': changed });
+    expect(await said()).toEqual([
+      ['Key!', 'shop.books', 81],
+      ['Name!', undefined, 256],
+    ]);
+  });
+
+  it('a key the model does not require is not marked', async () => {
+    formsOfTheScreens({ 'tax.category.create': changed });
+    const s = await setup([{ text: 'Vino', choice: choice('create', 'Vino') }]);
+    expect(await markedOnPress(s.el('inventory-import-tax-submit'))).toEqual([]);
   });
 });

@@ -5,13 +5,14 @@
 //   - count: «Current stock», «Difference» once there is a figure, «Counted stock» (the total, not
 //     the difference), «Reason (required)» → `inventory.stock.count`;
 //   - write_off: the quantity and its reason → `inventory.stock.write_off`.
-// The action marks the quantity or the reason still missing; quantities go in the
-// product's unit (its step stated); a refusal stays in the dialog under its field until that field is corrected. A
+// The action marks the quantity or the reason still missing, as the model of a count and of a write-off requires them (a
+// receipt's lines are the screen's: its quantity is always asked), and the reason is as long as that model allows;
+// quantities go in the product's unit (its step stated); a refusal stays in the dialog under its field until that field is corrected. A
 // receipt reads its unit cost in the business's money: «Record receipt» waits in grey until the business answers it,
 // and says so with «Retry» if that read fails (hub#946); a count or a write-off reads no amount and never waits.
 // A receipt or a write-off whose answer is lost on its way says that it could not be confirmed, and pressing again is
 // the same attempt, which the server does not do twice.
-import { FormModal, missingOf, MoneyInput, parseMoney } from '@erplora/ui/components';
+import { FormModal, missingOf, MoneyInput, parseMoney, useOperationForm } from '@erplora/ui/components';
 import { type OutputOf, useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonItem, IonLabel, IonList, IonNote } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -37,6 +38,8 @@ const receive = useAttemptedWrite('inventory.stock.receive', 'stock-reception', 
 const count = useCommand('inventory.stock.count');
 const writeOff = useAttemptedWrite('inventory.stock.write_off', 'stock-write-off', () => t('inventory.stock.writeOffUnknown'));
 const command = computed(() => ({ receive, count, write_off: writeOff })[props.kind]);
+const models = { count: useOperationForm('inventory.stock.count'), write_off: useOperationForm('inventory.stock.write_off') };
+const rules = computed(() => (props.kind === 'receive' ? null : models[props.kind].rules.value));
 
 const qty = ref('');
 const cost = ref('');
@@ -72,7 +75,7 @@ const QTY_KEY = { receive: 'items.0.qty', count: 'stock', write_off: 'qty' } as 
 const qtyKey = computed(() => QTY_KEY[props.kind]);
 const step = computed(() => props.units.find((unit) => unit.code === props.product?.unit)?.increment);
 const read = computed(() => readQuantity(qty.value, locale.value));
-const needsReason = computed(() => props.kind !== 'receive');
+const needsReason = computed(() => rules.value !== null);
 
 /** The count's difference, once the counted stock reads as a figure. */
 const difference = computed(() => {
@@ -80,7 +83,7 @@ const difference = computed(() => {
   return quantityDifference(read.value.value, props.product.stock);
 });
 
-const missing = computed(() => missingOf({ [qtyKey.value]: qty.value, reason: !needsReason.value || reason.value }));
+const missing = computed(() => rules.value?.missing({ [qtyKey.value]: qty.value, reason: reason.value }) ?? missingOf({ [qtyKey.value]: qty.value }));
 /** A receipt's unit cost is read in the business's money: until it answers, «Record receipt» waits (hub#946). */
 const waitsForMoney = computed(() => props.kind === 'receive' && !business.value);
 
@@ -176,7 +179,7 @@ const canDismiss = useUnsavedFormOnOpen('inventory-stock-form', () => ({ qty: qt
           label-placement="floating"
           fill="outline"
           mode="md"
-          :maxlength="500"
+          :maxlength="rules?.maxLength('reason')"
           name="reason"
           :error-text="fieldErrors.reason"
           :class="{ 'ion-invalid': !!fieldErrors.reason, 'ion-touched': !!fieldErrors.reason }"

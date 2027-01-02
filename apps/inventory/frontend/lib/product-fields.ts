@@ -1,12 +1,13 @@
-// The product's own fields as its form holds them (ProductFormModal): what it opens with, as a person types it, and what
-// an edit sends, which is only what changed.
-import { type AllergenCode, decimalFieldText, moneyFieldText } from '@erplora/ui/components';
+// The product's own fields as its form holds them (ProductFormModal): what it opens with, as a person types it (a new one
+// as the model of a new product starts it), and what an edit sends, which is only what changed.
+import { type AllergenCode, decimalFieldText, moneyFieldText, type OperationRules } from '@erplora/ui/components';
 import type { InputOf, OutputOf } from '@erplora/ui/sdk';
 
 import type { Money } from './format';
 
 type Product = OutputOf<'inventory.product.list'>['rows'][number];
 type ProductPatch = InputOf<'inventory.product.update'>;
+type NewProduct = Omit<InputOf<'inventory.product.create'>, 'attempt_key' | 'field_values'>;
 
 export interface Fields {
   name: string;
@@ -28,37 +29,41 @@ export interface Fields {
   website: boolean;
 }
 
-/** The amounts and quantities of the form, read as the API takes them. */
+/** The amounts and quantities of the form, read as the API takes them; a quantity left empty is none. */
 export interface Figures {
   price: number;
   cost: number;
-  initial: string;
-  threshold: string;
+  initial: string | null;
+  threshold: string | null;
   box: string | null;
 }
 
-/** What a new product's form opens with. */
-const NEW_PRODUCT: Readonly<Fields> = {
-  name: '',
-  sku: '',
-  price: '',
-  cost: '',
-  initialStock: '',
-  threshold: '',
-  ean13: '',
-  description: '',
-  type: 'physical',
-  track: null,
-  unit: 'ud',
-  boxWeight: '',
-  tax: '',
-  categories: [],
-  allergens: [],
-  website: true,
-};
+/** What a new product's form opens with: empty, with the type, the unit and the website as the model of a new one
+ *  starts them. */
+export function newProduct(rules: OperationRules): Fields {
+  const blank = rules.blank();
+  return {
+    name: '',
+    sku: '',
+    price: '',
+    cost: '',
+    initialStock: '',
+    threshold: '',
+    ean13: '',
+    description: '',
+    type: blank.product_type as Fields['type'],
+    track: null,
+    unit: blank.unit as Fields['unit'],
+    boxWeight: '',
+    tax: '',
+    categories: [],
+    allergens: [],
+    website: blank.show_on_website === true,
+  };
+}
 
-export function fieldsOf(product: Product | null, locale: string, money: Money | undefined): Fields {
-  if (!product) return { ...NEW_PRODUCT, categories: [], allergens: [] };
+/** What the form of `product` opens with, as a person types it. */
+export function fieldsOf(product: Product, locale: string, money: Money | undefined): Fields {
   return {
     name: product.name,
     sku: product.sku,
@@ -89,7 +94,7 @@ function figuresChanged(product: Product, { was, now }: Edit, values: Figures): 
   return {
     ...(values.price !== product.price ? { price: values.price } : {}),
     ...(values.cost !== product.cost ? { cost: values.cost } : {}),
-    ...(Number(values.threshold) !== Number(product.low_stock_threshold) ? { low_stock_threshold: values.threshold } : {}),
+    ...(values.threshold !== null && Number(values.threshold) !== Number(product.low_stock_threshold) ? { low_stock_threshold: values.threshold } : {}),
     ...(now.boxWeight !== was.boxWeight ? { box_weight: values.box } : {}),
   };
 }
@@ -109,5 +114,47 @@ export function patchOf(product: Product, edit: Edit, values: Figures): ProductP
     ...(now.categories.join() !== was.categories.join() ? { category_ids: now.categories } : {}),
     ...(now.allergens.join() !== was.allergens.join() ? { allergens: now.allergens } : {}),
     ...(now.website !== was.website ? { show_on_website: now.website } : {}),
+  };
+}
+
+/** The form's values by the name the server gives each datum: what the rules of its operation judge. An empty price
+ *  goes as 0. */
+export const namedOf = (now: Fields): Record<string, unknown> => ({
+  name: now.name,
+  sku: now.sku,
+  price: now.price.trim() || '0',
+  cost: now.cost,
+  initial_stock: now.initialStock,
+  low_stock_threshold: now.threshold,
+  ean13: now.ean13,
+  description: now.description,
+  product_type: now.type,
+  unit: now.unit,
+  box_weight: now.boxWeight,
+  tax_category_key: now.tax,
+  track_stock: now.track,
+  show_on_website: now.website,
+});
+
+/** What a new product sends: every field, a quantity left empty none (the server starts its stock at 0 and its
+ *  threshold at the business's), and a service never decides stock control. */
+export function createdOf(now: Fields, values: Figures): NewProduct {
+  return {
+    name: now.name.trim(),
+    sku: now.sku.trim(),
+    price: values.price,
+    cost: values.cost,
+    tax_category_key: now.tax,
+    ...(values.initial === null ? {} : { initial_stock: values.initial }),
+    ...(values.threshold === null ? {} : { low_stock_threshold: values.threshold }),
+    ean13: now.ean13.trim() || null,
+    description: now.description,
+    product_type: now.type,
+    unit: now.unit,
+    box_weight: values.box,
+    track_stock: now.type === 'service' ? null : now.track,
+    category_ids: now.categories,
+    allergens: now.allergens,
+    show_on_website: now.website,
   };
 }

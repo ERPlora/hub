@@ -1,6 +1,6 @@
 // The product form (WORKBOOK «Productos», INVENTORY-F01/F02/F05/F08/F20/F26), the old side panel as a
 // dialog: Name, SKU (locked when editing), Price, «Cost (<currency>)», «Initial stock» (create only), «Low
-// stock threshold» (empty = 10), EAN-13, Description, «Type» (create only), «Track stock for this
+// stock threshold» (empty = the business's), EAN-13, Description, «Type» (create only), «Track stock for this
 // item» with its note, «Unit of measure», «Tax category» (required, none chosen in advance) and
 // «Categories» (when there are any). «Save» / «Save changes» is off while the name or the tax
 // category are missing (ProductFormModal.needs.test.ts); amounts and quantities are read as typed; an edit sends only what changed;
@@ -93,7 +93,7 @@ describe('ProductFormModal: new product', () => {
     expect(s.el('inventory-product-track-stock')).toBeNull();
   });
 
-  it('creates it in one go: cents, exact quantities, threshold 10 when empty, categories, the hub deciding stock control', async () => {
+  it('creates it in one go: cents, exact quantities, no threshold when empty (the business gives its own), categories, the hub deciding stock control', async () => {
     const s = await setup();
     await s.fillRequired();
     await s.type('inventory-product-cost', '0,80');
@@ -111,7 +111,6 @@ describe('ProductFormModal: new product', () => {
       cost: 80,
       tax_category_key: 'product.generic',
       initial_stock: '2.5',
-      low_stock_threshold: '10',
       ean13: null,
       description: '',
       product_type: 'physical',

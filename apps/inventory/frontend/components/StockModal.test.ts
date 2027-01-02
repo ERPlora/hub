@@ -6,9 +6,11 @@
 //     is missing;
 //   - «Write-off — <product>»: the quantity and its reason (waste, breakage, own consumption).
 // Quantities in the product's unit and its step; a refusal stays in the dialog under its field.
+import type { OperationFormModel } from '@erplora/ui/components';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { markedOnPress } from '../../../../base/frontend/__tests__/missing';
+import { formsOfTheScreens } from '../../../../frontend/__tests__/operation-forms';
 import {
   expectAmountLeftWaitsForMoney,
   expectSaveWaitsForMoney,
@@ -21,11 +23,12 @@ import StockModal from './StockModal.vue';
 import { typeText } from '../__tests__/ionic-controls';
 
 afterEach(() => {
+  formsOfTheScreens();
   document.body.innerHTML = '';
 });
 
 const RECEPTION = expect.stringMatching(/^stock-reception-[0-9a-f-]{36}$/);
-type Control = HTMLElement & { value?: unknown; errorText?: string; disabled?: boolean; label?: string; helperText?: string };
+type Control = HTMLElement & { value?: unknown; errorText?: string; disabled?: boolean; label?: string; helperText?: string; maxlength?: number };
 
 async function setup(
   kind: 'receive' | 'count' | 'write_off',
@@ -364,5 +367,27 @@ describe('StockModal: Android Back with unsaved changes (hub#1031, BASE-F05)', (
       change: () => s.type('inventory-stock-qty', '3'),
       restore: () => s.type('inventory-stock-qty', ''),
     });
+  });
+});
+
+// A count and a write-off read what they require and how long their reason may be from the model of their operation.
+describe('StockModal: the rules of a count and of a write-off are their models\'', () => {
+  const reason = (said: Record<string, unknown>) => (form: OperationFormModel) => ({
+    ...form,
+    fields: form.fields.map((field) => (field.name === 'reason' ? { ...field, ...said } : field)),
+  });
+
+  it('a count limits its reason and marks what its model requires', async () => {
+    formsOfTheScreens({ 'inventory.stock.count': reason({ max_length: 300, required: false, min_length: null }) });
+    const s = await setup('count');
+    expect(s.el('inventory-stock-reason')?.maxlength).toBe(300);
+    expect(await markedOnPress(s.el('inventory-stock-form-submit'))).toEqual(['stock']);
+  });
+
+  it('a write-off limits its reason as its own model says', async () => {
+    formsOfTheScreens({ 'inventory.stock.write_off': reason({ max_length: 400 }) });
+    const s = await setup('write_off');
+    expect(s.el('inventory-stock-reason')?.maxlength).toBe(400);
+    expect(await markedOnPress(s.el('inventory-stock-form-submit'))).toEqual(['qty', 'reason']);
   });
 });

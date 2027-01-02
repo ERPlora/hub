@@ -74,6 +74,11 @@ async function narrowed(page: Page, table: string, field: string, option: string
   await afterADoubleTap(page);
 }
 
+/** The control of the custom field `id` in `form`: hooked by the field's id in the shared custom fields block, and by the
+ *  name the server refuses it under (`field_values.<id>`) in a form painted from its model. */
+const ownControl = (form: Locator, prefix: string, id: string): Locator =>
+  form.locator(`[data-testid="${prefix}-field-${id}"], [data-testid="${prefix}-field_values.${id}"]`).first();
+
 export async function ownFieldsJourney(page: Page, context: BrowserContext, on: OwnFieldsOn): Promise<void> {
   const word = `Clave${Date.now().toString(36)}`;
   const { note, checked } = await makeFields(context, on.entity);
@@ -82,11 +87,11 @@ export async function ownFieldsJourney(page: Page, context: BrowserContext, on: 
   await expect(rowsOf(page, on.table)).toHaveCount(1);
 
   let form = await opened(page, on);
-  await form.locator(`[data-testid=${on.prefix}-field-${note}] input`).fill(word);
-  await form.locator(`[data-testid=${on.prefix}-field-${checked}]`).click();
+  await ownControl(form, on.prefix, note).locator('input').fill(word);
+  await ownControl(form, on.prefix, checked).click();
   for (const size of THREE_SIZES) {
     await page.setViewportSize(size);
-    await scrolledTo(form.locator(`[data-testid=${on.prefix}-field-${checked}]`));
+    await scrolledTo(ownControl(form, on.prefix, checked));
     await settled(page);
     expect(await horizontalOverflow(page), `${size.width}`).toBe(0);
     await capture(page, `${on.prefix}-custom-fields-${size.width}x${size.height}`);
@@ -104,7 +109,7 @@ export async function ownFieldsJourney(page: Page, context: BrowserContext, on: 
   await expect(rowsOf(page, on.table)).toHaveCount(1);
 
   form = await opened(page, on);
-  await expect(form.locator(`[data-testid=${on.prefix}-field-${note}] input`)).toHaveValue(word);
+  await expect(ownControl(form, on.prefix, note).locator('input')).toHaveValue(word);
   await form.locator(`[data-testid=${on.form}-cancel]`).click();
   await expect(form).toBeHidden();
 }

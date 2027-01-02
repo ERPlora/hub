@@ -1,6 +1,6 @@
 // The category form (WORKBOOK «Categorías», INVENTORY-F06): «New category» or «Editing category —
-// <name>» with Name, «Slug (optional)» and «Tax rate» («— (default)» or a tax category). «Save» /
-// «Save changes» is off without a name; an edit sends only what changed (what the screen does not
+// <name>» with the fields of its operation's model: Name, Slug («optional») and «Tax rate» («— (default)» or a tax
+// category). «Save» / «Save changes» marks an empty name; an edit sends only what changed (what the screen does not
 // show — description, icon, colour, order — is left as it is); a refusal stays in the dialog with each
 // message under its field; «Cancel editing» leaves the category as it was.
 import { Combo, type ComboOption } from '@erplora/ui/components';
@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 const KEY = expect.stringMatching(/^category-[0-9a-f-]{36}$/);
-type Control = HTMLElement & { value?: unknown; errorText?: string; disabled?: boolean; label?: string };
+type Control = HTMLElement & { value?: unknown; errorText?: string; disabled?: boolean; label?: string; placeholder?: string; maxlength?: number };
 
 async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
   const m = await mountInventory(CategoryFormModal, {
@@ -52,13 +52,15 @@ async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 
 }
 
 describe('CategoryFormModal', () => {
-  it('«New category»: Name, Slug (optional), Tax rate with «— (default)»; Save marks a missing name', async () => {
+  it('«New category»: Name, Slug «optional», Tax rate with «— (default)», as its model says; Save marks a missing name', async () => {
     const s = await setup();
     expect(s.el('inventory-category-form')?.getAttribute('aria-label')).toBe('New category');
-    expect([(s.el('inventory-category-name') as Control).label, (s.el('inventory-category-slug') as Control).label]).toEqual([
-      'Name',
-      'Slug (optional)',
+    const shown = (id: string) => [(s.el(id) as Control).label, (s.el(id) as Control).placeholder, (s.el(id) as Control).maxlength];
+    expect([shown('inventory-category-name'), shown('inventory-category-slug')]).toEqual([
+      ['Name', undefined, 100],
+      ['Slug', 'optional', 120],
     ]);
+    expect((s.el('inventory-category-tax') as Control).label).toBe('Tax rate');
     expect((await s.offers())[0]).toEqual(['', '— (default)']);
     expect(s.combo().props('modelValue')).toEqual({ id: '', label: '— (default)' });
     expect(s.el('inventory-category-form-submit')?.textContent?.trim()).toBe('Save');
@@ -73,8 +75,8 @@ describe('CategoryFormModal', () => {
     await s.submit();
     const [call] = s.calls('/api/inventory/categories');
     expect(call.init.method).toBe('POST');
-    // No slug typed: none is sent, and the server makes it from the name.
-    expect(s.body(call)).toEqual({ name: 'Wines', tax_category_key: 'product.generic', attempt_key: KEY });
+    // No slug typed: an empty one, which the server makes from the name.
+    expect(s.body(call)).toEqual({ name: 'Wines', slug: '', tax_category_key: 'product.generic', attempt_key: KEY });
     expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
   });
 
@@ -84,7 +86,7 @@ describe('CategoryFormModal', () => {
     await s.type('inventory-category-name', 'Drinks');
     await s.type('inventory-category-slug', 'bar');
     await s.submit();
-    expect(s.body(s.calls('/api/inventory/categories')[0])).toEqual({ name: 'Drinks', slug: 'bar', tax_category_key: null, attempt_key: KEY });
+    expect(s.body(s.calls('/api/inventory/categories')[0])).toEqual({ name: 'Drinks', slug: 'bar', attempt_key: KEY });
   });
 
   it('editing: «Editing category — <name>», its values, and only what changed is sent', async () => {
@@ -121,9 +123,19 @@ describe('CategoryFormModal', () => {
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
   });
 
+  it('editing: an emptied name is marked, as the edit never takes an empty one', async () => {
+    const s = await setup({ category: category() });
+    await s.type('inventory-category-name', ' ');
+    expect(await markedOnPress(s.el('inventory-category-form-submit'))).toEqual(['name']);
+    expect((s.el('inventory-category-name') as Control).placeholder).toBeUndefined();
+    expect(s.calls('/api/inventory/categories/update')).toEqual([]);
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup({ category: category() }, 'es');
     expect(s.el('inventory-category-form')?.getAttribute('aria-label')).toBe('Editando categoría — Drinks');
+    expect([(s.el('inventory-category-name') as Control).label, (s.el('inventory-category-slug') as Control).label]).toEqual(['Nombre', 'Slug']);
+    expect((s.el('inventory-category-slug') as Control).placeholder).toBe('opcional');
     expect((s.el('inventory-category-tax') as Control).label).toBe('Tipo de IVA / Impuesto');
     expect(s.el('inventory-category-form-cancel')?.textContent?.trim()).toBe('Cancelar edición');
   });

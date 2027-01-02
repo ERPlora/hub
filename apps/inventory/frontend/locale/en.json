@@ -117,8 +117,6 @@
       "allergens": "Allergens",
       "allergensHint": "Mark the ones it has, also inside a sauce, a batter or a side.",
       "type": "Type",
-      "physical": "Physical",
-      "service": "Service",
       "trackStock": "Track stock for this item",
       "trackInherit": "Following the hub setting",
       "trackOff": "Catalog only: sales do not move its stock",
@@ -175,8 +173,6 @@
       "pick": "Pick",
       "create": "Create",
       "skip": "Skip",
-      "newKey": "Key",
-      "newName": "Name",
       "taxConfirm": "Confirm & import",
       "taxSaveFailed": "Taxes could not save “{text}”: {reason}",
       "progress": "Importing {done}/{total}…",
@@ -231,9 +227,6 @@
       "form": {
         "newTitle": "New category",
         "editTitle": "Editing category — {name}",
-        "name": "Name",
-        "slug": "Slug (optional)",
-        "tax": "Tax rate",
         "cancelEdit": "Cancel editing",
         "unknown": "We couldn’t confirm whether the category was created. Saving again won’t create it twice."
       },
